@@ -1,3 +1,4 @@
+import {memoPolicy} from "./memo.js";
 import {scenarioPolicy} from "./scenario.js";
 import {z} from 'zod';
 import {randomUUID} from 'node:crypto';
@@ -11,7 +12,7 @@ export const DraftContext=z.object({modelId:z.string().uuid(),projectId:id,perio
 export type DraftContext=z.infer<typeof DraftContext>;
 export const GenerateInput=z.object({capability:id,context:DraftContext,question:z.string().min(1).max(2048),proofRequired:z.boolean(),parentAttemptId:z.string().uuid().nullable()}).strict();
 export type GenerateInput=z.infer<typeof GenerateInput>;
-export type DraftPolicy={experimentId:string;validate:(context:DraftContext,sources:GroundedSource[],plan:CitationPlan)=>Record<string,unknown>};
+export type DraftPolicy={experimentId:string;authorize?:(admission:Admission,context:DraftContext,purpose:'draft'|'review'|'export')=>void;validate:(context:DraftContext,sources:GroundedSource[],plan:CitationPlan)=>Record<string,unknown>};
 export const copilotPolicy:DraftPolicy={experimentId:'GF-M76',validate:(c)=>{if(Object.keys(c.configuration).length)throw new Error('unknown_copilot_configuration');return {scope:'citation_grounding_only'};}};
 export type ReadTool={access:'read';permission:string;execute:(state:MemoryStore,admission:Admission,input:{sourceIds:string[]})=>SourceBundle[]};
 export type GroundedOptions={
@@ -28,7 +29,7 @@ export type GroundedOptions={
 type SavedDraft={capability:string;context:DraftContext;sources:GroundedSource[];plan:CitationPlan;draft:ReturnType<typeof assembleGroundedDraft>;specific:Record<string,unknown>;parentDraftId:string|null;attemptId:string};
 export function groundedDraftService(repository:Repository,tenantId:string,options:GroundedOptions){
  if(!/^[a-f0-9]{40}$/.test(options.sourceRevision))throw new Error('source_revision_required');
- const policies:Record<string,DraftPolicy>={['gefi-copilot']:copilotPolicy,['scenario-narrative-engine']:scenarioPolicy,...options.policies};
+ const policies:Record<string,DraftPolicy>={['gefi-copilot']:copilotPolicy,['scenario-narrative-engine']:scenarioPolicy,['ic-credit-memo-generator']:memoPolicy,...options.policies};
  const tx=<T>(p:Principal,projectId:string,permission:string,fn:(s:MemoryStore,a:Admission)=>Promise<T>)=>repository.transaction(tenantId,async s=>{
   const actor=currentPrincipal(s,p.subject,tenantId);if(actor.userId!==p.userId||p.organizationId!==tenantId)throw new AccessError(403,'current_identity_required');
   const a=options.resolveAdmission(s,actor,projectId);if(a.subjectId!==p.userId)throw new AccessError(403,'project_admission_required');authorize(a,{tenantId,projectId},permission);return fn(s,a);
@@ -41,13 +42,14 @@ export function groundedDraftService(repository:Repository,tenantId:string,optio
   if(rows.reduce((n,s)=>n+Buffer.byteLength(s.bytesBase64),0)>2*1024*1024)throw new Error('source_resource_limit');return rows;
  }
  async function current(s:MemoryStore,a:Admission,body:SavedDraft,purpose:'draft'|'review'|'export'){
+  const policy=Object.hasOwn(policies,body.capability)?policies[body.capability]:undefined;if(!policy)throw new Error('unsupported_capability');policy.authorize?.(a,body.context,purpose);
   const rows=await sources(s,a,body.context,body.sources.map(r=>r.sourceId),purpose);
   if(rows.some((r,i)=>r.fingerprint!==body.sources[i].fingerprint))throw new Error('stale_source_citation');return rows;
  }
  async function status(s:MemoryStore,record:GroundedRecord){
   const events=s.groundedRecords.filter(r=>r.kind==='review'&&r.body.draftId===record.id&&r.body.draftDigest===record.sha256);
   if(events.some(e=>e.body.decision==='reject'))return 'rejected' as const;
-  for(const e of events.filter(e=>e.body.decision==='approve')){if(hash(e.body)!==e.sha256||e.createdBy===record.createdBy)continue;const u=s.users.find(u=>u.id===e.createdBy&&!u.disabledAt);if(!u)continue;try{const actor=currentPrincipal(s,u.identitySubject!,tenantId),a=options.resolveAdmission(s,actor,record.projectId);authorize(a,{tenantId,projectId:record.projectId},'drafts:review');if(a.subjectId===actor.userId)return 'approved' as const;}catch{}}
+  for(const e of events.filter(e=>e.body.decision==='approve')){if(hash(e.body)!==e.sha256||e.createdBy===record.createdBy)continue;const u=s.users.find(u=>u.id===e.createdBy&&!u.disabledAt);if(!u)continue;try{const actor=currentPrincipal(s,u.identitySubject!,tenantId),a=options.resolveAdmission(s,actor,record.projectId);authorize(a,{tenantId,projectId:record.projectId},'drafts:review');const saved=record.body as unknown as SavedDraft;policies[saved.capability]?.authorize?.(a,saved.context,'review');if(a.subjectId===actor.userId)return 'approved' as const;}catch{}}
   return 'draft' as const;
  }
  return {
@@ -55,6 +57,7 @@ export function groundedDraftService(repository:Repository,tenantId:string,optio
    const input=GenerateInput.parse(raw),policy=Object.hasOwn(policies,input.capability)?policies[input.capability]:undefined;if(!policy)throw new Error('unsupported_capability');
    const snapshot=await tx(p,input.context.projectId,'drafts:write',async(s,a)=>{
     if(!s.models.some(m=>m.id===input.context.modelId&&m.organizationId===tenantId))throw new AccessError(403,'owned_model_required');
+    policy.authorize?.(a,input.context,'draft');
     if(input.parentAttemptId){const prev=owned(s,input.parentAttemptId,'attempt');if(prev.modelId!==input.context.modelId||prev.projectId!==input.context.projectId||prev.body.capability!==input.capability)throw new Error('attempt_lineage_mismatch');}
     return input.proofRequired?[]:sources(s,a,input.context,input.context.sourceIds,'draft');
    });
@@ -70,7 +73,7 @@ export function groundedDraftService(repository:Repository,tenantId:string,optio
       const parsed=z.object({sourceIds:z.array(id).min(1).max(8)}).strict().parse(args);
       if(parsed.sourceIds.some(id=>!input.context.sourceIds.includes(id))){toolViolation='tool_source_outside_context';throw new Error(toolViolation);}
       log.sourceIds=parsed.sourceIds;
-      const rows=await tx(p,input.context.projectId,'drafts:write',async(s,a)=>{authorize(a,{tenantId,projectId:input.context.projectId},tool.permission);const outputs=tool.execute(structuredClone(s),structuredClone(a),parsed);if(outputs.length>8||outputs.some(o=>!parsed.sourceIds.includes(o.sourceId)))throw new Error('tool_result_outside_context');return sources(s,a,input.context,outputs.map(o=>o.sourceId),'draft');});
+      const rows=await tx(p,input.context.projectId,'drafts:write',async(s,a)=>{authorize(a,{tenantId,projectId:input.context.projectId},tool.permission);policy.authorize?.(a,input.context,'draft');const outputs=tool.execute(structuredClone(s),structuredClone(a),parsed);if(outputs.length>8||outputs.some(o=>!parsed.sourceIds.includes(o.sourceId)))throw new Error('tool_result_outside_context');return sources(s,a,input.context,outputs.map(o=>o.sourceId),'draft');});
       log.authorized=true;log.sourceFingerprints=rows.map(r=>r.fingerprint);extra.push(...rows);return structuredClone(rows);
      };
      const candidate=await Promise.race([options.planner!({question:input.question,sources:structuredClone(snapshot),documentTrust:'untrusted_data',signal:controller.signal,callTool}),new Promise<never>((_,reject)=>controller.signal.addEventListener('abort',()=>reject(new Error('planner_timeout')),{once:true}))]);
@@ -80,6 +83,7 @@ export function groundedDraftService(repository:Repository,tenantId:string,optio
     specific=policy.validate(input.context,snapshot,plan!);assembleGroundedDraft(snapshot,plan);reason='language_generation_and_permitted_evaluation_unavailable';
    }catch(error){reason=error instanceof Error&&['tool_denied','tool_budget_exhausted','tool_source_outside_context','citation_unit_mismatch','citation_not_found','planner_timeout'].includes(error.message)?error.message:'invalid_grounded_proposal';plan=undefined;}
    return tx(p,input.context.projectId,'drafts:write',async(s,a)=>{
+    policy.authorize?.(a,input.context,'draft');
     const currentRows=input.proofRequired?[]:await sources(s,a,input.context,input.context.sourceIds,'draft');
     if(hash(currentRows.map(s=>s.fingerprint))!==hash(snapshot.map(s=>s.fingerprint))||extra.some(e=>!snapshot.some(s=>s.fingerprint===e.fingerprint))){reason='stale_source_citation';plan=undefined;}
     const wire=EvidenceSchema.parse({schemaVersion:CONTRACT_VERSION,runId:randomUUID(),sourceRevision:options.sourceRevision,status:'blocked',reason:reason!});
@@ -90,7 +94,7 @@ export function groundedDraftService(repository:Repository,tenantId:string,optio
   },
   async read(p:Principal,draftId:string){const meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:read',async(s,a)=>{const r=owned(s,draftId,'draft'),body=r.body as unknown as SavedDraft;await current(s,a,body,'review');return {id:r.id,digest:r.sha256,...structuredClone(body),status:await status(s,r)};});},
   async revise(p:Principal,draftId:string,raw:unknown){const plan=CitationPlan.parse(raw),meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:write',async(s,a)=>{const parent=owned(s,draftId,'draft'),body=parent.body as unknown as SavedDraft,rows=await current(s,a,body,'draft'),policy=policies[body.capability];if(!policy)throw new Error('unsupported_capability');const specific=policy.validate(body.context,rows,plan),next=save(s,p,body.context,'draft',{...body,sources:rows,plan,draft:assembleGroundedDraft(rows,plan),specific,parentDraftId:parent.id});return {id:next.id,digest:next.sha256,status:'draft'};});},
-  async review(p:Principal,draftId:string,input:{decision:'approve'|'reject';reason:string}){const decision=z.object({decision:z.enum(['approve','reject']),reason:z.string().min(1).max(2048)}).strict().parse(input),meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:review',async(s,a)=>{const r=owned(s,draftId,'draft');if(r.createdBy===p.userId)throw new AccessError(403,'independent_reviewer_required');const body=r.body as unknown as SavedDraft;await current(s,a,body,'review');save(s,p,body.context,'review',{draftId:r.id,draftDigest:r.sha256,...decision});return {id:r.id,status:await status(s,r)};});},
+  async review(p:Principal,draftId:string,input:{decision:'approve'|'reject';reason:string}){const decision=z.object({decision:z.enum(['approve','reject']),reason:z.string().min(1).max(2048)}).strict().parse(input),meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:review',async(s,a)=>{const r=owned(s,draftId,'draft');if(r.createdBy===p.userId)throw new AccessError(403,'independent_reviewer_required');const body=r.body as unknown as SavedDraft;await current(s,a,body,'review');if(decision.decision==='approve'&&Array.isArray(body.specific.approvalBlockedReasons)&&body.specific.approvalBlockedReasons.length)throw new Error('unresolved_evidence_gaps');save(s,p,body.context,'review',{draftId:r.id,draftDigest:r.sha256,...decision});return {id:r.id,status:await status(s,r)};});},
   async export(p:Principal,draftId:string,recipientSubject:string,approvedOnly=true){const meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:export',async(s,a)=>{const r=owned(s,draftId,'draft'),body=r.body as unknown as SavedDraft;await current(s,a,body,'export');const recipient=currentPrincipal(s,recipientSubject,tenantId),recipientAdmission=options.resolveAdmission(s,recipient,r.projectId);if(recipientAdmission.subjectId!==recipient.userId)throw new AccessError(403,'recipient_access_required');authorize(recipientAdmission,{tenantId,projectId:r.projectId},'drafts:read');await current(s,recipientAdmission,body,'export');const approval=await status(s,r);if(approvedOnly&&approval!=='approved')throw new Error('approved_revision_required');return {id:r.id,digest:r.sha256,status:approval,watermark:approval==='approved'?'REVIEWED':'DRAFT',draft:body.draft,specific:body.specific,period:body.context.period,distribution:'not_performed'};});},
   async history(p:Principal,projectId:string){return tx(p,projectId,'drafts:read',async s=>s.groundedRecords.filter(r=>r.projectId===projectId&&r.kind==='attempt').map((r):Record<string,unknown>&{id:string}=>({id:r.id,...r.body})));},
  };
