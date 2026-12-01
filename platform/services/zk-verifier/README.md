@@ -59,3 +59,14 @@ HTTP failure-envelope checks plus client policy tests; no proof-required round
 was accepted. Session 01's branch must still be integrated into main, so the
 standalone verifier PR remains a draft. The named-backend/trusted-context v2
 contract remains a Session 02 proposal, not an enabled capability.
+
+## Current additive v2 integration
+
+PR218 is ready for review; its ready flag does not enable a backend. Session02's
+verifier-v2 contract is now approved. [PR231](https://github.com/GenerativeFinance/gefi/pull/231)
+implements actual resident numeric verification with independently fetched
+admissions. Session01 [dd86f44](https://github.com/GenerativeFinance/gefi/commit/dd86f44)
+retains seven actual PostgreSQL/API/native checks against native ea761a6. The
+v1 routes in this PR remain unavailable; numeric_statement_only /
+applicationBinding:not_proven cannot authorize a private application round.
+Earlier proposal/draft statements above describe the original evidence period.
