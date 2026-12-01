@@ -1,0 +1,35 @@
+{
+  "testedSourceRevision": "3676455318bd75a5924f93c1dbdc0f82d25c0980",
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "nativeArtifactSource": "PR231 platform/services/zk-verifier/evidence/v2-native/proof.bin generated on5b82975",
+  "artifactSha256": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+  "componentCases": 20,
+  "unitTests": 2,
+  "skipped": 0,
+  "coordinators": 6,
+  "clientInvocations": 38,
+  "uniqueProcesses": 44,
+  "runtime": {
+    "python": "3.11.14",
+    "ssl": "OpenSSL 3.5.4 30 Sep 2025",
+    "certificate_tool": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "wall_seconds": 2.7251454580000427
+  },
+  "communication": {
+    "client_application_bytes_sent": 10556,
+    "client_application_bytes_received": 3569
+  },
+  "artifacts": {
+    "report.json": "40c8b13e1f5ae8269017bf120fdb8affee269636d7d6f3b3201a4312ae2c3789",
+    "tests.txt": "d73162fed3b8650179910c569b2beff9b0099a1310cce4ec0f9058d2e61c6fd9"
+  },
+  "limits": [
+    "Transport component only. No native private Packet/key serialization contract exists at FZKML pin1a8192fb1552ae4e124ef305841e81f540079d43.",
+    "The128bytes are transported as a declared PUBLIC artifact. This harness does not verify their relation, aggregate private contributions or handle private witnesses.",
+    "Roles have distinct processes and certificate keys, but share one trusted host/filesystem; no host administrator, OS sandbox, remote deployment or collusion protection is established.",
+    "Release authorization and retries apply only to volatile public transport delivery. Restart discards state and fails old epochs closed; durable admission, accepted state and exposure history require Session01's owner adapter.",
+    "Communication counts actual JSON application bytes sent/received over TLS, excluding TLS records, certificates, TCP/IP headers and retransmissions.",
+    "No production privacy, DP, financial quality or payment approval is established."
+  ]
+}
