@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { CalculationRequest, CalculationResult } from "@gefi/schemas";
 export * from "./cash-flow.js";
+export * from "./runway.js";
 
 export type AssumptionMap = Record<string, number>;
 
