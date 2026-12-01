@@ -1,0 +1,32 @@
+source_path,owner,authority_path,decision,conflict,migration_task,issues
+api/openapi/_envelope.yaml,Shared contracts,platform/packages/schemas,requirements-only,bare JSON vs code/message/request_id and SSE/idempotency rules,MIG-04,#62
+api/openapi/auth.yaml,Identity/tenancy,platform/packages/schemas,requirements-only,/me and /orgs vs /auth/me and /organizations; demo vs verified identity,MIG-04,#58/#61
+api/openapi/backtesting.yaml,Evaluation,platform/packages/schemas,requirements-only,asynchronous backtests/SSE are not canonical implemented endpoints,MIG-04,#86/#84
+api/openapi/collab.yaml,Collaboration,platform/packages/schemas,requirements-only,mutable mock team state vs authorized versioned artifacts,MIG-04,#109/#83
+api/openapi/data-platform.yaml,Data contracts,platform/packages/schemas,requirements-only,dataset rights/snapshots vs demo provider revenue,MIG-04,#85
+api/openapi/devconsole.yaml,Jobs/releases,platform/packages/schemas,requirements-only,training jobs/deployments vs absent durable job/release contracts,MIG-04,#84/#83
+api/openapi/funding.yaml,Commerce,platform/packages/schemas,requirements-only,demo pledges/ROI vs unimplemented instruments and rewards,MIG-04,#110/#90
+api/openapi/insights.yaml,Grounded explanation,platform/packages/schemas,requirements-only,generated text and predictions vs deterministic calculation outputs,MIG-04,#66/#87
+api/openapi/learning.yaml,Learning content,platform/packages/schemas,requirements-only,mock certificates vs staged learning progress,MIG-04,#111
+api/openapi/marketplace.yaml,Catalogue/commerce,platform/packages/schemas,requirements-only,slug catalogue vs UUID model graphs; mock subscriptions vs entitlements,MIG-04,#81/#71
+api/openapi/models-runtime.yaml,Model/run lifecycle,platform/packages/schemas,requirements-only,slug /run job protocol vs modelId /calculations synchronous result,MIG-04,#72/#81
+api/openapi/notifications.yaml,Jobs/notifications,platform/packages/schemas,requirements-only,session-only alerts/SSE vs durable delivery and authorization,MIG-04,#84
+api/openapi/platform.yaml,Control API,platform/packages/schemas,requirements-only,API-key error/pagination contracts and audit-chain claims differ,MIG-04,#58/#83
+api/openapi/portfolio.yaml,Finance,platform/packages/schemas,requirements-only,mock holdings/risk vs no canonical portfolio engine,MIG-04,#86/#107
+api/openapi/rebalance.yaml,Finance,platform/packages/schemas,requirements-only,mock executions cannot become real trading,MIG-04,#86/#107
+api/openapi/regulator.yaml,Governance,platform/packages/schemas,requirements-only,demo audit resolution vs scoped immutable decisions,MIG-04,#83/#104
+api/openapi/reports.yaml,Reports,platform/packages/schemas,requirements-only,mock downloadable reports vs authorized versioned artifacts,MIG-04,#72/#108
+api/openapi/trading.yaml,Paper trading,platform/packages/schemas,requirements-only,mock orders/quotes vs no broker/live execution authority,MIG-04,#86/#107
+api/openapi/zkml.yaml,Proof/protocol adapters,platform/packages/schemas,requirements-only,same /federation/rounds path has incompatible payload/state/proof meaning,MIG-04,#62/#74/#75
+platform/packages/schemas/src,Shared contracts,platform/packages/schemas,retain,runtime Zod authority; complete OpenAPI/versioning remains #62,MIG-04,#62/#65
+platform/packages/schemas/openapi.yaml,Shared contracts,platform/packages/schemas,reconcile,partial OpenAPI omits implemented routes and most schemas,MIG-04,#62/#65
+platform/services/quant-engine/main.py,Quant research,platform/packages/schemas,adapt,Pydantic request and null unlimited runway differ from TS schema/-1,MIG-04,#62/#65
+platform/services/fl-coordinator/coordinator.py,Training/evaluation,platform/packages/schemas,adapt,snake_case/dataclass vs camelCase/TS; local demo not service isolation,MIG-04,#62/#65
+platform/services/fl-client/client.py,Participant computation,platform/packages/schemas,adapt,CLI commitment metadata not signed enrolled transport,MIG-04,#62/#65
+platform/services/secure-aggregation/src/main.rs,Protocol primitives,platform/packages/schemas,adapt,byte-XOR demo is not supported production numeric SecAgg,MIG-04,#62/#65
+platform/services/zk-prover/prove.py,Proof adapter,platform/packages/schemas,replace-stub,metadata artifact is not a valid workload proof,MIG-04,#62/#65
+platform/services/zk-verifier/src/main.rs,Proof verification,platform/packages/schemas,adapt,supported relations only; API acceptance is separate,MIG-04,#62/#65
+infrastructure/cloudflare/workers/api/src/index.ts,Transitional API,platform/packages/schemas,adapt,duplicate /v1 namespace; ok envelope and tenant IDs incompatible with canonical API,MIG-04,#62/#65
+infrastructure/cloudflare/packages/shared-types/src,Shared contracts,platform/packages/schemas,migrate,Cloudflare tenant/region/persona vocabulary not canonical organization contracts,MIG-04,#62/#65
+playground/packages/schemas,Shared contracts,platform/packages/schemas,requirements-only,playground-specific schema package cannot be shared by name alone,MIG-04,#62/#65
+legacy/shared,Archived requirements,platform/packages/schemas,requirements-only,old Drizzle/Postgres schema requires explicit ID/data migration,MIG-04,#62/#65

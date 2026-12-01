@@ -1,30 +1,19 @@
-/**
- * Differential-privacy primitives for federated rounds.
- *
- * Two operations:
- *
- *   1. **L2-clip** every per-example gradient before averaging. Bounds
- *      the sensitivity Δ of the per-participant update to `clipNorm`,
- *      regardless of how outlier-y a single training example was.
- *
- *   2. **Add Gaussian noise** of stddev `noiseMultiplier * clipNorm`
- *      to the clipped, summed gradients. Per the moments accountant
- *      (Abadi et al. 2016), this gives an (ε, δ)-DP guarantee with ε
- *      growing roughly as σ^-1 √T for T rounds.
- *
- * The noise PRNG is seeded so the 3-node consortium test is bitwise
- * reproducible. In production the node-agent reseeds from
- * `crypto.getRandomValues` every call and the seed is never persisted.
- */
-
+/** Seeded numerical SIMULATION only. It neither samples production privacy
+ * randomness nor computes an admission/accounting bound. */
+import {
+  SecurityCapabilityUnavailable,
+  validateReferenceVector,
+} from "./reference-assurance.js";
 import { gaussianFactory, mulberry32 } from "./prng.js";
 
 /**
- * Clip a vector to L2 norm `<= clipNorm`. If `clipNorm <= 0`, returns the
- * input unchanged (used to disable clipping in tests).
+ * Clip a bounded finite reference vector to L2 norm `<= clipNorm`.
+ * Invalid clipping bounds reject rather than silently disabling clipping.
  */
 export function l2Clip(v: Float64Array, clipNorm: number): Float64Array {
-  if (clipNorm <= 0) return v;
+  validateReferenceVector(v);
+  if (!Number.isFinite(clipNorm) || clipNorm <= 0 || clipNorm > 1e9)
+    throw new Error("invalid_clip_norm");
   let sq = 0;
   for (let i = 0; i < v.length; i++) sq += v[i]! * v[i]!;
   const norm = Math.sqrt(sq);
@@ -44,32 +33,40 @@ export interface AddNoiseInput {
 }
 
 /**
- * Add per-element Gaussian noise N(0, σ * clipNorm). When `noiseMultiplier`
- * is 0 the input is returned untouched (DP disabled).
+ * Deterministic Gaussian-shaped fixture perturbations with standard deviation
+ * noiseMultiplier * clipNorm. Zero leaves the fixture untouched; neither mode is DP.
  */
-export function addGaussianNoise(input: AddNoiseInput): Float64Array {
+export function simulateGaussianNoise(input: AddNoiseInput): Float64Array {
   const { vector, noiseMultiplier, clipNorm, seed } = input;
-  if (noiseMultiplier <= 0) return vector;
+  validateReferenceVector(vector);
+  if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff)
+    throw new Error("invalid_reference_seed");
+  if (
+    !Number.isFinite(noiseMultiplier) ||
+    noiseMultiplier < 0 ||
+    noiseMultiplier > 1000 ||
+    !Number.isFinite(clipNorm) ||
+    clipNorm <= 0 ||
+    clipNorm > 1e9
+  )
+    throw new Error("invalid_reference_noise_parameters");
+  if (noiseMultiplier === 0) return vector;
   const stddev = noiseMultiplier * clipNorm;
   const gauss = gaussianFactory(mulberry32(seed));
   const out = new Float64Array(vector.length);
-  for (let i = 0; i < vector.length; i++) out[i] = vector[i]! + gauss() * stddev;
+  for (let i = 0; i < vector.length; i++)
+    out[i] = vector[i]! + gauss() * stddev;
   return out;
 }
 
-/**
- * Apply DP-SGD to a per-participant update: clip, then add noise. The
- * orchestrator stamps the round's `(noiseMultiplier, clipNorm)` and the
- * node-agent calls this with its participant-id-derived seed so each
- * participant's noise is independent.
- */
-export function applyDpSgd(
+/** Simulate clipping plus seeded Gaussian-shaped numerical perturbations. */
+export function simulateDpSgd(
   update: Float64Array,
   noiseMultiplier: number,
   clipNorm: number,
   seed: number,
 ): Float64Array {
-  return addGaussianNoise({
+  return simulateGaussianNoise({
     vector: l2Clip(update, clipNorm),
     noiseMultiplier,
     clipNorm,
@@ -77,26 +74,50 @@ export function applyDpSgd(
   });
 }
 
-/**
- * Estimate (ε, δ) for `T` rounds at noise multiplier σ and sampling rate q.
- *
- * This is a *first-order* RDP→(ε,δ) conversion that's good enough for the
- * UI banner ("Round will spend ε ≈ 1.4"). For the actual privacy-budget
- * accounting that gates whether the round can run, the orchestrator
- * delegates to a full moments accountant in the compliance Worker.
- *
- * Formula: ε ≈ q √(2 T log(1/δ)) / σ. (Tight RDP composition is in the
- * compliance Worker; this is the bound we surface in the round-create
- * response so the developer doesn't have to model the accountant
- * themselves.)
- */
-export function estimateEpsilon(
+/** Legacy heuristic for public fixtures only; never a privacy bound or budget cost. */
+export function simulateEpsilonHeuristic(
   noiseMultiplier: number,
   rounds: number,
   delta: number,
   samplingRate: number,
 ): number {
-  if (noiseMultiplier <= 0) return Infinity;
+  if (
+    ![noiseMultiplier, rounds, delta, samplingRate].every(Number.isFinite) ||
+    noiseMultiplier < 0 ||
+    !Number.isSafeInteger(rounds) ||
+    rounds < 0 ||
+    rounds > 10000 ||
+    samplingRate <= 0 ||
+    samplingRate > 1
+  )
+    throw new Error("invalid_reference_heuristic_parameters");
   if (delta <= 0 || delta >= 1) throw new Error("delta_out_of_range");
-  return (samplingRate * Math.sqrt(2 * rounds * Math.log(1 / delta))) / noiseMultiplier;
+  if (noiseMultiplier === 0) return Infinity;
+  return (
+    (samplingRate * Math.sqrt(2 * rounds * Math.log(1 / delta))) /
+    noiseMultiplier
+  );
+}
+
+/** No production sampler/accountant is integrated in these reference functions. */
+export function addGaussianNoise(_input: AddNoiseInput): never {
+  throw new SecurityCapabilityUnavailable("privacy_sampler_unavailable");
+}
+export function applyDpSgd(
+  _update: Float64Array,
+  _noiseMultiplier: number,
+  _clipNorm: number,
+  _seed: number,
+): never {
+  throw new SecurityCapabilityUnavailable("private_training_unavailable");
+}
+export function estimateEpsilon(
+  _noiseMultiplier: number,
+  _rounds: number,
+  _delta: number,
+  _samplingRate: number,
+): never {
+  throw new SecurityCapabilityUnavailable(
+    "validated_privacy_accountant_unavailable",
+  );
 }
