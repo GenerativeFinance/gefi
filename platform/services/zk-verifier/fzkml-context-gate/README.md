@@ -22,7 +22,8 @@ sequence, parent model, policy, preprocessing, initialization, ordered roster
 member, roster weight, recipient key, issuer and authority. Each first rejects
 the old envelope at its context guard, **then still fails actual native proof
 verification after context/child/weight identifiers are recomputed**. This
-checks more than comparing a caller's supplied hash. For a policy mutation, the
+checks more than comparing a caller's supplied hash. Binding a policy ID does
+not evaluate its policy semantics or authorize the policy. For a policy mutation, the
 client also re-signs the rebound envelope: recipient validation reaches native
 verification and rejects the old proof before examining the stale private packet.
 
