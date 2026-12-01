@@ -53,3 +53,24 @@ branch-protection activation must wait for observed real check names and outcome
 The CI runner tests include a passing aggregate fixture and deliberate failures for
 nonzero exit, missing executable/report, stale revision/source, absent named suite,
 zero/skip-only collection and unavailable genuine-proof capability.
+
+## Reconciled continuation and genuine native gate
+
+Main 16a759a includes the web ES2020 target fix; the earlier ES2017 failure above
+is historical and must not be carried forward as a current failed result without
+rerunning it. #212 and #214 remain open; their dependency/runtime work is preserved.
+
+Manual tier `genuine` (also required by `release`) runs the actual Session 04
+builder/test/fixture when present in the selected candidate. It uses the separate
+upstream Python 3.11.14 / Rust 1.85.1 / uv 0.9.11 / maturin 1.8.3 CPU profile, not
+GeFi's newer Rust profile. Missing implementation/wheel, zero tests, skips or
+unavailable backend fail. No fixture bytes or keys are replaced by mocks. Only a
+normalized native summary is uploaded; private data/witness/key material is not.
+
+A local dependency validation against Session 04's exact PR216 candidate 8d95acb
+built a Linux wheel, passed its actual notice checker, 11 native adapter tests and
+a genuine public proof/tampering fixture. That result explicitly has
+sameCandidateCheckout=false. It cannot satisfy this application's release gate.
+The record is compliance/evidence/linux-native-2026-12-01.json; no production,
+private-round, DP, durable replay or financial approval follows. The initial
+read-only uv-cache installation failure is retained separately, not hidden.
