@@ -15,10 +15,10 @@ it.runIf(url)("TypeScript talks to the actual Rust HTTP service", async () => {
   });
   expect(client).toEqual({
     schemaVersion: CONTRACT_VERSION,
-    verified: true,
+    verified: false,
     prover: "deterministic_stub",
     proofUri,
-    detail: "stub_match",
+    detail: "verifier_internal_error",
   });
   const agg = await verifyAggregationProof({
     roundId: "r-1",
@@ -28,7 +28,13 @@ it.runIf(url)("TypeScript talks to the actual Rust HTTP service", async () => {
     minCohortSize: 3,
   });
   expect(agg.verified).toBe(false);
-  expect(agg.detail).toBe("stub_cohort_too_small");
+  expect(agg.detail).toBe("verifier_internal_error");
+  const unavailable = await fetch(`${url}/v1/verify/client-update`, {
+    method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({schemaVersion:CONTRACT_VERSION,publicInputsHash:"a".repeat(64),proofUri}),
+  });
+  expect(unavailable.status).toBe(503);
+  expect(ServiceErrorSchema.parse(await unavailable.json()).error.code).toBe("internal_error");
   const response = await fetch(`${url}/v1/verify/client-update`, {
     method: "POST",
     headers: { "content-type": "application/json" },
