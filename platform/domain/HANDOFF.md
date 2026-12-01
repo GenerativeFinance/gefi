@@ -1,0 +1,33 @@
+# Session 02 domain handoff
+
+Import the additive modules using `@gefi/schemas/domain/<module>`.
+`gefi.domain.v1` is an internal admission/evidence domain, not a replacement for
+Session #211's `gefi.contracts.v1` wire types or canonical FZKNUM serialization.
+Root schema exports, API composition, DB schema, financial engines and service
+implementations remain with their owners. The subpath export adds no dependency
+or lockfile change.
+
+## #81 registry
+
+`models.ts` exports ModelDefinition, ModelVersion, ArtifactIdentity,
+validateRegistry and capabilityResponse. catalogue.v1.json preserves 92 source IDs,
+slugs, names and category strings exactly once and links GF-M01–GF-M92. All remain
+planned/not_run with no executable capabilities. There are 45 distinct category
+strings in the actual source; no invented 24-family mapping is substituted.
+Narrow existing primitives (runway calculator, synthetic FL, proof simulations)
+are acknowledged but are not full implemented catalogue products.
+
+Definitions, executable versions, deployments and marketplace listings are
+separate identities. The registry file is version-controlled; durable admission,
+append-only model-version storage, tenant/project membership and routes must be
+integrated by Session 01. UI clients should consume these identities rather than
+infer capability from content badges. Session 03 supplies financial schemas/units.
+
+## Shared conventions
+
+common.ts supplies strict IDs/digests/statuses, a trusted Admission integration
+seam, immutable values and domain-separated SHA-256 canonical JSON. Decimal/wide
+numeric inputs must be explicit strings when exactness matters. This encoding is
+not FZKNUM serialization. Python/Rust domain producers must consume published
+vectors before claiming conformance. A caller-provided Admission is never trusted;
+Session 01 must construct it from verified identity and current server permissions.
