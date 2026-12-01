@@ -86,3 +86,10 @@ executable as a public fixture and cannot run as a production path.
 An installed Flower package does not establish network isolation. Genuine native
 proof artifacts remain in PR #216; context/replay upstream tests are tracked
 separately under #80.
+
+## Isolated transport follow-up
+
+[PR236](https://github.com/GenerativeFinance/gefi/pull/236) exercises actual separate
+roles over mutual TLS1.3 with public artifact bytes. It does not serialize private
+Packet/key material or establish a protected aggregation deployment. The native
+codec and durable owner release integration remain explicit #79 blockers.
