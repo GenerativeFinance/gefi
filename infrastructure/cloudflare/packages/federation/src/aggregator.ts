@@ -14,7 +14,8 @@
  */
 
 import type { PlaintextUpdate, MaskedUpdate } from "./types.js";
-import { aggregateMaskedUpdates } from "./secure-agg.js";
+import { simulateAggregateMaskedUpdates } from "./secure-agg.js";
+import { SecurityCapabilityUnavailable } from "./reference-assurance.js";
 
 const enc = new TextEncoder();
 
@@ -66,31 +67,31 @@ export function fedAvg(updates: PlaintextUpdate[]): Float64Array {
 export const fedProx = fedAvg;
 
 /**
- * Aggregate Bonawitz-masked updates. The masks cancel iff every cohort
+ * Simulate aggregation of public-seed fixture updates; no secure protocol is verified. The masks cancel iff every cohort
  * member submitted; if any didn't, callers must run `unmaskWithRecovery`
  * before this. The result is a *sum* — to recover the FedAvg weighted
  * mean we have to divide by Σ samples, which is supplied separately
  * because the masked updates carry the per-participant counts in a
  * non-aggregated channel.
  */
-export function aggregateAndAverage(
+export function simulateAggregateAndAverage(
   masked: MaskedUpdate[],
-): { aggregate: Float64Array; totalSamples: number } {
+): { aggregate: Float64Array; totalSamples: number; assurance: "simulated"; private: false } {
   if (masked.length === 0) throw new Error("no_updates");
   // Production: each masked vector is the participant's *(update_i * n_i)*
   // pre-multiplied by their sample count. The orchestrator divides the
   // summed result by Σ n_i to recover the FedAvg weighted mean. We
   // operate on the same convention here.
-  const sum = aggregateMaskedUpdates(masked.map((m) => m.masked));
+  const sum = simulateAggregateMaskedUpdates(masked.map((m) => m.masked));
   let total = 0;
   for (const m of masked) total += m.sampleCount;
   if (total === 0) {
     // Same edge-case as fedAvg above: return the unscaled sum.
-    return { aggregate: sum, totalSamples: 0 };
+    return { aggregate: sum, totalSamples: 0, assurance: "simulated", private: false };
   }
   const out = new Float64Array(sum.length);
   for (let i = 0; i < sum.length; i++) out[i] = sum[i]! / total;
-  return { aggregate: out, totalSamples: total };
+  return { aggregate: out, totalSamples: total, assurance: "simulated", private: false };
 }
 
 /**
@@ -135,3 +136,8 @@ export function linearMseLoss(
 // Suppress unused-var on `enc` — kept exported in case downstream
 // consumers want to canonicalise the aggregate via a string round-trip.
 void enc;
+
+/** A hash/fingerprint and cancelling public masks do not establish private aggregation. */
+export function aggregateAndAverage(_masked: MaskedUpdate[]): { aggregate: Float64Array; totalSamples: number } {
+  throw new SecurityCapabilityUnavailable("private_secure_aggregation_unavailable");
+}
