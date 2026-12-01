@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { fedAvg, aggregateAndAverage, aggregateFingerprint, linearMseLoss } from "./aggregator.js";
-import { applyDpSgd, l2Clip, addGaussianNoise, estimateEpsilon } from "./dp.js";
-import { DeterministicMaskSource, maskUpdate, aggregateMaskedUpdates, unmaskWithRecovery } from "./secure-agg.js";
+import { fedAvg, simulateAggregateAndAverage, aggregateFingerprint, linearMseLoss } from "./aggregator.js";
+import { simulateDpSgd, l2Clip, simulateGaussianNoise, simulateEpsilonHeuristic } from "./dp.js";
+import { DeterministicMaskSource, simulateMaskUpdate, simulateAggregateMaskedUpdates, simulateUnmaskWithRecovery } from "./secure-agg.js";
 import { tmcShapley } from "./shapley.js";
 import { mulberry32, gaussianFactory, seedFromString } from "./prng.js";
 import type { PlaintextUpdate } from "./types.js";
@@ -49,38 +49,38 @@ describe("dp", () => {
     expect(out[1]).toBeCloseTo(0.8, 10);
   });
 
-  it("addGaussianNoise with σ=0 returns input unchanged", () => {
+  it("simulateGaussianNoise with σ=0 returns input unchanged", () => {
     const v = new Float64Array([1, 2, 3]);
-    const out = addGaussianNoise({ vector: v, noiseMultiplier: 0, clipNorm: 1, seed: 42 });
+    const out = simulateGaussianNoise({ vector: v, noiseMultiplier: 0, clipNorm: 1, seed: 42 });
     expect(out).toBe(v);
   });
 
-  it("applyDpSgd is deterministic given the same seed", () => {
+  it("simulateDpSgd is deterministic given the same seed", () => {
     const v = new Float64Array([1, 2, 3, 4]);
-    const a = applyDpSgd(v, 0.5, 1.0, 7);
-    const b = applyDpSgd(v, 0.5, 1.0, 7);
+    const a = simulateDpSgd(v, 0.5, 1.0, 7);
+    const b = simulateDpSgd(v, 0.5, 1.0, 7);
     expect(Array.from(a)).toEqual(Array.from(b));
   });
 
-  it("applyDpSgd produces different outputs for different seeds", () => {
+  it("simulateDpSgd produces different outputs for different seeds", () => {
     const v = new Float64Array([1, 2, 3, 4]);
-    const a = applyDpSgd(v, 0.5, 1.0, 1);
-    const b = applyDpSgd(v, 0.5, 1.0, 2);
+    const a = simulateDpSgd(v, 0.5, 1.0, 1);
+    const b = simulateDpSgd(v, 0.5, 1.0, 2);
     expect(Array.from(a)).not.toEqual(Array.from(b));
   });
 
-  it("estimateEpsilon shrinks as σ grows", () => {
-    const e1 = estimateEpsilon(0.5, 100, 1e-5, 0.01);
-    const e2 = estimateEpsilon(2.0, 100, 1e-5, 0.01);
+  it("simulateEpsilonHeuristic shrinks as σ grows", () => {
+    const e1 = simulateEpsilonHeuristic(0.5, 100, 1e-5, 0.01);
+    const e2 = simulateEpsilonHeuristic(2.0, 100, 1e-5, 0.01);
     expect(e1).toBeGreaterThan(e2);
   });
 
-  it("estimateEpsilon returns Infinity for σ=0 (no DP)", () => {
-    expect(estimateEpsilon(0, 100, 1e-5, 0.01)).toBe(Infinity);
+  it("simulateEpsilonHeuristic returns Infinity for σ=0 (no DP)", () => {
+    expect(simulateEpsilonHeuristic(0, 100, 1e-5, 0.01)).toBe(Infinity);
   });
 });
 
-describe("secure-agg / Bonawitz", () => {
+describe("public-seed masking simulation", () => {
   it("DeterministicMaskSource gives sign-symmetric pairs (a,b) = -mask(b,a)", () => {
     const src = new DeterministicMaskSource();
     const m_ab = src.pairwiseMask("r1", "alice", "bob", 8);
@@ -97,10 +97,10 @@ describe("secure-agg / Bonawitz", () => {
     };
     const masked: Float64Array[] = [];
     for (const p of cohort) {
-      const r = await maskUpdate({ roundId: "r1", participantId: p, cohort, update: updates[p]! });
+      const r = await simulateMaskUpdate({ roundId: "r1", participantId: p, cohort, update: updates[p]! });
       masked.push(r.masked);
     }
-    const agg = aggregateMaskedUpdates(masked);
+    const agg = simulateAggregateMaskedUpdates(masked);
     for (let i = 0; i < 3; i++) {
       const expected = updates.alice![i]! + updates.bob![i]! + updates.carol![i]!;
       expect(agg[i]).toBeCloseTo(expected, 10);
@@ -115,10 +115,10 @@ describe("secure-agg / Bonawitz", () => {
       c: new Float64Array([3, 3, 3]),
     };
     // Only a + b submit; c drops out.
-    const ma = (await maskUpdate({ roundId: "r1", participantId: "a", cohort, update: updates.a! })).masked;
-    const mb = (await maskUpdate({ roundId: "r1", participantId: "b", cohort, update: updates.b! })).masked;
-    const partial = aggregateMaskedUpdates([ma, mb]);
-    const recovered = unmaskWithRecovery(partial, "r1", ["a", "b"], ["c"]);
+    const ma = (await simulateMaskUpdate({ roundId: "r1", participantId: "a", cohort, update: updates.a! })).masked;
+    const mb = (await simulateMaskUpdate({ roundId: "r1", participantId: "b", cohort, update: updates.b! })).masked;
+    const partial = simulateAggregateMaskedUpdates([ma, mb]);
+    const recovered = simulateUnmaskWithRecovery(partial, "r1", ["a", "b"], ["c"]);
     for (let i = 0; i < 3; i++) {
       expect(recovered[i]).toBeCloseTo(updates.a![i]! + updates.b![i]!, 10);
     }
@@ -126,13 +126,13 @@ describe("secure-agg / Bonawitz", () => {
 
   it("rejects self-not-in-cohort", async () => {
     await expect(
-      maskUpdate({ roundId: "r1", participantId: "x", cohort: ["a", "b"], update: new Float64Array([1]) }),
+      simulateMaskUpdate({ roundId: "r1", participantId: "x", cohort: ["a", "b"], update: new Float64Array([1]) }),
     ).rejects.toThrow("self_not_in_cohort");
   });
 
   it("rejects cohort of size 1", async () => {
     await expect(
-      maskUpdate({ roundId: "r1", participantId: "a", cohort: ["a"], update: new Float64Array([1]) }),
+      simulateMaskUpdate({ roundId: "r1", participantId: "a", cohort: ["a"], update: new Float64Array([1]) }),
     ).rejects.toThrow("cohort_too_small");
   });
 });
@@ -175,12 +175,12 @@ describe("aggregator / FedAvg", () => {
     ).toThrow("dim_mismatch");
   });
 
-  it("aggregateAndAverage divides masked sum by total samples", () => {
+  it("simulateAggregateAndAverage divides masked sum by total samples", () => {
     const masked = [
       { participantId: "a", tenantId: "t1", masked: new Float64Array([100, 200]), maskSumSha256: "x", sampleCount: 10 },
       { participantId: "b", tenantId: "t2", masked: new Float64Array([300, 400]), maskSumSha256: "y", sampleCount: 30 },
     ];
-    const r = aggregateAndAverage(masked);
+    const r = simulateAggregateAndAverage(masked);
     expect(r.totalSamples).toBe(40);
     expect(r.aggregate[0]).toBeCloseTo(10, 10); // (100+300)/40
     expect(r.aggregate[1]).toBeCloseTo(15, 10); // (200+400)/40
@@ -341,11 +341,11 @@ describe("3-node consortium round (integration)", () => {
       updates.map(async (u) => {
         const scaled = new Float64Array(u.vector.length);
         for (let i = 0; i < u.vector.length; i++) scaled[i] = u.vector[i]! * u.sampleCount;
-        const r = await maskUpdate({ roundId: "round-1", participantId: u.participantId, cohort, update: scaled });
+        const r = await simulateMaskUpdate({ roundId: "round-1", participantId: u.participantId, cohort, update: scaled });
         return { participantId: u.participantId, tenantId: u.tenantId, masked: r.masked, maskSumSha256: r.maskSumSha256, sampleCount: u.sampleCount };
       }),
     );
-    const agg = aggregateAndAverage(masked);
+    const agg = simulateAggregateAndAverage(masked);
     expect(agg.totalSamples).toBe(1000);
     for (let i = 0; i < 4; i++) {
       expect(agg.aggregate[i]).toBeCloseTo(reference[i]!, 10);
