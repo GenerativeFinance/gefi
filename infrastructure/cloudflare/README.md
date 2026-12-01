@@ -1,5 +1,13 @@
 # GeFi Cloudflare backend
 
+> **Current target: `platform/apps/web` (product/design) and `platform/apps/api`
+> (control API).** [ADR-0001](../../platform/docs/architecture/ADR-0001-canonical-platform.md) supersedes conflicting historical instructions
+> below. Preserve useful requirements and labeled fixtures; do not resume old
+> Jekyll/mock/independent-shell build queues as current product work. Transitional
+> security/maintenance fixes remain allowed. Historical completion is not
+> canonical implementation, deployment or accepted model/proof evidence.
+
+
 This is the Cloudflare-native backend for **GeFi.io**. It is a pnpm +
 Turborepo monorepo containing three Workers and a small set of shared
 packages. The Jekyll marketing site at the repo root (Task #1) talks to
