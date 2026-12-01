@@ -12,6 +12,7 @@ export type NumericalComponent = {
   catalogueExperimentId: string | null;
   algorithmVersion: string;
   engines: "typescript-python" | "python";
+  inputUnitField?: "cash" | "operating" | "performance";
 };
 
 const MoneyUnit = z.object({ currency: z.string().regex(/^[A-Z]{3}$/u), minorDigits: z.number().int().min(0).max(6) });
@@ -25,7 +26,7 @@ const Report = z.object({
   pythonVersion: z.string().min(1), nodeVersion: z.string().min(1).optional(),
   toleranceMinor: z.literal("0").optional(), moneyToleranceMinor: z.literal("0").optional(),
   cases: z.array(z.object({
-    id: Id, input: z.object({ cash: z.unknown().optional() }).loose(),
+    id: Id, input: z.looseObject({}),
     observed: Observation.optional(), observedTypeScript: Observation.optional(), observedPython: Observation.optional(),
   })).min(1),
 });
@@ -46,6 +47,7 @@ export async function recordNumericalConformance(
   if ((definition?.experimentId ?? null) !== component.catalogueExperimentId
       || body.modelDefinitionId !== expectedDefinition || body.modelVersionId !== component.id
       || body.parameters.algorithmVersion !== component.algorithmVersion || body.parameters.engines !== component.engines
+      || (body.parameters.inputUnitField ?? null) !== (component.inputUnitField ?? null)
       || body.parameters.scope !== NUMERICAL_CONFORMANCE_SCOPE || runId !== numericalConformanceId(component.id)
       || body.requestedAssurance !== "none") throw new Error("numerical_component_binding_mismatch");
   const reportBytes = input.reportBytes.slice();
@@ -60,7 +62,7 @@ export async function recordNumericalConformance(
 
   const units = report.cases.map((row) => {
     const observations = dual ? [row.observedTypeScript, row.observedPython] : [row.observed];
-    const inputUnits = MoneyUnit.parse(row.input.cash ?? row.input);
+    const inputUnits = MoneyUnit.parse(component.inputUnitField ? row.input[component.inputUnitField] : row.input);
     if (observations.some((observed) => !observed || (component.catalogueExperimentId
       ? observed.model !== component.catalogueExperimentId || observed.modelVersion !== component.algorithmVersion || observed.experimentStatus !== "not_run"
       : observed.numericsVersion !== component.algorithmVersion))) throw new Error("numerical_observation_binding_mismatch");

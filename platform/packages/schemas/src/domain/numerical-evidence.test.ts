@@ -13,13 +13,14 @@ const row = { id: "exact-cash", input: money, observedTypeScript: observed, obse
 const report = { sourceRevision: manifestBody.sourceRevision, scope: "partial_numerical_conformance", status: "passed",
   experimentStatus: "not_run", toleranceMinor: "0", nodeVersion: "v24.22.3", pythonVersion: "3.12.14", cases: [row] };
 
-async function setup() {
+async function setup(profile = component) {
   const runs = new ManifestRepository();
   const manifest = await runs.admit(admission, await buildManifest({ ...manifestBody, modelDefinitionId: "cashflow-core",
-    modelVersionId: component.id, parameters: { algorithmVersion: component.algorithmVersion, engines: component.engines,
-      nodeVersion: report.nodeVersion, pythonVersion: `Python ${report.pythonVersion}`, scope: NUMERICAL_CONFORMANCE_SCOPE } }));
-  const attempt = runs.attempt(admission, { id: "attempt", runId: numericalConformanceId(component.id), manifestId: manifest.manifestId, parentAttemptId: null, createdAt });
-  return { runs, link: { component, definition: undefined, manifestId: manifest.manifestId, attemptId: attempt.id, runId: attempt.runId, receivedAt: createdAt } };
+    modelVersionId: profile.id, parameters: { algorithmVersion: profile.algorithmVersion, engines: profile.engines,
+      nodeVersion: report.nodeVersion, pythonVersion: `Python ${report.pythonVersion}`, scope: NUMERICAL_CONFORMANCE_SCOPE,
+      inputUnitField: profile.inputUnitField ?? null } }));
+  const attempt = runs.attempt(admission, { id: "attempt", runId: numericalConformanceId(profile.id), manifestId: manifest.manifestId, parentAttemptId: null, createdAt });
+  return { runs, link: { component: profile, definition: undefined, manifestId: manifest.manifestId, attemptId: attempt.id, runId: attempt.runId, receivedAt: createdAt } };
 }
 const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value, null, 2));
 
@@ -56,4 +57,15 @@ it("rejects changed provenance, converted units, missing observations and experi
     await expect(recordNumericalConformance(runs, admission, { ...link, reportBytes: bytes(input) })).rejects.toThrow();
     expect(() => runs.receipt(admission, "attempt-numerics")).toThrow("not_found");
   }
+});
+
+it("requires the declared nested units even when the root has compatible units", async () => {
+  const { runs, link } = await setup({ ...component, inputUnitField: "operating" });
+  await expect(recordNumericalConformance(runs, admission, { ...link, reportBytes: bytes(report) })).rejects.toThrow();
+  const required = { ...report, cases: [{ ...row, input: { ...money, operating: { ...money, minorDigits: 0 } } }] };
+  await expect(recordNumericalConformance(runs, admission, { ...link, reportBytes: bytes(required) })).rejects.toThrow("numerical_unit_mismatch");
+  required.cases[0].input.operating.minorDigits = money.minorDigits;
+  const reportBytes = bytes(required);
+  const result = await recordNumericalConformance(runs, admission, { ...link, reportBytes });
+  expect(result.receipt.artifact.sha256).toBe(await bytesDigest(reportBytes));
 });

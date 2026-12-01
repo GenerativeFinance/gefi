@@ -10,18 +10,22 @@ import { NUMERICAL_CONFORMANCE_ROLE, NUMERICAL_CONFORMANCE_SCOPE, numericalConfo
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 
 type Profile = NumericalComponent & { fixture: string } & ({ reportVariable: string } | { module: string; entry: string; floatTolerance: number });
-const dual = (id: string, catalogueExperimentId: string | null, algorithmVersion: string, fixture: string, reportVariable: string): Profile =>
-  ({ id, catalogueExperimentId, algorithmVersion, engines: "typescript-python", fixture: `packages/calc/fixtures/${fixture}`, reportVariable });
-const pythonModel = (id: string, model: number, module: string, entry: string, floatTolerance = 0): Profile => ({
-  id, catalogueExperimentId: `GF-M${model}`, algorithmVersion: `${id}-1.0.0`, engines: "python", module, entry, floatTolerance,
-  fixture: `services/quant-engine/tests/${id === "re-underwriting" ? "real-estate" : id}-fixtures.json`,
+const dual = (id: string, catalogueExperimentId: string | null, algorithmVersion: string, fixture: string, reportVariable: string,
+  inputUnitField?: NumericalComponent["inputUnitField"]): Profile =>
+  ({ id, catalogueExperimentId, algorithmVersion, engines: "typescript-python", fixture: `packages/calc/fixtures/${fixture}`, reportVariable, inputUnitField });
+const pythonModel = (id: string, model: number, module: string, entry: string,
+  options: { floatTolerance?: number; fixtureName?: string; inputUnitField?: NumericalComponent["inputUnitField"] } = {}): Profile => ({
+  id, catalogueExperimentId: `GF-M${model}`, algorithmVersion: `${id}-1.0.0`, engines: "python", module, entry,
+  floatTolerance: options.floatTolerance ?? 0, inputUnitField: options.inputUnitField,
+  fixture: `services/quant-engine/tests/${options.fixtureName ?? id}-fixtures.json`,
 });
 const profiles = [
   dual("cashflow", null, "cashflow-1.0.0", "cash-flow-v1.json", "GEFI_NUMERICAL_REPORT"),
-  dual("runway", "GF-M38", "runway-1.0.0", "runway-v1.json", "GEFI_RUNWAY_REPORT"),
+  dual("runway", "GF-M38", "runway-1.0.0", "runway-v1.json", "GEFI_RUNWAY_REPORT", "cash"),
   dual("working-capital", "GF-M49", "working-capital-1.0.0", "working-capital-v1.json", "GEFI_WC_REPORT"),
   pythonModel("debt", 48, "debt", "debt_schedule"),
   pythonModel("startup", 31, "startup", "startup_model"),
+  pythonModel("financed-startup", 31, "financed_startup", "financed_startup_model", { inputUnitField: "operating" }),
   pythonModel("capital-budgeting", 41, "capital_budgeting", "capital_budget"),
   pythonModel("lease-buy", 47, "lease_buy", "lease_vs_buy"),
   pythonModel("vc-valuation", 32, "vc_valuation", "vc_valuation"),
@@ -29,9 +33,12 @@ const profiles = [
   pythonModel("waterfall", 35, "waterfall", "distribute_waterfall"),
   pythonModel("conversion", 36, "conversion", "convert_instruments"),
   pythonModel("fund-cash", 39, "fund_cash", "fund_cash_flow"),
-  pythonModel("fund-performance", 40, "fund_performance", "fund_performance", 1e-12),
+  pythonModel("fund-performance", 40, "fund_performance", "fund_performance", { floatTolerance: 1e-12 }),
+  pythonModel("fund-performance-sparse-irr", 40, "sparse_dated_returns", "fund_performance_with_sparse_irrs", {
+    fixtureName: "sparse-fund-performance", inputUnitField: "performance", floatTolerance: 1e-10,
+  }),
   pythonModel("project-finance", 42, "project_finance", "project_finance"),
-  pythonModel("re-underwriting", 46, "real_estate", "underwrite_acquisition", 1e-12),
+  pythonModel("re-underwriting", 46, "real_estate", "underwrite_acquisition", { fixtureName: "real-estate", floatTolerance: 1e-12 }),
 ];
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -84,7 +91,8 @@ async function run() {
     const definition = component.catalogueExperimentId ? byExperiment.get(component.catalogueExperimentId) : undefined;
     if (component.catalogueExperimentId && !definition) throw new Error(`unknown catalogue experiment ${component.catalogueExperimentId}`);
     const parameters = { algorithmVersion: component.algorithmVersion, engines: component.engines, nodeVersion: runtime.node, pythonVersion: runtime.python,
-      fixtureDigest: await bytesDigest(readFileSync(join(root, component.fixture))), scope: NUMERICAL_CONFORMANCE_SCOPE };
+      fixtureDigest: await bytesDigest(readFileSync(join(root, component.fixture))), scope: NUMERICAL_CONFORMANCE_SCOPE,
+      inputUnitField: component.inputUnitField ?? null };
     const manifest = await runs.admit(context, await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
       modelDefinitionId: definition?.id ?? "cashflow-core", modelVersionId: component.id,
       sourceRevision: before, sourceDigest, environmentDigest, engine, datasets: [], transforms: [],

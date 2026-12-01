@@ -77,7 +77,7 @@ read-only uv-cache installation failure is retained separately, not hidden.
 # Financial numerical conformance
 
 The manual `financial` tier runs the available Session 03 stack's counted
-TypeScript and Python suites, then writes all 15 owner fixture reports. To run
+TypeScript and Python suites, then writes all 17 owner fixture reports. To run
 the same adapter from `platform/` after a frozen install:
 
 ```sh
@@ -96,7 +96,10 @@ The manifest records the original fixture digest, source tree, runtime and
 approved component ID. The existing #73 envelope records synthetic fixture
 evidence by receipt. Its metric counts fixture cases. The original reports
 preserve minor-unit strings, exact ratios and unavailable states and remain in
-the run directory. CI publishes only the manifests, evidence and receipt
-metadata in `summary.json`. Catalogue experiments and proof/privacy remain
+the run directory. The financed startup and sparse dated IRR profiles have
+distinct algorithm IDs and declared nested currency/precision fields. Their
+reports retain accrued and paid liabilities, default-truncated horizons, all
+root alternatives, tagged IRR states and decimal-only rates. CI publishes only
+the manifests, evidence and receipt metadata in `summary.json`. Catalogue experiments and proof/privacy remain
 `not_run`. API migration and model-specific experiment acceptance have their
 own gates.
