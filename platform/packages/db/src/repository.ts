@@ -36,7 +36,7 @@ const tables = {
   roundManifests: "round_manifests", roundRoster: "round_roster", clientUpdates: "client_updates",
   updateCommitments: "update_commitments", aggregationCommitments: "aggregation_commitments",
   privacyBudgets: "privacy_budgets", budgetReservations: "budget_reservations",
-  proofArtifacts: "proof_artifacts", auditEvents: "audit_events", artifacts: "artifacts", toolChanges: "tool_changes",
+  proofArtifacts: "proof_artifacts", auditEvents: "audit_events", artifacts: "artifacts", toolChanges: "tool_changes", roundOperations:"round_operations", roundEffects:"round_effects", roundEvents:"round_events", exposureEvents:"exposure_events",
 } as const;
 type Key = keyof typeof tables;
 type Row = Record<string, unknown> & { id: string };
@@ -80,7 +80,17 @@ export function postgresRepository(connectionString: string): Repository {
             if (old.get(row.id) === JSON.stringify(row)) continue;
             // No destructive snapshot replacement: only changed/new rows are written.
             if (old.has(row.id)) {
-              await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id}`;
+              if (key === "roundOperations") {
+                const previous = JSON.parse(old.get(row.id)!) as { revision: number };
+                const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and revision = ${previous.revision} returning id`;
+                if (updated.length !== 1) throw new Error("operation_revision_conflict");
+              } else if (key === "roundEffects") {
+                const previous = JSON.parse(old.get(row.id)!) as { state: string; attempts: number; leaseToken: string | null };
+                const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and state = ${previous.state} and attempts = ${previous.attempts} and lease_token is not distinct from ${previous.leaseToken} returning id`;
+                if (updated.length !== 1) throw new Error("effect_lease_conflict");
+              } else {
+                await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id}`;
+              }
             } else {
               // An ID collision must fail, never overwrite a row outside this tenant.
               await sql`insert into ${sql(table)} ${sql(row)}`;

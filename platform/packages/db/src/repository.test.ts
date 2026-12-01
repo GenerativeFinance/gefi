@@ -101,7 +101,8 @@ describe.skipIf(!url)("PostgreSQL durable runtime (dedicated *_test database)", 
     expect(duplicate.status).toBe(409);
     const aggregate = () => `/federation/rounds/${roundId}/aggregate`;
     const results = await Promise.all([request(18871, aggregate(), {}), request(18872, aggregate(), {})]);
-    expect(results.map(r => r.status).sort()).toEqual([200,409]);
+    expect(results.some(r=>r.status===200)).toBe(true);
+    expect(results.every(r=>[200,202].includes(r.status))).toBe(true);
     expect((await request(18872, `/models/${modelId}/privacy-budget`)).body).toMatchObject({ epsilonSpent: 0.75, epsilonReserved: 0 });
     await stop(first); await stop(second);
     const restarted = await start(18871);
@@ -181,7 +182,7 @@ describe.skipIf(!restoreUrl || !url)("restored accepted-state snapshot", () => {
         return normalize(state);
       });
       expect(actual).toEqual(expected);
-      expect((await admin`select count(*)::int as count from drizzle.__drizzle_migrations`)[0].count).toBe(6);
+      expect((await admin`select count(*)::int as count from drizzle.__drizzle_migrations`)[0].count).toBe(7);
     } finally { await source.close(); await restored.close(); await admin.end(); }
   });
 });

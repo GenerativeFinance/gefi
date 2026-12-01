@@ -31,6 +31,9 @@ TEST_CONTRIBUTION_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/g
 docker exec "$container" createdb -U gefi gefi_tools_test
 TEST_TOOL_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tools_test" \
   pnpm --filter @gefi/db exec vitest run tests/tools.test.ts -t 'durable financial tool lifecycle'
+docker exec "$container" createdb -U gefi gefi_acceptance_test
+TEST_ACCEPTANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_acceptance_test" \
+  pnpm --filter @gefi/db exec vitest run tests/acceptance.test.ts -t 'durable round acceptance and exposure'
 # Verify durable rows survive a database restart, as well as API process restarts.
 docker restart "$container" >/dev/null
 for attempt in $(seq 1 60); do
@@ -56,4 +59,10 @@ docker exec -i "$container" pg_restore -U gefi -d gefi_tools_restored_test --exi
 TEST_TOOL_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tools_test" \
 RESTORE_TOOL_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tools_restored_test" \
   pnpm --filter @gefi/db exec vitest run tests/tools.test.ts -t 'restored tool lifecycle'
+docker exec "$container" pg_dump -U gefi -d gefi_acceptance_test -Fc > "$artifacts/acceptance.dump"
+docker exec "$container" createdb -U gefi gefi_acceptance_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_acceptance_restored_test --exit-on-error < "$artifacts/acceptance.dump"
+TEST_ACCEPTANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_acceptance_test" \
+RESTORE_ACCEPTANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_acceptance_restored_test" \
+  pnpm --filter @gefi/db exec vitest run tests/acceptance.test.ts -t 'restored acceptance and exposure journal'
 printf 'PASS: migration, restart, concurrent acceptance, tenant invariants, and restore fixture\n'
