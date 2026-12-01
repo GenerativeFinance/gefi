@@ -64,6 +64,8 @@ export type MemoryRound = {
 };
 
 export type MemoryClientUpdate = {
+  contributionDigest?: string | null;
+  signedContextDigest?: string | null;
   id: string;
   roundId: string;
   participantId: string;
@@ -117,7 +119,8 @@ export type MemoryStore = {
   aggregationCommitments: MemoryAggregationCommitment[];
   proofArtifacts: MemoryProof[];
   auditEvents: MemoryAudit[];
-  participants: unknown[];
+  participants: MemoryParticipant[];
+  roundRoster: MemoryRosterEntry[];
 };
 
 export function createMemoryStore(): MemoryStore {
@@ -140,6 +143,7 @@ export function createMemoryStore(): MemoryStore {
     proofArtifacts: [],
     auditEvents: [],
     participants: [],
+    roundRoster: [],
   };
 }
 
@@ -170,3 +174,6 @@ export type MemoryAggregationCommitment = {
 
 export type MemoryUser = { id: string; email: string; displayName: string; identitySubject: string | null; disabledAt: Date | null; createdAt: Date };
 export type MemoryMembership = { id: string; organizationId: string; userId: string; role: string; createdAt: Date };
+
+export type MemoryParticipant = { id:string; organizationId:string; displayName:string; publicKey:string; status:string; createdAt:Date };
+export type MemoryRosterEntry = { id:string; roundId:string; participantId:string; publicKey:string; policyHash:string; createdAt:Date };

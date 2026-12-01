@@ -33,7 +33,7 @@ const tables = {
   organizations: "organizations", users: "users", memberships: "memberships", models: "models", modelVersions: "model_versions",
   scenarios: "scenarios", assumptions: "assumptions", calculations: "calculations",
   participants: "participants", trainingRounds: "training_rounds",
-  roundManifests: "round_manifests", clientUpdates: "client_updates",
+  roundManifests: "round_manifests", roundRoster: "round_roster", clientUpdates: "client_updates",
   updateCommitments: "update_commitments", aggregationCommitments: "aggregation_commitments",
   privacyBudgets: "privacy_budgets", budgetReservations: "budget_reservations",
   proofArtifacts: "proof_artifacts", auditEvents: "audit_events",
@@ -41,7 +41,7 @@ const tables = {
 type Key = keyof typeof tables;
 type Row = Record<string, unknown> & { id: string };
 const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
-const roundChildren = new Set<Key>(["roundManifests", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
+const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
 
 export function postgresRepository(connectionString: string): Repository {
   const client = postgres(connectionString, { max: 10, transform: postgres.camel });

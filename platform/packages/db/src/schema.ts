@@ -138,6 +138,8 @@ export const trainingRounds = pgTable("training_rounds", {
 });
 
 export const clientUpdates = pgTable("client_updates", {
+  contributionDigest: text("contribution_digest"),
+  signedContextDigest: text("signed_context_digest"),
   id: uuid("id").primaryKey().defaultRandom(),
   roundId: uuid("round_id")
     .notNull()
@@ -235,3 +237,13 @@ export const budgetReservations = pgTable("budget_reservations", {
   status: text("status").notNull().default("reserved"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** A round's approved identities/keys are fixed at admission; no silent shrink. */
+export const roundRoster = pgTable("round_roster", {
+ id: uuid("id").primaryKey().defaultRandom(),
+ roundId: uuid("round_id").notNull().references(() => trainingRounds.id),
+ participantId: uuid("participant_id").notNull().references(() => participants.id),
+ publicKey: text("public_key").notNull(),
+ policyHash: text("policy_hash").notNull(),
+ createdAt: timestamp("created_at", {withTimezone:true}).notNull().defaultNow(),
+}, t => [uniqueIndex("roster_round_participant").on(t.roundId,t.participantId)]);
