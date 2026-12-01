@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 
 def assert_subset(expected, observed, tolerance):
@@ -39,9 +40,11 @@ def main():
         raise ValueError("no numerical cases collected")
     rows = []
     for case in fixtures["cases"]:
+        started = time.perf_counter()
         observed = function(case["input"])
+        elapsed = time.perf_counter() - started
         assert_subset(case["expected"], observed, args.float_tolerance)
-        rows.append({**case, "observed": observed})
+        rows.append({**case, "observed": observed, "executionWallSeconds": elapsed})
     output = {
         "scope": "partial_numerical_fixture_evidence",
         "status": "passed",
