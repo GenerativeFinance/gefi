@@ -27,6 +27,9 @@ for attempt in $(seq 1 60); do
   sleep 1
 done
 docker exec "$container" pg_isready -h 127.0.0.1 -U gefi
+# Docker can reassign an ephemeral host port when the container restarts.
+port=$(docker port "$container" 5432/tcp | sed 's/.*://')
+export TEST_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_test"
 # pg_dump uses a consistent MVCC snapshot of all tables (including migrations).
 docker exec "$container" pg_dump -U gefi -d gefi_test -Fc > "$artifacts/accepted-state.dump"
 docker exec "$container" createdb -U gefi gefi_restored_test
