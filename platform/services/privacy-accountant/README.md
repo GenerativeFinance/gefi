@@ -138,3 +138,9 @@ not end-to-end training, transport, proof or platform scalability measurements.
 
 Refs #64: the issue stays open for the sampler, persistence/admission integration,
 concurrency/restart validation and truthful UI/API capability enforcement.
+
+## Current durable service handoff
+
+See [INTEGRATION.md](INTEGRATION.md) for the accepted Session01 whole-scope
+reservation/disclosure mapping and inspected actual process-crash/PostgreSQL
+evidence. Production sampling remains unavailable; this package has no ledger.
