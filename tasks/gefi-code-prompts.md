@@ -1,4 +1,12 @@
 # GeFi — Claude Code prompts queue (execution order)
+
+> **Current target: `platform/apps/web` (product/design) and `platform/apps/api`
+> (control API).** [ADR-0001](../platform/docs/architecture/ADR-0001-canonical-platform.md) supersedes conflicting historical instructions
+> below. Preserve useful requirements and labeled fixtures; do not resume old
+> Jekyll/mock/independent-shell build queues as current product work. Transitional
+> security/maintenance fixes remain allowed. Historical completion is not
+> canonical implementation, deployment or accepted model/proof evidence.
+
 _Every Claude Code prompt from gefi-prompt-pack.md, pulled onto its own queue in the order this
 session executes them: (1) remaining BUILD-LEDGER surfaces, priority order; (2) UI-FOLLOWUP-LEDGER
 200-series; (3) UI-FOLLOWUP-LEDGER 300-series. Decision tasks (233, 321) have no Code prompt and are
