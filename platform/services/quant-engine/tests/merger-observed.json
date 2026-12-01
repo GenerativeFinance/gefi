@@ -1,0 +1,968 @@
+{
+  "scope": "partial_numerical_fixture_evidence",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "91534c14055df0b589fecd3442f3af8627dd6509",
+  "pythonVersion": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "floatAbsoluteTolerance": 0,
+  "moneyToleranceMinor": "0",
+  "cases": [
+    {
+      "id": "cash-deal",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodStart": "2026-01-01",
+        "periodEndExclusive": "2027-01-01",
+        "closingDate": "2026-01-01",
+        "transactionPolicy": "new_100pct_acquisition_all_fees_expensed_no_tax_inference",
+        "buyer": {
+          "cashMinor": "500",
+          "otherAssetsMinor": "500",
+          "debtMinor": "200",
+          "otherLiabilitiesMinor": "100",
+          "equityMinor": "700",
+          "units": "100",
+          "unitPriceNumerator": "10",
+          "unitPriceDenominator": "1",
+          "fullPeriodNetIncomeMinor": "100",
+          "fullPeriodOperatingCashFlowMinor": "120"
+        },
+        "target": {
+          "bookAssetsMinor": "200",
+          "bookLiabilitiesMinor": "50",
+          "bookEquityMinor": "150",
+          "fullPeriodNetIncomeMinor": "40",
+          "fullPeriodOperatingCashFlowMinor": "60"
+        },
+        "allocation": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "valuationDate": "2026-01-01",
+          "amortizationStartDate": "2026-01-01",
+          "horizonMonths": 12,
+          "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+          "cashConsiderationMinor": "300",
+          "stockFairValueMinor": "0",
+          "contingentFairValueMinor": "0",
+          "noncontrollingFairValueMinor": "0",
+          "previousInterestFairValueMinor": "0",
+          "transactionExpenseMinor": "10",
+          "deferredTaxLiabilityMinor": "0",
+          "assets": [
+            {
+              "id": "cash",
+              "fairValueMinor": "40",
+              "taxBaseMinor": "40",
+              "amortizationPolicy": "none",
+              "usefulLifeMonths": null
+            },
+            {
+              "id": "plant",
+              "fairValueMinor": "160",
+              "taxBaseMinor": "160",
+              "amortizationPolicy": "none",
+              "usefulLifeMonths": null
+            }
+          ],
+          "liabilities": [
+            {
+              "id": "debt",
+              "fairValueMinor": "50"
+            }
+          ]
+        },
+        "cashAssetIds": [
+          "cash"
+        ],
+        "debtLiabilityIds": [
+          "debt"
+        ],
+        "newDebtMinor": "100",
+        "existingCashUseMinor": "215",
+        "financingFeesMinor": "5",
+        "afterTaxInterestRatePpmPerPeriod": 100000,
+        "afterTaxCashYieldPpmPerPeriod": 20000,
+        "fullPeriodAfterTaxSynergyMinor": "20",
+        "fullPeriodAfterTaxStepupAmortizationMinor": "10"
+      },
+      "expected": {
+        "closingBalanceSheet": {
+          "cashMinor": "325",
+          "otherAssetsMinor": "810",
+          "debtMinor": "350",
+          "equityMinor": "685",
+          "residualMinor": "0"
+        },
+        "proFormaNetIncomeExactMinor": {
+          "numerator": "1207",
+          "denominator": "10"
+        },
+        "closingUnitsExact": {
+          "numerator": "100",
+          "denominator": "1"
+        }
+      },
+      "observed": {
+        "model": "GF-M21",
+        "modelVersion": "merger-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "ownedPeriodFraction": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "purchaseAllocation": {
+          "model": "GF-M28",
+          "modelVersion": "purchase-allocation-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "considerationMinor": "300",
+          "measurementTotalMinor": "300",
+          "netIdentifiableAssetsMinor": "150",
+          "signedResidualMinor": "150",
+          "goodwillMinor": "150",
+          "bargainAmountRequiringReviewMinor": "0",
+          "allocationResidualMinor": "0",
+          "assets": [
+            {
+              "id": "cash",
+              "fairValueMinor": "40",
+              "schedule": [
+                {
+                  "date": "2026-01-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-02-28",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-03-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-04-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-05-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-06-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-07-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-08-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-09-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-10-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-11-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-12-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                }
+              ],
+              "amortizationResidualMinor": "0"
+            },
+            {
+              "id": "plant",
+              "fairValueMinor": "160",
+              "schedule": [
+                {
+                  "date": "2026-01-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-02-28",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-03-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-04-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-05-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-06-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-07-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-08-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-09-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-10-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-11-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-12-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                }
+              ],
+              "amortizationResidualMinor": "0"
+            }
+          ],
+          "amortizationByMonthMinor": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "transactionExpenseExcludedFromConsiderationMinor": "10",
+          "unresolvedValuationIds": [],
+          "computationStatus": "computed_provisional",
+          "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+        },
+        "computationStatus": "computed_provisional",
+        "fundingGapMinor": "0",
+        "sourcesMinor": "315",
+        "cashUsesMinor": "315",
+        "retainedFinancingCashMinor": "0",
+        "sourcesUsesResidualMinor": "0",
+        "closingBalanceSheet": {
+          "cashMinor": "325",
+          "otherAssetsMinor": "810",
+          "debtMinor": "350",
+          "otherLiabilitiesMinor": "100",
+          "equityMinor": "685",
+          "residualMinor": "0"
+        },
+        "newUnitsExact": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "closingUnitsExact": {
+          "numerator": "100",
+          "denominator": "1"
+        },
+        "weightedAverageUnitsExact": {
+          "numerator": "100",
+          "denominator": "1"
+        },
+        "proFormaNetIncomeExactMinor": {
+          "numerator": "1207",
+          "denominator": "10"
+        },
+        "proFormaNetIncomeMinor": "121",
+        "proFormaOperatingCashFlowExactMinor": {
+          "numerator": "1707",
+          "denominator": "10"
+        },
+        "netIncomeToOperatingCashBridgeMinor": {
+          "numerator": "50",
+          "denominator": "1"
+        },
+        "periodFinancingExpenseExactMinor": {
+          "numerator": "143",
+          "denominator": "10"
+        },
+        "assumptionsStatus": "synergies_and_policy_inputs_not_observed_outcomes"
+      },
+      "executionWallSeconds": 0.0002314590019523166
+    },
+    {
+      "id": "stock-deal",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodStart": "2026-01-01",
+        "periodEndExclusive": "2027-01-01",
+        "closingDate": "2026-01-01",
+        "transactionPolicy": "new_100pct_acquisition_all_fees_expensed_no_tax_inference",
+        "buyer": {
+          "cashMinor": "500",
+          "otherAssetsMinor": "500",
+          "debtMinor": "200",
+          "otherLiabilitiesMinor": "100",
+          "equityMinor": "700",
+          "units": "100",
+          "unitPriceNumerator": "10",
+          "unitPriceDenominator": "1",
+          "fullPeriodNetIncomeMinor": "100",
+          "fullPeriodOperatingCashFlowMinor": "120"
+        },
+        "target": {
+          "bookAssetsMinor": "200",
+          "bookLiabilitiesMinor": "50",
+          "bookEquityMinor": "150",
+          "fullPeriodNetIncomeMinor": "40",
+          "fullPeriodOperatingCashFlowMinor": "60"
+        },
+        "allocation": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "valuationDate": "2026-01-01",
+          "amortizationStartDate": "2026-01-01",
+          "horizonMonths": 12,
+          "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+          "cashConsiderationMinor": "0",
+          "stockFairValueMinor": "300",
+          "contingentFairValueMinor": "0",
+          "noncontrollingFairValueMinor": "0",
+          "previousInterestFairValueMinor": "0",
+          "transactionExpenseMinor": "10",
+          "deferredTaxLiabilityMinor": "0",
+          "assets": [
+            {
+              "id": "cash",
+              "fairValueMinor": "40",
+              "taxBaseMinor": "40",
+              "amortizationPolicy": "none",
+              "usefulLifeMonths": null
+            },
+            {
+              "id": "plant",
+              "fairValueMinor": "160",
+              "taxBaseMinor": "160",
+              "amortizationPolicy": "none",
+              "usefulLifeMonths": null
+            }
+          ],
+          "liabilities": [
+            {
+              "id": "debt",
+              "fairValueMinor": "50"
+            }
+          ]
+        },
+        "cashAssetIds": [
+          "cash"
+        ],
+        "debtLiabilityIds": [
+          "debt"
+        ],
+        "newDebtMinor": "0",
+        "existingCashUseMinor": "15",
+        "financingFeesMinor": "5",
+        "afterTaxInterestRatePpmPerPeriod": 100000,
+        "afterTaxCashYieldPpmPerPeriod": 20000,
+        "fullPeriodAfterTaxSynergyMinor": "20",
+        "fullPeriodAfterTaxStepupAmortizationMinor": "10"
+      },
+      "expected": {
+        "closingBalanceSheet": {
+          "cashMinor": "525",
+          "equityMinor": "985",
+          "residualMinor": "0"
+        },
+        "newUnitsExact": {
+          "numerator": "30",
+          "denominator": "1"
+        }
+      },
+      "observed": {
+        "model": "GF-M21",
+        "modelVersion": "merger-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "ownedPeriodFraction": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "purchaseAllocation": {
+          "model": "GF-M28",
+          "modelVersion": "purchase-allocation-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "considerationMinor": "300",
+          "measurementTotalMinor": "300",
+          "netIdentifiableAssetsMinor": "150",
+          "signedResidualMinor": "150",
+          "goodwillMinor": "150",
+          "bargainAmountRequiringReviewMinor": "0",
+          "allocationResidualMinor": "0",
+          "assets": [
+            {
+              "id": "cash",
+              "fairValueMinor": "40",
+              "schedule": [
+                {
+                  "date": "2026-01-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-02-28",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-03-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-04-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-05-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-06-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-07-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-08-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-09-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-10-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-11-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-12-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                }
+              ],
+              "amortizationResidualMinor": "0"
+            },
+            {
+              "id": "plant",
+              "fairValueMinor": "160",
+              "schedule": [
+                {
+                  "date": "2026-01-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-02-28",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-03-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-04-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-05-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-06-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-07-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-08-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-09-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-10-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-11-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-12-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                }
+              ],
+              "amortizationResidualMinor": "0"
+            }
+          ],
+          "amortizationByMonthMinor": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "transactionExpenseExcludedFromConsiderationMinor": "10",
+          "unresolvedValuationIds": [],
+          "computationStatus": "computed_provisional",
+          "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+        },
+        "computationStatus": "computed_provisional",
+        "fundingGapMinor": "0",
+        "sourcesMinor": "15",
+        "cashUsesMinor": "15",
+        "retainedFinancingCashMinor": "0",
+        "sourcesUsesResidualMinor": "0",
+        "closingBalanceSheet": {
+          "cashMinor": "525",
+          "otherAssetsMinor": "810",
+          "debtMinor": "250",
+          "otherLiabilitiesMinor": "100",
+          "equityMinor": "985",
+          "residualMinor": "0"
+        },
+        "newUnitsExact": {
+          "numerator": "30",
+          "denominator": "1"
+        },
+        "closingUnitsExact": {
+          "numerator": "130",
+          "denominator": "1"
+        },
+        "weightedAverageUnitsExact": {
+          "numerator": "130",
+          "denominator": "1"
+        },
+        "proFormaNetIncomeExactMinor": {
+          "numerator": "1347",
+          "denominator": "10"
+        },
+        "proFormaNetIncomeMinor": "135",
+        "proFormaOperatingCashFlowExactMinor": {
+          "numerator": "1847",
+          "denominator": "10"
+        },
+        "netIncomeToOperatingCashBridgeMinor": {
+          "numerator": "50",
+          "denominator": "1"
+        },
+        "periodFinancingExpenseExactMinor": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "assumptionsStatus": "synergies_and_policy_inputs_not_observed_outcomes"
+      },
+      "executionWallSeconds": 7.870799890952185e-05
+    },
+    {
+      "id": "mixed-deal",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodStart": "2026-01-01",
+        "periodEndExclusive": "2027-01-01",
+        "closingDate": "2026-01-01",
+        "transactionPolicy": "new_100pct_acquisition_all_fees_expensed_no_tax_inference",
+        "buyer": {
+          "cashMinor": "500",
+          "otherAssetsMinor": "500",
+          "debtMinor": "200",
+          "otherLiabilitiesMinor": "100",
+          "equityMinor": "700",
+          "units": "100",
+          "unitPriceNumerator": "10",
+          "unitPriceDenominator": "1",
+          "fullPeriodNetIncomeMinor": "100",
+          "fullPeriodOperatingCashFlowMinor": "120"
+        },
+        "target": {
+          "bookAssetsMinor": "200",
+          "bookLiabilitiesMinor": "50",
+          "bookEquityMinor": "150",
+          "fullPeriodNetIncomeMinor": "40",
+          "fullPeriodOperatingCashFlowMinor": "60"
+        },
+        "allocation": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "valuationDate": "2026-01-01",
+          "amortizationStartDate": "2026-01-01",
+          "horizonMonths": 12,
+          "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+          "cashConsiderationMinor": "150",
+          "stockFairValueMinor": "150",
+          "contingentFairValueMinor": "0",
+          "noncontrollingFairValueMinor": "0",
+          "previousInterestFairValueMinor": "0",
+          "transactionExpenseMinor": "10",
+          "deferredTaxLiabilityMinor": "0",
+          "assets": [
+            {
+              "id": "cash",
+              "fairValueMinor": "40",
+              "taxBaseMinor": "40",
+              "amortizationPolicy": "none",
+              "usefulLifeMonths": null
+            },
+            {
+              "id": "plant",
+              "fairValueMinor": "160",
+              "taxBaseMinor": "160",
+              "amortizationPolicy": "none",
+              "usefulLifeMonths": null
+            }
+          ],
+          "liabilities": [
+            {
+              "id": "debt",
+              "fairValueMinor": "50"
+            }
+          ]
+        },
+        "cashAssetIds": [
+          "cash"
+        ],
+        "debtLiabilityIds": [
+          "debt"
+        ],
+        "newDebtMinor": "100",
+        "existingCashUseMinor": "65",
+        "financingFeesMinor": "5",
+        "afterTaxInterestRatePpmPerPeriod": 100000,
+        "afterTaxCashYieldPpmPerPeriod": 20000,
+        "fullPeriodAfterTaxSynergyMinor": "20",
+        "fullPeriodAfterTaxStepupAmortizationMinor": "10"
+      },
+      "expected": {
+        "closingBalanceSheet": {
+          "cashMinor": "475",
+          "equityMinor": "835",
+          "residualMinor": "0"
+        },
+        "newUnitsExact": {
+          "numerator": "15",
+          "denominator": "1"
+        }
+      },
+      "observed": {
+        "model": "GF-M21",
+        "modelVersion": "merger-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "ownedPeriodFraction": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "purchaseAllocation": {
+          "model": "GF-M28",
+          "modelVersion": "purchase-allocation-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "considerationMinor": "300",
+          "measurementTotalMinor": "300",
+          "netIdentifiableAssetsMinor": "150",
+          "signedResidualMinor": "150",
+          "goodwillMinor": "150",
+          "bargainAmountRequiringReviewMinor": "0",
+          "allocationResidualMinor": "0",
+          "assets": [
+            {
+              "id": "cash",
+              "fairValueMinor": "40",
+              "schedule": [
+                {
+                  "date": "2026-01-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-02-28",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-03-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-04-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-05-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-06-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-07-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-08-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-09-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-10-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-11-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-12-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "40"
+                }
+              ],
+              "amortizationResidualMinor": "0"
+            },
+            {
+              "id": "plant",
+              "fairValueMinor": "160",
+              "schedule": [
+                {
+                  "date": "2026-01-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-02-28",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-03-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-04-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-05-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-06-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-07-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-08-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-09-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-10-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-11-30",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                },
+                {
+                  "date": "2026-12-31",
+                  "chargeMinor": "0",
+                  "closingBookMinor": "160"
+                }
+              ],
+              "amortizationResidualMinor": "0"
+            }
+          ],
+          "amortizationByMonthMinor": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "transactionExpenseExcludedFromConsiderationMinor": "10",
+          "unresolvedValuationIds": [],
+          "computationStatus": "computed_provisional",
+          "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+        },
+        "computationStatus": "computed_provisional",
+        "fundingGapMinor": "0",
+        "sourcesMinor": "165",
+        "cashUsesMinor": "165",
+        "retainedFinancingCashMinor": "0",
+        "sourcesUsesResidualMinor": "0",
+        "closingBalanceSheet": {
+          "cashMinor": "475",
+          "otherAssetsMinor": "810",
+          "debtMinor": "350",
+          "otherLiabilitiesMinor": "100",
+          "equityMinor": "835",
+          "residualMinor": "0"
+        },
+        "newUnitsExact": {
+          "numerator": "15",
+          "denominator": "1"
+        },
+        "closingUnitsExact": {
+          "numerator": "115",
+          "denominator": "1"
+        },
+        "weightedAverageUnitsExact": {
+          "numerator": "115",
+          "denominator": "1"
+        },
+        "proFormaNetIncomeExactMinor": {
+          "numerator": "1237",
+          "denominator": "10"
+        },
+        "proFormaNetIncomeMinor": "124",
+        "proFormaOperatingCashFlowExactMinor": {
+          "numerator": "1737",
+          "denominator": "10"
+        },
+        "netIncomeToOperatingCashBridgeMinor": {
+          "numerator": "50",
+          "denominator": "1"
+        },
+        "periodFinancingExpenseExactMinor": {
+          "numerator": "113",
+          "denominator": "10"
+        },
+        "assumptionsStatus": "synergies_and_policy_inputs_not_observed_outcomes"
+      },
+      "executionWallSeconds": 6.858299457235262e-05
+    }
+  ]
+}
