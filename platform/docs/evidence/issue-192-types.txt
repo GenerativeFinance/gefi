@@ -1,0 +1,21 @@
+
+> gefi-platform@ typecheck /workspace/gefi-s01-188/platform
+> pnpm -r run typecheck
+
+Scope: 8 of 9 workspace projects
+packages/crypto-types typecheck$ tsc --noEmit
+packages/db typecheck$ tsc --noEmit
+packages/schemas typecheck$ tsc --noEmit
+packages/crypto-types typecheck: Done
+packages/schemas typecheck: Done
+packages/db typecheck: Done
+apps/web typecheck$ tsc --noEmit
+packages/calc typecheck$ tsc --noEmit
+packages/audit-events typecheck$ tsc --noEmit
+packages/audit-events typecheck: Done
+packages/calc typecheck: Done
+apps/web typecheck: Done
+packages/ai-tools typecheck$ tsc --noEmit
+packages/ai-tools typecheck: Done
+apps/api typecheck$ tsc --noEmit
+apps/api typecheck: Done
