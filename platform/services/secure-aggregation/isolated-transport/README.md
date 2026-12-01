@@ -78,3 +78,15 @@ are component transport checks, not a protected aggregation or DP gate. No
 financial quality, production privacy or payment approval follows from them.
 #79 remains open for supported private Packet/key transport and durable owner
 admission/release integration across independent hosts.
+
+## Independent artifact authorization
+
+The coordinator now requires a trusted `expectedArtifactDigest` before listening.
+The digest is also included in the frozen transport context. Agreement among all
+three enrolled participants does not authorize a different artifact: substituted
+bytes reject before staging, cannot form a release quorum, and are rechecked at
+delivery. The actual mTLS suite exercises coordinated substitution by all three
+peers, denial of release and subsequent recovery with the approved public bytes.
+Four policy methods and26transport cases are exercised. This is artifact identity
+authorization, not native proof verification or protected aggregation. The
+operator-supplied artifact remains public; the protected pilot stays blocked.
