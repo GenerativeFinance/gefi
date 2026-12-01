@@ -110,3 +110,11 @@ new durable/crash execution. Session01's actual PostgreSQL/process-crash evidenc
 above supplies that distinct boundary. Complete history must still come from the
 owner; no pure accountant can discover an omitted disclosure. The actual sampler
 and production release remain unavailable.
+
+
+The wheel-only `requirements.lock` pins the same13 accepted package versions by
+SHA256 for CPython3.11 on macOS arm64 and Linux x86_64. Install with
+`python -m pip install --require-hashes --only-binary=:all: -r requirements.lock`.
+`conformance/wheel-provenance.json` records the actual downloaded wheel hashes.
+The local clean-install gate executes macOS arm64 wheels; downloading Linux
+wheels does not establish Linux runtime conformance. Session02 owns CI wiring.
