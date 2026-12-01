@@ -1,3 +1,4 @@
+import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
 import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, type ApiSecurity, type Principal } from "./authorization.js";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
@@ -26,6 +27,7 @@ export type AppEnv = {
 
 export function createApp(source: Repository | MemoryStore, tenantId: string | null = null, security?: ApiSecurity) {
   const repository = "transaction" in source ? source : memoryRepository(source);
+  tenantId = tenantId?.toLowerCase() ?? null;
   if (repository.kind === "postgres" && !tenantId) throw new Error("tenant_required");
   const demo = security?.mode === "demo" || (!security && repository.kind === "memory");
   if (demo && process.env.NODE_ENV === "production") throw new Error("demo_mode_forbidden_in_production");
@@ -35,13 +37,14 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
   app.use("/v1/*", async (c, next) => {
     try {
       let subject: string | null = null;
-      if (!demo) {
+      const participantRequest = !demo && c.req.method === "POST" && /^\/v1\/federation\/rounds\/[^/]+\/updates$/.test(c.req.path) && (c.req.header("authorization") ?? "").startsWith("Participant ");
+      if (!demo && !participantRequest) {
         if (!security || security.mode !== "authenticated") throw new AccessError(503,"identity_verifier_required");
         subject = await verifiedSubject(c.req.raw, security);
       }
       await repository.transaction(tenantId, async (store) => {
         const principal = subject && tenantId ? currentPrincipal(store, subject, tenantId) : null;
-        if (!demo && !principal) throw new AccessError(403,"membership_required");
+        if (!demo && !principal && !participantRequest) throw new AccessError(403,"membership_required");
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("principal", principal);
         c.set("store", store);
@@ -53,10 +56,10 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
       });
     } catch (error) {
       if (error instanceof RequestRollback) return;
-      if (error instanceof AccessError) return c.json({ error: error.message }, error.status);
+      if (error instanceof AccessError) { c.res = c.json({ error: error.message }, error.status); return; }
       const code = (error as { code?: string }).code;
-      if (code === "23505") return c.json({ error: "conflict" }, 409);
-      if (code === "23503" || code === "23514") return c.json({ error: "ownership_or_constraint_violation" }, 409);
+      if (code === "23505") { c.res = c.json({ error: "conflict" }, 409); return; }
+      if (code === "23503" || code === "23514") { c.res = c.json({ error: "ownership_or_constraint_violation" }, 409); return; }
       throw error;
     }
   });
@@ -221,12 +224,16 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
   // --- Federated learning control plane ---
   app.post("/v1/federation/rounds", async (c) => {
     const store = c.get("store");
-    const body = await c.req.json<{
+    const raw=await c.req.json().catch(()=>null);
+    const parsedRound=demo?null:RoundCreateSchema.safeParse(raw);
+    if(!demo && !parsedRound?.success) return c.json({error:"invalid_round_configuration"},400);
+    const body = (parsedRound?.success?parsedRound.data:raw) as {
       modelId: string;
       modelVersionHash: string;
       minCohortSize?: number;
       epsilonPerRound?: number;
-    }>();
+      approvedParticipantIds?: string[];
+    };
     if (!/^[a-f0-9]{64}$/.test(body.modelVersionHash ?? "")) {
       return c.json({ error: "invalid_model_version_hash" }, 400);
     }
@@ -261,6 +268,14 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
       createdAt: new Date(),
       completedAt: null,
     };
+    let frozen: ReturnType<typeof freezePolicy> | undefined;
+    if (!demo) {
+      const approved=z.array(z.string().uuid()).min(3).max(100).safeParse(body.approvedParticipantIds);
+      if (!approved.success || (body.minCohortSize !== undefined && body.minCohortSize !== approved.data.length)) return c.json({error:"invalid_approved_roster"},400);
+      frozen=freezePolicy(store, tenantId!, round.modelId, round.id, round.modelVersionHash, approved.data, eps);
+      round.minCohortSize=approved.data.length;
+      for(const member of frozen.members) store.roundRoster.push({id:randomUUID(),roundId:round.id,participantId:member.participantId,publicKey:member.publicKey,policyHash:frozen.policyHash,createdAt:new Date()});
+    }
     store.trainingRounds.push(round);
     if (!store.modelVersions.some(v => v.modelId === body.modelId && v.contentHash === body.modelVersionHash)) {
       store.modelVersions.push({ id: randomUUID(), modelId: body.modelId,
@@ -270,10 +285,10 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     store.roundManifests.push({ id: randomUUID(), roundId: round.id,
       manifest: { modelId: round.modelId, modelVersionHash: round.modelVersionHash,
         minCohortSize: round.minCohortSize, protocolVersion: round.protocolVersion,
-        epsilonPerRound: eps, privacy: round.privacy }, createdAt: new Date() });
+        epsilonPerRound: eps, privacy: round.privacy, ...(frozen?{policy:frozen.policy,policyHash:frozen.policyHash}:{}) }, createdAt: new Date() });
     store.budgetReservations.push({ id: randomUUID(), modelId: body.modelId,
       roundId: round.id, epsilon: eps, status: "reserved", createdAt: new Date() });
-    return c.json(round, 201);
+    return c.json({ ...round, ...(frozen?{policyHash:frozen.policyHash,approvedParticipantIds:frozen.members.map(m=>m.participantId)}:{}) }, 201);
   });
 
   app.get("/v1/federation/rounds/:roundId", (c) => {
@@ -290,15 +305,27 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     const roundId = c.req.param("roundId");
     const round = store.trainingRounds.find((r) => r.id === roundId);
     if (!round) return c.json({ error: "not_found" }, 404);
-    const body = await c.req.json<{
+    let body = await c.req.json<{
       participantId: string;
       updateCommitment: string;
       datasetSnapshotCommitment: string;
       maskedUpdateUri?: string;
       signature: string;
       dpApplied: boolean;
-    }>();
+    }>().catch(()=>null);
+    if(!body || typeof body!=="object" || Array.isArray(body)) return c.json({error:"invalid_contribution"},400);
 
+    let contextDigest: string | undefined;
+    let payloadDigest: string | undefined;
+    if (!demo) {
+      const checked=checkContribution(store,tenantId!,roundId,c.req.header("authorization"),body);
+      contextDigest=signedContextDigest(checked.input); payloadDigest=checked.input.contributionDigest;
+      if(checked.existing) {
+        if(checked.existing.signedContextDigest===contextDigest && checked.existing.signature===checked.input.signature) return c.json(checked.existing,200);
+        return c.json({error:"contribution_conflict"},409);
+      }
+      body=checked.input;
+    }
     if (round.status !== "enrolling") return c.json({ error: "round_closed" }, 409);
     if (store.clientUpdates.some(u => u.roundId === roundId && u.participantId === body.participantId)) return c.json({ error: "duplicate_contribution" }, 409);
     if (tenantId && !store.participants.some(p => (p as { id: string }).id === body.participantId)) return c.json({ error: "participant_not_enrolled" }, 403);
@@ -318,9 +345,11 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
       clipped: true as const,
       dpApplied: body.dpApplied,
       signature: body.signature,
+      ...(contextDigest?{signedContextDigest:contextDigest,contributionDigest:payloadDigest}:{}),
       createdAt: new Date(),
     };
     store.clientUpdates.push(update);
+    if(!demo) store.auditEvents.push({id:randomUUID(),organizationId:tenantId,actorId:body.participantId,kind:"federation.contribution.accepted",subjectType:"client_update",subjectId:update.id,payload:{roundId,signedContextDigest:contextDigest!,contributionDigest:payloadDigest!},createdAt:new Date()});
     store.updateCommitments.push({ id: randomUUID(), roundId, participantId: update.participantId,
       modelVersionHash: round.modelVersionHash, updateCommitment: update.updateCommitment,
       datasetSnapshotCommitment: update.datasetSnapshotCommitment,
@@ -335,6 +364,10 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     if (!round) return c.json({ error: "not_found" }, 404);
     if (round.status !== "enrolling") return c.json({ error: "round_closed" }, 409);
     const updates = store.clientUpdates.filter((u) => u.roundId === roundId);
+    if(!demo) {
+      const roster=store.roundRoster.filter(r=>r.roundId===roundId);
+      if(roster.length!==round.minCohortSize || roster.some(r=>!store.participants.some(p=>p.id===r.participantId&&p.publicKey===r.publicKey&&["active","enrolled"].includes(p.status))) || updates.some(u=>!roster.some(r=>r.participantId===u.participantId))) return c.json({error:"frozen_roster_requires_review"},409);
+    }
     if (updates.length < round.minCohortSize) {
       return c.json(
         {

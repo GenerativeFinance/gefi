@@ -1,5 +1,5 @@
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
-import { randomUUID } from "node:crypto";
+import { randomUUID, generateKeyPairSync } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -40,6 +40,7 @@ describe.skipIf(!url)("canonical authorization against PostgreSQL",()=>{
    expect((await request(orgA,path,method,method==='POST'?{}:undefined,null)).status).toBe(401);
  });
  it('checks two-tenant list/detail/audit/export and forged body ownership',async()=>{
+   expect((await request(orgA.toUpperCase(),'/models')).status).toBe(200);
    expect((await (await request(orgA,'/models')).json()).items.map((x:{id:string})=>x.id)).toEqual([modelA]);
    expect((await (await request(orgA,'/audit')).json()).items.map((x:{kind:string})=>x.kind)).toEqual(['fixture.a']);
    expect((await request(orgB,'/models')).status).toBe(403);
@@ -72,11 +73,15 @@ describe.skipIf(!url)("canonical authorization against PostgreSQL",()=>{
    await admin`update memberships set role='developer' where user_id=${userA}`;
    const created=await request(orgA,'/models','POST',{organizationId:orgA,name:'Proof required'});
    expect(created.status).toBe(201); const model=await created.json();
-   const opened=await request(orgA,'/federation/rounds','POST',{modelId:model.id,modelVersionHash:'c'.repeat(64)});
+   const enrolled=[];
+   for(let i=0;i<3;i++) {
+     const id=randomUUID(),publicKey=generateKeyPairSync('ed25519').publicKey.export({format:'pem',type:'spki'}).toString();
+     await admin`insert into participants(id,organization_id,display_name,public_key) values(${id},${orgA},'fixture',${publicKey})`;
+     enrolled.push(id);
+   }
+   const opened=await request(orgA,'/federation/rounds','POST',{modelId:model.id,modelVersionHash:'c'.repeat(64),approvedParticipantIds:enrolled});
    expect(opened.status).toBe(201); const round=await opened.json();
-   for(let i=0;i<3;i++){
-     const participant=randomUUID();
-     await admin`insert into participants(id,organization_id,display_name,public_key) values(${participant},${orgA},'fixture','fixture-key')`;
+   for(const participant of enrolled){
      await admin`insert into client_updates(round_id,participant_id,update_commitment,dataset_snapshot_commitment,dp_applied,signature) values(${round.id},${participant},${'d'.repeat(64)},${'e'.repeat(64)},true,'fixture')`;
    }
    expect((await request(orgA,`/federation/rounds/${round.id}/aggregate`,'POST',{})).status).toBe(503);
