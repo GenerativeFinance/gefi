@@ -36,3 +36,11 @@ financial semantics, Session 02's authoritative contracts, the private #210/#69
 identity/runtime bridge, real verification context and production recovery/quota
 policy. No live OAuth, genuine proof, Parquet bytes, external payment or deployment
 was tested or claimed. Refs #66; no issue closure.
+
+Participant credential follow-up `1164404b5a1a11fb977df372c93baee1f0eaf4a6`
+backports #63's signature-before-expiry and non-enumerating missing-round behavior,
+plus the 16-KiB federation transport cap. API dependency typechecks passed, 47 focused
+API tests passed (1 optional live Rust check skipped), and all 42 PostgreSQL tests
+passed again. Logs are `issue-66-api-followup.txt` and `issue-66-postgres-followup.txt`.
+Merge `8b05c9b` brings in parent evidence only, with no source differences from this
+follow-up. The 204-test full-suite checkpoint above remains separately identified.

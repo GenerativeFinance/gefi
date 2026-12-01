@@ -11,8 +11,8 @@ its earlier `0f969db` commit were preserved.
 |---|---|---|---|
 | Refs #59 durable persistence | `codex/s01/59-durable-persistence` | `8bf4449` original live gate; `8828356` response-rollback follow-up | `docs/evidence/issue-59.md` |
 | Refs #58 authorization | `codex/s01/58-canonical-authorization` | `76e854b` original guard; `3edab84` denial/UUID follow-up; merge `507642c` has identical source | `docs/evidence/issue-58.md` |
-| Refs #63 signed admission | `codex/s01/63-signed-contributions` | `bc858fb`; merge `402b9e4` has identical source | `docs/evidence/issue-63.md` |
-| Refs #66 tool lifecycle | `codex/s01/66-tool-validation` | `d4610c5` | `docs/evidence/issue-66.md` |
+| Refs #63 signed admission | `codex/s01/63-signed-contributions` | `bc858fb` initial; `3382437` participant non-enumeration follow-up | `docs/evidence/issue-63.md` |
+| Refs #66 tool lifecycle | `codex/s01/66-tool-validation` | `d4610c5` lifecycle; `1164404` participant guard follow-up | `docs/evidence/issue-66.md` |
 
 The stack is main → #59 → #58 → #63 → #66 to preserve migration sequencing. Git
 branches are published. GitHub API calls return `Forbidden`, so the attempted claim,
@@ -29,10 +29,12 @@ Review/create links (proposed bases are the previous branch in the stack):
 
 ## Returned checks and database implications
 
-Latest stack: `pnpm --filter '@gefi/api...' typecheck` passed; `pnpm test` ran **204**
+Lifecycle checkpoint `d4610c5`: `pnpm --filter '@gefi/api...' typecheck` passed; `pnpm test` ran **204**
 actual passing tests; `bash scripts/test-persistence.sh` ran **42** actual passing
 PostgreSQL tests, including process/database restart and two restored-state
 comparisons. Optional Rust HTTP validation remains skipped without the service URL.
+Follow-up `1164404` reran API dependency types, 47 focused API tests and the full
+42-test PostgreSQL gate; merge `8b05c9b` changes only documentation relative to it.
 Full workspace typecheck separately fails in the unmodified frontend ES2017 target
 with #211 BigInt exports; its captured failure belongs to Session 05.
 
