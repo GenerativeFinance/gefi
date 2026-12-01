@@ -11,7 +11,7 @@ export const AuditEventSchema = z.object({
   kind: z.string(),
   subjectType: z.string(),
   subjectId: z.string(),
-  payload: z.record(z.unknown()),
+  payload: z.record(z.string(), z.unknown()),
   createdAt: z.string().datetime(),
 });
 export type AuditEvent = z.infer<typeof AuditEventSchema>;

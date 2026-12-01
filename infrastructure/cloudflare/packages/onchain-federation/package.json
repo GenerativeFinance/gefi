@@ -17,14 +17,14 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@gefi/shared-types": "workspace:*",
     "@gefi/marketplace": "workspace:*",
+    "@gefi/shared-types": "workspace:*",
     "@noble/curves": "^1.9.7",
     "@noble/hashes": "^1.8.0"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20240620.0",
+    "@cloudflare/workers-types": "^5.20261129.1",
     "typescript": "^5.5.3",
-    "vitest": "^1.6.0"
+    "vitest": "^4.1.12"
   }
 }

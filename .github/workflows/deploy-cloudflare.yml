@@ -1,6 +1,10 @@
 name: Deploy Cloudflare backend
 
 on:
+  pull_request:
+    paths:
+      - "infrastructure/cloudflare/**"
+      - ".github/workflows/deploy-cloudflare.yml"
   push:
     branches: [main]
     paths:
@@ -24,7 +28,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-${{ github.event.inputs.env || 'staging' }}
+  group: cloudflare-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.event.inputs.env || 'staging' }}
   cancel-in-progress: false
 
 defaults:
@@ -47,7 +51,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4.0.4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: pnpm
           cache-dependency-path: infrastructure/cloudflare/pnpm-lock.yaml
 
@@ -59,6 +63,12 @@ jobs:
 
       - name: Unit tests (vitest)
         run: pnpm test
+
+      - name: UI and dashboard tests
+        run: pnpm --filter @gefi/ui --filter @gefi/dashboard test
+
+      - name: Dashboard production build
+        run: pnpm --filter @gefi/dashboard build
 
       - name: Wrangler dry-run build (catches misconfigured bindings)
         run: |
@@ -99,7 +109,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4.0.4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: pnpm
           cache-dependency-path: infrastructure/cloudflare/pnpm-lock.yaml
 
