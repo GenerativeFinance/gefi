@@ -35,6 +35,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
   const app = new Hono<AppEnv>();
 
   app.use("*", cors({ origin: ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"] }));
+  app.use("/v1/federation/*",bodyLimit({maxSize:16*1024,onError:c=>c.json({error:"federation_payload_too_large"},413)}));
   // Rejection telemetry is committed AFTER the mutation transaction rolls back.
   // Never retain an invalid tool body's financial/credential/instruction payload.
   app.use("/v1/ai/*", async (c, next) => {
@@ -294,7 +295,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     const store = c.get("store");
     const roundId = c.req.param("roundId");
     const round = store.trainingRounds.find((r) => r.id === roundId);
-    if (!round) return c.json({ error: "not_found" }, 404);
+    if (demo && !round) return c.json({ error: "not_found" }, 404);
     let body = await c.req.json<{
       participantId: string;
       updateCommitment: string;
@@ -316,6 +317,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
       }
       body=checked.input;
     }
+    if (!round) return c.json({ error: "invalid_contribution" }, 403);
     if (round.status !== "enrolling") return c.json({ error: "round_closed" }, 409);
     if (store.clientUpdates.some(u => u.roundId === roundId && u.participantId === body.participantId)) return c.json({ error: "duplicate_contribution" }, 409);
     if (tenantId && !store.participants.some(p => (p as { id: string }).id === body.participantId)) return c.json({ error: "participant_not_enrolled" }, 403);

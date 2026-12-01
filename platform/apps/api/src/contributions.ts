@@ -55,10 +55,10 @@ export function checkContribution(state:MemoryStore,organizationId:string,roundI
  const round=state.trainingRounds.find(r=>r.id===roundId);
  if(!participant||!roster||!round||roster.publicKey!==participant.publicKey || input.organizationId!==organizationId || input.roundId!==roundId || input.modelId!==round.modelId || input.modelVersionHash!==round.modelVersionHash || input.policyHash!==roster.policyHash) throw new AccessError(403,'invalid_contribution');
  const now=Date.now(),start=Date.parse(input.signedAt),end=Date.parse(input.expiresAt);
- if(start>now || end<=now || end<=start || end-start>300000) throw new AccessError(401,'expired_contribution');
  const {signature,...payload}=input;const bytes=Buffer.from(signature,'base64');
  let valid=false;
  try{valid=bytes.length===64 && bytes.toString('base64')===signature && verify(null,signingBytes(payload),createPublicKey(roster.publicKey),bytes);}catch{}
  if(!valid) throw new AccessError(403,'invalid_contribution');
+ if(start>now || end<=now || end<=start || end-start>300000) throw new AccessError(401,'expired_contribution');
  return {input,existing:state.clientUpdates.find(u=>u.roundId===roundId&&u.participantId===input.participantId)};
 }

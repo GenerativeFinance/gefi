@@ -50,7 +50,12 @@ describe.skipIf(!url)('signed enrolled contribution admission',()=>{
   const altered=[{...valid,signature:''},{...valid,participantId:participants[1].id},{...valid,organizationId:otherOrganization},{...valid,modelVersionHash:'e'.repeat(64)},{...valid,roundId:randomUUID()},{...valid,policyHash:'f'.repeat(64)},{...valid,datasetSnapshotCommitment:'e'.repeat(64)},{...valid,contributionDigest:'e'.repeat(64)}];
   for(const body of altered) expect((await submit(body)).status).toBeGreaterThanOrEqual(400);
   expect((await submit(valid,'Bearer gho_owner')).status).toBe(403);
+  const unknownRound=randomUUID();
+  expect((await request(`/federation/rounds/${unknownRound}/updates`,valid,`Participant ${valid.participantId}`)).status).toBe(403);
+  expect((await request(`/federation/rounds/${unknownRound}/updates`,{},`Participant ${valid.participantId}`)).status).toBe((await request(`/federation/rounds/${roundId}/updates`,{},`Participant ${valid.participantId}`)).status);
+  expect((await request(`/federation/rounds/${unknownRound}/updates`,{payload:'x'.repeat(16384)},`Participant ${valid.participantId}`)).status).toBe(413);
   const expired={...valid,signedAt:new Date(Date.now()-600000).toISOString(),expiresAt:new Date(Date.now()-300000).toISOString()};
+  expect((await submit(expired)).status).toBe(403); // Invalid signature must not reach the expiry oracle.
   const {signature,...expiredBody}=expired;expired.signature=sign(null,signingBytes(expiredBody),participants[0].privateKey).toString('base64');
   expect((await submit(expired)).status).toBe(401);
  });
