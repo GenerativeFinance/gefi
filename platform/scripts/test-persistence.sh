@@ -20,6 +20,13 @@ port=$(docker port "$container" 5432/tcp | sed 's/.*://')
 export TEST_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_test"
 docker exec "$container" psql -U gefi -d gefi_test -Atc 'select version();'
 pnpm --filter @gefi/db exec vitest run src/repository.test.ts -t 'PostgreSQL durable runtime'
+# Verify durable rows survive a database restart, as well as API process restarts.
+docker restart "$container" >/dev/null
+for attempt in $(seq 1 60); do
+  if docker exec "$container" pg_isready -h 127.0.0.1 -U gefi >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+docker exec "$container" pg_isready -h 127.0.0.1 -U gefi
 # pg_dump uses a consistent MVCC snapshot of all tables (including migrations).
 docker exec "$container" pg_dump -U gefi -d gefi_test -Fc > "$artifacts/accepted-state.dump"
 docker exec "$container" createdb -U gefi gefi_restored_test

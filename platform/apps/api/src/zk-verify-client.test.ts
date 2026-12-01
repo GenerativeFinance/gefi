@@ -1,3 +1,4 @@
+import { createMemoryStore } from "@gefi/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   verifyClientUpdateProof,
@@ -105,7 +106,10 @@ describe("verifier boundary", () => {
 describe("control API proof adapter", () => {
   it("maps a client verification request without leaking kind to the wire", async () => {
     vi.stubEnv("ZK_VERIFIER_URL", "");
-    const response = await createApp().request(
+    const store = createMemoryStore();
+    store.trainingRounds.push({ id: "round-1", modelId: "model-1", modelVersionHash: "b".repeat(64),
+      status: "enrolling", protocolVersion: "gefi-fl-v0.1", minCohortSize: 3, privacy: {}, createdAt: new Date(), completedAt: null });
+    const response = await createApp(store).request(
       "/v1/federation/rounds/round-1/proofs/verify",
       {
         method: "POST",
@@ -118,7 +122,7 @@ describe("control API proof adapter", () => {
   });
   it("rejects unknown kinds and malformed bodies clearly", async () => {
     for (const body of [JSON.stringify({ kind: "new_kind", ...input }), "{"]) {
-      const response = await createApp().request(
+      const response = await createApp(createMemoryStore()).request(
         "/v1/federation/rounds/round-1/proofs/verify",
         {
           method: "POST",

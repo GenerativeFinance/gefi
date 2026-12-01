@@ -1,3 +1,4 @@
+import { CONTRACT_VERSION } from "@gefi/schemas";
 import { describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import { createMemoryStore } from "@gefi/db";
@@ -19,7 +20,7 @@ describe("failed acceptance", () => {
       participantId:randomUUID(),updateCommitment:`commit-${i}`,datasetSnapshotCommitment:`data-${i}`,signature:"demo-signature",dpApplied:true,
     })).status).toBe(201);
     const before = structuredClone(state);
-    const mock = vi.spyOn(verifier,"verifyAggregationProof").mockResolvedValue({verified:false,prover:"ezkl",proofUri:"r2://invalid",detail:"invalid-proof"});
+    const mock = vi.spyOn(verifier,"verifyAggregationProof").mockResolvedValue({schemaVersion:CONTRACT_VERSION,verified:false,prover:"ezkl",proofUri:"r2://invalid",detail:"invalid-proof"});
     try {
       expect((await post(`/v1/federation/rounds/${round.id}/aggregate`,{})).status).toBe(422);
       expect(state).toEqual(before);

@@ -357,7 +357,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
       kind: "aggregation",
       prover: aggProof.prover,
       proofUri: aggProof.proofUri,
-      publicInputsHash: aggregateCommitment.slice(0, 32),
+      publicInputsHash: aggregateCommitment,
       verified: aggProof.verified,
       verifiedAt: new Date(),
       createdAt: new Date(),
