@@ -48,6 +48,7 @@ export function evaluateUse(policy: DataPolicy, use: z.infer<typeof DataUse>, ou
 export class DatasetRepository {
   private readonly datasets = new Map<string, Dataset>();
   private readonly policies = new Map<string, DataPolicy>();
+  private readonly policyVersions = new Map<string, DataPolicy>();
   private readonly snapshots = new Map<string, Snapshot>();
   register(context: Admission, input: unknown): Dataset {
     const dataset = Dataset.parse(input); authorize(context, dataset.scope, "datasets:write");
@@ -64,7 +65,15 @@ export class DatasetRepository {
     if (policy.providerId !== dataset.providerId || policy.scope.tenantId !== dataset.scope.tenantId || policy.scope.projectId !== dataset.scope.projectId) throw new Error("not_found");
     const previous = this.policies.get(dataset.id);
     if (previous && policy.version <= previous.version) throw new Error("policy_version_must_increase");
-    this.policies.set(dataset.id, immutable(policy)); return digest("data-policy", policy);
+    const policyDigest = await digest("data-policy", policy);
+    // Recheck after hashing; concurrent admission cannot roll the current
+    // version back or overwrite a committed rights history.
+    if ((this.policies.get(dataset.id)?.version ?? 0) >= policy.version) throw new Error("policy_version_must_increase");
+    this.policies.set(dataset.id, immutable(policy)); this.policyVersions.set(policyDigest, immutable(policy)); return policyDigest;
+  }
+  resolvePolicy(context: Admission, policyDigest: string): DataPolicy {
+    const policy = this.policyVersions.get(policyDigest); if (!policy) throw new Error("not_found");
+    authorize(context, policy.scope, "datasets:read"); return immutable(policy);
   }
   async snapshot(context: Admission, input: unknown): Promise<Snapshot> {
     const body = SnapshotBody.parse(input); const dataset = this.get(context, body.datasetId);
@@ -78,6 +87,7 @@ export class DatasetRepository {
       if (!parent || parent.body.datasetId !== body.datasetId || Date.parse(parent.body.asOf) >= Date.parse(body.asOf)) throw new Error("invalid_correction_lineage");
     }
     const snapshot = { snapshotDigest: await digest("dataset-snapshot", body), body };
+    if (this.snapshots.has(body.id)) throw new Error("snapshot_exists");
     this.snapshots.set(body.id, immutable(snapshot)); return immutable(snapshot);
   }
   resolve(context: Admission, id: string): Snapshot {

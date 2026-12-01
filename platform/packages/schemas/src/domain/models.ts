@@ -28,11 +28,12 @@ export function validateRegistry(input: unknown): ModelDefinition[] {
   if (models.some((m, i) => m.experimentId !== `GF-M${String(i + 1).padStart(2, "0")}`)) throw new Error("catalogue_order_or_identity");
   return models;
 }
-export function capabilityResponse(definition: ModelDefinition, version: ModelVersion | undefined, capability: z.infer<typeof Capability>) {
+export function capabilityResponse(definition: ModelDefinition, version: ModelVersion | undefined, capability: z.infer<typeof Capability>, acceptedImplementation?: (version: ModelVersion) => boolean) {
   ModelDefinition.parse(definition); Capability.parse(capability);
   if (!version || definition.availability !== "implemented") return { status: "blocked" as const, reason: "model_not_implemented" };
   ModelVersion.parse(version);
   if (version.definitionId !== definition.id) return { status: "blocked" as const, reason: "version_definition_mismatch" };
+  if (!acceptedImplementation?.(version)) return { status: "blocked" as const, reason: "accepted_implementation_evidence_unavailable" };
   if (!definition.capabilities.includes(capability) || !version.capabilities.includes(capability)) return { status: "blocked" as const, reason: "unsupported_capability" };
   return { status: "available" as const, definitionId: definition.id, versionId: version.id };
 }
