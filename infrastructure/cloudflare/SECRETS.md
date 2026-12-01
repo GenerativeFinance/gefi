@@ -125,24 +125,25 @@ echo "$TOK" | pnpm --filter @gefi/worker-compliance exec wrangler secret put COM
 unset TOK
 ```
 
-### `gefi-auth` Worker (NOT YET DEPLOYED)
+### `gefi-auth` Worker
 
-GeFi pivoted off Auth0 in May 2026. Token verification will move to a
-dedicated `gefi-auth` Cloudflare Worker (D1 + KV + Workers crypto +
-GitHub OAuth + WebAuthn) which has not shipped yet. When it ships, its
-secret inventory will land here. Anticipated bindings (subject to
-change at implementation time):
+The private verifier in `workers/auth` checks GitHub OAuth app user tokens on
+every request. Provision a separate OAuth app per environment and set its
+credentials on **gefi-auth only**, using interactive secret input:
 
-| Secret | Purpose | Required envs |
-|---|---|---|
-| `GITHUB_OAUTH_CLIENT_ID` | GitHub OAuth app for developer sign-in | staging, prod |
-| `GITHUB_OAUTH_CLIENT_SECRET` | Paired secret for the OAuth app | staging, prod |
-| `WEBAUTHN_RP_ID` + `WEBAUTHN_RP_NAME` | WebAuthn relying-party config (`gefi.io` / "GeFi") | staging, prod |
-| `AUTH_TOKEN_SIGNING_KEY` | HS256 / EdDSA key the Worker uses to sign access tokens issued to clients (rotated independently of `INTERNAL_SIGNING_KEY`) | staging, prod |
+```bash
+pnpm --filter @gefi/worker-auth exec wrangler secret put GITHUB_OAUTH_CLIENT_ID --env staging
+pnpm --filter @gefi/worker-auth exec wrangler secret put GITHUB_OAUTH_CLIENT_SECRET --env staging
+```
 
-Until the Worker ships, the `gefi-api` middleware returns
-`503 auth_unavailable` for any request bearing a token; unauthenticated
-routes (health checks, public marketplace browse) continue to work.
+Repeat with `--env prod` for production. Local credentials belong in the ignored
+`workers/auth/.dev.vars`; do not reuse old, historically exposed OAuth secrets.
+`AUTH_USER_AUDIENCE` is public configuration and must match the API deployment.
+No JWT signing key or Auth0 credentials are consumed by this verifier.
+
+Deploy `gefi-auth` before the API; bind staging to staging and prod/eu/us to prod.
+Missing credentials remain `503 auth_unavailable`. See
+[AUTHENTICATION.md](./AUTHENTICATION.md) for setup, limitations and checks.
 
 ### Stripe — staging (test-mode keys)
 
