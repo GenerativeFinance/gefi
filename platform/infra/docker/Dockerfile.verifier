@@ -1,0 +1,13 @@
+FROM rust:1-bookworm AS builder
+WORKDIR /build
+COPY services/zk-verifier/Cargo.toml services/zk-verifier/Cargo.lock ./
+COPY services/zk-verifier/src ./src
+RUN rustc --version && cargo build --release --locked
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install --yes --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /build/target/release/gefi-zk-verifier /usr/local/bin/gefi-zk-verifier
+USER 10001:10001
+EXPOSE 8092
+CMD ["gefi-zk-verifier"]

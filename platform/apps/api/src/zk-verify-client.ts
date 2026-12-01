@@ -1,7 +1,7 @@
 /**
  * Client for the Rust zk-verifier service.
- * Falls back to a deterministic stub verifier when ZK_VERIFIER_URL is unset
- * so the control plane works in local/dev without the Rust binary.
+ * A deterministic fallback is available only in explicit GEFI_MODE=demo.
+ * Production startup is blocked until genuine verification is implemented.
  */
 
 export type VerifyResult = {
@@ -17,6 +17,9 @@ export async function verifyClientUpdateProof(input: {
   publicInputsHash: string;
   proofUri: string;
 }): Promise<VerifyResult> {
+  if (process.env.GEFI_MODE !== "demo" && !VERIFIER_URL) {
+    return { verified: false, prover: "deterministic_stub", proofUri: input.proofUri, detail: "verifier_not_configured" };
+  }
   if (VERIFIER_URL) {
     const res = await fetch(`${VERIFIER_URL}/v1/verify/client-update`, {
       method: "POST",
@@ -55,6 +58,10 @@ export async function verifyAggregationProof(input: {
   const proofUri =
     input.proofUri ??
     `r2://gefi-proofs/agg/${input.roundId}/${input.aggregateCommitment.slice(0, 16)}.proof`;
+
+  if (process.env.GEFI_MODE !== "demo" && !VERIFIER_URL) {
+    return { verified: false, prover: "deterministic_stub", proofUri, detail: "verifier_not_configured" };
+  }
 
   if (VERIFIER_URL) {
     const res = await fetch(`${VERIFIER_URL}/v1/verify/aggregation`, {

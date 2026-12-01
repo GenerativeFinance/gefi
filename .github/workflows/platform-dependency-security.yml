@@ -61,6 +61,7 @@ jobs:
     env:
       TEST_DATABASE_URL: postgres://gefi:gefi_test_only@localhost:5432/gefi_test
       NEXT_TELEMETRY_DISABLED: "1"
+      GEFI_MODE: demo
     steps:
       - uses: actions/checkout@v4.2.2
       - uses: pnpm/action-setup@v4.0.0

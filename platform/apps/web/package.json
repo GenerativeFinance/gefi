@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "echo \"no web unit tests yet\"",
     "test:security": "node --test scripts/image-compatibility.test.mjs",
-    "test:production": "node --test scripts/production-compatibility.test.mjs"
+    "test:production": "node --test scripts/production-compatibility.test.mjs",
+    "test:runtime": "node --test scripts/runtime-config.test.mjs"
   },
   "dependencies": {
     "@gefi/schemas": "workspace:*",
