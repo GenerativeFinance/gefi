@@ -13,8 +13,11 @@ for attempt in $(seq 1 60); do if docker exec "$container" pg_isready -h 127.0.0
 docker exec "$container" pg_isready -h 127.0.0.1 -U gefi
 port=$(docker port "$container" 5432/tcp | sed 's/.*://')
 export TEST_PRIVACY_LEDGER_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_privacy_test"
+docker exec "$container" psql -U gefi -d gefi_privacy_test -Atc 'show server_version'
+"$TEST_ACCOUNTANT_PYTHON" -c 'import importlib.metadata as m, platform; print(platform.python_implementation(), platform.python_version(), "dp-accounting", m.version("dp-accounting"))'
+printf 'Accountant source: %s\n' "$TEST_ACCOUNTANT_SOURCE_REVISION"
 pnpm --filter @gefi/db exec tsc --noEmit -p tsconfig.integration.json
-pnpm --filter @gefi/db exec vitest run tests/privacy-ledger.test.ts -t 'durable conditional Gaussian scope ledger'
+pnpm --filter @gefi/db exec vitest run tests/privacy-ledger.test.ts -t 'durable conditional Gaussian scope ledger' --reporter=verbose --hookTimeout=30000 --testTimeout=30000
 docker restart "$container" >/dev/null
 for attempt in $(seq 1 60); do if docker exec "$container" pg_isready -h 127.0.0.1 -U gefi >/dev/null 2>&1; then break; fi; sleep 1; done
 port=$(docker port "$container" 5432/tcp | sed 's/.*://')
@@ -22,5 +25,5 @@ export TEST_PRIVACY_LEDGER_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:
 docker exec "$container" pg_dump -U gefi -d gefi_privacy_test -Fc > "$artifacts/privacy.dump"
 docker exec "$container" createdb -U gefi gefi_privacy_restored_test
 docker exec -i "$container" pg_restore -U gefi -d gefi_privacy_restored_test --exit-on-error < "$artifacts/privacy.dump"
-RESTORE_PRIVACY_LEDGER_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_privacy_restored_test" pnpm --filter @gefi/db exec vitest run tests/privacy-ledger.test.ts -t 'restored protected scope ledger'
+RESTORE_PRIVACY_LEDGER_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_privacy_restored_test" pnpm --filter @gefi/db exec vitest run tests/privacy-ledger.test.ts -t 'restored protected scope ledger' --reporter=verbose --hookTimeout=30000 --testTimeout=30000
 printf 'PASS: actual pinned conditional accountant, atomic multi-model reservations, disclosure retention and restore\n'

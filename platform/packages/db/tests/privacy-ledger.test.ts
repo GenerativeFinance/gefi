@@ -2,6 +2,10 @@ import {canonical} from '../../schemas/src/domain/common';
 import {beforeAll,afterAll,describe,it,expect} from 'vitest';
 import {randomUUID,createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {createServer} from 'node:http';
+import type {AddressInfo} from 'node:net';
 import postgres from 'postgres';
 import {drizzle} from 'drizzle-orm/postgres-js';
 import {migrate} from 'drizzle-orm/postgres-js/migrator';
@@ -24,6 +28,20 @@ async function fixture(maxEpsilon=100){
  }return {scope,unit,models};
 }
 const reserve=(f:Awaited<ReturnType<typeof fixture>>,index:number,key:string,instance=ledger())=>instance.reserve(principal,{roundId:f.models[index].round,operationKey:key,artifactDigest:f.models[index].digest});
+function dispatchProcess(releaseId: string, receiverUrl: string) {
+  const api = new URL('../../../apps/api/', import.meta.url);
+  const args = JSON.stringify({ principal, releaseId, receiverUrl });
+  const child = spawn(process.execPath, ['--import', 'tsx', 'src/fixtures/privacy-dispatch-process.ts', args], {
+    cwd: fileURLToPath(api),
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let stdout = '';
+  let stderr = '';
+  child.stdout.on('data', chunk => { stdout += chunk; });
+  child.stderr.on('data', chunk => { stderr += chunk; });
+  const exited = once(child, 'close').then(([code, signal]) => ({ code, signal, stdout, stderr }));
+  return { child, exited };
+}
 describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=>{
  beforeAll(async()=>{
   if(!new URL(url!).pathname.endsWith('_test'))throw new Error('dedicated *_test database required');const python=process.env.TEST_ACCOUNTANT_PYTHON,accountantRoot=process.env.TEST_ACCOUNTANT_ROOT,expectedSourceRevision=process.env.TEST_ACCOUNTANT_SOURCE_REVISION;if(!python||!accountantRoot||!expectedSourceRevision)throw new Error('actual pinned accountant runtime/source is required');
@@ -46,6 +64,65 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
  it('retains possible exposure after an aborted job, acknowledgement loss and repository restart',async()=>{
   const f=await fixture(),first=await reserve(f,0,'lost-ack');await ledger().markPossible(principal,first.id);await db`update training_rounds set status='aborted' where id=${f.models[0].round}`;await expect(ledger().cancelBeforeDispatch(principal,first.id)).rejects.toThrow('possible_exposure_cannot_be_refunded');await repo.close();repo=postgresRepository(url!);const h=await ledger().readCompleteProtectedScope(principal,f.scope);expect(h.actual[0].exposure_id).toBe(first.id);expect((await ledger().accountCurrent(principal,f.scope)).actual.epsilon).toBeCloseTo(oneCost,10);await ledger().markDisclosed(principal,first.id);
  });
+ it.each(['process-crash', 'failed-response'] as const)(
+  'retains one charge and prevents a second send after an actual %s',
+  async failure => {
+    const f = await fixture((oneCost + twoCost) / 2);
+    const release = await reserve(f, 0, failure);
+    const deliveries: Buffer[] = [];
+    let resolveFirst!: () => void;
+    const received = new Promise<void>(resolve => { resolveFirst = resolve; });
+    const receiver = createServer(async (req, res) => {
+      const chunks: Buffer[] = [];
+      for await (const chunk of req) chunks.push(Buffer.from(chunk));
+      deliveries.push(Buffer.concat(chunks));
+      resolveFirst();
+      if (failure === 'failed-response') {
+        res.writeHead(502).end();
+      }
+      // Hold the other response open so the dispatch process can be killed before acknowledgment.
+    });
+    receiver.listen(0, '127.0.0.1');
+    await once(receiver, 'listening');
+    const receiverUrl = 'http://127.0.0.1:' + (receiver.address() as AddressInfo).port + '/disclosure';
+    const first = dispatchProcess(release.id, receiverUrl);
+    let retry: ReturnType<typeof dispatchProcess> | undefined;
+    try {
+      await Promise.race([
+        received,
+        first.exited.then(result => { throw new Error('Dispatch exited before delivery: ' + result.stderr); }),
+      ]);
+      expect(deliveries).toHaveLength(1);
+      expect(hash(deliveries[0].toString())).toBe(release.artifactDigest);
+      expect((await ledger().readCompleteProtectedScope(principal, f.scope)).actual[0].exposure_id).toBe(release.id);
+      if (failure === 'process-crash') {
+        expect(first.child.kill('SIGKILL')).toBe(true);
+        expect(await first.exited).toMatchObject({ signal: 'SIGKILL' });
+      } else {
+        const result = await first.exited;
+        expect(result.code).toBe(1);
+        expect(result.stderr).toContain('Dispatch response failed: 502');
+      }
+
+      retry = dispatchProcess(release.id, receiverUrl);
+      const retried = await retry.exited;
+      expect(retried, retried.stderr).toMatchObject({ code: 0, stdout: 'reconcile_existing_dispatch\n' });
+      expect(deliveries).toHaveLength(1);
+      const history = await ledger().readCompleteProtectedScope(principal, f.scope);
+      expect(history.actual.map(exposure => exposure.exposure_id)).toEqual([release.id]);
+      expect(history.reservations).toEqual([]);
+      await expect(ledger().cancelBeforeDispatch(principal, release.id)).rejects.toThrow('possible_exposure_cannot_be_refunded');
+      await expect(reserve(f, 1, failure + '-second-model')).rejects.toThrow('protected_scope_budget_exhausted');
+      expect((await ledger().accountCurrent(principal, f.scope)).productionRelease).toBe('blocked_sampler_unavailable');
+    } finally {
+      first.child.kill('SIGKILL');
+      retry?.child.kill('SIGKILL');
+      receiver.closeAllConnections();
+      await Promise.allSettled([first.exited, retry?.exited, new Promise<void>(resolve => receiver.close(() => resolve()))]);
+    }
+  },
+  20_000,
+ );
  it('cancels only before dispatch, retains history and never allows dispatch of that cancelled reservation',async()=>{
   const f=await fixture(),first=await reserve(f,0,'cancel');await ledger().cancelBeforeDispatch(principal,first.id);await expect(ledger().markPossible(principal,first.id)).rejects.toThrow('release_cancelled');const h=await ledger().readCompleteProtectedScope(principal,f.scope);expect(h.cancelledReleaseIds).toContain(first.id);expect(h.actual).toEqual([]);expect(h.reservations).toEqual([]);
  });
