@@ -7,7 +7,9 @@ for forecasting / Monte Carlo — not for FL crypto.
 from __future__ import annotations
 
 import math
+import os
 import uuid
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Literal, Optional
 
@@ -15,7 +17,14 @@ import numpy as np
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="gefi-quant-engine", version="0.1.0")
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if os.environ.get("GEFI_MODE") != "demo":
+        raise RuntimeError("GEFI_MODE=demo is required: the current quant service is an unauthenticated demonstration, not a production job service")
+    yield
+
+
+app = FastAPI(title="gefi-quant-engine", version="0.1.0", lifespan=lifespan)
 
 
 class Assumption(BaseModel):
@@ -40,6 +49,14 @@ def _num(assumptions: List[Assumption], key: str, default: float) -> float:
 @app.get("/health")
 def health() -> Dict[str, str]:
     return {"ok": "true", "service": "gefi-quant-engine"}
+
+
+@app.get("/ready")
+def ready() -> Dict[str, Any]:
+    # NumPy is the actual local computational dependency; no remote job queue
+    # or model store is claimed by this demo process.
+    return {"ok": bool(np.isfinite(np.array([1.0, 2.0]).sum())),
+            "service": "gefi-quant-engine", "mode": "demo", "productionReady": False}
 
 
 @app.post("/v1/models/{model_id}/calculations")

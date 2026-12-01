@@ -32,6 +32,14 @@ Shared service wire contracts and reproduction commands: [`contracts/README.md`]
 
 ## Quick start
 
+The supported container stack is an explicit local demo. See
+[Docker setup, runtime configuration and readiness](infra/docker/README.md).
+Production API startup is blocked until durable repositories and genuine
+verification are implemented; URLs alone do not enable those capabilities.
+
+Container/runtime validation uses Node 24.22.3 (`.node-version`) and pnpm
+10.33.3 (`packageManager`).
+
 ```bash
 cd platform
 pnpm install
@@ -39,8 +47,8 @@ pnpm --filter @gefi/api test
 pnpm --filter @gefi/calc test
 
 # API + web (two terminals)
-pnpm --filter @gefi/api dev
-pnpm --filter @gefi/web dev
+GEFI_MODE=demo pnpm --filter @gefi/api dev
+GEFI_MODE=demo pnpm --filter @gefi/web dev
 ```
 
 Open http://localhost:3000 — workspace + federation console talk to http://localhost:8787.
@@ -56,7 +64,7 @@ python3 services/fl-client/client.py --participant-id bank-a --seed 1
 
 ```bash
 pip install -r services/quant-engine/requirements.txt
-uvicorn services.quant-engine.main:app --app-dir services/quant-engine --port 8090
+GEFI_MODE=demo uvicorn main:app --app-dir services/quant-engine --port 8090
 ```
 
 ### Rust crypto services
@@ -64,7 +72,7 @@ uvicorn services.quant-engine.main:app --app-dir services/quant-engine --port 80
 ```bash
 cargo test --manifest-path services/secure-aggregation/Cargo.toml
 cargo run --manifest-path services/secure-aggregation/Cargo.toml
-cargo run --manifest-path services/zk-verifier/Cargo.toml
+GEFI_MODE=demo cargo run --manifest-path services/zk-verifier/Cargo.toml
 ```
 
 ### ZK prover stub
@@ -83,8 +91,10 @@ See `docs/threat-model.md`. These are intended protocol boundaries, not guarante
 
 | Variable | Purpose |
 |----------|---------|
-| `DATABASE_URL` | Intended PostgreSQL connection; default API currently uses MemoryStore even when set (#59) |
+| `GEFI_MODE` | Explicit `demo` or `production`; production API capabilities are currently blocked |
+| `DATABASE_URL` | PostgreSQL readiness probe in demo; mandatory in production configuration; the API still uses MemoryStore and this setting does not persist state (#59) |
 | `PORT` | API port (default 8787) |
-| `NEXT_PUBLIC_API_BASE` | Web → API base URL |
+| `API_INTERNAL_URL` | Runtime web-server → API origin; required in production, local default only in explicit demo |
+| `QUANT_ENGINE_URL` | API → quant readiness origin, e.g. `http://quant:8090` in Compose |
 | `ZK_VERIFIER_URL` | e.g. `http://localhost:8092` |
 | `SECAGG_BIND` / `ZK_VERIFIER_BIND` | Rust service binds |
