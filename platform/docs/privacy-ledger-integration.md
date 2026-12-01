@@ -33,7 +33,8 @@ The tenant transaction lock and scope revision serialize concurrent API instance
 External accountant execution happens outside SQL and is revalidated before CAS.
 
 `pythonReferenceAccountant` invokes the unchanged Session 04 PR217 implementation
-at `aca8f3e20f7296ed446cc7986c1511138308be68`, from an explicitly pinned clean checkout.
+from an explicitly pinned clean checkout. The latest tested revision is
+`e780ab03b6529726d7cb94a582537706f6f9591e` with hash-locked Python dependencies.
 The interpreter must contain its pinned dependencies. Source mismatch, missing
 runtime, invalid history or unbound result fails closed; no local approximation.
 The supported result names `dp-accounting/0.6.0:RdpAccountant` and
@@ -53,7 +54,7 @@ these conditional accounting tests as a private-data release or DP guarantee.
 ```
 TEST_ACCOUNTANT_PYTHON=/absolute/venv/bin/python \
 TEST_ACCOUNTANT_ROOT=/absolute/pinned/platform/services/privacy-accountant \
-TEST_ACCOUNTANT_SOURCE_REVISION=aca8f3e20f7296ed446cc7986c1511138308be68 \
+TEST_ACCOUNTANT_SOURCE_REVISION=e780ab03b6529726d7cb94a582537706f6f9591e \
 bash platform/scripts/test-privacy-ledger.sh
 ```
 

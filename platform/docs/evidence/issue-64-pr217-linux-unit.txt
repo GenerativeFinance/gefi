@@ -1,0 +1,23 @@
+test_backend_unavailable_or_wrong_version_never_yields_zero_cost (test_accountant.GaussianAccounting.test_backend_unavailable_or_wrong_version_never_yields_zero_cost) ... ok
+test_changed_immutable_release_identity_is_rejected (test_accountant.GaussianAccounting.test_changed_immutable_release_identity_is_rejected) ... ok
+test_delivery_retry_is_deduplicated_but_new_release_is_composed (test_accountant.GaussianAccounting.test_delivery_retry_is_deduplicated_but_new_release_is_composed) ... ok
+test_empty_history (test_accountant.GaussianAccounting.test_empty_history) ... ok
+test_invalid_delta_identifiers_and_records (test_accountant.GaussianAccounting.test_invalid_delta_identifiers_and_records) ... ok
+test_models_do_not_reset_the_protected_scope (test_accountant.GaussianAccounting.test_models_do_not_reset_the_protected_scope) ... ok
+test_monotonic_composition_and_delta (test_accountant.GaussianAccounting.test_monotonic_composition_and_delta) ... ok
+test_policy_rejects_unsupported_and_malformed_parameters (test_accountant.GaussianAccounting.test_policy_rejects_unsupported_and_malformed_parameters) ... ok
+test_production_release_remains_unavailable (test_accountant.GaussianAccounting.test_production_release_remains_unavailable) ... ok
+test_public_fixture_clipping_and_shape_bounds (test_accountant.GaussianAccounting.test_public_fixture_clipping_and_shape_bounds) ... ok
+test_public_sum_mean_scaling_preserves_noise_to_sensitivity_ratio (test_accountant.GaussianAccounting.test_public_sum_mean_scaling_preserves_noise_to_sensitivity_ratio) ... ok
+test_real_accountant_matches_independent_curve_and_safety_bounds (test_accountant.GaussianAccounting.test_real_accountant_matches_independent_curve_and_safety_bounds) ... ok
+test_rehydrated_records_recompute_identically (test_accountant.GaussianAccounting.test_rehydrated_records_recompute_identically) ... ok
+test_resource_bound_precedes_backend_execution (test_accountant.GaussianAccounting.test_resource_bound_precedes_backend_execution) ... ok
+test_corpus_covers_owner_handoff_without_claiming_a_sampler (test_handoff.ServiceHandoffTests.test_corpus_covers_owner_handoff_without_claiming_a_sampler) ... ok
+test_exact_owner_adapter_is_required_before_subprocess (test_handoff.ServiceHandoffTests.test_exact_owner_adapter_is_required_before_subprocess) ... ok
+test_positive_vectors_bind_actual_backend_to_independent_references (test_handoff.ServiceHandoffTests.test_positive_vectors_bind_actual_backend_to_independent_references) ... ok
+test_rebound_undercharged_or_promoted_result_rejects (test_handoff.ServiceHandoffTests.test_rebound_undercharged_or_promoted_result_rejects) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 3.315s
+
+OK

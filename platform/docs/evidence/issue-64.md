@@ -37,3 +37,26 @@ limit on an existing multi-call accounting test. The dedicated runner now sets
 other's tests, so their reported skip counts are complementary. All 12 distinct
 checks ran. The accounting still reports
 `productionRelease:blocked_sampler_unavailable`.
+
+## PR #217 Linux handoff refresh
+
+Accountant revision `e780ab03b6529726d7cb94a582537706f6f9591e` passed on
+Linux x86_64 with CPython 3.11.14 and hash-locked `dp-accounting` 0.6.0
+dependencies. The API adapter was unchanged at owner revision
+`0905e70a05bffb2b48ae082969ad913f659a4374`, with SHA-256
+`7155a082acbe48ec601c9ada6bee10a2b85dfd48fdfda02259202158a53618e1`.
+
+- `python -m unittest discover -s tests -v` passed 18 checks.
+  [Unit transcript](issue-64-pr217-linux-unit.txt)
+- `python -m gefi_privacy_accountant.handoff --adapter <accountant-reference.py> --out <fresh-output>`
+  passed 16 subprocess cases, including seven accepted fixture histories, eight
+  rejected histories and a missing backend with Python site packages disabled.
+  [Case report](issue-64-pr217-linux-report.json)
+- The [configured privacy ledger runner](../privacy-ledger-integration.md#required-actual-runtime-verification)
+  passed 11 PostgreSQL checks and one restart/dump/restore check. Both the killed
+  dispatch process and the failed acknowledgement retained one possible exposure
+  without a second send. [PostgreSQL transcript](issue-64-pr217-linux-postgres.txt)
+
+The corpus covers supplied histories. The PostgreSQL runner covers owner ledger
+retention and recovery. Sampler execution remains `not_run` and production
+release remains `blocked_sampler_unavailable`.
