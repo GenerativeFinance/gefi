@@ -53,7 +53,7 @@ export function createGenuineVerifier(repository: Repository, tenantId: string, 
     function recheck(s: MemoryStore, row: VerifierAdmission) { actor(s, row.subject); if (row.expiresAt.getTime() <= now())
         throw new Boundary('deadline_exceeded'); if (s.verifierRevocations.some(r => r.admissionId === row.id) || digest(application(s, row.roundId)) !== row.applicationHash)
         throw new Boundary('context_mismatch'); }
-    async function request(path: string, body?: unknown): Promise<unknown> {
+    async function request(path: string, body?: unknown, expectedRequestId?: string): Promise<unknown> {
         if (!configured())
             throw new Boundary('backend_unavailable');
         let response: Response;
@@ -91,8 +91,11 @@ export function createGenuineVerifier(repository: Repository, tenantId: string, 
         catch {
             throw new Boundary('internal_error');
         }
+        const error = GenuineVerifierErrorV2.safeParse(value);
+        if (error.success && expectedRequestId !== undefined &&
+            error.data.requestId !== null && error.data.requestId !== expectedRequestId)
+            throw new Boundary('context_mismatch');
         if (!response.ok) {
-            const error = GenuineVerifierErrorV2.safeParse(value);
             throw new Boundary(error.success ? error.data.code : 'backend_unavailable');
         }
         return value;
@@ -155,14 +158,25 @@ export function createGenuineVerifier(repository: Repository, tenantId: string, 
                 if (canonical(active) !== canonical(value.expected.key))
                     throw new Boundary('key_context_unavailable');
                 const admitted = await admitGenuineVerifyRequestV2(value, { requestId: value.requestId, expected: value.expected, admissionExpiresAt: row.expiresAt.toISOString(), activeKey: active }, now());
-                const raw = await request('/v2/verify/numeric-statement', value), error = GenuineVerifierErrorV2.safeParse(raw);
-                if (error.success && error.data.requestId !== null && error.data.requestId !== value.requestId)
-                    throw new Boundary('context_mismatch');
+                const raw = await request('/v2/verify/numeric-statement', value, value.requestId);
+                const error = GenuineVerifierErrorV2.safeParse(raw);
                 observed = error.success ? error.data : await bindGenuineVerifyResultV2(raw, admitted);
                 if (canonical(await key()) !== canonical(value.expected.key))
                     throw new Boundary('key_context_unavailable');
-                return tx(async (s) => { recheck(s, row); const previous = s.numericVerifications.find(v => v.admissionId === row.id && v.status === 'passed'); if (previous)
-                    return GenuineVerifyResultV2.parse(previous.result); s.numericVerifications.push({ id: randomUUID(), organizationId: tenantId, admissionId: row.id, status: observed!.status, result: observed!, observation: null, createdAt: new Date(now()) }); return observed!; });
+                const result = observed;
+                return tx(async (s) => {
+                    recheck(s, row);
+                    if (result.status === 'passed') {
+                        const previous = s.numericVerifications.find(v =>
+                            v.admissionId === row.id && v.status === 'passed');
+                        if (previous) return GenuineVerifyResultV2.parse(previous.result);
+                    }
+                    s.numericVerifications.push({
+                        id: randomUUID(), organizationId: tenantId, admissionId: row.id,
+                        status: result.status, result, observation: null, createdAt: new Date(now()),
+                    });
+                    return result;
+                });
             }
             catch (e) {
                 const code = e instanceof Boundary ? e.code : e instanceof AccessError ? 'unauthorized' : e && typeof e === 'object' && 'code' in e && ['context_mismatch', 'artifact_mismatch', 'statement_mismatch', 'key_mismatch', 'key_context_unavailable', 'deadline_exceeded'].includes(String(e.code)) ? e.code as Boundary['code'] : 'internal_error';

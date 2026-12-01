@@ -358,30 +358,56 @@ describe.skipIf(process.env.TEST_NATIVE_VERIFIER_REQUIRED !== '1')('native verif
         await expectNativeError(await request(verifyPath, serviceToken, changed), 422, 'context_mismatch');
     });
 
-    it('persists a native proof_rejected result when a controlled DB fixture binds the proof to a different output', async () => {
-        const { admission, wire } = await issue();
-        const id = randomUUID();
-        const changed = structuredClone(wire);
-        changed.requestId = randomUUID();
-        changed.expected.admissionContextId = id;
-        changed.statement.output = (BigInt(wire.statement.output) + 1n).toString();
-        changed.expected.statementDigest = await canonicalStatementDigest(changed.statement);
-        await repository.transaction(organizationId, async state => {
-            const original = state.verifierAdmissions.find(row => row.id === admission.admissionContextId)!;
-            state.verifierAdmissions.push({ ...original, id, request: changed });
-        });
-        const result = await service.verify(id, principal);
-        expect(result).toMatchObject({
-            status: 'failed',
-            verified: false,
-            reason: 'proof_rejected',
-            statementDigest: changed.expected.statementDigest,
-            proofDigest: admission.proofDigest,
-            applicationBinding: 'not_proven',
-        });
-        const receipts = await db`select status, result from numeric_verifications where admission_id = ${id}`;
-        expect([...receipts]).toEqual([{ status: 'failed', result }]);
-    });
+    const statementChanges: Record<string, (value: GenuineVerifyRequestV2['statement']) => void> = {
+        output: value => { value.output = (BigInt(value.output) + 1n).toString(); },
+        count: value => { value.clients[0].count += 1; },
+        weight: value => { value.weight = (BigInt(value.weight) + 1n).toString(); },
+    };
+    it.each(Object.entries(statementChanges))(
+        'persists statement_mismatch and native proof_rejected separately for altered %s',
+        async (_field, change) => {
+            const { admission, wire } = await issue();
+            const originalId = admission.admissionContextId;
+
+            async function admitNegativeFixture(rebindStatement: boolean) {
+                // Use a new immutable fixture row for each controlled failure.
+                const expected = structuredClone(wire);
+                const id = randomUUID();
+                expected.requestId = randomUUID();
+                expected.expected.admissionContextId = id;
+                change(expected.statement);
+                if (rebindStatement) {
+                    expected.expected.statementDigest = await canonicalStatementDigest(expected.statement);
+                }
+                await repository.transaction(organizationId, async state => {
+                    const original = state.verifierAdmissions.find(row => row.id === originalId)!;
+                    state.verifierAdmissions.push({ ...original, id, request: expected });
+                });
+                return { id, expected };
+            }
+
+            const mismatched = await admitNegativeFixture(false);
+            const mismatch = await service.verify(mismatched.id, principal);
+            expect(mismatch).toMatchObject({
+                status: 'failed', verified: false, code: 'statement_mismatch',
+            });
+
+            const rebound = await admitNegativeFixture(true);
+            const rejected = await service.verify(rebound.id, principal);
+            expect(rejected).toMatchObject({
+                status: 'failed',
+                verified: false,
+                reason: 'proof_rejected',
+                statementDigest: rebound.expected.expected.statementDigest,
+                proofDigest: admission.proofDigest,
+                applicationBinding: 'not_proven',
+            });
+            for (const [id, result] of [[mismatched.id, mismatch], [rebound.id, rejected]] as const) {
+                const rows = await db`select status, result from numeric_verifications where admission_id = ${id}`;
+                expect([...rows]).toEqual([{ status: 'failed', result }]);
+            }
+        },
+    );
 
     it('rejects revoked admissions at the real broker and native verifier', async () => {
         const { admission, wire } = await issue();
