@@ -1,0 +1,32 @@
+{
+  "testedSourceRevision": "fb7bfc057347118528637ecdb653b0d196092625",
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "cargoLockSha256": "6a1930f39312ff6d728af405b36642b9040a6e4983a0729e824b523cc6566a8b",
+  "toolchain": "rustc/cargo1.100.1",
+  "host": "macOS26.5.2 arm64 AppleM3Pro 18GiB",
+  "tests": {
+    "methodsPassed": 7,
+    "skipped": 0,
+    "namedHttpCases": 50
+  },
+  "scope": "Public fzknum-1.0.0 numeric proof over real HTTP; independent synthetic broker fixture. Session01 PostgreSQL-backed acceptance is separate.",
+  "nativeFailures": "Changed numeric counts, weights, input and order/output are independently authorized with recomputed statement digests, then rejected by actual native verification. Unchanged authorized digests reject before native. Native call deltas are retained per case.",
+  "capacity": "Actual native prover HTTP task blocked on a controlled native-session Mutex, competing requests rejected, client cancelled, permit retained until native completion, followed by a fresh real proof and verification. No OS-memory exhaustion or memory ceiling claim.",
+  "brokerFailure": "Real broker response delayed3s with actual2s timeout; unavailable response fails closed.",
+  "capabilities": {
+    "relation": "fzknum-1.0.0",
+    "assurance": "numeric_statement_only",
+    "applicationBinding": "not_proven",
+    "protectedAggregation": "not_run",
+    "dp": "not_run"
+  },
+  "artifacts": {
+    "request.json": "ae16c5f4b17311637283f8d7f9f114ee4bd4149e75cb62d3ef548725908adfc9",
+    "result.json": "1ecd9bff03a9dd30c0a567a6835efc98bbf2f74e8dd753f600faa87be23c484e",
+    "tests.txt": "f0f5637c5f051811e8e25ca3b1c812c800a9661b5f3a53ba456496327ed5a155",
+    "clippy.txt": "14d9e9b1164956b49e85699f75671a574b4ab3a0c44f0f269ec6620693c398d0",
+    "statement.bin": "647a2a3441028aa995bffe96454217c4f8aeba41a6218537eb7ce8c6f8ef414c",
+    "proof.bin": "6533919820f61886c12b3d77d23a08fcf5def600b16b3f27dedc0e1021d14152",
+    "trusted-admission.json": "364f75a314992c05bc2169925eaa461612362a00a4cb52c0db15000f2f9eb54e"
+  }
+}

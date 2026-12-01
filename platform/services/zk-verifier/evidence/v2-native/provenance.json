@@ -1,0 +1,41 @@
+{
+  "sourceRevision": "5b82975704e8dafb6f860d95623ef9d6ed881439",
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "toolchain": "rustc/cargo1.100.1",
+  "host": "macOS26.5.2 arm64 AppleM3Pro 18GiB",
+  "nativeRelation": "fzknum-1.0.0",
+  "tests": {
+    "methodsPassed": 6,
+    "skipped": 0,
+    "namedHttpCases": 39,
+    "structuralFixtures": 16
+  },
+  "measurements": {
+    "commandWallSeconds": 5.87,
+    "commandUserSeconds": 22.56,
+    "commandSystemSeconds": 1.39,
+    "commandMaximumResidentSetBytes": 440238080,
+    "scope": "cargo test command including incremental compilation, driver and test subprocesses; not isolated native process memory or production capacity"
+  },
+  "artifacts": {
+    "request.json": "35c181cb8b8f8c9d0b1cdd412d77a3ee2aa8f184609cff57497b354577713d36",
+    "failed-attempt.txt": "2e49c9a8c72fe7606beaf7bceca22cbed68e3e3cf1c3d76ae548f88fe76b21a3",
+    "result.json": "80b7bb5c0a7b07beb9066a12522ad6cde81eda6cddc7a5f71487893308030cc9",
+    "tests.txt": "38f3ddf2dba80b74bf9b90c00516a8f25d80c7b02f376357d529c9a4a0f317a7",
+    "clippy.txt": "2edc6ad6f9b9e6e18b857efb5ab74453aab840e13711d397a503d51e41eccb07",
+    "statement.bin": "647a2a3441028aa995bffe96454217c4f8aeba41a6218537eb7ce8c6f8ef414c",
+    "proof.bin": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+    "trusted-admission.json": "8b2af83b95d8e95b8656a2c5bebbd767e384924a456888113efce85fd291ef8c"
+  },
+  "cargoLockSha256": "6a1930f39312ff6d728af405b36642b9040a6e4983a0729e824b523cc6566a8b",
+  "commands": [
+    "GEFI_V2_EVIDENCE_DIR=<out> cargo +1.100.1 test --release --locked --manifest-path platform/services/zk-verifier/Cargo.toml -- --nocapture",
+    "cargo +1.100.1 clippy --locked --manifest-path platform/services/zk-verifier/Cargo.toml --all-targets -- -D warnings"
+  ],
+  "limitations": [
+    "Independent synthetic broker fixture over actual HTTP; PostgreSQL-backed API integration is separate.",
+    "Public numeric proof only; authenticated contribution binding, protected aggregation, DP, accepted state, financial quality and payment are not established.",
+    "First test attempt failed offline schema-resource resolution; retained failure is corrected by registering the same bundled v1 resource at the validator synthetic URI.",
+    "GitHub GH013 misidentified the original public key-hex context ID as a Mailgun key; rejected evidence commit af41cc4 is preserved locally on codex/s04/75-v2-evidence-rejected. The explicitly public fzknum_context_ prefix replaces it, and these artifacts were regenerated without bypassing protection."
+  ]
+}

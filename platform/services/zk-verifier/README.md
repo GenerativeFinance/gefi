@@ -1,3 +1,8 @@
+Current additive native integration is documented in [GENUINE-V2.md](GENUINE-V2.md).
+The v1 routes below retain their fail-closed behavior. Historical evidence and
+unresolved deployment limitations are preserved here; PR218 is currently ready
+for review, and a ready flag alone does not complete API/key integration.
+
 # Verification boundary (#75)
 
 The HTTP service validates the existing `gefi.contracts.v1` requests, but
@@ -70,3 +75,18 @@ retains seven actual PostgreSQL/API/native checks against native ea761a6. The
 v1 routes in this PR remain unavailable; numeric_statement_only /
 applicationBinding:not_proven cannot authorize a private application round.
 Earlier proposal/draft statements above describe the original evidence period.
+
+
+### Expanded HTTP input and capacity conformance
+
+`evidence/http-input-capacity/` retains a committed-source run of7 Rust methods
+and50named actual HTTP cases with0skips. Numeric counts, weights, input and
+order/output mutations with independently authorized recomputed digests reach
+native verification and fail; mismatched authorized digests reject before native.
+Each negative response records the actual native-call delta. A real delayed
+broker response exercises the2second timeout. Controlled session-lock contention
+checks that an actual HTTP prover task retains its capacity permit after client
+cancellation, then recovers with a fresh genuine proof and verification. This
+does not simulate memory exhaustion or establish a native memory ceiling.
+The accepted relation, serializer and numeric-only assurance remain unchanged;
+Session01 owns authenticated metadata and durable acceptance/release enforcement.

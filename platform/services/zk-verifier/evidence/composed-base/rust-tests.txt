@@ -1,0 +1,25 @@
+    Finished `release` profile [optimized] target(s) in 0.63s
+     Running unittests src/lib.rs (platform/services/zk-verifier/target/release/build/gefi-zk-verifier/8ab66be3a143fecf/out/gefi_zk_verifier-8ab66be3a143fecf)
+
+running 3 tests
+test genuine::tests::absent_backend_never_satisfies_genuine_gate ... ok
+test genuine::tests::agreed_structural_fixtures_and_canonical_vectors ... ok
+test genuine::tests::native_proof_and_independent_broker_over_real_http ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running unittests src/main.rs (platform/services/zk-verifier/target/release/build/gefi-zk-verifier/c869619731c7c9f2/out/gefi_zk_verifier-c869619731c7c9f2)
+
+running 3 tests
+test tests::oversized_json_is_rejected_before_processing ... ok
+test tests::uri_hash_and_cohort_shapes_never_verify ... ok
+test tests::http_contract_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests gefi_zk_verifier
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
