@@ -6,6 +6,7 @@ import { invokeTool,ToolNameSchema,ToolArgumentSchemas } from '@gefi/ai-tools';
 import type { MemoryStore,MemoryModel,MemoryArtifact,MemoryToolChange } from '@gefi/db';
 import { createBudget } from './privacy-budget';
 import type { AppEnv } from './index';
+import { legacyCashInputIssues, LEGACY_CASH_MODE, LEGACY_CASH_MODE_HEADER } from './legacy-cash-inputs.js';
 
 const digest=(content:string)=>createHash('sha256').update(content).digest('hex');
 function stable(value:unknown):string {
@@ -52,7 +53,7 @@ function apply(store:MemoryStore,change:MemoryToolChange,actor:string):Record<st
  return {modelId:model.id,version:model.version,artifact:receipt(snapshot),applied:true,changeId:change.id};
 }
 /** Feature module: ordinary permissions/context are supplied by canonical composition. */
-export function registerToolRoutes(app:Hono<AppEnv>,demo:boolean,tenantId:string|null) {
+export function registerToolRoutes(app:Hono<AppEnv>,demo:boolean,tenantId:string|null,financialDemo:boolean) {
  app.post('/v1/ai/tools/:tool',async c=>{
   const store=c.get('store'),principal=c.get('principal'),actor=principal?.userId??'demo';
   const name=ToolNameSchema.safeParse(c.req.param('tool'));if(!name.success)return c.json({error:'unknown_tool'},404);
@@ -82,7 +83,15 @@ export function registerToolRoutes(app:Hono<AppEnv>,demo:boolean,tenantId:string
    const output=artifact(store,model!,'export',actor);audit(store,model!.organizationId,actor,'ai.export.created',output.id,{sha256:output.sha256,modelVersion:output.modelVersion});
    return c.json({tool:name.data,ok:true,result:receipt(output)});
   }
-  if(!demo&&['calculate_runway','build_revenue_forecast','run_scenario','generate_sensitivity_table'].includes(name.data))return c.json({ok:false,error:'exact_cash_context_required',replacement:'/v1/ai/tools/project_cash'},409);
+  if ('assumptions' in parsed.data) {
+   if (!financialDemo) return c.json({ok:false,error:'exact_cash_context_required',replacement:'/v1/ai/tools/project_cash'},409);
+   const sensitivity = name.data === 'generate_sensitivity_table'
+    ? { paramKey: args.paramKey, deltas: args.deltas }
+    : undefined;
+   const issues = legacyCashInputIssues(parsed.data.assumptions, sensitivity);
+   if (issues.length) return c.json({ok:false,error:'invalid_demo_cash_assumptions',issues},400);
+   c.header(LEGACY_CASH_MODE_HEADER, LEGACY_CASH_MODE);
+  }
   const result=invokeTool(name.data,args);
   if(result.ok)audit(store,model?.organizationId??tenantId??store.organizations[0]?.id??null,actor,`ai.tool.${name.data}`,result.audit.toolCallId,{ok:true,argumentHash:digest(stable(args)),modelVersion:model?.version??null});
   return c.json({...result,basis:{modelVersion:model?.version??null,assumptionSource:"request_arguments"}},result.ok?200:400);

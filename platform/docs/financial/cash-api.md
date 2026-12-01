@@ -39,10 +39,29 @@ return one committed run/output; changed input conflicts. Numerical failure and
 unsupported proof outcomes remain persisted and survive restore; new attempts
 need new keys. No output artifact is invented for blocked/failed execution.
 
-Authenticated context-free legacy cash calculation/tool paths return409
-exact_cash_context_required with the explicit replacement route. Explicit demo
-fixtures retain prototype compatibility; they do not establish corrected ordinary
-financial semantics. Existing historical calculation retrieval is preserved.
+Ordinary callers use the exact endpoints above. The legacy calculation and
+validation routes and cash tools direct ordinary callers to the exact path
+with `409 exact_cash_context_required`. Historical calculation retrieval
+continues to return the stored legacy result.
+
+The TypeScript prototype runs only with explicit demo composition. The runtime
+sets that composition when `GEFI_DEMO_MODE=true` outside production. The demo
+requires numeric `cash_on_hand`, `monthly_burn`, `monthly_revenue` and
+`revenue_growth_mom` with their legacy units. The sensitivity tool also requires
+an explicit supported parameter and deltas. Invalid or missing assumptions
+return 400 before evaluation or storage. Successful responses identify the
+legacy shape with `X-GeFi-Calculation-Mode: legacy_demo`.
+
+The Python prototype HTTP service requires `GEFI_MODE=demo`, the same four
+explicit inputs and numeric `revenue_vol`. Its first month uses the supplied
+base revenue before growth or volatility. Both prototypes retain their legacy
+response shapes. Exact money and tagged unavailable results use the shared
+CashInputV1/CashFlowArtifactV1 endpoints above.
+
+PR #214's Docker smoke fixture needs explicit `revenue_growth_mom` for both
+demo calls and `revenue_vol` for the Python call when the branches are
+composed. UI callers with legacy payloads likewise need explicit demo inputs
+or migration to the exact endpoints.
 
 The shared v1 Evidence envelope reports actual deterministic computation status.
 It does not assert a GF predictive/credit/valuation experiment, human review, DP

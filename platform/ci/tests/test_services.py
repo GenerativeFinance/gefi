@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 import numpy as np
@@ -27,8 +28,10 @@ class QuantContractTests(unittest.TestCase):
 
     def test_shared_typescript_python_runway_fixture(self):
         request = self.fixture["request"]
-        response = self.client.post(f'/v1/models/{request["modelId"]}/calculations', json=request)
+        with patch.dict("os.environ", {"GEFI_MODE": "demo"}):
+            response = self.client.post(f'/v1/models/{request["modelId"]}/calculations', json=request)
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["x-gefi-calculation-mode"], "legacy_demo")
         result = response.json()
         self.assertEqual(result["engine"], "python")
         self.assertEqual(result["metrics"]["runway_months"], self.fixture["expected"]["runway_months"])
@@ -38,10 +41,38 @@ class QuantContractTests(unittest.TestCase):
     def test_malformed_calculation_rejected(self):
         self.assertEqual(self.client.post("/v1/models/synthetic/calculations", json={}).status_code, 422)
 
-    def test_missing_assumptions_return_warnings(self):
-        request = {**self.fixture["request"], "assumptions": []}
-        result = self.client.post("/v1/models/synthetic/validations", json=request).json()
-        self.assertEqual(len(result["warnings"]), 2)
+    def test_ordinary_requests_cannot_use_the_legacy_calculator(self):
+        request = self.fixture["request"]
+        with patch.dict("os.environ", {"GEFI_MODE": ""}):
+            response = self.client.post(f'/v1/models/{request["modelId"]}/calculations', json=request)
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["replacement"], "/v1/financial/cash-runs")
+
+    def test_calculation_and_validation_reject_missing_assumptions(self):
+        request = self.fixture["request"]
+        request["assumptions"] = [
+            value for value in request["assumptions"]
+            if value["key"] not in {"revenue_growth_mom", "revenue_vol"}
+        ]
+        with patch.dict("os.environ", {"GEFI_MODE": "demo"}):
+            for endpoint in ("calculations", "validations"):
+                response = self.client.post(f'/v1/models/{request["modelId"]}/{endpoint}', json=request)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.json()["detail"]["issues"], [
+                    "missing required assumption: revenue_growth_mom",
+                    "missing required assumption: revenue_vol",
+                ])
+
+    def test_demo_applies_growth_after_month_one(self):
+        request = self.fixture["request"]
+        values = {"cash_on_hand": 0, "monthly_burn": 0, "monthly_revenue": 1, "revenue_growth_mom": 1}
+        for assumption in request["assumptions"]:
+            if assumption["key"] in values:
+                assumption["value"] = values[assumption["key"]]
+        with patch.dict("os.environ", {"GEFI_MODE": "demo"}):
+            response = self.client.post(f'/v1/models/{request["modelId"]}/calculations', json=request)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["metrics"]["mc_p50_cash"], 2 ** 24 - 1)
 
 
 class FederatedReferenceTests(unittest.TestCase):

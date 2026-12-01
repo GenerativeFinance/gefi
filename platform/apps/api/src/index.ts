@@ -10,9 +10,10 @@ import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, type Ap
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { randomUUID } from "node:crypto";
-import { CalculationRequestSchema, ClientVerifyRequestSchema, CONTRACT_VERSION } from "@gefi/schemas";
+import { CalculationRequestSchema, CalculationResultSchema, ClientVerifyRequestSchema, CONTRACT_VERSION } from "@gefi/schemas";
 import { z } from "zod";
-import { runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
+import { runRunwayCalculation } from "@gefi/calc";
+import { legacyCashInputIssues, LEGACY_CASH_MODE, LEGACY_CASH_MODE_HEADER } from "./legacy-cash-inputs.js";
 import { memoryRepository, type Repository, type MemoryStore } from "@gefi/db";
 import {
   canSpend,
@@ -37,6 +38,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
   tenantId = tenantId?.toLowerCase() ?? null;
   if (repository.kind === "postgres" && !tenantId) throw new Error("tenant_required");
   const demo = security?.mode === "demo" || (!security && repository.kind === "memory");
+  const financialDemo = security?.mode === "demo";
   if (demo && process.env.NODE_ENV === "production") throw new Error("demo_mode_forbidden_in_production");
   const app = new Hono<AppEnv>();
 
@@ -178,17 +180,20 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
   app.post("/v1/models/:modelId/calculations", async (c) => {
     const store = c.get("store");
     const modelId = c.req.param("modelId");
-    const raw = await c.req.json();
-    const parsed = CalculationRequestSchema.safeParse({ ...raw, modelId });
+    const raw = await c.req.json().catch(() => null);
+    const parsed = CalculationRequestSchema.safeParse(raw && typeof raw === "object" ? { ...raw, modelId } : raw);
     if (!parsed.success) {
       return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
     }
     if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
     if (!store.scenarios.some(s => s.id === parsed.data.scenarioId && s.modelId === modelId)) return c.json({ error: "not_found" }, 404);
-    if(!demo)return c.json({error:"exact_cash_context_required",replacement:"/v1/financial/cash-runs"},409);
-    const warnings = validateModelAssumptions(parsed.data);
-    const result = runRunwayCalculation(parsed.data);
-    result.warnings = [...warnings, ...result.warnings];
+    if (!financialDemo) return c.json({ error: "exact_cash_context_required", replacement: "/v1/financial/cash-runs" }, 409);
+    const issues = legacyCashInputIssues(parsed.data.assumptions);
+    if (issues.length) return c.json({ error: "invalid_demo_cash_assumptions", issues }, 400);
+    const calculated = CalculationResultSchema.safeParse(runRunwayCalculation(parsed.data));
+    if (!calculated.success) return c.json({ error: "invalid_demo_cash_result" }, 422);
+    const result = calculated.data;
+    c.header(LEGACY_CASH_MODE_HEADER, LEGACY_CASH_MODE);
     store.calculations.push({
       id: result.calculationId,
       modelId: result.modelId,
@@ -215,12 +220,16 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     const store = c.get("store");
     const modelId = c.req.param("modelId");
     if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
-    const raw = await c.req.json();
-    const parsed = CalculationRequestSchema.safeParse({ ...raw, modelId });
+    const raw = await c.req.json().catch(() => null);
+    const parsed = CalculationRequestSchema.safeParse(raw && typeof raw === "object" ? { ...raw, modelId } : raw);
     if (!parsed.success) {
       return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
     }
-    return c.json({ warnings: validateModelAssumptions(parsed.data) });
+    if (!financialDemo) return c.json({ error: "exact_cash_context_required", replacement: "/v1/financial/cash-runs" }, 409);
+    const issues = legacyCashInputIssues(parsed.data.assumptions);
+    if (issues.length) return c.json({ error: "invalid_demo_cash_assumptions", issues }, 400);
+    c.header(LEGACY_CASH_MODE_HEADER, LEGACY_CASH_MODE);
+    return c.json({ warnings: [] });
   });
 
   // --- AI tools ---
@@ -229,7 +238,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
   registerGroundedRoutes(app,repository,tenantId,grounded);
   registerBillingRoutes(app,repository,tenantId,billing);
   registerGovernanceRoutes(app,repository,tenantId,governance);
-  registerToolRoutes(app, demo, tenantId);
+  registerToolRoutes(app, demo, tenantId, financialDemo);
 
   // --- Federated learning control plane ---
   app.post("/v1/federation/rounds", async (c) => {

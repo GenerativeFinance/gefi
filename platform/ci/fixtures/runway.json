@@ -5,7 +5,9 @@
     "assumptions": [
       {"key": "cash_on_hand", "value": 1000000, "unit": "currency"},
       {"key": "monthly_burn", "value": 100000, "unit": "currency"},
-      {"key": "monthly_revenue", "value": 50000, "unit": "currency"}
+      {"key": "monthly_revenue", "value": 50000, "unit": "currency"},
+      {"key": "revenue_growth_mom", "value": 0, "unit": "percentage"},
+      {"key": "revenue_vol", "value": 0, "unit": "percentage"}
     ]
   },
   "expected": {"runway_months": 20, "net_monthly_burn": 50000}

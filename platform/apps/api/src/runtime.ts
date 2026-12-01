@@ -31,5 +31,5 @@ export function createRuntime(
     throw new Error("DATABASE_URL required; memory persistence requires GEFI_DEMO_MODE=true outside production");
   }
   const repository = memoryRepository(createMemoryStore());
-  return { repository, app: createApp(repository) };
+  return { repository, app: createApp(repository, null, { mode: "demo" }) };
 }
