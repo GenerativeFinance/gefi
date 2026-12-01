@@ -1,0 +1,3 @@
+# Scenario component evidence
+
+Tested source `298a7158ecdd9fee76eabbac4086ab69fdfe67b2`. 20 collected passing component tests (8 scenario-specific and12 common grounding); API/dependency types pass. Tests include signs, zero baselines, percent/percentage-point labels, cross-run/comparison mixing, unsupported causal language, attribution reconciliation and critical warnings. Common PostgreSQL persistence/review behavior was checked in issue188 (10 actual checks). Public synthetic fixtures only; no language model, numerical scenario engine or empirical GF-M79 experiment ran. Actual provider/dataset and preregistered statistical/human assessment remain unavailable, catalogue planned, full experiment not_run. [Contract](../generative/scenario.md).
