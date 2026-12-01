@@ -75,3 +75,38 @@ The real numeric verifier is a separate PR231 capability. Its
 these private, DP or hardware states. #64/#77 stay open for remaining production
 mechanism/deployment requirements and owner integration; no private release or
 vendor hardware verification has occurred here.
+
+## Portable private-stdin conformance corpus
+
+`conformance/service-handoff.json` supplies15 public input vectors in Session01's
+existing private stdin request shape. Seven valid histories cover empty history,
+retained possible exposure, identical delivery, distinct release identities with
+the same artifact, heterogeneous cross-model composition, fixed delta and mean/sum
+scaling. Eight invalid histories test immutable-ID drift, mixed scope, unsupported
+sampling/adjacency, unrecognized exposure metadata and a caller epsilon override.
+
+The executable runner `python -m gefi_privacy_accountant.handoff` invokes the
+**unchanged owner-authored adapter** and binds returned scope, delta, accountant,
+assurance, counts and order grid. It compares actual RDP with the independent
+60-digit reference and epsilon with independent Gaussian/classical bounds. It
+also runs the real adapter with site packages disabled: even empty history must
+fail when the backend is absent. A substituted adapter is rejected by its pinned
+SHA256 before execution. No shim is vendored or rewritten here.
+
+Prepare the exact adapter from the already-fetched owner commit, then run with
+the existing CPython3.11 accountant environment (use a fresh output directory):
+
+```sh
+gefi_handoff_dir=$(mktemp -d)
+git show 0905e70a05bffb2b48ae082969ad913f659a4374:platform/apps/api/scripts/accountant-reference.py > "$gefi_handoff_dir/accountant-reference.py"
+PYTHONPATH=platform/services/privacy-accountant /absolute/accountant-venv/bin/python -m gefi_privacy_accountant.handoff --adapter "$gefi_handoff_dir/accountant-reference.py" --out /tmp/fresh-accountant-handoff
+```
+
+The owner adapter SHA256 is
+`7155a082acbe48ec601c9ada6bee10a2b85dfd48fdfda02259202158a53618e1`.
+The16 subprocess outcomes include the backend-unavailable negative control.
+These are conditional input/output checks, not another ledger implementation or
+new durable/crash execution. Session01's actual PostgreSQL/process-crash evidence
+above supplies that distinct boundary. Complete history must still come from the
+owner; no pure accountant can discover an omitted disclosure. The actual sampler
+and production release remain unavailable.
