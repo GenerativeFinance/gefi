@@ -41,7 +41,7 @@ export default async function RegistryPage({searchParams}: {searchParams: Promis
 
 <Registry source={value("source") || "demo"} query={{q:value("q"), class:value("class"), project:value("project"), sort:value("sort")}} />
 
-<div className="split">
+<details className="card col"><summary>Original static lineage and design-state examples</summary><div className="split">
 <section className="card wide" aria-labelledby="h-lin">
 <div className="ch"><h3 id="h-lin">Lineage · MDL-0007</h3><span className="sm"  aria-disabled="true" title="Prototype only — this interaction is not connected">Compare v1.2 ↔ v1.3</span></div>
 <div className="row" style={{gap: "6px", alignItems: "stretch"}}>
@@ -72,6 +72,7 @@ export default async function RegistryPage({searchParams}: {searchParams: Promis
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

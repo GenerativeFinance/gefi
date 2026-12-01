@@ -73,3 +73,34 @@ page search success/no-results/clear, real navigation, keyboard skip/focus and
 narrow disclosure. Check 1440/1024/390 and 200% reflow. No static tool proves
 screen-reader usability or backend persistence. Record tested SHA, exact commands
 and observations in the PR and docs. Remaining prototype drift stays explicit.
+
+## Connected financial demo (Session 05 second slice)
+
+`lib/m8/model-workspace.ts` owns the typed frontend registry and bounded fixture
+adapter. `readRegistry` returns an explicit unavailable result for persisted or
+unknown source modes; it never falls back to demo rows. Registry committed search,
+class, project and sort live in GET URL parameters; native selects deliberately
+use the operating-system popup. Clear is immediate; Apply commits the filter URL.
+The dataset is a bounded six-record fixture list, not an unbounded API table.
+
+`WorkspaceProvider` owns in-memory drafts, immutable local run snapshots and
+unsubmitted decision drafts across workspace navigation. Browser reload resets
+these values; deep links to gone local runs show an error instead of a baseline
+substitution. A browser beforeunload warning protects unsaved local work. No
+localStorage, fake auth token, new service endpoint or server receipt is used.
+
+`FinancialJourney` reuses those snapshots on Builder, Scenario Studio, Evaluation,
+Reviews, Governance and Reports. Only input edits are available; formula editing
+is unsupported. Fields own finite/bounded validation, first-error focus and clear
+correction text. Changed values retain original baselines but mark the selected
+run stale against the draft. User-defined input overrides carry an explicit local
+source/owner. Equal snapshots are reused; repeated clicks cannot append duplicates.
+
+Narrative is deterministic formatting of exact selected-run values, with source
+links, not a configured LLM. Review decisions are unsubmitted session drafts bound
+to one run, never authorization or final approval. JSON downloads create actual
+local files with exact inputs, periods, citations, unrecorded-review/verification
+labels and the unsubmitted draft when present. No server artifact persistence,
+external delivery or permission grant is implied. Old M8 design examples remain
+collapsed and labelled separately from current selection. Tables preserve column
+readability through horizontal scroll rather than compressing text into letters.

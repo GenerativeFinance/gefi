@@ -14,6 +14,8 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
 <div className="acts"><button disabled title="Prototype only — this action is not connected" className="btn p" type="button"><Icon name="plus" size={14} />New report</button></div>
 </div>
 
+<FinancialJourney view="reports" runId={value("run")} modelId={value("model")} source={value("source")} />
+<details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <div className="tw"><table className="tbl">
 <thead><tr><th>Report</th><th>Template</th><th>Sources · versions</th><th>Period</th><th>State</th><th>Visibility</th><th>Next action</th></tr></thead>
 <tbody>
@@ -23,8 +25,6 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
 <tr><td><b>RPT-0013</b> Atlas runway — board pack v2<div className="xs mu2">Ana Ribeiro · Dec 1, 2026</div></td><td className="sm">Scenario comparison</td><td className="sm"><span className="tag">ASM-0007 v4</span> <span className="tag">RUN-2291/92</span> <span className="tag">EXP-0031</span></td><td className="sm">Jan 2027 – Dec 2028</td><td><span className="chip inf">Generating · simulated</span></td><td className="sm">Private until REV-0061</td><td><span className="xs mu2">Not downloadable yet</span></td></tr>
 </tbody></table></div>
 
-<FinancialJourney view="reports" runId={value("run")} modelId={value("model")} source={value("source")} />
-<details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <div className="split">
 <section className="card wide" id="prev" aria-labelledby="h-prev">
 <div className="ch"><h3 id="h-prev">Export preview · RPT-0012</h3><div className="row"><span className="chip sim">Preview only — no file generated</span><button className="btn s" type="button" disabled>Download PDF</button></div></div>

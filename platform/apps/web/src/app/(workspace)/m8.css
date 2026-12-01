@@ -163,3 +163,5 @@
 .app details>summary{cursor:pointer;font-weight:600}
 .app details[open]>summary{margin-bottom:16px}
 .app .tbl tbody tr[id]{scroll-margin-top:24px}
+.app .tbl{min-width:640px}
+.app .skip-link:not(:focus){clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
