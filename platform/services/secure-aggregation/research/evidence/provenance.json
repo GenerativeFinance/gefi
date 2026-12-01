@@ -4,8 +4,11 @@
   "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
   "artifacts": {
     "measurements.json": "da38cd20180f1e52cb5ec09f097efab12ac924b880055a6791d1635c5a1c407e",
-    "upstream-report.json": "b7ef0678d90fbaa6dd12aa923dfb9e4a94178ba79b2937362732b165ff194f2d"
+    "upstream-report.json": "b7ef0678d90fbaa6dd12aa923dfb9e4a94178ba79b2937362732b165ff194f2d",
+    "python-tests.txt": "0c7e3fcec5b87ec797d5cbd99207680fa54b6ae67775f312d9c433f693a20023"
   },
   "initialInstrumentationFailure": "The first /usr/bin/time -l wrapper returned exit1 because sandboxed sysctl kern.clockrate was denied, although the native fixture emitted a successful report. The retained measurement uses a fresh fixture and the Python stdlib resource collector, with nativeExitCode0.",
-  "privateArtifacts": "SQLite authority databases, witnesses and secret keys are not included."
+  "privateArtifacts": "SQLite authority databases, witnesses and secret keys are not included.",
+  "followupCallsiteRevision": "e009dd8b8f7f66d5e6603383d2e0530238ce335a",
+  "followupValidation": "Four Python methods passed, including default refusal and explicit simulation for coordinator, client, Flower wrapper and research benchmark; stdout retained in python-tests.txt."
 }
