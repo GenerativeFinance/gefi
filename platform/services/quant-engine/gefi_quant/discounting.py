@@ -54,7 +54,9 @@ def _value(p, x):
     return total
 
 
-def periodic_irrs(flows: list[int]) -> dict:
+def periodic_irrs(flows: list[int], *, rate_decimal_places: int = 12) -> dict:
+    integer(rate_decimal_places, 12, 48, "rateDecimalPlaces")
+    rate_tolerance = Fraction(1, 10**rate_decimal_places)
     if not 1 <= len(flows) <= 13:
         raise NumericalError("IRR_DEGREE_LIMIT", "cashFlowsMinor")
     original = [Fraction(c) for c in flows]
@@ -96,7 +98,7 @@ def periodic_irrs(flows: list[int]) -> dict:
             continue
         if depth > 256:
             raise NumericalError("IRR_ISOLATION_LIMIT", "cashFlowsMinor")
-        if count == 1 and lo > 0 and 1 / lo - 1 / hi <= Fraction(1, 10**12):
+        if count == 1 and lo > 0 and 1 / lo - 1 / hi <= rate_tolerance:
             x = (lo + hi) / 2
             roots.append(
                 {
@@ -120,5 +122,5 @@ def periodic_irrs(flows: list[int]) -> dict:
         "domain": "all_finite_real_rates_greater_than_minus_one",
         "rateUnit": "ratio_per_period",
         "distinctRoots": True,
-        "rateBracketTolerance": "0.000000000001",
+        "rateBracketTolerance": "0." + "0" * (rate_decimal_places - 1) + "1",
     }
