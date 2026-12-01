@@ -28,6 +28,9 @@ TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_auth
 docker exec "$container" createdb -U gefi gefi_contribution_test
 TEST_CONTRIBUTION_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_contribution_test" \
   pnpm --filter @gefi/db exec vitest run tests/contributions.test.ts
+docker exec "$container" createdb -U gefi gefi_tools_test
+TEST_TOOL_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tools_test" \
+  pnpm --filter @gefi/db exec vitest run tests/tools.test.ts -t 'durable financial tool lifecycle'
 # Verify durable rows survive a database restart, as well as API process restarts.
 docker restart "$container" >/dev/null
 for attempt in $(seq 1 60); do
@@ -46,4 +49,11 @@ export RESTORE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi
 pnpm --filter @gefi/db exec vitest run src/repository.test.ts -t 'restored accepted-state snapshot'
 docker exec "$container" psql -U gefi -d gefi_restored_test -c \
   'select id, hash, created_at from drizzle.__drizzle_migrations order by id;'
+# Tool proposals/artifact bytes are included in an independent restored fixture.
+docker exec "$container" pg_dump -U gefi -d gefi_tools_test -Fc > "$artifacts/tools.dump"
+docker exec "$container" createdb -U gefi gefi_tools_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_tools_restored_test --exit-on-error < "$artifacts/tools.dump"
+TEST_TOOL_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tools_test" \
+RESTORE_TOOL_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tools_restored_test" \
+  pnpm --filter @gefi/db exec vitest run tests/tools.test.ts -t 'restored tool lifecycle'
 printf 'PASS: migration, restart, concurrent acceptance, tenant invariants, and restore fixture\n'

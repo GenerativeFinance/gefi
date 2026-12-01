@@ -36,7 +36,7 @@ const tables = {
   roundManifests: "round_manifests", roundRoster: "round_roster", clientUpdates: "client_updates",
   updateCommitments: "update_commitments", aggregationCommitments: "aggregation_commitments",
   privacyBudgets: "privacy_budgets", budgetReservations: "budget_reservations",
-  proofArtifacts: "proof_artifacts", auditEvents: "audit_events",
+  proofArtifacts: "proof_artifacts", auditEvents: "audit_events", artifacts: "artifacts", toolChanges: "tool_changes",
 } as const;
 type Key = keyof typeof tables;
 type Row = Record<string, unknown> & { id: string };

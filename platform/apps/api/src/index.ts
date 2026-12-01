@@ -1,3 +1,4 @@
+import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
 import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, type ApiSecurity, type Principal } from "./authorization.js";
@@ -7,7 +8,6 @@ import { randomUUID, createHash } from "node:crypto";
 import { CalculationRequestSchema, PUBLIC_PRIVACY_CLAIM, ClientVerifyRequestSchema, CONTRACT_VERSION } from "@gefi/schemas";
 import { z } from "zod";
 import { runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
-import { invokeTool, ToolNameSchema } from "@gefi/ai-tools";
 import { memoryRepository, type Repository, type MemoryStore } from "@gefi/db";
 import {
   canSpend,
@@ -35,6 +35,20 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
   const app = new Hono<AppEnv>();
 
   app.use("*", cors({ origin: ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"] }));
+  // Rejection telemetry is committed AFTER the mutation transaction rolls back.
+  // Never retain an invalid tool body's financial/credential/instruction payload.
+  app.use("/v1/ai/*", async (c, next) => {
+    await next();
+    const principal=c.get("principal");
+    if(c.res.status<400||!principal)return;
+    const id=randomUUID(),status=c.res.status;
+    try {
+      await repository.transaction(tenantId,async store=>{
+        store.auditEvents.push({id,organizationId:principal.organizationId,actorId:principal.userId,kind:"ai.request.rejected",subjectType:"tool_call",subjectId:id,payload:{method:c.req.method,path:c.req.path.slice(0,256),httpStatus:status,...(status===413?{requestBodyLimitBytes:256*1024,artifactLimitBytes:4*1024*1024}:{})},createdAt:new Date()});
+      });
+      c.header("X-GeFi-Audit-ID",id);
+    }catch{console.error("tool rejection audit unavailable");}
+  });
   app.use("/v1/*", async (c, next) => {
     try {
       let subject: string | null = null;
@@ -46,8 +60,8 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
       await repository.transaction(tenantId, async (store) => {
         const principal = subject && tenantId ? currentPrincipal(store, subject, tenantId) : null;
         if (!demo && !principal && !participantRequest) throw new AccessError(403,"membership_required");
-        if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("principal", principal);
+        if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("store", store);
         c.set("tenantId", tenantId);
         await next();
@@ -194,34 +208,8 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
   });
 
   // --- AI tools ---
-  app.use("/v1/ai/tools/*", bodyLimit({maxSize:256*1024,onError:(c)=>c.json({error:"tool_payload_too_large"},413)}));
-  app.post("/v1/ai/tools/:tool", async (c) => {
-    const store = c.get("store");
-    const toolParse = ToolNameSchema.safeParse(c.req.param("tool"));
-    if (!toolParse.success) return c.json({ error: "unknown_tool" }, 404);
-    const argsParse = z.record(z.string(), z.unknown()).safeParse(await c.req.json().catch(() => null));
-    if (!argsParse.success) return c.json({ error: "invalid_tool_arguments" }, 400);
-    const args = argsParse.data;
-    if (!demo) {
-      if (args.organizationId !== undefined && args.organizationId !== tenantId) return c.json({ error: "not_found" }, 404);
-      if (typeof args.modelId !== "string" && toolParse.data !== "create_model") return c.json({ error: "model_required" }, 400);
-      if (typeof args.modelId === "string" && !store.models.some(m => m.id === args.modelId)) return c.json({ error: "not_found" }, 404);
-      if (args.scenarioId !== undefined && !store.scenarios.some(s => s.id === args.scenarioId && s.modelId === args.modelId)) return c.json({ error: "not_found" }, 404);
-      if (toolParse.data === "create_model") args.organizationId = tenantId;
-    }
-    const result = invokeTool(toolParse.data, args);
-    store.auditEvents.push({
-      id: randomUUID(),
-      organizationId: tenantId,
-      actorId: "ai-orchestrator",
-      kind: `ai.tool.${toolParse.data}`,
-      subjectType: "tool_call",
-      subjectId: result.audit.toolCallId,
-      payload: { ok: result.ok, error: result.error ?? null },
-      createdAt: new Date(),
-    });
-    return c.json(result, result.ok ? 200 : 400);
-  });
+  app.use("/v1/ai/*", bodyLimit({maxSize:256*1024,onError:(c)=>c.json({error:"tool_payload_too_large"},413)}));
+  registerToolRoutes(app, demo, tenantId);
 
   // --- Federated learning control plane ---
   app.post("/v1/federation/rounds", async (c) => {

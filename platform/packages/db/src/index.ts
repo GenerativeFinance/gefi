@@ -107,7 +107,9 @@ export type MemoryStore = {
   memberships: MemoryMembership[];
   models: MemoryModel[];
   scenarios: MemoryScenario[];
-  assumptions: unknown[];
+  assumptions: MemoryAssumption[];
+  toolChanges: MemoryToolChange[];
+  artifacts: MemoryArtifact[];
   calculations: MemoryCalculation[];
   trainingRounds: MemoryRound[];
   clientUpdates: MemoryClientUpdate[];
@@ -131,6 +133,8 @@ export function createMemoryStore(): MemoryStore {
     models: [],
     scenarios: [],
     assumptions: [],
+    toolChanges: [],
+    artifacts: [],
     calculations: [],
     trainingRounds: [],
     clientUpdates: [],
@@ -177,3 +181,6 @@ export type MemoryMembership = { id: string; organizationId: string; userId: str
 
 export type MemoryParticipant = { id:string; organizationId:string; displayName:string; publicKey:string; status:string; createdAt:Date };
 export type MemoryRosterEntry = { id:string; roundId:string; participantId:string; publicKey:string; policyHash:string; createdAt:Date };
+export type MemoryAssumption = {id:string;modelId:string;scenarioId:string;key:string;value:number|string|boolean;unit:string;source:string|null;confidence:number|null;effectiveFrom:Date};
+export type MemoryToolChange = {id:string;organizationId:string;modelId:string|null;tool:string;args:Record<string,unknown>;inputHash:string;idempotencyKey:string;state:string;proposedBy:string;reviewedBy:string|null;reason:string|null;source:string|null;expectedVersion:number|null;result:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
+export type MemoryArtifact = {id:string;organizationId:string;modelId:string;kind:string;modelVersion:number;content:string;sha256:string;mediaType:string;createdBy:string;createdAt:Date};

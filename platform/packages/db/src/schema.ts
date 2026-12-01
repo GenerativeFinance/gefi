@@ -247,3 +247,19 @@ export const roundRoster = pgTable("round_roster", {
  policyHash: text("policy_hash").notNull(),
  createdAt: timestamp("created_at", {withTimezone:true}).notNull().defaultNow(),
 }, t => [uniqueIndex("roster_round_participant").on(t.roundId,t.participantId)]);
+/** Proposal/review/application state; no external action is implied by a proposal. */
+export const toolChanges = pgTable("tool_changes", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ modelId:uuid("model_id").references(()=>models.id),tool:text("tool").notNull(),args:jsonb("args").notNull(),
+ inputHash:text("input_hash").notNull(),idempotencyKey:text("idempotency_key").notNull(),state:text("state").notNull(),
+ proposedBy:text("proposed_by").notNull(),reviewedBy:text("reviewed_by"),reason:text("reason"),source:text("source"),
+ expectedVersion:integer("expected_version"),result:jsonb("result"),
+ createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),updatedAt:timestamp("updated_at",{withTimezone:true}).notNull().defaultNow(),
+}, t=>[uniqueIndex("tool_change_idempotency").on(t.organizationId,t.idempotencyKey)]);
+/** Actual export/snapshot bytes, committed before an artifact receipt is returned. */
+export const artifacts = pgTable("artifacts", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ modelId:uuid("model_id").notNull().references(()=>models.id),kind:text("kind").notNull(),modelVersion:integer("model_version").notNull(),
+ content:text("content").notNull(),sha256:text("sha256").notNull(),mediaType:text("media_type").notNull(),
+ createdBy:text("created_by").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),
+}, t=>[uniqueIndex("artifact_content_identity").on(t.organizationId,t.modelId,t.kind,t.sha256)]);

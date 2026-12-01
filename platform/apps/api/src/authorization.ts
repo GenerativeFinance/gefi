@@ -37,9 +37,9 @@ export function currentPrincipal(state: MemoryStore, subject: string, organizati
 }
 /** Complete allowlist for today's canonical routes. New feature modules must declare policy. */
 export function authorizeRoute(principal: Principal, method: string, path: string): void {
-  if (method === "GET" && /^\/v1\/(auth\/me|models|audit|calculations\/[^/]+|models\/[^/]+\/privacy-budget|federation\/rounds\/[^/]+)$/.test(path)) return;
+  if (method === "GET" && /^\/v1\/(auth\/me|models|audit|artifacts\/[^/]+|ai\/changes\/[^/]+|calculations\/[^/]+|models\/[^/]+\/privacy-budget|federation\/rounds\/[^/]+)$/.test(path)) return;
   if (method === "POST" && /^\/v1\/federation\/rounds\/[^/]+\/updates$/.test(path)) throw new AccessError(403,"participant_credentials_required");
-  const modelMutation = /^\/v1\/(models|models\/[^/]+\/(scenarios|calculations|validations)|ai\/tools\/[^/]+)$/.test(path);
+  const modelMutation = /^\/v1\/(models|models\/[^/]+\/(scenarios|calculations|validations)|ai\/tools\/[^/]+|ai\/changes\/[^/]+\/(review|apply|cancel))$/.test(path);
   const federationMutation = /^\/v1\/federation\/rounds(?:\/[^/]+\/(aggregate|proofs\/verify))?$/.test(path);
   if (method === "POST" && modelMutation && ["owner","admin","analyst","developer"].includes(principal.role)) return;
   if (method === "POST" && federationMutation && ["owner","admin","developer"].includes(principal.role)) return;
