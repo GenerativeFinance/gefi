@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { StubSyntheticAdapter } from "./adapters.js";
-import { trainOneRound } from "./trainer.js";
+import { simulateTrainOneRound } from "./trainer.js";
 import { StubAttestation, SgxAttestation, NitroAttestation, verifyQuoteShape } from "./attestation.js";
 import { AuditLogger, InMemoryAuditSink, verifyChain } from "./audit.js";
 import { FeatureServer, InMemoryFeatureProvider } from "./feature-server.js";
@@ -36,13 +36,13 @@ describe("node-agent / adapters", () => {
   });
 });
 
-describe("node-agent / trainer", () => {
+describe("node-agent / simulated trainer", () => {
   it("converges toward the synthetic ground truth (no DP)", async () => {
     // Synthetic data target is y = 1*x1 + 2*x2. Train a 2-d linear model
     // from zero baseline; expect weights to move toward [1, 2].
     const adapter = new StubSyntheticAdapter({ rows: 500, features: ["x1", "x2"], seed: 11 });
     const baseline = new Float64Array([0, 0]);
-    const r = await trainOneRound({
+    const r = await simulateTrainOneRound({
       baseline,
       adapter,
       epochs: 5,
@@ -62,7 +62,7 @@ describe("node-agent / trainer", () => {
 
   it("applying DP noise still produces a valid update", async () => {
     const adapter = new StubSyntheticAdapter({ rows: 100, features: ["x"] });
-    const r = await trainOneRound({
+    const r = await simulateTrainOneRound({
       baseline: new Float64Array([0]),
       adapter,
       dpNoiseMultiplier: 1.0,
@@ -90,12 +90,12 @@ describe("node-agent / trainer", () => {
     const baseSeed = 12345;
     const a = new StubSyntheticAdapter({ rows: 200, features: ["x1", "x2"], seed: 7 });
     const b = new StubSyntheticAdapter({ rows: 200, features: ["x1", "x2"], seed: 7 });
-    const runA = await trainOneRound({
+    const runA = await simulateTrainOneRound({
       baseline: new Float64Array([0, 0]), adapter: a,
       epochs: 2, batchSize: 20, learningRate: 0.05,
       dpNoiseMultiplier: 2.0, dpL2Clip: 1.0, dpSeed: baseSeed,
     });
-    const runB = await trainOneRound({
+    const runB = await simulateTrainOneRound({
       baseline: new Float64Array([0, 0]), adapter: b,
       epochs: 2, batchSize: 25, learningRate: 0.05,
       dpNoiseMultiplier: 2.0, dpL2Clip: 1.0, dpSeed: baseSeed,
@@ -127,11 +127,9 @@ describe("node-agent / attestation", () => {
     expect(() => new SgxAttestation("not-hex")).toThrow("mrenclave_must_be_64_hex");
   });
 
-  it("NitroAttestation accepts hex pcr0", async () => {
+  it("NitroAttestation cannot mint hardware evidence from a measurement", async () => {
     const n = new NitroAttestation("a".repeat(96));
-    const q = await n.generate("nonce");
-    expect(q.kind).toBe("nitro");
-    expect(q.expiresAt).toBeGreaterThan(q.generatedAt);
+    await expect(n.generate("nonce")).rejects.toThrow("nitro_attestation_unavailable");
   });
 
   it("verifyQuoteShape passes for a valid stub quote", async () => {
