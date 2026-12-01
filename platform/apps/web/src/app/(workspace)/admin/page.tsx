@@ -1,0 +1,85 @@
+import { Shell } from "@/components/m8/shell";
+import { Icon } from "@/components/m8/icon";
+
+// Design source: M8 canvas · D18-Admin
+export default function AdminPage() {
+  return (
+    <Shell active="admin" crumbs={["Northwind Analytics", "Administration"]} role="Platform admin">
+<div className="ph">
+<div><h1>Administration</h1><p>Northwind Analytics (demo). These controls are visual only: enforcement needs the auth and persistence backend, which isn&apos;t built yet.</p></div>
+<div className="acts"><span className="chip sim">Demo-only · all actions simulated</span></div>
+</div>
+<nav className="otabs" aria-label="Admin sections"><a className="on" href="#" aria-current="page">Users 7</a><a href="#mod">Moderation 2</a><a href="#sec">Security 1</a><a href="#sup">Support 4</a><a href="#set">Settings</a></nav>
+
+<div className="split">
+<section className="card wide" aria-labelledby="h-u">
+<div className="ch"><h3 id="h-u">Users <span className="xs mu2" style={{fontWeight: "400"}}>· showing 4 of 7</span></h3><label className="srch" style={{maxWidth: "260px"}}><Icon name="search" size={13} /><input type="search" placeholder="Search name or email" aria-label="Search users" /></label></div>
+<div className="tw" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>User</th><th>Access</th><th>Identity</th><th>Memberships · roles</th><th>Last active</th></tr></thead><tbody>
+<tr><td><b>Ana Ribeiro</b><div className="xs mu2">ana@northwind.example</div></td><td><span className="chip ok">Active</span></td><td><span className="chip">Not verified · planned</span></td><td>PRJ-014 owner · PRJ-016 builder</td><td className="mono xs">Dec 1, 10:44</td></tr>
+<tr><td><b>Tomás Weber</b></td><td><span className="chip ok">Active</span></td><td><span className="chip">Not verified · planned</span></td><td>Org risk reviewer</td><td className="mono xs">Dec 1, 09:58</td></tr>
+<tr><td><b>Kenji Mori</b></td><td><span className="chip ok">Active</span></td><td><span className="chip">Not verified · planned</span></td><td>PRJ-011 owner · FED-03 operator</td><td className="mono xs">Dec 1, 10:40</td></tr>
+<tr className="sel"><td><b>guest-7731</b><div className="xs mu2">external · invited by Kenji Mori</div></td><td><span className="chip wa">Under review</span></td><td><span className="chip">Not verified · planned</span></td><td>PRJ-011 viewer</td><td className="mono xs">Nov 30, 23:12</td></tr>
+</tbody></table></div>
+<p className="xs mu2" style={{marginTop: "6px"}}>Trade counts and revenue aren&apos;t shown per user — they don&apos;t apply to most roles.</p>
+</section>
+
+<aside className="card nar" aria-labelledby="h-act">
+<div className="ch"><h3 id="h-act">Review: suspend guest-7731</h3></div>
+<dl className="kvs xs"><dt>Reason *</dt><dd>Security case SEC-0004 — 41 failed export attempts</dd><dt>Affects</dt><dd>PRJ-011 viewer access; 0 running jobs; 1 open discussion</dd><dt>Duration</dt><dd>7 days, then review</dd><dt>Notice</dt><dd>In-app message (simulated); email not sent</dd><dt>Appeal</dt><dd>Via support ticket, reviewed by a different admin</dd></dl>
+<button className="btn d" type="button" style={{width: "100%", marginTop: "12px"}}>Suspend (simulated receipt)</button>
+<p className="xs mu2" style={{marginTop: "6px"}}>Creates audit record ADM-0193. Doesn&apos;t actually block access until auth exists.</p>
+</aside>
+</div>
+
+<div className="g3">
+<section className="card" id="mod" aria-labelledby="h-m">
+<div className="ch"><h3 id="h-m">Moderation</h3><span className="xs mu2">Public content only</span></div>
+<div className="ev"><div><b className="sm">Community post claims “guaranteed 30% returns”</b><div className="xs mu">Reported by 2 users · automated flag: performance claim</div></div></div>
+<div className="row" style={{marginTop: "8px"}}><button className="btn s" type="button">Hide with reason</button><button className="btn s" type="button">Dismiss</button></div>
+<p className="xs mu2" style={{marginTop: "8px"}}>Model release approvals and dataset rights live in Governance, not here. Automated flags are suggestions.</p>
+</section>
+<section className="card" id="sec" aria-labelledby="h-s">
+<div className="ch"><h3 id="h-s">SEC-0004</h3><span className="chip or">High</span></div>
+<dl className="kvs xs"><dt>Source</dt><dd>Export rate rule (demo log)</dd><dt>Resources</dt><dd>RPT-0012, DS-0102 metadata</dd><dt>Timeline</dt><dd>Nov 30, 22:40–23:12 · 41 attempts · 0 succeeded</dd><dt>Assignee</dt><dd>Sam Okafor</dd><dt>Next</dt><dd>Contain (suspend) or mark false positive</dd></dl>
+<p className="xs mu2" style={{marginTop: "6px"}}>Demo fixture — not a live threat. No geolocation shown for synthetic records.</p>
+</section>
+<section className="card" id="sup" aria-labelledby="h-sp">
+<div className="ch"><h3 id="h-sp">Support</h3></div>
+<div className="ev"><span className="chip">Access</span><span className="sm">Can&apos;t open FR-118</span><span className="sp"></span><span className="xs mu2">due Dec 2</span></div>
+<div className="ev"><span className="chip">Licence</span><span className="sm">LIC-0005 renewal date</span><span className="sp"></span><span className="xs mu2">due Dec 4</span></div>
+<div className="ev"><span className="chip wa">Claim dispute</span><span className="sm">LST-0029 AUC claim</span><span className="sp"></span><span className="xs mu2">due Dec 8</span></div>
+<div className="ev"><span className="chip inf">Privacy request</span><span className="sm">Delete my profile data</span><span className="sp"></span><span className="xs mu2">due Dec 30 · identity check</span></div>
+<p className="xs mu2" style={{marginTop: "6px"}}>A deletion request is handled as a privacy request, not escalated as litigation. Deletion itself is planned.</p>
+</section>
+</div>
+
+<section className="card" id="set" aria-labelledby="h-set">
+<div className="ch"><h3 id="h-set">Organization settings</h3><span className="xs mu2"><span className="chip">Session-only</span> unless marked durable — nothing is durable yet</span></div>
+<div className="g3 sm">
+<dl className="kvs"><dt>Name</dt><dd>Northwind Analytics (demo)</dd><dt>Time zone</dt><dd>Europe/Zurich</dd><dt>Base currency</dt><dd>USD</dd><dt>Date format</dt><dd>Dec 1, 2026</dd></dl>
+<dl className="kvs"><dt>Notifications</dt><dd>In-app only · email planned</dd><dt>Budgets</dt><dd>Simulated compute $200 / month</dd><dt>Retention</dt><dd>Run logs 90 days (policy draft)</dd></dl>
+<div className="col"><span className="sec">Integrations & credentials</span>
+<div className="ev"><span>GitHub</span><span className="sp"></span><span className="chip ok">Connected · read</span></div>
+<div className="ev"><span>Narrative provider</span><span className="sp"></span><span className="chip">Not configured</span></div>
+<div className="ev"><span>API key</span><span className="sp"></span><span className="mono xs">gefi_demo_••••••••3f1a</span></div>
+<p className="xs mu2">Secrets are never displayed after creation.</p></div>
+</div>
+</section>
+
+<section aria-labelledby="h-as" className="col" style={{gap: "12px"}}>
+<h3 id="h-as" style={{fontSize: "16px"}}>Admin states</h3>
+<div className="g4">
+<div className="st err"><span className="chip bad">No permission</span><h4>Administration needs the admin role</h4></div>
+<div className="st warn"><span className="chip wa">Action conflict</span><h4>Kenji Mori changed guest-7731 a minute ago</h4><p>Review the latest state before continuing.</p></div>
+<div className="st"><span className="chip">Missing integration</span><h4>Email delivery not configured</h4><p>Notices stay in-app.</p></div>
+<div className="st warn"><span className="chip wa">Partial failure</span><h4>Role change applied to 2 of 3 projects</h4><a className="btn s" href="#">Retry 1</a></div>
+<div className="st"><span className="chip sim">Simulated receipt</span><h4 className="mono">ADM-0193</h4><p>Suspension recorded in this session only.</p></div>
+<div className="st warn"><span className="chip wa">Stale record</span><h4>User list from 10:20</h4><a className="btn s" href="#">Refresh</a></div>
+<div className="st"><span className="chip wa">Pending review</span><h4>Second admin must approve deletion</h4></div>
+<div className="st err"><span className="chip bad">Service error</span><h4>Directory unavailable</h4></div>
+</div>
+</section>
+
+    </Shell>
+  );
+}

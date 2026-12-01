@@ -1,0 +1,110 @@
+import Link from "next/link";
+import { Shell } from "@/components/m8/shell";
+import { Icon } from "@/components/m8/icon";
+
+// Design source: M8 canvas · Main
+export default function ProgrammePage() {
+  return (
+    <Shell active="home" crumbs={["Northwind Analytics", "Programme map"]}>
+<div className="ph">
+<div><div className="sec">DESIGN-00 · Shared product brief</div><h1 style={{marginTop: "6px"}}>One workspace for building, evaluating and governing financial models</h1>
+<p>The information architecture, object model and truth rules every M8 module reuses. Target: <span className="mono">platform/apps/web</span> (Next.js / React / TS). Legacy Jekyll <span className="mono">app/</span> is reference only.</p></div>
+<div className="acts"><Link className="btn" href="/design-system">Design system</Link><Link className="btn p" href="/models/builder">Start core journey <Icon name="right" size={13} /></Link></div>
+</div>
+
+<section className="card" aria-labelledby="h-classes">
+<div className="ch"><h3 id="h-classes">Four model and output classes — never collapsed</h3><span className="chip ol">Each keeps its own provenance & validation</span></div>
+<div className="g4">
+<div className="kpi"><span className="chip inf"><Icon name="build" size={12} />Deterministic</span><h4 style={{marginTop: "10px", fontSize: "14px"}}>Financial calculation</h4><p className="sm mu" style={{marginTop: "4px"}}>Cash flow / runway, three-statement, valuation / DCF, lending schedules, project & sector finance.</p><p className="xs mu2" style={{marginTop: "8px"}}>Validated by: unit/sign/period checks, reconciliation, formula graph, named run comparison.</p></div>
+<div className="kpi"><span className="chip or"><Icon name="pulse" size={12} />Predictive</span><h4 style={{marginTop: "10px", fontSize: "14px"}}>Statistical / ML estimate</h4><p className="sm mu" style={{marginTop: "4px"}}>Forecasts, credit / fraud / risk prediction, supported optimisation.</p><p className="xs mu2" style={{marginTop: "8px"}}>Validated by: task metrics on a named split, out-of-time tests, calibration, baselines.</p></div>
+<div className="kpi"><span className="chip pri"><Icon name="wave" size={12} />Generative</span><h4 style={{marginTop: "10px", fontSize: "14px"}}>Scenarios & synthetic data</h4><p className="sm mu" style={{marginTop: "4px"}}>Conditional paths, generated distributions, synthetic tabular / transaction data.</p><p className="xs mu2" style={{marginTop: "8px"}}>Validated by: coverage, fidelity, tail/dependence, constraints, supported leakage tests.</p></div>
+<div className="kpi"><span className="chip ok"><Icon name="doc" size={12} />Grounded narrative</span><h4 style={{marginTop: "10px", fontSize: "14px"}}>Cited explanation</h4><p className="sm mu" style={{marginTop: "4px"}}>Reviews, explanations and reports derived from named assumptions and run values.</p><p className="xs mu2" style={{marginTop: "8px"}}>Validated by: every factual claim links to a run value or source. Never the calculation engine.</p></div>
+</div>
+</section>
+
+<section className="card" aria-labelledby="h-axes">
+<div className="ch"><h3 id="h-axes">Four independent status axes</h3><span className="mu sm">Shown in the strip under the top bar on every screen</span></div>
+<div className="tw"><table className="tbl"><thead><tr><th>Axis</th><th>Allowed values</th><th>Rule</th></tr></thead><tbody>
+<tr><td><span className="row"><Icon name="db" size={14} /><b>Data provenance</b></span></td><td><span className="row"><span className="chip">Demo fixture</span><span className="chip inf">Connected</span><span className="chip wa">Stale</span><span className="chip bad">Unavailable</span></span></td><td className="mu">“Connected” only when a real adapter returned the data.</td></tr>
+<tr><td><span className="row"><Icon name="cpu" size={14} /><b>Computation</b></span></td><td><span className="row"><span className="chip sim">Simulated</span><span className="chip inf">Backend job</span><span className="chip inf">Local runtime</span></span></td><td className="mu">A simulated success reads “Simulated pass”, never “Verified”.</td></tr>
+<tr><td><span className="row"><Icon name="shield" size={14} /><b>Verification</b></span></td><td><span className="row"><span className="chip">Not requested</span><span className="chip">Unsupported</span><span className="chip">Not integrated</span><span className="chip wa">Pending</span><span className="chip bad">Failed</span><span className="chip ok">Verified · named statement</span></span></td><td className="mu">Verified requires a real result proving a named statement for named artifacts.</td></tr>
+<tr><td><span className="row"><Icon name="flag" size={14} /><b>Financial environment</b></span></td><td><span className="row"><span className="chip">Research</span><span className="chip inf">Paper</span><span className="chip ol">Live — unavailable</span></span></td><td className="mu">Live stays unavailable with a reason until implemented and authorised.</td></tr>
+</tbody></table></div>
+</section>
+
+<section className="card" aria-labelledby="h-ia">
+<div className="ch"><h3 id="h-ia">Information architecture — every historical workflow has a home</h3><span className="mu sm">Source: 39 PDFs / 115 pp. mapped to 7 primary areas + 6 supporting</span></div>
+<div className="g4">
+<div className="col"><span className="sec">Workspace</span><span className="sm">Home · Projects · Search · Notifications</span><span className="xs mu2">from: investor/developer overviews, profile</span></div>
+<div className="col"><span className="sec">Data</span><span className="sm">Datasets · Versions · Connections · Rights · Provider usage</span><span className="xs mu2">from: data provider, datasets, revenue, market data</span></div>
+<div className="col"><span className="sec">Models</span><span className="sm">Registry · Model Builder · Scenario Studio</span><span className="xs mu2">from: my models, IDE, 92 model specs, generative AI</span></div>
+<div className="col"><span className="sec">Experiments</span><span className="sm">Evaluation · Backtesting · Federations</span><span className="xs mu2">from: backtesting, training, strategies</span></div>
+<div className="col"><span className="sec">Operations</span><span className="sm">Releases · Deployments · Monitoring · Incidents</span><span className="xs mu2">from: deployment, monitoring</span></div>
+<div className="col"><span className="sec">Marketplace</span><span className="sm">Browse · Compare · Licenses · Publish</span><span className="xs mu2">from: marketplace, categories, developers, subs</span></div>
+<div className="col"><span className="sec">Governance</span><span className="sm">Reviews · Audits · Cases · Standards · Evidence & privacy</span><span className="xs mu2">from: merged pp. 61–69, regulator, compliance</span></div>
+<div className="col"><span className="sec">Supporting</span><span className="sm">Portfolio (paper) · Reports · Collaboration · Funding & bounties · Learning & docs · Administration</span><span className="xs mu2">staged, role-dependent</span></div>
+</div>
+</section>
+
+<div className="split">
+<section className="card wide" aria-labelledby="h-j1">
+<div className="ch"><h3 id="h-j1">Core journey 1 — financial calculation (first to ship)</h3><span className="chip inf">PRJ-014 · MDL-0007</span></div>
+<div className="steps">
+<Link className="stp done" href="/onboarding"><b>1</b>Create project</Link>
+<Link className="stp done" href="/models"><b>2</b>Cash-flow / runway template</Link>
+<Link className="stp done" href="/models/builder"><b>3</b>Assumptions ASM-0007 v4</Link>
+<Link className="stp done" href="/models/builder"><b>4</b>Calculation graph</Link>
+<Link className="stp done" href="/models/builder"><b>5</b>Run RUN-2291 / 2292</Link>
+<Link className="stp done" href="/scenarios"><b>6</b>Scenario compare</Link>
+<Link className="stp done" href="/scenarios"><b>7</b>Explanation EXP-0031</Link>
+<Link className="stp on" href="/reviews"><b>8</b>Review & share</Link>
+</div>
+<p className="sm mu" style={{marginTop: "12px"}}>Same project, model, assumption and run identities throughout. If the calculation engine or narrative provider is disconnected, that layer is labelled simulated — generated numbers are never substituted silently.</p>
+</section>
+<section className="card nar" aria-labelledby="h-j2">
+<div className="ch"><h3 id="h-j2">Journey 2 — eligible ML / federated branch</h3></div>
+<p className="sm">DS-0102 v3 → MDL-0012 (SME default classifier) → FED-03 simulated run → EVAL-0440 → scoped evidence → REV-0058 → DEP-009 paper → INC-0012 monitoring.</p>
+<div className="call sim" style={{marginTop: "10px"}}><Icon name="info" size={14} /><span><b>FZKML-EX-01</b> stays a standalone example. It does not prove cash-flow, DCF or arbitrary-model computations.</span></div>
+</section>
+</div>
+
+<div className="split">
+<section className="card wide" aria-labelledby="h-truth">
+<div className="ch"><h3 id="h-truth">Capability truth (Nov 30, 2026 audit · snapshot 84f437f)</h3></div>
+<div className="tw"><table className="tbl"><thead><tr><th>Capability</th><th>Status</th><th>What the UI does</th></tr></thead><tbody>
+<tr><td>Authentication / sessions</td><td><span className="chip">Planned</span></td><td className="mu">Role selector is a demo view only. Auth screens drawn as planned states.</td></tr>
+<tr><td>Durable persistence</td><td><span className="chip">Planned</span></td><td className="mu">Everything is session-only; “Save” says so.</td></tr>
+<tr><td>Integrated ZK proofs</td><td><span className="chip">Not integrated</span></td><td className="mu">Verification lane shows Not integrated / Simulated pass.</td></tr>
+<tr><td>Standalone FZKML example</td><td><span className="chip inf">Exists separately</span></td><td className="mu">Shown with “Scope awaiting engineering definition”.</td></tr>
+<tr><td>Payments, escrow, payouts</td><td><span className="chip">Not implemented</span></td><td className="mu">Demo pledges/licences with simulated receipts only.</td></tr>
+<tr><td>Live trading / execution</td><td><span className="chip ol">Unavailable</span></td><td className="mu">Research and Paper only.</td></tr>
+<tr><td>External messages (email, invites)</td><td><span className="chip">Not sent</span></td><td className="mu">Previews and simulated delivery states.</td></tr>
+</tbody></table></div>
+</section>
+<section className="card nar" aria-labelledby="h-ent">
+<div className="ch"><h3 id="h-ent">Distinctions the UI enforces</h3></div>
+<ul className="sm" style={{margin: "0", paddingLeft: "18px", display: "flex", flexDirection: "column", gap: "6px"}}>
+<li>Model ≠ strategy ≠ executing bot</li>
+<li>Model subscription ≠ capital allocation</li>
+<li>Dataset ≠ downloadable file</li>
+<li>Review completed ≠ approved</li>
+<li>Execution evidence ≠ statistical evaluation</li>
+<li>Team member ≠ federation participant</li>
+<li>Investment portfolio ≠ model registry ≠ dataset catalog</li>
+<li>Unknown (—) ≠ zero</li>
+</ul>
+</section>
+</div>
+
+<section className="card" aria-labelledby="h-check">
+<div className="ch"><h3 id="h-check">Handoff checklist applied to every module</h3><span className="mu sm">Review aid — not a claim the current app satisfies it</span></div>
+<div className="g3 sm">
+<span className="row"><Icon name="check" size={14} />1440 / 1024 / 390 layouts</span><span className="row"><Icon name="check" size={14} />Keyboard path & visible focus</span><span className="row"><Icon name="check" size={14} />Chart ↔ table alternative</span>
+<span className="row"><Icon name="check" size={14} />Loading / empty / filtered / partial / stale</span><span className="row"><Icon name="check" size={14} />No access / validation / service error</span><span className="row"><Icon name="check" size={14} />One success + one recovery path</span>
+<span className="row"><Icon name="check" size={14} />Totals derived from fixtures</span><span className="row"><Icon name="check" size={14} />Demo / planned / unsupported labelled</span><span className="row"><Icon name="check" size={14} />No fake verified / compliant / paid / live</span>
+</div>
+</section>
+
+    </Shell>
+  );
+}
