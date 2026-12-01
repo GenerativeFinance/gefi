@@ -1,0 +1,19 @@
+127.0.0.1:5432 - accepting connections
+
+ RUN  v4.1.12 /workspace/gefi-s01-v2/platform/packages/db
+
+stdout | tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker
+PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) native revision ea761a6183b77dd0c0512994ae5e3e2330c71d8c
+
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > proves and binds a real receipt, retains one pass across client reconnect, and leaves the round unaccepted 554ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > separates service and broker credentials and detects altered proof bytes and claimed context 117ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists a native proof_rejected result when a controlled DB fixture binds the proof to a different output 171ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects revoked admissions at the real broker and native verifier 127ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > propagates broker deadline expiry through the native HTTP verifier 124ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists blocked status during a real broker outage and verifies after recovery 187ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > blocks old receipts after a native process restart and verifies only fresh admissions on the new key 580ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  11:16:01
+   Duration  4.11s (transform 473ms, setup 0ms, import 1.28s, tests 2.58s, environment 0ms)
