@@ -1,0 +1,562 @@
+[
+  {
+    "name": "empty_complete_history",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [],
+      "delta": 1e-05
+    },
+    "expected": {
+      "status": "passed",
+      "unique_noise_multipliers": [],
+      "duplicate_deliveries": 0
+    },
+    "scope": "Conditional accounting only; complete history is supplied by the owner."
+  },
+  {
+    "name": "possible_exposure_survives_failed_response",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        }
+      ],
+      "delta": 1e-05
+    },
+    "expected": {
+      "status": "passed",
+      "unique_noise_multipliers": [
+        2.0
+      ],
+      "duplicate_deliveries": 0
+    },
+    "scope": "Owner must retain this possible exposure after acknowledgement failure. This vector does not itself execute or persist a disclosure."
+  },
+  {
+    "name": "identical_delivery_retry",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        },
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        }
+      ],
+      "delta": 1e-05
+    },
+    "expected": {
+      "status": "passed",
+      "unique_noise_multipliers": [
+        2.0
+      ],
+      "duplicate_deliveries": 1
+    },
+    "scope": "Conditional accounting only; complete history is supplied by the owner."
+  },
+  {
+    "name": "new_release_identity_same_artifact",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        },
+        {
+          "exposure_id": "release-b",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        }
+      ],
+      "delta": 1e-05
+    },
+    "expected": {
+      "status": "passed",
+      "unique_noise_multipliers": [
+        2.0,
+        2.0
+      ],
+      "duplicate_deliveries": 0
+    },
+    "scope": "Distinct owner-confirmed independent releases compose even if their output bytes coincide; no sampler runs in this vector."
+  },
+  {
+    "name": "complete_cross_model_history",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        },
+        {
+          "exposure_id": "release-b",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-b",
+          "artifact_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 3.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        }
+      ],
+      "delta": 1e-05
+    },
+    "expected": {
+      "status": "passed",
+      "unique_noise_multipliers": [
+        2.0,
+        3.0
+      ],
+      "duplicate_deliveries": 0
+    },
+    "scope": "Conditional accounting only; complete history is supplied by the owner."
+  },
+  {
+    "name": "tighter_scope_delta",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        }
+      ],
+      "delta": 1e-08
+    },
+    "expected": {
+      "status": "passed",
+      "unique_noise_multipliers": [
+        2.0
+      ],
+      "duplicate_deliveries": 0
+    },
+    "scope": "Conditional accounting only; complete history is supplied by the owner."
+  },
+  {
+    "name": "fixed_mean_sum_noise_ratio",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "sum",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        }
+      ],
+      "delta": 1e-05
+    },
+    "expected": {
+      "status": "passed",
+      "unique_noise_multipliers": [
+        2.0
+      ],
+      "duplicate_deliveries": 0
+    },
+    "scope": "Conditional accounting only; complete history is supplied by the owner."
+  },
+  {
+    "name": "same_identity_changed_artifact_digest",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        },
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        }
+      ],
+      "delta": 1e-05
+    },
+    "expected": {
+      "status": "rejected"
+    },
+    "scope": "Conditional accounting only; complete history is supplied by the owner."
+  },
+  {
+    "name": "same_identity_changed_model_id",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        },
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-b",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        }
+      ],
+      "delta": 1e-05
+    },
+    "expected": {
+      "status": "rejected"
+    },
+    "scope": "Conditional accounting only; complete history is supplied by the owner."
+  },
+  {
+    "name": "same_identity_changed_policy",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        },
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 3.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        }
+      ],
+      "delta": 1e-05
+    },
+    "expected": {
+      "status": "rejected"
+    },
+    "scope": "Conditional accounting only; complete history is supplied by the owner."
+  },
+  {
+    "name": "mixed_scope_must_not_filter",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        },
+        {
+          "exposure_id": "release-foreign",
+          "protected_scope_id": "protected-other",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        }
+      ],
+      "delta": 1e-05
+    },
+    "expected": {
+      "status": "rejected"
+    },
+    "scope": "Conditional accounting only; complete history is supplied by the owner."
+  },
+  {
+    "name": "unsupported_sampling_rate",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 0.1
+          }
+        }
+      ],
+      "delta": 1e-05
+    },
+    "expected": {
+      "status": "rejected"
+    },
+    "scope": "Conditional accounting only; complete history is supplied by the owner."
+  },
+  {
+    "name": "unsupported_adjacency",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "replace_one",
+            "sampling_rate": 1
+          }
+        }
+      ],
+      "delta": 1e-05
+    },
+    "expected": {
+      "status": "rejected"
+    },
+    "scope": "Conditional accounting only; complete history is supplied by the owner."
+  },
+  {
+    "name": "unrecognized_exposure_metadata",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          },
+          "state": "disclosed"
+        }
+      ],
+      "delta": 1e-05
+    },
+    "expected": {
+      "status": "rejected"
+    },
+    "scope": "Conditional accounting only; complete history is supplied by the owner."
+  },
+  {
+    "name": "caller_epsilon_cannot_override",
+    "request": {
+      "protected_scope_id": "protected-public-a",
+      "exposures": [
+        {
+          "exposure_id": "release-a",
+          "protected_scope_id": "protected-public-a",
+          "model_id": "model-a",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy": {
+            "clip_norm": 1.0,
+            "noise_multiplier": 2.0,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1
+          }
+        }
+      ],
+      "delta": 1e-05,
+      "epsilon": 0
+    },
+    "expected": {
+      "status": "rejected"
+    },
+    "scope": "Conditional accounting only; complete history is supplied by the owner."
+  }
+]
