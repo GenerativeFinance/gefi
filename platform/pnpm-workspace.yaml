@@ -2,8 +2,10 @@ packages:
   - "apps/*"
   - "packages/*"
 
-# Next 15 still pins PostCSS 8.4.31; keep its supported 8.x line patched.
 overrides:
-  'next>postcss': '8.5.28'
-  'source-map-js': '^1.2.2'
-  'gel>shell-quote': '^1.11.0'
+  # Retain main's patched Next/PostCSS and Drizzle tooling floors.
+  "next@15.5.29>postcss": "^8.5.34"
+  "@esbuild-kit/core-utils>esbuild": "^0.25.12"
+  # Preserve the additional transitive floors from the platform audit.
+  "source-map-js": "^1.2.2"
+  "gel>shell-quote": "^1.11.0"

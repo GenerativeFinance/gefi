@@ -22,6 +22,8 @@ platform/
 └── docs/                    # threat-model, protocol, privacy-accounting
 ```
 
+Shared service wire contracts and reproduction commands: [`contracts/README.md`](contracts/README.md).
+
 ## Quick start
 
 Validation and dependency CI use Node 24.22.3 (`.node-version`) and pnpm
@@ -68,7 +70,7 @@ cargo run --manifest-path services/zk-verifier/Cargo.toml
 ```bash
 python3 services/zk-prover/prove.py client-update \
   --model-hash "$(printf 'a%.0s' {1..64})" \
-  --update-commitment deadbeef
+  --update-commitment "$(printf 'b%.0s' {1..64})"
 ```
 
 ## Privacy claim

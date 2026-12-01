@@ -167,7 +167,7 @@
     function dialSvg(score) {
       var pct = (score - 300) / 550; // 300..850
       var w = 260, h = 150, cx = w / 2, cy = h - 10, R = 110;
-      var start = Math.PI, end = Math.PI + Math.PI * pct;
+      var end = Math.PI + Math.PI * pct;
       var px = cx + R * Math.cos(end), py = cy + R * Math.sin(end);
       var large = pct > 0.5 ? 1 : 0;
       var ax = cx - R, ay = cy;
@@ -533,7 +533,7 @@
     var w = WIDGETS[slug];
     if (w) {
       try { w(host); }
-      catch (err) {
+      catch {
         host.innerHTML = '<div class="demo-card"><p>Demo widget failed to load. ' +
           '<a href="' + window.location.pathname.replace("/models/", "/playground/") + '">Try in the Playground</a> instead.</p></div>';
       }

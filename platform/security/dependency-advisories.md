@@ -9,11 +9,12 @@ compatibility evidence; it does not inspect or certify a deployed service.
 ## Inventory and resolutions
 
 The pinned-tool baseline production audit reproduced **23 advisory matches:
-1 critical, 7 high, 14 moderate, 1 low**. The final production inventory has
-**zero matches**. The additional all-dependency audit has **two moderate
-tooling findings**, with the bounded dispositions below; no high or critical
-findings remain in either scope. Counts are registry advisory entries, not
-demonstrated exploits or counts of distinct vulnerable deployed services.
+1 critical, 7 high, 14 moderate, 1 low**. After reconciling PR #212 with main
+`1d24c7c`, both the production and all-dependency inventories report **zero
+matches**. The earlier two moderate tooling dispositions below are historical
+and currently inactive; the gate still enforces them if those findings recur.
+See [merge-resolution evidence](evidence/2026-12-01/merge-resolution/README.md).
+Counts are registry entries, not demonstrated deployed-service exploits.
 
 | Package / role | Baseline resolution | Candidate resolution |
 | --- | --- | --- |
@@ -25,22 +26,22 @@ demonstrated exploits or counts of distinct vulnerable deployed services.
 | drizzle-kit / schema tooling | 0.30.6 | 0.31.11 |
 | Hono / API router | 4.13.7 | 4.13.23 |
 | @hono/node-server / HTTP adapter | 1.19.17 | 2.1.11 |
-| PostCSS / Next dependency | 8.4.31 | 8.5.28 |
+| PostCSS / Next dependency | 8.4.31 | 8.5.34 |
 | source-map-js / build source maps | 1.2.1 | 1.3.0 |
 | shell-quote / optional Gel peer tooling | 1.10.0 | 1.12.0 |
 | Vitest / tests | 3.2.7 | 4.1.12 |
 | Vite / shared Vitest peer | 7.3.6 | 7.3.8 |
 | brace-expansion / lint tooling | 1.1.18, 5.0.9 | 1.1.22, 5.1.2 |
 
-React/React DOM remain 19.1.0, postgres.js remains 3.4.9, and the database
-schema and HTTP API contract are unchanged. Zod 4 requires explicit string
+React/React DOM remain 19.1.0; main's postgres.js resolution is 3.4.10.
+The conflict resolution preserves main's database schema and service contracts. Zod 4 requires explicit string
 keys in `z.record`; the three record schemas were migrated. Compatibility
 tests cover their numeric values, arbitrary audit payloads, defaults, and
 flattened validation errors. Existing financial-calculation tests still run.
 
-Resolutions use supported direct dependency ranges. Three narrow-purpose
+Resolutions use supported direct dependency ranges. Four narrow-purpose
 overrides are recorded in `pnpm-workspace.yaml`: Next still pins PostCSS
-8.4.31, so its dependency uses patched 8.5.28; every source-map-js consumer
+8.4.31, so its dependency uses patched 8.5.34; Drizzle Kit retains main's esbuild 0.25.12 override; every source-map-js consumer
 uses a patched compatible 1.x; Gel's shell-quote uses a patched compatible
 1.x. The latter was detected after Drizzle's optional Gel peer was resolved.
 An explicit root Vite 7 dev dependency supplies Vitest's supported peer,
@@ -71,10 +72,12 @@ The raw baseline preserves affected/patched ranges, severity, and package paths.
 | [GHSA-h7mg-cq63-vhpq](https://github.com/advisories/GHSA-h7mg-cq63-vhpq) | Conditional runtime RegExpRouter wildcard middleware bypass. The API has wildcard middleware; exact vulnerable route sets were not demonstrated. Hono patched. |
 | [GHSA-46wx-v44x-9hh2](https://github.com/advisories/GHSA-46wx-v44x-9hh2), [GHSA-4h7h-rv7c-7m2v](https://github.com/advisories/GHSA-4h7h-rv7c-7m2v), [GHSA-3gg2-335m-rxc6](https://github.com/advisories/GHSA-3gg2-335m-rxc6) | Conditional runtime CSRF, multipart form-validator, and CSS helper paths, respectively. None of these helpers is used by the API. Hono patched. |
 
-## Remaining tooling dispositions
+## Historical tooling dispositions (currently inactive)
 
 The machine-readable [dispositions](dispositions.json) retain owner,
-evidence, expiration, and release consequence. Both expire at **2026-12-15
+evidence, expiration, and release consequence. Neither finding remains in the
+post-merge audit: main provides patched esbuild and minimatch 11.0.10. If either
+finding recurs, its retained disposition expires at **2026-12-15
 00:00 UTC** and automatically fail the advisory gate if still present then.
 They do not waive any high/critical finding or remove entries from JSON.
 

@@ -82,7 +82,8 @@ export async function generateReportPDF(
       const page = await browser.newPage();
       
       // Set content and wait for any async operations
-      await page.setContent(html, { waitUntil: "networkidle0", timeout: 30000 });
+      await page.setContent(html, { waitUntil: "load", timeout: 30000 });
+      await page.waitForNetworkIdle({ idleTime: 500, timeout: 30000 });
       
       // Generate PDF
       const pdfBuffer = Buffer.from(await page.pdf({

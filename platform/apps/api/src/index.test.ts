@@ -50,6 +50,25 @@ describe("gefi-api", () => {
     expect(calc.metrics.runway_months).toBe(20);
   });
 
+  it("returns validation details for invalid calculation input without saving a result", async () => {
+    const store = createMemoryStore();
+    const app = createApp(store);
+    const res = await app.request("/v1/models/00000000-0000-4000-8000-000000000001/calculations", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        scenarioId: "00000000-0000-4000-8000-000000000002",
+        assumptions: [{ key: "cash_on_hand", value: {}, unit: "currency" }],
+      }),
+    });
+
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toBe("validation_failed");
+    expect(body.details.fieldErrors.assumptions).toBeDefined();
+    expect(store.calculations).toEqual([]);
+  });
+
   it("rejects aggregation below min cohort", async () => {
     const app = createApp();
     const orgRes = await app.request("/v1/organizations", {
