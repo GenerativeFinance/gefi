@@ -57,3 +57,15 @@ The reference repository is not a durable endpoint. Session 01 supplies atomic
 storage, verified Admission, policy-approved export and trusted Session 04 proof /
 privacy receipts. `ci/domain-evidence.mts` executes real synthetic domain tests and
 writes an ignored, redacted sample export; it does not run any GF catalogue model.
+
+## #85 dataset metadata and rights
+
+datasets.ts provides immutable snapshots/corrections, event-vs-availability-time
+checks, units, provider identity and independent training/evaluation/synthetic/
+derived/redistribution rights. Current policy versions govern new work; revocation
+and expiry return explicit quarantine/delete/review handling for existing outputs.
+Participant-local raw records are denied egress even if a policy lists that output.
+Metadata/commitments/quality declarations never prove data truth or lawful rights.
+Session 01 must persist versioned metadata, authorize verified providers and enforce
+current rights at job admission and publication; participant agents keep raw data
+and witnesses local. No DB/schema/route composition changes are included here.
