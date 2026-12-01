@@ -1,0 +1,108 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GeFi service contracts",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/verify/client-update": {
+      "post": {
+        "operationId": "verify_client_update",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./service.schema.json#/$defs/ClientVerifyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validated result; deterministic_stub is simulation only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./service.schema.json#/$defs/VerifyResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid body or unsupported version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./service.schema.json#/$defs/ServiceError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/verify/aggregation": {
+      "post": {
+        "operationId": "verify_aggregation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./service.schema.json#/$defs/AggregationVerifyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validated result; deterministic_stub is simulation only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./service.schema.json#/$defs/VerifyResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid body or unsupported version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./service.schema.json#/$defs/ServiceError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ClientVerifyRequest": {
+        "$ref": "./service.schema.json#/$defs/ClientVerifyRequest"
+      },
+      "AggregationVerifyRequest": {
+        "$ref": "./service.schema.json#/$defs/AggregationVerifyRequest"
+      },
+      "VerifyResult": {
+        "$ref": "./service.schema.json#/$defs/VerifyResult"
+      },
+      "ServiceError": {
+        "$ref": "./service.schema.json#/$defs/ServiceError"
+      },
+      "ProofManifest": {
+        "$ref": "./service.schema.json#/$defs/ProofManifest"
+      },
+      "Evidence": {
+        "$ref": "./service.schema.json#/$defs/Evidence"
+      },
+      "PublicStatement": {
+        "$ref": "./service.schema.json#/$defs/PublicStatement"
+      }
+    }
+  }
+}
