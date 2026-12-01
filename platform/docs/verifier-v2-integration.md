@@ -8,6 +8,9 @@ Contract: Session 02 `e3a47a4b1d862352c3fe13f24efaf5a68d5f19fe`, imported from
 - API -> native: `POST /v2/verify/numeric-statement`, v2 request/result/error.
 - API -> native: `GET /v2/key-context`, direct `VerifierKeyContextV2` object,
   or the v2 error envelope with `key_context_unavailable`. Never export keys.
+- API -> native: `POST /v2/prove/numeric-statement`, direct existing v1
+  `PublicStatement` body, returning exactly the accepted request's `proof` object.
+  API hashes/stores actual bytes and checks the key tuple before/after preparation.
 - Native -> API: `GET /internal/verifier/admissions/:admissionContextId`, direct
   `TrustedVerifierAdmissionV2` JSON (`requestId`, `expected`, `admissionExpiresAt`,
   `activeKey`). This is a private broker interface composed from the accepted v2
@@ -22,6 +25,21 @@ token, user credential, or an existing unrelated service credential. Missing or
 invalid credentials reject before context lookup; never authorize body metadata.
 HTTPS/private binding is required outside explicit loopback research fixtures.
 There is no automatic credential provisioning or new user identity provider.
+
+`createGenuineVerifier(repository, tenantId, options)` implements the API client
+and immutable admission store. Register the broker with
+`registerVerifierAdmissionBroker(app, verifier)` before the first app request.
+`resolveModelContext` is a trusted server callback for current project/version and
+parent; tenant/model/round/roster/policy fields are derived from canonical records.
+No public issuance route is introduced. `issue` receives the verified principal
+and its authorization expiry from the owning server operation, never caller claims.
+
+Native broker origin configuration: `GEFI_VERIFIER_ADMISSION_URL` is the API origin
+(for local fixtures `http://127.0.0.1:18994`). Use existing `ZK_VERIFIER_BIND` for the
+native loopback listener (`127.0.0.1:18993`) and explicit `GEFI_VERIFIER_MODE=research_local`.
+The API's explicit `researchLocal` option allows loopback HTTP only; ordinary
+configured origins require HTTPS and never follow redirects. The two scoped
+credentials above are distinct and must be supplied by the trusted host.
 
 The native AdmissionResolver loads the immutable broker record independently,
 then compares its expected key tuple against the native process's OWN current
