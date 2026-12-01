@@ -20,10 +20,7 @@
     "WORKER_REGION": "us",
     "API_PUBLIC_URL": "http://localhost:8787",
     "SITE_PUBLIC_URL": "http://localhost:8788",
-    // Auth0 vars are public — set per-env. The dev value points at a
-    // throwaway tenant; the real prod values are set in the prod env block.
-    "AUTH0_DOMAIN": "https://gefi-dev.eu.auth0.com/",
-    "AUTH0_AUDIENCE": "https://api.gefi.io"
+    "AUTH_USER_AUDIENCE": "gefi-api:user:dev"
   },
   // Local dev bindings. Each environment overrides these with real IDs.
   "d1_databases": [
@@ -39,6 +36,7 @@
     { "binding": "VECTORS", "index_name": "gefi-vectors-dev" }
   ],
   "services": [
+    { "binding": "AUTH", "service": "gefi-auth" },
     { "binding": "COMPLIANCE", "service": "gefi-compliance" }
   ],
   "env": {
@@ -48,8 +46,7 @@
         "WORKER_REGION": "us",
         "API_PUBLIC_URL": "https://staging-api.gefi.io",
         "SITE_PUBLIC_URL": "https://staging.gefi.io",
-        "AUTH0_DOMAIN": "https://gefi-staging.eu.auth0.com/",
-        "AUTH0_AUDIENCE": "https://staging-api.gefi.io"
+        "AUTH_USER_AUDIENCE": "gefi-api:user:staging"
       },
       "routes": [{ "pattern": "staging-api.gefi.io/*", "zone_name": "gefi.io" }],
       "d1_databases": [
@@ -59,6 +56,7 @@
       "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_STAGING_KV_ID" }],
       "vectorize": [{ "binding": "VECTORS", "index_name": "gefi-vectors-staging" }],
       "services": [
+        { "binding": "AUTH", "service": "gefi-auth", "environment": "staging" },
         { "binding": "COMPLIANCE", "service": "gefi-compliance", "environment": "staging" }
       ]
     },
@@ -76,8 +74,7 @@
         "WORKER_REGION": "us",
         "API_PUBLIC_URL": "https://api.gefi.io",
         "SITE_PUBLIC_URL": "https://gefi.io",
-        "AUTH0_DOMAIN": "https://gefi.eu.auth0.com/",
-        "AUTH0_AUDIENCE": "https://api.gefi.io"
+        "AUTH_USER_AUDIENCE": "gefi-api:user:prod"
       },
       "routes": [{ "pattern": "api.gefi.io/*", "zone_name": "gefi.io" }],
       "d1_databases": [
@@ -87,6 +84,7 @@
       "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_PROD_KV_ID" }],
       "vectorize": [{ "binding": "VECTORS", "index_name": "gefi-vectors-prod" }],
       "services": [
+        { "binding": "AUTH", "service": "gefi-auth", "environment": "prod" },
         { "binding": "COMPLIANCE", "service": "gefi-compliance", "environment": "prod" },
         { "binding": "REGIONAL_EU", "service": "gefi-api-eu" },
         { "binding": "REGIONAL_US", "service": "gefi-api-us" }
@@ -100,8 +98,7 @@
         "WORKER_REGION": "eu",
         "API_PUBLIC_URL": "https://eu.api.gefi.io",
         "SITE_PUBLIC_URL": "https://gefi.io",
-        "AUTH0_DOMAIN": "https://gefi.eu.auth0.com/",
-        "AUTH0_AUDIENCE": "https://api.gefi.io"
+        "AUTH_USER_AUDIENCE": "gefi-api:user:prod"
       },
       "routes": [{ "pattern": "eu.api.gefi.io/*", "zone_name": "gefi.io" }],
       "d1_databases": [
@@ -111,6 +108,7 @@
       "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_PROD_EU_KV_ID" }],
       "vectorize": [{ "binding": "VECTORS", "index_name": "gefi-vectors-prod-eu" }],
       "services": [
+        { "binding": "AUTH", "service": "gefi-auth", "environment": "prod" },
         { "binding": "COMPLIANCE", "service": "gefi-compliance", "environment": "prod" }
       ]
     },
@@ -122,8 +120,7 @@
         "WORKER_REGION": "us",
         "API_PUBLIC_URL": "https://us.api.gefi.io",
         "SITE_PUBLIC_URL": "https://gefi.io",
-        "AUTH0_DOMAIN": "https://gefi.eu.auth0.com/",
-        "AUTH0_AUDIENCE": "https://api.gefi.io"
+        "AUTH_USER_AUDIENCE": "gefi-api:user:prod"
       },
       "routes": [{ "pattern": "us.api.gefi.io/*", "zone_name": "gefi.io" }],
       "d1_databases": [
@@ -133,6 +130,7 @@
       "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_PROD_US_KV_ID" }],
       "vectorize": [{ "binding": "VECTORS", "index_name": "gefi-vectors-prod-us" }],
       "services": [
+        { "binding": "AUTH", "service": "gefi-auth", "environment": "prod" },
         { "binding": "COMPLIANCE", "service": "gefi-compliance", "environment": "prod" }
       ]
     }

@@ -34,6 +34,9 @@ TEST_TOOL_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tool
 docker exec "$container" createdb -U gefi gefi_acceptance_test
 TEST_ACCEPTANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_acceptance_test" \
   pnpm --filter @gefi/db exec vitest run tests/acceptance.test.ts -t 'durable round acceptance and exposure'
+docker exec "$container" createdb -U gefi gefi_identity_test
+TEST_IDENTITY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_identity_test" \
+  pnpm --filter @gefi/db exec vitest run tests/identity-composition.test.ts
 # Verify durable rows survive a database restart, as well as API process restarts.
 docker restart "$container" >/dev/null
 for attempt in $(seq 1 60); do

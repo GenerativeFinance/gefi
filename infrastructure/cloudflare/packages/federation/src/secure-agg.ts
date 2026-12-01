@@ -1,30 +1,6 @@
-/**
- * Bonawitz pairwise-mask secure aggregation, deterministic seeded variant.
- *
- * Protocol sketch (production):
- *
- *   1. Every pair (i, j) of participants performs an ECDH key exchange
- *      and derives a shared 256-bit secret s_ij = s_ji.
- *   2. Each participant i samples a per-element mask m_ij from a CSPRNG
- *      seeded by s_ij. By convention, when i < j, i adds m_ij to its
- *      update and j subtracts the same m_ij. So Σ mask_i = 0 across all
- *      participants, regardless of which subset of pairs cooperated.
- *   3. Each participant submits update_i + Σ_j sign(i,j) * m_ij to the
- *      orchestrator. The orchestrator sums the submissions; masks cancel
- *      and the orchestrator recovers Σ update_i WITHOUT seeing any
- *      individual update_i.
- *   4. To survive dropouts (a participant that masks but doesn't submit
- *      leaves an unbalanced mask), Bonawitz adds a Shamir secret-sharing
- *      step over each s_ij so the surviving participants can reconstruct
- *      the missing masks. We implement that recovery in `unmaskWithRecovery`.
- *
- * For tests + reference, we replace the ECDH+CSPRNG step with a seeded
- * mulberry32: `seed_ij = hash(roundId || sorted(i, j))`. This is bit-for-bit
- * reproducible across nodes, which is what we want for the 3-node consortium
- * test. The production node-agent ships a real ECDH derivation behind the
- * same `PairwiseMaskSource` interface.
- */
-
+/** Public-seed masking SIMULATION only. No ECDH, confidential transport,
+ * secret sharing or verified recovery is implemented by this reference. */
+import { SecurityCapabilityUnavailable, validateReferenceVector } from "./reference-assurance.js";
 import { mulberry32, seedFromString } from "./prng.js";
 
 const enc = new TextEncoder();
@@ -59,11 +35,12 @@ export interface PairwiseMaskSource {
 
 /**
  * Deterministic mask source — reproducible across all participants given
- * the same `roundId` + the same pair. Reference implementation; production
- * uses an ECDH-derived seed.
+ * the same `roundId` + the same pair. Publicly reconstructible fixture source; no production source is implemented.
  */
 export class DeterministicMaskSource implements PairwiseMaskSource {
+  readonly assurance = "simulated" as const;
   pairwiseMask(roundId: string, self: string, peer: string, dim: number): Float64Array {
+    if (!Number.isSafeInteger(dim) || dim < 1 || dim > 4096) throw new Error("invalid_reference_vector_shape");
     if (self === peer) throw new Error("pairwise_mask_self_peer_equal");
     const [lo, hi] = self < peer ? [self, peer] : [peer, self];
     const sign = self === lo ? 1 : -1;
@@ -91,6 +68,8 @@ export interface MaskInput {
 }
 
 export interface MaskOutput {
+  assurance: "simulated";
+  private: false;
   masked: Float64Array;
   /** sha-256(canonical(roundId, participantId, peers)) — tamper anchor. */
   maskSumSha256: string;
@@ -99,14 +78,16 @@ export interface MaskOutput {
 /**
  * Apply the sum of pairwise masks across `cohort \ {self}` to the update.
  * Returns the masked update and a fingerprint over the (roundId, self, peers)
- * tuple so the orchestrator can verify the participant computed masks
- * against the cohort it was told about.
+ * tuple for fixture comparison. This public fingerprint does not verify
+ * that any mask or privacy mechanism was correctly computed.
  */
-export async function maskUpdate(
+export async function simulateMaskUpdate(
   input: MaskInput,
   source: PairwiseMaskSource = new DeterministicMaskSource(),
 ): Promise<MaskOutput> {
   const { roundId, participantId, cohort, update } = input;
+  validateReferenceVector(update);
+  if (cohort.length > 256 || new Set(cohort).size !== cohort.length) throw new Error("invalid_reference_cohort");
   if (!cohort.includes(participantId)) throw new Error("self_not_in_cohort");
   if (cohort.length < 2) throw new Error("cohort_too_small");
   const dim = update.length;
@@ -115,12 +96,14 @@ export async function maskUpdate(
   const peers = cohort.filter((p) => p !== participantId).sort();
   for (const peer of peers) {
     const m = source.pairwiseMask(roundId, participantId, peer, dim);
+    validateReferenceVector(m);
+    if (m.length !== dim) throw new Error("dim_mismatch");
     for (let i = 0; i < dim; i++) masked[i]! += m[i]!;
   }
   const maskSumSha256 = await sha256Hex(
     canonicalJson({ roundId, self: participantId, peers }),
   );
-  return { masked, maskSumSha256 };
+  return { masked, maskSumSha256, assurance: "simulated", private: false };
 }
 
 /**
@@ -129,8 +112,10 @@ export async function maskUpdate(
  * Returns the SUM, not the average — the FedAvg weighted-mean is computed
  * downstream in `aggregator.ts` because it needs sample counts.
  */
-export function aggregateMaskedUpdates(updates: Float64Array[]): Float64Array {
+export function simulateAggregateMaskedUpdates(updates: Float64Array[]): Float64Array {
   if (updates.length === 0) throw new Error("no_updates");
+  if (updates.length > 256) throw new Error("invalid_reference_cohort");
+  updates.forEach(validateReferenceVector);
   const dim = updates[0]!.length;
   const out = new Float64Array(dim);
   for (const u of updates) {
@@ -157,13 +142,15 @@ export function aggregateMaskedUpdates(updates: Float64Array[]): Float64Array {
  * appears in exactly one survivor's submission and must be subtracted
  * exactly once. We sum (survivor, dropout) masks across all such pairs.
  */
-export function unmaskWithRecovery(
+export function simulateUnmaskWithRecovery(
   aggregate: Float64Array,
   roundId: string,
   survivors: string[],
   dropouts: string[],
   source: PairwiseMaskSource = new DeterministicMaskSource(),
 ): Float64Array {
+  validateReferenceVector(aggregate);
+  if (survivors.length + dropouts.length > 256) throw new Error("invalid_reference_cohort");
   const out = new Float64Array(aggregate.length);
   out.set(aggregate);
   for (const s of survivors) {
@@ -175,4 +162,15 @@ export function unmaskWithRecovery(
     }
   }
   return out;
+}
+
+/** Fail closed even if a caller injects a purportedly secure mask source. */
+export async function maskUpdate(_input: MaskInput, _source?: PairwiseMaskSource): Promise<never> {
+  throw new SecurityCapabilityUnavailable("private_secure_aggregation_unavailable");
+}
+export function aggregateMaskedUpdates(_updates: Float64Array[]): never {
+  throw new SecurityCapabilityUnavailable("private_secure_aggregation_unavailable");
+}
+export function unmaskWithRecovery(_aggregate: Float64Array, _roundId: string, _survivors: string[], _dropouts: string[], _source?: PairwiseMaskSource): never {
+  throw new SecurityCapabilityUnavailable("private_secure_aggregation_recovery_unavailable");
 }
