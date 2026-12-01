@@ -1,4 +1,4 @@
-import { createHash, generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomBytes, randomUUID, sign, type KeyObject } from 'node:crypto';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
@@ -11,6 +11,7 @@ import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../../apps/api/src/index.js';
 import type { Principal } from '../../../apps/api/src/authorization.js';
+import { checkContribution, signingBytes, type Contribution } from '../../../apps/api/src/contributions.js';
 import { listenForVerifierFixture } from '../../../apps/api/src/fixtures/verifier-broker-listener.js';
 import {
     createGenuineVerifier,
@@ -71,6 +72,8 @@ describe.skipIf(process.env.TEST_NATIVE_VERIFIER_REQUIRED !== '1')('native verif
     let options: NumericVerifierOptions;
     let service: ReturnType<typeof createGenuineVerifier>;
     let roundId: string;
+    let roundPolicyHash: string;
+    let contributionSigner: { id: string; privateKey: KeyObject };
     let statement: GenuineVerifyRequestV2['statement'];
     let clockOffset = 0;
 
@@ -215,7 +218,9 @@ describe.skipIf(process.env.TEST_NATIVE_VERIFIER_REQUIRED !== '1')('native verif
         const approvedParticipantIds = [];
         for (let i = 0; i < 3; i++) {
             const id = randomUUID();
-            const key = generateKeyPairSync('ed25519').publicKey.export({ format: 'pem', type: 'spki' }).toString();
+            const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+            const key = publicKey.export({ format: 'pem', type: 'spki' }).toString();
+            if (i === 0) contributionSigner = { id, privateKey };
             await db`insert into participants(id,organization_id,display_name,public_key)
                 values (${id},${organizationId},'Public native fixture',${key})`;
             approvedParticipantIds.push(id);
@@ -226,6 +231,7 @@ describe.skipIf(process.env.TEST_NATIVE_VERIFIER_REQUIRED !== '1')('native verif
             approvedParticipantIds,
         });
         roundId = round.id;
+        roundPolicyHash = round.policyHash;
         const fixtures = JSON.parse(await readFile(
             new URL('../../../contracts/v2/fixtures.json', import.meta.url), 'utf8',
         )) as Array<{ name: string; value: unknown }>;
@@ -271,6 +277,67 @@ describe.skipIf(process.env.TEST_NATIVE_VERIFIER_REQUIRED !== '1')('native verif
         const receipts = await db`select status, result from numeric_verifications where admission_id = ${id}`;
         expect([...receipts]).toEqual([{ status: 'passed', result }]);
         expect((await db`select status from training_rounds where id = ${roundId}`)[0].status).toBe('enrolling');
+        expect(await db`select id from proof_artifacts where round_id = ${roundId}`).toHaveLength(0);
+    });
+
+    it('rejects a bad contribution signature even when the same round has a valid native numeric proof', async () => {
+        const { admission, wire } = await issue();
+        const result = await service.verify(admission.admissionContextId, principal);
+        expect(result).toMatchObject({
+            status: 'passed',
+            verified: true,
+            proofDigest: sha256(Buffer.from(wire.proof.bytes, 'base64')),
+            verificationScope: 'numeric_statement_only',
+            applicationBinding: 'not_proven',
+        });
+
+        const { application } = wire.expected;
+        const payload: Omit<Contribution, 'signature'> = {
+            organizationId,
+            participantId: contributionSigner.id,
+            roundId: application.roundId,
+            modelId: application.modelId,
+            modelVersionHash: application.modelVersionId,
+            policyHash: roundPolicyHash,
+            updateCommitment: sha256(Buffer.from('public fixture update')),
+            datasetSnapshotCommitment: sha256(Buffer.from('public fixture snapshot')),
+            contributionDigest: admission.proofDigest,
+            maskedUpdateUri: 'r2://fixture/signed-contribution',
+            dpApplied: true,
+            signedAt: new Date(Date.now() - 1000).toISOString(),
+            expiresAt: new Date(Date.now() + 60_000).toISOString(),
+        };
+        const participantAuthorization = 'Participant ' + contributionSigner.id;
+        const signature = sign(null, signingBytes(payload), contributionSigner.privateKey);
+        // A read-only control confirms the same metadata passes the real validator with the enrolled key.
+        const control = await repository.transaction(organizationId, async state =>
+            checkContribution(state, organizationId, roundId, participantAuthorization, {
+                ...payload, signature: signature.toString('base64'),
+            }));
+        expect(control.input.contributionDigest).toBe(admission.proofDigest);
+        expect(control.existing).toBeUndefined();
+
+        signature[0] ^= 1;
+        const rejected = await fetch(
+            'http://127.0.0.1:' + brokerPort + '/v1/federation/rounds/' + roundId + '/updates',
+            {
+                method: 'POST',
+                headers: { Authorization: participantAuthorization, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...payload, signature: signature.toString('base64') }),
+                signal: AbortSignal.timeout(5000),
+            },
+        );
+        expect(rejected.status).toBe(403);
+        expect(await rejected.json()).toEqual({ error: 'invalid_contribution' });
+
+        expect(await service.verify(admission.admissionContextId, principal)).toEqual(result);
+        const numeric = await db`select status, result from numeric_verifications
+            where admission_id = ${admission.admissionContextId}`;
+        expect([...numeric]).toEqual([{ status: 'passed', result }]);
+        expect((await db`select status from training_rounds where id = ${roundId}`)[0].status).toBe('enrolling');
+        expect(await db`select id from client_updates where round_id = ${roundId}`).toHaveLength(0);
+        expect(await db`select id from update_commitments where round_id = ${roundId}`).toHaveLength(0);
+        expect(await db`select id from round_operations where round_id = ${roundId}`).toHaveLength(0);
         expect(await db`select id from proof_artifacts where round_id = ${roundId}`).toHaveLength(0);
     });
 
