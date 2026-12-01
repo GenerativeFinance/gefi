@@ -1,5 +1,8 @@
 # Session 01 delivery handoff — 1 December 2026
 
+This records the earlier #66/#76 checkpoint. See [final queue status](s01-queue-status.md)
+for the subsequent #83/#71 slices, complete evidence and remaining integration gates.
+
 Main was fetched and checked at `1d24c7c4984c12434f51b5373958fff15a27c764`, including
 merged #209/#211. Existing #210/#212 and #69/#70 claims were inspected and preserved.
 All work used isolated `/workspace/gefi-s01-*` worktrees. The original checkout and
