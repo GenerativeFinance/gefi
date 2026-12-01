@@ -117,7 +117,8 @@ def typescript():
 def python_tests():
     sys.path.insert(0, str(ROOT / "ci"))
     sys.path.insert(0, str(ROOT / "services/contracts"))
-    suite = unittest.TestSuite([unittest.defaultTestLoader.discover(str(ROOT / "ci/tests")), unittest.defaultTestLoader.discover(str(ROOT / "services/contracts/tests"), top_level_dir=str(ROOT / "services/contracts/tests"))])
+    sys.path.insert(0, str(ROOT / "evaluation"))
+    suite = unittest.TestSuite([unittest.defaultTestLoader.discover(str(ROOT / "ci/tests")), unittest.defaultTestLoader.discover(str(ROOT / "services/contracts/tests"), top_level_dir=str(ROOT / "services/contracts/tests")), unittest.defaultTestLoader.discover(str(ROOT / "evaluation/tests"), top_level_dir=str(ROOT / "evaluation/tests"))])
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     failures = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
     skipped = len(result.skipped) + len(result.expectedFailures)

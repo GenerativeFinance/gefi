@@ -81,3 +81,13 @@ atomic job/reservation/event transaction seam; the included coordinator is only
 an in-process reference. Session 01 supplies durable transactions and worker
 adapters; workers must enforce OS limits and stop on lease loss. No real scheduler,
 worker-crash recovery service or resource sandbox is claimed by these unit tests.
+
+## #86 separate evaluation harness
+
+evaluation/harness.py supplies replayable chronological split/protocol identities,
+future/revised-data and label-overlap/embargo rejection, training-only transform
+fit checks, historical-universe/delisting records, aligned preregistered baseline
+MSE, declared same-unit cost reconciliation and explicit holdout-version lineage.
+No calc/quant source was edited. Generic MSE and synthetic fixtures do not satisfy
+model-specific financial/calibration/tail/regime acceptance. Session 03 must supply
+those semantics and tasks; Session 01 persists protocols and holdout-use records.
