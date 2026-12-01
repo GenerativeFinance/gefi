@@ -1,0 +1,47 @@
+name: Service contract conformance
+on:
+  pull_request:
+    paths: ["platform/**", ".github/workflows/service-contracts.yml"]
+  push:
+    branches: [main]
+    paths: ["platform/**", ".github/workflows/service-contracts.yml"]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: platform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: platform/pnpm-lock.yaml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @gefi/schemas typecheck && pnpm --filter @gefi/api typecheck
+      - run: pnpm --filter @gefi/schemas test && pnpm --filter @gefi/api test
+      - run: pip install -r services/contracts/requirements.txt
+      - run: PYTHONPATH=services/contracts python -m unittest discover -s services/contracts/tests -v
+      - run: cargo test --locked --manifest-path packages/service-contracts/Cargo.toml -- --nocapture
+      - run: cargo test --locked --manifest-path services/zk-verifier/Cargo.toml
+      - run: cargo build --locked --manifest-path services/zk-verifier/Cargo.toml
+      - name: TypeScript to Rust HTTP conformance
+        run: |
+          ZK_VERIFIER_BIND=127.0.0.1:18092 services/zk-verifier/target/debug/gefi-zk-verifier &
+          verifier_pid=$!
+          trap 'kill "$verifier_pid"' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18092/health; then break; fi
+            sleep 1
+          done
+          TEST_ZK_VERIFIER_URL=http://127.0.0.1:18092 pnpm --filter @gefi/api exec vitest run src/zk-verifier.integration.test.ts
