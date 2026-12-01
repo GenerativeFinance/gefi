@@ -1,3 +1,27 @@
+# Current continuation state
+
+Current main was reconciled at 16a759a. The original #73 envelope remains the one
+internal evidence implementation; compatible hardening from the old e3f38dd branch
+was folded into the owning #81/#85/#91 slices. The old hardening branch is retained
+for recovery and must not receive a duplicate implementation PR.
+
+Active additive interfaces: @gefi/schemas/verifier-v2 (gefi.verifier.v2, public numeric
+scope only), @gefi/schemas/financial-cash-v1 (gefi.financial-result.v1), and domain
+components/releases for exact candidate/permissions assessment. Original
+gefi.contracts.v1 numeric serializers/vectors and wire validators are unchanged.
+Session 04 explicitly accepted the v2 handoff and its structural fixtures. The
+proposed authenticated provider research operations were approved within the
+limited loopback/research scope documented in the session; production transport,
+private profiles and application-round acceptance remain closed.
+
+Session 03's PR224 source shapes are consumed without editing calc/quant. Model
+results remain exact typed artifacts referenced by the single experiment envelope.
+Actual API/persistence/recovery integration and authenticated brokers remain with
+Session 01. Release CLI and controlled tests do not deploy or establish Postgres
+restore readiness. See compliance/README.md and domain/EXACT-RELEASE.md.
+
+---
+
 # Session 02 domain handoff
 
 Import the additive modules using `@gefi/schemas/domain/<module>`.

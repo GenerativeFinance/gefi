@@ -1,6 +1,8 @@
 # Proposed additive verifier v2 — Session 04 / Session 01 / #211 owner
 
-Status: proposal, not an activated wire contract. Keep gefi.contracts.v1 strict and
+Status: historical proposal, superseded by the additive contract in
+platform/contracts/v2/README.md and @gefi/schemas/verifier-v2. V1 stays strict.
+Keep gefi.contracts.v1 strict and
 unchanged. Reuse canonicalStatementBytes/canonicalStatementDigest and fzknum-1.0.0
 vectors; do not introduce a second public-statement serialization.
 
