@@ -35,7 +35,7 @@ export function registerTokenomicRoutes(app: Express) {
       res.status(201).json(wallet);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid wallet data", errors: error.errors });
+        return res.status(400).json({ message: "Invalid wallet data", errors: error.issues });
       }
       console.error("Error creating wallet:", error);
       res.status(500).json({ message: "Failed to create wallet" });
@@ -211,7 +211,7 @@ export function registerTokenomicRoutes(app: Express) {
       res.status(201).json(position);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid position data", errors: error.errors });
+        return res.status(400).json({ message: "Invalid position data", errors: error.issues });
       }
       console.error("Error creating yield farming position:", error);
       res.status(500).json({ message: "Failed to create yield farming position" });

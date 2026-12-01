@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "gefi.contracts.v1",
+  "testedSourceRevision": "26bed6ba18047fd46f2f2d07e1b3d530dcfb5166",
+  "date": "2026-12-01",
+  "environment": "local macOS arm64",
+  "scope": "service contract conformance; no cryptographic proof or model experiment acceptance",
+  "schemaSha256": "b5ac4434459ffb9c02838e8b6b1a47c008e32dd8852047dc912fdacaef3c0dec",
+  "fixtures": {
+    "total": 93,
+    "positive": 21,
+    "negative": 72
+  },
+  "runtimes": {
+    "typescript": {
+      "runtime": "Node 26.8.1, Vitest 3.2.7",
+      "status": "passed",
+      "contractTests": 127,
+      "apiTests": 20,
+      "liveRustHttpTests": 1,
+      "schemaAndApiTypecheck": "passed"
+    },
+    "python": {
+      "runtime": "Python 3.9.6, jsonschema 4.23.0",
+      "status": "passed",
+      "testMethods": 3,
+      "includes": "all shared fixtures, canonical vectors, rounding/quantization and actual prover manifest emission"
+    },
+    "rust": {
+      "runtime": "rustc 1.100.1 (20ddd0171 2026-11-25), jsonschema 0.29.1",
+      "status": "passed",
+      "contractTests": 2,
+      "httpFixtureTests": 1,
+      "build": "passed"
+    }
+  },
+  "goldenVectors": {
+    "statementCount": 2,
+    "roundingPositive": 10,
+    "roundingRejected": 8,
+    "quantizationPositive": 9,
+    "quantizationRejected": 5,
+    "canonicalSha256": [
+      "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+      "c9d4f41dcc9bb866becbf6920e7182496a03c0d928107b0dba1cb083382198e7"
+    ],
+    "digestComparison": "identical in TypeScript, Python and Rust"
+  },
+  "ci": "Workflow committed; remote execution is recorded in PR Actions, independently of these local results. CI uses Node 22 and Python 3.12.",
+  "iterationOutcomes": [
+    "Initial host pnpm 11 setup failed; resolved by installing with pinned pnpm 10.33.3.",
+    "Initial Rust test build failed on a fixture include path; corrected and all Rust checks rerun successfully.",
+    "Local sandbox denied listener creation; live HTTP test passed with authorized localhost access and temporary processes stopped."
+  ],
+  "limitations": [
+    "Verifier remains an explicitly labelled deterministic simulation; genuine proof verification is #75.",
+    "The second statement vector checks serialization bounds, not arithmetic correctness.",
+    "Contract schemas validate structure and ranges; they do not authenticate evidence or bind a manifest to a proof."
+  ]
+}

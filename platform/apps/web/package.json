@@ -9,8 +9,6 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "echo \"no web unit tests yet\"",
-    "test:security": "node --test scripts/image-compatibility.test.mjs",
-    "test:production": "node --test scripts/production-compatibility.test.mjs",
     "test:runtime": "node --test scripts/runtime-config.test.mjs"
   },
   "dependencies": {
@@ -22,7 +20,7 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "tailwind-merge": "^3.0.1",
-    "zod": "^4.6.6"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

@@ -52,7 +52,8 @@
   tabs.forEach((t) => {
     t.addEventListener("click", () => {
       activate(t.dataset.tab);
-      try { history.replaceState(null, "", "#" + t.dataset.tab); } catch (e) {}
+      try { history.replaceState(null, "", "#" + t.dataset.tab); }
+      catch { /* Keep tab navigation usable when history updates are blocked. */ }
     });
     t.addEventListener("keydown", (e) => {
       const list = Array.prototype.slice.call(tabs);
@@ -192,7 +193,7 @@
     const widget = window.PG_RESULT_WIDGETS && window.PG_RESULT_WIDGETS[slug];
     if (widget && payload.output && typeof payload.output === "object") {
       try { widget(resultBody, payload.output); }
-      catch (err) { resultBody.appendChild(renderValue(payload.output, schema, "")); }
+      catch { resultBody.appendChild(renderValue(payload.output, schema, "")); }
     } else {
       resultBody.appendChild(renderValue(payload.output, schema, ""));
     }

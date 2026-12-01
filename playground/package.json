@@ -2,10 +2,10 @@
   "name": "gefi-playground",
   "version": "0.0.0",
   "private": true,
-  "description": "GeFi Playground monorepo — Jekyll web app + Cloudflare Worker API + shared UI/schemas packages.",
+  "description": "GeFi Playground monorepo \u2014 Jekyll web app + Cloudflare Worker API + shared UI/schemas packages.",
   "packageManager": "pnpm@10.26.1",
   "engines": {
-    "node": ">=20",
+    "node": ">=22.12.0",
     "pnpm": ">=9"
   },
   "scripts": {
@@ -24,24 +24,28 @@
     "prepare": "node -e \"try{require('husky')()}catch(e){}\""
   },
   "devDependencies": {
-    "@commitlint/cli": "^19.5.0",
-    "@commitlint/config-conventional": "^19.5.0",
-    "@types/node": "^20.14.0",
-    "@typescript-eslint/eslint-plugin": "^8.18.0",
-    "@typescript-eslint/parser": "^8.18.0",
-    "concurrently": "^9.1.0",
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
+    "@types/node": "^20.19.43",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "concurrently": "^9.2.5",
     "eslint": "^8.57.1",
-    "eslint-config-prettier": "^9.1.0",
+    "eslint-config-prettier": "^9.1.2",
     "husky": "^9.1.7",
-    "lint-staged": "^15.2.10",
-    "prettier": "^3.4.2",
-    "typescript": "^5.7.2"
+    "lint-staged": "^15.5.2",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3",
+    "vite": "6.4.6"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild",
       "workerd",
       "sharp"
-    ]
+    ],
+    "overrides": {
+      "vite": "6.4.6"
+    }
   }
 }

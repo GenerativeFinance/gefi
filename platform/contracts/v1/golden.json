@@ -1,0 +1,213 @@
+{
+  "statements": [
+    {
+      "statement": {
+        "schemaVersion": "gefi.contracts.v1",
+        "relation": "fzknum-1.0.0",
+        "weight": "8",
+        "clients": [
+          {
+            "x": "16",
+            "y": "16",
+            "count": 1
+          },
+          {
+            "x": "-8",
+            "y": "-16",
+            "count": 2
+          },
+          {
+            "x": "24",
+            "y": "8",
+            "count": 1
+          }
+        ],
+        "output": "9"
+      },
+      "bytesHex": "465a4b4e554d3031010003001000000008000000000000001000000000000000100000000000000001000000f8fffffffffffffff0ffffffffffffff0200000018000000000000000800000000000000010000000900000000000000",
+      "sha256": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54"
+    },
+    {
+      "statement": {
+        "schemaVersion": "gefi.contracts.v1",
+        "relation": "fzknum-1.0.0",
+        "weight": "-32",
+        "clients": [
+          {
+            "x": "-32",
+            "y": "32",
+            "count": 4
+          },
+          {
+            "x": "-32",
+            "y": "32",
+            "count": 4
+          },
+          {
+            "x": "-32",
+            "y": "32",
+            "count": 4
+          }
+        ],
+        "output": "-80"
+      },
+      "bytesHex": "465a4b4e554d30310100030010000000e0ffffffffffffffe0ffffffffffffff200000000000000004000000e0ffffffffffffff200000000000000004000000e0ffffffffffffff200000000000000004000000b0ffffffffffffff",
+      "sha256": "c9d4f41dcc9bb866becbf6920e7182496a03c0d928107b0dba1cb083382198e7"
+    }
+  ],
+  "rounding": [
+    {
+      "numerator": "6",
+      "denominator": "4",
+      "result": "2"
+    },
+    {
+      "numerator": "-6",
+      "denominator": "4",
+      "result": "-2"
+    },
+    {
+      "numerator": "2",
+      "denominator": "4",
+      "result": "0"
+    },
+    {
+      "numerator": "-2",
+      "denominator": "4",
+      "result": "0"
+    },
+    {
+      "numerator": "10",
+      "denominator": "4",
+      "result": "2"
+    },
+    {
+      "numerator": "-10",
+      "denominator": "4",
+      "result": "-2"
+    },
+    {
+      "numerator": "7",
+      "denominator": "4",
+      "result": "2"
+    },
+    {
+      "numerator": "-7",
+      "denominator": "4",
+      "result": "-2"
+    },
+    {
+      "numerator": "18446744073709551614",
+      "denominator": "2",
+      "result": "9223372036854775807"
+    },
+    {
+      "numerator": "-18446744073709551616",
+      "denominator": "2",
+      "result": "-9223372036854775808"
+    }
+  ],
+  "roundingRejected": [
+    {
+      "numerator": "1",
+      "denominator": "0"
+    },
+    {
+      "numerator": "1",
+      "denominator": "-1"
+    },
+    {
+      "numerator": "9223372036854775808",
+      "denominator": "1"
+    },
+    {
+      "numerator": "-9223372036854775809",
+      "denominator": "1"
+    },
+    {
+      "numerator": "-0",
+      "denominator": "1"
+    },
+    {
+      "numerator": "1\n",
+      "denominator": "1"
+    },
+    {
+      "numerator": "1",
+      "denominator": "9223372036854775808"
+    },
+    {
+      "numerator": "170141183460469231731687303715884105728",
+      "denominator": "1"
+    }
+  ],
+  "quantization": [
+    {
+      "numerator": "1",
+      "denominator": "32",
+      "result": "0"
+    },
+    {
+      "numerator": "-1",
+      "denominator": "32",
+      "result": "0"
+    },
+    {
+      "numerator": "3",
+      "denominator": "32",
+      "result": "2"
+    },
+    {
+      "numerator": "-3",
+      "denominator": "32",
+      "result": "-2"
+    },
+    {
+      "numerator": "63",
+      "denominator": "32",
+      "result": "32"
+    },
+    {
+      "numerator": "-63",
+      "denominator": "32",
+      "result": "-32"
+    },
+    {
+      "numerator": "2",
+      "denominator": "1",
+      "result": "32"
+    },
+    {
+      "numerator": "-2",
+      "denominator": "1",
+      "result": "-32"
+    },
+    {
+      "numerator": "0",
+      "denominator": "1",
+      "result": "0"
+    }
+  ],
+  "quantizationRejected": [
+    {
+      "numerator": "65",
+      "denominator": "32"
+    },
+    {
+      "numerator": "-65",
+      "denominator": "32"
+    },
+    {
+      "numerator": "1",
+      "denominator": "0"
+    },
+    {
+      "numerator": "1",
+      "denominator": "-1"
+    },
+    {
+      "numerator": "9223372036854775808",
+      "denominator": "1"
+    }
+  ]
+}

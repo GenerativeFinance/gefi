@@ -1,5 +1,4 @@
 import { ethers } from 'ethers';
-import Web3 from 'web3';
 
 // Chain configurations
 export const SUPPORTED_CHAINS = {
@@ -98,27 +97,18 @@ export interface NFTInfo {
 
 export class Web3Service {
   private providers: Map<number, ethers.JsonRpcProvider> = new Map();
-  private web3Instances: Map<number, Web3> = new Map();
 
   constructor() {
     // Initialize providers for supported chains
     Object.entries(SUPPORTED_CHAINS).forEach(([chainId, config]) => {
       const provider = new ethers.JsonRpcProvider(config.rpc);
       this.providers.set(parseInt(chainId), provider);
-      
-      const web3 = new Web3(config.rpc);
-      this.web3Instances.set(parseInt(chainId), web3);
     });
   }
 
   // Get provider for a specific chain
   getProvider(chainId: number): ethers.JsonRpcProvider | null {
     return this.providers.get(chainId) || null;
-  }
-
-  // Get Web3 instance for a specific chain
-  getWeb3(chainId: number): Web3 | null {
-    return this.web3Instances.get(chainId) || null;
   }
 
   // Validate wallet address

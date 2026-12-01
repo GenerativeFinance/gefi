@@ -2,8 +2,8 @@ packages:
   - "apps/*"
   - "packages/*"
 
-# Next 15 still pins PostCSS 8.4.31; keep its supported 8.x line patched.
 overrides:
-  'next>postcss': '8.5.28'
-  'source-map-js': '^1.2.2'
-  'gel>shell-quote': '^1.11.0'
+  # Next 15.5.29 still pins PostCSS 8.4.31; use the patched compatible 8.x API.
+  "next@15.5.29>postcss": "^8.5.34"
+  # Drizzle Kit's legacy TS loader retains esbuild 0.18 without this override.
+  "@esbuild-kit/core-utils>esbuild": "^0.25.12"

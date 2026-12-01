@@ -22,6 +22,8 @@ platform/
 └── docs/                    # threat-model, protocol, privacy-accounting
 ```
 
+Shared service wire contracts and reproduction commands: [`contracts/README.md`](contracts/README.md).
+
 ## Quick start
 
 The supported container stack is an explicit local demo. See
@@ -29,9 +31,8 @@ The supported container stack is an explicit local demo. See
 Production API startup is blocked until durable repositories and genuine
 verification are implemented; URLs alone do not enable those capabilities.
 
-Validation and dependency CI use Node 24.22.3 (`.node-version`) and pnpm
-10.33.3 (`packageManager`). Dependency inventory, release policy, and upgrade
-evidence: [security/dependency-advisories.md](security/dependency-advisories.md).
+Container/runtime validation uses Node 24.22.3 (`.node-version`) and pnpm
+10.33.3 (`packageManager`).
 
 ```bash
 cd platform
@@ -73,7 +74,7 @@ GEFI_MODE=demo cargo run --manifest-path services/zk-verifier/Cargo.toml
 ```bash
 python3 services/zk-prover/prove.py client-update \
   --model-hash "$(printf 'a%.0s' {1..64})" \
-  --update-commitment deadbeef
+  --update-commitment "$(printf 'b%.0s' {1..64})"
 ```
 
 ## Privacy claim

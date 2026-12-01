@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { randomUUID, createHash } from "node:crypto";
-import { CalculationRequestSchema, PUBLIC_PRIVACY_CLAIM } from "@gefi/schemas";
+import { CalculationRequestSchema, PUBLIC_PRIVACY_CLAIM, ClientVerifyRequestSchema, CONTRACT_VERSION } from "@gefi/schemas";
+import { z } from "zod";
 import { runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
 import { invokeTool, ToolNameSchema } from "@gefi/ai-tools";
 import { createMemoryStore, type MemoryStore } from "@gefi/db";
@@ -345,22 +346,24 @@ export function createApp(store: MemoryStore = createMemoryStore(), checkReadine
 
   app.post("/v1/federation/rounds/:roundId/proofs/verify", async (c) => {
     const roundId = c.req.param("roundId");
-    const body = await c.req.json<{
-      kind: "client_update" | "aggregation";
-      publicInputsHash: string;
-      proofUri: string;
-    }>();
-    const result =
-      body.kind === "client_update"
-        ? await verifyClientUpdateProof(body)
-        : await verifyAggregationProof({
-            roundId,
-            aggregateCommitment: body.publicInputsHash,
-            cohortSize: 0,
-            minCohortSize: 0,
-            modelVersionHash: "0".repeat(64),
-            proofUri: body.proofUri,
-          });
+    const parsed = ClientVerifyRequestSchema.omit({ schemaVersion: true }).extend({
+      kind: z.enum(["client_update", "aggregation"]),
+    }).strict().safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ schemaVersion: CONTRACT_VERSION, error: { code: "invalid_payload", message: "invalid proof verification request" } }, 422);
+    const body = parsed.data;
+    if (body.kind === "client_update") return c.json(await verifyClientUpdateProof({ publicInputsHash: body.publicInputsHash, proofUri: body.proofUri }));
+    const round = store.trainingRounds.find((r) => r.id === roundId);
+    if (!round) return c.json({ error: "not_found" }, 404);
+    const cohortSize = store.clientUpdates.filter((u) => u.roundId === roundId).length;
+    if (cohortSize < round.minCohortSize || cohortSize === 0) return c.json({ error: "cohort_too_small" }, 409);
+    const result = await verifyAggregationProof({
+      roundId,
+      aggregateCommitment: body.publicInputsHash,
+      cohortSize,
+      minCohortSize: round.minCohortSize,
+      modelVersionHash: round.modelVersionHash,
+      proofUri: body.proofUri,
+    });
     return c.json(result);
   });
 

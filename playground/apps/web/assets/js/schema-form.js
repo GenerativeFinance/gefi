@@ -75,7 +75,7 @@
     }
     function emit(event, payload) {
       (listeners[event] || []).forEach((cb) => {
-        try { cb(payload); } catch (e) { /* ignore listener failure */ }
+        try { cb(payload); } catch { /* ignore listener failure */ }
       });
     }
 
@@ -299,7 +299,7 @@
   function deepClone(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
   function lastSegment(p) {
     if (!p) return "";
-    const m = p.match(/[^.\[\]]+$/);
+    const m = p.match(/[^.[\]]+$/);
     return m ? m[0] : p;
   }
   function childPath(parent, key) { return parent ? parent + "." + key : key; }
@@ -338,7 +338,7 @@
   }
   function tokenize(path) {
     const out = [];
-    const re = /([^.\[\]]+)|\[(\d+)\]/g;
+    const re = /([^.[\]]+)|\[(\d+)\]/g;
     let m;
     while ((m = re.exec(path)) !== null) {
       if (m[2] !== undefined) out.push(Number(m[2]));

@@ -1,116 +1,145 @@
-//! ZK verification adapter service.
-//! Production path will verify EZKL/Halo2 proofs. v0 accepts structured
-//! proof artifacts bound to public inputs via domain-separated hashes.
-
-use axum::{routing::post, Json, Router};
-use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
+//! Validated v1 adapter. Verification remains a deterministic simulation (#75).
+use axum::{
+    extract::rejection::JsonRejection,
+    http::StatusCode,
+    response::{IntoResponse, Response},
+    routing::post,
+    Json, Router,
+};
+use gefi_service_contracts::{
+    validate, AggregationVerifyRequest, ClientVerifyRequest, VerifyResult, VERSION,
+};
+use serde::de::DeserializeOwned;
+use serde_json::{json, Value};
 use tower_http::cors::CorsLayer;
 
-fn domain_hash(label: &str, parts: &[&[u8]]) -> String {
-    let mut h = Sha256::new();
-    h.update(b"gefi/v0/");
-    h.update(label.as_bytes());
-    for p in parts {
-        h.update(p);
+fn error(code: &str, message: &str) -> Response {
+    (
+        StatusCode::UNPROCESSABLE_ENTITY,
+        Json(json!({"schemaVersion":VERSION,"error":{"code":code,"message":message}})),
+    )
+        .into_response()
+}
+fn request<T: DeserializeOwned>(
+    name: &str,
+    payload: Result<Json<Value>, JsonRejection>,
+) -> Result<T, Response> {
+    let Json(value) =
+        payload.map_err(|_| error("invalid_payload", "expected a JSON request body"))?;
+    if value.get("schemaVersion").is_some_and(|v| v != VERSION) {
+        return Err(error("unsupported_version", "unsupported schemaVersion"));
     }
-    hex::encode(h.finalize())
+    validate(name, &value)
+        .map_err(|_| error("invalid_payload", "payload violates service contract v1"))?;
+    serde_json::from_value(value).map_err(|_| error("invalid_payload", "payload cannot be decoded"))
 }
-
-#[derive(Deserialize)]
-struct ClientVerifyRequest {
-    public_inputs_hash: String,
-    proof_uri: String,
-}
-
-#[derive(Deserialize)]
-struct AggVerifyRequest {
-    round_id: String,
-    aggregate_commitment: String,
-    cohort_size: usize,
-    min_cohort_size: usize,
-    model_version_hash: String,
-    proof_uri: Option<String>,
-}
-
-#[derive(Serialize)]
-struct VerifyResult {
-    verified: bool,
-    prover: String,
-    proof_uri: String,
-    detail: String,
-}
-
-async fn verify_client(Json(req): Json<ClientVerifyRequest>) -> Json<VerifyResult> {
-    // EZKL path: when proof bytes exist, verify circuit; stub binds URI to inputs.
-    let prefix: String = req.public_inputs_hash.chars().take(8).collect();
-    let ok = req.proof_uri.contains(&prefix)
-        || req.proof_uri.contains("ezkl")
-        || req.proof_uri.starts_with("r2://gefi-proofs/");
-    Json(VerifyResult {
-        verified: ok,
-        prover: if req.proof_uri.contains("ezkl") {
-            "ezkl".into()
-        } else {
-            "deterministic_stub".into()
-        },
-        proof_uri: req.proof_uri,
-        detail: if ok {
-            "client_update_binding_ok".into()
-        } else {
-            "client_update_binding_failed".into()
-        },
-    })
-}
-
-async fn verify_agg(Json(req): Json<AggVerifyRequest>) -> Json<VerifyResult> {
-    let proof_uri = req.proof_uri.unwrap_or_else(|| {
-        format!(
-            "r2://gefi-proofs/agg/{}/{}.proof",
-            req.round_id,
-            &req.aggregate_commitment[..16.min(req.aggregate_commitment.len())]
-        )
-    });
-    let cohort_ok = req.cohort_size >= req.min_cohort_size;
-    let binding = domain_hash(
-        "agg-proof",
-        &[
-            req.round_id.as_bytes(),
-            req.aggregate_commitment.as_bytes(),
-            req.model_version_hash.as_bytes(),
-        ],
-    );
-    let ok = cohort_ok && req.aggregate_commitment.len() == 64;
-    let _ = binding;
-    Json(VerifyResult {
-        verified: ok,
+fn result(verified: bool, proof_uri: String, detail: &str) -> Response {
+    let value = VerifyResult {
+        schema_version: VERSION.into(),
+        verified,
         prover: "deterministic_stub".into(),
         proof_uri,
-        detail: if ok {
-            "aggregation_verified".into()
-        } else {
-            "aggregation_rejected".into()
-        },
-    })
+        detail: detail.into(),
+    };
+    Json(value).into_response()
 }
-
+async fn verify_client(payload: Result<Json<Value>, JsonRejection>) -> Response {
+    let req: ClientVerifyRequest = match request("ClientVerifyRequest", payload) {
+        Ok(v) => v,
+        Err(e) => return e,
+    };
+    let ok = req.proof_uri.contains(&req.public_inputs_hash[..8]);
+    result(
+        ok,
+        req.proof_uri,
+        if ok { "stub_match" } else { "stub_mismatch" },
+    )
+}
+async fn verify_agg(payload: Result<Json<Value>, JsonRejection>) -> Response {
+    let req: AggregationVerifyRequest = match request("AggregationVerifyRequest", payload) {
+        Ok(v) => v,
+        Err(e) => return e,
+    };
+    let ok = req.cohort_size >= req.min_cohort_size;
+    result(
+        ok,
+        req.proof_uri,
+        if ok {
+            "stub_aggregate_ok"
+        } else {
+            "stub_cohort_too_small"
+        },
+    )
+}
+fn app() -> Router {
+    Router::new()
+        .route("/health", axum::routing::get(|| async { "ok" }))
+        .route("/ready", axum::routing::get(|| async {
+            Json(json!({"ok": true, "service": "gefi-zk-verifier", "mode": "demo",
+                "proofVerification": "simulation", "productionReady": false}))
+        }))
+        .route("/v1/verify/client-update", post(verify_client))
+        .route("/v1/verify/aggregation", post(verify_agg))
+        .layer(CorsLayer::permissive())
+}
 #[tokio::main]
 async fn main() {
     if std::env::var("GEFI_MODE").as_deref() != Ok("demo") {
         eprintln!("GEFI_MODE=demo is required: this verifier simulates proof checks; genuine production verification is not implemented (#75)");
         std::process::exit(1);
     }
-    let app = Router::new()
-        .route("/health", axum::routing::get(|| async { "ok" }))
-        .route("/ready", axum::routing::get(|| async {
-            Json(serde_json::json!({"ok": true, "service": "gefi-zk-verifier", "mode": "demo",
-                "proofVerification": "simulation", "productionReady": false}))
-        }))
-        .route("/v1/verify/client-update", post(verify_client))
-        .route("/v1/verify/aggregation", post(verify_agg))
-        .layer(CorsLayer::permissive());
     let addr = std::env::var("ZK_VERIFIER_BIND").unwrap_or_else(|_| "0.0.0.0:8092".into());
     let listener = tokio::net::TcpListener::bind(&addr).await.expect("bind");
     eprintln!("gefi-zk-verifier listening on {addr}");
-    axum::serve(listener, app).await.expect("serve");
+    axum::serve(listener, app()).await.expect("serve");
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::{
+        body::{to_bytes, Body},
+        http::Request,
+    };
+    use tower::ServiceExt;
+    async fn send(path: &str, body: &str) -> (StatusCode, Value) {
+        let response = app()
+            .oneshot(
+                Request::post(path)
+                    .header("content-type", "application/json")
+                    .body(Body::from(body.to_owned()))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let status = response.status();
+        let value =
+            serde_json::from_slice(&to_bytes(response.into_body(), 4096).await.unwrap()).unwrap();
+        (status, value)
+    }
+    #[tokio::test]
+    async fn http_contract_fixtures() {
+        let fixtures: Vec<Value> =
+            serde_json::from_str(include_str!("../../../contracts/v1/fixtures.json")).unwrap();
+        for f in fixtures {
+            let path = match f["schema"].as_str().unwrap() {
+                "ClientVerifyRequest" => "/v1/verify/client-update",
+                "AggregationVerifyRequest" => "/v1/verify/aggregation",
+                _ => continue,
+            };
+            let (status, response) = send(path, &f["value"].to_string()).await;
+            if f["valid"] == true {
+                assert_eq!(status, StatusCode::OK, "{}", f["name"]);
+                validate("VerifyResult", &response).unwrap();
+                assert_eq!(response["proofUri"], f["value"]["proofUri"]);
+            } else {
+                assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{}", f["name"]);
+                validate("ServiceError", &response).unwrap();
+            }
+        }
+        for malformed in ["{", "null", "[]", "true"] {
+            let (status, response) = send("/v1/verify/client-update", malformed).await;
+            assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+            validate("ServiceError", &response).unwrap();
+        }
+    }
 }

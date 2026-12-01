@@ -15,3 +15,9 @@ tower-http = { version = "0.5", features = ["cors"] }
 [[bin]]
 name = "gefi-zk-verifier"
 path = "src/main.rs"
+
+[dependencies.gefi-service-contracts]
+path = "../../packages/service-contracts"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

@@ -64,10 +64,11 @@ The control API owns HTTP orchestration. Quant is a long-running Python
 calculation process; verifier is a separate Rust simulation. These processes
 are not Cloudflare Workers. No SecAgg/coordinator/client/prover orchestration,
 production queue, data transport, or genuine proof support is added here.
-The existing TypeScript/Rust proof payload mismatch is handled by the shared
-versioned-contract work in #62 / PR #211; no successful end-to-end proof is
-claimed by this stack smoke. Its bounded financial contract uses actual
-TypeScript and Python runway calculations.
+The TypeScript/Rust adapters use the shared versioned contract accepted in
+#62 / PR #211. Their shared JSON schema and Rust contract crate are included
+in Docker contexts. No successful genuine proof is claimed by this stack
+smoke. Its bounded financial contract uses actual TypeScript and Python
+runway calculations.
 
 ## Explicit configuration and production boundary
 
