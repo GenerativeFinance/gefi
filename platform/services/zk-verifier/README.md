@@ -37,3 +37,25 @@ and raw HTTP 503; invalid requests remain 422. Session 01 acknowledged that
 handoff. Session 02 owns a correctly named genuine-backend contract and
 trusted-context/result extensions. Both are prerequisites to enabling a
 production positive path; #75 remains open.
+
+## Executed live API handoff
+
+Session 01 published its coordinated client/test changes in
+`codex/s01/63-signed-contributions` at
+`723550a273110506e00c70b92f3068c8a6ef48c3`. In an isolated checkout, cherry-picking
+this verifier change produced tested integration revision
+`b1907aea033c7d205727b24e6897b6320bebd42d` (branch
+`codex/s04/75-live-conformance`). The real Rust service bound only to loopback;
+**19 API unit/live HTTP tests across two files passed** on Node 24.22.3,
+pnpm 10.33.3 and Rust 1.100.1. The full transcript and source/runtime provenance
+are in `evidence/`. Reproduce after installing the locked platform workspace:
+
+```sh
+TEST_ZK_VERIFIER_URL=http://127.0.0.1:18092 pnpm --filter @gefi/api exec vitest run src/zk-verify-client.test.ts src/zk-verifier.integration.test.ts
+```
+
+Start this verifier first with `ZK_VERIFIER_BIND=127.0.0.1:18092`. These are actual
+HTTP failure-envelope checks plus client policy tests; no proof-required round
+was accepted. Session 01's branch must still be integrated into main, so the
+standalone verifier PR remains a draft. The named-backend/trusted-context v2
+contract remains a Session 02 proposal, not an enabled capability.
