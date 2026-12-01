@@ -2,6 +2,7 @@ import { z } from "zod";
 import { EvidenceSchema } from "../service-contracts";
 import { DOMAIN_VERSION, Digest, Id, Scope, Status, Timestamp, authorize, digest, immutable, type Admission } from "./common";
 import { ManifestRepository } from "./manifests";
+import { NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId } from "./numerical-evidence";
 
 export const Criterion = z.object({ id: Id, metricId: Id, unit: z.string().min(1), operator: z.enum(["gte", "lte", "eq"]), threshold: z.number().finite(), description: z.string().min(1) }).strict();
 export const ExperimentPlan = z.object({ schemaVersion: z.literal(DOMAIN_VERSION), id: Id, version: Id, scope: Scope, manifestId: Digest, criteria: z.array(Criterion).min(1), requiredArtifactRoles: z.array(Id).min(1), requiredSuite: z.boolean() }).strict().superRefine((p, ctx) => {
@@ -61,6 +62,9 @@ export class EvidenceRepository {
     authorize(context, plan.scope, "evidence:write");
     const manifest = this.runs.get(context, plan.manifestId);
     if (manifest.body.scope.tenantId !== plan.scope.tenantId || manifest.body.scope.projectId !== plan.scope.projectId) throw new Error("not_found");
+    if (manifest.body.parameters.scope === NUMERICAL_CONFORMANCE_SCOPE && plan.id !== numericalConformanceId(manifest.body.modelVersionId)) {
+      throw new Error("numerical_conformance_requires_separate_plan");
+    }
     const key = plan.id + "/" + plan.version;
     if (this.plans.has(key)) throw new Error("plan_version_exists");
     this.plans.set(key, immutable(plan));
@@ -76,6 +80,9 @@ export class EvidenceRepository {
       || result.wire.sourceRevision !== manifest.body.sourceRevision || result.environmentDigest !== manifest.body.environmentDigest
       || result.configurationDigest !== await digest("configuration", manifest.body.parameters)
       || JSON.stringify(result.dataVersions) !== JSON.stringify(manifest.body.datasets.map((d) => d.snapshotId))) throw new Error("stale_result_identity");
+    if (manifest.body.parameters.scope === NUMERICAL_CONFORMANCE_SCOPE && result.wire.runId !== plan.id) {
+      throw new Error("numerical_conformance_requires_separate_run");
+    }
     if (result.attemptId) {
       const attempt = this.runs.lineage(context, result.manifestId).find((a) => a.id === result.attemptId);
       if (!attempt || attempt.runId !== result.wire.runId || attempt.parentAttemptId !== result.parentAttemptId) throw new Error("attempt_lineage_mismatch");

@@ -4,6 +4,8 @@ import { type ManifestRepository } from "./manifests";
 import { type ModelDefinition } from "./models";
 
 export const NUMERICAL_CONFORMANCE_ROLE = "numerical-conformance-report";
+export const NUMERICAL_CONFORMANCE_SCOPE = "partial_numerical_conformance";
+export const numericalConformanceId = (componentId: string) => `numerical-conformance-${componentId}`;
 
 export type NumericalComponent = {
   id: string;
@@ -44,6 +46,7 @@ export async function recordNumericalConformance(
   if ((definition?.experimentId ?? null) !== component.catalogueExperimentId
       || body.modelDefinitionId !== expectedDefinition || body.modelVersionId !== component.id
       || body.parameters.algorithmVersion !== component.algorithmVersion || body.parameters.engines !== component.engines
+      || body.parameters.scope !== NUMERICAL_CONFORMANCE_SCOPE || runId !== numericalConformanceId(component.id)
       || body.requestedAssurance !== "none") throw new Error("numerical_component_binding_mismatch");
   const reportBytes = input.reportBytes.slice();
   if (!reportBytes.length || reportBytes.length > body.ceilings.artifactBytes) throw new Error("numerical_report_size");
