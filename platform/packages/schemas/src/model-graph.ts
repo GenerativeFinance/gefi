@@ -54,12 +54,12 @@ export const CalculationResultSchema = z.object({
   modelId: z.string().uuid(),
   scenarioId: z.string().uuid(),
   version: z.number().int(),
-  metrics: z.record(z.number()),
+  metrics: z.record(z.string(), z.number()),
   series: z
     .array(
       z.object({
         period: z.string(),
-        values: z.record(z.number()),
+        values: z.record(z.string(), z.number()),
       }),
     )
     .optional(),

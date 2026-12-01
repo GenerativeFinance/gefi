@@ -1,0 +1,199 @@
+name: Dependency security and platform checks
+
+on:
+  pull_request:
+    paths:
+      - "platform/**"
+      - "infrastructure/cloudflare/**/package.json"
+      - "infrastructure/cloudflare/pnpm-lock.yaml"
+      - "infrastructure/cloudflare/pnpm-workspace.yaml"
+      - "playground/**/package.json"
+      - "playground/pnpm-lock.yaml"
+      - "playground/pnpm-workspace.yaml"
+      - "legacy/package*.json"
+      - "package*.json"
+      - "Gemfile*"
+      - ".ruby-version"
+      - ".github/workflows/dependency-security.yml"
+  push:
+    branches: [main]
+    paths:
+      - "platform/**"
+      - "infrastructure/cloudflare/**/package.json"
+      - "infrastructure/cloudflare/pnpm-lock.yaml"
+      - "infrastructure/cloudflare/pnpm-workspace.yaml"
+      - "playground/**/package.json"
+      - "playground/pnpm-lock.yaml"
+      - "playground/pnpm-workspace.yaml"
+      - "legacy/package*.json"
+      - "package*.json"
+      - "Gemfile*"
+      - ".ruby-version"
+      - ".github/workflows/dependency-security.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pnpm:
+    name: Audit ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: platform
+            directory: platform
+            pnpm: 10.33.3
+          - name: cloudflare
+            directory: infrastructure/cloudflare
+            pnpm: 10.26.1
+          - name: playground
+            directory: playground
+            pnpm: 10.26.1
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ matrix.pnpm }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: ${{ matrix.directory }}/pnpm-lock.yaml
+      - name: Record toolchain
+        run: |
+          node --version > "$RUNNER_TEMP/toolchain.txt"
+          pnpm --version >> "$RUNNER_TEMP/toolchain.txt"
+      - name: Frozen install
+        run: pnpm install --frozen-lockfile
+      - name: Audit all dependency scopes and severities
+        run: pnpm audit --json > "$RUNNER_TEMP/dependency-audit.json"
+      - name: Audit production dependencies separately
+        if: always()
+        run: pnpm audit --prod --json > "$RUNNER_TEMP/production-audit.json"
+      - name: Platform typecheck
+        if: matrix.name == 'platform'
+        run: pnpm typecheck
+      - name: Platform tests
+        if: matrix.name == 'platform'
+        run: pnpm test
+      - name: Platform production build
+        if: matrix.name == 'platform'
+        run: pnpm build
+      - name: Preserve audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit-${{ matrix.name }}
+          path: |
+            ${{ runner.temp }}/dependency-audit.json
+            ${{ runner.temp }}/production-audit.json
+            ${{ runner.temp }}/toolchain.txt
+          retention-days: 30
+
+  npm-root:
+    name: Audit root tooling
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify root lockfile
+        run: npm ci --ignore-scripts --no-audit
+      - name: Audit all dependency scopes and severities
+        run: npm audit --json > "$RUNNER_TEMP/dependency-audit.json"
+      - name: Preserve audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit-root
+          path: ${{ runner.temp }}/dependency-audit.json
+          retention-days: 30
+
+  archived-inventory:
+    name: Report archived dependency advisories
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: legacy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      # The archived app is reference code, never installed or deployed in CI.
+      # Its unresolved upstream advisories remain open in Dependabot. Report
+      # them without making them an exception in the maintained-app gates.
+      - name: Check archived direct declarations match the lockfile
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const locked = JSON.parse(fs.readFileSync('package-lock.json', 'utf8')).packages?.[''];
+          assert.ok(locked, 'Missing root package metadata in archived lockfile');
+          for (const section of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies', 'engines']) {
+            assert.deepEqual(locked[section] ?? {}, manifest[section] ?? {}, `Archived ${section} differ from the lockfile`);
+          }
+          JS
+      - name: Record archived advisory inventory
+        run: |
+          set +e
+          npm audit --json > "$RUNNER_TEMP/dependency-audit.json"
+          audit_status=$?
+          set -e
+          if [ "$audit_status" -gt 1 ]; then
+            exit "$audit_status"
+          fi
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/dependency-audit.json`, 'utf8'));
+          if (report.error || !report.metadata?.vulnerabilities) {
+            throw new Error('Archived dependency audit did not return a valid inventory');
+          }
+          const counts = report.metadata.vulnerabilities;
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            `## Archived reference application\n\nOpen advisory dependency nodes: ${counts.total}.\n\n` +
+            'These findings are reported, not dismissed. See the complete JSON artifact and Dependabot alerts.\n');
+          if (counts.total) console.log(`::warning::Archived dependencies still contain ${counts.total} advisory dependency nodes.`);
+          JS
+      - name: Preserve archived audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit-archived
+          path: ${{ runner.temp }}/dependency-audit.json
+          retention-days: 30
+
+  ruby:
+    name: Audit and build marketing site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4.13"
+          bundler-cache: true
+      - name: Install Ruby advisory scanner
+        run: gem install bundler-audit --no-document
+      - name: Audit locked Ruby dependencies
+        run: bundle-audit check --update --format json --output "$RUNNER_TEMP/ruby-audit.json"
+      - name: Build marketing site
+        run: bundle exec jekyll build
+      - name: Preserve Ruby audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit-ruby
+          path: ${{ runner.temp }}/ruby-audit.json
+          retention-days: 30
