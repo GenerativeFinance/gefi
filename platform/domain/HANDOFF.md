@@ -45,3 +45,15 @@ and genuine verifier results are separate requirements, not manifest success fla
 Session 04's Groth16 requirements and the proposed additive v2 boundary are in
 proposals/verifier-v2.md. Existing service-wire contracts remain untouched pending
 the #211 owner's explicit handoff.
+
+## #73 experiment acceptance
+
+evidence.ts composes the existing v1 EvidenceSchema with internal immutable plan,
+attempt, criteria, observation/unit/uncertainty and artifact-receipt requirements.
+No passed result is admitted on exit code alone. Missing evidence, zero/skipped
+required suites, stale identities, forged assurance and contradictory outcomes are
+rejected. Failed/inconclusive retries remain visible; producer review is unreviewed.
+The reference repository is not a durable endpoint. Session 01 supplies atomic
+storage, verified Admission, policy-approved export and trusted Session 04 proof /
+privacy receipts. `ci/domain-evidence.mts` executes real synthetic domain tests and
+writes an ignored, redacted sample export; it does not run any GF catalogue model.

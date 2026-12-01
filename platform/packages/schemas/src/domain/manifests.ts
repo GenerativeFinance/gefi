@@ -57,7 +57,7 @@ export class ManifestRepository {
     if (this.attempts.has(attempt.id)) throw new Error("attempt_exists");
     if (attempt.parentAttemptId) {
       const parent = this.attempts.get(attempt.parentAttemptId);
-      if (!parent || parent.manifestId !== attempt.manifestId || parent.runId !== attempt.runId || parent.createdAt > attempt.createdAt) throw new Error("invalid_attempt_lineage");
+      if (!parent || parent.manifestId !== attempt.manifestId || parent.runId !== attempt.runId || Date.parse(parent.createdAt) > Date.parse(attempt.createdAt)) throw new Error("invalid_attempt_lineage");
     } else if ([...this.attempts.values()].some((a) => a.runId === attempt.runId)) throw new Error("retry_requires_parent");
     if ([...this.attempts.values()].some((a) => a.runId === attempt.runId && a.manifestId !== attempt.manifestId)) throw new Error("run_manifest_mismatch");
     this.attempts.set(attempt.id, immutable(attempt));
@@ -70,7 +70,7 @@ export class ManifestRepository {
     const attempt = this.attempts.get(receipt.attemptId);
     if (!attempt || attempt.manifestId !== receipt.manifestId || attempt.runId !== receipt.runId
       || receipt.scope.tenantId !== manifest.body.scope.tenantId || receipt.scope.projectId !== manifest.body.scope.projectId
-      || receipt.modelVersionId !== manifest.body.modelVersionId || receipt.createdAt < attempt.createdAt) throw new Error("output_binding_mismatch");
+      || receipt.modelVersionId !== manifest.body.modelVersionId || Date.parse(receipt.createdAt) < Date.parse(attempt.createdAt)) throw new Error("output_binding_mismatch");
     if (permittedBytes.byteLength > manifest.body.ceilings.artifactBytes || receipt.artifact.bytes !== permittedBytes.byteLength
       || await bytesDigest(permittedBytes) !== receipt.artifact.sha256) throw new Error("artifact_digest_or_size_mismatch");
     if (this.outputs.has(receipt.id)) throw new Error("receipt_exists");
