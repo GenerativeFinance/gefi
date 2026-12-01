@@ -1,0 +1,21 @@
+{
+  "testedSourceRevision": "346f015b210f7398bc12f7300ff9a0c846fe7000",
+  "integratedOwnerBase": "78bbc3c0d5d8412764533f980b947090b71527a4",
+  "rustNativeMethods": 6,
+  "apiPolicyAndLiveHttpMethods": 20,
+  "skipped": 0,
+  "runtime": {
+    "rust": "1.100.1",
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "host": "macOS26.5.2arm64"
+  },
+  "httpBinaryBuiltFrom": "7e0b348d1ac81c6b5b541920affc32bc1e62f437",
+  "httpBinarySha256": "cea88480c062c514e905450f618da1d861ae6a63c93f22bc7d72ac3ab1a882ed",
+  "nativeSourceAndLockEquivalence": "git diff --exit-code7e0b348..testedHead passed for native src/Cargo.lock/Cargo.toml; API source is the final owner base",
+  "artifacts": {
+    "api-live.txt": "d3a8a2f2c453bd3dfaa0a0159afbea01f3c3f560794a79c689aa8351c01f04e2",
+    "rust-tests.txt": "e4295abb28cc33ee22291c5e1ba7b846f5fdc21214f282e63d3a404b221de60f"
+  },
+  "scope": "Real loopback Rustv1 failure boundary and owner API policy tests, plus genuine native v2 Rust methods. Session01 separately executed8PostgreSQL/nativev2 cases. No private application acceptance or DP release."
+}

@@ -1,0 +1,62 @@
+{
+  "backend": "fzkml_groth16",
+  "deadlineAt": "2026-12-01T12:13:31.039Z",
+  "expected": {
+    "admissionContextId": "synthetic-admission",
+    "application": {
+      "modelId": "model-a",
+      "modelVersionId": "model-version-a",
+      "parent": {
+        "kind": "root"
+      },
+      "policyDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "projectId": "project-a",
+      "rosterDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "roundId": "round-a",
+      "tenantId": "tenant-a"
+    },
+    "key": {
+      "keyContextId": "fzknum_context_61ede0061730bcfa3fc3bbd73eaa58c1",
+      "provingParametersDigest": "784f2b894efaea92a56d8411bd66b878ca0e77ec80924a9b65973fcc1913b70f",
+      "verifyingKeyDigest": "83f417d717676ef25aeb14ad9d61a67f11bfbe569ff725e1a392f656326407e0"
+    },
+    "numericContractDigest": "87d097bb7c7af37def94289290fb53e996fc63094144150bc4b1e7112a8b50c0",
+    "numericContractId": "fzknum-1.0.0",
+    "proofArtifact": {
+      "byteLength": 128,
+      "sha256": "6533919820f61886c12b3d77d23a08fcf5def600b16b3f27dedc0e1021d14152"
+    },
+    "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+    "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43"
+  },
+  "proof": {
+    "bytes": "qsNwCnnxgCzz+US6+7wOKWRcTd8m4aWgqDyG7e8vHy1Po4W1EMpk3WwpG/OKSfn+M4WdfbQLuBsqQ3t9D9f4HDOj+UVAkHLcqbUTe+QXMh/ISCha7xR4d3sS17/EZE0ZFC8EOnJQOp0g8hxkjkDO2M+RLcTimv62m+0ulHffvZI=",
+    "encoding": "base64"
+  },
+  "relation": "fzknum-1.0.0",
+  "requestId": "synthetic-request",
+  "schemaVersion": "gefi.verifier.v2",
+  "statement": {
+    "clients": [
+      {
+        "count": 1,
+        "x": "16",
+        "y": "16"
+      },
+      {
+        "count": 2,
+        "x": "-8",
+        "y": "-16"
+      },
+      {
+        "count": 1,
+        "x": "24",
+        "y": "8"
+      }
+    ],
+    "output": "9",
+    "relation": "fzknum-1.0.0",
+    "schemaVersion": "gefi.contracts.v1",
+    "weight": "8"
+  }
+}

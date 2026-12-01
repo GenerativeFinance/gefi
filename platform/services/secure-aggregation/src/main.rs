@@ -1,89 +1,20 @@
-//! Bonawitz-style secure aggregation primitives (prototype).
-//! Trusted cryptographic boundary for mask derivation and commitments.
-//! Does not invent custom elliptic curves — uses HKDF-SHA256 + SHA-256.
-
-use axum::{routing::post, Json, Router};
-use hkdf::Hkdf;
+//! Legacy boundary only. No numerical secure-aggregation backend is configured.
+use axum::{
+    extract::{rejection::JsonRejection, DefaultBodyLimit},
+    http::StatusCode,
+    response::{IntoResponse, Response},
+    routing::post,
+    Json, Router,
+};
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use tower_http::cors::CorsLayer;
 
-fn domain_hash(label: &str, parts: &[&[u8]]) -> String {
-    let mut h = Sha256::new();
-    h.update(b"gefi/v0/");
-    h.update(label.as_bytes());
-    for p in parts {
-        h.update(p);
-    }
-    hex::encode(h.finalize())
-}
-
-fn derive_mask(seed: &[u8], round_id: &str, participant_a: &str, participant_b: &str, len: usize) -> Vec<u8> {
-    let hk = Hkdf::<Sha256>::new(None, seed);
-    let mut info = Vec::new();
-    info.extend_from_slice(b"gefi/v0/secagg/mask/");
-    info.extend_from_slice(round_id.as_bytes());
-    // Canonical peer ordering
-    let (x, y) = if participant_a <= participant_b {
-        (participant_a, participant_b)
-    } else {
-        (participant_b, participant_a)
-    };
-    info.extend_from_slice(x.as_bytes());
-    info.push(b'|');
-    info.extend_from_slice(y.as_bytes());
-    let mut out = vec![0u8; len];
-    hk.expand(&info, &mut out).expect("hkdf expand");
-    out
-}
-
-fn xor_inplace(dst: &mut [u8], src: &[u8]) {
-    for (d, s) in dst.iter_mut().zip(src.iter()) {
-        *d ^= *s;
-    }
-}
+const MAX_COHORT: usize = 64;
+const MAX_UPDATE_BYTES: usize = 4096;
+const MAX_BODY_BYTES: usize = 64 * 1024;
 
 #[derive(Deserialize)]
-struct MaskRequest {
-    round_id: String,
-    participant_id: String,
-    peers: Vec<String>,
-    seed_hex: String,
-    update_bytes_hex: String,
-}
-
-#[derive(Serialize)]
-struct MaskResponse {
-    masked_update_hex: String,
-    update_commitment: String,
-}
-
-async fn mask_update(Json(req): Json<MaskRequest>) -> Json<MaskResponse> {
-    let seed = hex::decode(&req.seed_hex).unwrap_or_default();
-    let mut update = hex::decode(&req.update_bytes_hex).unwrap_or_default();
-    for peer in &req.peers {
-        if peer == &req.participant_id {
-            continue;
-        }
-        let mask = derive_mask(&seed, &req.round_id, &req.participant_id, peer, update.len());
-        // Sign of mask depends on ordering (pairwise cancellation)
-        if req.participant_id < *peer {
-            xor_inplace(&mut update, &mask);
-        } else {
-            let flipped: Vec<u8> = mask.iter().map(|b| !*b).collect();
-            // For prototype byte masks we XOR the same mask; production uses modular add/sub.
-            xor_inplace(&mut update, &mask);
-            let _ = flipped;
-        }
-    }
-    let commitment = domain_hash("update", &[&update, req.participant_id.as_bytes()]);
-    Json(MaskResponse {
-        masked_update_hex: hex::encode(update),
-        update_commitment: commitment,
-    })
-}
-
-#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct AggregateRequest {
     round_id: String,
     model_version_hash: String,
@@ -91,6 +22,7 @@ struct AggregateRequest {
     min_cohort_size: usize,
 }
 
+// Retain the legacy aggregate envelope; there is no accepted contribution here.
 #[derive(Serialize)]
 struct AggregateResponse {
     ok: bool,
@@ -99,90 +31,215 @@ struct AggregateResponse {
     cohort_size: usize,
 }
 
-async fn aggregate(Json(req): Json<AggregateRequest>) -> Json<AggregateResponse> {
-    let cohort = req.masked_updates_hex.len();
-    if cohort < req.min_cohort_size {
-        return Json(AggregateResponse {
+fn failure(status: StatusCode, code: &str) -> Response {
+    (
+        status,
+        Json(AggregateResponse {
             ok: false,
-            error: Some("cohort_too_small".into()),
+            error: Some(code.into()),
             aggregate_commitment: None,
-            cohort_size: cohort,
-        });
-    }
-    let parts: Vec<Vec<u8>> = req
-        .masked_updates_hex
-        .iter()
-        .filter_map(|h| hex::decode(h).ok())
-        .collect();
-    if parts.is_empty() {
-        return Json(AggregateResponse {
-            ok: false,
-            error: Some("empty_updates".into()),
-            aggregate_commitment: None,
-            cohort_size: cohort,
-        });
-    }
-    let len = parts[0].len();
-    let mut acc = vec![0u8; len];
-    for p in &parts {
-        if p.len() != len {
-            return Json(AggregateResponse {
-                ok: false,
-                error: Some("length_mismatch".into()),
-                aggregate_commitment: None,
-                cohort_size: cohort,
-            });
-        }
-        xor_inplace(&mut acc, p);
-    }
-    let commitment = domain_hash(
-        "aggregate",
-        &[
-            req.round_id.as_bytes(),
-            req.model_version_hash.as_bytes(),
-            &acc,
-        ],
-    );
-    let _ = parts;
-    Json(AggregateResponse {
-        ok: true,
-        error: None,
-        aggregate_commitment: Some(commitment),
-        cohort_size: cohort,
-    })
+            cohort_size: 0,
+        }),
+    )
+        .into_response()
 }
 
-#[tokio::main]
-async fn main() {
-    let app = Router::new()
+fn validate_input(req: &AggregateRequest) -> Result<(), &'static str> {
+    if req.round_id.is_empty()
+        || req.round_id.len() > 128
+        || !req
+            .round_id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"-_.:".contains(&b))
+    {
+        return Err("invalid_round_id");
+    }
+    if req.model_version_hash.len() != 64
+        || !req
+            .model_version_hash
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return Err("invalid_model_version_hash");
+    }
+    if req.min_cohort_size == 0
+        || req.min_cohort_size > MAX_COHORT
+        || req.masked_updates_hex.is_empty()
+        || req.masked_updates_hex.len() > MAX_COHORT
+    {
+        return Err("invalid_cohort_bounds");
+    }
+    let mut dimension = None;
+    for encoded in &req.masked_updates_hex {
+        if encoded.is_empty() || encoded.len() % 2 != 0 || encoded.len() > MAX_UPDATE_BYTES * 2 {
+            return Err("invalid_update_size");
+        }
+        // Reject every invalid item; never discard one and count its array slot.
+        let bytes = hex::decode(encoded).map_err(|_| "invalid_update_encoding")?;
+        if dimension.is_some_and(|expected| expected != bytes.len()) {
+            return Err("dimension_mismatch");
+        }
+        dimension = Some(bytes.len());
+    }
+    if req.masked_updates_hex.len() < req.min_cohort_size {
+        return Err("cohort_too_small");
+    }
+    // Bytes have no approved numerical encoding, participant credentials or proof.
+    // Structural validation must not authorize/count them or compute XOR/hash output.
+    Ok(())
+}
+
+async fn mask_update() -> Response {
+    // No JSON extractor: do not deserialize/process raw updates or participant seeds.
+    failure(StatusCode::GONE, "participant_local_masking_required")
+}
+async fn aggregate(payload: Result<Json<AggregateRequest>, JsonRejection>) -> Response {
+    let Json(req) = match payload {
+        Ok(req) => req,
+        Err(_) => return failure(StatusCode::UNPROCESSABLE_ENTITY, "invalid_payload"),
+    };
+    match validate_input(&req) {
+        Err(code) => failure(StatusCode::UNPROCESSABLE_ENTITY, code),
+        Ok(()) => failure(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "authorized_numerical_aggregation_unavailable",
+        ),
+    }
+}
+fn app() -> Router {
+    Router::new()
         .route("/health", axum::routing::get(|| async { "ok" }))
         .route("/v1/secagg/mask", post(mask_update))
         .route("/v1/secagg/aggregate", post(aggregate))
-        .layer(CorsLayer::permissive());
-
+        .layer(DefaultBodyLimit::max(MAX_BODY_BYTES))
+        .layer(CorsLayer::permissive())
+}
+#[tokio::main]
+async fn main() {
     let addr = std::env::var("SECAGG_BIND").unwrap_or_else(|_| "0.0.0.0:8091".into());
     let listener = tokio::net::TcpListener::bind(&addr).await.expect("bind");
     eprintln!("gefi-secagg listening on {addr}");
-    axum::serve(listener, app).await.expect("serve");
+    axum::serve(listener, app()).await.expect("serve");
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use axum::{
+        body::{to_bytes, Body},
+        http::Request,
+    };
+    use serde_json::{json, Value};
+    use tower::ServiceExt;
 
-    #[test]
-    fn domain_hash_stable() {
-        let a = domain_hash("update", &[b"abc"]);
-        let b = domain_hash("update", &[b"abc"]);
-        assert_eq!(a, b);
-        assert_ne!(a, domain_hash("update", &[b"abd"]));
+    fn valid() -> Value {
+        json!({"round_id":"round-1", "model_version_hash":"a".repeat(64),
+        "masked_updates_hex":["0102","0304","0506"],"min_cohort_size":3})
     }
-
-    #[test]
-    fn pairwise_mask_deterministic() {
-        let seed = b"test-seed-32-bytes-padding!!!!!!";
-        let m1 = derive_mask(seed, "r1", "a", "b", 16);
-        let m2 = derive_mask(seed, "r1", "b", "a", 16);
-        assert_eq!(m1, m2);
+    async fn send(path: &str, text: String) -> (StatusCode, Value) {
+        let response = app()
+            .oneshot(
+                Request::post(path)
+                    .header("content-type", "application/json")
+                    .body(Body::from(text))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let status = response.status();
+        let body: Value =
+            serde_json::from_slice(&to_bytes(response.into_body(), 4096).await.unwrap()).unwrap();
+        assert_eq!(body["ok"], false);
+        assert_eq!(body["cohort_size"], 0);
+        assert_eq!(body["aggregate_commitment"], Value::Null);
+        (status, body)
+    }
+    #[tokio::test]
+    async fn no_central_masking_even_for_malformed_or_secret_shaped_input() {
+        for text in [
+            "{",
+            r#"{"seed_hex":"secret","update_bytes_hex":"sensitive"}"#,
+        ] {
+            let (status, body) = send("/v1/secagg/mask", text.into()).await;
+            assert_eq!(status, StatusCode::GONE);
+            assert_eq!(body["error"], "participant_local_masking_required");
+        }
+    }
+    #[tokio::test]
+    async fn malformed_inputs_never_count_or_panic() {
+        let mut cases = vec![];
+        for vector in [
+            json!(["0102", "zzzz", "0506"]),
+            json!(["0102", ""]),
+            json!(["0102", "01"]),
+            json!(["0"]),
+            json!([]),
+            json!(["aa".repeat(MAX_UPDATE_BYTES + 1)]),
+            json!(vec!["aa"; MAX_COHORT + 1]),
+            json!([1]),
+            json!([null]),
+        ] {
+            let mut value = valid();
+            value["masked_updates_hex"] = vector;
+            cases.push(value);
+        }
+        for count in [
+            json!(0),
+            json!(MAX_COHORT + 1),
+            json!(-1),
+            json!(1.5),
+            json!(null),
+        ] {
+            let mut value = valid();
+            value["min_cohort_size"] = count;
+            cases.push(value);
+        }
+        for (key, value) in [
+            ("round_id", json!("")),
+            ("model_version_hash", json!("wrong")),
+            ("seed_hex", json!("aa")),
+        ] {
+            let mut request = valid();
+            request[key] = value;
+            cases.push(request);
+        }
+        for value in cases {
+            assert_eq!(
+                send("/v1/secagg/aggregate", value.to_string()).await.0,
+                StatusCode::UNPROCESSABLE_ENTITY
+            );
+        }
+        for text in ["{", "null", "NaN", "[]"] {
+            assert_eq!(
+                send("/v1/secagg/aggregate", text.into()).await.0,
+                StatusCode::UNPROCESSABLE_ENTITY
+            );
+        }
+    }
+    #[tokio::test]
+    async fn bounded_bytes_are_not_authorized_numeric_contributions() {
+        let (status, body) = send("/v1/secagg/aggregate", valid().to_string()).await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(
+            body["error"],
+            "authorized_numerical_aggregation_unavailable"
+        );
+        let mut insufficient = valid();
+        insufficient["min_cohort_size"] = json!(4);
+        assert_eq!(
+            send("/v1/secagg/aggregate", insufficient.to_string())
+                .await
+                .1["error"],
+            "cohort_too_small"
+        );
+    }
+    #[tokio::test]
+    async fn body_cap_is_enforced_before_cohort_processing() {
+        let mut request = valid();
+        request["masked_updates_hex"] = json!(["aa".repeat(MAX_BODY_BYTES)]);
+        assert_eq!(
+            send("/v1/secagg/aggregate", request.to_string()).await.0,
+            StatusCode::UNPROCESSABLE_ENTITY
+        );
     }
 }

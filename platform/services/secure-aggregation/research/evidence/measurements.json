@@ -1,0 +1,51 @@
+{
+  "scope": "upstream protected scalar fixture; all roles in one native process",
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "binarySha256": "561e43354e005cbfba4e59f62f374b6cea7260cdab61bdf55ac73bf9c650f884",
+  "reportSha256": "b7ef0678d90fbaa6dd12aa923dfb9e4a94178ba79b2937362732b165ff194f2d",
+  "runtime": {
+    "python": "3.11.14",
+    "platform": "macOS-26.5.2-arm64-arm-64bit"
+  },
+  "nativeExitCode": 0,
+  "wallSeconds": 20.80932912499975,
+  "maxWaitedChildRssBytes": 27590656,
+  "independentLocalUpdates": [
+    10,
+    10,
+    6
+  ],
+  "expected": {
+    "model": 9,
+    "weighted_sum": 36,
+    "denominator": 4,
+    "accepted_clients": 3,
+    "recipients": 3,
+    "threshold": 2,
+    "reference_match": true
+  },
+  "phaseSeconds": {
+    "aggregate": 0.000596667,
+    "communicate": 1.1e-05,
+    "prepare": 0.000701208,
+    "prove": 14.79530375,
+    "release": 0.001888,
+    "setup": 5.955823625,
+    "train": 4.58e-07,
+    "verify": 0.034916458,
+    "witness": 4.7249999999999997e-05
+  },
+  "logicalApplicationBytes": 34882,
+  "networkBytes": null,
+  "transport": "not exercised",
+  "productionAcceptance": "unavailable",
+  "limitations": [
+    "Original synthetic scalar fixture; all roles share one native process, authenticated private delivery is an API assumption, no network isolation demonstrated.",
+    "One measurement is not a performance study. Prove includes circuit witness synthesis, commitments, signatures and share construction; witness is host input/blinding creation only.",
+    "Communication counts logical application fields and public canonical JSON with delivery multiplicity; excludes context/key distribution, transport, TLS, retransmission and storage traffic. Communicate time covers initial envelope encoding only, not a network measurement.",
+    "Peak memory is the joint process RSS including all roles, SQLite and setup. No per-role memory attribution.",
+    "Local randomized Groth16 setup, custom Pedersen generator derivation and composition require independent review; no production or 128-bit security claim.",
+    "Privacy tolerates at most one colluding recipient plus an honest-but-curious coordinator, conditioned on the permitted clean aggregate. No DP guarantee or personhood claim.",
+    "All three availability receipts required before freeze; two verified recipients needed after freeze. Trusted non-rollbackable authority/storage and issuer; no unconditional liveness."
+  ]
+}
