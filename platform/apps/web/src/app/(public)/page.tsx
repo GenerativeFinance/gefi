@@ -15,10 +15,16 @@ export default function HomePage() {
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
-            href="/workspace"
+            href="/home"
             className="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-medium text-slate-950 hover:bg-cyan-400"
           >
-            Open workspace
+            Open M8 workspace
+          </Link>
+          <Link
+            href="/workspace"
+            className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-100 hover:border-slate-400"
+          >
+            Runway API slice
           </Link>
           <Link
             href="/federation"
