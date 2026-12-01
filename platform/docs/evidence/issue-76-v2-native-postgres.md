@@ -31,3 +31,20 @@ with a disposable PostgreSQL database. Production transport, persistent key
 management and private application acceptance remain separate gates.
 
 See the [live runner instructions](../verifier-v2-integration.md#live-postgresql-conformance).
+
+## Signed contribution boundary (#75 / #80)
+
+The expanded suite passed all eight checks with zero skips at `9082aaf494d0546157e61522ab372c967d4de853`.
+It used the same locked PR #231 Rust executable and PostgreSQL 17.12 fixture
+as above. [Expanded transcript](issue-76-v2-native-contribution.txt).
+
+The new case obtains and verifies an actual native proof, then uses the same
+round and proof digest in the signed contribution fixture. The existing
+validator accepts the correctly signed metadata in a read-only control. After
+flipping one bit in the Ed25519 signature, the test sends the contribution over
+loopback HTTP to the existing signed update route. The route returns 403
+`invalid_contribution`. The API then successfully verifies the same numeric
+proof again. PostgreSQL retains one `numeric_statement_only` receipt with
+`applicationBinding:not_proven`. The round remains `enrolling`, without a
+client update, update commitment, round acceptance operation or `proof_artifact`.
+The shared digest correlates the fixture inputs across the two boundaries.
