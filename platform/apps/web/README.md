@@ -13,7 +13,7 @@ pnpm --filter @gefi/web dev      # http://localhost:3000
 pnpm --filter @gefi/web test     # fixture identity checks (node --test)
 ```
 
-The control API is `platform/apps/api`; the existing public demo pages use
+The control API is `platform/apps/api`; the loopback-only calculation reader uses
 `NEXT_PUBLIC_API_BASE` (default localhost:8787). `pnpm --filter @gefi/web build`
 packages this app. The workspace screens below use labelled demo fixtures.
 
@@ -21,7 +21,7 @@ packages this app. The workspace screens below use labelled demo fixtures.
 
 | Group | Routes | Notes |
 |---|---|---|
-| `(public)` | `/`, `/workspace`, `/federation`, `/privacy` | Existing pages, unchanged. `/workspace` and `/federation` call the control-plane API (`API_BASE`). |
+| `(public)` | `/`, `/workspace`, `/federation`, `/privacy` | `/workspace?calculation=<uuid>` validates a stored calculation from the local development API. /federation redirects to the M8 readiness screen. |
 | `(workspace)` | `/home` … `/integration-review` | **M8 Claude Design programme** (issues #94–#112) inside one shared shell. |
 
 ## M8 workspace
@@ -63,8 +63,7 @@ Styles for the group live in `src/app/(workspace)/m8.css` and are scoped to `.ap
 The registry replaces the previous four-card `/models` stub as a demo prototype;
 this is not completed migration of the 92-model catalogue or a durable workspace.
 Existing route paths are preserved by the `(public)` and `(workspace)` groups;
-parenthesized directory names do not appear in URLs. No legacy redirects are
-activated. `/models/startup-runway-tracker` and `/legal/privacy` remain staged.
+parenthesized directory names do not appear in URLs. The original federation console URL redirects to /federations. `/models/startup-runway-tracker` and `/legal/privacy` remain staged.
 
 Run `python3 scripts/validate-architecture.py` from `platform/` for inventory
 coverage, or add `--http-base http://localhost:3000` for the existing representative
@@ -87,7 +86,7 @@ perspective are descriptive demo context. Removed unsourced sidebar count badges
 
 [Design context](DESIGN.md) and [behavior/ownership contract](UX-CONTRACT.md) record
 the existing visual identity and incremental migration boundaries. Public legacy
-pages are outside the scoped premium audit and retain their current behavior.
+pages were outside the original scoped premium audit.
 
 Run `pnpm --filter @gefi/web test:browser` against a built app on port 3215
 (`WEB_TEST_URL` overrides it). It uses the repository's existing Playwright dev
