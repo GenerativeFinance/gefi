@@ -1,0 +1,124 @@
+{
+  "cases": [
+    {
+      "id": "mixed-consideration-and-rounding",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "amortizationStartDate": "2026-01-01",
+        "horizonMonths": 3,
+        "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+        "cashConsiderationMinor": "100",
+        "stockFairValueMinor": "50",
+        "contingentFairValueMinor": "20",
+        "noncontrollingFairValueMinor": "0",
+        "previousInterestFairValueMinor": "0",
+        "transactionExpenseMinor": "5",
+        "deferredTaxLiabilityMinor": "10",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": "100",
+            "taxBaseMinor": "0",
+            "amortizationPolicy": "straight_line_month_end",
+            "usefulLifeMonths": 3
+          }
+        ],
+        "liabilities": [
+          {
+            "id": "debt",
+            "fairValueMinor": "20"
+          }
+        ]
+      },
+      "expected": {
+        "considerationMinor": "170",
+        "netIdentifiableAssetsMinor": "70",
+        "goodwillMinor": "100",
+        "amortizationByMonthMinor": [
+          "33",
+          "34",
+          "33"
+        ]
+      }
+    },
+    {
+      "id": "negative-residual-review",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "amortizationStartDate": "2026-01-01",
+        "horizonMonths": 3,
+        "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+        "cashConsiderationMinor": "0",
+        "stockFairValueMinor": "0",
+        "contingentFairValueMinor": "0",
+        "noncontrollingFairValueMinor": "0",
+        "previousInterestFairValueMinor": "0",
+        "transactionExpenseMinor": "5",
+        "deferredTaxLiabilityMinor": "10",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": "100",
+            "taxBaseMinor": "0",
+            "amortizationPolicy": "straight_line_month_end",
+            "usefulLifeMonths": 3
+          }
+        ],
+        "liabilities": [
+          {
+            "id": "debt",
+            "fairValueMinor": "20"
+          }
+        ]
+      },
+      "expected": {
+        "signedResidualMinor": "-70",
+        "goodwillMinor": "0",
+        "bargainAmountRequiringReviewMinor": "70",
+        "computationStatus": "bargain_review_required"
+      }
+    },
+    {
+      "id": "unresolved-value-not-goodwill-plug",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "amortizationStartDate": "2026-01-01",
+        "horizonMonths": 3,
+        "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+        "cashConsiderationMinor": "100",
+        "stockFairValueMinor": "50",
+        "contingentFairValueMinor": "20",
+        "noncontrollingFairValueMinor": "0",
+        "previousInterestFairValueMinor": "0",
+        "transactionExpenseMinor": "5",
+        "deferredTaxLiabilityMinor": "10",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": null,
+            "taxBaseMinor": "0",
+            "amortizationPolicy": "straight_line_month_end",
+            "usefulLifeMonths": 3
+          }
+        ],
+        "liabilities": [
+          {
+            "id": "debt",
+            "fairValueMinor": "20"
+          }
+        ]
+      },
+      "expected": {
+        "computationStatus": "blocked_unresolved_valuations",
+        "goodwillMinor": null,
+        "allocationResidualMinor": null
+      }
+    }
+  ]
+}

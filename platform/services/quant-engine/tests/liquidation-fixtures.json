@@ -1,0 +1,140 @@
+{
+  "cases": [
+    {
+      "id": "partial-recovery-seniority",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 800000,
+            "saleCostsMinor": "10",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": false
+          },
+          {
+            "id": "junior",
+            "priority": 1,
+            "allowedClaimMinor": "100",
+            "contested": false
+          }
+        ]
+      },
+      "expected": {
+        "netEstateCashMinor": "70",
+        "paidMinor": "70",
+        "claims": [
+          {
+            "paidMinor": "50"
+          },
+          {
+            "paidMinor": "20"
+          }
+        ]
+      }
+    },
+    {
+      "id": "contested-known-rank-reserved",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 800000,
+            "saleCostsMinor": "10",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": true
+          },
+          {
+            "id": "junior",
+            "priority": 1,
+            "allowedClaimMinor": "100",
+            "contested": false
+          }
+        ]
+      },
+      "expected": {
+        "paidMinor": "20",
+        "contestedReserveMinor": "50",
+        "claims": [
+          {
+            "paidMinor": "0",
+            "reservedMinor": "50"
+          },
+          {
+            "paidMinor": "20"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unresolved-priority-blocks-allocation",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 800000,
+            "saleCostsMinor": "10",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": false
+          },
+          {
+            "id": "junior",
+            "priority": null,
+            "allowedClaimMinor": "100",
+            "contested": false
+          }
+        ]
+      },
+      "expected": {
+        "computationStatus": "blocked_unresolved_priorities",
+        "paidMinor": "0",
+        "retainedResidualMinor": "70",
+        "unresolvedPriorityCount": 1
+      }
+    }
+  ]
+}
