@@ -22,6 +22,10 @@ type View =
   | "learn"
   | "deployments"
   | "admin";
+const draftKinds: Record<View, readonly LocalDraftKind[]> = {
+  marketplace: ["license"], portfolio: ["rebalance"], collaboration: ["invitation", "task"],
+  funding: ["funding"], learn: ["learning"], deployments: [], admin: [],
+};
 export function ModuleWorkbench({
   view,
   guide = "runway",
@@ -30,6 +34,7 @@ export function ModuleWorkbench({
   guide?: string;
 }) {
   const { runs, moduleDrafts, keepModuleDraft } = useWorkspace();
+  const visibleDrafts = moduleDrafts.filter(draft => draftKinds[view].includes(draft.kind));
   const [search, setSearch] = useState("");
   const searchInput = useRef<HTMLInputElement>(null);
   const [modelClass, setClass] = useState("");
@@ -599,6 +604,7 @@ export function ModuleWorkbench({
                 type="button"
                 onClick={() =>
                   keep("learning", guideRecord.id, {
+                    version: guideRecord.version,
                     state:
                       "Marked read by the user in this session; not a certificate or assessment",
                   })
@@ -729,49 +735,19 @@ export function ModuleWorkbench({
           </StatePanel>
         </section>
       )}
-      <section className="card col">
+      {draftKinds[view].length > 0 && <section className="card col">
         <h2 className="b">Unsubmitted drafts in this browser session</h2>
-        <p className="sm mu">
-          {
-            moduleDrafts.filter((draft) =>
-              view === "learn"
-                ? draft.kind === "learning"
-                : view === "marketplace"
-                  ? draft.kind === "license"
-                  : view === "portfolio"
-                    ? draft.kind === "rebalance"
-                    : view === "funding"
-                      ? draft.kind === "funding"
-                      : view === "collaboration"
-                        ? ["invitation", "task"].includes(draft.kind)
-                        : false,
-            ).length
-          }{" "}
-          drafts for this module. These are not service receipts or immutable
-          audit records.
-        </p>
-        <ul>
-          {moduleDrafts
-            .filter((draft) =>
-              view === "learn"
-                ? draft.kind === "learning"
-                : view === "marketplace"
-                  ? draft.kind === "license"
-                  : view === "portfolio"
-                    ? draft.kind === "rebalance"
-                    : view === "funding"
-                      ? draft.kind === "funding"
-                      : view === "collaboration"
-                        ? ["invitation", "task"].includes(draft.kind)
-                        : false,
-            )
-            .map((draft) => (
-              <li key={draft.id}>
-                {draft.id} · {draft.kind} · {draft.scope}
-              </li>
-            ))}
-        </ul>
-      </section>
+        <p className="sm mu">{visibleDrafts.length} drafts for this module. Refresh clears these records.</p>
+        {visibleDrafts.map(draft => <details key={draft.id}>
+          <summary>{draft.id} · {draft.kind} · {draft.scope}</summary>
+          <dl className="kvs sm">
+            {Object.entries(draft.payload).map(([field, value]) => <div key={field} style={{display:"contents"}}>
+              <dt>{field.replace(/([a-z])([A-Z])/g, "$1 $2")}</dt><dd>{value}</dd>
+            </div>)}
+          </dl>
+          {draft.kind === "task" && <Link className="btn" href={"/reviews?model=MDL-0007&source=demo&run="+encodeURIComponent(draft.payload.sourceRun)}>Open original review packet</Link>}
+        </details>)}
+      </section>}
     </section>
   );
 }

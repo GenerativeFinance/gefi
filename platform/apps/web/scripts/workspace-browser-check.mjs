@@ -36,11 +36,22 @@ try {
   await search.press('Tab');
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Registry');
+  await page.keyboard.press('Escape');
+  assert.ok(await search.evaluate(el => el === document.activeElement));
+  assert.equal(await search.inputValue(), '');
+  await search.fill('models');
+  await search.press('Tab');
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await page.waitForURL(base + '/models');
   const menu = page.getByRole('button', { name: 'Workspace navigation' });
   await menu.click();
   assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+  await page.getByRole('navigation',{name:'Workspace navigation'}).getByRole('link',{name:'Reviews',exact:true}).focus();
+  await page.keyboard.press('Escape');
+  assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+  assert.ok(await menu.evaluate(el => el === document.activeElement));
+  await menu.click();
   await page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Reviews', exact: true }).click();
   await page.waitForURL(base + '/reviews');
   await page.goto(base + '/home');
@@ -63,6 +74,6 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), true);
   assert.deepEqual(errors, []);
-  writeFileSync(`${output}/results.json`, JSON.stringify({ checks: observations.length, observations, interactions: ['no-results recovery','clear restores focus','keyboard search result navigation','narrow navigation disclosure','skip-link focus','root scrollbar baseline','720px reflow equivalent','reduced-motion media'], errors, limitations: ['No screen reader run','720px reflow is not browser text zoom','Existing module controls remain unavailable','No backend persistence/auth checked'] }, null, 2));
-  console.log(JSON.stringify({ routeViewportChecks: observations.length, interactions: 8, pageErrors: errors.length, evidence: output }));
+  writeFileSync(`${output}/results.json`, JSON.stringify({ checks: observations.length, observations, interactions: ['no-results recovery','clear restores focus','keyboard search result navigation','narrow navigation disclosure','skip-link focus','root scrollbar baseline','720px reflow equivalent','reduced-motion media','escape from results','escape from mobile navigation'], errors, limitations: ['No screen reader run','720px reflow is not browser text zoom','Existing module controls remain unavailable','No backend persistence/auth checked'] }, null, 2));
+  console.log(JSON.stringify({ routeViewportChecks: observations.length, interactions: 10, pageErrors: errors.length, evidence: output }));
 } finally { await browser.close(); }

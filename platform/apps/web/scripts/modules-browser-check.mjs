@@ -118,6 +118,15 @@ try {
     await region
       .getByRole("button", { name: "Keep unsubmitted draft", exact: true })
       .click();
+    const retained = region.locator("details").filter({has:page.locator("summary").filter({hasText:"task · PRJ-014/RUN-2292"})});
+    await retained.locator("summary").click();
+    await retained.getByText("Source date needs review.", {exact:true}).waitFor();
+    await retained.getByRole("link",{name:"Open original review packet"}).click();
+    await page.waitForURL("**/reviews?*run=RUN-2292");
+    await page.goBack();
+    await retained.locator("summary").waitFor();
+    if (!await retained.getAttribute("open") && !await retained.getByRole("link").isVisible()) await retained.locator("summary").click();
+    await retained.getByText("Check the source against RUN-2291.",{exact:true}).waitFor();
     await page.goto(base + "/funding");
     region = page.getByRole("region", { name: "Connected module demo" });
     await region

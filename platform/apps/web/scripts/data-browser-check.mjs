@@ -28,7 +28,7 @@ try {
       "meta-name",
     );
     for (const [label, value] of [
-      ["Dataset name", "Example metadata"],
+      ["Dataset name", "Example metadata " + "LongName".repeat(25)],
       ["Metadata owner", "Demo custodian"],
       ["Schema column names, comma-separated", "amount,loan_status_12m"],
       ["Location description", "Illustrative local source"],
@@ -53,6 +53,7 @@ try {
       .getByRole("link", { name: /LOCAL-DATA-[a-f0-9-]+ v1 · Example metadata/ })
       .click();
     await page.waitForURL(/LOCAL-DATA-/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "long dataset name reflows");
     const localKey = new URL(page.url()).searchParams.get("dataset");
     await region
       .getByRole("link", { name: "Federation readiness", exact: true })

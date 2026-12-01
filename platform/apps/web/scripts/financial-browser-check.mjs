@@ -126,6 +126,14 @@ try {
     await page
       .getByRole("heading", { name: "Run unavailable in this demo session" })
       .waitFor();
+    await page.getByRole("link",{name:"Open baseline fixture explicitly"}).click();
+    await page.getByLabel(/Revenue growth · A-03/).fill("0.07");
+    await page.getByRole("button",{name:"Calculate local snapshot"}).click();
+    await page.waitForURL(/run=LOCAL-RUN-/);
+    assert.notEqual(new URL(page.url()).searchParams.get("run"),runId);
+    await page.goBack();
+    await page.goBack();
+    await page.getByRole("heading",{name:"Run unavailable in this demo session"}).waitFor();
     checks.push({
       width,
       closing,

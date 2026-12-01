@@ -64,6 +64,24 @@ try {
     );
     await page.screenshot({ path: output + "/lookup-" + width + ".png" });
   }
+  // Hold an old request while the same mounted app navigates to a missing UUID.
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route(endpoint, async route => {
+    await held;
+    await route.fulfill({json:row}).catch(() => {});
+  });
+  const started = page.waitForRequest(endpoint);
+  await page.reload();
+  await started;
+  await page.getByRole("status").filter({hasText:"Retrieving calculation"}).waitFor();
+  await page.getByLabel("Calculation UUID").fill(crypto.randomUUID());
+  await page.getByRole("button",{name:"Retrieve calculation"}).click();
+  await page.getByRole("alert").filter({hasText:"Calculation missing"}).waitFor();
+  release();
+  await page.unrouteAll({behavior:"wait"});
+  assert.equal(await page.getByText(row.modelId,{exact:true}).count(),0);
+  await page.goto(base + "/workspace?calculation=" + id);
   for (const [code, body, message] of [
     [401, {}, "sign-in required"],
     [403, {}, "denied"],
@@ -119,6 +137,7 @@ try {
           "identity mismatch",
           "invalid schema",
           "network interruption",
+          "superseded request",
         ],
         browserApiMutations: mutations,
         pageErrors: errors,
