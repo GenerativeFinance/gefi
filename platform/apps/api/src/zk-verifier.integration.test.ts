@@ -12,7 +12,7 @@ it.runIf(url)("TypeScript talks to the actual Rust HTTP service", async () => {
   const client = await verifyClientUpdateProof({
     publicInputsHash: "a".repeat(64),
     proofUri,
-  });
+  }, {allowSimulation:true});
   expect(client).toEqual({
     schemaVersion: CONTRACT_VERSION,
     verified: true,
@@ -26,7 +26,7 @@ it.runIf(url)("TypeScript talks to the actual Rust HTTP service", async () => {
     modelVersionHash: "b".repeat(64),
     cohortSize: 2,
     minCohortSize: 3,
-  });
+  }, {allowSimulation:true});
   expect(agg.verified).toBe(false);
   expect(agg.detail).toBe("stub_cohort_too_small");
   const response = await fetch(`${url}/v1/verify/client-update`, {

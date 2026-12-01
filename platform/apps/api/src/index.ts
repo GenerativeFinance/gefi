@@ -368,8 +368,9 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
       cohortSize: updates.length,
       minCohortSize: round.minCohortSize,
       modelVersionHash: round.modelVersionHash,
-    });
+    }, { allowSimulation: demo });
 
+    if (!demo && !aggProof.verified && aggProof.detail.startsWith("verifier_")) return c.json({error:"verification_unavailable"},503);
     if (!aggProof.verified) return c.json({ error: "proof_not_verified" }, 422);
     spendEpsilon(budget, eps);
     reservation.status = "spent";
@@ -430,7 +431,11 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     if (!parsed.success) return c.json({ schemaVersion: CONTRACT_VERSION, error: { code: "invalid_payload", message: "invalid proof verification request" } }, 422);
     const body = parsed.data;
     if (!store.trainingRounds.some(r => r.id === roundId)) return c.json({ error: "not_found" }, 404);
-    if (body.kind === "client_update") return c.json(await verifyClientUpdateProof({ publicInputsHash: body.publicInputsHash, proofUri: body.proofUri }));
+    if (body.kind === "client_update") {
+      const result = await verifyClientUpdateProof({ publicInputsHash: body.publicInputsHash, proofUri: body.proofUri }, { allowSimulation: demo });
+      if (!demo && result.detail.startsWith("verifier_")) return c.json({schemaVersion:CONTRACT_VERSION,error:{code:"verification_failed",message:"Approved verifier statement and key context unavailable"}},503);
+      return c.json(result);
+    }
     const round = store.trainingRounds.find((r) => r.id === roundId);
     if (!round) return c.json({ error: "not_found" }, 404);
     const cohortSize = store.clientUpdates.filter((u) => u.roundId === roundId).length;
@@ -442,7 +447,8 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
       minCohortSize: round.minCohortSize,
       modelVersionHash: round.modelVersionHash,
       proofUri: body.proofUri,
-    });
+    }, { allowSimulation: demo });
+    if (!demo && result.detail.startsWith("verifier_")) return c.json({schemaVersion:CONTRACT_VERSION,error:{code:"verification_failed",message:"Approved verifier statement and key context unavailable"}},503);
     return c.json(result);
   });
 

@@ -32,7 +32,7 @@ function mock(body: unknown, status = 200) {
 describe("verifier boundary", () => {
   it("sends versioned camelCase and validates success", async () => {
     const fetch = mock(result);
-    expect(await verifyClientUpdateProof(input)).toEqual(result);
+    expect(await verifyClientUpdateProof(input, {allowSimulation:true})).toEqual(result);
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
       ...input,
       schemaVersion: CONTRACT_VERSION,
@@ -134,4 +134,22 @@ describe("control API proof adapter", () => {
       ServiceErrorSchema.parse(await response.json());
     }
   });
+});
+
+describe("ordinary verification cannot accept simulation or missing expected context",()=>{
+ it("rejects local proof-shaped success unless explicitly simulated",async()=>{
+  vi.stubEnv("ZK_VERIFIER_URL","");
+  expect((await verifyClientUpdateProof(input)).verified).toBe(false);
+  expect((await verifyClientUpdateProof(input,{allowSimulation:true})).verified).toBe(true);
+ });
+ it("rejects remote stub and named-prover success without approved key/statement context",async()=>{
+  mock(result);
+  expect((await verifyClientUpdateProof(input)).detail).toBe("verifier_context_not_configured");
+  mock({...result,prover:"ezkl",detail:"named_backend_without_context"});
+  expect((await verifyClientUpdateProof(input)).verified).toBe(false);
+ });
+ it("does not permit simulation in production",async()=>{
+  vi.stubEnv("NODE_ENV","production");vi.stubEnv("ZK_VERIFIER_URL","");
+  expect((await verifyClientUpdateProof(input,{allowSimulation:true})).verified).toBe(false);
+ });
 });

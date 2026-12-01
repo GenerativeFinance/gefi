@@ -68,4 +68,22 @@ describe.skipIf(!url)("canonical authorization against PostgreSQL",()=>{
    revoked=true;
    try{expect((await request(orgA,'/models')).status).toBe(401);}finally{revoked=false;}
  });
+ it('cannot complete a proof-required round using local simulation in authenticated execution',async()=>{
+   await admin`update memberships set role='developer' where user_id=${userA}`;
+   const created=await request(orgA,'/models','POST',{organizationId:orgA,name:'Proof required'});
+   expect(created.status).toBe(201); const model=await created.json();
+   const opened=await request(orgA,'/federation/rounds','POST',{modelId:model.id,modelVersionHash:'c'.repeat(64)});
+   expect(opened.status).toBe(201); const round=await opened.json();
+   for(let i=0;i<3;i++){
+     const participant=randomUUID();
+     await admin`insert into participants(id,organization_id,display_name,public_key) values(${participant},${orgA},'fixture','fixture-key')`;
+     await admin`insert into client_updates(round_id,participant_id,update_commitment,dataset_snapshot_commitment,dp_applied,signature) values(${round.id},${participant},${'d'.repeat(64)},${'e'.repeat(64)},true,'fixture')`;
+   }
+   expect((await request(orgA,`/federation/rounds/${round.id}/aggregate`,'POST',{})).status).toBe(503);
+   const retained=await (await request(orgA,`/federation/rounds/${round.id}`)).json();
+   expect(retained.round.status).toBe('enrolling'); expect(retained.proofs).toEqual([]);
+   const budget=await (await request(orgA,`/models/${model.id}/privacy-budget`)).json();
+   expect(budget.epsilonSpent).toBe(0); expect(budget.epsilonReserved).toBe(0.5);
+ });
+
 });
