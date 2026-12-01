@@ -76,13 +76,13 @@ credentials. No private packet, witness or key bytes are requested.
 ## Live PostgreSQL conformance
 
 Build Session 04's verifier from a clean checkout of
-`ea761a6183b77dd0c0512994ae5e3e2330c71d8c` with `cargo +1.100.1 build --release
+`fde18d3af6104908b679e84e83a5e03d26f21662` with `cargo +1.100.1 build --release
 --locked --manifest-path platform/services/zk-verifier/Cargo.toml`. From the API
 checkout with its pinned pnpm dependencies installed and Docker available, run:
 
 ```bash
 TEST_NATIVE_VERIFIER_BIN=/absolute/path/to/release/gefi-zk-verifier \
-TEST_NATIVE_VERIFIER_SOURCE_REVISION=ea761a6183b77dd0c0512994ae5e3e2330c71d8c \
+TEST_NATIVE_VERIFIER_SOURCE_REVISION=fde18d3af6104908b679e84e83a5e03d26f21662 \
 bash platform/scripts/test-genuine-verifier-live.sh
 ```
 

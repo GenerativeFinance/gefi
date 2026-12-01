@@ -48,3 +48,32 @@ proof again. PostgreSQL retains one `numeric_statement_only` receipt with
 `applicationBinding:not_proven`. The round remains `enrolling`, without a
 client update, update commitment, round acceptance operation or `proof_artifact`.
 The shared digest correlates the fixture inputs across the two boundaries.
+
+## PR #231 numeric inputs and owner failure classification
+
+The live runner passed 10 checks with zero skips at API source
+`2f0d017a191a22c4a9ca6ea9613a012d098706c9` and native PR #231 source
+`fde18d3af6104908b679e84e83a5e03d26f21662`. The locked Rust 1.100.1 release
+build retained executable SHA-256
+`7c63654778f1820a50b8c65fdef702fd6d5c4ea98dc703f1aeaf3caddad1e419` because the
+Rust source changes since the previous pin were confined to tests. The runner
+used Node 24.22.3, pnpm 10.33.3 and PostgreSQL 17.12.
+[Live transcript](issue-76-v2-pr231-owner-live.txt).
+
+For separate controlled output, client count and weight mutations, the API
+persisted `statement_mismatch` with the original statement digest. A separate
+synthetic admission with a recomputed trusted digest reached the native
+verifier and persisted `proof_rejected`. The real numeric proof still passed
+in the signed-contribution control, while the bad signature remained rejected
+without a contribution, round acceptance or proof artifact. Session 04's
+direct HTTP input, timeout and capacity measurements are recorded separately.
+[Native capacity evidence](https://github.com/GenerativeFinance/gefi/tree/fde18d3af6104908b679e84e83a5e03d26f21662/platform/services/zk-verifier/evidence/http-input-capacity).
+
+The persistence regression cases also exercised stale passing receipts,
+non-2xx error responses bound to a different request and a project-context
+change during verification. A fresh rejection remains the current result while
+the previous pass remains in history. When application context changes before
+commit, PostgreSQL stores `context_mismatch` with the observed numeric pass
+in a separate field. API and DB typechecks passed. `test-persistence.sh`
+passed 113 checks across its primary and restore phases.
+[Persistence transcript](issue-76-v2-owner-persistence-classifications.txt).
