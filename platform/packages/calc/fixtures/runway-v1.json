@@ -1,0 +1,408 @@
+{
+  "cases": [
+    {
+      "id": "base-recurring",
+      "input": {
+        "cash": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "10000",
+          "thresholdMinor": "5000",
+          "monthlyReceiptsMinor": "1000",
+          "monthlyPaymentsMinor": "3000",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "hires": [],
+        "funding": [],
+        "fundingScenarioId": "base",
+        "sourceObservedOn": "2025-12-28",
+        "maxAgeDays": 7,
+        "stalePolicy": "block"
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "8000",
+          "6000",
+          "4000"
+        ],
+        "hiringCostMinor": [
+          "0",
+          "0",
+          "0"
+        ],
+        "thresholdDate": "2026-03-31",
+        "zeroDate": null,
+        "freshness": "fresh"
+      }
+    },
+    {
+      "id": "prorated-hire-start-and-end",
+      "input": {
+        "cash": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "10000",
+          "thresholdMinor": "7000",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "hires": [
+          {
+            "id": "engineer",
+            "startDate": "2026-01-16",
+            "endExclusive": "2026-02-15",
+            "monthlyCostMinor": "3100"
+          }
+        ],
+        "funding": [],
+        "fundingScenarioId": "base",
+        "sourceObservedOn": "2025-12-28",
+        "maxAgeDays": 7,
+        "stalePolicy": "block"
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "8400",
+          "6850",
+          "6850"
+        ],
+        "hiringCostMinor": [
+          "1600",
+          "1550",
+          "0"
+        ],
+        "thresholdDate": "2026-02-28",
+        "zeroDate": null,
+        "freshness": "fresh"
+      }
+    },
+    {
+      "id": "unfunded",
+      "input": {
+        "cash": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 2,
+          "openingCashMinor": "1000",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "1000",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "hires": [],
+        "funding": [],
+        "fundingScenarioId": "base",
+        "sourceObservedOn": "2025-12-28",
+        "maxAgeDays": 7,
+        "stalePolicy": "block"
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "0",
+          "-1000"
+        ],
+        "hiringCostMinor": [
+          "0",
+          "0"
+        ],
+        "thresholdDate": "2026-02-28",
+        "zeroDate": "2026-01-31",
+        "freshness": "fresh"
+      }
+    },
+    {
+      "id": "funding-scenario",
+      "input": {
+        "cash": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 2,
+          "openingCashMinor": "1000",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "1000",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "hires": [],
+        "funding": [
+          {
+            "id": "raise",
+            "date": "2026-01-15",
+            "amountMinor": "2000"
+          }
+        ],
+        "fundingScenarioId": "raise-2000",
+        "sourceObservedOn": "2025-12-28",
+        "maxAgeDays": 7,
+        "stalePolicy": "block"
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "2000",
+          "1000"
+        ],
+        "hiringCostMinor": [
+          "0",
+          "0"
+        ],
+        "thresholdDate": null,
+        "zeroDate": null,
+        "freshness": "fresh"
+      }
+    },
+    {
+      "id": "stale-explicitly-allowed",
+      "input": {
+        "cash": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "10000",
+          "thresholdMinor": "5000",
+          "monthlyReceiptsMinor": "1000",
+          "monthlyPaymentsMinor": "3000",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "hires": [],
+        "funding": [],
+        "fundingScenarioId": "base",
+        "sourceObservedOn": "2025-12-01",
+        "maxAgeDays": 7,
+        "stalePolicy": "allow_with_warning"
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "8000",
+          "6000",
+          "4000"
+        ],
+        "hiringCostMinor": [
+          "0",
+          "0",
+          "0"
+        ],
+        "thresholdDate": "2026-03-31",
+        "zeroDate": null,
+        "freshness": "stale"
+      }
+    },
+    {
+      "id": "leap-month-hire",
+      "input": {
+        "cash": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2028-02-01",
+          "horizonMonths": 1,
+          "openingCashMinor": "10000",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "hires": [
+          {
+            "id": "analyst",
+            "startDate": "2028-02-15",
+            "endExclusive": null,
+            "monthlyCostMinor": "2900"
+          }
+        ],
+        "funding": [],
+        "fundingScenarioId": "base",
+        "sourceObservedOn": "2028-02-01",
+        "maxAgeDays": 7,
+        "stalePolicy": "block"
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "8500"
+        ],
+        "hiringCostMinor": [
+          "1500"
+        ],
+        "thresholdDate": null,
+        "zeroDate": null,
+        "freshness": "fresh"
+      }
+    },
+    {
+      "id": "delayed-collections",
+      "input": {
+        "cash": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "6000",
+          "thresholdMinor": "2500",
+          "monthlyReceiptsMinor": "5000",
+          "monthlyPaymentsMinor": "4000",
+          "growthPpm": 0,
+          "collectionDelayDays": 15,
+          "events": []
+        },
+        "hires": [],
+        "funding": [],
+        "fundingScenarioId": "base",
+        "sourceObservedOn": "2025-12-28",
+        "maxAgeDays": 7,
+        "stalePolicy": "block"
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "2000",
+          "3000",
+          "4000"
+        ],
+        "hiringCostMinor": [
+          "0",
+          "0",
+          "0"
+        ],
+        "thresholdDate": "2026-01-31",
+        "zeroDate": null,
+        "freshness": "fresh"
+      }
+    },
+    {
+      "id": "threshold-equality",
+      "input": {
+        "cash": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "10000",
+          "thresholdMinor": "6000",
+          "monthlyReceiptsMinor": "1000",
+          "monthlyPaymentsMinor": "3000",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "hires": [],
+        "funding": [],
+        "fundingScenarioId": "base",
+        "sourceObservedOn": "2025-12-28",
+        "maxAgeDays": 7,
+        "stalePolicy": "block"
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "8000",
+          "6000",
+          "4000"
+        ],
+        "hiringCostMinor": [
+          "0",
+          "0",
+          "0"
+        ],
+        "thresholdDate": "2026-03-31",
+        "zeroDate": null,
+        "freshness": "fresh"
+      }
+    },
+    {
+      "id": "cash-generating-no-crossing",
+      "input": {
+        "cash": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "10000",
+          "thresholdMinor": "5000",
+          "monthlyReceiptsMinor": "5000",
+          "monthlyPaymentsMinor": "3000",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "hires": [],
+        "funding": [],
+        "fundingScenarioId": "base",
+        "sourceObservedOn": "2025-12-28",
+        "maxAgeDays": 7,
+        "stalePolicy": "block"
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "12000",
+          "14000",
+          "16000"
+        ],
+        "hiringCostMinor": [
+          "0",
+          "0",
+          "0"
+        ],
+        "thresholdDate": null,
+        "zeroDate": null,
+        "freshness": "fresh"
+      }
+    },
+    {
+      "id": "zero-burn-no-crossing",
+      "input": {
+        "cash": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "10000",
+          "thresholdMinor": "5000",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "hires": [],
+        "funding": [],
+        "fundingScenarioId": "base",
+        "sourceObservedOn": "2025-12-28",
+        "maxAgeDays": 7,
+        "stalePolicy": "block"
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "10000",
+          "10000",
+          "10000"
+        ],
+        "hiringCostMinor": [
+          "0",
+          "0",
+          "0"
+        ],
+        "thresholdDate": null,
+        "zeroDate": null,
+        "freshness": "fresh"
+      }
+    }
+  ],
+  "toleranceMinor": "0",
+  "experimentStatus": "not_run"
+}
