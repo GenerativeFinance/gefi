@@ -31,7 +31,8 @@ class BoundaryTests(unittest.TestCase):
         self.assertIsNone(result["privacy"]["accountant_version"])
     def test_client_and_coordinator_cli_require_simulation(self):
         here=Path(__file__).resolve().parent
-        for path,args in [(here/"coordinator.py", []),(here.parent/"fl-client/client.py",["--participant-id","public-fixture"])]:
+        benchmark=here.parents[1]/"research/benchmarks/fl_slice_bench.py"
+        for path,args in [(here/"coordinator.py", []),(here/"flower_app.py", []),(here.parent/"fl-client/client.py",["--participant-id","public-fixture"]),(benchmark,[])]:
             denied=subprocess.run([sys.executable,str(path),*args],capture_output=True,text=True)
             self.assertNotEqual(denied.returncode,0)
             self.assertEqual(denied.stdout,"")

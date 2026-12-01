@@ -81,8 +81,8 @@ counts, oversized body/vector, numeric/unknown fields and malformed JSON.
 The Python coordinator/client/Flower scaffolds require explicit `--simulation`
 or `simulation=True`, use only public synthetic fixtures, and report no proof,
 private aggregation or DP success. The fabricated epsilon/accountant label and
-masked-byte claim are removed. The legacy research benchmark must opt into
-simulation before invoking `run_round`; it cannot run as a production path.
+masked-byte claim are removed. The legacy research benchmark also requires `--simulation`; it remains
+executable as a public fixture and cannot run as a production path.
 An installed Flower package does not establish network isolation. Genuine native
 proof artifacts remain in PR #216; context/replay upstream tests are tracked
 separately under #80.
