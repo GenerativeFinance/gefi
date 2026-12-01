@@ -66,7 +66,9 @@ certificate fingerprints, wall/CPU time, per-process maximum RSS, protocol
 outcomes and measured application bytes. Coordinator and client sent/received
 counts must reconcile. Counts exclude TLS records, handshake certificates,
 TCP/IP headers and retransmissions, so they are not network-wire bandwidth.
-Killed-process resource data is the last pre-crash telemetry snapshot.
+Wall timers begin at the role action after imports; CPU and maximum RSS are
+process-lifetime observations. Killed-process data is the last pre-crash telemetry
+snapshot.
 
 Actual cases include a public delivery, identical retries, altered artifact,
 impersonation, an unenrolled signed peer, participant release attempt, changed
