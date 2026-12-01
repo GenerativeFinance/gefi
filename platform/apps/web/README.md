@@ -126,3 +126,18 @@ Envelope inspection distinguishes malformed, mismatched and verifier-unavailable
 it never trusts a pasted verified field. [Exact validation and gaps](docs/session05-data-validation.md).
 `test:data-browser` targets port3217, with the same environment overrides as the
 other browser suites. No server registration, upload, verifier or federation call occurs.
+
+## Session 05 final interaction pass
+
+The remaining modules now support local discovery, reviewed unsubmitted drafts,
+whole-share paper rebalance proposals, task guides and read-only deployment/admin
+previews. Home derives counts from typed fixtures/session records. The shared
+shell keeps the named financial/ML project context through navigation; it never
+claims an authenticated context switch. Old static comps remain collapsed
+references. Consequential actions stay unavailable.
+
+[Queue-by-queue coverage, exact tested revision, final results and open backend
+contracts](docs/session05-final-review.md). Run `test:modules-browser` against port3218
+by default, using the standard browser-suite environment overrides. These checks
+supplement the financial, data and shared-shell browser suites. Full M8 acceptance,
+authenticated persistence, actual AT/text-zoom and server integration remain open.
