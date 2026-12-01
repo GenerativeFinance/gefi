@@ -1,0 +1,33 @@
+# Live verifier v2 and PostgreSQL broker evidence (#76)
+
+The live suite passed all seven checks with zero skips. The TypeScript suite
+was run at `1a3537b1b274a10ca10d03fa91b5c769a1a817eb` against a separately built,
+clean Session 04 checkout at `ea761a6183b77dd0c0512994ae5e3e2330c71d8c (PR #231)`. The
+locked release build used Rust 1.100.1 and FZKML
+`1a8192fb1552ae4e124ef305841e81f540079d43`. The executable SHA-256 was
+`7c63654778f1820a50b8c65fdef702fd6d5c4ea98dc703f1aeaf3caddad1e419`.
+The fixture ran on Node 24.22.3, pnpm 10.33.3 and PostgreSQL 17.12.
+[Vitest transcript](issue-76-v2-native-postgres.txt).
+
+The API client used real loopback HTTP to request the resident key, obtain a
+128-byte Groth16 proof and verify it. The Rust process used independent HTTP
+to the real Hono broker, which loaded the admission from PostgreSQL. The suite
+checked exact proof, statement and context digests, a single persisted successful
+receipt across a repository reconnect, and a round that remained `enrolling`
+without an accepted application proof. It checked credential separation,
+artifact/context mismatches, a native `proof_rejected` persisted after a
+controlled fixture bound the proof to a different output, revocation, deadline,
+broker outage/recovery and native restart/key loss. The test identity and model
+context resolver used synthetic fixtures.
+
+An earlier run expected 422 `key_mismatch` after restart. The pinned service
+intentionally uses 503 `key_context_unavailable` when the process-local key ID
+has changed. The final run asserts that response from both sides and verifies
+that the prior successful and newly blocked receipts coexist.
+
+The verified relation is `numeric_statement_only`, with
+`applicationBinding:not_proven`. This evidence covers loopback research mode
+with a disposable PostgreSQL database. Production transport, persistent key
+management and private application acceptance remain separate gates.
+
+See the [live runner instructions](../verifier-v2-integration.md#live-postgresql-conformance).
