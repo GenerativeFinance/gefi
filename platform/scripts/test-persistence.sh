@@ -37,6 +37,9 @@ TEST_ACCEPTANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gef
 docker exec "$container" createdb -U gefi gefi_governance_test
 TEST_GOVERNANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_governance_test" \
   pnpm --filter @gefi/db exec vitest run tests/governance.test.ts -t 'durable scoped governance'
+docker exec "$container" createdb -U gefi gefi_billing_test
+TEST_BILLING_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_test" \
+  pnpm --filter @gefi/db exec vitest run tests/billing.test.ts -t 'durable billing and entitlement reconciliation'
 # Verify durable rows survive a database restart, as well as API process restarts.
 docker restart "$container" >/dev/null
 for attempt in $(seq 1 60); do
@@ -74,4 +77,10 @@ docker exec -i "$container" pg_restore -U gefi -d gefi_governance_restored_test 
 TEST_GOVERNANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_governance_test" \
 RESTORE_GOVERNANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_governance_restored_test" \
   pnpm --filter @gefi/db exec vitest run tests/governance.test.ts -t 'restored governance history'
+docker exec "$container" pg_dump -U gefi -d gefi_billing_test -Fc > "$artifacts/billing.dump"
+docker exec "$container" createdb -U gefi gefi_billing_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_billing_restored_test --exit-on-error < "$artifacts/billing.dump"
+TEST_BILLING_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_test" \
+RESTORE_BILLING_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_restored_test" \
+  pnpm --filter @gefi/db exec vitest run tests/billing.test.ts -t 'restored billing ledger'
 printf 'PASS: migration, restart, concurrent acceptance, tenant invariants, and restore fixture\n'
