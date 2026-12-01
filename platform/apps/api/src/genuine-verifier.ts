@@ -164,7 +164,7 @@ export function createGenuineVerifier(repository: Repository, tenantId: string, 
                 if (canonical(await key()) !== canonical(value.expected.key))
                     throw new Boundary('key_context_unavailable');
                 const result = observed;
-                return tx(async (s) => {
+                return await tx(async (s) => {
                     recheck(s, row);
                     if (result.status === 'passed') {
                         const previous = s.numericVerifications.find(v =>
