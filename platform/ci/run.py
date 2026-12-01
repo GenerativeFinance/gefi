@@ -57,7 +57,7 @@ def identity():
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
     # Hash checked-in and untracked source, excluding ignored caches/data/secrets.
-    names = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "-z", "platform", ".github"], cwd=ROOT.parent).split(b"\0")
+    names = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "-z", "platform", ".github", "tasks/prompt-library.json"], cwd=ROOT.parent).split(b"\0")
     digest = hashlib.sha256()
     for name in sorted(set(names) - {b""}):
         path = ROOT.parent / os.fsdecode(name)
