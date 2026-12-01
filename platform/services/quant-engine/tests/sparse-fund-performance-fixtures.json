@@ -1,0 +1,511 @@
+{
+  "cases": [
+    {
+      "id": "two-annual-irrs",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2028-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-01-01",
+                "contributionMinor": "132",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-01-01",
+                "contributionMinor": "132",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "expected": {
+        "gross": {
+          "irr": {
+            "status": "multiple",
+            "exactDistinctRootCount": 2,
+            "roots": [
+              {
+                "annualRate": 0.1,
+                "precisionStatus": "within_declared_limits"
+              },
+              {
+                "annualRate": 0.2,
+                "precisionStatus": "within_declared_limits"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "unequal-date-gaps",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2028-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-12-31",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "3",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "7",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-12-31",
+                "contributionMinor": "4",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-12-31",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "3",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "7",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-12-31",
+                "contributionMinor": "4",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "expected": {
+        "gross": {
+          "irr": {
+            "status": "multiple",
+            "exactDistinctRootCount": 2,
+            "roots": [
+              {
+                "annualRate": 0.0,
+                "precisionStatus": "within_declared_limits"
+              },
+              {
+                "annualRate": 1.0,
+                "precisionStatus": "within_declared_limits"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "repeated-zero-root",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2028-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "200",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "200",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "expected": {
+        "gross": {
+          "irr": {
+            "status": "unique",
+            "exactDistinctRootCount": 1,
+            "roots": [
+              {
+                "annualRate": 0.0,
+                "precisionStatus": "within_declared_limits"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "two-year-grid-annualization",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2029-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2029-12-31",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2028-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2029-12-31",
+                "contributionMinor": "132",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2029-12-31",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2028-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2029-12-31",
+                "contributionMinor": "132",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "expected": {
+        "gross": {
+          "irr": {
+            "status": "multiple",
+            "gridDays": 730,
+            "polynomialDegree": 2,
+            "roots": [
+              {
+                "annualRate": 0.04880884817015163
+              },
+              {
+                "annualRate": 0.09544511501033215
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "long-irregular-grid-unavailable",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2026-05-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2027-01-01",
+                "contributionMinor": "132",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2026-05-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2027-01-01",
+                "contributionMinor": "132",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "expected": {
+        "gross": {
+          "irr": {
+            "status": "unavailable",
+            "reason": "sparse_day_polynomial_degree_limit",
+            "polynomialDegree": 73,
+            "annualRate": null
+          }
+        }
+      }
+    },
+    {
+      "id": "nonconventional-no-finite-root",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2028-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "50",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "50",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "expected": {
+        "gross": {
+          "irr": {
+            "status": "none",
+            "exactDistinctRootCount": 0,
+            "roots": [],
+            "annualRate": null
+          }
+        }
+      }
+    }
+  ]
+}
