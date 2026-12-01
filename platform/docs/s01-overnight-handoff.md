@@ -5,7 +5,7 @@ merged #209/#211. Existing #210/#212 and #69/#70 claims were inspected and prese
 All work used isolated `/workspace/gefi-s01-*` worktrees. The original checkout and
 its earlier `0f969db` commit were preserved.
 
-## Published review stack
+## Pushed branches; PR publication unconfirmed
 
 | Scope | Branch | Exact tested implementation | Main evidence |
 |---|---|---|---|
@@ -13,8 +13,9 @@ its earlier `0f969db` commit were preserved.
 | Refs #58 authorization | `codex/s01/58-canonical-authorization` | `76e854b` original guard; `3edab84` denial/UUID follow-up; merge `507642c` has identical source | `docs/evidence/issue-58.md` |
 | Refs #63 signed admission | `codex/s01/63-signed-contributions` | `bc858fb` initial; `3382437` participant non-enumeration follow-up | `docs/evidence/issue-63.md` |
 | Refs #66 tool lifecycle | `codex/s01/66-tool-validation` | `d4610c5` lifecycle; `1164404` participant guard follow-up | `docs/evidence/issue-66.md` |
+| Refs #76 acceptance/exposure | `codex/s01/76-durable-acceptance` | `f04ec9d` | `docs/evidence/issue-76.md` |
 
-The stack is main → #59 → #58 → #63 → #66 to preserve migration sequencing. Git
+The stack is main → #59 → #58 → #63 → #66 → #76 to preserve migration sequencing. Git
 branches are published. GitHub API calls return `Forbidden`, so the attempted claim,
 labels and PR creation were **not confirmed**. Do not treat a branch URL or prepared
 PR description as an opened PR. No issue was closed and no remote main merge or
@@ -65,9 +66,15 @@ still need independent artifact recovery. Exact migration hashes are in logs.
 - Session 03: #66 preserves engine code and labels request-based evaluations; #65
   unit/time/numeric semantics and version-policy alignment remain required.
 
-Next queue item is **#76** after the expected-statement/key policy and verifier
-contract is accepted, including exposure events that must survive later failure.
-No refund-on-failure behavior was introduced. #83 remains blocked on #72/#73's
-review/evidence contracts; #71 remains blocked on the actively owned #70 architecture
-work and must not duplicate its Cloudflare/canonical routing decisions. Advance the
-remaining #66 integration gate when #65's accepted financial contract arrives.
+#76 now has durable operation/effect/history and independent exposure records.
+Its actual PostgreSQL gate passes 57 tests, including uncertain uploads retained
+through restore; 204 unit/schema tests and API dependency types also pass. It
+charges conservatively before the first external preparation, and never refunds
+possible exposure on later failure. Ordinary acceptance stays unavailable pending
+approved backend/context/key, mechanism/accountant and #72/#73 evaluation contracts.
+
+#83's final integration remains gated on #72/#73; its domain transitions can be
+built separately. #70's proposed ADR is now available in PR #213: billing belongs
+to the canonical API, adapting provider primitives without creating a second
+mutable ledger. Preserve that owner and the #210 authentication work. Advance
+the remaining #66 integration gate when #65's accepted financial contract arrives.
