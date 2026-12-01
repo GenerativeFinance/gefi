@@ -47,3 +47,16 @@ it("labels approximate reruns as new attempts with no exact-match assertion", as
   const result = await replay.rerun(admission, { ...options, mode: "approximate_rerun" }, input, context);
   expect(result.status).toBe("inconclusive"); expect(result.outputMatch).toBeNull(); expect(result.newAttemptId).toBe(options.newAttemptId);
 });
+it("fences duplicate concurrent execution requests while a runner is active", async () => {
+  const { replay, input, context, options } = await setup();
+  let release!: () => void; let started!: () => void;
+  const began = new Promise<void>((resolve) => { started = resolve; });
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  let executions = 0;
+  replay.registerRunner({ id: "slow-runner", engine: artifact, modelVersionId: manifestBody.modelVersionId, sourceRevision: manifestBody.sourceRevision, sourceDigest: manifestBody.sourceDigest,
+    environmentDigest: manifestBody.environmentDigest, deterministic: true, execute: async () => { executions++; started(); await gate; return new TextEncoder().encode("SYNTHETIC"); } });
+  const request = { ...options, runnerId: "slow-runner" };
+  const first = replay.rerun(admission, request, input, context); await began;
+  await expect(replay.rerun(admission, request, input, context)).rejects.toThrow("rerun_attempt_exists");
+  release(); expect((await first).status).toBe("passed"); expect(executions).toBe(1);
+});
