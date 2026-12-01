@@ -1,0 +1,52 @@
+{
+  "testedSourceRevision": "553278ab497830edbb33c25f263641c85daa7ae7",
+  "baseRevision": "1d24c7c4984c12434f51b5373958fff15a27c764",
+  "runtime": {
+    "node": "26.8.1",
+    "pnpm": "10.26.1",
+    "vitest": "4.1.12",
+    "wrangler": "4.169.1",
+    "platform": "macOS arm64"
+  },
+  "results": {
+    "backendTestsPassed": 373,
+    "existingLiveIntegrationTestsSkipped": 1,
+    "workspaceTypecheckTasksPassed": 29,
+    "apiDryRunPackaging": "passed",
+    "whitespace": "passed"
+  },
+  "mechanisms": {
+    "aggregation": "gefi.public-seed-mask.fixture.v1",
+    "differentialPrivacy": "gefi.mulberry32-gaussian.fixture.v1",
+    "hardwareQuoteCheck": "gefi.stub-quote-shape.v1",
+    "hardwareVerifier": null
+  },
+  "assurance": {
+    "protocol": "simulated",
+    "differentialPrivacy": "unavailable",
+    "hardwareAttestation": "unavailable",
+    "financialEvaluation": "not_evaluated"
+  },
+  "negativeBoundaries": [
+    "required production security capabilities unavailable",
+    "caller-injected secure mask source cannot enable private operation",
+    "public mask reconstruction from round/participant context",
+    "deterministic noise reproduction is simulation only",
+    "SGX/Nitro generators unavailable rather than hash-shaped quote success",
+    "forged hardware labels and caller verification flags do not verify",
+    "private trainer rejects before adapter reads",
+    "malformed/oversized vectors and quotes reject"
+  ],
+  "integrationRemaining": [
+    "Session01 must wire capability preflight from trusted persisted policy before Worker storage/admission/release",
+    "Existing Worker private-round plaintext fallback must be removed by API owner",
+    "Vendor root/quote/policy/nonce/revocation verification is not implemented",
+    "Conditional Python accountant does not make this seeded trainer private",
+    "Pinned FZKML routing, accepted-state replay and pilot remain separate"
+  ],
+  "artifactSha256": {
+    "typecheck.txt": "8d60690eb740f7a7e9505c8e37fc741d223dbefd8a7a79ee361479e04a9d9dbc",
+    "api-packaging.txt": "45a80a8bb3eeb7f1cbbdde3b0e875a64f37f8b67cd39a701da19082553305a02",
+    "unit-tests.txt": "74275dbe015127ff6c35017e9500c30760d45d4265040f557260df9c577b7d7c"
+  }
+}

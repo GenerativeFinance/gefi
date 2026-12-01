@@ -1,0 +1,168 @@
+
+> gefi-cloudflare@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare
+> turbo run typecheck
+
+
+   • turbo 2.11.13
+   • Packages in scope: @gefi/auth, @gefi/billing, @gefi/compliance-engine, @gefi/compliance-rules, @gefi/dashboard, @gefi/feature-store, @gefi/federation, @gefi/integrations, @gefi/marketplace, @gefi/model-gateway, @gefi/node-agent, @gefi/onchain-federation, @gefi/reference-models, @gefi/search-index, @gefi/shared-headers, @gefi/shared-router, @gefi/shared-types, @gefi/ui, @gefi/worker-api, @gefi/worker-compliance, @gefi/worker-web
+   • Running typecheck in 21 packages
+   • Remote caching disabled, using shared worktree cache
+
+@gefi/ui:build: cache miss, executing a38ee04f30651c43
+@gefi/shared-types:build: cache miss, executing 9159319b7142c511
+@gefi/shared-types:typecheck: cache miss, executing 2f9bc7642b770548
+@gefi/shared-headers:typecheck: cache miss, executing 31af9dddb9686f89
+@gefi/ui:typecheck: cache miss, executing cc482119737cd819
+@gefi/shared-headers:build: cache miss, executing ecb4952496e77055
+@gefi/ui:typecheck: 
+@gefi/ui:typecheck: > @gefi/ui@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/ui
+@gefi/ui:typecheck: > tsc --noEmit
+@gefi/ui:typecheck: 
+@gefi/shared-types:typecheck: 
+@gefi/shared-types:typecheck: > @gefi/shared-types@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/shared-types
+@gefi/shared-types:typecheck: > tsc --noEmit
+@gefi/shared-types:typecheck: 
+@gefi/shared-types:build: 
+@gefi/shared-types:build: > @gefi/shared-types@0.1.0 build /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/shared-types
+@gefi/shared-types:build: > tsc --noEmit
+@gefi/shared-types:build: 
+@gefi/shared-headers:build: 
+@gefi/shared-headers:build: > @gefi/shared-headers@0.1.0 build /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/shared-headers
+@gefi/shared-headers:build: > tsc --noEmit
+@gefi/shared-headers:build: 
+@gefi/shared-headers:typecheck: 
+@gefi/shared-headers:typecheck: > @gefi/shared-headers@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/shared-headers
+@gefi/shared-headers:typecheck: > tsc --noEmit
+@gefi/shared-headers:typecheck: 
+@gefi/ui:build: 
+@gefi/ui:build: > @gefi/ui@0.1.0 build /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/ui
+@gefi/ui:build: > tsc --noEmit
+@gefi/ui:build: 
+@gefi/feature-store:typecheck: cache miss, executing 257152e18b82f49a
+@gefi/compliance-rules:build: cache miss, executing b0e939a71e64d24a
+@gefi/auth:typecheck: cache miss, executing c95c76818e47e9ec
+@gefi/integrations:typecheck: cache miss, executing aff7421429d736f5
+@gefi/compliance-rules:typecheck: cache miss, executing f0bb133b58526d52
+@gefi/billing:typecheck: cache miss, executing 22cf40d66e008a07
+@gefi/auth:build: cache miss, executing 6119e6431461dc3c
+@gefi/compliance-rules:typecheck: 
+@gefi/compliance-rules:typecheck: > @gefi/compliance-rules@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/compliance-rules
+@gefi/compliance-rules:typecheck: > tsc --noEmit
+@gefi/compliance-rules:typecheck: 
+@gefi/integrations:typecheck: 
+@gefi/integrations:typecheck: > @gefi/integrations@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/integrations
+@gefi/integrations:typecheck: > tsc --noEmit
+@gefi/integrations:typecheck: 
+@gefi/feature-store:typecheck: 
+@gefi/feature-store:typecheck: > @gefi/feature-store@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/feature-store
+@gefi/feature-store:typecheck: > tsc --noEmit
+@gefi/feature-store:typecheck: 
+@gefi/auth:typecheck: 
+@gefi/auth:typecheck: > @gefi/auth@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/auth
+@gefi/auth:typecheck: > tsc --noEmit
+@gefi/auth:typecheck: 
+@gefi/compliance-rules:build: 
+@gefi/compliance-rules:build: > @gefi/compliance-rules@0.1.0 build /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/compliance-rules
+@gefi/compliance-rules:build: > tsc --noEmit
+@gefi/compliance-rules:build: 
+@gefi/billing:typecheck: 
+@gefi/billing:typecheck: > @gefi/billing@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/billing
+@gefi/billing:typecheck: > tsc --noEmit
+@gefi/billing:typecheck: 
+@gefi/shared-router:typecheck: cache miss, executing eaf7bd45a78955ce
+@gefi/auth:build: 
+@gefi/auth:build: > @gefi/auth@0.1.0 build /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/auth
+@gefi/auth:build: > tsc --noEmit
+@gefi/auth:build: 
+@gefi/shared-router:typecheck: 
+@gefi/shared-router:typecheck: > @gefi/shared-router@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/shared-router
+@gefi/shared-router:typecheck: > tsc --noEmit
+@gefi/shared-router:typecheck: 
+@gefi/search-index:typecheck: cache miss, executing 1d5dd1d027f235a1
+@gefi/model-gateway:typecheck: cache miss, executing 25dff114cf72ef41
+@gefi/marketplace:typecheck: cache miss, executing 05afd7de6cdf169f
+@gefi/integrations:build: cache miss, executing f4fb1e4a6c0f9011
+@gefi/shared-router:build: cache miss, executing faf54696acc95756
+@gefi/search-index:typecheck: 
+@gefi/search-index:typecheck: > @gefi/search-index@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/search-index
+@gefi/search-index:typecheck: > tsc --noEmit
+@gefi/search-index:typecheck: 
+@gefi/onchain-federation:typecheck: cache miss, executing 0fa2dc87f97e7c15
+@gefi/model-gateway:typecheck: 
+@gefi/model-gateway:typecheck: > @gefi/model-gateway@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/model-gateway
+@gefi/model-gateway:typecheck: > tsc --noEmit
+@gefi/model-gateway:typecheck: 
+@gefi/reference-models:typecheck: cache miss, executing 9dc3d51f3976faaf
+@gefi/worker-web:typecheck: cache miss, executing 89debda5a2e9a52e
+@gefi/dashboard:typecheck: cache miss, executing 9cbaf035859023ed
+@gefi/marketplace:typecheck: 
+@gefi/marketplace:typecheck: > @gefi/marketplace@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/marketplace
+@gefi/marketplace:typecheck: > tsc --noEmit
+@gefi/marketplace:typecheck: 
+@gefi/shared-router:build: 
+@gefi/shared-router:build: > @gefi/shared-router@0.1.0 build /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/shared-router
+@gefi/shared-router:build: > tsc --noEmit
+@gefi/shared-router:build: 
+@gefi/integrations:build: 
+@gefi/integrations:build: > @gefi/integrations@0.1.0 build /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/integrations
+@gefi/integrations:build: > tsc --noEmit
+@gefi/integrations:build: 
+@gefi/compliance-engine:build: cache miss, executing 7ed6e730bb1b26f3
+@gefi/onchain-federation:typecheck: 
+@gefi/onchain-federation:typecheck: > @gefi/onchain-federation@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/onchain-federation
+@gefi/onchain-federation:typecheck: > tsc --noEmit
+@gefi/onchain-federation:typecheck: 
+@gefi/worker-web:typecheck: 
+@gefi/worker-web:typecheck: > @gefi/worker-web@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/workers/web
+@gefi/worker-web:typecheck: > tsc --noEmit
+@gefi/worker-web:typecheck: 
+@gefi/reference-models:typecheck: 
+@gefi/reference-models:typecheck: > @gefi/reference-models@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/reference-models
+@gefi/reference-models:typecheck: > tsc --noEmit
+@gefi/reference-models:typecheck: 
+@gefi/dashboard:typecheck: 
+@gefi/dashboard:typecheck: > @gefi/dashboard@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/apps/dashboard
+@gefi/dashboard:typecheck: > tsc --noEmit
+@gefi/dashboard:typecheck: 
+@gefi/compliance-engine:build: 
+@gefi/compliance-engine:build: > @gefi/compliance-engine@0.1.0 build /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/compliance-engine
+@gefi/compliance-engine:build: > tsc --noEmit
+@gefi/compliance-engine:build: 
+@gefi/compliance-engine:typecheck: cache miss, executing 4c3750f1da4bd4f9
+@gefi/federation:typecheck: cache miss, executing 8614fb84f62066b7
+@gefi/node-agent:typecheck: cache miss, executing 4e93320c93b1bea4
+@gefi/worker-api:typecheck: cache miss, executing 38e617d9bad462ba
+@gefi/compliance-engine:typecheck: 
+@gefi/compliance-engine:typecheck: > @gefi/compliance-engine@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/compliance-engine
+@gefi/compliance-engine:typecheck: > tsc --noEmit
+@gefi/compliance-engine:typecheck: 
+@gefi/node-agent:typecheck: 
+@gefi/node-agent:typecheck: > @gefi/node-agent@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/node-agent
+@gefi/node-agent:typecheck: > tsc --noEmit
+@gefi/node-agent:typecheck: 
+@gefi/federation:typecheck: 
+@gefi/federation:typecheck: > @gefi/federation@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/packages/federation
+@gefi/federation:typecheck: > tsc --noEmit
+@gefi/federation:typecheck: 
+@gefi/worker-api:typecheck: 
+@gefi/worker-api:typecheck: > @gefi/worker-api@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/workers/api
+@gefi/worker-api:typecheck: > tsc --noEmit
+@gefi/worker-api:typecheck: 
+@gefi/worker-compliance:typecheck: cache miss, executing 0695e9f81ab7f759
+@gefi/worker-compliance:typecheck: 
+@gefi/worker-compliance:typecheck: > @gefi/worker-compliance@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-77/infrastructure/cloudflare/workers/compliance
+@gefi/worker-compliance:typecheck: > tsc --noEmit
+@gefi/worker-compliance:typecheck: 
+
+ Tasks:    29 successful, 29 total
+Cached:    0 cached, 29 total
+  Time:    57.916s 
+
+ WARNING  no output files found for task @gefi/auth#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @gefi/compliance-engine#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @gefi/compliance-rules#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @gefi/integrations#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @gefi/shared-headers#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @gefi/shared-router#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @gefi/shared-types#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @gefi/ui#build. Please check your `outputs` key in `turbo.json`
