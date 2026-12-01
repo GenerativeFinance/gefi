@@ -1,0 +1,87 @@
+127.0.0.1:5432 - accepting connections
+PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+ RUN  v3.2.7 /workspace/gefi/platform/packages/db
+
+stdout | src/repository.test.ts > PostgreSQL durable runtime (dedicated *_test database)
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '00000',
+  message: 'schema "drizzle" does not exist, skipping',
+  file: 'dropcmds.c',
+  line: '521',
+  routine: 'does_not_exist_skipping'
+}
+
+stdout | src/repository.test.ts > PostgreSQL durable runtime (dedicated *_test database)
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P06',
+  message: 'schema "drizzle" already exists, skipping',
+  file: 'schemacmds.c',
+  line: '132',
+  routine: 'CreateSchemaCommand'
+}
+
+stdout | src/repository.test.ts > PostgreSQL durable runtime (dedicated *_test database)
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P07',
+  message: 'relation "__drizzle_migrations" already exists, skipping',
+  file: 'parse_utilcmd.c',
+  line: '207',
+  routine: 'transformCreateStmt'
+}
+
+stdout | src/repository.test.ts > PostgreSQL durable runtime (dedicated *_test database)
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P06',
+  message: 'schema "drizzle" already exists, skipping',
+  file: 'schemacmds.c',
+  line: '132',
+  routine: 'CreateSchemaCommand'
+}
+
+stdout | src/repository.test.ts > PostgreSQL durable runtime (dedicated *_test database)
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P07',
+  message: 'relation "__drizzle_migrations" already exists, skipping',
+  file: 'parse_utilcmd.c',
+  line: '207',
+  routine: 'transformCreateStmt'
+}
+
+ ✓ src/repository.test.ts (4 tests | 1 skipped) 6352ms
+   ✓ PostgreSQL durable runtime (dedicated *_test database) > selects PostgreSQL, shares models, and atomically accepts one concurrent aggregation across processes  3955ms
+   ✓ PostgreSQL durable runtime (dedicated *_test database) > reserves against a shared budget and rejects invalid epsilon without changing durable state  2160ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 1 skipped (4)
+   Start at  00:57:44
+   Duration  7.13s (transform 91ms, setup 0ms, collect 543ms, tests 6.35s, environment 0ms, prepare 65ms)
+
+
+ RUN  v3.2.7 /workspace/gefi/platform/packages/db
+
+ ✓ src/repository.test.ts (4 tests | 3 skipped) 105ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  00:57:53
+   Duration  862ms (transform 97ms, setup 0ms, collect 482ms, tests 105ms, environment 0ms, prepare 70ms)
+
+ id |                               hash                               |  created_at
+----+------------------------------------------------------------------+---------------
+  1 | 3780998c901c214c79296392f931d09f9c31c346c9c05565a968b5c00468c2bd | 1796085668770
+  2 | 040449315422a7d0e6099c6677474f9407deff8d5164949e477d53b79aeb9938 | 1796085711244
+  3 | 19ca25e15dc386c34c170018d4a242b5167c4a861bc16ef74510159ba3bbfd19 | 1796085835705
+(3 rows)
+
+PASS: migration, restart, concurrent acceptance, tenant invariants, and restore fixture

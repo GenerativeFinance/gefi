@@ -217,3 +217,19 @@ export const auditEvents = pgTable("audit_events", {
   payload: jsonb("payload").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Immutable round input contract, retained with accepted-state backups. */
+export const roundManifests = pgTable("round_manifests", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  roundId: uuid("round_id").notNull().unique().references(() => trainingRounds.id),
+  manifest: jsonb("manifest").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export const budgetReservations = pgTable("budget_reservations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  modelId: uuid("model_id").notNull().references(() => models.id),
+  roundId: uuid("round_id").notNull().unique().references(() => trainingRounds.id),
+  epsilon: doublePrecision("epsilon").notNull(),
+  status: text("status").notNull().default("reserved"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

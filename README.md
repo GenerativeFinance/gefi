@@ -12,7 +12,7 @@ This repository hosts:
 ```bash
 cd platform
 pnpm install
-pnpm --filter @gefi/api dev    # :8787
+GEFI_DEMO_MODE=true pnpm --filter @gefi/api dev    # :8787
 pnpm --filter @gefi/web dev    # :3000
 ```
 

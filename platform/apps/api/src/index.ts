@@ -5,31 +5,46 @@ import { CalculationRequestSchema, PUBLIC_PRIVACY_CLAIM, ClientVerifyRequestSche
 import { z } from "zod";
 import { runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
 import { invokeTool, ToolNameSchema } from "@gefi/ai-tools";
-import { createMemoryStore, type MemoryStore } from "@gefi/db";
+import { memoryRepository, type Repository, type MemoryStore } from "@gefi/db";
 import {
   canSpend,
   spendEpsilon,
   createBudget,
-  type PrivacyBudgetState,
 } from "./privacy-budget.js";
 import { verifyClientUpdateProof, verifyAggregationProof } from "./zk-verify-client.js";
+
+class RequestRollback extends Error {}
 
 export type AppEnv = {
   Variables: {
     store: MemoryStore;
-    budgets: Map<string, PrivacyBudgetState>;
+    tenantId: string | null;
   };
 };
 
-export function createApp(store: MemoryStore = createMemoryStore()) {
-  const budgets = new Map<string, PrivacyBudgetState>();
+export function createApp(source: Repository | MemoryStore, tenantId: string | null = null) {
+  const repository = "transaction" in source ? source : memoryRepository(source);
+  if (repository.kind === "postgres" && !tenantId) throw new Error("tenant_required");
   const app = new Hono<AppEnv>();
 
   app.use("*", cors({ origin: ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"] }));
-  app.use("*", async (c, next) => {
-    c.set("store", store);
-    c.set("budgets", budgets);
-    await next();
+  app.use("/v1/*", async (c, next) => {
+    try {
+      await repository.transaction(tenantId, async (store) => {
+        c.set("store", store);
+        c.set("tenantId", tenantId);
+        await next();
+        // Hono converts thrown handler errors to responses. Propagate them to roll back.
+        if (c.error) throw c.error;
+        if (c.res.status >= 400) throw new RequestRollback();
+      });
+    } catch (error) {
+      if (error instanceof RequestRollback) return;
+      const code = (error as { code?: string }).code;
+      if (code === "23505") return c.json({ error: "conflict" }, 409);
+      if (code === "23503" || code === "23514") return c.json({ error: "ownership_or_constraint_violation" }, 409);
+      throw error;
+    }
   });
 
   app.get("/health", (c) => c.json({ ok: true, service: "gefi-api", privacyClaim: PUBLIC_PRIVACY_CLAIM }));
@@ -43,13 +58,15 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
     return c.json({
       userId: "00000000-0000-4000-8000-000000000001",
       email: "demo@gefi.io",
-      organizationId: "00000000-0000-4000-8000-000000000010",
+      organizationId: tenantId ?? "00000000-0000-4000-8000-000000000010",
       roles: ["analyst", "developer"],
     });
   });
 
   // --- Organizations / models ---
   app.post("/v1/organizations", async (c) => {
+    const store = c.get("store");
+    if (tenantId) return c.json({ error: "provision_organizations_out_of_band" }, 403);
     const body = await c.req.json<{ name: string; slug: string }>();
     const org = {
       id: randomUUID(),
@@ -72,7 +89,9 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
   });
 
   app.post("/v1/models", async (c) => {
+    const store = c.get("store");
     const body = await c.req.json<{ organizationId: string; name: string }>();
+    if (!store.organizations.some(o => o.id === body.organizationId)) return c.json({ error: "not_found" }, 404);
     const model = {
       id: randomUUID(),
       organizationId: body.organizationId,
@@ -84,14 +103,16 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
       updatedAt: new Date(),
     };
     store.models.push(model);
-    budgets.set(model.id, createBudget(model.id, 4.0, 1e-5));
+    store.privacyBudgets.push({ id: randomUUID(), ...createBudget(model.id, 4.0, 1e-5), updatedAt: new Date() });
     return c.json(model, 201);
   });
 
-  app.get("/v1/models", (c) => c.json({ items: store.models }));
+  app.get("/v1/models", (c) => c.json({ items: c.get("store").models }));
 
   app.post("/v1/models/:modelId/scenarios", async (c) => {
+    const store = c.get("store");
     const modelId = c.req.param("modelId");
+    if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
     const body = await c.req.json<{ name: string; description?: string }>();
     const scenario = {
       id: randomUUID(),
@@ -106,12 +127,15 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
 
   // --- Calculations (Track A) ---
   app.post("/v1/models/:modelId/calculations", async (c) => {
+    const store = c.get("store");
     const modelId = c.req.param("modelId");
     const raw = await c.req.json();
     const parsed = CalculationRequestSchema.safeParse({ ...raw, modelId });
     if (!parsed.success) {
       return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
     }
+    if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
+    if (!store.scenarios.some(s => s.id === parsed.data.scenarioId && s.modelId === modelId)) return c.json({ error: "not_found" }, 404);
     const warnings = validateModelAssumptions(parsed.data);
     const result = runRunwayCalculation(parsed.data);
     result.warnings = [...warnings, ...result.warnings];
@@ -131,13 +155,16 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
   });
 
   app.get("/v1/calculations/:calculationId", (c) => {
+    const store = c.get("store");
     const hit = store.calculations.find((x) => x.id === c.req.param("calculationId"));
     if (!hit) return c.json({ error: "not_found" }, 404);
     return c.json(hit);
   });
 
   app.post("/v1/models/:modelId/validations", async (c) => {
+    const store = c.get("store");
     const modelId = c.req.param("modelId");
+    if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
     const raw = await c.req.json();
     const parsed = CalculationRequestSchema.safeParse({ ...raw, modelId });
     if (!parsed.success) {
@@ -148,13 +175,14 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
 
   // --- AI tools ---
   app.post("/v1/ai/tools/:tool", async (c) => {
+    const store = c.get("store");
     const toolParse = ToolNameSchema.safeParse(c.req.param("tool"));
     if (!toolParse.success) return c.json({ error: "unknown_tool" }, 404);
     const args = await c.req.json<Record<string, unknown>>();
     const result = invokeTool(toolParse.data, args);
     store.auditEvents.push({
       id: randomUUID(),
-      organizationId: null,
+      organizationId: tenantId,
       actorId: "ai-orchestrator",
       kind: `ai.tool.${toolParse.data}`,
       subjectType: "tool_call",
@@ -167,6 +195,7 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
 
   // --- Federated learning control plane ---
   app.post("/v1/federation/rounds", async (c) => {
+    const store = c.get("store");
     const body = await c.req.json<{
       modelId: string;
       modelVersionHash: string;
@@ -176,10 +205,15 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
     if (!/^[a-f0-9]{64}$/.test(body.modelVersionHash ?? "")) {
       return c.json({ error: "invalid_model_version_hash" }, 400);
     }
-    const budget = budgets.get(body.modelId) ?? createBudget(body.modelId, 4.0, 1e-5);
-    budgets.set(body.modelId, budget);
+    if (!store.models.some(m => m.id === body.modelId)) return c.json({ error: "not_found" }, 404);
+    const budget = store.privacyBudgets.find(b => b.modelId === body.modelId);
+    if (!budget) return c.json({ error: "budget_missing" }, 409);
     const eps = body.epsilonPerRound ?? 0.5;
-    if (!canSpend(budget, eps)) {
+    if (!Number.isFinite(eps) || eps <= 0 || !Number.isInteger(body.minCohortSize ?? 3) || (body.minCohortSize ?? 3) < 1) {
+      return c.json({ error: "invalid_round_parameters" }, 400);
+    }
+    const reserved = store.budgetReservations.filter(r => r.modelId === body.modelId && r.status === "reserved").reduce((sum, r) => sum + r.epsilon, 0);
+    if (!canSpend(budget, eps + reserved)) {
       return c.json({ error: "privacy_budget_exhausted", budget }, 403);
     }
     const round = {
@@ -203,10 +237,22 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
       completedAt: null,
     };
     store.trainingRounds.push(round);
+    if (!store.modelVersions.some(v => v.modelId === body.modelId && v.contentHash === body.modelVersionHash)) {
+      store.modelVersions.push({ id: randomUUID(), modelId: body.modelId,
+        version: Math.max(0, ...store.modelVersions.filter(v => v.modelId === body.modelId).map(v => v.version)) + 1,
+        contentHash: body.modelVersionHash, artifactUri: null, createdAt: new Date() });
+    }
+    store.roundManifests.push({ id: randomUUID(), roundId: round.id,
+      manifest: { modelId: round.modelId, modelVersionHash: round.modelVersionHash,
+        minCohortSize: round.minCohortSize, protocolVersion: round.protocolVersion,
+        epsilonPerRound: eps, privacy: round.privacy }, createdAt: new Date() });
+    store.budgetReservations.push({ id: randomUUID(), modelId: body.modelId,
+      roundId: round.id, epsilon: eps, status: "reserved", createdAt: new Date() });
     return c.json(round, 201);
   });
 
   app.get("/v1/federation/rounds/:roundId", (c) => {
+    const store = c.get("store");
     const round = store.trainingRounds.find((r) => r.id === c.req.param("roundId"));
     if (!round) return c.json({ error: "not_found" }, 404);
     const updates = store.clientUpdates.filter((u) => u.roundId === round.id);
@@ -215,6 +261,7 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
   });
 
   app.post("/v1/federation/rounds/:roundId/updates", async (c) => {
+    const store = c.get("store");
     const roundId = c.req.param("roundId");
     const round = store.trainingRounds.find((r) => r.id === roundId);
     if (!round) return c.json({ error: "not_found" }, 404);
@@ -227,6 +274,9 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
       dpApplied: boolean;
     }>();
 
+    if (round.status !== "enrolling") return c.json({ error: "round_closed" }, 409);
+    if (store.clientUpdates.some(u => u.roundId === roundId && u.participantId === body.participantId)) return c.json({ error: "duplicate_contribution" }, 409);
+    if (tenantId && !store.participants.some(p => (p as { id: string }).id === body.participantId)) return c.json({ error: "participant_not_enrolled" }, 403);
     // Invariant: never accept unmasked gradient payloads
     const rawBody = body as Record<string, unknown>;
     if ("gradients" in rawBody || "unmaskedUpdate" in rawBody) {
@@ -246,13 +296,19 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
       createdAt: new Date(),
     };
     store.clientUpdates.push(update);
+    store.updateCommitments.push({ id: randomUUID(), roundId, participantId: update.participantId,
+      modelVersionHash: round.modelVersionHash, updateCommitment: update.updateCommitment,
+      datasetSnapshotCommitment: update.datasetSnapshotCommitment,
+      protocolVersion: round.protocolVersion, createdAt: new Date() });
     return c.json(update, 201);
   });
 
   app.post("/v1/federation/rounds/:roundId/aggregate", async (c) => {
+    const store = c.get("store");
     const roundId = c.req.param("roundId");
     const round = store.trainingRounds.find((r) => r.id === roundId);
     if (!round) return c.json({ error: "not_found" }, 404);
+    if (round.status !== "enrolling") return c.json({ error: "round_closed" }, 409);
     const updates = store.clientUpdates.filter((u) => u.roundId === roundId);
     if (updates.length < round.minCohortSize) {
       return c.json(
@@ -265,13 +321,14 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
       );
     }
 
-    const budget = budgets.get(round.modelId);
+    const budget = store.privacyBudgets.find(b => b.modelId === round.modelId);
     if (!budget) return c.json({ error: "budget_missing" }, 500);
-    const eps = 0.5;
+    const reservation = store.budgetReservations.find(r => r.roundId === roundId && r.status === "reserved");
+    if (!reservation) return c.json({ error: "reservation_missing" }, 409);
+    const eps = reservation.epsilon;
     if (!canSpend(budget, eps)) {
       return c.json({ error: "privacy_budget_exhausted" }, 403);
     }
-    spendEpsilon(budget, eps);
 
     const participantSetHash = createHash("sha256")
       .update(updates.map((u) => u.participantId).sort().join("|"))
@@ -288,6 +345,12 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
       modelVersionHash: round.modelVersionHash,
     });
 
+    if (!aggProof.verified) return c.json({ error: "proof_not_verified" }, 422);
+    spendEpsilon(budget, eps);
+    reservation.status = "spent";
+    store.aggregationCommitments.push({ id: randomUUID(), roundId,
+      modelVersionHash: round.modelVersionHash, participantSetHash, aggregateCommitment,
+      cohortSize: updates.length, minCohortSize: round.minCohortSize, createdAt: new Date() });
     const proof = {
       id: randomUUID(),
       roundId,
@@ -310,7 +373,7 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
 
     store.auditEvents.push({
       id: randomUUID(),
-      organizationId: null,
+      organizationId: store.models.find(m => m.id === round.modelId)!.organizationId,
       actorId: "coordinator",
       kind: "federation.round.aggregated",
       subjectType: "training_round",
@@ -334,12 +397,14 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
   });
 
   app.post("/v1/federation/rounds/:roundId/proofs/verify", async (c) => {
+    const store = c.get("store");
     const roundId = c.req.param("roundId");
     const parsed = ClientVerifyRequestSchema.omit({ schemaVersion: true }).extend({
       kind: z.enum(["client_update", "aggregation"]),
     }).strict().safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ schemaVersion: CONTRACT_VERSION, error: { code: "invalid_payload", message: "invalid proof verification request" } }, 422);
     const body = parsed.data;
+    if (!store.trainingRounds.some(r => r.id === roundId)) return c.json({ error: "not_found" }, 404);
     if (body.kind === "client_update") return c.json(await verifyClientUpdateProof({ publicInputsHash: body.publicInputsHash, proofUri: body.proofUri }));
     const round = store.trainingRounds.find((r) => r.id === roundId);
     if (!round) return c.json({ error: "not_found" }, 404);
@@ -357,12 +422,13 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
   });
 
   app.get("/v1/models/:modelId/privacy-budget", (c) => {
-    const budget = budgets.get(c.req.param("modelId"));
+    const store = c.get("store");
+    const budget = store.privacyBudgets.find(b => b.modelId === c.req.param("modelId"));
     if (!budget) return c.json({ error: "not_found" }, 404);
-    return c.json(budget);
+    return c.json({ ...budget, epsilonReserved: store.budgetReservations.filter(r => r.modelId === budget.modelId && r.status === "reserved").reduce((sum, r) => sum + r.epsilon, 0) });
   });
 
-  app.get("/v1/audit", (c) => c.json({ items: store.auditEvents.slice(-100) }));
+  app.get("/v1/audit", (c) => c.json({ items: c.get("store").auditEvents.slice(-100) }));
 
   return app;
 }

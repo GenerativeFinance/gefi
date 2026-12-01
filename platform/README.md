@@ -33,7 +33,7 @@ pnpm --filter @gefi/api test
 pnpm --filter @gefi/calc test
 
 # API + web (two terminals)
-pnpm --filter @gefi/api dev
+GEFI_DEMO_MODE=true pnpm --filter @gefi/api dev
 pnpm --filter @gefi/web dev
 ```
 
@@ -77,8 +77,12 @@ See `docs/threat-model.md`. Short form: data stays local; SecAgg hides individua
 
 | Variable | Purpose |
 |----------|---------|
-| `DATABASE_URL` | Postgres (optional; API uses memory store if unset) |
+| `DATABASE_URL` | Durable PostgreSQL; no implicit memory fallback |
+| `GEFI_ORGANIZATION_ID` | Provisioned tenant UUID for durable API startup |
+| `GEFI_DEMO_MODE` | Set to `true` explicitly for non-production in-memory demos |
 | `PORT` | API port (default 8787) |
 | `NEXT_PUBLIC_API_BASE` | Web → API base URL |
 | `ZK_VERIFIER_URL` | e.g. `http://localhost:8092` |
 | `SECAGG_BIND` / `ZK_VERIFIER_BIND` | Rust service binds |
+
+Durable setup, migrations, transactional guarantees, recovery limits and integration tests: [persistence.md](docs/persistence.md).
