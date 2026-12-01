@@ -1,0 +1,246 @@
+{
+  "cases": [
+    {
+      "id": "nonparticipating-preference",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "150",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "expected": {
+        "classes": [
+          {
+            "classId": "common",
+            "payoutMinor": "50"
+          },
+          {
+            "classId": "preferred",
+            "payoutMinor": "100",
+            "election": "preference"
+          }
+        ]
+      }
+    },
+    {
+      "id": "conversion-after-breakpoint",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "300",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "expected": {
+        "classes": [
+          {
+            "payoutMinor": "150"
+          },
+          {
+            "payoutMinor": "150",
+            "election": "converted_common"
+          }
+        ]
+      }
+    },
+    {
+      "id": "participation-cap",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "500",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": 2000000,
+            "conversionRight": "never"
+          }
+        ]
+      },
+      "expected": {
+        "classes": [
+          {
+            "payoutMinor": "300"
+          },
+          {
+            "payoutMinor": "200"
+          }
+        ]
+      }
+    },
+    {
+      "id": "insufficient-seniority",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "60",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          },
+          {
+            "id": "junior",
+            "kind": "non_participating",
+            "seniority": 1,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "expected": {
+        "classes": [
+          {
+            "payoutMinor": "0"
+          },
+          {
+            "payoutMinor": "0"
+          },
+          {
+            "payoutMinor": "60"
+          }
+        ]
+      }
+    },
+    {
+      "id": "equal-rank-rounding-tie",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "1",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          },
+          {
+            "id": "equal",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "expected": {
+        "classes": [
+          {
+            "payoutMinor": "0"
+          },
+          {
+            "classId": "equal",
+            "payoutMinor": "1"
+          },
+          {
+            "classId": "preferred",
+            "payoutMinor": "0"
+          }
+        ]
+      }
+    }
+  ]
+}
