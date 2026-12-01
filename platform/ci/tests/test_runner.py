@@ -12,6 +12,22 @@ from aggregate import assess
 
 
 class RunnerTests(unittest.TestCase):
+    def test_real_node_summaries_preserve_empty_failed_and_skipped_suites(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "case.test.mjs"
+            for source, expected in [
+                ("", run.counts(0, 0)),
+                ("import {test} from 'node:test'; test('pass',()=>{});", run.counts(1, 1)),
+                ("import {test} from 'node:test'; test('fail',()=>{throw Error('deliberate')});", run.counts(1, 0, 1)),
+                ("import {test} from 'node:test'; test.skip('skip',()=>{});", run.counts(1, 0, skipped=1)),
+            ]:
+                with self.subTest(expected=expected):
+                    path.write_text(source)
+                    code, output = run.execute(["node", "--test", "--test-reporter=tap", str(path)])
+                    self.assertEqual(run.node_test_counts(output, path), expected)
+                    self.assertEqual(run.test_status(code, expected), "passed" if expected["passed"] else "failed")
+        self.assertEqual(run.node_test_counts("# tests 1\n# pass 1\n", "case.test.mjs"), run.counts(0, 0))
+
     def test_passing_candidate_has_nonzero_counts(self):
         self.assertEqual(run.test_status(0, run.counts(3, 3)), "passed")
 
