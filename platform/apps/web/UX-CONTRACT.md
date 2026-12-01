@@ -104,3 +104,24 @@ labels and the unsubmitted draft when present. No server artifact persistence,
 external delivery or permission grant is implied. Old M8 design examples remain
 collapsed and labelled separately from current selection. Tables preserve column
 readability through horizontal scroll rather than compressing text into letters.
+
+## Dataset / evidence interaction slice
+
+`data-workspace.ts` owns typed versioned metadata, bounded validation and scoped
+structural inspection. `DataWorkbench` reuses those records across data/federation/
+evidence routes. Local metadata drafts remain unregistered, unreviewed and not
+connected; duplicates reuse the same record. Dates are explicit ISO UTC, including
+event versus availability order. No raw records or credentials are requested.
+Dataset switching resets inspection results instead of carrying evidence to another
+context. Unknown/gone versions fail specifically; no substitution occurs.
+
+Next Form owns GET navigation for registry filters and dataset selection so browser
+memory survives ordinary in-app navigation. Applied filters are separate from
+uncommitted search text. The prototype's schema/purpose checks do not replace an
+accepted backend model manifest, policy decision or enrollment.
+
+Only one of four dataset fixtures passes the declared metadata check; quorum stays
+blocked. A matching envelope is still verifier-unavailable. Every supplied verified
+field is untrusted; there is no real Verified path without an authenticated supported
+receipt. Stale, rights, currency, schema and offline reasons remain separate. Old
+progress/registration/evidence mocks are labelled collapsed reference examples.

@@ -117,3 +117,12 @@ commands and limitations: [financial validation](docs/session05-financial-valida
 `pnpm --filter @gefi/web test:financial-browser` targets port3216 by default;
 `WEB_TEST_URL`, `WEB_TEST_EVIDENCE` and `CHROMIUM_EXECUTABLE_PATH` override its
 server, output location and executable. It uses a fresh headless test profile.
+
+Dataset/version navigation and metadata drafts now connect `/data` → `/federations`
+→ `/evidence`. Compatibility is metadata-only, not a permission or execution grant.
+Only DS-0102 passes the declared fixture checks, so the legacy three-participant
+quorum cannot start. Proof-required arbitrary classifier training stays unsupported.
+Envelope inspection distinguishes malformed, mismatched and verifier-unavailable;
+it never trusts a pasted verified field. [Exact validation and gaps](docs/session05-data-validation.md).
+`test:data-browser` targets port3217, with the same environment overrides as the
+other browser suites. No server registration, upload, verifier or federation call occurs.
