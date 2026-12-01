@@ -7,7 +7,7 @@ import { Icon } from "@/components/m8/icon";
 export default async function DataPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
  const params=await searchParams;const selected=typeof params.dataset === "string" ? params.dataset : undefined;
   return (
-    <Shell active="data" crumbs={["Northwind Analytics", "Data", "Datasets"]} role="Data custodian">
+    <Shell project="SME Credit Pilot" active="data" crumbs={["Northwind Analytics", "Data", "Datasets"]} role="Data custodian">
 <div className="ph"><div><h1>Dataset metadata</h1><p>Inspect exact version metadata and capability boundaries. This workspace is a labelled local demo.</p></div></div>
 <DataWorkbench key={selected??"default"} view="data" selected={selected}/>
 <details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">

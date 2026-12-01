@@ -12,6 +12,7 @@ colors:
   success: '#4ADE80'
   warning: '#FBBF24'
   danger: '#F87171'
+  control-border: '#7180AC'
 typography:
   sans:
     fontFamily: 'Inter, system-ui, sans-serif'
@@ -59,7 +60,7 @@ Next font variables. Check changed values against CSS, typecheck and rendered UI
 `--bg`, `--s1`, `--s2`, `--tx`, `--mu`, `--pri`, `--prit`, `--ok`, `--wa`, and `--bad`
 map respectively to background, surface, raised, text, muted, primary, focus,
 success, warning and danger above. Status text always carries a label; a green
-fixture badge is never a verification receipt. Focus uses `--prit`. Existing
+fixture badge is never a verification receipt. Focus uses `--prit`; interactive control boundaries use `--control-border` (#7180AC), separate from decorative card borders. The final token contrast report covers these declared pairs, not full rendered WCAG compliance. Existing
 `--mu2` is secondary text; verify its contrast on the actual surface used.
 Scrollbar track/thumb/hover/active live in global CSS so new overflow regions
 inherit them; forced colors use system behavior.

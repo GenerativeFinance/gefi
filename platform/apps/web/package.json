@@ -11,7 +11,8 @@
     "test": "node --test src/lib/m8/*.test.mjs",
     "test:browser": "node scripts/workspace-browser-check.mjs",
     "test:financial-browser": "node scripts/financial-browser-check.mjs",
-    "test:data-browser": "node scripts/data-browser-check.mjs"
+    "test:data-browser": "node scripts/data-browser-check.mjs",
+    "test:modules-browser": "node scripts/modules-browser-check.mjs"
   },
   "dependencies": {
     "@gefi/schemas": "workspace:*",

@@ -9,8 +9,11 @@ import {
 import { ASM_0007_V4 } from "@/lib/m8/fixtures";
 import { initialRuns, type RunSnapshot } from "@/lib/m8/model-workspace";
 import { metadataIdentity, type DatasetVersion } from "@/lib/m8/data-workspace";
+import { draftSignature, type LocalDraft } from "@/lib/m8/module-workflows";
 type Decision = { choice: string; reason: string };
 const WorkspaceContext = createContext<{
+  moduleDrafts: LocalDraft[];
+  keepModuleDraft: (draft: Omit<LocalDraft, "id">) => void;
   datasets: DatasetVersion[];
   addDataset: (dataset: DatasetVersion) => void;
   runs: RunSnapshot[];
@@ -21,6 +24,7 @@ const WorkspaceContext = createContext<{
   setDecision: (runId: string, decision: Decision) => void;
 } | null>(null);
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const [moduleDrafts, setModuleDrafts] = useState<LocalDraft[]>([]);
   const [datasets, setDatasets] = useState<DatasetVersion[]>([]);
   const [runs, setRuns] = useState(initialRuns);
   const [draft, setDraft] = useState(() =>
@@ -29,6 +33,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   useEffect(() => {
     const changed =
+      moduleDrafts.length > 0 ||
       datasets.length > 0 ||
       runs.some((run) => run.origin === "local_session") ||
       Object.keys(decisions).length > 0 ||
@@ -39,10 +44,26 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [runs, draft, decisions, datasets]);
+  }, [runs, draft, decisions, datasets, moduleDrafts]);
   return (
     <WorkspaceContext.Provider
       value={{
+        moduleDrafts,
+        keepModuleDraft: (draft) =>
+          setModuleDrafts((current) =>
+            current.some(
+              (item) => draftSignature(item) === draftSignature(draft),
+            )
+              ? current
+              : [
+                  ...current,
+                  Object.freeze({
+                    ...draft,
+                    id: `LOCAL-DRAFT-${current.length + 1}`,
+                    payload: Object.freeze({ ...draft.payload }),
+                  }),
+                ],
+          ),
         datasets,
         addDataset: (dataset) =>
           setDatasets((current) =>

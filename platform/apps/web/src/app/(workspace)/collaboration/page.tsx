@@ -1,3 +1,4 @@
+import { ModuleWorkbench } from "@/components/m8/module-workbench";
 export const metadata = {"title": "Atlas Runway Plan \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
@@ -6,9 +7,11 @@ import { Icon } from "@/components/m8/icon";
 // Design source: M8 canvas · D15-Collab
 export default function CollaborationPage() {
   return (
-    <Shell active="collab" crumbs={["Northwind Analytics", "Projects", "Atlas Runway Plan", "Members"]}>
-<div className="ph">
-<div><div className="row"><span className="tag">PRJ-014</span><span className="chip">Session-only changes</span></div><h1 style={{marginTop: "8px"}}>Atlas Runway Plan</h1><p>24-month cash and runway plan for board review, with a downside case. Owner Ana Ribeiro · Northwind Analytics (demo)</p></div>
+    <Shell project="Atlas Runway Plan" active="collab" crumbs={["Northwind Analytics", "Projects", "Atlas Runway Plan", "Members"]}>
+<div className="ph"><div><h1>Source-linked collaboration drafts</h1><p>Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
+<ModuleWorkbench key="collaboration" view="collaboration"/>
+<details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
+<div><div className="row"><span className="tag">PRJ-014</span><span className="chip">Session-only changes</span></div><h2 style={{marginTop: "8px"}}>Atlas Runway Plan</h2><p>24-month cash and runway plan for board review, with a downside case. Owner Ana Ribeiro · Northwind Analytics (demo)</p></div>
 <div className="acts"><button disabled title="Prototype only — this action is not connected" className="btn p" type="button"><Icon name="plus" size={14} />Invite member</button></div>
 </div>
 <nav className="otabs" aria-label="Project sections"><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Overview</span><span className="on"  aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Members 4</span><a href="#disc">Discussions 3</a><a href="#res">Resources 6</a><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Tasks 2</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Activity</span></nav>
@@ -71,6 +74,7 @@ export default function CollaborationPage() {
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

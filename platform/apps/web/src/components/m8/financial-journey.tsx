@@ -184,6 +184,7 @@ export function FinancialJourney({
           approval.
         </span>
       </div>
+      <Link className="sm" href="/learn?guide=runway">Return to the runway guide</Link>
       <nav className="row" aria-label="Financial journey">
         {(
           [

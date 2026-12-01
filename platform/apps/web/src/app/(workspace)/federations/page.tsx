@@ -8,7 +8,7 @@ import { Icon } from "@/components/m8/icon";
 export default async function FederationRunPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
  const params=await searchParams;const selected=typeof params.dataset === "string" ? params.dataset : undefined;
   return (
-    <Shell active="fed" crumbs={["SME Credit Pilot", "Experiments", "FED-03", "FR-118"]} role="Federation operator" axes={[{"icon": "db", "label": "Data", "value": "Demo metadata"}, {"icon": "cpu", "label": "Compute", "value": "Simulated"}, {"icon": "shield", "label": "Verification", "value": "Not integrated"}, {"icon": "flag", "label": "Environment", "value": "Research"}]}>
+    <Shell project="SME Credit Pilot" active="fed" crumbs={["SME Credit Pilot", "Experiments", "FED-03", "FR-118"]} role="Federation operator" axes={[{"icon": "db", "label": "Data", "value": "Demo metadata"}, {"icon": "cpu", "label": "Compute", "value": "Simulated"}, {"icon": "shield", "label": "Verification", "value": "Not integrated"}, {"icon": "flag", "label": "Environment", "value": "Research"}]}>
 <div className="ph"><div><h1>Federation readiness</h1><p>Inspect exact version metadata and capability boundaries. This workspace is a labelled local demo.</p></div></div>
 <DataWorkbench key={selected??"default"} view="federations" selected={selected}/>
 <details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">

@@ -1,3 +1,4 @@
+import { ModuleWorkbench } from "@/components/m8/module-workbench";
 export const metadata = {"title": "Funding & bounties \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -5,9 +6,11 @@ import { Icon } from "@/components/m8/icon";
 // Design source: M8 canvas · D16-Funding
 export default function FundingPage() {
   return (
-    <Shell active="funding" crumbs={["Northwind Analytics", "Funding & bounties"]}>
-<div className="ph">
-<div><h1>Funding & bounties</h1><p>Choose the instrument first. Sponsorship and bounties pay for work; they are not investments and promise no return.</p></div>
+    <Shell project="Atlas Runway Plan" active="funding" crumbs={["Northwind Analytics", "Funding & bounties"]}>
+<div className="ph"><div><h1>Funding brief drafts</h1><p>Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
+<ModuleWorkbench key="funding" view="funding"/>
+<details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
+<div><h2>Funding & bounties</h2><p>Choose the instrument first. Sponsorship and bounties pay for work; they are not investments and promise no return.</p></div>
 <div className="acts"><button disabled title="Prototype only — this action is not connected" className="btn p" type="button"><Icon name="plus" size={14} />Post a bounty</button></div>
 </div>
 <div className="call sim"><Icon name="info" size={14} /><span className="sm"><b>No money moves here.</b> Payments, escrow, awards, refunds and payouts aren&apos;t implemented. Pledges and agreements are demo drafts with simulated receipts. No wallets or blockchain transactions.</span></div>
@@ -68,6 +71,7 @@ export default function FundingPage() {
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

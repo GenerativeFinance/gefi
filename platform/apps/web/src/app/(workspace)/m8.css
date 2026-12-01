@@ -165,3 +165,6 @@
 .app .tbl tbody tr[id]{scroll-margin-top:24px}
 .app .tbl{min-width:640px}
 .app .skip-link:not(:focus){clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+.app textarea.btn{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;text-align:left}
+:root{--control-border:#7180AC}
+.app .btn:not(.p):not(:disabled),.app .ctx,.app .ib,.app .srch{border-color:var(--control-border)}

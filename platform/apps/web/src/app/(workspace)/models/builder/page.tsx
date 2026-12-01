@@ -8,9 +8,9 @@ import { Icon } from "@/components/m8/icon";
 export default async function ModelBuilderPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
   const params=await searchParams;
   const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : undefined;
-  if ((value("model") && value("model") !== "MDL-0007") || (value("source") && value("source") !== "demo")) return <Shell active="builder" crumbs={["Northwind Analytics", "Models", "Model selection"]}><h1>Model selection</h1><FinancialJourney view="builder" modelId={value("model")} source={value("source")} /></Shell>;
+  if ((value("model") && value("model") !== "MDL-0007") || (value("source") && value("source") !== "demo")) return <Shell project="Atlas Runway Plan" active="builder" crumbs={["Northwind Analytics", "Models", "Model selection"]}><h1>Model selection</h1><FinancialJourney view="builder" modelId={value("model")} source={value("source")} /></Shell>;
   return (
-    <Shell active="builder" crumbs={["Atlas Runway Plan", "Models", "MDL-0007", "Build"]}>
+    <Shell project="Atlas Runway Plan" active="builder" crumbs={["Atlas Runway Plan", "Models", "MDL-0007", "Build"]}>
 <div className="ph">
 <div><div className="row"><span className="chip inf"><Icon name="build" size={12} />Deterministic · Cash flow / runway</span><span className="tag">MDL-0007</span><span className="chip">v1.3 · fixed demo graph</span><span className="mu2 xs">review not recorded for local runs</span></div>
 <h1 style={{marginTop: "8px"}}>Atlas cash-flow & runway</h1><p>Monthly USD plan, Jan 2027 – Dec 2028 (24 periods). Owner Ana Ribeiro · purpose: board runway review.</p></div>

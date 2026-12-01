@@ -7,7 +7,7 @@ import { Shell } from "@/components/m8/shell";
 export default async function EvidencePage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
  const params=await searchParams;const selected=typeof params.dataset === "string" ? params.dataset : undefined;
   return (
-    <Shell active="evidence" crumbs={["SME Credit Pilot", "Governance", "Evidence & privacy"]} role="Risk reviewer">
+    <Shell project="SME Credit Pilot" active="evidence" crumbs={["SME Credit Pilot", "Governance", "Evidence & privacy"]} role="Risk reviewer">
 <div className="ph"><div><h1>Scoped evidence inspection</h1><p>Inspect exact version metadata and capability boundaries. This workspace is a labelled local demo.</p></div></div>
 <DataWorkbench key={selected??"default"} view="evidence" selected={selected}/>
 <details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">

@@ -27,6 +27,7 @@ export function Shell({
   active,
   crumbs,
   role = "Model builder",
+  project,
   axes = DEFAULT_AXES,
   mobileActions,
   children,
@@ -34,10 +35,13 @@ export function Shell({
   active: string;
   crumbs: string[];
   role?: string;
+  project?: "Atlas Runway Plan" | "SME Credit Pilot" | "Synthetic Ledger Study" | "All demo projects";
   axes?: Axis[];
   mobileActions?: MobileAction[];
   children: ReactNode;
 }) {
+  const contextProject=project??(crumbs.includes("Atlas Runway Plan")?"Atlas Runway Plan":crumbs.includes("SME Credit Pilot")?"SME Credit Pilot":"All demo projects");
+  const projectId=contextProject==="Atlas Runway Plan"?"PRJ-014":contextProject==="SME Credit Pilot"?"PRJ-011":contextProject==="Synthetic Ledger Study"?"PRJ-016":"";
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
@@ -50,9 +54,9 @@ export function Shell({
         <Link className="logo" href="/home" aria-label="GeFi home">
           <i><Icon name="net" size={16} /></i>GeFi
         </Link>
-        <Link className="ctx" href="/collaboration" aria-label="Open demo project: Northwind Analytics, Atlas Runway Plan">
+        <Link className="ctx" href={projectId?`/models?project=${projectId}`:"/models"} aria-label={`Browse demo project context: Northwind Analytics, ${contextProject}`}>
           <Icon name="folder" size={13} />
-          <span>Northwind Analytics (demo) / Atlas Runway Plan</span>
+          <span>Northwind Analytics (demo) / {contextProject}</span>
         </Link>
         <div className="workspace-search">
           <label className="srch" htmlFor={`${id}-search`}>

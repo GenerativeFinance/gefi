@@ -9,7 +9,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
   const params=await searchParams;
   const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : undefined;
   return (
-    <Shell active="eval" crumbs={["Northwind Analytics", "Experiments", "Evaluation"]}>
+    <Shell project="Atlas Runway Plan" active="eval" crumbs={["Northwind Analytics", "Experiments", "Evaluation"]}>
 <div className="ph">
 <div><h1>Evaluation</h1><p>Pick the protocol that fits the model class. Each result binds to an immutable run with its data, configuration and runtime mode.</p></div>
 <div className="acts"><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">New evaluation</button></div>

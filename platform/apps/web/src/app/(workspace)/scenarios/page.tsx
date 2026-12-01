@@ -9,7 +9,7 @@ export default async function ScenarioStudioPage({searchParams}: {searchParams: 
   const params=await searchParams;
   const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : undefined;
   return (
-    <Shell active="scenario" crumbs={["Atlas Runway Plan", "Models", "Scenario Studio"]} mobileActions={[{"label": "Table view", "primary": false, "href": null}, {"label": "New scenario", "primary": true, "href": null}]}>
+    <Shell project="Atlas Runway Plan" active="scenario" crumbs={["Atlas Runway Plan", "Models", "Scenario Studio"]} mobileActions={[{"label": "Table view", "primary": false, "href": null}, {"label": "New scenario", "primary": true, "href": null}]}>
 <div className="ph">
 <div><h1>Scenario Studio</h1><p>Compare changed-assumption calculations and generated scenario distributions — each labelled for what it is. Scenarios are illustrative, not forecasts or advice.</p></div>
 <div className="acts"><span className="chip sim">Saved for this session only</span><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">New scenario</button></div>
