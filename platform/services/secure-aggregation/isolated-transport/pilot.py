@@ -81,7 +81,8 @@ def run(artifact,out):
     if len(artifact)!=128:raise ValueError("component requires exactly128 PUBLIC artifact bytes")
     start=time.perf_counter();cases=[];runs=[]
     def check(name,response,code):
-        if response["code"]!=code:raise RuntimeError(f"{name}: expected {code}, got {response}")
+        expected_status="passed" if code in {"public_transport_delivery","identical_delivery","recipient_ready"} else "failed"
+        if response["code"]!=code or response["status"]!=expected_status:raise RuntimeError(f"{name}: expected {code}/{expected_status}, got {response}")
         cases.append({"name":name,"status":response["status"],"code":code})
     with tempfile.TemporaryDirectory(prefix="gefi-isolated-public-") as tmp:
         root=Path(tmp);credentials=root/"keys";fingerprints=certs(credentials)
@@ -89,11 +90,13 @@ def run(artifact,out):
         try:
             current=Run(root/"ordinary",credentials,fingerprints,artifact)
             current.prepare()
-            check("actual_public_delivery",current.invoke("recipient-1","release"),"public_transport_delivery")
+            delivered=current.invoke("recipient-1","release")
+            check("actual_public_delivery",delivered,"public_transport_delivery")
+            if base64.b64decode(delivered["artifact"],validate=True)!=artifact or delivered["artifactDigest"]!=sha(artifact):raise RuntimeError("actual delivered artifact differs")
             retry=current.invoke("recipient-1","release");check("identical_public_delivery_retry",retry,"public_transport_delivery")
-            if not retry["retry"]:raise RuntimeError("retry not identified")
+            if not retry["retry"] or {k:v for k,v in retry.items() if k!="retry"}!={k:v for k,v in delivered.items() if k!="retry"}:raise RuntimeError("retry bytes or identity changed")
             check("identical_participant_delivery",current.invoke("participant-1","contribute"),"identical_delivery")
-            check("changed_artifact_same_identity",current.invoke("participant-1","contribute",artifact=b'\x00'*128),"immutable_delivery_conflict")
+            check("changed_artifact_same_identity",current.invoke("participant-1","contribute",artifact=bytes([artifact[0]^1])+artifact[1:]),"immutable_delivery_conflict")
             check("role_impersonation",current.invoke("participant-2","contribute",claimed="participant-1"),"role_impersonation")
             check("unenrolled_ca_signed_peer",current.invoke("unenrolled","contribute",claimed="participant-1"),"unenrolled_or_revoked_peer")
             check("participant_cannot_release",current.invoke("participant-1","release"),"role_operation_denied")
