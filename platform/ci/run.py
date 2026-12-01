@@ -138,6 +138,8 @@ def python_tests():
     sys.path.insert(0, str(ROOT / "ci"))
     sys.path.insert(0, str(ROOT / "services/contracts"))
     suite = unittest.TestSuite([unittest.defaultTestLoader.discover(str(ROOT / "ci/tests")), unittest.defaultTestLoader.discover(str(ROOT / "services/contracts/tests"), top_level_dir=str(ROOT / "services/contracts/tests"))])
+    federation = ROOT / "services/fl-coordinator"
+    suite.addTests(unittest.defaultTestLoader.discover(str(federation), pattern="test_simulation_boundary.py", top_level_dir=str(federation)))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     failures = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
     skipped = len(result.skipped) + len(result.expectedFailures)
@@ -190,8 +192,8 @@ def contracts():
                     if old is None: os.environ.pop("TEST_ZK_VERIFIER_URL", None)
                     else: os.environ["TEST_ZK_VERIFIER_URL"] = old
                 raw = json.loads(output.read_text())
-                value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"], raw["numPendingTests"])
-                checks.append({"name": "live-typescript-rust", "status": test_status(code, value), "counts": value, "scope": "actual HTTP conformance; verifier remains a simulation"})
+                value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"], raw["numPendingTests"] + raw.get("numTodoTests", 0))
+                checks.append({"name": "live-typescript-rust", "status": test_status(code, value), "counts": value, "scope": "live v1 HTTP unavailable and invalid-request envelopes"})
         except (OSError, ValueError, RuntimeError) as error:
             checks.append({"name": "live-typescript-rust", "status": "failed", "counts": counts(0, 0), "reason": type(error).__name__})
         finally:
@@ -215,8 +217,11 @@ def release():
 def research():
     sys.path.insert(0, str(ROOT / "services/fl-coordinator"))
     from coordinator import run_round
-    results = [run_round(num_clients=3, seed=seed) for seed in range(10)]
-    passed = sum(0 <= row["accuracy"] <= 1 and len(row["update_commitments"]) == 3 for row in results)
+    results = [run_round(num_clients=3, seed=seed, simulation=True) for seed in range(10)]
+    passed = sum(0 <= row["accuracy"] <= 1 and len(row["update_commitments"]) == 3
+                 and row["simulation"] is True and row["proof_verified"] is False
+                 and row["private_aggregation"] is False and row["differential_privacy"] == "unavailable"
+                 for row in results)
     value = counts(len(results), passed, len(results) - passed)
     # Only synthetic aggregate metrics; never publish updates, datasets or witnesses.
     return write_report("research", [{"name": "synthetic-fedavg-seeds", "status": test_status(0, value), "counts": value,
