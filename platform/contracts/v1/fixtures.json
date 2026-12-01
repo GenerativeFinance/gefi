@@ -1,0 +1,1559 @@
+[
+  {
+    "name": "client",
+    "schema": "ClientVerifyRequest",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "aggregation",
+    "schema": "AggregationVerifyRequest",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "roundId": "round-1",
+      "aggregateCommitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "cohortSize": 3,
+      "minCohortSize": 3,
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "result",
+    "schema": "VerifyResult",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "verified": false,
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "detail": "stub_mismatch"
+    }
+  },
+  {
+    "name": "error",
+    "schema": "ServiceError",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "error": {
+        "code": "invalid_payload",
+        "message": "invalid request"
+      }
+    }
+  },
+  {
+    "name": "statement",
+    "schema": "PublicStatement",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "relation": "fzknum-1.0.0",
+      "weight": "8",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        }
+      ],
+      "output": "9"
+    }
+  },
+  {
+    "name": "manifest",
+    "schema": "ProofManifest",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "kind": "client_update",
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sequence": "18446744073709551615",
+      "statement": {
+        "schemaVersion": "gefi.contracts.v1",
+        "relation": "fzknum-1.0.0",
+        "weight": "8",
+        "clients": [
+          {
+            "x": "16",
+            "y": "16",
+            "count": 1
+          },
+          {
+            "x": "-8",
+            "y": "-16",
+            "count": 2
+          },
+          {
+            "x": "24",
+            "y": "8",
+            "count": 1
+          }
+        ],
+        "output": "9"
+      }
+    }
+  },
+  {
+    "name": "evidence",
+    "schema": "Evidence",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "run-1",
+      "status": "not_run",
+      "sourceRevision": "0000000000000000000000000000000000000000"
+    }
+  },
+  {
+    "name": "evidence-manifest",
+    "schema": "Evidence",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "run-1",
+      "status": "inconclusive",
+      "sourceRevision": "ffffffffffffffffffffffffffffffffffffffff",
+      "manifest": {
+        "schemaVersion": "gefi.contracts.v1",
+        "kind": "client_update",
+        "prover": "deterministic_stub",
+        "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+        "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": "18446744073709551615",
+        "statement": {
+          "schemaVersion": "gefi.contracts.v1",
+          "relation": "fzknum-1.0.0",
+          "weight": "8",
+          "clients": [
+            {
+              "x": "16",
+              "y": "16",
+              "count": 1
+            },
+            {
+              "x": "-8",
+              "y": "-16",
+              "count": 2
+            },
+            {
+              "x": "24",
+              "y": "8",
+              "count": 1
+            }
+          ],
+          "output": "9"
+        }
+      },
+      "reason": "stub only"
+    }
+  },
+  {
+    "name": "i64-min",
+    "schema": "Int64",
+    "valid": true,
+    "value": "-9223372036854775808"
+  },
+  {
+    "name": "i64-max",
+    "schema": "Int64",
+    "valid": true,
+    "value": "9223372036854775807"
+  },
+  {
+    "name": "i64-zero",
+    "schema": "Int64",
+    "valid": true,
+    "value": "0"
+  },
+  {
+    "name": "i64-over-safe",
+    "schema": "Int64",
+    "valid": true,
+    "value": "9007199254740993"
+  },
+  {
+    "name": "u64-max",
+    "schema": "Uint64",
+    "valid": true,
+    "value": "18446744073709551615"
+  },
+  {
+    "name": "u64-zero",
+    "schema": "Uint64",
+    "valid": true,
+    "value": "0"
+  },
+  {
+    "name": "version-0",
+    "schema": "ClientVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "v2",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "unknown-field-0",
+    "schema": "ClientVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "extra": true
+    }
+  },
+  {
+    "name": "absent-version-0",
+    "schema": "ClientVerifyRequest",
+    "valid": false,
+    "value": {
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "version-1",
+    "schema": "AggregationVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "v2",
+      "roundId": "round-1",
+      "aggregateCommitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "cohortSize": 3,
+      "minCohortSize": 3,
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "unknown-field-1",
+    "schema": "AggregationVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "roundId": "round-1",
+      "aggregateCommitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "cohortSize": 3,
+      "minCohortSize": 3,
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "extra": true
+    }
+  },
+  {
+    "name": "absent-version-1",
+    "schema": "AggregationVerifyRequest",
+    "valid": false,
+    "value": {
+      "roundId": "round-1",
+      "aggregateCommitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "cohortSize": 3,
+      "minCohortSize": 3,
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "version-2",
+    "schema": "VerifyResult",
+    "valid": false,
+    "value": {
+      "schemaVersion": "v2",
+      "verified": false,
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "detail": "stub_mismatch"
+    }
+  },
+  {
+    "name": "unknown-field-2",
+    "schema": "VerifyResult",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "verified": false,
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "detail": "stub_mismatch",
+      "extra": true
+    }
+  },
+  {
+    "name": "absent-version-2",
+    "schema": "VerifyResult",
+    "valid": false,
+    "value": {
+      "verified": false,
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "detail": "stub_mismatch"
+    }
+  },
+  {
+    "name": "version-3",
+    "schema": "ServiceError",
+    "valid": false,
+    "value": {
+      "schemaVersion": "v2",
+      "error": {
+        "code": "invalid_payload",
+        "message": "invalid request"
+      }
+    }
+  },
+  {
+    "name": "unknown-field-3",
+    "schema": "ServiceError",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "error": {
+        "code": "invalid_payload",
+        "message": "invalid request"
+      },
+      "extra": true
+    }
+  },
+  {
+    "name": "absent-version-3",
+    "schema": "ServiceError",
+    "valid": false,
+    "value": {
+      "error": {
+        "code": "invalid_payload",
+        "message": "invalid request"
+      }
+    }
+  },
+  {
+    "name": "version-4",
+    "schema": "PublicStatement",
+    "valid": false,
+    "value": {
+      "schemaVersion": "v2",
+      "relation": "fzknum-1.0.0",
+      "weight": "8",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        }
+      ],
+      "output": "9"
+    }
+  },
+  {
+    "name": "unknown-field-4",
+    "schema": "PublicStatement",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "relation": "fzknum-1.0.0",
+      "weight": "8",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        }
+      ],
+      "output": "9",
+      "extra": true
+    }
+  },
+  {
+    "name": "absent-version-4",
+    "schema": "PublicStatement",
+    "valid": false,
+    "value": {
+      "relation": "fzknum-1.0.0",
+      "weight": "8",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        }
+      ],
+      "output": "9"
+    }
+  },
+  {
+    "name": "version-5",
+    "schema": "ProofManifest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "v2",
+      "kind": "client_update",
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sequence": "18446744073709551615",
+      "statement": {
+        "schemaVersion": "gefi.contracts.v1",
+        "relation": "fzknum-1.0.0",
+        "weight": "8",
+        "clients": [
+          {
+            "x": "16",
+            "y": "16",
+            "count": 1
+          },
+          {
+            "x": "-8",
+            "y": "-16",
+            "count": 2
+          },
+          {
+            "x": "24",
+            "y": "8",
+            "count": 1
+          }
+        ],
+        "output": "9"
+      }
+    }
+  },
+  {
+    "name": "unknown-field-5",
+    "schema": "ProofManifest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "kind": "client_update",
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sequence": "18446744073709551615",
+      "statement": {
+        "schemaVersion": "gefi.contracts.v1",
+        "relation": "fzknum-1.0.0",
+        "weight": "8",
+        "clients": [
+          {
+            "x": "16",
+            "y": "16",
+            "count": 1
+          },
+          {
+            "x": "-8",
+            "y": "-16",
+            "count": 2
+          },
+          {
+            "x": "24",
+            "y": "8",
+            "count": 1
+          }
+        ],
+        "output": "9"
+      },
+      "extra": true
+    }
+  },
+  {
+    "name": "absent-version-5",
+    "schema": "ProofManifest",
+    "valid": false,
+    "value": {
+      "kind": "client_update",
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sequence": "18446744073709551615",
+      "statement": {
+        "schemaVersion": "gefi.contracts.v1",
+        "relation": "fzknum-1.0.0",
+        "weight": "8",
+        "clients": [
+          {
+            "x": "16",
+            "y": "16",
+            "count": 1
+          },
+          {
+            "x": "-8",
+            "y": "-16",
+            "count": 2
+          },
+          {
+            "x": "24",
+            "y": "8",
+            "count": 1
+          }
+        ],
+        "output": "9"
+      }
+    }
+  },
+  {
+    "name": "version-6",
+    "schema": "Evidence",
+    "valid": false,
+    "value": {
+      "schemaVersion": "v2",
+      "runId": "run-1",
+      "status": "not_run",
+      "sourceRevision": "0000000000000000000000000000000000000000"
+    }
+  },
+  {
+    "name": "unknown-field-6",
+    "schema": "Evidence",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "run-1",
+      "status": "not_run",
+      "sourceRevision": "0000000000000000000000000000000000000000",
+      "extra": true
+    }
+  },
+  {
+    "name": "absent-version-6",
+    "schema": "Evidence",
+    "valid": false,
+    "value": {
+      "runId": "run-1",
+      "status": "not_run",
+      "sourceRevision": "0000000000000000000000000000000000000000"
+    }
+  },
+  {
+    "name": "version-7",
+    "schema": "Evidence",
+    "valid": false,
+    "value": {
+      "schemaVersion": "v2",
+      "runId": "run-1",
+      "status": "inconclusive",
+      "sourceRevision": "ffffffffffffffffffffffffffffffffffffffff",
+      "manifest": {
+        "schemaVersion": "gefi.contracts.v1",
+        "kind": "client_update",
+        "prover": "deterministic_stub",
+        "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+        "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": "18446744073709551615",
+        "statement": {
+          "schemaVersion": "gefi.contracts.v1",
+          "relation": "fzknum-1.0.0",
+          "weight": "8",
+          "clients": [
+            {
+              "x": "16",
+              "y": "16",
+              "count": 1
+            },
+            {
+              "x": "-8",
+              "y": "-16",
+              "count": 2
+            },
+            {
+              "x": "24",
+              "y": "8",
+              "count": 1
+            }
+          ],
+          "output": "9"
+        }
+      },
+      "reason": "stub only"
+    }
+  },
+  {
+    "name": "unknown-field-7",
+    "schema": "Evidence",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "run-1",
+      "status": "inconclusive",
+      "sourceRevision": "ffffffffffffffffffffffffffffffffffffffff",
+      "manifest": {
+        "schemaVersion": "gefi.contracts.v1",
+        "kind": "client_update",
+        "prover": "deterministic_stub",
+        "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+        "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": "18446744073709551615",
+        "statement": {
+          "schemaVersion": "gefi.contracts.v1",
+          "relation": "fzknum-1.0.0",
+          "weight": "8",
+          "clients": [
+            {
+              "x": "16",
+              "y": "16",
+              "count": 1
+            },
+            {
+              "x": "-8",
+              "y": "-16",
+              "count": 2
+            },
+            {
+              "x": "24",
+              "y": "8",
+              "count": 1
+            }
+          ],
+          "output": "9"
+        }
+      },
+      "reason": "stub only",
+      "extra": true
+    }
+  },
+  {
+    "name": "absent-version-7",
+    "schema": "Evidence",
+    "valid": false,
+    "value": {
+      "runId": "run-1",
+      "status": "inconclusive",
+      "sourceRevision": "ffffffffffffffffffffffffffffffffffffffff",
+      "manifest": {
+        "schemaVersion": "gefi.contracts.v1",
+        "kind": "client_update",
+        "prover": "deterministic_stub",
+        "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+        "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": "18446744073709551615",
+        "statement": {
+          "schemaVersion": "gefi.contracts.v1",
+          "relation": "fzknum-1.0.0",
+          "weight": "8",
+          "clients": [
+            {
+              "x": "16",
+              "y": "16",
+              "count": 1
+            },
+            {
+              "x": "-8",
+              "y": "-16",
+              "count": 2
+            },
+            {
+              "x": "24",
+              "y": "8",
+              "count": 1
+            }
+          ],
+          "output": "9"
+        }
+      },
+      "reason": "stub only"
+    }
+  },
+  {
+    "name": "snake-case",
+    "schema": "ClientVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "public_inputs_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "name": "uppercase-hash",
+    "schema": "ClientVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "publicInputsHash": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "short-hash",
+    "schema": "ClientVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "unsafe-uri",
+    "schema": "ClientVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "javascript:alert(1)"
+    }
+  },
+  {
+    "name": "null-uri",
+    "schema": "ClientVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": null
+    }
+  },
+  {
+    "name": "lossy-count",
+    "schema": "AggregationVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "roundId": "round-1",
+      "aggregateCommitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "cohortSize": 9007199254740992,
+      "minCohortSize": 3,
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "bool-count",
+    "schema": "AggregationVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "roundId": "round-1",
+      "aggregateCommitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "cohortSize": true,
+      "minCohortSize": 3,
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "zero-cohort",
+    "schema": "AggregationVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "roundId": "round-1",
+      "aggregateCommitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "cohortSize": 3,
+      "minCohortSize": 0,
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "fraction-count",
+    "schema": "AggregationVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "roundId": "round-1",
+      "aggregateCommitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "cohortSize": 2.5,
+      "minCohortSize": 3,
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "unknown-prover",
+    "schema": "VerifyResult",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "verified": false,
+      "prover": "ezkl_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "detail": "stub_mismatch"
+    }
+  },
+  {
+    "name": "string-boolean",
+    "schema": "VerifyResult",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "verified": "true",
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "detail": "stub_mismatch"
+    }
+  },
+  {
+    "name": "missing-result-uri",
+    "schema": "VerifyResult",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "verified": false,
+      "prover": "deterministic_stub",
+      "detail": "stub_mismatch"
+    }
+  },
+  {
+    "name": "snake-result",
+    "schema": "VerifyResult",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "verified": false,
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "detail": "stub_mismatch",
+      "proof_uri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "string-error",
+    "schema": "ServiceError",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "error": "bad"
+    }
+  },
+  {
+    "name": "unknown-error",
+    "schema": "ServiceError",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "error": {
+        "code": "new_error",
+        "message": "bad"
+      }
+    }
+  },
+  {
+    "name": "input-bound",
+    "schema": "PublicStatement",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "relation": "fzknum-1.0.0",
+      "weight": "33",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        }
+      ],
+      "output": "9"
+    }
+  },
+  {
+    "name": "output-bound",
+    "schema": "PublicStatement",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "relation": "fzknum-1.0.0",
+      "weight": "8",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        }
+      ],
+      "output": "81"
+    }
+  },
+  {
+    "name": "empty-roster",
+    "schema": "PublicStatement",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "relation": "fzknum-1.0.0",
+      "weight": "8",
+      "clients": [],
+      "output": "9"
+    }
+  },
+  {
+    "name": "roster-size",
+    "schema": "PublicStatement",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "relation": "fzknum-1.0.0",
+      "weight": "8",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        },
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        }
+      ],
+      "output": "9"
+    }
+  },
+  {
+    "name": "numeric-u64",
+    "schema": "ProofManifest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "kind": "client_update",
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sequence": 9007199254740992,
+      "statement": {
+        "schemaVersion": "gefi.contracts.v1",
+        "relation": "fzknum-1.0.0",
+        "weight": "8",
+        "clients": [
+          {
+            "x": "16",
+            "y": "16",
+            "count": 1
+          },
+          {
+            "x": "-8",
+            "y": "-16",
+            "count": 2
+          },
+          {
+            "x": "24",
+            "y": "8",
+            "count": 1
+          }
+        ],
+        "output": "9"
+      }
+    }
+  },
+  {
+    "name": "null-optional",
+    "schema": "ProofManifest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "kind": "client_update",
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sequence": "18446744073709551615",
+      "statement": null
+    }
+  },
+  {
+    "name": "unknown-status",
+    "schema": "Evidence",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "run-1",
+      "status": "success",
+      "sourceRevision": "0000000000000000000000000000000000000000"
+    }
+  },
+  {
+    "name": "Int64-invalid-0",
+    "schema": "Int64",
+    "valid": false,
+    "value": "-0"
+  },
+  {
+    "name": "Int64-invalid-1",
+    "schema": "Int64",
+    "valid": false,
+    "value": "01"
+  },
+  {
+    "name": "Int64-invalid-2",
+    "schema": "Int64",
+    "valid": false,
+    "value": "+1"
+  },
+  {
+    "name": "Int64-invalid-3",
+    "schema": "Int64",
+    "valid": false,
+    "value": "1.0"
+  },
+  {
+    "name": "Int64-invalid-4",
+    "schema": "Int64",
+    "valid": false,
+    "value": "1e3"
+  },
+  {
+    "name": "Int64-invalid-5",
+    "schema": "Int64",
+    "valid": false,
+    "value": "9223372036854775808"
+  },
+  {
+    "name": "Int64-invalid-6",
+    "schema": "Int64",
+    "valid": false,
+    "value": "-9223372036854775809"
+  },
+  {
+    "name": "Int64-invalid-7",
+    "schema": "Int64",
+    "valid": false,
+    "value": 9007199254740992
+  },
+  {
+    "name": "Int64-invalid-8",
+    "schema": "Int64",
+    "valid": false,
+    "value": true
+  },
+  {
+    "name": "Int64-invalid-9",
+    "schema": "Int64",
+    "valid": false,
+    "value": null
+  },
+  {
+    "name": "Uint64-invalid-0",
+    "schema": "Uint64",
+    "valid": false,
+    "value": "-1"
+  },
+  {
+    "name": "Uint64-invalid-1",
+    "schema": "Uint64",
+    "valid": false,
+    "value": "18446744073709551616"
+  },
+  {
+    "name": "Uint64-invalid-2",
+    "schema": "Uint64",
+    "valid": false,
+    "value": 18446744073709551615
+  },
+  {
+    "name": "Uint64-invalid-3",
+    "schema": "Uint64",
+    "valid": false,
+    "value": "00"
+  },
+  {
+    "name": "integral-json-number",
+    "schema": "AggregationVerifyRequest",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "roundId": "round-1",
+      "aggregateCommitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "cohortSize": 3.0,
+      "minCohortSize": 3,
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "integral-statement-count",
+    "schema": "PublicStatement",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "relation": "fzknum-1.0.0",
+      "weight": "8",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1.0
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        }
+      ],
+      "output": "9"
+    }
+  },
+  {
+    "name": "client-newline",
+    "schema": "ClientVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "aggregation-newline",
+    "schema": "AggregationVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "roundId": "round\n",
+      "aggregateCommitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "cohortSize": 3,
+      "minCohortSize": 3,
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "manifest-newline",
+    "schema": "ProofManifest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "kind": "client_update",
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sequence": "1\n",
+      "statement": {
+        "schemaVersion": "gefi.contracts.v1",
+        "relation": "fzknum-1.0.0",
+        "weight": "8",
+        "clients": [
+          {
+            "x": "16",
+            "y": "16",
+            "count": 1
+          },
+          {
+            "x": "-8",
+            "y": "-16",
+            "count": 2
+          },
+          {
+            "x": "24",
+            "y": "8",
+            "count": 1
+          }
+        ],
+        "output": "9"
+      }
+    }
+  },
+  {
+    "name": "statement-newline",
+    "schema": "PublicStatement",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "relation": "fzknum-1.0.0",
+      "weight": "1\n",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        }
+      ],
+      "output": "9"
+    }
+  },
+  {
+    "name": "evidence-newline",
+    "schema": "Evidence",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "run-1",
+      "status": "not_run",
+      "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+    }
+  },
+  {
+    "name": "statement-bound--32",
+    "schema": "PublicStatement",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "relation": "fzknum-1.0.0",
+      "weight": "-32",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        }
+      ],
+      "output": "9"
+    }
+  },
+  {
+    "name": "statement-bound-32",
+    "schema": "PublicStatement",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "relation": "fzknum-1.0.0",
+      "weight": "32",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        }
+      ],
+      "output": "9"
+    }
+  },
+  {
+    "name": "statement-bound--80",
+    "schema": "PublicStatement",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "relation": "fzknum-1.0.0",
+      "weight": "8",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        }
+      ],
+      "output": "-80"
+    }
+  },
+  {
+    "name": "statement-bound-80",
+    "schema": "PublicStatement",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "relation": "fzknum-1.0.0",
+      "weight": "8",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        }
+      ],
+      "output": "80"
+    }
+  },
+  {
+    "name": "aggregation-bound-4294967295",
+    "schema": "AggregationVerifyRequest",
+    "valid": true,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "roundId": "round-1",
+      "aggregateCommitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "cohortSize": 4294967295,
+      "minCohortSize": 3,
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "statement-bad-bound--33",
+    "schema": "PublicStatement",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "relation": "fzknum-1.0.0",
+      "weight": "-33",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        }
+      ],
+      "output": "9"
+    }
+  },
+  {
+    "name": "statement-bad-bound--81",
+    "schema": "PublicStatement",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "relation": "fzknum-1.0.0",
+      "weight": "8",
+      "clients": [
+        {
+          "x": "16",
+          "y": "16",
+          "count": 1
+        },
+        {
+          "x": "-8",
+          "y": "-16",
+          "count": 2
+        },
+        {
+          "x": "24",
+          "y": "8",
+          "count": 1
+        }
+      ],
+      "output": "-81"
+    }
+  },
+  {
+    "name": "aggregation-bad-bound-4294967296",
+    "schema": "AggregationVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "roundId": "round-1",
+      "aggregateCommitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "cohortSize": 4294967296,
+      "minCohortSize": 3,
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "aggregation-bad-bound-3",
+    "schema": "AggregationVerifyRequest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "roundId": "round-1",
+      "aggregateCommitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "cohortSize": "3",
+      "minCohortSize": 3,
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json"
+    }
+  },
+  {
+    "name": "manifest-bad-bound--0",
+    "schema": "ProofManifest",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "kind": "client_update",
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "publicInputsHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "modelVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sequence": "-0",
+      "statement": {
+        "schemaVersion": "gefi.contracts.v1",
+        "relation": "fzknum-1.0.0",
+        "weight": "8",
+        "clients": [
+          {
+            "x": "16",
+            "y": "16",
+            "count": 1
+          },
+          {
+            "x": "-8",
+            "y": "-16",
+            "count": 2
+          },
+          {
+            "x": "24",
+            "y": "8",
+            "count": 1
+          }
+        ],
+        "output": "9"
+      }
+    }
+  },
+  {
+    "name": "non-ascii-detail",
+    "schema": "VerifyResult",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "verified": false,
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "detail": "\u00e9"
+    }
+  },
+  {
+    "name": "control-detail",
+    "schema": "VerifyResult",
+    "valid": false,
+    "value": {
+      "schemaVersion": "gefi.contracts.v1",
+      "verified": false,
+      "prover": "deterministic_stub",
+      "proofUri": "r2://gefi-proofs/client/aaaaaaaa/proof.json",
+      "detail": "bad\nmessage"
+    }
+  }
+]

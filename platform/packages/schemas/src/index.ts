@@ -23,3 +23,5 @@ export const PUBLIC_PRIVACY_CLAIM =
   "The released model is subject to an explicitly tracked (ε,δ)-differential " +
   "privacy guarantee under the documented threat model. Zero-knowledge proofs " +
   "attest to protocol compliance; they do not by themselves make underlying data private.";
+
+export * from "./service-contracts";
