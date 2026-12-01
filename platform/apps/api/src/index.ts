@@ -1,3 +1,4 @@
+import {registerCashRoutes,type CashRunOptions} from "./cash-routes.js";
 import {registerGroundedRoutes,type GroundedOptions} from "./generative/routes.js";
 import {registerBillingRoutes,type BillingOptions} from "./billing.js";
 import {registerGovernanceRoutes,type GovernanceAdapter} from "./governance.js";
@@ -31,7 +32,7 @@ export type AppEnv = {
   };
 };
 
-export function createApp(source: Repository | MemoryStore, tenantId: string | null = null, security?: ApiSecurity, acceptance?: AcceptanceOptions, governance?:GovernanceAdapter, billing?:BillingOptions, grounded?:GroundedOptions) {
+export function createApp(source: Repository | MemoryStore, tenantId: string | null = null, security?: ApiSecurity, acceptance?: AcceptanceOptions, governance?:GovernanceAdapter, billing?:BillingOptions, grounded?:GroundedOptions, cash?:CashRunOptions) {
   const repository = "transaction" in source ? source : memoryRepository(source);
   tenantId = tenantId?.toLowerCase() ?? null;
   if (repository.kind === "postgres" && !tenantId) throw new Error("tenant_required");
@@ -75,7 +76,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if(c.req.path.startsWith("/v1/financial/")||c.req.path==="/v1/ai/tools/project_cash"||managedAcceptance||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
@@ -184,6 +185,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     }
     if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
     if (!store.scenarios.some(s => s.id === parsed.data.scenarioId && s.modelId === modelId)) return c.json({ error: "not_found" }, 404);
+    if(!demo)return c.json({error:"exact_cash_context_required",replacement:"/v1/financial/cash-runs"},409);
     const warnings = validateModelAssumptions(parsed.data);
     const result = runRunwayCalculation(parsed.data);
     result.warnings = [...warnings, ...result.warnings];
@@ -223,6 +225,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
 
   // --- AI tools ---
   app.use("/v1/ai/*", bodyLimit({maxSize:256*1024,onError:(c)=>c.json({error:"tool_payload_too_large"},413)}));
+  registerCashRoutes(app,repository,tenantId,cash);
   registerGroundedRoutes(app,repository,tenantId,grounded);
   registerBillingRoutes(app,repository,tenantId,billing);
   registerGovernanceRoutes(app,repository,tenantId,governance);

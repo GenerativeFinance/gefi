@@ -82,6 +82,7 @@ export function registerToolRoutes(app:Hono<AppEnv>,demo:boolean,tenantId:string
    const output=artifact(store,model!,'export',actor);audit(store,model!.organizationId,actor,'ai.export.created',output.id,{sha256:output.sha256,modelVersion:output.modelVersion});
    return c.json({tool:name.data,ok:true,result:receipt(output)});
   }
+  if(!demo&&['calculate_runway','build_revenue_forecast','run_scenario','generate_sensitivity_table'].includes(name.data))return c.json({ok:false,error:'exact_cash_context_required',replacement:'/v1/ai/tools/project_cash'},409);
   const result=invokeTool(name.data,args);
   if(result.ok)audit(store,model?.organizationId??tenantId??store.organizations[0]?.id??null,actor,`ai.tool.${name.data}`,result.audit.toolCallId,{ok:true,argumentHash:digest(stable(args)),modelVersion:model?.version??null});
   return c.json({...result,basis:{modelVersion:model?.version??null,assumptionSource:"request_arguments"}},result.ok?200:400);
@@ -120,7 +121,7 @@ export function registerToolRoutes(app:Hono<AppEnv>,demo:boolean,tenantId:string
   return c.json(action==='apply'?change.result:change);
  });
  app.get('/v1/artifacts/:artifactId',c=>{
-  const a=c.get('store').artifacts.find(a=>a.id===c.req.param('artifactId'));if(!a)return c.json({error:'not_found'},404);
+  const a=c.get('store').artifacts.find(a=>a.id===c.req.param('artifactId'));if(!a)return c.json({error:'not_found'},404);if(a.kind==='cash_flow_v1')return c.json({error:'financial_project_scope_required'},403);
   return c.body(a.content,200,{'Content-Type':a.mediaType,'Cache-Control':'private, no-store','ETag':`"sha256-${a.sha256}"`,'X-Content-SHA256':a.sha256,'X-Content-Type-Options':'nosniff'});
  });
 }
