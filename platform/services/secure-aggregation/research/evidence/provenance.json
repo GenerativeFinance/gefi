@@ -1,0 +1,11 @@
+{
+  "integrationImplementationRevision": "f8804327e50922aa1c042bd6f9a52864d01d4609",
+  "sourceAtExecution": "uncommitted implementation with the same code as f8804327e50922aa1c042bd6f9a52864d01d4609",
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "artifacts": {
+    "measurements.json": "da38cd20180f1e52cb5ec09f097efab12ac924b880055a6791d1635c5a1c407e",
+    "upstream-report.json": "b7ef0678d90fbaa6dd12aa923dfb9e4a94178ba79b2937362732b165ff194f2d"
+  },
+  "initialInstrumentationFailure": "The first /usr/bin/time -l wrapper returned exit1 because sandboxed sysctl kern.clockrate was denied, although the native fixture emitted a successful report. The retained measurement uses a fresh fixture and the Python stdlib resource collector, with nativeExitCode0.",
+  "privateArtifacts": "SQLite authority databases, witnesses and secret keys are not included."
+}
