@@ -37,6 +37,9 @@ TEST_ACCEPTANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gef
 docker exec "$container" createdb -U gefi gefi_governance_test
 TEST_GOVERNANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_governance_test" \
   pnpm --filter @gefi/db exec vitest run tests/governance.test.ts -t 'durable scoped governance'
+docker exec "$container" createdb -U gefi gefi_identity_test
+TEST_IDENTITY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_identity_test" \
+  pnpm --filter @gefi/db exec vitest run tests/identity-composition.test.ts
 # Verify durable rows survive a database restart, as well as API process restarts.
 docker restart "$container" >/dev/null
 for attempt in $(seq 1 60); do

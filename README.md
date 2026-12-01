@@ -7,6 +7,16 @@ This repository hosts:
 3. **`infrastructure/cloudflare/`** — existing Workers (marketplace, compliance, federation stubs) kept as reference while the platform control plane evolves.
 4. **`legacy/`** — archived React/Express prototype.
 
+## Architecture and migration
+
+The [canonical platform decision](platform/docs/architecture/ADR-0001-canonical-platform.md) assigns language, service and contract ownership.
+See its [service inventory](platform/docs/architecture/service-ownership.csv),
+[URL map](platform/docs/architecture/legacy-route-map.csv) and
+[pending migration tasks](platform/docs/architecture/migration-tasks.md).
+All new product/design work targets `platform/apps/web`; older shells are
+requirement sources. Current platform services are prototypes, not a production
+privacy or verification guarantee.
+
 ## Start here
 
 ```bash

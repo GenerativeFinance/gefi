@@ -15,6 +15,7 @@
     "lint": "turbo run lint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:auth-runtime": "node scripts/test-auth-runtime.mjs",
     "deploy:staging": "turbo run deploy -- --env staging",
     "deploy:prod": "turbo run deploy -- --env prod"
   },

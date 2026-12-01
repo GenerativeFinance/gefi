@@ -33,3 +33,22 @@ API typecheck passed, and the complete 25-test PostgreSQL/recovery gate passed w
 the additional uppercase-tenant assertion. The isolated #75 service-expectation
 change is `8e93a8b` for Session 04's #218 integration; it does not claim that the
 unconfigured optional live Rust test was executed here.
+
+## Current-main identity composition follow-up
+
+Tested source `e9454c9bb3de95f15b0b1bcaeda69e3269b1c211`, reconciled with main
+`16a759ab020c8e6ea9a305fea0384097fe40a248` while retaining original commits.
+All workspace typechecks passed, including main's accepted ES2022 web target.
+181 actual unit/schema tests and 30 actual PostgreSQL tests passed. Five new
+cases compose the actual merged #210 auth Worker source, private binding adapter
+and canonical PostgreSQL memberships for two users/organizations. GitHub HTTP
+is mocked: revocation, expiry, foreign OAuth app, outage and missing configuration
+fail closed; caller role/tenant headers cannot escalate; membership/role changes
+are reloaded. The first fixture assumed an array list and 403 foreign-resource
+response; it now asserts the existing `{items}` and non-enumerating 404 contract.
+No security assertion or production fallback was relaxed.
+
+This is Node/source composition, not a new workerd or live OAuth result. #61
+retains its operator/live identity acceptance gate even though PR #210 merged.
+[Types](issue-58-merged-types.txt), [unit](issue-58-merged-unit.txt),
+[PostgreSQL](issue-58-merged-postgres.txt).
