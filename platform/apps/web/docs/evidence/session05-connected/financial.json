@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "closing": "-927,715",
+      "reportRun": "LOCAL-RUN-b82989d6-1c29-4736-94e3-ddbee8ae6a75",
+      "validation": "passed",
+      "navigation": "same snapshot",
+      "download": "actual JSON",
+      "reload": "explicitly unavailable"
+    },
+    {
+      "width": 1024,
+      "closing": "-927,715",
+      "reportRun": "LOCAL-RUN-bd46ac3e-0f01-441a-95ea-3e2b862e50b6",
+      "validation": "passed",
+      "navigation": "same snapshot",
+      "download": "actual JSON",
+      "reload": "explicitly unavailable"
+    },
+    {
+      "width": 390,
+      "closing": "-927,715",
+      "reportRun": "LOCAL-RUN-d8f01732-bd01-48ab-b511-d7a80281d6d0",
+      "validation": "passed",
+      "navigation": "same snapshot",
+      "download": "actual JSON",
+      "reload": "explicitly unavailable"
+    }
+  ],
+  "negativePaths": [
+    "blank input",
+    "missing decision reason",
+    "persisted source unavailable",
+    "unsupported model",
+    "missing model",
+    "local run gone after reload"
+  ],
+  "errors": []
+}
