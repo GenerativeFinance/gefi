@@ -43,6 +43,9 @@ TEST_BILLING_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_b
 docker exec "$container" createdb -U gefi gefi_identity_test
 TEST_IDENTITY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_identity_test" \
   pnpm --filter @gefi/db exec vitest run tests/identity-composition.test.ts
+docker exec "$container" createdb -U gefi gefi_genuine_test
+TEST_GENUINE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_genuine_test" \
+  pnpm --filter @gefi/db exec vitest run tests/genuine-verifier.test.ts -t 'durable verifier-v2 admission and numeric scope'
 # Verify durable rows survive a database restart, as well as API process restarts.
 docker restart "$container" >/dev/null
 for attempt in $(seq 1 60); do
@@ -86,4 +89,10 @@ docker exec -i "$container" pg_restore -U gefi -d gefi_billing_restored_test --e
 TEST_BILLING_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_test" \
 RESTORE_BILLING_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_restored_test" \
   pnpm --filter @gefi/db exec vitest run tests/billing.test.ts -t 'restored billing ledger'
+docker exec "$container" pg_dump -U gefi -d gefi_genuine_test -Fc > "$artifacts/genuine.dump"
+docker exec "$container" createdb -U gefi gefi_genuine_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_genuine_restored_test --exit-on-error < "$artifacts/genuine.dump"
+TEST_GENUINE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_genuine_test" \
+RESTORE_GENUINE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_genuine_restored_test" \
+  pnpm --filter @gefi/db exec vitest run tests/genuine-verifier.test.ts -t 'restored numeric verification metadata'
 printf 'PASS: migration, restart, concurrent acceptance, tenant invariants, and restore fixture\n'

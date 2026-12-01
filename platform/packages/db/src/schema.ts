@@ -319,3 +319,13 @@ export const billingEvents=pgTable("billing_events",{
 export const billingLedger=pgTable("billing_ledger",{
  id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),operationId:uuid("operation_id").notNull().references(()=>billingOperations.id),subscriptionId:uuid("subscription_id").notNull().references(()=>billingSubscriptions.id),kind:text("kind").notNull(),providerReference:text("provider_reference").notNull(),invoiceReference:text("invoice_reference"),amount:integer("amount").notNull(),currency:text("currency").notNull(),units:integer("units").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
 },t=>({receipt:uniqueIndex("billing_money_receipt").on(t.kind,t.providerReference)}));
+
+export const verifierAdmissions=pgTable("verifier_admissions",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),roundId:uuid("round_id").notNull().references(()=>trainingRounds.id),modelId:uuid("model_id").notNull().references(()=>models.id),subject:text("subject").notNull(),applicationHash:text("application_hash").notNull(),request:jsonb("request").notNull(),expiresAt:timestamp("expires_at",{withTimezone:true}).notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
+export const numericVerifications=pgTable("numeric_verifications",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),admissionId:uuid("admission_id").notNull().references(()=>verifierAdmissions.id),status:text("status").notNull(),result:jsonb("result").notNull(),observation:jsonb("observation"),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
+export const verifierRevocations=pgTable("verifier_revocations",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),admissionId:uuid("admission_id").notNull().unique().references(()=>verifierAdmissions.id),reason:text("reason").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
