@@ -63,3 +63,28 @@ when available, wire the authorized #82 adapter and execute #88's persisted
 restart/reopen path with #83 decisions. Keep the public legacy API demo separate
 until its authentication/runtime contract is accepted. This pass is not production
 readiness or full M8 acceptance; the remaining specific gaps above stay open.
+
+
+## Delivery refresh after the original base merged
+
+PR #215 reached main at `7a358090812121d4aaafc89026d525c87787c955` before
+#226 merged into its old `m8-design-ui` branch. Retarget #227 to main so the shell
+and financial changes reach the canonical branch together. #229 remains based on
+#227's branch; the final module PR remains based on #229's branch.
+
+Refresh main `427e31967a1e25de2418f7724368e446018307f2` through the parent chain:
+#227 head `c48f4afe88a66a577c517bfb754deffd60b1eb8f`, #229 head
+`baa3b58ad16191f88940bce90c319ee1ccec9793`, final implementation merge
+`3ba982c63198154017864bf691b47ee3737b1e7c`. The diff from main contains only
+frontend files. `git diff --exit-code 6f674be39334c58c269c09cfa731113e05a23e81
+HEAD -- platform/apps/web/src` passes: browser-tested UI source is unchanged.
+Web25 tests, lint, typecheck and production build passed again on the refreshed
+implementation. Fresh CI is tied to the published heads, not prior runs.
+
+Main now includes the independent #65/#113 numerical core. Its
+`platform/packages/calc/NUMERICAL-CONVENTIONS.md` and `RUNWAY-HANDOFF.md` explicitly
+state that exact minor-unit strings, dates, posted points/crossings and tagged
+unavailable values cannot be cast into the legacy numeric-only calculation wire
+schema. Sessions01/02 still own the accepted shared/API mapping. Do not silently
+replace the M8 floating-point growth fixture or label it canonical parity. The
+persisted UI integration remains unavailable until that contract is accepted.
