@@ -1,0 +1,95 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  DATASETS,
+  createMetadataDraft,
+  datasetPreflight,
+  inspectEvidence,
+  metadataIdentity,
+} from "./data-workspace.ts";
+const input = {
+  name: "Example ledger",
+  owner: "Demo custodian",
+  currency: "USD",
+  columns: "amount,loan_status_12m",
+  eventTime: "2026-11-30T00:00:00Z",
+  availableTime: "2026-12-01T00:00:00Z",
+  location: "Participant-local design",
+  license: "Awaiting rights review",
+};
+test("metadata compatibility never establishes execution or an actual grant", () => {
+  assert.equal(datasetPreflight(DATASETS[0]).metadataCompatible, true);
+  assert.equal(datasetPreflight(DATASETS[0]).execution, "unavailable");
+  assert.equal(datasetPreflight(DATASETS[0], true).metadataCompatible, false);
+  for (const dataset of DATASETS.slice(1))
+    assert.equal(datasetPreflight(dataset).metadataCompatible, false);
+  assert.ok(
+    datasetPreflight(DATASETS[2]).reasons.some((reason) =>
+      reason.includes("Currency mismatch"),
+    ),
+  );
+  assert.ok(
+    datasetPreflight(DATASETS[3]).reasons.some((reason) =>
+      reason.includes("Consent"),
+    ),
+  );
+});
+test("metadata registration validates temporal availability, schema and required lineage", () => {
+  for (const changed of [
+    { name: "" },
+    { owner: "" },
+    { eventTime: "2026-02-31T00:00:00Z" },
+    { availableTime: "2025-01-01T00:00:00Z" },
+    { columns: "amount,amount" },
+    { columns: "," },
+    { currency: "JPY" },
+  ])
+    assert.equal(
+      createMetadataDraft({ ...input, ...changed }, 1).ok,
+      false,
+      JSON.stringify(changed),
+    );
+});
+test("valid metadata is a separate immutable pending record, never an approved dataset", () => {
+  const result = createMetadataDraft(input, 1);
+  assert.ok(result.ok);
+  assert.equal(result.dataset.rights, "unreviewed");
+  assert.equal(result.dataset.connection, "not_connected");
+  assert.equal(datasetPreflight(result.dataset).metadataCompatible, false);
+  assert.throws(() => {
+    result.dataset.columns.push("private");
+  }, TypeError);
+  const other = createMetadataDraft(input, 2);
+  assert.equal(
+    metadataIdentity(result.dataset),
+    metadataIdentity(other.dataset),
+  );
+  assert.equal(DATASETS[0].version, 3);
+});
+test("malformed, oversized and mismatched evidence stays distinct", () => {
+  assert.equal(inspectEvidence("bad").kind, "malformed");
+  assert.equal(inspectEvidence("x".repeat(65537)).kind, "malformed");
+  assert.equal(inspectEvidence("[]").kind, "malformed");
+  const envelope = {
+    runId: "wrong-run",
+    modelId: "MDL-0012",
+    modelVersion: "0.5",
+    statementId: "example",
+  };
+  assert.equal(inspectEvidence(JSON.stringify(envelope)).kind, "mismatched");
+});
+test("forged verified fields cannot become a successful verification result", () => {
+  const result = inspectEvidence(
+    JSON.stringify({
+      runId: "FR-118",
+      modelId: "MDL-0012",
+      modelVersion: "0.5",
+      statementId: "fake",
+      verified: true,
+      status: "verified",
+      valid: true,
+    }),
+  );
+  assert.equal(result.kind, "verifier_unavailable");
+  assert.match(result.message, /cannot establish proof validity/);
+});

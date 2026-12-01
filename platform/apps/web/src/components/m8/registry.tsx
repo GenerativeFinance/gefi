@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import Form from "next/form";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import {
   readRegistry,
   MODELS,
@@ -14,12 +16,14 @@ export function Registry({
   query: RegistryQuery;
   source: string;
 }) {
+  const router=useRouter();
+  useEffect(()=>{if(document.activeElement!==input.current)setSearch(query.q??"");},[query.q]);
   const result = readRegistry(source, query);
   const [search, setSearch] = useState(query.q ?? "");
   const input = useRef<HTMLInputElement>(null);
   return (
     <section className="col" aria-label="Model registry records">
-      <form noValidate action="/models" method="get" className="row">
+      <Form noValidate action="/models" className="row">
         <label className="col sm">
           Workspace source
           <select className="btn" name="source" defaultValue={source}>
@@ -47,6 +51,7 @@ export function Registry({
             onClick={() => {
               setSearch("");
               input.current?.focus();
+                router.push("/models?"+new URLSearchParams({source,class:query.class??"",project:query.project??"",sort:query.sort??"id"}).toString());
             }}
           >
             Clear model search
@@ -94,7 +99,8 @@ export function Registry({
         <Link className="btn" href="/models">
           Reset filters
         </Link>
-      </form>
+      </Form>
+      <p className="sm mu">Applied search: {query.q || "all models"}. Choose Apply filters to commit typed changes; clearing applies immediately.</p>
       {result.kind === "unavailable" ? (
         <StatePanel
           title="Persisted registry unavailable"

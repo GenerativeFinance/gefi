@@ -1,0 +1,257 @@
+export type DatasetVersion = Readonly<{
+  id: string;
+  version: number;
+  name: string;
+  owner: string;
+  currency: "USD" | "EUR";
+  columns: readonly string[];
+  eventTime: string;
+  availableTime: string;
+  connection:
+    "fixture_ready" | "fixture_stale" | "fixture_offline" | "not_connected";
+  purpose: "credit_research_training" | "research_only" | "pending_review";
+  rights: "fixture_permission" | "missing_consent" | "unreviewed";
+  source: "demo_fixture" | "local_metadata_draft";
+  location: string;
+  license: string;
+}>;
+export const DATASETS: readonly DatasetVersion[] = [
+  {
+    id: "DS-0102",
+    version: 3,
+    name: "SME repayment ledger",
+    owner: "Harbor Credit Union (demo)",
+    currency: "USD",
+    columns: ["amount", "loan_status_12m"],
+    eventTime: "2026-11-17T00:00:00Z",
+    availableTime: "2026-11-18T00:00:00Z",
+    connection: "fixture_ready",
+    purpose: "credit_research_training",
+    rights: "fixture_permission",
+    source: "demo_fixture",
+    location: "Participant-local (design intent)",
+    license: "LIC-D-0102 · fixture, compute-only",
+  },
+  {
+    id: "DS-0108",
+    version: 5,
+    name: "Fjord SME loan book",
+    owner: "Fjord Savings Bank (demo)",
+    currency: "USD",
+    columns: ["amount", "loan_status_12m"],
+    eventTime: "2026-11-28T00:00:00Z",
+    availableTime: "2026-11-28T01:00:00Z",
+    connection: "fixture_stale",
+    purpose: "research_only",
+    rights: "fixture_permission",
+    source: "demo_fixture",
+    location: "Hosted connector (fixture)",
+    license: "Compute-only research fixture; training permission unconfirmed",
+  },
+  {
+    id: "DS-0111",
+    version: 2,
+    name: "Lakeside co-op loans",
+    owner: "Lakeside Co-op (demo)",
+    currency: "EUR",
+    columns: ["amount"],
+    eventTime: "2026-11-25T00:00:00Z",
+    availableTime: "2026-11-26T00:00:00Z",
+    connection: "fixture_ready",
+    purpose: "research_only",
+    rights: "fixture_permission",
+    source: "demo_fixture",
+    location: "Participant-local (design intent)",
+    license: "Research fixture; training permission unconfirmed",
+  },
+  {
+    id: "DS-0115",
+    version: 1,
+    name: "Meridian SME ledger",
+    owner: "Meridian Lending (demo)",
+    currency: "USD",
+    columns: ["amount", "loan_status_12m"],
+    eventTime: "2026-11-29T00:00:00Z",
+    availableTime: "2026-11-30T00:00:00Z",
+    connection: "fixture_offline",
+    purpose: "research_only",
+    rights: "missing_consent",
+    source: "demo_fixture",
+    location: "Offline connector (fixture)",
+    license: "Consent record missing",
+  },
+];
+export function datasetKey(dataset: DatasetVersion) {
+  return `${dataset.id}@${dataset.version}`;
+}
+export function datasetPreflight(
+  dataset: DatasetVersion,
+  proofRequired = false,
+) {
+  const reasons: string[] = [];
+  if (dataset.currency !== "USD")
+    reasons.push(
+      "Currency mismatch: prototype classifier expects USD; no conversion was applied.",
+    );
+  if (!dataset.columns.includes("loan_status_12m"))
+    reasons.push("Schema mismatch: loan_status_12m is missing.");
+  if (dataset.purpose !== "credit_research_training")
+    reasons.push("Training purpose is not approved in this metadata.");
+  if (dataset.rights !== "fixture_permission")
+    reasons.push(
+      "Consent or rights review is missing; a metadata draft grants no access.",
+    );
+  if (dataset.connection !== "fixture_ready")
+    reasons.push(
+      `Connection is ${dataset.connection.replaceAll("_", " ")}; readiness is not established.`,
+    );
+  if (proofRequired)
+    reasons.push(
+      "MDL-0012 training is not supported by the standalone bounded proof relation.",
+    );
+  return {
+    metadataCompatible: reasons.length === 0,
+    reasons,
+    execution: "unavailable" as const,
+  };
+}
+export type MetadataDraftInput = {
+  name: string;
+  owner: string;
+  currency: string;
+  columns: string;
+  eventTime: string;
+  availableTime: string;
+  location: string;
+  license: string;
+};
+export function createMetadataDraft(
+  input: MetadataDraftInput,
+  sequence: number,
+):
+  | { ok: true; dataset: DatasetVersion }
+  | { ok: false; errors: Record<string, string> } {
+  const errors: Record<string, string> = {};
+  for (const key of [
+    "name",
+    "owner",
+    "columns",
+    "location",
+    "license",
+  ] as const)
+    if (!input[key].trim() || input[key].length > 256)
+      errors[key] =
+        "Enter between 1 and 256 characters; do not include credentials or raw records.";
+  if (!["USD", "EUR"].includes(input.currency))
+    errors.currency = "Choose a supported metadata currency.";
+  for (const key of ["eventTime", "availableTime"] as const)
+    if (
+      !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(input[key]) ||
+      !Number.isFinite(Date.parse(input[key])) ||
+      new Date(input[key]).toISOString().replace(".000Z", "Z") !== input[key]
+    )
+      errors[key] =
+        "Use an ISO UTC timestamp, for example 2026-11-30T00:00:00Z.";
+  if (Date.parse(input.availableTime) < Date.parse(input.eventTime))
+    errors.availableTime =
+      "Availability cannot precede the event time in this metadata example.";
+  const columns = input.columns
+    .split(",")
+    .map((column) => column.trim())
+    .filter(Boolean);
+  if (
+    columns.length === 0 ||
+    columns.length > 32 ||
+    columns.some((column) => !/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(column)) ||
+    new Set(columns).size !== columns.length
+  )
+    errors.columns =
+      "Use up to 32 unique column names, letters/digits/underscores, starting with a letter.";
+  if (Object.keys(errors).length) return { ok: false, errors };
+  return {
+    ok: true,
+    dataset: Object.freeze({
+      id: `LOCAL-DATA-${sequence}`,
+      version: 1,
+      name: input.name.trim(),
+      owner: input.owner.trim(),
+      currency: input.currency as "USD" | "EUR",
+      columns: Object.freeze(columns),
+      eventTime: input.eventTime,
+      availableTime: input.availableTime,
+      location: input.location.trim(),
+      license: input.license.trim(),
+      connection: "not_connected",
+      purpose: "pending_review",
+      rights: "unreviewed",
+      source: "local_metadata_draft",
+    }),
+  };
+}
+/** Structural inspection only. Client input never establishes a verification result. */
+export function inspectEvidence(
+  text: string,
+  expectedRun = "FR-118",
+): {
+  kind: "malformed" | "mismatched" | "verifier_unavailable";
+  message: string;
+} {
+  if (text.length > 65536)
+    return {
+      kind: "malformed",
+      message: "Envelope exceeds the 64 KiB inspection limit.",
+    };
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return {
+      kind: "malformed",
+      message: "Enter a valid JSON metadata envelope. No verifier was called.",
+    };
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    return {
+      kind: "malformed",
+      message: "An evidence envelope must be a JSON object.",
+    };
+  const data = value as Record<string, unknown>;
+  if (
+    typeof data.runId !== "string" ||
+    typeof data.modelId !== "string" ||
+    typeof data.modelVersion !== "string" ||
+    typeof data.statementId !== "string"
+  )
+    return {
+      kind: "malformed",
+      message: "Missing runId, modelId, modelVersion or statementId.",
+    };
+  if (
+    data.runId !== expectedRun ||
+    data.modelId !== "MDL-0012" ||
+    data.modelVersion !== "0.5"
+  )
+    return {
+      kind: "mismatched",
+      message:
+        "Run/model/version mismatch. Evidence was not carried to another context.",
+    };
+  return {
+    kind: "verifier_unavailable",
+    message:
+      "Metadata parsed and context matched only. No authenticated artifact or supported verifier is connected; a supplied verified/status field cannot establish proof validity.",
+  };
+}
+
+export function metadataIdentity(dataset: DatasetVersion) {
+  return JSON.stringify([
+    dataset.name,
+    dataset.owner,
+    dataset.currency,
+    dataset.columns,
+    dataset.eventTime,
+    dataset.availableTime,
+    dataset.location,
+    dataset.license,
+  ]);
+}

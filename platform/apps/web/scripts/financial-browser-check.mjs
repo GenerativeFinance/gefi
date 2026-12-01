@@ -32,6 +32,7 @@ try {
       .getByRole("searchbox", { name: "Search models", exact: true })
       .fill("Atlas Ana");
     await page.getByRole("button", { name: "Apply filters" }).click();
+    await page.getByRole("status").filter({hasText:"1 of 6 demo models"}).waitFor();
     assert.equal(
       await page.getByRole("link", { name: "Open model", exact: true }).count(),
       1,

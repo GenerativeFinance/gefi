@@ -8,8 +8,11 @@ import {
 } from "react";
 import { ASM_0007_V4 } from "@/lib/m8/fixtures";
 import { initialRuns, type RunSnapshot } from "@/lib/m8/model-workspace";
+import { metadataIdentity, type DatasetVersion } from "@/lib/m8/data-workspace";
 type Decision = { choice: string; reason: string };
 const WorkspaceContext = createContext<{
+  datasets: DatasetVersion[];
+  addDataset: (dataset: DatasetVersion) => void;
   runs: RunSnapshot[];
   addRun: (run: RunSnapshot) => void;
   draft: Record<string, string>;
@@ -18,6 +21,7 @@ const WorkspaceContext = createContext<{
   setDecision: (runId: string, decision: Decision) => void;
 } | null>(null);
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const [datasets, setDatasets] = useState<DatasetVersion[]>([]);
   const [runs, setRuns] = useState(initialRuns);
   const [draft, setDraft] = useState(() =>
     Object.fromEntries(ASM_0007_V4.map((a) => [a.id, String(a.value)])),
@@ -25,6 +29,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   useEffect(() => {
     const changed =
+      datasets.length > 0 ||
       runs.some((run) => run.origin === "local_session") ||
       Object.keys(decisions).length > 0 ||
       ASM_0007_V4.some((a) => draft[a.id] !== String(a.value));
@@ -34,10 +39,20 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [runs, draft, decisions]);
+  }, [runs, draft, decisions, datasets]);
   return (
     <WorkspaceContext.Provider
       value={{
+        datasets,
+        addDataset: (dataset) =>
+          setDatasets((current) =>
+            current.some(
+              (record) =>
+                metadataIdentity(record) === metadataIdentity(dataset),
+            )
+              ? current
+              : [...current, dataset],
+          ),
         runs,
         addRun: (run) =>
           setRuns((current) =>
