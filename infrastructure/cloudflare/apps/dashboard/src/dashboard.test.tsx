@@ -7,6 +7,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext.js";
 
@@ -209,6 +210,21 @@ describe("ComponentShowcase", () => {
 });
 
 describe("Onboarding", () => {
+  it("preserves the selected jurisdiction across nested forward and back navigation", async () => {
+    const { App } = await import("./App.js");
+    const user = userEvent.setup();
+    await renderWithProviders(<App />, ["/onboarding"]);
+
+    const jurisdiction = await screen.findByRole("combobox", { name: "Primary jurisdiction" });
+    await user.selectOptions(jurisdiction, "ch");
+    await user.click(screen.getByRole("button", { name: "Continue →" }));
+
+    expect(await screen.findByRole("heading", { name: "What type of entity are you?" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "← Back" }));
+
+    expect(await screen.findByRole("combobox", { name: "Primary jurisdiction" })).toHaveValue("ch");
+  });
+
   it("renders step 1 jurisdiction picker", async () => {
     const { default: Onboarding } = await import("./pages/Onboarding/index.js");
     render(

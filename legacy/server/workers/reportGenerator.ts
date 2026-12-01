@@ -61,18 +61,17 @@ export async function processReportJob(payload: JobPayload, onProgress?: (percen
     // Launch Puppeteer
     const browser = await puppeteer.launch({
       args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
-      headless: true,
-      executablePath: '/nix/store/zi4f80l169xlmivz8vja8wlphq74qqk0-chromium-125.0.6422.141/bin/chromium'
+      headless: true
     });
 
     const page = await browser.newPage();
     await page.goto(`file://${tmpHtmlPath}`, { waitUntil: "networkidle0", timeout: 120000 });
 
-    const pdfBuffer = await page.pdf({
+    const pdfBuffer = Buffer.from(await page.pdf({
       format: "A4",
       printBackground: true,
       margin: { top: "20mm", right: "12mm", bottom: "20mm", left: "12mm" },
-    });
+    }));
 
     await browser.close();
 

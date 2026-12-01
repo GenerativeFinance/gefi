@@ -1,0 +1,21 @@
+{
+  "name": "gefi-walletconnect-query-compat-tests",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@walletconnect/utils": "1.8.0",
+    "query-string": "file:.."
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  },
+  "overrides": {
+    "@walletconnect/utils@1.8.0": {
+      "query-string@6.13.5": "$query-string"
+    },
+    "bn.js@>=4.0.0 <4.12.3": "^4.12.3"
+  }
+}
