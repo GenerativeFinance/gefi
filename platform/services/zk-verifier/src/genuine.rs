@@ -192,7 +192,7 @@ impl NativeContext {
         let session = ResearchSession::setup().map_err(|_| Fault::Backend)?;
         let mut nonce = [0u8; 16];
         OsRng.fill_bytes(&mut nonce);
-        let key = json!({"keyContextId":format!("key-{}",hex::encode(nonce)),"verifyingKeyDigest":session.key_id,"provingParametersDigest":session.parameters_id});
+        let key = json!({"keyContextId":format!("fzknum_context_{}",hex::encode(nonce)),"verifyingKeyDigest":session.key_id,"provingParametersDigest":session.parameters_id});
         Ok(Self {
             session: Mutex::new(session),
             key,
