@@ -41,8 +41,8 @@ turn a blocked outcome into a successful authorization. New requests use new key
 These are control-plane records, not a deployed environment or running rollback.
 
 Migration 0007 adds append-only requests/events/release authorizations, scoped
-foreign keys, one decision per reviewer/request and deferred-independent release
-checks at insertion. Apply migrations in order; do not schema-push over custom
+foreign keys, one decision per reviewer/request and independent authorization
+checks in SQL. Apply migrations in order; do not schema-push over custom
 constraints. The route module uses its own short transactions so a rejected
 approval or release can retain truthful blocked history without committing an
 unrelated mutation.
