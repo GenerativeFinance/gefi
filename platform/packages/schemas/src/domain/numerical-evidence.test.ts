@@ -16,6 +16,7 @@ const report = { sourceRevision: manifestBody.sourceRevision, scope: "partial_nu
 async function setup(profile = component) {
   const runs = new ManifestRepository();
   const manifest = await runs.admit(admission, await buildManifest({ ...manifestBody, modelDefinitionId: "cashflow-core",
+    ceilings: { ...manifestBody.ceilings, artifactBytes: 4096 },
     modelVersionId: profile.id, parameters: { algorithmVersion: profile.algorithmVersion, engines: profile.engines,
       nodeVersion: report.nodeVersion, pythonVersion: `Python ${report.pythonVersion}`, scope: NUMERICAL_CONFORMANCE_SCOPE,
       inputUnitField: profile.inputUnitField ?? null } }));
