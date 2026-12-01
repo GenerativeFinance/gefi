@@ -3,18 +3,70 @@
 Every new product screen, marketing/content migration and design implementation
 targets **`platform/apps/web`** (Next.js / React / TypeScript). See
 [ADR-0001](../../docs/architecture/ADR-0001-canonical-platform.md) and the
-[URL migration map](../../docs/architecture/legacy-route-map.csv).
+[URL migration map](../../docs/architecture/legacy-route-map.csv). Legacy Jekyll
+`app/` is not extended.
 
-From `platform/`, install the locked workspace dependencies, then run
-`pnpm --filter @gefi/web dev` (port 3000). The control API is
-`platform/apps/api`; `NEXT_PUBLIC_API_BASE` defaults to localhost:8787.
-`pnpm --filter @gefi/web build` packages this app.
+From `platform/`, install the locked workspace dependencies, then use:
 
-Current pages: `/`, `/models`, `/workspace`, `/federation`, `/privacy`.
-The catalogue contains four hardcoded cards; model-detail and older product
-routes are staged. This README does not claim a deployed product, durable
-workspace, verified privacy/proofs or completed catalogue migration.
+```bash
+pnpm --filter @gefi/web dev      # http://localhost:3000
+pnpm --filter @gefi/web test     # fixture identity checks (node --test)
+```
+
+The control API is `platform/apps/api`; the existing public demo pages use
+`NEXT_PUBLIC_API_BASE` (default localhost:8787). `pnpm --filter @gefi/web build`
+packages this app. The workspace screens below use labelled demo fixtures.
+
+## Route groups
+
+| Group | Routes | Notes |
+|---|---|---|
+| `(public)` | `/`, `/workspace`, `/federation`, `/privacy` | Existing pages, unchanged. `/workspace` and `/federation` call the control-plane API (`API_BASE`). |
+| `(workspace)` | `/home` … `/integration-review` | **M8 Claude Design programme** (issues #94–#112) inside one shared shell. |
+
+## M8 workspace
+
+| Issue | Route |
+|---|---|
+| #94 brief & IA | `/programme` |
+| #95 shell, home, first use | `/home`, `/onboarding` |
+| #96 tokens, states, fixtures | `/design-system`, `src/lib/m8/fixtures.ts` |
+| #97 registry & Model Builder | `/models`, `/models/builder` |
+| #98 AI-assisted review | `/reviews` |
+| #99 Scenario Studio | `/scenarios` |
+| #100 data workspace | `/data` |
+| #102 federation | `/federations` |
+| #101 capability matrix & evidence | `/evidence` |
+| #103 evaluation & backtesting | `/evaluation` |
+| #105 deployment & monitoring | `/deployments` |
+| #106 marketplace | `/marketplace` |
+| #107 portfolio & paper orders | `/portfolio` |
+| #104 governance | `/governance` |
+| #108 reports | `/reports` |
+| #109 collaboration | `/collaboration` |
+| #110 funding & bounties | `/funding` |
+| #111 learning & docs | `/learn` |
+| #112 admin + integration review | `/admin`, `/integration-review` |
+
+**Truth rules.** Every M8 screen is a labelled prototype on one demo fixture graph (Northwind Analytics / Atlas Runway Plan).
+The status strip under the top bar keeps four axes separate: data provenance, computation, verification, environment.
+Nothing in this group performs authentication, persistence, proof verification, payments, messaging or live execution.
+The demo-view selector changes layout only — it is not authorization.
+
+**What is computed vs static.** `src/lib/m8/fixtures.ts` holds typed status unions, the ASM-0007 assumption set and a
+deterministic cash-flow engine; the Model Builder run table is computed from it, and `fixtures.test.mjs` asserts the
+figures printed elsewhere (runway 19 months, Dec 2028 cash $1,196,313, PF-01 $108,204.00, …). Other screens are static
+markup ported from the design canvas and should be wired to typed adapters as backend contracts land.
+
+Styles for the group live in `src/app/(workspace)/m8.css` and are scoped to `.app`.
+
+The registry replaces the previous four-card `/models` stub as a demo prototype;
+this is not completed migration of the 92-model catalogue or a durable workspace.
+Existing route paths are preserved by the `(public)` and `(workspace)` groups;
+parenthesized directory names do not appear in URLs. No legacy redirects are
+activated. `/models/startup-runway-tracker` and `/legal/privacy` remain staged.
 
 Run `python3 scripts/validate-architecture.py` from `platform/` for inventory
-coverage, or add `--http-base http://localhost:3000` for representative route
-status probes against this app. No legacy redirects are enabled yet.
+coverage, or add `--http-base http://localhost:3000` for the existing representative
+route probes. These checks do not certify authentication, financial quality,
+production proof verification or complete feature migration.
