@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"no web unit tests yet\""
+    "test": "node --test src/lib/m8/fixtures.test.mjs"
   },
   "dependencies": {
     "@gefi/schemas": "workspace:*",
