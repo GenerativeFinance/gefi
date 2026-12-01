@@ -1,0 +1,3 @@
+# Memo grounding evidence
+
+Tested source `6ebec7bf313a335a3cf18de1a165f3c927c08ef7`.28 actual collected API component checks (8 memo-specific,8 scenario and12 common), API/dependency types and11 actual PostgreSQL grounding/review/restart/restore checks pass. The new SQL case rejects approval of a draft missing valuation sources. Synthetic fixtures cover mismatched periods, adverse covenant retention, severity downgrade, missing roles, forecast/history separation, reconciliation residual and template revision. Actual memo generation/provider/dataset, model judgment and GF-M77 statistical/human evaluation remain unavailable/not_run. Catalogue remains planned; actual infrastructure attempts blocked. [Contract](../generative/memo.md).
