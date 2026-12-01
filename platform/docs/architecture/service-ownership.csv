@@ -7,6 +7,7 @@ platform/packages/calc,retain,Deterministic finance,platform/packages/calc,platf
 platform/packages/ai-tools,retain,Tool orchestration,platform/packages/ai-tools,platform/packages/ai-tools/src/index.ts,MIG-03,prototype
 platform/packages/audit-events,retain,Governance,platform/packages/audit-events,platform/packages/schemas/src/index.ts,MIG-03,partial
 platform/packages/crypto-types,retain,Proof/protocol adapters,platform/packages/crypto-types,platform/packages/crypto-types/src/index.ts,MIG-04,aliases-only
+platform/services/contracts,retain,Shared contracts,platform/packages/schemas,platform/contracts/v1/service.schema.json,MIG-04,versioned-python-adapter
 platform/services/quant-engine,retain,Quant research,platform/services/quant-engine,platform/services/quant-engine/main.py,MIG-04,prototype-not-api-wired
 platform/services/fl-client,retain,Participant computation,platform/services/fl-client,platform/packages/schemas/src/fl.ts,MIG-03,local-demo
 platform/services/fl-coordinator,retain,Training/evaluation,platform/services/fl-coordinator,platform/packages/schemas/src/fl.ts,MIG-03,local-demo
@@ -31,6 +32,7 @@ infrastructure/cloudflare/packages/shared-router,adapt,Regional routing,platform
 infrastructure/cloudflare/packages/shared-types,migrate,Shared contracts,platform/packages/schemas,platform/packages/schemas/src/index.ts,MIG-03,transitional; #62
 infrastructure/cloudflare/packages/ui,adapt,Product UI,platform/apps/web,platform/packages/schemas/src/index.ts,MIG-03,transitional; #96
 infrastructure/cloudflare/workers/api,maintain-then-retire,Control API,platform/apps/api,platform/packages/schemas/src/index.ts,MIG-03,separate-transitional-deployment
+infrastructure/cloudflare/workers/auth,maintain-then-retire,Identity/tenancy,platform/apps/api,platform/packages/schemas/src/index.ts,MIG-03,separate-transitional-deployment; #58/#61
 infrastructure/cloudflare/workers/compliance,maintain-then-retire,Governance,platform/apps/api,platform/packages/schemas/src/index.ts,MIG-03,separate-transitional-deployment
 infrastructure/cloudflare/workers/web,maintain-then-retire,HTTP boundary,platform/apps/web,platform/packages/schemas/src/index.ts,MIG-03,separate-transitional-deployment
 infrastructure/cloudflare/apps/dashboard,retire-shell,Product UI,platform/apps/web,platform/packages/schemas/src/index.ts,MIG-01,reference-only
