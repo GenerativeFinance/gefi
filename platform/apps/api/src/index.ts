@@ -1,3 +1,4 @@
+import {registerGroundedRoutes,type GroundedOptions} from "./generative/routes.js";
 import {registerBillingRoutes,type BillingOptions} from "./billing.js";
 import {registerGovernanceRoutes,type GovernanceAdapter} from "./governance.js";
 import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
@@ -30,7 +31,7 @@ export type AppEnv = {
   };
 };
 
-export function createApp(source: Repository | MemoryStore, tenantId: string | null = null, security?: ApiSecurity, acceptance?: AcceptanceOptions, governance?:GovernanceAdapter, billing?:BillingOptions) {
+export function createApp(source: Repository | MemoryStore, tenantId: string | null = null, security?: ApiSecurity, acceptance?: AcceptanceOptions, governance?:GovernanceAdapter, billing?:BillingOptions, grounded?:GroundedOptions) {
   const repository = "transaction" in source ? source : memoryRepository(source);
   tenantId = tenantId?.toLowerCase() ?? null;
   if (repository.kind === "postgres" && !tenantId) throw new Error("tenant_required");
@@ -74,7 +75,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if(managedAcceptance||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
@@ -222,6 +223,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
 
   // --- AI tools ---
   app.use("/v1/ai/*", bodyLimit({maxSize:256*1024,onError:(c)=>c.json({error:"tool_payload_too_large"},413)}));
+  registerGroundedRoutes(app,repository,tenantId,grounded);
   registerBillingRoutes(app,repository,tenantId,billing);
   registerGovernanceRoutes(app,repository,tenantId,governance);
   registerToolRoutes(app, demo, tenantId);

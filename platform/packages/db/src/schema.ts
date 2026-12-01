@@ -342,3 +342,8 @@ export const privacyReleases=pgTable("privacy_releases",{
 export const privacyReleaseEvents=pgTable("privacy_release_events",{
  id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),scopeId:uuid("scope_id").notNull().references(()=>protectedPrivacyScopes.id),releaseId:uuid("release_id").notNull().references(()=>privacyReleases.id),kind:text("kind").notNull(),actorId:text("actor_id").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
 });
+
+/** Internal orchestration records; shared model/run/result envelopes stay unchanged. */
+export const groundedRecords=pgTable("grounded_records",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),modelId:uuid("model_id").notNull().references(()=>models.id),projectId:text("project_id").notNull(),kind:text("kind").notNull(),body:jsonb("body").notNull(),sha256:text("sha256").notNull(),createdBy:uuid("created_by").notNull().references(()=>users.id),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
