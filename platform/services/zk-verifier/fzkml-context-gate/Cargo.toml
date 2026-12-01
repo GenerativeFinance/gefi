@@ -1,0 +1,14 @@
+[package]
+name = "gefi-fzkml-context-gate"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+
+[dependencies]
+fzkml-core = { git = "https://github.com/FZKML/fzkml.git", rev = "1a8192fb1552ae4e124ef305841e81f540079d43" }
+ed25519-dalek = { version = "=2.2.0", features = ["rand_core"] }
+rand = "=0.8.5"
+serde_json = "=1.0.145"
+sha2 = "=0.10.8"
