@@ -1,3 +1,4 @@
+export const metadata = {"title": "Model registry \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -8,7 +9,7 @@ export default function RegistryPage() {
     <Shell active="registry" crumbs={["Northwind Analytics", "Models", "Registry"]}>
 <div className="ph">
 <div><h1>Model registry</h1><p>6 models in Atlas Runway Plan, SME Credit Pilot and Synthetic Ledger Study. Templates preserve the repository&apos;s 92 financial specifications as reusable families.</p></div>
-<div className="acts"><a className="btn" href="#">Compare versions</a><Link className="btn p" href="/models/builder"><Icon name="plus" size={14} />New model from template</Link></div>
+<div className="acts"><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Compare versions</span><Link className="btn p" href="/models/builder"><Icon name="plus" size={14} />New model from template</Link></div>
 </div>
 
 <section className="card" aria-labelledby="h-fam">
@@ -36,25 +37,25 @@ export default function RegistryPage() {
 </section>
 
 <div className="row" style={{justifyContent: "space-between"}}>
-<div className="row"><label className="srch" style={{maxWidth: "320px"}}><Icon name="search" size={13} /><input type="search" placeholder="Search name, ID, owner, task" aria-label="Search models" /></label>
-<select className="btn s" aria-label="Class"><option>All classes</option></select><select className="btn s" aria-label="Lifecycle"><option>All lifecycle</option></select><select className="btn s" aria-label="Review"><option>All review states</option></select></div>
-<select className="btn s" aria-label="Sort"><option>Sort: last activity</option></select>
+<div className="row"><label className="srch" style={{maxWidth: "320px"}}><Icon name="search" size={13} /><input disabled title="Prototype input — not connected" type="search" placeholder="Search name, ID, owner, task" aria-label="Search models" /></label>
+<select disabled title="Prototype filter — not connected" className="btn s" aria-label="Class"><option>All classes</option></select><select disabled title="Prototype filter — not connected" className="btn s" aria-label="Lifecycle"><option>All lifecycle</option></select><select disabled title="Prototype filter — not connected" className="btn s" aria-label="Review"><option>All review states</option></select></div>
+<select disabled title="Prototype filter — not connected" className="btn s" aria-label="Sort"><option>Sort: last activity</option></select>
 </div>
 
 <div className="tw"><table className="tbl">
 <thead><tr><th>Model</th><th>Class / task</th><th>Current version</th><th>Lifecycle</th><th>Review</th><th>Runtime</th><th>Latest evaluation</th><th>Next action</th></tr></thead>
 <tbody>
 <tr className="sel"><td><Link href="/models/builder" className="b">Atlas cash-flow & runway</Link><div className="xs mono mu2">MDL-0007 · Ana Ribeiro</div></td><td><span className="chip inf">Deterministic</span><div className="xs mu">Cash flow / runway</div></td><td className="mono">v1.3 <span className="mu2">· v1.4 draft</span></td><td><span className="chip inf">Validated</span></td><td><span className="chip wa">In review · REV-0061</span></td><td><span className="chip sim">Simulated engine</span></td><td className="sm">Reconciliation 6/6 passed<div className="xs mu2">RUN-2291 · Dec 1, 2026</div></td><td><Link className="btn s" href="/reviews">Open review</Link></td></tr>
-<tr><td><b>Atlas DCF valuation</b><div className="xs mono mu2">MDL-0009 · Priya Nair</div></td><td><span className="chip inf">Deterministic</span><div className="xs mu">Valuation / DCF</div></td><td className="mono">v0.2</td><td><span className="chip">Draft</span></td><td><span className="chip">Not requested</span></td><td><span className="chip">Template planned</span></td><td className="mono mu">—<div className="xs mu2" style={{fontFamily: "Inter"}}>No run yet</div></td><td><a className="btn s" href="#">Enter WACC inputs</a></td></tr>
-<tr><td><b>SME loan amortisation</b><div className="xs mono mu2">MDL-0010 · Ana Ribeiro</div></td><td><span className="chip inf">Deterministic</span><div className="xs mu">Lending schedule</div></td><td className="mono">v1.0</td><td><span className="chip ok">Approved · research</span></td><td><span className="chip ok">Approved</span></td><td><span className="chip sim">Simulated engine</span></td><td className="sm">Schedule ties to principal<div className="xs mu2">RUN-2240 · Nov 21, 2026</div></td><td><a className="btn s" href="#">Use in project</a></td></tr>
+<tr><td><b>Atlas DCF valuation</b><div className="xs mono mu2">MDL-0009 · Priya Nair</div></td><td><span className="chip inf">Deterministic</span><div className="xs mu">Valuation / DCF</div></td><td className="mono">v0.2</td><td><span className="chip">Draft</span></td><td><span className="chip">Not requested</span></td><td><span className="chip">Template planned</span></td><td className="mono mu">—<div className="xs mu2" style={{fontFamily: "Inter"}}>No run yet</div></td><td><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Enter WACC inputs</span></td></tr>
+<tr><td><b>SME loan amortisation</b><div className="xs mono mu2">MDL-0010 · Ana Ribeiro</div></td><td><span className="chip inf">Deterministic</span><div className="xs mu">Lending schedule</div></td><td className="mono">v1.0</td><td><span className="chip ok">Approved · research</span></td><td><span className="chip ok">Approved</span></td><td><span className="chip sim">Simulated engine</span></td><td className="sm">Schedule ties to principal<div className="xs mu2">RUN-2240 · Nov 21, 2026</div></td><td><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Use in project</span></td></tr>
 <tr><td><Link href="/evaluation" className="b">SME 12-month default classifier</Link><div className="xs mono mu2">MDL-0012 · Kenji Mori</div></td><td><span className="chip or">Predictive</span><div className="xs mu">Binary classification</div></td><td className="mono">v0.5</td><td><span className="chip pri">Deployed · paper</span></td><td><span className="chip ok">Approved w/ conditions</span></td><td><span className="chip wa">Degraded · INC-0012</span></td><td className="sm">AUC <span className="mono">0.781</span> (0.769–0.793)<div className="xs mu2">EVAL-0440 · out-of-time</div></td><td><Link className="btn s" href="/deployments">Investigate</Link></td></tr>
 <tr><td><Link href="/scenarios" className="b">Conditional revenue path generator</Link><div className="xs mono mu2">MDL-0015 · Priya Nair</div></td><td><span className="chip pri">Generative</span><div className="xs mu">Conditional time series</div></td><td className="mono">v0.2</td><td><span className="chip inf">Validated</span></td><td><span className="chip">Not requested</span></td><td><span className="chip sim">Simulated</span></td><td className="sm">90% band coverage <span className="mono">86.4%</span><div className="xs mu2">EVAL-0452 · 500 backcasts</div></td><td><Link className="btn s" href="/scenarios">Compare scenarios</Link></td></tr>
-<tr><td><b>Runway narrative explainer</b><div className="xs mono mu2">MDL-0018 · Ana Ribeiro</div></td><td><span className="chip ok">Narrative</span><div className="xs mu">Cited explanation</div></td><td className="mono">v0.1</td><td><span className="chip">Draft</span></td><td><span className="chip">Not requested</span></td><td><span className="chip ol">Provider not configured</span></td><td className="mono mu">—</td><td><a className="btn s" href="#">Configure provider</a></td></tr>
+<tr><td><b>Runway narrative explainer</b><div className="xs mono mu2">MDL-0018 · Ana Ribeiro</div></td><td><span className="chip ok">Narrative</span><div className="xs mu">Cited explanation</div></td><td className="mono">v0.1</td><td><span className="chip">Draft</span></td><td><span className="chip">Not requested</span></td><td><span className="chip ol">Provider not configured</span></td><td className="mono mu">—</td><td><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Configure provider</span></td></tr>
 </tbody></table></div>
 
 <div className="split">
 <section className="card wide" aria-labelledby="h-lin">
-<div className="ch"><h3 id="h-lin">Lineage · MDL-0007</h3><a className="sm" href="#">Compare v1.2 ↔ v1.3</a></div>
+<div className="ch"><h3 id="h-lin">Lineage · MDL-0007</h3><span className="sm"  aria-disabled="true" title="Prototype only — this interaction is not connected">Compare v1.2 ↔ v1.3</span></div>
 <div className="row" style={{gap: "6px", alignItems: "stretch"}}>
 <div className="gnode in"><div className="xs mu">Template</div><div className="v">cash-flow/runway@2</div></div><span className="arrow">→</span>
 <div className="gnode in"><div className="xs mu">Assumptions</div><div className="v">ASM-0007 v4</div></div><span className="arrow">→</span>
@@ -74,12 +75,12 @@ export default function RegistryPage() {
 <h3 id="h-rs" style={{fontSize: "16px"}}>Registry states</h3>
 <div className="g4">
 <div className="st"><span className="chip">Empty registry</span><h4>No models in this project</h4><p>Pick a template family to start. Nothing is pre-filled.</p><Link className="btn s p" href="/models/builder">Choose template</Link></div>
-<div className="st err"><span className="chip bad">Incompatible schema</span><h4>DS-0111 v2 can&apos;t feed MDL-0012</h4><p>Missing column <span className="mono">loan_status_12m</span>; <span className="mono">amount</span> is EUR, model expects USD.</p><a className="btn s" href="#">Map columns</a></div>
-<div className="st"><span className="chip ol">Unsupported runtime</span><h4>LBO template isn&apos;t runnable yet</h4><p>Spec exists (M&A family); engine support is planned.</p><a className="btn s" href="#">Notify me</a></div>
-<div className="st err"><span className="chip bad">Save failed</span><h4>Draft v1.4 not saved</h4><p>Backend unavailable. Your edits stay in this session only.</p><a className="btn s" href="#"><Icon name="retry" size={12} />Retry</a></div>
+<div className="st err"><span className="chip bad">Incompatible schema</span><h4>DS-0111 v2 can&apos;t feed MDL-0012</h4><p>Missing column <span className="mono">loan_status_12m</span>; <span className="mono">amount</span> is EUR, model expects USD.</p><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Map columns</span></div>
+<div className="st"><span className="chip ol">Unsupported runtime</span><h4>LBO template isn&apos;t runnable yet</h4><p>Spec exists (M&A family); engine support is planned.</p><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Notify me</span></div>
+<div className="st err"><span className="chip bad">Save failed</span><h4>Draft v1.4 not saved</h4><p>Backend unavailable. Your edits stay in this session only.</p><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected"><Icon name="retry" size={12} />Retry</span></div>
 <div className="st"><span className="chip ol">Archived</span><h4>MDL-0004 withdrawn Oct 2, 2026</h4><p>Read-only. Past runs and reviews stay linked.</p></div>
 <div className="st warn"><span className="chip wa">Session reset</span><h4>Demo session was reset</h4><p>Fixtures reloaded. Changes made before 08:00 are gone — no durable storage yet.</p></div>
-<div className="st err"><span className="chip bad">No permission</span><h4>Can&apos;t create models in SME Credit Pilot</h4><a className="btn s" href="#">Request builder access</a></div>
+<div className="st err"><span className="chip bad">No permission</span><h4>Can&apos;t create models in SME Credit Pilot</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Request builder access</span></div>
 </div>
 </section>
 

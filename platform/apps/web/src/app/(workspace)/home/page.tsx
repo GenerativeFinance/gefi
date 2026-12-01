@@ -1,3 +1,4 @@
+export const metadata = {"title": "Home \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -21,7 +22,7 @@ export default function HomePage() {
 <div className="split">
 <div className="wide">
 <section className="card" aria-labelledby="h-attn">
-<div className="ch"><h3 id="h-attn">Needs your attention</h3><span className="seg" role="group" aria-label="Filter"><a className="on" href="#">All 5</a><a href="#">Runs</a><a href="#">Reviews</a><a href="#">Access</a></span></div>
+<div className="ch"><h3 id="h-attn">Needs your attention</h3><span className="seg" role="group" aria-label="Filter"><span className="on"  aria-disabled="true" title="Prototype only — this interaction is not connected">All 5</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Runs</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Reviews</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Access</span></span></div>
 <div className="ev"><span className="chip bad"><Icon name="x" size={12} />Failed</span><span><Link href="/models/builder" className="b">RUN-2295</Link> · MDL-0007 v1.4-draft · cyclic reference between A-07 and D-02</span><span className="sp"></span><span className="mu2 xs">12 min ago</span><Link className="btn s" href="/models/builder">Fix formula</Link></div>
 <div className="ev"><span className="chip wa"><Icon name="warn" size={12} />Degraded</span><span><Link href="/federations" className="b">FR-118</Link> · FED-03 round 7/10 · Meridian Lending offline, quorum 3 of 4 held</span><span className="sp"></span><span className="mu2 xs">1 h ago</span><Link className="btn s" href="/federations">Review recovery</Link></div>
 <div className="ev"><span className="chip pri"><Icon name="eye" size={12} />Review</span><span><Link href="/reviews" className="b">REV-0061</Link> · Atlas cash-flow & runway v1.3 · requested by Ana Ribeiro</span><span className="sp"></span><span className="mu2 xs">Due Dec 3, 2026</span><Link className="btn s" href="/reviews">Open packet</Link></div>

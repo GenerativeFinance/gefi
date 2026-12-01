@@ -1,3 +1,4 @@
+export const metadata = {"title": "SME default classifier \u00b7 paper scoring \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -9,14 +10,14 @@ export default function DeploymentPage() {
 <div className="ph">
 <div><div className="row"><span className="tag">DEP-009</span><span className="chip pri">Deployed</span><span className="chip ok">Approved w/ conditions · REV-0058</span><span className="chip wa"><Icon name="warn" size={11} />Degraded</span><span className="chip">Proof: not required by policy</span><span className="chip inf">Paper</span></div>
 <h1 style={{marginTop: "8px"}}>SME default classifier · paper scoring</h1><p>MDL-0012 v0.5 · sha256:7d1a…3c · region eu-central (simulated) · 2 consumers · budget $200 / month (demo)</p></div>
-<div className="acts"><a className="btn" href="#">Roll back…</a><a className="btn d" href="#pause">Pause…</a></div>
+<div className="acts"><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Roll back…</span><a className="btn d" href="#pause">Pause…</a></div>
 </div>
 <div className="call sim"><Icon name="info" size={14} /><span className="sm"><b>Demo deployment — no live service.</b> Traffic, latency and receipts below are simulated telemetry. No endpoint exists.</span></div>
 
 <ol className="steps" aria-label="Walkthrough" style={{listStyle: "none", margin: "0", padding: "0"}}><li className="stp done"><b>1</b>Paper release approved · Nov 30</li><li className="stp done"><b>2</b>Rolled out 100% · Nov 30</li><li className="stp done"><b>3</b>Freshness degraded · 07:48</li><li className="stp on" aria-current="step"><b>4</b>Investigate INC-0012</li><li className="stp"><b>5</b>Reviewed pause</li></ol>
 
 <section className="card" aria-labelledby="h-slo">
-<div className="ch"><h3 id="h-slo">Health · last 24 h · paper · simulated telemetry</h3><div className="seg" role="group" aria-label="Interval"><a href="#">1 h</a><a className="on" href="#">24 h</a><a href="#">7 d</a></div></div>
+<div className="ch"><h3 id="h-slo">Health · last 24 h · paper · simulated telemetry</h3><div className="seg" role="group" aria-label="Interval"><span  aria-disabled="true" title="Prototype only — this interaction is not connected">1 h</span><span className="on"  aria-disabled="true" title="Prototype only — this interaction is not connected">24 h</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">7 d</span></div></div>
 <div className="g5">
 <div className="kpi" style={{borderColor: "rgba(248,113,113,.5)"}}><div className="kl">Input freshness · DS-0108</div><div className="kv bad-t">52 h</div><div className="ks">SLO ≤ 24 h · breached 28 h</div></div>
 <div className="kpi"><div className="kl">Scoring requests</div><div className="kv">3,412</div><div className="ks">2 consumers · simulated</div></div>
@@ -46,8 +47,8 @@ export default function DeploymentPage() {
 <section className="card nar" id="pause" aria-labelledby="h-pa">
 <div className="ch"><h3 id="h-pa">Review: pause DEP-009</h3></div>
 <dl className="kvs xs"><dt>Stops</dt><dd>New paper scores for 2 consumers</dd><dt>Consumers</dt><dd>PRJ-011 credit-limit simulation · PRJ-011 loan-pricing notebook</dd><dt>Not affected</dt><dd>Open paper orders and positions — they are not closed</dd><dt>Licences</dt><dd>No marketplace entitlement attached</dd><dt>Resume</dt><dd>After DS-0108 freshness ≤ 24 h</dd></dl>
-<label className="col xs" style={{marginTop: "10px"}}>Reason *<textarea rows={2} style={{padding: "8px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}} defaultValue="INC-0012: inputs older than SLO." /></label>
-<button className="btn d" type="button" style={{width: "100%", marginTop: "10px"}}>Pause (simulated receipt)</button>
+<label className="col xs" style={{marginTop: "10px"}}>Reason *<textarea disabled className="resize-none" title="Prototype input — not connected" rows={2} style={{padding: "8px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}} defaultValue="INC-0012: inputs older than SLO." /></label>
+<button disabled title="Prototype only — this action is not connected" className="btn d" type="button" style={{width: "100%", marginTop: "10px"}}>Pause (simulated receipt)</button>
 <div className="st err" style={{marginTop: "10px"}}><span className="chip bad">Rollback blocked</span><p>v0.4 was rejected in REV-0058 (leakage). No eligible rollback target.</p></div>
 </section>
 </div>

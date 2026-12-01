@@ -1,0 +1,75 @@
+# GeFi frontend behavior contract
+
+Sources: programme #57, master brief #94 and #95/#96/#112 acceptance criteria;
+`src/app/(workspace)` is the PR #215 implementation being incrementally connected.
+`../../apps/api/src/index.ts`, shared schema contracts and the calculation package
+are implementation evidence. Auth/persistence and model/run contracts remain owned
+by Sessions 01/02/03. This file does not declare their production behavior.
+
+Visual identity and runtime token ownership: [DESIGN.md](DESIGN.md).
+English UI; en-US numeric formatting; explicit USD and Jan 2027–Dec 2028 fixture
+periods. Target WCAG 2.2 AA; full conformance and assistive-tech review are not claimed.
+
+## Canonical UI Map
+
+| Capability | Canonical owner | Source of truth | Allowed variants | Verification |
+|---|---|---|---|---|
+| Navigation/search | components/m8/shell.tsx + lib/m8/navigation.ts | route definitions | desktop sidebar / in-flow disclosure | local search tests + browser |
+| Breadcrumb | components/m8/shell.tsx | known ancestor map | link / plain current item | no placeholder links |
+| Scrollbar | src/app/globals.css | runtime CSS tokens | geometry only | computed style + narrow viewport |
+| Recovery | components/m8/state-panel.tsx | explicit capability state | info / warning / error | browser + lint |
+| Select/Listbox | native select on existing prototypes | platform-owned popup | native; behavior still to be migrated | no custom popup contract |
+| Form | no service mutation in migrated shell | future versioned API contract | unavailable actions remain disabled | no fake receipts |
+| CRUD | current backend demo endpoints are not connected to M8 | authenticated durable service contracts required | no production mode until accepted | integration handoff |
+| Toast | no toast mutations in migrated shell | inline feedback | inline status/errors only | status live region |
+
+## Navigation and dataset state
+
+Global page search is transient session UI, deliberately not URL-persisted: it
+searches only the small navigation index, not private object IDs, model records or
+API results. Empty query shows no popup; no results explains how to recover; clear
+and Escape reset it, with clear restoring input focus. Local search has no network
+requests or race. Result links go to real pages/anchors. No Cmd+K shortcut is claimed.
+
+The narrow navigation is an in-flow disclosure using aria-expanded/controls; it
+preserves normal Tab order and does not trap focus. The skip link targets focusable
+workspace content. Navigation does not change tenant/project or grant a role.
+Project context opens the demo project, and attention opens existing home items;
+neither pretends to be an org switcher or live notification inbox.
+
+Route document title policy: each workspace page exports `{page} — GeFi` metadata.
+Breadcrumbs use an ordered list and real mapped ancestors; unmapped ancestors are
+plain text. Tables use horizontal overflow where comparison requires columns.
+Focused content must not be obscured by sticky actions. No fixed viewport height
+may constrain a shared form/page to fit a table.
+
+## State and resilience
+
+[Baseline inventory](docs/m8-baseline-audit.json) records original false affordances
+at the exact PR #215 base; it is not a current passing interaction test. The
+integration-review route exposes service gaps. Most module controls still require
+migration. Do not retrofit this contract to label static interactions as working.
+
+Current migrated shell has no async mutation, deletion, secret, permission or
+billing operation, so there is no fabricated busy/success/receipt. Disabled mobile
+actions show unavailable text. Future forms must own validation (noValidate,
+field-associated errors, first-error focus), preserve drafts on failures and prevent
+duplicate submissions. A backend failure must never fall back to fixture success.
+
+Route error / 403 behavior: framework 404/render errors remain an outstanding
+migration item. Do not present a mock no-access state as actual authorization, or
+convert 403 into empty data. Future service adapters must preserve unavailable,
+offline, denied and stale/conflict states and never expose raw errors/secrets.
+
+## Migration and verification
+
+First slice: shared shell and truthful audit. Next: typed registry/Builder adapters,
+then shared run selection for scenarios/evaluation/explanation/review. Preserve the
+existing fixture IDs and historical implementation; retire placeholders per module.
+
+Run web test, lint, typecheck and production build; use pinned workspace Node/pnpm.
+Run the skill's strict static project audit, record findings honestly, and exercise
+page search success/no-results/clear, real navigation, keyboard skip/focus and
+narrow disclosure. Check 1440/1024/390 and 200% reflow. No static tool proves
+screen-reader usability or backend persistence. Record tested SHA, exact commands
+and observations in the PR and docs. Remaining prototype drift stays explicit.

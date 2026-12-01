@@ -1,3 +1,4 @@
+export const metadata = {"title": "Evaluation \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -8,7 +9,7 @@ export default function EvaluationPage() {
     <Shell active="eval" crumbs={["Northwind Analytics", "Experiments", "Evaluation"]}>
 <div className="ph">
 <div><h1>Evaluation</h1><p>Pick the protocol that fits the model class. Each result binds to an immutable run with its data, configuration and runtime mode.</p></div>
-<div className="acts"><button className="btn p" type="button">New evaluation</button></div>
+<div className="acts"><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">New evaluation</button></div>
 </div>
 <div className="seg" role="tablist" aria-label="Evaluation type"><a className="on" href="#fin">Financial validation</a><a href="#pred">Predictive</a><a href="#bt">Strategy backtest</a><a href="#gen">Generative</a></div>
 
@@ -93,7 +94,7 @@ export default function EvaluationPage() {
 <div className="st"><span className="chip inf">Running</span><div className="bar"><i style={{width: "60%"}}></i></div><p>Fold 3 of 5 · simulated</p></div>
 <div className="st warn"><span className="chip wa">Stale</span><h4>Model changed to v0.6-draft</h4><p>EVAL-0440 still describes v0.5 only.</p></div>
 <div className="st"><span className="chip">Missing benchmark</span><h4>No benchmark series selected</h4><p>Relative metrics shown as —.</p></div>
-<div className="st err"><span className="chip bad">Failed</span><h4>Out of memory in fold 2</h4><p>No metrics recorded. <a href="#">Retry</a></p></div>
+<div className="st err"><span className="chip bad">Failed</span><h4>Out of memory in fold 2</h4><p>No metrics recorded. <span  aria-disabled="true" title="Prototype only — this interaction is not connected">Retry</span></p></div>
 </div>
 </section>
 

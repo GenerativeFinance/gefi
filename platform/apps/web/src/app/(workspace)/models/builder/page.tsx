@@ -1,3 +1,4 @@
+export const metadata = {"title": "Atlas cash-flow & runway \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -14,9 +15,9 @@ export default function ModelBuilderPage() {
 <div className="ph">
 <div><div className="row"><span className="chip inf"><Icon name="build" size={12} />Deterministic · Cash flow / runway</span><span className="tag">MDL-0007</span><span className="chip">v1.4 draft</span><span className="mu2 xs">based on v1.3 (in review)</span></div>
 <h1 style={{marginTop: "8px"}}>Atlas cash-flow & runway</h1><p>Monthly USD plan, Jan 2027 – Dec 2028 (24 periods). Owner Ana Ribeiro · purpose: board runway review.</p></div>
-<div className="acts"><Link className="btn" href="/scenarios">Compare scenarios</Link><Link className="btn" href="/reviews">Request review</Link><button className="btn p" type="button">Run calculation</button></div>
+<div className="acts"><Link className="btn" href="/scenarios">Compare scenarios</Link><Link className="btn" href="/reviews">Request review</Link><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">Run calculation</button></div>
 </div>
-<nav className="otabs" aria-label="Model sections"><a href="#">Overview</a><a href="#" className="on" aria-current="page">Build</a><a href="#">Runs 3</a><Link href="/scenarios">Scenarios 2</Link><Link href="/evidence">Evidence</Link><a href="#">Versions</a><a href="#">Releases</a></nav>
+<nav className="otabs" aria-label="Model sections"><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Overview</span><span  className="on" aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Build</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Runs 3</span><Link href="/scenarios">Scenarios 2</Link><Link href="/evidence">Evidence</Link><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Versions</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Releases</span></nav>
 <ol className="steps" aria-label="Builder steps" style={{listStyle: "none", margin: "0", padding: "0"}}>
 <li className="stp done"><b>1</b>Purpose & horizon</li><li className="stp done"><b>2</b>Assumptions</li><li className="stp on" aria-current="step"><b>3</b>Calculation graph</li><li className="stp"><b>4</b>Run</li><li className="stp"><b>5</b>Compare</li><li className="stp"><b>6</b>Explain</li><li className="stp"><b>7</b>Review</li>
 </ol>
@@ -24,7 +25,7 @@ export default function ModelBuilderPage() {
 <div className="split">
 <div className="wide">
 <section className="card" aria-labelledby="h-asm">
-<div className="ch"><h3 id="h-asm">Assumptions · ASM-0007 v4</h3><div className="row"><span className="chip wa">A-03 changed in Downside</span><a className="btn s" href="#"><Icon name="plus" size={12} />Add assumption</a></div></div>
+<div className="ch"><h3 id="h-asm">Assumptions · ASM-0007 v4</h3><div className="row"><span className="chip wa">A-03 changed in Downside</span><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected"><Icon name="plus" size={12} />Add assumption</span></div></div>
 <div className="tw" style={{border: "0"}}><table className="tbl">
 <thead><tr><th>ID</th><th>Assumption</th><th className="r">Baseline</th><th className="r">Downside</th><th>Unit · period</th><th>Source · owner</th></tr></thead>
 <tbody>
@@ -39,7 +40,7 @@ export default function ModelBuilderPage() {
 </section>
 
 <section className="card" aria-labelledby="h-graph">
-<div className="ch"><h3 id="h-graph">Calculation graph</h3><div className="seg" role="group" aria-label="View"><a href="#" className="on">Graph</a><a href="#">Table</a></div></div>
+<div className="ch"><h3 id="h-graph">Calculation graph</h3><div className="seg" role="group" aria-label="View"><span  className="on" aria-disabled="true" title="Prototype only — this interaction is not connected">Graph</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Table</span></div></div>
 <div className="g5" style={{alignItems: "stretch"}}>
 <div className="col"><span className="sec">Inputs</span><div className="gnode in"><div className="xs mu">A-02 · A-03</div><div className="v">Revenue drivers</div></div><div className="gnode in"><div className="xs mu">A-04</div><div className="v">Gross margin</div></div><div className="gnode in"><div className="xs mu">A-05 · A-06</div><div className="v">Opex drivers</div></div><div className="gnode in"><div className="xs mu">A-01</div><div className="v">Opening cash</div></div></div>
 <div className="col"><span className="sec">Derived</span><div className="gnode"><div className="xs mu">D-01 Revenue(t)</div><div className="v xs">A-02·(1+A-03)^(t−1)</div></div><div className="gnode"><div className="xs mu">D-02 Gross profit(t)</div><div className="v xs">D-01·A-04</div></div><div className="gnode"><div className="xs mu">D-03 Opex(t)</div><div className="v xs">A-05·(1+A-06)^(t−1)</div></div></div>
@@ -76,14 +77,14 @@ export default function ModelBuilderPage() {
 <p className="sm">With revenue growth at 2.0% instead of 6.0% <span className="tag">A-03</span>, cash turns negative in Aug 2028 at <span className="mono">−$258,662</span> <span className="tag">RUN-2292</span>, giving 19 months of runway. The baseline ends Dec 2028 at <span className="mono">$1,196,313</span> <span className="tag">RUN-2291</span>.</p>
 <p className="xs mu2" style={{marginTop: "8px"}}>Every figure links to a run value. The narrative never computes numbers.</p>
 </section>
-<div className="st err"><span className="chip bad">RUN-2295 failed</span><h4>Cyclic reference: D-02 ↔ A-07</h4><p>v1.4 draft makes gross margin depend on cash, which depends on gross margin. No run was created.</p><a className="btn s" href="#">Show cycle in graph</a></div>
+<div className="st err"><span className="chip bad">RUN-2295 failed</span><h4>Cyclic reference: D-02 ↔ A-07</h4><p>v1.4 draft makes gross margin depend on cash, which depends on gross margin. No run was created.</p><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Show cycle in graph</span></div>
 </div>
 </div>
 
 <section className="card" aria-labelledby="h-ml">
 <div className="ch"><h3 id="h-ml">Eligible ML branch (other templates)</h3><span className="mu sm">Shown for predictive tasks only — not on deterministic models</span></div>
 <div className="steps"><span className="stp done"><b>1</b>Task: binary default</span><span className="stp done"><b>2</b>Schema & permitted use</span><span className="stp done"><b>3</b>DS-0102 v3 (compute-only)</span><span className="stp on"><b>4</b>Model & configuration</span><span className="stp"><b>5</b>Compatibility</span><span className="stp"><b>6</b>Run</span></div>
-<div className="row" style={{marginTop: "12px"}}><span className="sm">Gradient-boosted trees · </span><button className="btn s" type="button" aria-expanded={false}>Advanced hyperparameters <Icon name="chev" size={12} /></button><span className="call wa sm" style={{padding: "6px 10px"}}><Icon name="warn" size={13} />DS-0111 v2: currency EUR vs USD expected — map or exclude before running</span></div>
+<div className="row" style={{marginTop: "12px"}}><span className="sm">Gradient-boosted trees · </span><button disabled title="Prototype only — this action is not connected" className="btn s" type="button" aria-expanded={false}>Advanced hyperparameters <Icon name="chev" size={12} /></button><span className="call wa sm" style={{padding: "6px 10px"}}><Icon name="warn" size={13} />DS-0111 v2: currency EUR vs USD expected — map or exclude before running</span></div>
 </section>
 
     </Shell>

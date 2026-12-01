@@ -1,3 +1,4 @@
+export const metadata = {"title": "Atlas Runway Plan \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -8,9 +9,9 @@ export default function CollaborationPage() {
     <Shell active="collab" crumbs={["Northwind Analytics", "Projects", "Atlas Runway Plan", "Members"]}>
 <div className="ph">
 <div><div className="row"><span className="tag">PRJ-014</span><span className="chip">Session-only changes</span></div><h1 style={{marginTop: "8px"}}>Atlas Runway Plan</h1><p>24-month cash and runway plan for board review, with a downside case. Owner Ana Ribeiro · Northwind Analytics (demo)</p></div>
-<div className="acts"><button className="btn p" type="button"><Icon name="plus" size={14} />Invite member</button></div>
+<div className="acts"><button disabled title="Prototype only — this action is not connected" className="btn p" type="button"><Icon name="plus" size={14} />Invite member</button></div>
 </div>
-<nav className="otabs" aria-label="Project sections"><a href="#">Overview</a><a className="on" href="#" aria-current="page">Members 4</a><a href="#disc">Discussions 3</a><a href="#res">Resources 6</a><a href="#">Tasks 2</a><a href="#">Activity</a></nav>
+<nav className="otabs" aria-label="Project sections"><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Overview</span><span className="on"  aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Members 4</span><a href="#disc">Discussions 3</a><a href="#res">Resources 6</a><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Tasks 2</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Activity</span></nav>
 
 <div className="split">
 <section className="card wide" aria-labelledby="h-mem">
@@ -27,7 +28,7 @@ export default function CollaborationPage() {
 <aside className="card nar" aria-labelledby="h-inv">
 <div className="ch"><h3 id="h-inv">Review invitation</h3></div>
 <dl className="kvs xs"><dt>Invitee</dt><dd>jonas.lindqvist@example.com</dd><dt>Project</dt><dd>Atlas Runway Plan (PRJ-014)</dd><dt>Role</dt><dd>Board observer</dd><dt>Will see</dt><dd>Reports shared with him; no models, data or runs</dd><dt>Expires</dt><dd>Dec 8, 2026 (7 days)</dd></dl>
-<button className="btn p" type="button" style={{width: "100%", marginTop: "12px"}}>Create invitation (simulated)</button>
+<button disabled title="Prototype only — this action is not connected" className="btn p" type="button" style={{width: "100%", marginTop: "12px"}}>Create invitation (simulated)</button>
 <p className="xs mu2" style={{marginTop: "6px"}}>No email is sent. Copy the invitation link from the receipt.</p>
 <div className="row" style={{marginTop: "10px"}}><span className="chip wa">Pending</span><span className="chip ok">Accepted</span><span className="chip">Declined</span><span className="chip bad">Expired</span><span className="chip ol">Revoked</span></div>
 </aside>
@@ -46,7 +47,7 @@ export default function CollaborationPage() {
 
 <section className="card nar" id="res" aria-labelledby="h-r">
 <div className="ch"><h3 id="h-r">Resources</h3></div>
-<div className="ev"><span className="chip">Repo</span><span className="sm">gefi-models@a41c9e2</span><span className="sp"></span><a className="xs" href="#">Open in GitHub</a></div>
+<div className="ev"><span className="chip">Repo</span><span className="sm">gefi-models@a41c9e2</span><span className="sp"></span><span className="xs"  aria-disabled="true" title="Prototype only — this interaction is not connected">Open in GitHub</span></div>
 <div className="ev"><span className="chip">Document</span><span className="sm">Board plan Nov 2026 v2</span><span className="sp"></span><span className="xs mu2">Team only</span></div>
 <div className="ev"><span className="chip pri">Model</span><span className="sm">MDL-0007 v1.3</span><span className="sp"></span><span className="xs mu2">Run, review</span></div>
 <div className="ev"><span className="chip inf">Dataset</span><span className="sm">DS-0102 v3</span><span className="sp"></span><span className="xs mu2">Compute-only · no download</span></div>
@@ -60,12 +61,12 @@ export default function CollaborationPage() {
 <h3 id="h-cs" style={{fontSize: "16px"}}>Collaboration states</h3>
 <div className="g4">
 <div className="st"><span className="chip">Empty project</span><h4>No models or data yet</h4><Link className="btn s p" href="/models">Choose a template</Link></div>
-<div className="st"><span className="chip">No members</span><h4>Only you are here</h4><a className="btn s" href="#">Invite a reviewer</a></div>
+<div className="st"><span className="chip">No members</span><h4>Only you are here</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Invite a reviewer</span></div>
 <div className="st err"><span className="chip bad">Invitation failed</span><h4>Address already a member of another org</h4></div>
 <div className="st err"><span className="chip bad">Removed access</span><h4>You were removed from SME Credit Pilot</h4><p>Your comments stay in its history.</p></div>
 <div className="st err"><span className="chip bad">Inaccessible artifact</span><h4>RUN-2188 is in a project you can&apos;t open</h4></div>
-<div className="st"><span className="chip ol">Superseded</span><h4>Discussing v1.2 — v1.3 is current</h4><a className="btn s" href="#">Open v1.3</a></div>
-<div className="st warn"><span className="chip wa">Offline</span><h4>Message not delivered</h4><p>Will retry when you reconnect. <a href="#">Retry now</a></p></div>
+<div className="st"><span className="chip ol">Superseded</span><h4>Discussing v1.2 — v1.3 is current</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Open v1.3</span></div>
+<div className="st warn"><span className="chip wa">Offline</span><h4>Message not delivered</h4><p>Will retry when you reconnect. <span  aria-disabled="true" title="Prototype only — this interaction is not connected">Retry now</span></p></div>
 <div className="st err"><span className="chip bad">Upload failed</span><h4>board-plan.pdf (18 MB) exceeds 10 MB</h4></div>
 </div>
 </section>

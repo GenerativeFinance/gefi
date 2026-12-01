@@ -1,3 +1,4 @@
+export const metadata = {"title": "Governance \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 
@@ -7,9 +8,9 @@ export default function GovernancePage() {
     <Shell active="cases" crumbs={["Northwind Analytics", "Governance", "GOV-0019"]} role="Risk reviewer">
 <div className="ph">
 <div><h1>Governance</h1><p>Internal risk and compliance review for Northwind Analytics. Reviewers here are organisation roles, not government regulators.</p></div>
-<div className="acts"><a className="btn" href="#std">Standards & policies</a><button className="btn p" type="button">Open case</button></div>
+<div className="acts"><a className="btn" href="#std">Standards & policies</a><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">Open case</button></div>
 </div>
-<nav className="otabs" aria-label="Governance sections"><a className="on" href="#" aria-current="page">Queue 4</a><a href="#">Model audits</a><a href="#">Dataset audits</a><a href="#">Cases 1</a><a href="#std">Standards</a><a href="#">Correspondence</a></nav>
+<nav className="otabs" aria-label="Governance sections"><span className="on"  aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Queue 4</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Model audits</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Dataset audits</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Cases 1</span><a href="#std">Standards</a><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Correspondence</span></nav>
 
 <div className="tw"><table className="tbl">
 <thead><tr><th>Item</th><th>Workflow</th><th>Outcome</th><th>Severity</th><th>Evidence</th><th>Blocks</th><th>Assignee · due</th></tr></thead>
@@ -36,10 +37,10 @@ export default function GovernancePage() {
 <div className="nar">
 <div className="card" style={{background: "#0B0E1A"}}>
 <span className="sec">Scoped decision</span>
-<div className="col sm" style={{marginTop: "8px"}}><label className="row"><input type="radio" name="d" /> Approve</label><label className="row"><input type="radio" name="d" defaultChecked /> Approve with conditions</label><label className="row"><input type="radio" name="d" /> Request changes</label><label className="row"><input type="radio" name="d" /> Reject</label></div>
-<label className="col xs" style={{marginTop: "8px"}}>Conditions<textarea rows={3} style={{padding: "8px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}} defaultValue="DS-0115 may be used for research only. Excluded from paper scoring until notice v5 is issued." /></label>
-<label className="col xs" style={{marginTop: "8px"}}>Expires<input defaultValue="Mar 31, 2027" style={{height: "36px", padding: "0 10px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}} /></label>
-<button className="btn p" type="button" style={{width: "100%", marginTop: "10px"}}>Record decision (demo record)</button>
+<div className="col sm" style={{marginTop: "8px"}}><label className="row"><input disabled title="Prototype input — not connected" type="radio" name="d" /> Approve</label><label className="row"><input disabled title="Prototype input — not connected" type="radio" name="d" defaultChecked /> Approve with conditions</label><label className="row"><input disabled title="Prototype input — not connected" type="radio" name="d" /> Request changes</label><label className="row"><input disabled title="Prototype input — not connected" type="radio" name="d" /> Reject</label></div>
+<label className="col xs" style={{marginTop: "8px"}}>Conditions<textarea disabled className="resize-none" title="Prototype input — not connected" rows={3} style={{padding: "8px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}} defaultValue="DS-0115 may be used for research only. Excluded from paper scoring until notice v5 is issued." /></label>
+<label className="col xs" style={{marginTop: "8px"}}>Expires<input disabled title="Prototype input — not connected" defaultValue="Mar 31, 2027" style={{height: "36px", padding: "0 10px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}} /></label>
+<button disabled title="Prototype only — this action is not connected" className="btn p" type="button" style={{width: "100%", marginTop: "10px"}}>Record decision (demo record)</button>
 <p className="xs mu2" style={{marginTop: "6px"}}>Not a real sign-off: auth and persistence aren&apos;t implemented.</p>
 </div>
 <div className="card"><span className="sec">Release view after decision</span><div className="ev"><span className="sm">MDL-0012 v0.5 · paper</span><span className="sp"></span><span className="chip ok">Eligible · DS-0115 excluded</span></div><div className="ev"><span className="sm">MDL-0012 v0.5 · research</span><span className="sp"></span><span className="chip ok">Eligible</span></div></div>
@@ -60,13 +61,13 @@ export default function GovernancePage() {
 </section>
 <section className="nar" aria-labelledby="h-gs">
 <h3 id="h-gs" style={{fontSize: "15px"}}>Case states</h3>
-<div className="st err"><span className="chip bad">Missing evidence</span><h4>Consent record not supplied</h4><a className="btn s" href="#">Request from custodian</a></div>
+<div className="st err"><span className="chip bad">Missing evidence</span><h4>Consent record not supplied</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Request from custodian</span></div>
 <div className="st warn"><span className="chip wa">Stale evidence</span><h4>Artifact changed after review</h4><p>Decision applies to v0.5 only.</p></div>
 <div className="st"><span className="chip">Pending assignment</span><h4>No eligible reviewer</h4></div>
 <div className="st err"><span className="chip bad">Conflicting artifacts</span><h4>Two notice versions both marked current</h4></div>
 <div className="st"><span className="chip">Reopened</span><h4>GOV-0011 reopened</h4><p>New data version v4 arrived.</p></div>
 <div className="st warn"><span className="chip wa">Decision expiring</span><h4>Expires Mar 31, 2027</h4></div>
-<div className="st err"><span className="chip bad">Wrong organization</span><h4>Case belongs to Harbor CU</h4><a className="btn s" href="#">Switch organization</a></div>
+<div className="st err"><span className="chip bad">Wrong organization</span><h4>Case belongs to Harbor CU</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Switch organization</span></div>
 </section>
 </div>
 
