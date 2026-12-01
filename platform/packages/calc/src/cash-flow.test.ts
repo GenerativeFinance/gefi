@@ -51,7 +51,7 @@ describe("exact calendar cash numerical conventions", () => {
 
   it("rejects missing inputs, noncanonical/nonfinite amounts and invalid domains", () => {
     const base = cases[0].input;
-    for (const openingCashMinor of [0, true, "-1", "NaN", "1.0", "01", "-0", "9223372036854775808"])
+    for (const openingCashMinor of [0, true, "-1", "NaN", "1.0", "01", "-0", "1\n", "9223372036854775808"])
       expect(() => projectCash({ ...base, openingCashMinor })).toThrow(NumericalError);
     for (const growthPpm of [true, 0.5, Infinity, NaN, 1_000_001, -1_000_001])
       expect(() => projectCash({ ...base, growthPpm })).toThrow(NumericalError);
@@ -62,6 +62,8 @@ describe("exact calendar cash numerical conventions", () => {
     const event = { id: "a", date: "2026-01-15", amountMinor: "1", currency: "USD" };
     expect(() => projectCash({ ...base, events: [event, event] })).toThrow("EVENT_ID");
     expect(() => projectCash({ ...base, events: [{ ...event, currency: "EUR" }] })).toThrow("CURRENCY_MISMATCH");
+    expect(() => projectCash({ ...base, currency: "USD\n" })).toThrow("INVALID_CURRENCY");
+    expect(() => projectCash({ ...base, events: [{ ...event, id: "a\n" }] })).toThrow("EVENT_ID");
     expect(() => projectCash({ ...base, events: [{ ...event, date: "2026-05-01" }] })).toThrow("EVENT_OUTSIDE_HORIZON");
     expect(() => projectCash({ ...base, openingCashMinor: "9223372036854775807", monthlyReceiptsMinor: "1", monthlyPaymentsMinor: "0" })).toThrow("AMOUNT_RANGE");
   });
