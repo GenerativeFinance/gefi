@@ -1,0 +1,63 @@
+"use client";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { ASM_0007_V4 } from "@/lib/m8/fixtures";
+import { initialRuns, type RunSnapshot } from "@/lib/m8/model-workspace";
+type Decision = { choice: string; reason: string };
+const WorkspaceContext = createContext<{
+  runs: RunSnapshot[];
+  addRun: (run: RunSnapshot) => void;
+  draft: Record<string, string>;
+  setDraft: (draft: Record<string, string>) => void;
+  decisions: Record<string, Decision>;
+  setDecision: (runId: string, decision: Decision) => void;
+} | null>(null);
+export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const [runs, setRuns] = useState(initialRuns);
+  const [draft, setDraft] = useState(() =>
+    Object.fromEntries(ASM_0007_V4.map((a) => [a.id, String(a.value)])),
+  );
+  const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  useEffect(() => {
+    const changed =
+      runs.some((run) => run.origin === "local_session") ||
+      Object.keys(decisions).length > 0 ||
+      ASM_0007_V4.some((a) => draft[a.id] !== String(a.value));
+    if (!changed) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [runs, draft, decisions]);
+  return (
+    <WorkspaceContext.Provider
+      value={{
+        runs,
+        addRun: (run) =>
+          setRuns((current) =>
+            current.some((item) => item.signature === run.signature)
+              ? current
+              : [...current, run],
+          ),
+        draft,
+        setDraft,
+        decisions,
+        setDecision: (id, decision) =>
+          setDecisions((current) => ({ ...current, [id]: decision })),
+      }}
+    >
+      {children}
+    </WorkspaceContext.Provider>
+  );
+}
+export function useWorkspace() {
+  const context = useContext(WorkspaceContext);
+  if (!context) throw new Error("WorkspaceProvider required");
+  return context;
+}

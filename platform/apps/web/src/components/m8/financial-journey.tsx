@@ -1,0 +1,563 @@
+"use client";
+import Link from "next/link";
+import { useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { ASM_0007_V4, usd } from "@/lib/m8/fixtures";
+import {
+  calculateSessionRun,
+  inputSignature,
+  MODELS,
+  parseInputs,
+  reportBundle,
+  sourceBoundExplanation,
+  summarizeRun,
+  type FieldErrors,
+} from "@/lib/m8/model-workspace";
+import { StatePanel } from "./state-panel";
+import { useWorkspace } from "./workspace-provider";
+
+type View =
+  "builder" | "scenarios" | "evaluation" | "reviews" | "reports" | "governance";
+export function FinancialJourney({
+  view,
+  runId = "RUN-2291",
+  modelId = "MDL-0007",
+  source = "demo",
+}: {
+  view: View;
+  runId?: string;
+  modelId?: string;
+  source?: string;
+}) {
+  const { runs, addRun, draft, setDraft, decisions, setDecision } =
+    useWorkspace();
+  const router = useRouter();
+  const form = useRef<HTMLFormElement>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [feedback, setFeedback] = useState("");
+  const [comparison, setComparison] = useState("RUN-2292");
+  const [decision, setDecisionChoice] = useState("changes_requested");
+  const [reason, setReason] = useState("");
+  const [download, setDownload] = useState("");
+  const [reasonError, setReasonError] = useState(false);
+  const reasonInput = useRef<HTMLTextAreaElement>(null);
+  const model = MODELS.find((model) => model.id === modelId);
+  const run = runs.find((run) => run.id === runId);
+  if (source !== "demo")
+    return (
+      <StatePanel
+        title="Persisted workspace unavailable"
+        tone="warning"
+        action={{
+          href: "/models?source=persisted",
+          label: "Inspect persisted-mode integration gap",
+        }}
+      >
+        No fixture fallback was applied. Authenticated durable models,
+        assumptions and run artifacts are not connected.
+      </StatePanel>
+    );
+  if (!model)
+    return (
+      <StatePanel
+        title="Demo model not found"
+        tone="error"
+        action={{ href: "/models", label: "Return to registry" }}
+      >
+        This ID is not in the demo registry. This is not a production access
+        decision.
+      </StatePanel>
+    );
+  if (model.capability !== "local_fixture")
+    return (
+      <StatePanel
+        title={`${model.name} is unavailable`}
+        tone="warning"
+        action={{ href: "/models", label: "Choose another model" }}
+      >
+        {model.id} v{model.version}: {model.reason}. This selection has not
+        opened the cash-flow model instead.
+      </StatePanel>
+    );
+  if (!run)
+    return (
+      <StatePanel
+        title="Run unavailable in this demo session"
+        tone="error"
+        action={{
+          href: "/models/builder?run=RUN-2291",
+          label: "Open baseline fixture explicitly",
+        }}
+      >
+        Local runs live only in browser memory and disappear on refresh. The
+        requested run was not replaced with another result.
+      </StatePanel>
+    );
+  const summary = summarizeRun(run);
+  const explanation = sourceBoundExplanation(run);
+  const parsed = parseInputs(draft);
+  const stale =
+    !parsed.ok || inputSignature(parsed.assumptions) !== run.signature;
+  const compare = runs.find((candidate) => candidate.id === comparison)!;
+  const compared = summarizeRun(compare);
+  const href = (target: View) =>
+    `/${target === "builder" ? "models/builder" : target}?model=MDL-0007&source=demo&run=${encodeURIComponent(run.id)}`;
+  function calculate(event: FormEvent) {
+    event.preventDefault();
+    setFeedback("");
+    const result = calculateSessionRun(
+      draft,
+      runs.filter((run) => run.origin === "local_session").length + 1,
+    );
+    if (!result.ok) {
+      setErrors(result.errors);
+      const first = Object.keys(result.errors)[0];
+      (
+        form.current?.elements.namedItem(first) as HTMLInputElement | null
+      )?.focus();
+      return;
+    }
+    setErrors({});
+    const previous = runs.find((run) => run.signature === result.run.signature);
+    if (!previous && runs.length >= 102) {
+      setErrors({
+        _form:
+          "This demo session has reached its 100 local-run limit. Export needed runs before reloading.",
+      });
+      return;
+    }
+    const chosen = previous ?? result.run;
+    if (!previous) addRun(chosen);
+    setFeedback(
+      previous
+        ? `Opened existing ${chosen.id}; identical inputs do not create another run.`
+        : `Calculated ${chosen.id} locally. No server save occurred.`,
+    );
+    router.push(`/models/builder?model=MDL-0007&source=demo&run=${chosen.id}`);
+  }
+  function exportRun() {
+    if (!run) return;
+    const blob = new Blob(
+      [
+        JSON.stringify(
+          {
+            ...reportBundle(run),
+            unsubmittedDecisionDraft: decisions[run.id] ?? null,
+          },
+          null,
+          2,
+        ),
+      ],
+      { type: "application/json" },
+    );
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${run.id}-demo-report.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setDownload(
+      `${run.id}-demo-report.json prepared locally from the selected snapshot. No server artifact or delivery receipt was created.`,
+    );
+  }
+  function previewDecision(event: FormEvent) {
+    event.preventDefault();
+    if (!reason.trim()) {
+      setReasonError(true);
+      reasonInput.current?.focus();
+      return;
+    }
+    setReasonError(false);
+    if (!run) return;
+    setDecision(run.id, { choice: decision, reason: reason.trim() });
+    setFeedback(
+      `Decision draft attached to ${run.id} in this session. No approval was recorded.`,
+    );
+  }
+  return (
+    <section className="col" aria-label="Connected financial demo">
+      <div className="call sim">
+        <span>
+          <b>Local financial demo</b> · {run.modelId} v{run.modelVersion} ·{" "}
+          {run.assumptionVersion} · {run.id}. Browser memory only; refresh
+          resets local runs. Verification not integrated; no recorded human
+          approval.
+        </span>
+      </div>
+      <nav className="row" aria-label="Financial journey">
+        {(
+          [
+            "builder",
+            "scenarios",
+            "evaluation",
+            "reviews",
+            "governance",
+            "reports",
+          ] as const
+        ).map((target) => (
+          <Link
+            className={`btn s${target === view ? " p" : ""}`}
+            href={href(target)}
+            key={target}
+            aria-current={target === view ? "page" : undefined}
+          >
+            {target === "builder"
+              ? "Assumptions & graph"
+              : target === "reviews"
+                ? "Review packet"
+                : target[0].toUpperCase() + target.slice(1)}
+          </Link>
+        ))}
+      </nav>
+      <label className="col sm">
+        Selected immutable demo run
+        <select
+          className="btn"
+          value={run.id}
+          onChange={(event) =>
+            router.push(
+              `/${view === "builder" ? "models/builder" : view}?model=MDL-0007&run=${event.target.value}`,
+            )
+          }
+        >
+          {runs.map((run) => (
+            <option key={run.id} value={run.id}>
+              {run.id} · {run.scenario} · {run.assumptionVersion}
+            </option>
+          ))}
+        </select>
+      </label>
+      {stale && (
+        <StatePanel title="Draft differs from this run" tone="warning">
+          The selected result and its explanation/review packet retain their
+          original inputs. Calculate the draft to create a new snapshot; old
+          evidence is not rewritten.
+        </StatePanel>
+      )}
+      {view === "builder" && (
+        <form noValidate ref={form} onSubmit={calculate} className="card col">
+          <h2 className="b">Edit sourced assumptions</h2>
+          <p className="sm mu">
+            Use fractions for rates: 0.06 = 6% per month. Fixed 24-month
+            horizon, Jan 2027–Dec 2028. End-of-month cash = prior cash + revenue
+            × gross margin − operating expenses. No financing or working-capital
+            lag is modeled.
+          </p>
+          {Object.keys(errors).length > 0 && (
+            <div role="alert" className="call bad">
+              Correct the marked inputs. {errors._form}
+            </div>
+          )}
+          <div className="g2">
+            {ASM_0007_V4.map((assumption) => (
+              <div className="col" key={assumption.id}>
+                <label htmlFor={`draft-${assumption.id}`} className="sm b">
+                  {assumption.name} · {assumption.id} ({assumption.unit})
+                </label>
+                <input
+                  id={`draft-${assumption.id}`}
+                  className="btn"
+                  name={assumption.id}
+                  inputMode="decimal"
+                  value={draft[assumption.id]}
+                  onChange={(event) =>
+                    setDraft({ ...draft, [assumption.id]: event.target.value })
+                  }
+                  aria-invalid={!!errors[assumption.id]}
+                  aria-describedby={`help-${assumption.id}`}
+                />
+                <p
+                  id={`help-${assumption.id}`}
+                  className={`xs ${errors[assumption.id] ? "bad-t" : "mu"}`}
+                >
+                  {errors[assumption.id] ??
+                    `Fixture source: ${assumption.source} · owner ${assumption.owner}. Edited values are user-defined demo overrides.`}
+                </p>
+              </div>
+            ))}
+          </div>
+          <div className="row">
+            <button className="btn p" type="submit">
+              Calculate local snapshot
+            </button>
+            <button
+              className="btn"
+              type="button"
+              onClick={() => {
+                setDraft(
+                  Object.fromEntries(
+                    ASM_0007_V4.map((a) => [a.id, String(a.value)]),
+                  ),
+                );
+                setErrors({});
+              }}
+            >
+              Restore baseline inputs
+            </button>
+            <button className="btn" type="button" disabled>
+              Save to server · unavailable
+            </button>
+          </div>
+          <p className="sm mu">
+            Formula editing is unavailable. Input edits create local assumption
+            revisions, not new model-code versions. Drafts survive navigation
+            inside this workspace; they are not saved across refresh.
+          </p>
+        </form>
+      )}
+      {feedback && (
+        <p role="status" className="call inf">
+          {feedback}
+        </p>
+      )}
+      <div className="g3">
+        <div className="kpi">
+          <div className="kl">Closing cash · Dec 2028 · USD</div>
+          <div className="kv" data-testid="selected-closing">
+            {usd(summary.closing)}
+          </div>
+          <div className="ks">{run.id}/D-05/24 · local calculation</div>
+        </div>
+        <div className="kpi">
+          <div className="kl">Runway · full non-negative months</div>
+          <div className="kv">{summary.runway}</div>
+          <div className="ks">
+            24+ means no shortfall within this horizon, not unlimited funding.
+          </div>
+        </div>
+        <div className="kpi">
+          <div className="kl">C-01 reconciliation</div>
+          <div className="kv">{summary.reconciled ? "Pass" : "Fail"}</div>
+          <div className="ks">
+            Opening cash + sum of net cash flows = closing cash; tolerance USD
+            0.50. No forecast-quality or proof claim.
+          </div>
+        </div>
+      </div>
+      {(view === "scenarios" ||
+        view === "evaluation" ||
+        view === "builder") && (
+        <section className="card col">
+          <h2 className="b">Calculated scenarios · same model v1.3</h2>
+          <label className="col sm">
+            Compare with
+            <select
+              className="btn"
+              value={comparison}
+              onChange={(event) => setComparison(event.target.value)}
+            >
+              {runs.map((run) => (
+                <option key={run.id} value={run.id}>
+                  {run.id} · {run.scenario}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="sm">
+            Closing cash difference ({run.id} minus {compare.id}):{" "}
+            <b>USD {usd(summary.closing - compared.closing)}</b>. These are
+            changed-assumption calculations, not generated forecasts. Model
+            version and horizon match; assumption snapshots may differ.
+          </p>
+          <div
+            className="tw"
+            role="region"
+            tabIndex={0}
+            aria-label="24-month cash-flow comparison"
+          >
+            <table className="tbl">
+              <caption>
+                Jan 2027–Dec 2028 · all amounts USD · end-of-month cash; inflow
+                positive, outflow negative
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Period</th>
+                  <th scope="col">Revenue · {run.id}</th>
+                  <th scope="col">Gross profit</th>
+                  <th scope="col">Opex</th>
+                  <th scope="col">Net cash flow</th>
+                  <th scope="col">Cash · {run.id}</th>
+                  <th scope="col">Cash · {compare.id}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {run.periods.map((period, index) => (
+                  <tr key={period.month} id={`period-${period.month}`}>
+                    <th scope="row">{period.label}</th>
+                    {[
+                      period.revenue,
+                      period.grossProfit,
+                      period.opex,
+                      period.netCashFlow,
+                      period.cash,
+                      compare.periods[index].cash,
+                    ].map((value, col) => (
+                      <td key={col} className="num r">
+                        {usd(value)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+      <section className="card col" aria-labelledby={`explanation-${view}`}>
+        <h2 className="b" id={`explanation-${view}`}>
+          Source-bound explanation · deterministic template
+        </h2>
+        <p className="sm">
+          For {explanation.runId}, A-03 is{" "}
+          {(explanation.growth * 100).toFixed(2)}% monthly. Closing cash in Dec
+          2028 is USD {usd(explanation.closing)} [{explanation.citations[0]}].
+          Runway is {explanation.runway} months [{explanation.citations[2]}].{" "}
+          {explanation.firstNegative
+            ? `First negative month: ${explanation.firstNegative.label}, USD ${usd(explanation.firstNegative.cash)} [${run.id}/D-05/${explanation.firstNegative.month}].`
+            : "No negative closing month occurs in the 24-month horizon."}
+        </p>
+        <div className="row">
+          <Link className="sm" href={`${href("builder")}#period-24`}>
+            Inspect closing cash source
+          </Link>
+          <Link className="sm" href={`${href("reviews")}#snapshot-inputs`}>
+            Inspect the frozen inputs
+          </Link>
+        </div>
+        <p className="xs mu">
+          Inputs: {run.assumptionVersion}. This text formats the selected run
+          values; no LLM provider was invoked. A failed calculation cannot
+          produce a new explanation. A fixture result is not evidence of future
+          financial outcomes.
+        </p>
+      </section>
+      {(view === "reviews" || view === "reports" || view === "governance") && (
+        <section className="card col">
+          <h2 className="b" id="snapshot-inputs">
+            Exact input and review packet
+          </h2>
+          <div className="tw">
+            <table className="tbl">
+              <caption>
+                {run.id} · {run.assumptionVersion} · {run.modelId} v
+                {run.modelVersion}
+              </caption>
+              <thead>
+                <tr>
+                  <th>Assumption</th>
+                  <th>Value / unit</th>
+                  <th>Fixture source / owner</th>
+                </tr>
+              </thead>
+              <tbody>
+                {run.assumptions.map((a) => (
+                  <tr key={a.id}>
+                    <th scope="row">
+                      {a.id} · {a.name}
+                    </th>
+                    <td>
+                      {a.value} {a.unit}
+                    </td>
+                    <td>
+                      {a.source} · {a.owner}; local edits are illustrative
+                      overrides
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="sm mu">
+            Review scope: local model v1.3 and this run snapshot only. Numerical
+            reconciliation is separate from source diligence, uncertainty, data
+            rights and financial suitability. No authenticated reviewer
+            identity, external policy approval, proof or deployment eligibility
+            is established.
+          </p>
+          {view === "reviews" && (
+            <form noValidate className="col" onSubmit={previewDecision}>
+              <h3 className="b sm">Prepare a decision draft</h3>
+              <label className="col sm">
+                Draft outcome
+                <select
+                  className="btn"
+                  value={decision}
+                  onChange={(event) => setDecisionChoice(event.target.value)}
+                >
+                  <option value="changes_requested">Request changes</option>
+                  <option value="approved_with_conditions">
+                    Conditional approval draft
+                  </option>
+                  <option value="rejected">Reject draft</option>
+                </select>
+              </label>
+              <label htmlFor="decision-reason">
+                Reason and remaining conditions
+              </label>
+              <textarea
+                ref={reasonInput}
+                aria-invalid={reasonError}
+                aria-describedby="decision-help"
+                id="decision-reason"
+                className="resize-none btn"
+                style={{ height: 100 }}
+                value={reason}
+                onChange={(event) => {
+                  setReason(event.target.value);
+                  setReasonError(false);
+                }}
+              />
+              <p
+                id="decision-help"
+                role={reasonError ? "alert" : undefined}
+                className={reasonError ? "bad-t sm" : "mu sm"}
+              >
+                {reasonError
+                  ? "Add a reason and any remaining conditions."
+                  : "A reason is required for the local decision draft."}
+              </p>
+              <button className="btn" type="submit">
+                Keep decision draft in this session
+              </button>
+              <p className="sm mu">
+                No sign-off is recorded. Backend #83 must enforce reviewer
+                authority, conflict checks, exact-artifact binding and audit
+                history.
+              </p>
+            </form>
+          )}
+          {decisions[run.id] && (
+            <div className="call wa">
+              <span>
+                Unsubmitted decision draft for {run.id}:{" "}
+                {decisions[run.id].choice.replaceAll("_", " ")} ·{" "}
+                {decisions[run.id].reason}. Changed runs require a separate
+                decision.
+              </span>
+            </div>
+          )}
+        </section>
+      )}
+      {view === "reports" && (
+        <section className="card col">
+          <h2 className="b">Local evidence report</h2>
+          <p className="sm">
+            Audience: your local demo session. Includes exact assumptions, 24
+            periods, source-bound explanation, limitations and unrecorded-review
+            labels. No public sharing, permission grant, email, schedule or
+            server artifact is created.
+          </p>
+          <button className="btn p" type="button" onClick={exportRun}>
+            Download selected demo report (JSON)
+          </button>
+          {download && (
+            <p role="status" className="sm">
+              {download}
+            </p>
+          )}
+        </section>
+      )}
+    </section>
+  );
+}

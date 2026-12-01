@@ -1,10 +1,13 @@
+import { FinancialJourney } from "@/components/m8/financial-journey";
 export const metadata = {"title": "Review \u00b7 SME 12-month default classifier \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 
 // Design source: M8 canvas · D04-Review
-export default function ReviewPage() {
+export default async function ReviewPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
+  const params=await searchParams;
+  const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : undefined;
   return (
     <Shell active="review" crumbs={["SME Credit Pilot", "Reviews", "REV-0058"]} role="Risk reviewer">
 <div className="ph">
@@ -12,6 +15,8 @@ export default function ReviewPage() {
 <h1 style={{marginTop: "8px"}}>Review · SME 12-month default classifier</h1><p>Packet for <span className="tag">MDL-0012 v0.5</span> (was v0.4). Author Kenji Mori · reviewer Tomás Weber · approver Leila Haddad (data) + Tomás Weber (risk).</p></div>
 <div className="acts"><Link className="btn" href="/evidence">Evidence inspector</Link><a className="btn p" href="#decision">Record decision</a></div>
 </div>
+<FinancialJourney view="reviews" runId={value("run")} modelId={value("model")} source={value("source")} />
+<details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <div className="call sim"><Icon name="info" size={14} /><span className="sm"><b>AI-assisted review is simulated.</b> No review provider is configured, so findings marked “AI suggestion” are sample fixtures. They are not evidence and cannot approve anything.</span></div>
 
 <div className="split">
@@ -99,6 +104,7 @@ export default function ReviewPage() {
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

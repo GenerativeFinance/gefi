@@ -1,10 +1,13 @@
+import { FinancialJourney } from "@/components/m8/financial-journey";
 export const metadata = {"title": "Evaluation \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 
 // Design source: M8 canvas · D09-Evaluation
-export default function EvaluationPage() {
+export default async function EvaluationPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
+  const params=await searchParams;
+  const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : undefined;
   return (
     <Shell active="eval" crumbs={["Northwind Analytics", "Experiments", "Evaluation"]}>
 <div className="ph">
@@ -13,6 +16,8 @@ export default function EvaluationPage() {
 </div>
 <div className="seg" role="tablist" aria-label="Evaluation type"><a className="on" href="#fin">Financial validation</a><a href="#pred">Predictive</a><a href="#bt">Strategy backtest</a><a href="#gen">Generative</a></div>
 
+<FinancialJourney view="evaluation" runId={value("run")} modelId={value("model")} source={value("source")} />
+<details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <section className="card" id="fin" aria-labelledby="h-fin">
 <div className="ch"><h3 id="h-fin">Financial validation · MDL-0007 v1.3 · RUN-2291 / RUN-2292</h3><div className="row"><span className="chip inf">Deterministic</span><span className="chip sim">Simulated engine</span><span className="xs mu2">No accuracy score or train/test split applies</span></div></div>
 <div className="split">
@@ -98,6 +103,7 @@ export default function EvaluationPage() {
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }
