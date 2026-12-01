@@ -24,6 +24,7 @@ export type AppEnv = {
 
 export function createApp(source: Repository | MemoryStore, tenantId: string | null = null) {
   const repository = "transaction" in source ? source : memoryRepository(source);
+  tenantId = tenantId?.toLowerCase() ?? null;
   if (repository.kind === "postgres" && !tenantId) throw new Error("tenant_required");
   const app = new Hono<AppEnv>();
 
@@ -41,8 +42,8 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     } catch (error) {
       if (error instanceof RequestRollback) return;
       const code = (error as { code?: string }).code;
-      if (code === "23505") return c.json({ error: "conflict" }, 409);
-      if (code === "23503" || code === "23514") return c.json({ error: "ownership_or_constraint_violation" }, 409);
+      if (code === "23505") { c.res = c.json({ error: "conflict" }, 409); return; }
+      if (code === "23503" || code === "23514") { c.res = c.json({ error: "ownership_or_constraint_violation" }, 409); return; }
       throw error;
     }
   });
