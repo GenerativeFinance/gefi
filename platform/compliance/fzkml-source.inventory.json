@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "gefi.component-inspection.v1",
+  "source": {
+    "repository": "https://github.com/FZKML/fzkml",
+    "revision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+    "licenseMap": "LICENSE-MAP.md"
+  },
+  "retainedSourceRecords": [
+    {
+      "sourcePath": "LICENSE",
+      "retainedPath": "platform/compliance/upstream/fzkml-1a8192fb/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    {
+      "sourcePath": "LICENSE-MAP.md",
+      "retainedPath": "platform/compliance/upstream/fzkml-1a8192fb/LICENSE-MAP.md",
+      "sha256": "b3e6f5d0fd6da24935d6746cb706b57c0e5ab1341504af350b77a6474b50f1a9",
+      "bytes": 3176
+    },
+    {
+      "sourcePath": "compliance/files.json",
+      "retainedPath": "platform/compliance/upstream/fzkml-1a8192fb/compliance__files.json",
+      "sha256": "04ec3bd3d96cde5ea85b21705148c3c27ccb7181382cca62ac6e2062e5a9ef41",
+      "bytes": 256345
+    },
+    {
+      "sourcePath": "compliance/rust-dependencies.json",
+      "retainedPath": "platform/compliance/upstream/fzkml-1a8192fb/compliance__rust-dependencies.json",
+      "sha256": "a52959a8f1ae8c0be806bdf126d3b7d78639e83b240311fa68976fad26c743fe",
+      "bytes": 119553
+    }
+  ],
+  "lockedRustDependencyRecordCount": 123,
+  "sourceFileRecordCount": 519,
+  "upstreamNoticeObservation": "No top-level NOTICE at this revision; LICENSE-MAP explicitly states no imported ASF implementation/NOTICE. Preserve all path-specific required texts instead.",
+  "ownerEvidence": {
+    "pullRequest": "https://github.com/GenerativeFinance/gefi/pull/216",
+    "headRevision": "8d95acbdcd4d4991f7ee0fce3082955d84386af8",
+    "reportedWheel": "fzkml_native-0.1.0-cp311-abi3-macosx_11_0_arm64.whl",
+    "reportedWheelSha256": "38ab545b68aa2f591f21d6c76bcc01c0d3905282c11b40e1209ec3db6163851b",
+    "reportedNoticeCheck": "passed",
+    "locallyInspectedWheelBytes": false
+  },
+  "distributionStatus": "blocked",
+  "limitations": [
+    "This is a pinned source/owner-evidence inspection, not an exact release package inventory.",
+    "Actual native wheel/OCI bytes and all embedded notice sets must be scanned before release.",
+    "LICENSE-MAP prose mentions 89 locked crate sets; the pinned machine inventory contains 123 records. Preserve the actual inventory and request maintainer reconciliation.",
+    "No GeFi root LICENSE/NOTICE found at main 16a759a; application-code distribution permission needs explicit review.",
+    "Apache-2.0 code licensing does not establish rights to datasets, model weights, checkpoints or generated-content distribution.",
+    "Private manuscript, private records, witnesses and key material are excluded, regardless of code license."
+  ]
+}
