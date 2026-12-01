@@ -5,13 +5,15 @@ This consumes Session03's unchanged numerical handoff at
 financial-cash-v1 contract at1e25835bfe64af9e74c498f255de40931963c7ee.
 No calc/quant, shared contract, CI, UI or runtime-owner code is rewritten.
 
-The eighth optional createApp option, CashRunOptions, supplies a trusted current
-model/project Admission resolver, explicitly supported currency/minor-digit
-metadata and a pinned actual CashRuntime. cashRuntimeFromCheckout(revision) checks
-actual numerical source bytes against that commit and hashes the actual Node
-runtime identity. Production serve.ts is intentionally left to #214's owner;
-unconfigured routes return cash_context_adapter_unavailable. This is a composed
-actual-engine integration, not a new default production service or scheduler.
+The authenticated PostgreSQL runtime accepts an optional sixth argument,
+`{ cash: CashRunOptions }`, and passes it to the exact cash routes. The trusted
+host supplies the current model/project Admission resolver, authoritative
+currency/minor-digit metadata and a pinned CashRuntime.
+`cashRuntimeFromCheckout(revision)` checks the numerical source bytes against
+that commit and hashes the Node runtime identity. An authenticated runtime
+without cash options returns `cash_context_adapter_unavailable` on the exact
+cash routes. The production entry point still needs the host bindings from
+its runtime owner.
 
 POST /v1/financial/cash-runs or /v1/ai/tools/project_cash accepts strict modelId,
 modelVersion, scenarioId, projectId, complete CashInputV1 and proofRequired with

@@ -8,7 +8,7 @@ import {drizzle} from 'drizzle-orm/postgres-js';
 import {migrate} from 'drizzle-orm/postgres-js/migrator';
 import {postgresRepository} from '../src/repository';
 import {cashRunService,cashRuntimeFromCheckout,type CashRuntime,type CashRunOptions} from '../../../apps/api/src/cash-runs';
-import {createApp} from '../../../apps/api/src/index';
+import {createRuntime} from '../../../apps/api/src/runtime';
 import type {Principal} from '../../../apps/api/src/authorization';
 import fixtures from '../../calc/fixtures/cash-flow-v1.json';
 const url=process.env.TEST_CASH_DATABASE_URL,restore=process.env.RESTORE_CASH_DATABASE_URL;
@@ -29,6 +29,74 @@ describe.skipIf(!url||!!restore)('actual exact cash API and durable receipts',()
  it('retains numerical overflow failure and unsupported proof requests without output artifacts',async()=>{const f=await fixture(),failed=await f.service.execute(principal,'overflow',{...f.input,input:{...f.input.input,openingCashMinor:'9223372036854775807',monthlyReceiptsMinor:'9223372036854775807'}});expect(failed.wire).toMatchObject({status:'failed'});expect(failed.artifact).toBeNull();const blocked=await f.service.execute(principal,'proof-required',{...f.input,proofRequired:true});expect(blocked.wire).toMatchObject({status:'blocked',reason:'UNSUPPORTED_CAPABILITY'});expect(blocked.artifact).toBeNull();expect((await f.service.read(principal,failed.runId)).wire).toMatchObject({status:'failed'});});
  it('refuses missing/current model snapshots and unapproved numerical source revisions',async()=>{const f=await fixture();await expect(f.service.execute(principal,'old-version',{...f.input,modelVersion:2})).rejects.toThrow('current_model_snapshot_required');await expect(cashRuntimeFromCheckout('0'.repeat(40))).rejects.toThrow('cash_source_unavailable');});
  it('enforces artifact immutability and project scope on retrieval',async()=>{const f=await fixture(),r=await f.service.execute(principal,'integrity',f.input);await expect(db`update artifacts set content='{}' where id=${(r.artifact as {id:string}).id}`).rejects.toMatchObject({code:'23514'});const restricted=cashRunService(repo,org,{...f.options,resolveAdmission:(_s,p)=>({subjectId:p.userId,tenantId:org,projectIds:[],permissions:['runs:read']})});await expect(restricted.readArtifact(principal,r.runId)).rejects.toThrow('project_permission_required');});
- it('returns actual run/artifact IDs through the reviewed tool boundary and closes authenticated legacy defaults',async()=>{const f=await fixture(),app=createApp(repo,org,{mode:'authenticated',audience:'cash-fixture',verifyIdentity:async()=>({active:true,credential_type:'user',claims:{iss:'https://github.com',sub:principal.subject,aud:'cash-fixture',iat:Math.floor(Date.now()/1000)-1,exp:Math.floor(Date.now()/1000)+60}})},undefined,undefined,undefined,undefined,f.options),headers={Authorization:'Bearer gho_fixture','Content-Type':'application/json','Idempotency-Key':'tool-actual'};const result=await app.request('/v1/ai/tools/project_cash',{method:'POST',headers,body:JSON.stringify(f.input)});expect(result.status).toBe(200);const body=await result.json(),artifact=await app.request(body.artifact.uri,{headers});expect(artifact.status).toBe(200);expect((await artifact.json()).result.periods[0].closingMinor).toBe('7000');expect((await app.request('/v1/artifacts/'+body.artifact.id,{headers})).status).toBe(403);const legacy=await app.request('/v1/models/'+f.model+'/calculations',{method:'POST',headers,body:JSON.stringify({scenarioId:f.scenario,assumptions:[]})});expect(legacy.status).toBe(409);expect(await legacy.json()).toMatchObject({error:'exact_cash_context_required'});});
+ it('composes exact financial routes through the authenticated runtime and closes legacy defaults', async () => {
+  const f = await fixture();
+  const { app, repository } = createRuntime(
+    { DATABASE_URL: url, GEFI_ORGANIZATION_ID: org, NODE_ENV: 'production' },
+    {
+      mode: 'authenticated',
+      audience: 'cash-fixture',
+      verifyIdentity: async () => ({
+        active: true,
+        credential_type: 'user',
+        claims: {
+          iss: 'https://github.com',
+          sub: principal.subject,
+          aud: 'cash-fixture',
+          iat: Math.floor(Date.now() / 1000) - 1,
+          exp: Math.floor(Date.now() / 1000) + 60,
+        },
+      }),
+    },
+    undefined,
+    undefined,
+    undefined,
+    { cash: f.options },
+  );
+  const headers = { Authorization: 'Bearer gho_fixture', 'Content-Type': 'application/json' };
+  function post(path: string, body: unknown, key: string) {
+    return app.request(path, {
+      method: 'POST',
+      headers: { ...headers, 'Idempotency-Key': key },
+      body: JSON.stringify(body),
+    });
+  }
+  try {
+    const large = fixtures.cases.find(sample => sample.id === 'large-exact-money')!;
+    const tool = await post('/v1/ai/tools/project_cash', { ...f.input, input: large.input }, 'tool-actual');
+    expect(tool.status).toBe(200);
+    const toolRun = await tool.json();
+    const artifact = await app.request(toolRun.artifact.uri, { headers });
+    expect(artifact.status).toBe(200);
+    const toolArtifact = await artifact.json();
+    expect(toolArtifact.input.openingCashMinor).toBe('9007199254740993');
+    expect(toolArtifact.result.periods.map((period: { closingMinor: string }) => period.closingMinor))
+      .toEqual(large.expected.periodClosingMinor);
+    expect((await app.request('/v1/artifacts/' + toolRun.artifact.id, { headers })).status).toBe(403);
+
+    const positiveCash = fixtures.cases.find(sample => sample.id === 'cash-generating')!;
+    const ordinary = await post('/v1/financial/cash-runs', { ...f.input, input: positiveCash.input }, 'ordinary-actual');
+    expect(ordinary.status).toBe(200);
+    const ordinaryRun = await ordinary.json();
+    const ordinaryArtifact = await app.request(ordinaryRun.artifact.uri, { headers });
+    expect(ordinaryArtifact.status).toBe(200);
+    expect((await ordinaryArtifact.json()).result).toMatchObject({
+      staticRunway: { status: 'unbounded', numerator: null, denominator: null },
+      thresholdCrossing: { status: 'not_reached', date: null, pointIndex: null },
+      zeroCashCrossing: { status: 'not_reached', date: null, pointIndex: null },
+    });
+
+    const missing = await post('/v1/financial/cash-runs', { ...f.input, input: { currency: 'USD' } }, 'missing-context');
+    expect(missing.status).toBe(400);
+    expect(await missing.json()).toMatchObject({ error: 'invalid_exact_cash_input' });
+    const legacy = await post('/v1/models/' + f.model + '/calculations',
+      { scenarioId: f.scenario, assumptions: [] }, 'legacy-context');
+    expect(legacy.status).toBe(409);
+    expect(await legacy.json()).toMatchObject({ error: 'exact_cash_context_required' });
+  } finally {
+    await repository.close();
+  }
+ });
+
 });
 describe.skipIf(!url||!restore)('restored exact cash receipts',()=>{it('retains passed, failed and blocked runs and immutable exact artifact bytes after restart/restore',async()=>{const a=postgresRepository(url!),b=postgresRepository(restore!),sql=postgres(restore!);try{const [tenant]=await sql`select id from organizations where slug='cash-fixtures'`;const source=await a.transaction(tenant.id,async s=>s.groundedRecords),target=await b.transaction(tenant.id,async s=>s.groundedRecords);expect(target).toEqual(source);expect(new Set(target.filter(r=>r.kind==='cash_run').map(r=>(r.body.wire as {status:string}).status))).toEqual(new Set(['passed','failed','blocked']));}finally{await a.close();await b.close();await sql.end();}});});
