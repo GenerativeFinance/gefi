@@ -1,5 +1,13 @@
 # GeFi Cloudflare backend
 
+> **Current target: `platform/apps/web` (product/design) and `platform/apps/api`
+> (control API).** [ADR-0001](../../platform/docs/architecture/ADR-0001-canonical-platform.md) supersedes conflicting historical instructions
+> below. Preserve useful requirements and labeled fixtures; do not resume old
+> Jekyll/mock/independent-shell build queues as current product work. Transitional
+> security/maintenance fixes remain allowed. Historical completion is not
+> canonical implementation, deployment or accepted model/proof evidence.
+
+
 This is the Cloudflare-native backend for **GeFi.io**. It is a pnpm +
 Turborepo monorepo containing three Workers and a small set of shared
 packages. The Jekyll marketing site at the repo root (Task #1) talks to
@@ -248,19 +256,17 @@ Required repo Secrets:
 
 ## Auth, multi-tenancy & jurisdiction routing (Task #3)
 
-> **Auth provider migration in flight.** GeFi pivoted off Auth0 in
-> May 2026. Token verification is moving to a dedicated `gefi-auth`
-> Cloudflare Worker (D1 + KV + Workers crypto + GitHub OAuth +
-> WebAuthn) that has not shipped yet. Until it lands, the `gefi-api`
-> auth middleware returns `503 auth_unavailable` for any request that
-> presents a Bearer token; unauthenticated routes (health checks,
-> public marketplace browse) continue to work. See
-> [`SECRETS.md`](./SECRETS.md) for the secret inventory and the
-> `gefi-auth` Worker section for what will be wired up next.
+`gefi-auth` now verifies GeFi's **GitHub OAuth app user tokens** through
+GitHub's app-specific token-check endpoint. `gefi-api` calls it over a private
+`AUTH` service binding, then hydrates roles and tenancy from current regional
+D1 memberships. Invalid/revoked identities return 401; missing configuration,
+provider outage or rate limiting returns 503 with no fallback principal.
 
-The `gefi-api` Worker still owns multi-tenancy, jurisdiction routing,
-and the cross-region rejection at the regional sibling — only the
-"validate this user JWT" step is delegated to `gefi-auth`.
+See [AUTHENTICATION.md](./AUTHENTICATION.md) for credentials, deployment order,
+region selection, user/service audiences and validation commands. The verifier
+is implemented here; deployment and live OAuth validation require operator
+configuration. OAuth browser redirects/code exchange and WebAuthn are outside
+this adapter's scope.
 
 Surface area:
 
@@ -282,7 +288,7 @@ Packages:
   (`GefiAuthClaims`, action / resource enums), CASL-style RBAC matrix
   (`canPerform()`), subscription→KYC tier map, plus header /
   payload-peek helpers (`extractBearer`, `peekJurisdiction`). Token
-  verification moved to the upcoming `gefi-auth` Worker.
+  verification runs in the private `gefi-auth` Worker.
 - [`packages/integrations`](./packages/integrations) — KYC + sanctions
   provider interfaces with stubs and real Onfido / OpenSanctions
   implementations. The factories fall back to stubs that **fail
