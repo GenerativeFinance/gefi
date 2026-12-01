@@ -1,0 +1,25 @@
+running 3 tests
+
+thread 'genuine::tests::agreed_structural_fixtures_and_canonical_vectors' (1714565) panicked at src/genuine.rs:61:22:
+agreed v2 schema: ValidationError { instance: Null, kind: Referencing(Unretrievable { uri: "json-schema:///v1/service.schema.json", source: "Retrieving external resources is not supported once the registry is populated" }), instance_path: Location(""), schema_path: Location("") }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test genuine::tests::agreed_structural_fixtures_and_canonical_vectors ... FAILED
+
+thread 'genuine::tests::absent_backend_never_satisfies_genuine_gate' (1714564) panicked at src/genuine.rs:61:22:
+agreed v2 schema: ValidationError { instance: Null, kind: Referencing(Unretrievable { uri: "json-schema:///v1/service.schema.json", source: "Retrieving external resources is not supported once the registry is populated" }), instance_path: Location(""), schema_path: Location("") }
+test genuine::tests::absent_backend_never_satisfies_genuine_gate ... FAILED
+
+thread 'genuine::tests::native_proof_and_independent_broker_over_real_http' (1714566) panicked at src/genuine.rs:61:22:
+agreed v2 schema: ValidationError { instance: Null, kind: Referencing(Unretrievable { uri: "json-schema:///v1/service.schema.json", source: "Retrieving external resources is not supported once the registry is populated" }), instance_path: Location(""), schema_path: Location("") }
+test genuine::tests::native_proof_and_independent_broker_over_real_http ... FAILED
+
+failures:
+
+failures:
+    genuine::tests::absent_backend_never_satisfies_genuine_gate
+    genuine::tests::agreed_structural_fixtures_and_canonical_vectors
+    genuine::tests::native_proof_and_independent_broker_over_real_http
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+error: test failed, to rerun pass `--lib`
