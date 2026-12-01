@@ -1,0 +1,133 @@
+{
+  "cases": [
+    {
+      "id": "equivalent-pv",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 100000,
+        "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+        "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+        "purchaseCostMinor": "100",
+        "purchaseResidualMinor": "0",
+        "leaseUpfrontMinor": "0",
+        "leaseDepositMinor": "0",
+        "leaseDepositRefundMinor": "0",
+        "terminationPeriodIndex": null,
+        "terminationFeeMinor": "0",
+        "periods": [
+          {
+            "date": "2027-01-01",
+            "leasePaymentMinor": "110",
+            "leaseMaintenanceMinor": "0",
+            "replacementServiceMinor": "0",
+            "buyMaintenanceMinor": "0"
+          }
+        ],
+        "residualScenariosMinor": [
+          "0",
+          "22"
+        ]
+      },
+      "expected": {
+        "leasePresentCostMinor": "100",
+        "buyPresentCostMinor": "100",
+        "lowerPresentCost": "equal",
+        "breakEvenTerminalResidualExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      }
+    },
+    {
+      "id": "residual-stress",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 100000,
+        "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+        "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+        "purchaseCostMinor": "100",
+        "purchaseResidualMinor": "22",
+        "leaseUpfrontMinor": "0",
+        "leaseDepositMinor": "0",
+        "leaseDepositRefundMinor": "0",
+        "terminationPeriodIndex": null,
+        "terminationFeeMinor": "0",
+        "periods": [
+          {
+            "date": "2027-01-01",
+            "leasePaymentMinor": "110",
+            "leaseMaintenanceMinor": "0",
+            "replacementServiceMinor": "0",
+            "buyMaintenanceMinor": "0"
+          }
+        ],
+        "residualScenariosMinor": [
+          "0",
+          "22"
+        ]
+      },
+      "expected": {
+        "buyPresentCostMinor": "80",
+        "leaseMinusBuyExactMinor": {
+          "numerator": "20",
+          "denominator": "1"
+        },
+        "lowerPresentCost": "buy"
+      }
+    },
+    {
+      "id": "early-termination-with-replacement",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 0,
+        "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+        "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+        "purchaseCostMinor": "200",
+        "purchaseResidualMinor": "0",
+        "leaseUpfrontMinor": "0",
+        "leaseDepositMinor": "30",
+        "leaseDepositRefundMinor": "30",
+        "terminationPeriodIndex": 1,
+        "terminationFeeMinor": "20",
+        "periods": [
+          {
+            "date": "2027-01-01",
+            "leasePaymentMinor": "100",
+            "leaseMaintenanceMinor": "0",
+            "replacementServiceMinor": "0",
+            "buyMaintenanceMinor": "0"
+          },
+          {
+            "date": "2028-01-01",
+            "leasePaymentMinor": "0",
+            "leaseMaintenanceMinor": "0",
+            "replacementServiceMinor": "50",
+            "buyMaintenanceMinor": "0"
+          }
+        ],
+        "residualScenariosMinor": [
+          "0",
+          "22"
+        ]
+      },
+      "expected": {
+        "leasePresentCostMinor": "170",
+        "buyPresentCostMinor": "200",
+        "lowerPresentCost": "lease",
+        "breakEvenTerminalResidualExactMinor": {
+          "numerator": "30",
+          "denominator": "1"
+        }
+      }
+    }
+  ]
+}
