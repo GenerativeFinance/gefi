@@ -1,8 +1,14 @@
-# GeFi Platform (Next.js + Workers API + Python + Rust)
+# GeFi Platform (Next.js + Node control API + Python + Rust)
 
-Canonical implementation of the **TypeScript control plane + Python intelligence + Rust crypto** architecture with **layered privacy** (FL locality + SecAgg + DP + ZK protocol proofs).
+Canonical product workspace: **`platform/apps/web`** for every new screen and
+`platform/apps/api` for the product control API. The current runnable API is a
+Node/Hono server; a Workers deployment adapter is not implemented here.
 
-> The legacy Jekyll site at the repo root is **deprecated** for new product work. See [JEKYLL_DEPRECATED.md](./JEKYLL_DEPRECATED.md).
+Read [ADR-0001](docs/architecture/ADR-0001-canonical-platform.md) for language
+ownership, tracked source/contract inventory, trust boundaries and migration.
+[Pending tasks](docs/architecture/migration-tasks.md) distinguish existing
+prototypes from staged product capability. Older Jekyll, Cloudflare, playground
+and legacy shells are requirements/adaptation sources, not new product targets.
 
 ## Layout
 
@@ -79,14 +85,14 @@ python3 services/zk-prover/prove.py client-update \
 
 ## Privacy claim
 
-See `docs/threat-model.md`. Short form: data stays local; SecAgg hides individual updates; DP tracks (ε,δ); ZK verifies protocol compliance — **not** absolute privacy.
+See `docs/threat-model.md`. These are intended protocol boundaries, not guarantees established by the local demos. See `docs/limitations.md` and the ADR; current SecAgg, accountant and proof paths contain prototypes/stubs.
 
 ## Environment
 
 | Variable | Purpose |
 |----------|---------|
 | `GEFI_MODE` | Explicit `demo` or `production`; production API capabilities are currently blocked |
-| `DATABASE_URL` | PostgreSQL readiness probe in demo; mandatory in production configuration; API memory state is not persisted by this setting |
+| `DATABASE_URL` | PostgreSQL readiness probe in demo; mandatory in production configuration; the API still uses MemoryStore and this setting does not persist state (#59) |
 | `PORT` | API port (default 8787) |
 | `API_INTERNAL_URL` | Runtime web-server → API origin; required in production, local default only in explicit demo |
 | `QUANT_ENGINE_URL` | API → quant readiness origin, e.g. `http://quant:8090` in Compose |
