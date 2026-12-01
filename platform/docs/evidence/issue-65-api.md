@@ -28,3 +28,19 @@ the legacy authenticated calculation returned 409.
 
 Production activation still requires the host's real identity and project
 admission bindings, currency metadata and pinned runtime identity.
+
+## Legacy route and demo boundary
+
+At `201edf9debddbd08241d2f4b923c1e4ff22e1356`, API typecheck plus 92 API checks passed, with the existing
+conditional live verifier suite skipped. All nine Python service checks,
+21 calc checks including exact TypeScript/Python parity and all 23 cash
+PostgreSQL checks passed. The primary and restore runs select complementary
+PostgreSQL checks. [Combined transcripts](issue-65-explicit-demo-checks.txt).
+
+The API tests cover missing growth with no saved calculation or audit record,
+explicit demo mode, missing sensitivity inputs and successful labeled demo
+responses. The Python routes also require volatility and use base revenue in
+month one. The exact numerical engine files match `main` and continue to
+return canonical minor-unit strings and tagged unavailable values. Production
+activation still needs trusted host bindings and caller migration as described
+in the [API handoff](../financial/cash-api.md).
