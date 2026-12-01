@@ -1,5 +1,13 @@
 # Design canvas manifest — continuous Claude Design automation
 
+> **Current target: `platform/apps/web` (product/design) and `platform/apps/api`
+> (control API).** [ADR-0001](../platform/docs/architecture/ADR-0001-canonical-platform.md) supersedes conflicting historical instructions
+> below. Preserve useful requirements and labeled fixtures; do not resume old
+> Jekyll/mock/independent-shell build queues as current product work. Transitional
+> security/maintenance fixes remain allowed. Historical completion is not
+> canonical implementation, deployment or accepted model/proof evidence.
+
+
 Tracks progress publishing every prompt in `gefi-design-prompts.md` (the Design-only queue split
 from the prompt pack; source prompts live in `tasks/design-system-v2.md`, `tasks/UI-FOLLOWUP-LEDGER.md`
 and `tasks/prompt-library.json`) as a Claude Design canvas via the `design` skill.
