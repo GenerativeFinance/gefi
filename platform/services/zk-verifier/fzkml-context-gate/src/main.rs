@@ -293,6 +293,34 @@ fn run(output: &Path) -> Result<Value> {
     )?;
     cases.push(json!({"name":"foreign_key_with_spoofed_key_id","outcome":"rejected","boundary":"native_proof",
         "nativeVerify":false,"actualForeignKeyId":hex(&foreign_actual_key)}));
+    // A malicious enrolled client can also generate NEW proof evidence under
+    // its rogue setup while lying about the expected key-ID metadata. The
+    // verifier-owned actual key must still reject that freshly signed evidence.
+    let (rogue_contribution, rogue_packets) =
+        client.contribute(&context, &foreign, Witness::new(16, 16))?;
+    require(
+        foreign.verify(&context, &rogue_contribution)?,
+        "rogue-key control proof failed",
+    )?;
+    require(
+        !parameters.verify(&context, &rogue_contribution)?,
+        "unapproved newly generated proof verified",
+    )?;
+    let error = recipient
+        .receive(
+            &context,
+            &parameters,
+            &rogue_contribution,
+            rogue_packets[0].clone(),
+        )
+        .expect_err("new rogue-key contribution must fail");
+    require(
+        error.0 == "invalid-private-transition-proof",
+        "rogue key did not reach native verification",
+    )?;
+    cases.push(json!({"name":"fresh_rogue_key_proof_with_approved_id_metadata","outcome":"rejected",
+        "boundary":"authenticated_recipient_native_proof","rogueKeyControlVerify":true,
+        "trustedKeyVerify":false,"reason":error.0,"rogueProofSha256":digest(&rogue_contribution.proof)}));
     let second_setup_seconds = second_setup_start.elapsed().as_secs_f64();
 
     let retry = recipient.receive(&context, &parameters, &contribution, packets[0].clone())?;
@@ -301,12 +329,12 @@ fn run(output: &Path) -> Result<Value> {
         "identical private delivery was not idempotent",
     )?;
     cases.push(json!({"name":"identical_recipient_redelivery","outcome":"idempotent","boundary":"in_memory_recipient_only"}));
-    require(cases.len() == 31, "regression cases unexpectedly absent")?;
+    require(cases.len() == 32, "regression cases unexpectedly absent")?;
     let report = json!({"scope":"pinned protected private scalar relation; all roles one process",
         "upstreamRevision":PIN,"relationId":hex(&Parameters::relation_id()?),
         "contextId":hex(&context.id()?),"keyId":hex(&parameters.key_id),"parametersId":hex(&parameters.parameters_id),
         "proofSha256":digest(&contribution.proof),"proofBytes":contribution.proof.len(),
-        "cases":cases,"caseCount":31,"status":"passed",
+        "cases":cases,"caseCount":32,"status":"passed",
         "timingsSeconds":{"setup":setup_seconds,"prove":prove_seconds,"positiveVerify":verify_seconds,
             "foreignSetupAndVerify":second_setup_seconds,"total":started.elapsed().as_secs_f64()},
         "productionIntegration":"blocked","acceptedStatePublication":"not_run",
@@ -318,6 +346,7 @@ fn run(output: &Path) -> Result<Value> {
             "No DP, personhood, full-workload financial quality or independent security review claim"]});
     fs::create_dir(output)?;
     fs::write(output.join("proof.bin"), &contribution.proof)?;
+    fs::write(output.join("rogue-proof.bin"), &rogue_contribution.proof)?;
     fs::write(
         output.join("report.json"),
         serde_json::to_vec_pretty(&report)?,

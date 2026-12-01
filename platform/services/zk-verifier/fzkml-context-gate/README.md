@@ -2,7 +2,7 @@
 
 This isolated executable calls the **actual pinned Rust API** for FZKML's
 protected scalar private-transition relation. It generates a real proof, checks
-31 explicit outcomes and retains the proof plus per-case boundary/reason. It
+32 explicit outcomes and retains the proof plus per-case boundary/reason. It
 adds no HTTP route, shared wire serializer, ledger, enrollment or GeFi acceptance
 path. Source is immutable FZKML
 `1a8192fb1552ae4e124ef305841e81f540079d43`; Cargo.lock retains the upstream locked
@@ -11,7 +11,7 @@ harness source and public synthetic proof/diagnostics are included here.
 
 ## Actual boundaries
 
-One native proof for synthetic w=8,x=16,y=16 is checked under its real private
+A trusted-key native proof for synthetic w=8,x=16,y=16 is checked under its real private
 relation key. Features/labels and Pedersen blindings are internal to the native
 witness API. The context, commitments and output proof are public; the fixture
 inputs are deliberately public synthetic data, not private customer records.
@@ -37,7 +37,10 @@ implementation in this test harness.
 Additional cases reject unsupported dimension/encoding/optimizer/hidden state,
 noncanonical roster, malformed/truncated/oversized proof and substituted output
 commitment. A second real setup supplies a foreign verification key with spoofed
-key-ID metadata; it cannot verify the original proof. Identical recipient
+key-ID metadata; it cannot verify the original proof. A fresh proof created
+under that rogue key is valid under the rogue key, but the trusted native key
+and authenticated recipient reject it even with approved-looking metadata and
+a genuine client signature. Both actual proof artifacts are retained. Identical recipient
 redelivery is idempotent only in that process's memory. Durable replay/crash
 research tests remain separately in PR #221; GeFi's durable acceptance is not
 established by either fixture.
@@ -55,7 +58,7 @@ python platform/services/zk-verifier/fzkml-context-gate/run_gate.py --binary pla
 Build the binary from the source being recorded; if using `CARGO_TARGET_DIR`,
 pass that directory's binary to the collector. The POSIX collector requires a
 clean committed checkout, the existing Python contract dependency, a fresh
-output directory, 31 outcomes and a matching 128-byte proof artifact. Native
+output directory, 32 outcomes and a matching 128-byte proof artifact. Native
 failure or a missing binary/toolchain is an error, never a skipped genuine gate.
 It enforces 300 seconds wall/CPU and 16 MiB per child log. Measurements include
 exact child CPU/peak RSS from `wait4`, exclude compilation, and do not claim a
@@ -63,7 +66,7 @@ memory ceiling. The collector emits existing v1 Evidence; diagnostic JSON is not
 a GeFi service contract. No private packets, shares, signing keys or setup keys
 are serialized.
 
-The measured workflow includes two fresh setups and one proved contribution,
+The measured workflow includes two fresh setups and two proved contributions (trusted and rogue key),
 not three-client aggregation. It must not be compared as the same workload as
 PR #219's three-client/SQLite fixture. One retained run supplies neither a
 latency distribution nor a scalability claim. Network/key-distribution sizes
