@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "gefi.delivery-policy.proposal.v1",
+  "repository": "GenerativeFinance/gefi",
+  "branch": "main",
+  "activation": "blocked_pending_observed_checks_and_review",
+  "declaredCanonicalContext": "Platform / Required",
+  "preserveExistingWorkflows": ["dependency-security.yml", "service-contracts.yml", "deploy-cloudflare.yml", "playground-ci.yml"],
+  "proposedReviewConditions": {"independentApprovals": 1, "dismissStaleApprovals": true, "resolvedConversations": true, "reviewerRosterVerified": false},
+  "readBeforeChange": ["all active repository rulesets", "main branch protection", "current bypass grants", "actual check-run names and app identities for the exact candidate"],
+  "blockActivationUntil": ["real passing and failing PRs demonstrate reporting", "normal contributor review/merge path is verified", "all existing protections are preserved", "proposed policy is reviewed", "rollback configuration is captured and readback is verified"],
+  "emergency": {"defaultBypass": false, "requirements": ["named authorized repository owner", "time-bounded incident reason", "audit record", "follow-up review", "restore and read back ordinary rules"]}
+}
