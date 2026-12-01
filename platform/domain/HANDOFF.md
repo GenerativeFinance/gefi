@@ -69,3 +69,15 @@ Metadata/commitments/quality declarations never prove data truth or lawful right
 Session 01 must persist versioned metadata, authorize verified providers and enforce
 current rights at job admission and publication; participant agents keep raw data
 and witnesses local. No DB/schema/route composition changes are included here.
+
+## #84 bounded job domain
+
+jobs.ts supplies admission bounds, idempotency, capacity reservations, staged
+execution, fencing generations, acknowledged cancellation, lease-expiry recovery
+and cumulative measurements/exposure references. Unknown measurements stay null;
+retries never erase incurred measurements. Committed output must be verified by a
+trusted repository callback before completion. DurableJobStorage describes an
+atomic job/reservation/event transaction seam; the included coordinator is only
+an in-process reference. Session 01 supplies durable transactions and worker
+adapters; workers must enforce OS limits and stop on lease loss. No real scheduler,
+worker-crash recovery service or resource sandbox is claimed by these unit tests.
