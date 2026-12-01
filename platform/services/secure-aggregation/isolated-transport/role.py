@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import resource
+import re
 import secrets
 import signal
 import socket
@@ -44,6 +45,11 @@ def observations(start):
 
 class Coordinator:
     def __init__(self,config):
+        expected = config.get("expectedArtifactDigest")
+        if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
+            raise ValueError("trusted_public_artifact_binding_required")
+        if type(config.get("allowRelease")) is not bool:
+            raise ValueError("explicit_boolean_release_authorization_required")
         self.config=config;self.epoch=secrets.token_hex(16);self.artifacts={};self.ready=set();self.release=None
         self.tx=self.rx=0;self.events=[];self.stop=False
     def handle(self,peer,message):
@@ -61,6 +67,8 @@ class Coordinator:
             except (ValueError,TypeError):return {"status":"failed","code":"invalid_artifact"}
             prior=self.artifacts.get(identity)
             if prior is not None and prior!=data:return {"status":"failed","code":"immutable_delivery_conflict"}
+            if sha(data) != self.config["expectedArtifactDigest"]:
+                return {"status":"failed","code":"unapproved_artifact"}
             if self.release is not None and prior is None:return {"status":"failed","code":"release_already_observed"}
             self.artifacts[identity]=data
             return {"status":"passed","code":"identical_delivery" if prior is not None else "public_artifact_staged","artifactDigest":sha(data)}
@@ -73,6 +81,8 @@ class Coordinator:
             if identity not in self.ready or len(self.ready)<2:return {"status":"failed","code":"insufficient_recipients"}
             if len(self.artifacts)!=3:return {"status":"failed","code":"insufficient_participants"}
             values=list(self.artifacts.values())
+            if any(sha(value) != self.config["expectedArtifactDigest"] for value in values):
+                return {"status":"failed","code":"artifact_binding_mismatch"}
             if len({sha(v) for v in values})!=1:return {"status":"failed","code":"public_artifact_disagreement"}
             retry=self.release is not None
             self.release=self.release or {"status":"passed","code":"public_transport_delivery","artifact":base64.b64encode(values[0]).decode(),"artifactDigest":sha(values[0]),"releaseId":message["releaseId"]}

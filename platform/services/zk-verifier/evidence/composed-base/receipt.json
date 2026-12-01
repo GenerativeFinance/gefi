@@ -1,0 +1,16 @@
+{
+  "testedSourceRevision": "7e0b348d1ac81c6b5b541920affc32bc1e62f437",
+  "integratedOwnerBase": "8189f1ffcfa2d560d106d88d0e39454178f79deb",
+  "rust": "1.100.1",
+  "node": "24.22.3",
+  "pnpm": "10.33.3",
+  "rustTestMethods": 6,
+  "apiTestMethods": 19,
+  "skipped": 0,
+  "actualHttpServer": "127.0.0.1:18192 real Rust process, default v2 unconfigured/v1 fail-closed",
+  "artifacts": {
+    "api-live.txt": "b48104f47998193f219f96cba1b02780e384de333f7ab32dcc3b8f1107ab3c03",
+    "rust-tests.txt": "f2c0d546ba144c526d60ab4a50736ce966654f74bf1cf98c55ad1aa75c7e5ad5"
+  },
+  "scope": "Actual composed native tests and existing v1 API policy/live HTTP seam. The eight-check PostgreSQL/genuine-v2 seam is separately attributed to Session01. No private application acceptance or DP release."
+}

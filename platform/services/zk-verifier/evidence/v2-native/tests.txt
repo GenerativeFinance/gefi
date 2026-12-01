@@ -1,0 +1,83 @@
+   Compiling gefi-zk-verifier v0.1.0 (/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-verifier-v2/platform/services/zk-verifier)
+    Finished `release` profile [optimized] target(s) in 4.81s
+     Running unittests src/lib.rs (platform/services/zk-verifier/target/release/build/gefi-zk-verifier/8ab66be3a143fecf/out/gefi_zk_verifier-8ab66be3a143fecf)
+
+running 3 tests
+test genuine::tests::absent_backend_never_satisfies_genuine_gate ... ok
+test genuine::tests::agreed_structural_fixtures_and_canonical_vectors ... ok
+V2_CASE real_numeric_positive status=200 verified=true
+V2_CASE identical_numeric_retry status=200 verified=true acceptance=not_claimed
+V2_CASE wrong_tenantId status=422 code=context_mismatch
+V2_CASE wrong_projectId status=422 code=context_mismatch
+V2_CASE wrong_modelId status=422 code=context_mismatch
+V2_CASE wrong_modelVersionId status=422 code=context_mismatch
+V2_CASE wrong_roundId status=422 code=context_mismatch
+V2_CASE wrong_rosterDigest status=422 code=context_mismatch
+V2_CASE wrong_policyDigest status=422 code=context_mismatch
+V2_CASE wrong_parent status=422 code=context_mismatch
+V2_CASE replay_other_request status=422 code=context_mismatch
+V2_CASE unknown_admission status=401 code=unauthorized
+V2_CASE changed_proof_bytes status=422 code=artifact_mismatch
+V2_CASE changed_input status=422 code=statement_mismatch
+V2_CASE changed_output status=422 code=statement_mismatch
+V2_CASE admitted_zero_proof status=200 verified=false boundary=native
+V2_CASE admitted_wrong_output status=200 verified=false boundary=native
+V2_CASE rogue_key_proof_with_trusted_metadata status=200 verified=false boundary=native
+V2_CASE foreign_key_context status=422 code=key_mismatch
+V2_CASE revoked_key status=503 code=key_context_unavailable
+V2_CASE lost_key_context status=503 code=key_context_unavailable
+V2_CASE wrong_active_key_digest status=422 code=key_mismatch
+V2_CASE expired_admission status=503 code=deadline_exceeded
+V2_CASE expired_deadline status=503 code=deadline_exceeded
+V2_CASE overlong_deadline status=503 code=deadline_exceeded
+V2_CASE revoked_after_native_work status=503 code=key_context_unavailable
+V2_CASE expired_after_native_work status=503 code=deadline_exceeded
+V2_CASE native_capacity_exhaustion status=503 code=backend_unavailable
+V2_CASE http_capacity_exhaustion status=503 code=backend_unavailable
+V2_CASE unsupported_private_relation status=503 code=unsupported_relation
+V2_CASE caller_verified_flag status=422 code=validation_failed
+V2_CASE oversized_body status=422 code=validation_failed
+V2_CASE malformed_proof status=422 code=validation_failed
+V2_CASE missing_service_credential status=401
+V2_CASE broker_unavailable status=503 code=backend_unavailable
+V2_CASE oversized_broker_response status=503 code=internal_error
+V2_CASE broker_revoked_admission status=422 code=context_mismatch
+V2_CASE broker_expired_admission status=503 code=deadline_exceeded
+V2_CASE broker_redirect_not_followed status=503 code=backend_unavailable
+test genuine::tests::native_proof_and_independent_broker_over_real_http ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running unittests src/main.rs (platform/services/zk-verifier/target/release/build/gefi-zk-verifier/c869619731c7c9f2/out/gefi_zk_verifier-c869619731c7c9f2)
+
+running 3 tests
+test tests::oversized_json_is_rejected_before_processing ... ok
+test tests::uri_hash_and_cohort_shapes_never_verify ... ok
+test tests::http_contract_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests gefi_zk_verifier
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+        5.87 real        22.56 user         1.39 sys
+           440238080  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              154949  page reclaims
+               18529  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                 162  messages sent
+                 166  messages received
+                   7  signals received
+                1697  voluntary context switches
+               75100  involuntary context switches
+          1514981516  instructions retired
+           624629157  cycles elapsed
+            60261024  peak memory footprint

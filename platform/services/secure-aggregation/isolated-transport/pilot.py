@@ -40,8 +40,8 @@ class Run:
     def __init__(self,root,credentials,fingerprints,artifact,allow=True,revoked=()):
         self.root=root;root.mkdir();self.credentials=credentials;self.fingerprints=fingerprints;self.artifact=artifact;self.calls=[];self.counter=0
         enrollment={fingerprints[name]:name for name in fingerprints if name not in ("coordinator","unenrolled")}
-        self.context={"profile":"public-artifact-transport-component-v1","roundId":"public-round-1","rosterDigest":digest(enrollment),"policyDigest":digest({"participants":3,"recipients":3,"threshold":2,"allowRelease":allow}),"relation":"transported_bytes_only_unverified_relation"}
-        config={**self.role_config("coordinator"),"enrollment":enrollment,"revoked":list(revoked),"allowRelease":allow,"contextDigest":digest(self.context)}
+        self.context={"profile":"public-artifact-transport-component-v1","roundId":"public-round-1","artifactDigest":sha(artifact),"rosterDigest":digest(enrollment),"policyDigest":digest({"participants":3,"recipients":3,"threshold":2,"allowRelease":allow}),"relation":"transported_bytes_only_unverified_relation"}
+        config={**self.role_config("coordinator"),"enrollment":enrollment,"revoked":list(revoked),"allowRelease":allow,"expectedArtifactDigest":sha(artifact),"contextDigest":digest(self.context)}
         self.config_path=root/"coordinator.json";self.config_path.write_text(json.dumps(config))
         self.process=subprocess.Popen([sys.executable,str(HERE/"role.py"),"coordinator","--config",str(self.config_path),"--ready",str(root/"ready.json"),"--report",str(root/"coordinator-report.json")],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
         for _ in range(200):
@@ -101,7 +101,7 @@ def run(artifact,out):
             check("unenrolled_ca_signed_peer",current.invoke("unenrolled","contribute",claimed="participant-1"),"unenrolled_or_revoked_peer")
             check("participant_cannot_release",current.invoke("participant-1","release"),"role_operation_denied")
             check("changed_release_identity",current.invoke("recipient-1","release",release_id="different"),"release_identity_mismatch")
-            for field in ("roundId","rosterDigest","policyDigest"):
+            for field in ("roundId","rosterDigest","policyDigest","artifactDigest"):
                 context={**current.context,field:"changed"};check("changed_"+field,current.invoke("participant-1","contribute",context=context),"context_mismatch")
             old_epoch=current.ready["epoch"];runs.append(current.finish(crash=True));current=None
             current=Run(root/"restarted",credentials,fingerprints,artifact)
@@ -119,6 +119,23 @@ def run(artifact,out):
             runs.append(current.finish());current=None
             current=Run(root/"authorization",credentials,fingerprints,artifact,allow=False);current.prepare()
             check("failed_release_authorization",current.invoke("recipient-1","release"),"release_not_authorized")
+            runs.append(current.finish());current=None
+            current=Run(root/"substituted",credentials,fingerprints,artifact)
+            substituted = bytes([artifact[0] ^ 1]) + artifact[1:]
+            for i in (1, 2, 3):
+                check(f"coordinated_substitution_participant_{i}",
+                      current.invoke(f"participant-{i}", "contribute", artifact=substituted),
+                      "unapproved_artifact")
+            for i in (1, 2):
+                if current.invoke(f"recipient-{i}", "ready")["status"] != "passed":
+                    raise RuntimeError("recipient readiness failed")
+            check("coordinated_substitution_cannot_release", current.invoke("recipient-1", "release"),
+                  "insufficient_participants")
+            current.prepare()
+            recovered = current.invoke("recipient-1", "release")
+            check("approved_delivery_after_substitution_rejection", recovered, "public_transport_delivery")
+            if base64.b64decode(recovered["artifact"], validate=True) != artifact:
+                raise RuntimeError("recovered delivery differs from trusted artifact")
             runs.append(current.finish());current=None
             current=Run(root/"revoked",credentials,fingerprints,artifact,revoked=["participant-1"])
             check("revoked_participant",current.invoke("participant-1","contribute"),"unenrolled_or_revoked_peer")

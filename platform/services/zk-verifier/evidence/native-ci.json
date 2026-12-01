@@ -1,0 +1,22 @@
+{
+  "runUrl": "https://github.com/GenerativeFinance/gefi/actions/runs/46636586289",
+  "jobId": 142604573177,
+  "pr": 231,
+  "head": "b19841005371aabba152b5180ef966e33a6d2487",
+  "mergeCheckout": "0026303 Merge b19841005371aabba152b5180ef966e33a6d2487 into 3d605500bf18e0dba4cc29c718e8cc2229146f74",
+  "platform": "Ubuntu24.04.5 x86_64",
+  "rust": "1.91.1",
+  "nativeVerifier": {
+    "format": "passed",
+    "strictClippy": "passed",
+    "testMethods": 6,
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "wholeRustLane": "failed",
+  "reason": "Inherited secure-aggregation formatting from base; existing owned fix is PR219. Verifier native checks passed.",
+  "liveV1Contracts": "failed",
+  "liveV1Reason": "Base API test still expects URI-shaped stub success. Owner-corrected fail-closed client/tests are awaiting composition; do not re-enable stub success.",
+  "scope": "Actual GitHub CI execution; distinct from local macOS Rust1.100.1 and Session01 PostgreSQL fixtures."
+}

@@ -81,4 +81,49 @@ class ContributionTests(unittest.TestCase):
         self.assertNotEqual(report["observations"]["sybil_owner_score_delta"],0)
         self.assertNotEqual(report["observations"]["cohort_owner_score_delta"],0)
 
+
+class JointUncertaintyTests(unittest.TestCase):
+    def test_owner_interval_uses_covariance_of_duplicate_predictors(self):
+        from experiment import _evaluate_with_draws
+        models=[Predictor('a','same-owner',0,1,1),Predictor('clone','same-owner',0,1,1)]
+        report,_=_evaluate_with_draws(models,[0,0,0],[0,1,4],40)
+        player=report['contributions'][0]['bootstrap_standard_error']
+        owner=report['owners']['same-owner']['bootstrap_standard_error']
+        self.assertGreater(player,0)
+        self.assertAlmostEqual(owner,2*player,places=12)
+        # Treating perfectly correlated clone scores as independent is wrong.
+        self.assertNotAlmostEqual(owner,math.sqrt(2)*player,places=8)
+
+    def test_paired_identical_game_has_zero_contrast_uncertainty(self):
+        report=run(12)
+        control=report['paired_owner_contrasts']['manipulated_count']
+        self.assertEqual(control['score_delta'],0)
+        self.assertEqual(control['paired_bootstrap_standard_error'],0)
+        self.assertEqual(control['nominal_normal_95_interval'],[0,0])
+        for contrast in report['paired_owner_contrasts'].values():
+            self.assertEqual(contrast['additional_holdout_reads'],0)
+            self.assertEqual(contrast['additional_coalition_utility_evaluations'],0)
+
+    def test_unaligned_or_invalid_paired_draws_reject(self):
+        from experiment import paired_normal_delta
+        for left,right in [([1,2],[1]),([1,float('nan')],[1,2]),([True,2],[1,2]),([1]*201,[1]*201)]:
+            with self.assertRaises(ValueError):paired_normal_delta(0,left,right)
+
+    def test_disclosure_inventory_counts_actual_report_outputs(self):
+        report=run(4);inventory=report['disclosure_inventory']
+        import json
+        previous=json.loads((Path(__file__).resolve().parents[1]/'evidence/research-report.json').read_text())
+        self.assertEqual(report['protocol']['version'],'v2')
+        self.assertEqual(report['protocol_change']['parent_digest'],previous['protocol_digest'])
+        self.assertEqual(inventory['individual_score_values'],16)
+        self.assertEqual(inventory['owner_score_values'],14)
+        self.assertEqual(inventory['individual_interval_endpoints'],32)
+        self.assertEqual(inventory['owner_interval_endpoints'],28)
+        self.assertEqual(inventory['paired_owner_contrast_values'],4)
+        self.assertEqual(inventory['paired_owner_contrast_interval_endpoints'],8)
+        self.assertEqual(inventory['heldout_population_id_occurrences'],480)
+        self.assertIsNone(inventory['private_epsilon'])
+        self.assertEqual(inventory['raw_holdout_labels'],0)
+        self.assertEqual(inventory['raw_bootstrap_draws'],0)
+
 if __name__=="__main__":unittest.main()

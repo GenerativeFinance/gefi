@@ -22,10 +22,15 @@ The dataset has 96 independent synthetic observations, `x ~ Uniform(-2,2)` and
 data, training or predictor selection uses this held-out set. Seed 701 selects
 80 paired row bootstrap resamples for each declared game. Each predictor's
 nominal interval is `score ± 1.96 * bootstrap SD`, conditional on these fixed
-predictors and IID synthetic rows. These approximate normal intervals have no
-selection, multiplicity, temporal-dependence or regime correction. Owner/cohort
-contrast intervals are not estimated. This is a demonstration of uncertainty
-bookkeeping, not a financial model evaluation or calibrated confidence guarantee.
+predictors and IID synthetic rows. Version2 also sums each owner's bootstrap scores before computing its standard
+error, preserving covariance between duplicate/Sybil predictors. The four changes
+from the baseline use paired differences at the same seeded row-resample
+positions. Their intervals are conditional nominal normal intervals, with no
+selection, multiplicity, temporal-dependence or regime correction. Version2 is an
+explicit extension of analysis on previously observed public synthetic mechanics;
+it is not a new blind confirmation, predictor selection or financial evaluation.
+The protocol records its v1 parent and reason; predictors, data and games are
+unchanged.
 
 The Python runner consumes Session 02's unchanged `platform/evaluation/harness.py`
 for protocol identity, chronological splits, holdout-use restrictions and MSE.
@@ -66,3 +71,30 @@ an independent permutation oracle. Evidence includes actual source and artifact
 digests, suite counts, per-case scores/uncertainty/costs, runtime and limitations.
 #90 remains open for real model/data experiments, durable evaluation admission,
 identity policy and financial/economic interpretation owned by the programme.
+
+## Owner contrasts and disclosure inventory (protocol v2)
+
+An owner score's variance is computed from the sum within each joint bootstrap
+replicate. Adding per-identity variances would incorrectly drop covariance. The
+paired count-manipulation control has exactly zero score difference and zero
+contrast standard error; this is a property of the explicitly count-independent
+game, not Sybil resistance. Clone/owner covariance and unaligned-draw rejection
+have independent property tests. Raw bootstrap draws remain internal.
+
+`disclosure_inventory` enumerates actual score, standard-error and interval
+occurrences in the raw public report, including repeated aliases and population
+IDs. It explicitly excludes structural/runtime/cost metadata. The separate
+`export-disclosure.json` counts metrics and interval endpoints in the existing
+whitelisted domain export. Additional summaries reuse already computed draws
+without additional holdout queries, but they still disclose derived statistics.
+Counts do not define epsilon or authorize private evaluation. The private
+mechanism remains unavailable, with epsilon null.
+
+The scoring access counter names authorized loader calls in this experiment;
+public synthetic generation, metadata fingerprinting and unit fixtures are
+separate. Original v1 evidence remains retained; new v2 evidence records the
+source, versioned protocol and configuration. Twelve Python test methods cover
+the original eight cases plus joint owner covariance, paired contrasts, invalid
+replicates and the exact disclosure inventory.
+
+Owner totals sum identity-level game scores; the game’s players remain contribution IDs.
