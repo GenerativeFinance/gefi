@@ -48,6 +48,8 @@ class Coordinator:
         expected = config.get("expectedArtifactDigest")
         if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
             raise ValueError("trusted_public_artifact_binding_required")
+        if type(config.get("allowRelease")) is not bool:
+            raise ValueError("explicit_boolean_release_authorization_required")
         self.config=config;self.epoch=secrets.token_hex(16);self.artifacts={};self.ready=set();self.release=None
         self.tx=self.rx=0;self.events=[];self.stop=False
     def handle(self,peer,message):

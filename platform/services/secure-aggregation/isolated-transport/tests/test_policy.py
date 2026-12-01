@@ -39,4 +39,9 @@ class BoundaryTests(unittest.TestCase):
         self.assertEqual(result["code"], "insufficient_participants")
         self.assertIsNone(c.release)
 
+    def test_truthy_release_flags_cannot_enable_authorization(self):
+        for value in [None, 0, 1, "false", "true"]:
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "boolean_release"):
+                Coordinator({"expectedArtifactDigest": sha(bytes(128)), "allowRelease": value})
+
 if __name__=='__main__':unittest.main()
