@@ -20,8 +20,8 @@ let modelId: string, roundId: string;
 
 async function start(port: number, tenantId: string = tenant) {
   let logs = "";
-  const child = spawn(`${apiDir}/node_modules/.bin/tsx`, ["src/serve.ts"], {
-    cwd: apiDir, env: { ...process.env, DATABASE_URL: url, GEFI_ORGANIZATION_ID: tenantId, PORT: String(port) },
+  const child = spawn(`${apiDir}/node_modules/.bin/tsx`, [fileURLToPath(new URL("../../../apps/api/src/fixtures/persistence-server.ts", import.meta.url))], {
+    cwd: apiDir, env: { ...process.env, NODE_ENV: "test", GEFI_PERSISTENCE_FIXTURE: "1", DATABASE_URL: url, GEFI_ORGANIZATION_ID: tenantId, PORT: String(port) },
     stdio: ["ignore", "pipe", "pipe"],
   });
   processes.add(child);
@@ -181,7 +181,7 @@ describe.skipIf(!restoreUrl || !url)("restored accepted-state snapshot", () => {
         return normalize(state);
       });
       expect(actual).toEqual(expected);
-      expect((await admin`select count(*)::int as count from drizzle.__drizzle_migrations`)[0].count).toBe(3);
+      expect((await admin`select count(*)::int as count from drizzle.__drizzle_migrations`)[0].count).toBe(4);
     } finally { await source.close(); await restored.close(); await admin.end(); }
   });
 });

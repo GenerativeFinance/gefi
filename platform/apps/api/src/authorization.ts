@@ -1,0 +1,62 @@
+import { z } from "zod";
+import type { MemoryStore } from "@gefi/db";
+
+export type Principal = { userId: string; organizationId: string; subject: string; email: string; role: string };
+export type ApiSecurity = { mode: "demo" } | {
+  mode: "authenticated";
+  audience: string;
+  /** Trusted server-side adapter for PR #210's PRIVATE service binding; never client claims. */
+  verifyIdentity: (request: Request) => Promise<unknown>;
+};
+export class AccessError extends Error {
+  constructor(public status: 401 | 403 | 503, message: string) { super(message); }
+}
+const envelope = z.object({
+  active: z.literal(true), credential_type: z.literal("user"),
+  claims: z.object({ iss: z.literal("https://github.com"), sub: z.string().regex(/^github\|[1-9][0-9]*$/),
+    aud: z.string().min(1), iat: z.number().int(), exp: z.number().int() }),
+});
+export async function verifiedSubject(request: Request, security: Exclude<ApiSecurity,{mode:"demo"}>): Promise<string> {
+  if (!/^Bearer gho_[A-Za-z0-9]+$/.test(request.headers.get("authorization") ?? "")) throw new AccessError(401,"unauthorized");
+  let result: unknown;
+  try { result = await security.verifyIdentity(request); }
+  catch (error) { if (error instanceof AccessError) throw error; throw new AccessError(503,"identity_verifier_unavailable"); }
+  const parsed = envelope.safeParse(result);
+  const now = Math.floor(Date.now()/1000);
+  if (!parsed.success || parsed.data.claims.aud !== security.audience || parsed.data.claims.iat > now ||
+      parsed.data.claims.exp <= now || parsed.data.claims.exp > now+300 || parsed.data.claims.exp <= parsed.data.claims.iat || parsed.data.claims.exp-parsed.data.claims.iat > 300) {
+    throw new AccessError(401,"unauthorized");
+  }
+  return parsed.data.claims.sub;
+}
+export function currentPrincipal(state: MemoryStore, subject: string, organizationId: string): Principal {
+  const user = state.users.find(u => u.identitySubject === subject && !u.disabledAt);
+  const membership = user && state.memberships.find(m => m.userId === user.id && m.organizationId === organizationId.toLowerCase());
+  if (!user || !membership || !["owner","admin","analyst","developer","regulator","viewer"].includes(membership.role)) throw new AccessError(403,"membership_required");
+  return { userId:user.id,organizationId:membership.organizationId,subject,email:user.email,role:membership.role };
+}
+/** Complete allowlist for today's canonical routes. New feature modules must declare policy. */
+export function authorizeRoute(principal: Principal, method: string, path: string): void {
+  if (method === "GET" && /^\/v1\/(auth\/me|models|audit|calculations\/[^/]+|models\/[^/]+\/privacy-budget|federation\/rounds\/[^/]+)$/.test(path)) return;
+  if (method === "POST" && /^\/v1\/federation\/rounds\/[^/]+\/updates$/.test(path)) throw new AccessError(403,"participant_credentials_required");
+  const modelMutation = /^\/v1\/(models|models\/[^/]+\/(scenarios|calculations|validations)|ai\/tools\/[^/]+)$/.test(path);
+  const federationMutation = /^\/v1\/federation\/rounds(?:\/[^/]+\/(aggregate|proofs\/verify))?$/.test(path);
+  if (method === "POST" && modelMutation && ["owner","admin","analyst","developer"].includes(principal.role)) return;
+  if (method === "POST" && federationMutation && ["owner","admin","developer"].includes(principal.role)) return;
+  throw new AccessError(403,"permission_denied");
+}
+
+/** Consume PR #210's private Cloudflare binding without reimplementing OAuth. */
+export function privateBindingVerifier(binding: { fetch(request: Request): Promise<Response> }) {
+  return async (request: Request): Promise<unknown> => {
+    const response = await binding.fetch(new Request("https://gefi-auth/v1/verify", {
+      method:"POST", headers:{Authorization:request.headers.get("authorization") ?? ""},
+      signal:AbortSignal.timeout(6000), redirect:"manual",
+    }));
+    if (response.status !== 200) {
+      await response.body?.cancel();
+      throw new AccessError(response.status === 401 ? 401 : 503, response.status === 401 ? "unauthorized" : "identity_verifier_unavailable");
+    }
+    return response.json();
+  };
+}
