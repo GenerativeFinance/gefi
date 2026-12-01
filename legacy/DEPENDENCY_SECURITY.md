@@ -32,42 +32,72 @@ packages change:
 | `test-exclude@7` | `glob@14.0.7`, `minimatch@11.0.5` | Removes vulnerable matcher implementations. Coverage inclusion, exclusion, dotfiles, outside-tree filtering, and synchronous/asynchronous glob calls pass in isolation. |
 | Jest 30 reporters, config, and runtime | `glob@14.0.7` | Uses the same supported glob APIs exercised above, including abort signals. Both published glob entry points were inspected: their bundled minimatch source matches patched 11.0.5. A metadata-only minimatch override under glob 13 would leave vulnerable bundled code. |
 | `web3-provider-engine@16.0.1` | `request` aliased to `@cypress/request@4.0.1` | Uses the maintained request fork, fixing the original request SSRF advisory and replacing its old cookie/UUID chain. The actual upstream RPC source passed Unicode JSON POST, result, and error callback tests against a loopback fixture. Browser bundles still use upstream `xhr` and exclude `request` through the existing browser map. |
+| `@walletconnect/utils@1.8.0` using `query-string@6.13.5` | Local namespace adapter over `query-string@9.5.1` and `decode-uri-component@0.5.1` | Preserves the CommonJS and browser named `parse`/`stringify` contract while delegating all parsing to maintained upstream code. The real registry packages, names, versions, and integrity hashes remain in the lockfile. |
 
 The request alias replaces the implementation; it does not change the name of
 the old vulnerable package to conceal it. See the
 [request advisory and patched fork versions](https://github.com/advisories/GHSA-p8p7-x288-28g6).
 
-## Remaining WalletConnect v1 findings
+## WalletConnect URI compatibility
+
+The old WalletConnect URL helpers consume namespace `.parse` and `.stringify`
+functions. Current query-string releases expose a default object. A direct
+transitive upgrade breaks those helpers in both CommonJS and browser builds.
+The package in `compat/walletconnect-query-string` provides only these export
+bindings. It contains no decoder or cryptographic implementation.
+
+Its `query-string-modern` dependency is an npm alias for the unmodified upstream
+`query-string@9.5.1`, which uses patched `decode-uri-component@0.5.1` in the lock.
+This fixes both [exponential decoding](https://github.com/advisories/GHSA-vcc3-ghjq-m6fr)
+and [quadratic replacement](https://github.com/advisories/GHSA-qr28-fpjm-wq7f)
+advisories. The alternate dependency key prevents the WalletConnect override
+from resolving the adapter's own dependency back to itself.
+
+The root local-file dependency and `install-links=true` make npm package and
+install the adapter with its dependencies. The parent override references that
+root dependency and applies only to WalletConnect's original query-string
+version. This was verified with clean installs using npm 10.9.0 and npm 11.
+
+Version 9.5.1 preserves the tested malformed UTF-8 behavior of the old caller:
+for example `%C3%28` becomes `%C3(` and `%E0%A4%A` stays unchanged. Query-string
+10 would replace invalid bytes with U+FFFD and add newer browser requirements.
+The selected release preserves these outputs while its upstream patched decoder
+handles long malformed input without the old excessive processing time.
+
+Run the focused regression suite with:
+
+```sh
+node compat/walletconnect-query-string/test-isolated.mjs
+```
+
+The runner copies only this adapter and its frozen test fixture to a temporary
+directory, runs `npm ci --ignore-scripts`, requires a clean fixture audit, and
+executes four tests. They cover actual WalletConnect CommonJS helpers, the actual
+browser entry at the Vite 6 browser target, registry dependency provenance,
+malformed UTF-8 and special object keys, and a 224 KB malformed-input case with
+a separate process deadline. The runner verifies the fixture lock is unchanged
+and checks the archive's actual manifest, override, npm configuration, and lock
+entries against that fixture. It cleans up the temporary installation and never
+installs the archived app.
+
+## Remaining WalletConnect v1 finding
 
 The archived client still imports `@walletconnect/web3-provider` in
-`client/src/lib/web3.ts`. These findings remain open:
+`client/src/lib/web3.ts`. This finding remains open:
 
 | Package in the lock | Advisory | Affected versions | Status |
 | --- | --- | --- | --- |
-| `decode-uri-component@0.2.2` | [GHSA-vcc3-ghjq-m6fr](https://github.com/advisories/GHSA-vcc3-ghjq-m6fr): exponential decoding of malformed percent-encoded input | <=0.4.2 | Patched in 0.5.0; see the additional advisory below and the integration blocker. |
-| `decode-uri-component@0.2.2` | [GHSA-qr28-fpjm-wq7f](https://github.com/advisories/GHSA-qr28-fpjm-wq7f): quadratic replacement of percent-encoded runs | <=0.5.0 | Patched in 0.5.1; integration blocker below. |
 | `elliptic@6.6.1` | [GHSA-848j-6mx2-7j84](https://github.com/advisories/GHSA-848j-6mx2-7j84): risky ECDSA implementation | <=6.6.1 | No patched release is listed. Incorrect nonce byte-length calculation can truncate the nonce and produce faulty signatures, with potential secret key exposure under the advisory's stated conditions. |
 
-The decoder comes from `@walletconnect/utils@1.8.0` through
-`query-string@6.13.5`. Its CommonJS caller requires a callable decoder. Patched
-decoder 0.5.1 provides an ESM default export instead. Updating query-string to
-9.5.1 or 10.0.0 also changes the export contract: WalletConnect uses namespace
-`.parse` and `.stringify`, while those releases expose a default object. An
-isolated test of the untouched WalletConnect CommonJS URL helpers with
-query-string 10 reproduces TypeErrors for both methods. Bundling WalletConnect's
-actual browser entry likewise reports those named exports as undefined.
-Overriding those packages alone would break wallet URI handling.
-
 Elliptic is retained through the old Ethereum cryptography/provider-engine stack.
-Completing these fixes requires a tested migration of the archived WalletConnect
+Completing this fix requires a tested migration of the archived WalletConnect
 integration to a maintained provider and its configuration, rather than replacing
 cryptographic implementations through unverified transitive overrides.
 
-As of this review, `npm audit` reports 13 vulnerable dependency nodes inherited
-from these three source advisories (9 high, 4 low nodes). Two of the 161 captured
-legacy Dependabot alerts remain represented: #475 and #254. The newer quadratic
-decoder advisory was not present in that captured alert list. The other 159
-captured alerts no longer match vulnerable versions in the resulting graph;
+As of this review, `npm audit` reports four low-severity dependency nodes inherited
+from this one source advisory. One of the 161 captured legacy Dependabot alerts
+remains represented: #254. The other 160 captured alerts no longer match
+vulnerable versions in the resulting graph;
 GitHub closure still depends on merging and rescanning the default branch.
 
 ## Verification limits

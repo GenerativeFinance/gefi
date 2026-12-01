@@ -11,6 +11,8 @@ on:
       - "playground/pnpm-lock.yaml"
       - "playground/pnpm-workspace.yaml"
       - "legacy/package*.json"
+      - "legacy/compat/**"
+      - "legacy/.npmrc"
       - "package*.json"
       - "Gemfile*"
       - ".ruby-version"
@@ -26,6 +28,8 @@ on:
       - "playground/pnpm-lock.yaml"
       - "playground/pnpm-workspace.yaml"
       - "legacy/package*.json"
+      - "legacy/compat/**"
+      - "legacy/.npmrc"
       - "package*.json"
       - "Gemfile*"
       - ".ruby-version"
@@ -132,8 +136,9 @@ jobs:
         with:
           node-version: "24"
       # The archived app is reference code, never installed or deployed in CI.
-      # Its unresolved upstream advisories remain open in Dependabot. Report
-      # them without making them an exception in the maintained-app gates.
+      # Only the isolated URI compatibility fixture is installed in a temp
+      # directory. Remaining archived advisories stay open in Dependabot and
+      # are reported separately from the maintained-app gates.
       - name: Check archived direct declarations match the lockfile
         run: |
           node --input-type=module <<'JS'
@@ -146,6 +151,8 @@ jobs:
             assert.deepEqual(locked[section] ?? {}, manifest[section] ?? {}, `Archived ${section} differ from the lockfile`);
           }
           JS
+      - name: Verify isolated WalletConnect URI compatibility
+        run: node compat/walletconnect-query-string/test-isolated.mjs
       - name: Record archived advisory inventory
         run: |
           set +e
