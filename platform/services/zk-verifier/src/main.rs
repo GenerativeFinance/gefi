@@ -7,8 +7,10 @@ use axum::{
     Json, Router,
 };
 use gefi_service_contracts::{validate, AggregationVerifyRequest, ClientVerifyRequest, VERSION};
+use gefi_zk_verifier::genuine;
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
+use std::sync::Arc;
 use tower_http::cors::CorsLayer;
 
 fn error(code: &str, message: &str) -> Response {
@@ -53,20 +55,29 @@ async fn verify_agg(payload: Result<Json<Value>, JsonRejection>) -> Response {
         Err((code, message)) => error(code, message),
     }
 }
+#[cfg(test)]
 fn app() -> Router {
+    app_with_genuine(genuine::Service::unavailable())
+}
+fn app_with_genuine(service: Arc<genuine::Service>) -> Router {
     Router::new()
         .route("/health", axum::routing::get(|| async { "ok" }))
         .route("/v1/verify/client-update", post(verify_client))
         .route("/v1/verify/aggregation", post(verify_agg))
+        .merge(genuine::router(service))
         .layer(DefaultBodyLimit::max(16 * 1024))
         .layer(CorsLayer::permissive())
 }
 #[tokio::main]
 async fn main() {
     let addr = std::env::var("ZK_VERIFIER_BIND").unwrap_or_else(|_| "0.0.0.0:8092".into());
+    let service = genuine::Service::from_env(&addr)
+        .expect("invalid or unavailable genuine verifier configuration");
     let listener = tokio::net::TcpListener::bind(&addr).await.expect("bind");
     eprintln!("gefi-zk-verifier listening on {addr}");
-    axum::serve(listener, app()).await.expect("serve");
+    axum::serve(listener, app_with_genuine(service))
+        .await
+        .expect("serve");
 }
 #[cfg(test)]
 mod tests {

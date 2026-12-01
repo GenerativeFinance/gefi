@@ -1,3 +1,8 @@
+Current additive native integration is documented in [GENUINE-V2.md](GENUINE-V2.md).
+The v1 routes below retain their fail-closed behavior. Historical evidence and
+unresolved deployment limitations are preserved here; PR218 is currently ready
+for review, and a ready flag alone does not complete API/key integration.
+
 # Verification boundary (#75)
 
 The HTTP service validates the existing `gefi.contracts.v1` requests, but
