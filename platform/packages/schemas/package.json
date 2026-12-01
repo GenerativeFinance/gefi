@@ -7,7 +7,10 @@
     ".": "./src/index.ts",
     "./fl": "./src/fl.ts",
     "./model-graph": "./src/model-graph.ts",
-    "./privacy": "./src/privacy.ts"
+    "./privacy": "./src/privacy.ts",
+    "./domain/*": "./src/domain/*.ts",
+    "./verifier-v2": "./src/verifier-contracts-v2.ts",
+    "./financial-cash-v1": "./src/financial-cash-v1.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

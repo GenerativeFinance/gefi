@@ -1,0 +1,685 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://gefi.io/contracts/v2/verifier.schema.json",
+  "$comment": "Additive genuine-verifier boundary; v1 numeric statement/serialization unchanged. Structural validation is not proof execution.",
+  "$defs": {
+    "Request": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "gefi.verifier.v2"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "backend": {
+          "type": "string",
+          "const": "fzkml_groth16"
+        },
+        "relation": {
+          "type": "string",
+          "const": "fzknum-1.0.0"
+        },
+        "deadlineAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        },
+        "expected": {
+          "type": "object",
+          "properties": {
+            "admissionContextId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "application": {
+              "type": "object",
+              "properties": {
+                "tenantId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                "projectId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                "modelId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                "modelVersionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                "roundId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                "rosterDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "policyDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "parent": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "root"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "continuation"
+                        },
+                        "attemptId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128,
+                          "pattern": "^[A-Za-z0-9_-]+$"
+                        },
+                        "artifactDigest": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "attemptId",
+                        "artifactDigest"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "tenantId",
+                "projectId",
+                "modelId",
+                "modelVersionId",
+                "roundId",
+                "rosterDigest",
+                "policyDigest",
+                "parent"
+              ],
+              "additionalProperties": false
+            },
+            "key": {
+              "type": "object",
+              "properties": {
+                "keyContextId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                "verifyingKeyDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "provingParametersDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "keyContextId",
+                "verifyingKeyDigest",
+                "provingParametersDigest"
+              ],
+              "additionalProperties": false
+            },
+            "upstreamRevision": {
+              "type": "string",
+              "const": "1a8192fb1552ae4e124ef305841e81f540079d43"
+            },
+            "numericContractId": {
+              "type": "string",
+              "const": "fzknum-1.0.0"
+            },
+            "numericContractDigest": {
+              "type": "string",
+              "const": "87d097bb7c7af37def94289290fb53e996fc63094144150bc4b1e7112a8b50c0"
+            },
+            "statementDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "proofArtifact": {
+              "type": "object",
+              "properties": {
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "byteLength": {
+                  "type": "number",
+                  "const": 128
+                }
+              },
+              "required": [
+                "sha256",
+                "byteLength"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "admissionContextId",
+            "application",
+            "key",
+            "upstreamRevision",
+            "numericContractId",
+            "numericContractDigest",
+            "statementDigest",
+            "proofArtifact"
+          ],
+          "additionalProperties": false
+        },
+        "proof": {
+          "type": "object",
+          "properties": {
+            "encoding": {
+              "type": "string",
+              "const": "base64"
+            },
+            "bytes": {
+              "type": "string",
+              "minLength": 172,
+              "maxLength": 172,
+              "pattern": "^[A-Za-z0-9+/]{171}=$"
+            }
+          },
+          "required": [
+            "encoding",
+            "bytes"
+          ],
+          "additionalProperties": false
+        },
+        "statement": {
+          "$ref": "../v1/service.schema.json#/$defs/PublicStatement"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "requestId",
+        "backend",
+        "relation",
+        "deadlineAt",
+        "expected",
+        "proof",
+        "statement"
+      ],
+      "additionalProperties": false
+    },
+    "Result": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "schemaVersion": {
+              "type": "string",
+              "const": "gefi.verifier.v2"
+            },
+            "requestId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "backend": {
+              "type": "string",
+              "const": "fzkml_groth16"
+            },
+            "proofDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "proofByteLength": {
+              "type": "number",
+              "const": 128
+            },
+            "statementDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "expectedContextDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "key": {
+              "type": "object",
+              "properties": {
+                "keyContextId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                "verifyingKeyDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "provingParametersDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "keyContextId",
+                "verifyingKeyDigest",
+                "provingParametersDigest"
+              ],
+              "additionalProperties": false
+            },
+            "verificationScope": {
+              "type": "string",
+              "const": "numeric_statement_only"
+            },
+            "applicationBinding": {
+              "type": "string",
+              "const": "not_proven"
+            },
+            "verifierSourceRevision": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            "verifierEnvironmentDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "status": {
+              "type": "string",
+              "const": "passed"
+            },
+            "verified": {
+              "type": "boolean",
+              "const": true
+            },
+            "reason": {
+              "type": "string",
+              "const": "verified_numeric_statement"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "requestId",
+            "backend",
+            "proofDigest",
+            "proofByteLength",
+            "statementDigest",
+            "expectedContextDigest",
+            "key",
+            "verificationScope",
+            "applicationBinding",
+            "verifierSourceRevision",
+            "verifierEnvironmentDigest",
+            "status",
+            "verified",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schemaVersion": {
+              "type": "string",
+              "const": "gefi.verifier.v2"
+            },
+            "requestId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "backend": {
+              "type": "string",
+              "const": "fzkml_groth16"
+            },
+            "proofDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "proofByteLength": {
+              "type": "number",
+              "const": 128
+            },
+            "statementDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "expectedContextDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "key": {
+              "type": "object",
+              "properties": {
+                "keyContextId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                "verifyingKeyDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "provingParametersDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "keyContextId",
+                "verifyingKeyDigest",
+                "provingParametersDigest"
+              ],
+              "additionalProperties": false
+            },
+            "verificationScope": {
+              "type": "string",
+              "const": "numeric_statement_only"
+            },
+            "applicationBinding": {
+              "type": "string",
+              "const": "not_proven"
+            },
+            "verifierSourceRevision": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            "verifierEnvironmentDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "status": {
+              "type": "string",
+              "const": "failed"
+            },
+            "verified": {
+              "type": "boolean",
+              "const": false
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "proof_rejected",
+                "artifact_mismatch",
+                "statement_mismatch",
+                "context_mismatch",
+                "key_mismatch",
+                "unauthorized"
+              ]
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "requestId",
+            "backend",
+            "proofDigest",
+            "proofByteLength",
+            "statementDigest",
+            "expectedContextDigest",
+            "key",
+            "verificationScope",
+            "applicationBinding",
+            "verifierSourceRevision",
+            "verifierEnvironmentDigest",
+            "status",
+            "verified",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schemaVersion": {
+              "type": "string",
+              "const": "gefi.verifier.v2"
+            },
+            "requestId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "backend": {
+              "type": "string",
+              "const": "fzkml_groth16"
+            },
+            "proofDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "proofByteLength": {
+              "type": "number",
+              "const": 128
+            },
+            "statementDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "expectedContextDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "key": {
+              "type": "object",
+              "properties": {
+                "keyContextId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                "verifyingKeyDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "provingParametersDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "keyContextId",
+                "verifyingKeyDigest",
+                "provingParametersDigest"
+              ],
+              "additionalProperties": false
+            },
+            "verificationScope": {
+              "type": "string",
+              "const": "numeric_statement_only"
+            },
+            "applicationBinding": {
+              "type": "string",
+              "const": "not_proven"
+            },
+            "verifierSourceRevision": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            "verifierEnvironmentDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "status": {
+              "type": "string",
+              "const": "blocked"
+            },
+            "verified": {
+              "type": "boolean",
+              "const": false
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "backend_unavailable",
+                "key_context_unavailable",
+                "unsupported_relation",
+                "deadline_exceeded",
+                "internal_error"
+              ]
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "requestId",
+            "backend",
+            "proofDigest",
+            "proofByteLength",
+            "statementDigest",
+            "expectedContextDigest",
+            "key",
+            "verificationScope",
+            "applicationBinding",
+            "verifierSourceRevision",
+            "verifierEnvironmentDigest",
+            "status",
+            "verified",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Error": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "schemaVersion": {
+              "type": "string",
+              "const": "gefi.verifier.v2"
+            },
+            "requestId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "type": "string",
+              "const": "failed"
+            },
+            "verified": {
+              "type": "boolean",
+              "const": false
+            },
+            "code": {
+              "type": "string",
+              "enum": [
+                "validation_failed",
+                "unauthorized",
+                "context_mismatch",
+                "artifact_mismatch",
+                "statement_mismatch",
+                "key_mismatch"
+              ]
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "requestId",
+            "status",
+            "verified",
+            "code"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schemaVersion": {
+              "type": "string",
+              "const": "gefi.verifier.v2"
+            },
+            "requestId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "type": "string",
+              "const": "blocked"
+            },
+            "verified": {
+              "type": "boolean",
+              "const": false
+            },
+            "code": {
+              "type": "string",
+              "enum": [
+                "backend_unavailable",
+                "key_context_unavailable",
+                "unsupported_relation",
+                "deadline_exceeded",
+                "internal_error"
+              ]
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "requestId",
+            "status",
+            "verified",
+            "code"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,86 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+import contextlib
+import io
+
+import run
+from aggregate import assess
+
+
+class RunnerTests(unittest.TestCase):
+    def test_real_node_summaries_preserve_empty_failed_and_skipped_suites(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "case.test.mjs"
+            for source, expected in [
+                ("", run.counts(0, 0)),
+                ("import {test} from 'node:test'; test('pass',()=>{});", run.counts(1, 1)),
+                ("import {test} from 'node:test'; test('fail',()=>{throw Error('deliberate')});", run.counts(1, 0, 1)),
+                ("import {test} from 'node:test'; test.skip('skip',()=>{});", run.counts(1, 0, skipped=1)),
+            ]:
+                with self.subTest(expected=expected):
+                    path.write_text(source)
+                    code, output = run.execute(["node", "--test", "--test-reporter=tap", str(path)])
+                    self.assertEqual(run.node_test_counts(output, path), expected)
+                    self.assertEqual(run.test_status(code, expected), "passed" if expected["passed"] else "failed")
+        self.assertEqual(run.node_test_counts("# tests 1\n# pass 1\n", "case.test.mjs"), run.counts(0, 0))
+
+    def test_passing_candidate_has_nonzero_counts(self):
+        self.assertEqual(run.test_status(0, run.counts(3, 3)), "passed")
+
+    def test_deliberate_failure_does_not_aggregate_as_success(self):
+        code, _ = run.execute([sys.executable, "-c", "raise SystemExit(7)"])
+        self.assertEqual(code, 7)
+        self.assertEqual(run.test_status(code, run.counts(1, 0, 1)), "failed")
+
+    def test_zero_tests_and_skip_only_are_failures(self):
+        self.assertEqual(run.test_status(0, run.counts(0, 0)), "failed")
+        self.assertEqual(run.test_status(0, run.counts(1, 0, skipped=1)), "failed")
+
+    def test_missing_tool_is_not_success(self):
+        code, _ = run.execute(["gefi-nonexistent-ci-tool"])
+        self.assertEqual(code, 127)
+
+    def test_malformed_test_counts_fail_closed(self):
+        self.assertFalse(run.valid_counts(run.counts(3, 2)))
+
+    def test_release_cannot_substitute_stub_or_missing_backend(self):
+        with tempfile.TemporaryDirectory() as directory:
+            original = run.RESULTS
+            try:
+                run.RESULTS = Path(directory)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(run.release(), 1)
+                report = json.loads((run.RESULTS / "release.json").read_text())
+                self.assertEqual(report["status"], "failed")
+                gate = next(c for c in report["checks"] if c["name"] == "genuine-exact-artifact-proof")
+                self.assertEqual(gate["status"], "blocked")
+            finally:
+                run.RESULTS = original
+
+    def test_required_check_rejects_failed_job_missing_report_zero_tests_and_stale_revision(self):
+        jobs = {lane: {"result": "success"} for lane in ("typescript", "python", "rust", "contracts")}
+        def reports():
+            return {lane: {"lane": lane, "revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"}, "status": "passed",
+                           "checks": [{"status": "passed", "counts": run.counts(1, 1)}]} for lane in jobs}
+        self.assertTrue(all(c["status"] == "passed" for c in assess(reports(), jobs, "candidate")))
+        for mutate in [lambda r: r.pop("rust"),
+                       lambda r: r["python"].update(revision="stale"),
+                       lambda r: r["typescript"]["checks"][0].update(counts=run.counts(0, 0)),
+                       lambda r: r["python"]["checks"][0].update(counts=None),
+                       lambda r: r["rust"].update(source_sha256="different-source")]:
+            data = reports()
+            mutate(data)
+            self.assertTrue(any(c["status"] == "failed" for c in assess(data, jobs, "candidate")))
+        jobs["rust"]["result"] = "failure"
+        self.assertTrue(any(c["status"] == "failed" for c in assess(reports(), jobs, "candidate")))
+
+    def test_named_security_gate_cannot_disappear_or_become_skip_only(self):
+        self.assertFalse(run.named_gate_passed({}, "apps/api/src/security.test.ts"))
+        result = {"testResults": [{"name": "/repo/apps/api/src/security.test.ts", "assertionResults": [{"status": "pending"}]}]}
+        self.assertFalse(run.named_gate_passed(result, "apps/api/src/security.test.ts"))
+        result["testResults"][0]["assertionResults"][0]["status"] = "passed"
+        self.assertTrue(run.named_gate_passed(result, "apps/api/src/security.test.ts"))
