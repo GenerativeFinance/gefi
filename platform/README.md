@@ -70,7 +70,7 @@ cargo run --manifest-path services/zk-verifier/Cargo.toml
 ### ZK prover stub
 
 ```bash
-python3 services/zk-prover/prove.py client-update \
+python3 services/zk-prover/prove.py client-update --simulation \
   --model-hash "$(printf 'a%.0s' {1..64})" \
   --update-commitment "$(printf 'b%.0s' {1..64})"
 ```
