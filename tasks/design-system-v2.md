@@ -1,5 +1,13 @@
 # GeFi Design System v2 — dark-first master prompt for Claude Design
 
+> **Current target: `platform/apps/web` (product/design) and `platform/apps/api`
+> (control API).** [ADR-0001](../platform/docs/architecture/ADR-0001-canonical-platform.md) supersedes conflicting historical instructions
+> below. Preserve useful requirements and labeled fixtures; do not resume old
+> Jekyll/mock/independent-shell build queues as current product work. Transitional
+> security/maintenance fixes remain allowed. Historical completion is not
+> canonical implementation, deployment or accepted model/proof evidence.
+
+
 **Why this exists.** The prompt library's original `designSystemPrefix` describes a
 light theme (bg `#FAFBFF`, white surfaces). The actual GeFi platform — per the 56
 reference screenshots reviewed on 2026-08-21 — is a **dark-first fintech console**.
