@@ -36,7 +36,7 @@ const tables = {
   roundManifests: "round_manifests", roundRoster: "round_roster", clientUpdates: "client_updates",
   updateCommitments: "update_commitments", aggregationCommitments: "aggregation_commitments",
   privacyBudgets: "privacy_budgets", budgetReservations: "budget_reservations",
-  proofArtifacts: "proof_artifacts", auditEvents: "audit_events", artifacts: "artifacts", toolChanges: "tool_changes", verifierAdmissions:"verifier_admissions", numericVerifications:"numeric_verifications", verifierRevocations:"verifier_revocations", billingProducts:"billing_products", billingOperations:"billing_operations", billingSubscriptions:"billing_subscriptions", billingEvents:"billing_events", billingLedger:"billing_ledger", governanceReviews:"governance_reviews", governanceEvents:"governance_events", releaseAuthorizations:"release_authorizations", roundOperations:"round_operations", roundEffects:"round_effects", roundEvents:"round_events", exposureEvents:"exposure_events",
+  proofArtifacts: "proof_artifacts", auditEvents: "audit_events", artifacts: "artifacts", toolChanges: "tool_changes", protectedPrivacyScopes:"protected_privacy_scopes", modelPrivacyPolicies:"model_privacy_policies", privacyReleases:"privacy_releases", privacyReleaseEvents:"privacy_release_events", verifierAdmissions:"verifier_admissions", numericVerifications:"numeric_verifications", verifierRevocations:"verifier_revocations", billingProducts:"billing_products", billingOperations:"billing_operations", billingSubscriptions:"billing_subscriptions", billingEvents:"billing_events", billingLedger:"billing_ledger", governanceReviews:"governance_reviews", governanceEvents:"governance_events", releaseAuthorizations:"release_authorizations", roundOperations:"round_operations", roundEffects:"round_effects", roundEvents:"round_events", exposureEvents:"exposure_events",
 } as const;
 type Key = keyof typeof tables;
 type Row = Record<string, unknown> & { id: string };
@@ -44,7 +44,7 @@ const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions",
 const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
 
 export function postgresRepository(connectionString: string): Repository {
-  const client = postgres(connectionString, { max: 10, transform: postgres.camel });
+  const client = postgres(connectionString, { max: 10, transform: { column: postgres.camel.column } });
   return {
     kind: "postgres",
     async transaction<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>) {
@@ -70,7 +70,7 @@ export function postgresRepository(connectionString: string): Repository {
         const before = structuredClone(state);
         const value = await work(state);
         for (const [key, table] of Object.entries(tables) as [Key, string][]) {
-          if ((key === "users" || key === "memberships" || key === "billingProducts") && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
+          if ((key === "users" || key === "memberships" || key === "billingProducts" || key === "modelPrivacyPolicies") && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
             throw new Error(key === "billingProducts" ? "billing_catalog_requires_dedicated_repository" : "identity_administration_requires_dedicated_repository");
           }
           const old = new Map((before[key] as Row[]).map(row => [row.id, JSON.stringify(row)]));
@@ -80,7 +80,7 @@ export function postgresRepository(connectionString: string): Repository {
             if (old.get(row.id) === JSON.stringify(row)) continue;
             // No destructive snapshot replacement: only changed/new rows are written.
             if (old.has(row.id)) {
-              if (key === "roundOperations" || key === "billingOperations") {
+              if (key === "roundOperations" || key === "billingOperations" || key === "protectedPrivacyScopes") {
                 const previous = JSON.parse(old.get(row.id)!) as { revision: number };
                 const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and revision = ${previous.revision} returning id`;
                 if (updated.length !== 1) throw new Error("operation_revision_conflict");

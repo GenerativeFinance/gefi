@@ -110,6 +110,10 @@ export type MemoryStore = {
   assumptions: MemoryAssumption[];
   toolChanges: MemoryToolChange[];
   artifacts: MemoryArtifact[];
+  protectedPrivacyScopes: ProtectedPrivacyScope[];
+  modelPrivacyPolicies: ModelPrivacyPolicy[];
+  privacyReleases: PrivacyRelease[];
+  privacyReleaseEvents: PrivacyReleaseEvent[];
   verifierAdmissions: VerifierAdmission[];
   numericVerifications: NumericVerification[];
   verifierRevocations: VerifierRevocation[];
@@ -150,6 +154,10 @@ export function createMemoryStore(): MemoryStore {
     assumptions: [],
     toolChanges: [],
     artifacts: [],
+    protectedPrivacyScopes: [],
+    modelPrivacyPolicies: [],
+    privacyReleases: [],
+    privacyReleaseEvents: [],
     verifierAdmissions: [],
     numericVerifications: [],
     verifierRevocations: [],
@@ -233,3 +241,8 @@ export type BillingLedger={id:string;organizationId:string;operationId:string;su
 export type VerifierAdmission={id:string;organizationId:string;roundId:string;modelId:string;subject:string;applicationHash:string;request:Record<string,unknown>;expiresAt:Date;createdAt:Date};
 export type NumericVerification={id:string;organizationId:string;admissionId:string;status:string;result:Record<string,unknown>;observation:Record<string,unknown>|null;createdAt:Date};
 export type VerifierRevocation={id:string;organizationId:string;admissionId:string;reason:string;createdAt:Date};
+
+export type ProtectedPrivacyScope={id:string;organizationId:string;unitIdentityHash:string;delta:number;maxEpsilon:number;accountantVersion:string;revision:number;createdAt:Date};
+export type ModelPrivacyPolicy={id:string;organizationId:string;scopeId:string;modelId:string;version:number;policy:Record<string,unknown>;policyHash:string;createdAt:Date};
+export type PrivacyRelease={id:string;organizationId:string;scopeId:string;modelId:string;roundId:string;operationKey:string;inputHash:string;contextHash:string;policyId:string;artifactDigest:string;state:string;reservedBound:number;createdAt:Date;updatedAt:Date};
+export type PrivacyReleaseEvent={id:string;organizationId:string;scopeId:string;releaseId:string;kind:string;actorId:string;createdAt:Date};

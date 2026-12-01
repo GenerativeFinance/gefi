@@ -8,7 +8,7 @@ import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, type Ap
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { randomUUID } from "node:crypto";
-import { CalculationRequestSchema, PUBLIC_PRIVACY_CLAIM, ClientVerifyRequestSchema, CONTRACT_VERSION } from "@gefi/schemas";
+import { CalculationRequestSchema, ClientVerifyRequestSchema, CONTRACT_VERSION } from "@gefi/schemas";
 import { z } from "zod";
 import { runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
 import { memoryRepository, type Repository, type MemoryStore } from "@gefi/db";
@@ -19,6 +19,8 @@ import {
 import { verifyClientUpdateProof, verifyAggregationProof } from "./zk-verify-client.js";
 
 class RequestRollback extends Error {}
+
+const CURRENT_PRIVACY_CLAIM = "Ordinary private aggregation, enforced differential privacy and full-workload proof assurance are unavailable. Explicit reference/demo outputs do not establish those guarantees.";
 
 export type AppEnv = {
   Variables: {
@@ -90,7 +92,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     }
   });
 
-  app.get("/health", (c) => c.json({ ok: true, service: "gefi-api", privacyClaim: PUBLIC_PRIVACY_CLAIM }));
+  app.get("/health", (c) => c.json({ ok: true, service: "gefi-api", privacyClaim: CURRENT_PRIVACY_CLAIM }));
 
   // --- Auth stub (Phase 1: bearer demo token; gefi-auth Worker replaces this) ---
   app.get("/v1/auth/me", (c) => {
@@ -301,7 +303,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     const updates = store.clientUpdates.filter((u) => u.roundId === round.id);
     const proofs = store.proofArtifacts.filter((p) => p.roundId === round.id);
     const operation=store.roundOperations.find(o=>o.roundId===round.id);
-    return c.json({ round, updates, proofs, ...(operation?{acceptance:{operationId:operation.id,stage:operation.stage,revision:operation.revision,failure:operation.failure},history:store.roundEvents.filter(e=>e.operationId===operation.id)}:{}), privacyClaim: PUBLIC_PRIVACY_CLAIM });
+    return c.json({ round, updates, proofs, ...(operation?{acceptance:{operationId:operation.id,stage:operation.stage,revision:operation.revision,failure:operation.failure},history:store.roundEvents.filter(e=>e.operationId===operation.id)}:{}), privacyClaim: CURRENT_PRIVACY_CLAIM });
   });
 
   app.post("/v1/federation/rounds/:roundId/updates", async (c) => {

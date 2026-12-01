@@ -3,13 +3,13 @@ import { createApp } from "./index.js";
 import { createMemoryStore } from "@gefi/db";
 
 describe("gefi-api", () => {
-  it("health returns layered privacy claim", async () => {
+  it("health reports unavailable private assurance", async () => {
     const app = createApp(createMemoryStore());
     const res = await app.request("/health");
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.privacyClaim).toContain("secure aggregation");
-    expect(body.privacyClaim).toContain("differential privacy");
+    expect(body.privacyClaim).toContain("unavailable");
+    expect(body.privacyClaim).toContain("enforced differential privacy");
   });
 
   it("runs a runway calculation", async () => {
