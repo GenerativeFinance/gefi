@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "id": "zero-volatility-constant-index",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 1,
+        "paths": 4,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "states": [
+          {
+            "id": "index",
+            "initialLevel": 100,
+            "annualDriftPpm": 0,
+            "annualVolatilityPpm": 0
+          }
+        ],
+        "correlation": [
+          [
+            1
+          ]
+        ],
+        "samplePaths": 1
+      },
+      "expected": {
+        "terminal": [
+          {
+            "terminalMean": 100,
+            "terminalSecondMoment": 10000,
+            "terminalSampleVariance": 0,
+            "analyticMean": 100,
+            "meanStandardError": 0
+          }
+        ],
+        "meanPath": [
+          [
+            100
+          ]
+        ],
+        "failedSampleCount": 0
+      }
+    }
+  ]
+}
