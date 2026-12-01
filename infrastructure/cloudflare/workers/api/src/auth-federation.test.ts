@@ -1,0 +1,172 @@
+import type { Mock } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import worker from "./index.js";
+import identity from "../../auth/src/index.js";
+import { FederationStore } from "@gefi/federation";
+import { sha256Hex } from "../../../packages/federation/src/store.js";
+import type { FederationParticipant, FederationRound } from "@gefi/federation";
+import type { ApiEnv } from "@gefi/shared-types";
+
+const ctx = { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as unknown as ExecutionContext;
+const path = "/v1/federation/rounds/r1";
+const authEnv = { GITHUB_OAUTH_CLIENT_ID: "our-app", GITHUB_OAUTH_CLIENT_SECRET: "test-secret", AUTH_USER_AUDIENCE: "gefi-api:user:dev" };
+let tenantId: string;
+let membership: boolean;
+let tenantStatus: string;
+let roles: string[];
+let participant: FederationParticipant;
+let round: FederationRound;
+let put: Mock<() => Promise<undefined>>;
+let env: ApiEnv;
+let provider: Mock<() => Promise<Response>>;
+
+beforeEach(async () => {
+  tenantId = "tenant-a"; membership = true; tenantStatus = "active"; roles = ["admin"];
+  round = { id: "r1", modelId: "m1", jurisdiction: "us", status: "collect", secureAggregation: false } as FederationRound;
+  participant = { id: "p1", roundId: "r1", tenantId: "tenant-a", jurisdiction: "us", status: "accepted", nodeTokenHash: await sha256Hex("participant-secret") } as FederationParticipant;
+  put = vi.fn(async () => undefined);
+  provider = vi.fn(async () => Response.json({ app: { client_id: "our-app" }, user: { id: 123, type: "User" } }));
+  vi.stubGlobal("fetch", provider);
+  vi.spyOn(FederationStore.prototype, "getRound").mockImplementation(async id => id === round.id ? round : null);
+  vi.spyOn(FederationStore.prototype, "getParticipant").mockImplementation(async id => id === participant.id ? participant : null);
+  vi.spyOn(FederationStore.prototype, "findParticipantByTenant").mockImplementation(async (id, tid) => id === participant.roundId && tid === participant.tenantId ? participant : null);
+  vi.spyOn(FederationStore.prototype, "listParticipants").mockImplementation(async () => [participant]);
+  vi.spyOn(FederationStore.prototype, "listUpdates").mockResolvedValue([]);
+  vi.spyOn(FederationStore.prototype, "recordUpdate").mockImplementation(async input => ({ id: "u1", ...input, createdAt: 1 }));
+  env = {
+    WORKER_REGION: "us", ENVIRONMENT: "dev", API_PUBLIC_URL: "http://localhost:8787", SITE_PUBLIC_URL: "http://localhost:8788",
+    AUTH_USER_AUDIENCE: authEnv.AUTH_USER_AUDIENCE, FEDERATION_INTERNAL_TOKEN: "service-secret",
+    AUTH: { fetch: (req: Request) => identity.fetch(req, authEnv) },
+    DB: { prepare: (sql: string) => ({ bind: () => ({ first: async () => {
+      if (sql.includes("FROM users u")) return membership ? {
+        tenant_id: tenantId, jurisdiction: "us", entity_type: "institutional", roles_json: JSON.stringify(roles), status: tenantStatus,
+      } : null;
+      if (sql.includes("FROM models")) return { developer_tenant_id: "owner", jurisdiction: "us" };
+      if (sql.includes("FROM tenants")) return { status: tenantStatus, jurisdiction: "us" };
+      throw new Error(`unexpected query: ${sql}`);
+    } }) }) }, ARTIFACTS: { put },
+  } as unknown as ApiEnv;
+});
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+const body = { participant_id: "p1", tenant_id: "tenant-a", vector: [1, 2], sample_count: 1 };
+function call(route = path, token?: string, method = "GET", payload?: unknown, secret = "participant-secret") {
+  return worker.fetch(new Request(`http://localhost:8787${route}`, {
+    method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), "X-Participant-Token": secret, "Content-Type": "application/json" },
+    body: payload === undefined ? undefined : JSON.stringify(payload),
+  }), env, ctx);
+}
+
+describe("User/service authentication matrix through the API entrypoint", () => {
+  it.each([
+    [undefined, 401], ["bogus", 401], ["service-secret", 401], ["participant-secret", 401], ["gho_valid", 200],
+  ])("round read with %s returns %s", async (token, status) => {
+    expect((await call(path, token)).status).toBe(status);
+  });
+  it.each([[undefined, 401], ["gho_valid", 401], ["wrong-service", 401], ["service-secret", 201]])(
+    "submission with %s returns %s", async (token, status) => {
+      expect((await call(`${path}/updates`, token, "POST", body)).status).toBe(status);
+      expect(provider).not.toHaveBeenCalled();
+      expect(put).toHaveBeenCalledTimes(status === 201 ? 1 : 0);
+    });
+  it("rejects invalid/revoked GitHub tokens", async () => {
+    provider.mockResolvedValue(new Response(null, { status: 404 }));
+    expect((await call(path, "gho_revoked")).status).toBe(401);
+  });
+  it.each([401, 403, 429, 500, 503])("provider %s is explicit unavailable", async status => {
+    provider.mockResolvedValue(new Response(null, { status }));
+    const res = await call(path, "gho_valid");
+    expect(res.status).toBe(503); expect(await res.json()).toMatchObject({ error: "auth_unavailable" });
+  });
+  it("provider timeout/network error stays closed", async () => {
+    provider.mockRejectedValue(new Error("timeout"));
+    expect((await call(path, "gho_valid")).status).toBe(503);
+    expect(put).not.toHaveBeenCalled();
+  });
+  it("missing binding stays closed", async () => {
+    delete env.AUTH;
+    expect((await call(path, "gho_valid")).status).toBe(503);
+  });
+  it("service authentication works during identity outage", async () => {
+    delete env.AUTH;
+    expect((await call(`${path}/updates/`, "service-secret", "POST", body)).status).toBe(201);
+  });
+  it("service credential cannot access user or adjacent routes/methods", async () => {
+    for (const [route, method] of [["/v1/auth/me", "GET"], [path, "GET"], [`${path}/updates/extra`, "POST"], [`${path}/updates`, "GET"]]) {
+      expect((await call(route, "service-secret", method)).status).toBe(401);
+    }
+    expect(provider).not.toHaveBeenCalled();
+  });
+  it.each([
+    { active: false }, { credential_type: "participant" },
+    { claims: { iss: "https://other-provider" } },
+    { claims: { aud: "gefi-api:participant" } },
+    { claims: { exp: 1 } }, { claims: { sub: "service|123" } },
+  ])("rejects invalid verification envelope %#", async override => {
+    const now = Math.floor(Date.now() / 1000);
+    const claims = { iss: "https://github.com", sub: "github|123", aud: authEnv.AUTH_USER_AUDIENCE, exp: now + 60, iat: now };
+    env.AUTH = { fetch: async () => Response.json({ active: true, credential_type: "user", ...override,
+      claims: { ...claims, ...override.claims } }) } as unknown as Fetcher;
+    expect((await call(path, "gho_valid")).status).toBe(401);
+  });
+  it("checks revocation on the next request instead of caching success", async () => {
+    expect((await call(path, "gho_valid")).status).toBe(200);
+    provider.mockResolvedValue(new Response(null, { status: 404 }));
+    expect((await call(path, "gho_valid")).status).toBe(401);
+    expect(provider).toHaveBeenCalledTimes(2);
+  });
+  it("removed membership cannot use protected workflows", async () => {
+    membership = false;
+    expect((await call(path, "gho_valid")).status).toBe(403);
+  });
+  it("suspended tenant is rejected", async () => {
+    tenantStatus = "suspended";
+    expect((await call(path, "gho_valid")).status).toBe(403);
+  });
+});
+
+describe("Round tenant and participant boundaries", () => {
+  it("same-region other-tenant admin cannot read, invite or aggregate", async () => {
+    tenantId = "tenant-b";
+    expect((await call(path, "gho_valid")).status).toBe(403);
+    expect((await call(`${path}/invite`, "gho_valid", "POST", { tenant_id: "x", jurisdiction: "us" })).status).toBe(403);
+    expect((await call(`${path}/aggregate`, "gho_valid", "POST", {})).status).toBe(403);
+  });
+  it("owner can read without participant enrollment", async () => {
+    tenantId = "owner";
+    expect((await call(path, "gho_valid")).status).toBe(200);
+  });
+  it("read does not expose token hash or attestation quote", async () => {
+    const res = await call(path, "gho_valid");
+    expect(JSON.stringify(await res.json())).not.toContain(participant.nodeTokenHash);
+  });
+  it.each(["dropped", "rejected"] as const)("%s participant cannot read or submit", async status => {
+    participant.status = status;
+    expect((await call(path, "gho_valid")).status).toBe(403);
+    expect((await call(`${path}/updates`, "service-secret", "POST", body)).status).toBe(403);
+    expect(put).not.toHaveBeenCalled();
+  });
+  it.each([
+    ["foreign tenant", { ...body, tenant_id: "tenant-b" }, "participant-secret", 403],
+    ["foreign participant", { ...body, participant_id: "p2" }, "participant-secret", 404],
+    ["wrong secret", body, "stolen-other-participant-secret", 401],
+  ])("blocks %s submission before writes", async (_label, payload, secret, status) => {
+    expect((await call(`${path}/updates`, "service-secret", "POST", payload, secret)).status).toBe(status);
+    expect(put).not.toHaveBeenCalled();
+  });
+  it("participant from another round cannot submit", async () => {
+    participant.roundId = "r2";
+    expect((await call(`${path}/updates`, "service-secret", "POST", body)).status).toBe(404);
+    expect(put).not.toHaveBeenCalled();
+  });
+  it("cross-region round/participant cannot submit", async () => {
+    round.jurisdiction = "eu";
+    expect((await call(`${path}/updates`, "service-secret", "POST", body)).status).toBe(403);
+    expect(put).not.toHaveBeenCalled();
+  });
+  it("inactive participant organization cannot submit", async () => {
+    tenantStatus = "suspended";
+    expect((await call(`${path}/updates`, "service-secret", "POST", body)).status).toBe(403);
+    expect(put).not.toHaveBeenCalled();
+  });
+});
