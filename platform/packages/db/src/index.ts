@@ -110,6 +110,9 @@ export type MemoryStore = {
   assumptions: MemoryAssumption[];
   toolChanges: MemoryToolChange[];
   artifacts: MemoryArtifact[];
+  governanceReviews: GovernanceReview[];
+  governanceEvents: GovernanceEvent[];
+  releaseAuthorizations: ReleaseAuthorization[];
   roundOperations: RoundOperation[];
   roundEffects: RoundEffect[];
   roundEvents: RoundEvent[];
@@ -139,6 +142,9 @@ export function createMemoryStore(): MemoryStore {
     assumptions: [],
     toolChanges: [],
     artifacts: [],
+    governanceReviews: [],
+    governanceEvents: [],
+    releaseAuthorizations: [],
     roundOperations: [],
     roundEffects: [],
     roundEvents: [],
@@ -197,3 +203,7 @@ export type RoundOperation = {id:string;organizationId:string;roundId:string;ide
 export type RoundEffect = {id:string;organizationId:string;operationId:string;roundId:string;effectKey:string;kind:string;state:string;attempts:number;leaseToken:string|null;leaseUntil:Date|null;input:Record<string,unknown>;output:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
 export type RoundEvent = {id:string;organizationId:string;operationId:string;roundId:string;kind:string;stage:string;revision:number;payload:Record<string,unknown>;createdAt:Date};
 export type ExposureEvent = {id:string;organizationId:string;modelId:string;roundId:string;operationId:string;effectKey:string;epsilon:number;accountantVersion:string;mode:string;state:string;artifactReferences:Record<string,unknown>;createdAt:Date};
+
+export type GovernanceReview={id:string;organizationId:string;modelId:string;artifactId:string;scopeHash:string;scope:Record<string,unknown>;requestedBy:string;reviewerIds:string[];reason:string;createdAt:Date};
+export type GovernanceEvent={id:string;organizationId:string;reviewId:string;actorId:string;kind:string;reason:string;payload:Record<string,unknown>;createdAt:Date};
+export type ReleaseAuthorization={id:string;organizationId:string;reviewId:string;idempotencyKey:string;inputHash:string;action:string;environment:string;status:string;reason:string;artifactDigest:string;monitoringPolicyDigest:string;targetId:string|null;authorizedBy:string;createdAt:Date};

@@ -1,3 +1,4 @@
+import {registerGovernanceRoutes,type GovernanceAdapter} from "./governance.js";
 import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
@@ -26,7 +27,7 @@ export type AppEnv = {
   };
 };
 
-export function createApp(source: Repository | MemoryStore, tenantId: string | null = null, security?: ApiSecurity, acceptance?: AcceptanceOptions) {
+export function createApp(source: Repository | MemoryStore, tenantId: string | null = null, security?: ApiSecurity, acceptance?: AcceptanceOptions, governance?:GovernanceAdapter) {
   const repository = "transaction" in source ? source : memoryRepository(source);
   tenantId = tenantId?.toLowerCase() ?? null;
   if (repository.kind === "postgres" && !tenantId) throw new Error("tenant_required");
@@ -36,6 +37,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
 
   app.use("*", cors({ origin: ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"] }));
   app.use("/v1/federation/*",bodyLimit({maxSize:16*1024,onError:c=>c.json({error:"federation_payload_too_large"},413)}));
+  app.use("/v1/governance/*",bodyLimit({maxSize:64*1024,onError:c=>c.json({error:"governance_payload_too_large"},413)}));
   // Rejection telemetry is committed AFTER the mutation transaction rolls back.
   // Never retain an invalid tool body's financial/credential/instruction payload.
   app.use("/v1/ai/*", async (c, next) => {
@@ -67,7 +69,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance){delegated=true;return;}
+        if(managedAcceptance||c.req.path.startsWith("/v1/governance/")){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
@@ -215,6 +217,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
 
   // --- AI tools ---
   app.use("/v1/ai/*", bodyLimit({maxSize:256*1024,onError:(c)=>c.json({error:"tool_payload_too_large"},413)}));
+  registerGovernanceRoutes(app,repository,tenantId,governance);
   registerToolRoutes(app, demo, tenantId);
 
   // --- Federated learning control plane ---

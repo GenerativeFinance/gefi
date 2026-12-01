@@ -291,3 +291,15 @@ export const exposureEvents = pgTable("exposure_events", {
  epsilon:doublePrecision("epsilon").notNull(),accountantVersion:text("accountant_version").notNull(),mode:text("mode").notNull(),state:text("state").notNull(),
  artifactReferences:jsonb("artifact_references").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),
 });
+
+export const governanceReviews = pgTable("governance_reviews", {
+ id:uuid("id").primaryKey().defaultRandom(), organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ modelId:uuid("model_id").notNull().references(()=>models.id), artifactId:uuid("artifact_id").notNull().references(()=>artifacts.id),
+ scopeHash:text("scope_hash").notNull(),scope:jsonb("scope").notNull(),requestedBy:text("requested_by").notNull(),reviewerIds:jsonb("reviewer_ids").notNull(),reason:text("reason").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
+export const governanceEvents = pgTable("governance_events", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),reviewId:uuid("review_id").notNull().references(()=>governanceReviews.id),actorId:text("actor_id").notNull(),kind:text("kind").notNull(),reason:text("reason").notNull(),payload:jsonb("payload").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
+export const releaseAuthorizations = pgTable("release_authorizations", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),reviewId:uuid("review_id").notNull().references(()=>governanceReviews.id),idempotencyKey:text("idempotency_key").notNull(),inputHash:text("input_hash").notNull(),action:text("action").notNull(),environment:text("environment").notNull(),status:text("status").notNull(),reason:text("reason").notNull(),artifactDigest:text("artifact_digest").notNull(),monitoringPolicyDigest:text("monitoring_policy_digest").notNull(),targetId:uuid("target_id"),authorizedBy:text("authorized_by").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+},t=>({key:uniqueIndex("release_authorization_key").on(t.organizationId,t.idempotencyKey)}));

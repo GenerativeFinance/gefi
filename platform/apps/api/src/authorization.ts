@@ -32,11 +32,20 @@ export async function verifiedSubject(request: Request, security: Exclude<ApiSec
 export function currentPrincipal(state: MemoryStore, subject: string, organizationId: string): Principal {
   const user = state.users.find(u => u.identitySubject === subject && !u.disabledAt);
   const membership = user && state.memberships.find(m => m.userId === user.id && m.organizationId === organizationId.toLowerCase());
-  if (!user || !membership || !["owner","admin","analyst","developer","regulator","viewer"].includes(membership.role)) throw new AccessError(403,"membership_required");
+  if (!user || !membership || !["owner","admin","analyst","developer","regulator","viewer","reviewer","support"].includes(membership.role)) throw new AccessError(403,"membership_required");
   return { userId:user.id,organizationId:membership.organizationId,subject,email:user.email,role:membership.role };
 }
 /** Complete allowlist for today's canonical routes. New feature modules must declare policy. */
 export function authorizeRoute(principal: Principal, method: string, path: string): void {
+  const governanceRead=method==='GET'&&/^\/v1\/governance\/reviews\/[^/]+(?:\/artifacts\/[^/]+)?$/.test(path);
+  const governanceReview=method==='POST'&&/^\/v1\/governance\/reviews\/[^/]+\/(decisions|findings|remediation)$/.test(path);
+  if(['reviewer','support'].includes(principal.role)) {
+    if(governanceRead||(principal.role==='reviewer'&&governanceReview))return;
+    throw new AccessError(403,'permission_denied');
+  }
+  if(governanceRead||governanceReview)return;
+  if(method==='POST'&&path==='/v1/governance/reviews'&&['owner','admin','analyst','developer'].includes(principal.role))return;
+  if(method==='POST'&&path==='/v1/governance/releases'&&['owner','admin'].includes(principal.role))return;
   if (method === "GET" && /^\/v1\/(auth\/me|models|audit|artifacts\/[^/]+|ai\/changes\/[^/]+|calculations\/[^/]+|models\/[^/]+\/privacy-budget|federation\/rounds\/[^/]+)$/.test(path)) return;
   if (method === "POST" && /^\/v1\/federation\/rounds\/[^/]+\/updates$/.test(path)) throw new AccessError(403,"participant_credentials_required");
   const modelMutation = /^\/v1\/(models|models\/[^/]+\/(scenarios|calculations|validations)|ai\/tools\/[^/]+|ai\/changes\/[^/]+\/(review|apply|cancel))$/.test(path);
