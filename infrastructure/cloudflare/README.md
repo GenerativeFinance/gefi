@@ -5,6 +5,18 @@ Turborepo monorepo containing three Workers and a small set of shared
 packages. The Jekyll marketing site at the repo root (Task #1) talks to
 this backend at `https://api.gefi.io`.
 
+## Development toolchain
+
+Development requires Node.js 22.12 or later (CI uses Node.js 24) and
+pnpm 10.26.1. Wrangler 4 uses the supported Node.js runtime for local tooling;
+this does not change the Workers' configured compatibility dates. The workspace
+keeps Vitest and the dashboard on Vite 6.4.6 through a shared override so security
+updates do not introduce a separate Vite major migration.
+The other overrides apply security floors within the existing major versions of
+`ws`, `form-data`, `@babel/core`, `browserslist`, and `baseline-browser-mapping`.
+They keep jsdom and the React plugin from retaining vulnerable transitive versions;
+remove an override once its parent consistently resolves the patched version.
+
 ## Layout
 
 ```

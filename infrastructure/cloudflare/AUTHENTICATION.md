@@ -76,9 +76,8 @@ browser OAuth redirect/code exchange, a passkey issuer, a new session cookie
 flow, or automatic migration of old identity subjects. Live login and revocation
 validation are **blocked until the OAuth apps/secrets and resources are
 provisioned**. No deployment or live GitHub credential test is claimed here.
-The pinned Wrangler 3 supports Worker logs but not the traces configuration
-field; enabling traces requires a separate tooling upgrade. New auth Worker
-configuration uses the current date; local workerd may cap it at its supported
+The auth Worker uses the same pinned Wrangler 4 toolchain as the other Workers.
+New auth Worker configuration uses the current date; local workerd may cap it at its supported
 date and reports that limitation.
 
 ## Reproducible checks

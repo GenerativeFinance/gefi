@@ -11,10 +11,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "services" / "contracts"))
+from gefi_contracts import VERSION, validate  # noqa: E402
+
 DEFAULT_CLIENT_OUT = ROOT / "circuits" / "client-update" / "artifacts"
 DEFAULT_AGG_OUT = ROOT / "circuits" / "aggregate" / "artifacts"
 
@@ -42,22 +46,19 @@ def prove_client_update(
     )
     out_dir.mkdir(parents=True, exist_ok=True)
     proof_path = out_dir / f"client-{public[:16]}.proof.json"
-    artifact = {
-        "prover": "ezkl_stub",
+    artifact = validate("ProofManifest", {
+        "schemaVersion": VERSION,
+        "prover": "deterministic_stub",
         "kind": "client_update",
-        "public_inputs_hash": public,
-        "model_version_hash": model_version_hash,
-        "update_commitment": update_commitment,
-        "clip_norm": clip_norm,
-        "note": "Replace with EZKL prove() when ONNX circuit is compiled.",
-    }
+        "proofUri": f"r2://gefi-proofs/client/{public[:8]}/{proof_path.name}",
+        "publicInputsHash": public,
+        "modelVersionHash": model_version_hash,
+        "commitment": update_commitment,
+        "sequence": "0",
+    })
     proof_path.write_text(json.dumps(artifact, indent=2), encoding="utf-8")
-    return {
-        "proof_uri": f"r2://gefi-proofs/client/{public[:8]}/{proof_path.name}",
-        "public_inputs_hash": public,
-        "local_path": str(proof_path),
-        "prover": "ezkl_stub",
-    }
+    return artifact
+
 
 
 def prove_aggregation(
@@ -65,6 +66,7 @@ def prove_aggregation(
     aggregate_commitment: str,
     cohort_size: int,
     out_dir: Path,
+    model_version_hash: str,
 ) -> dict:
     public = domain_hash(
         "agg-public",
@@ -74,21 +76,19 @@ def prove_aggregation(
     )
     out_dir.mkdir(parents=True, exist_ok=True)
     proof_path = out_dir / f"agg-{public[:16]}.proof.json"
-    artifact = {
-        "prover": "ezkl_stub",
+    artifact = validate("ProofManifest", {
+        "schemaVersion": VERSION,
+        "prover": "deterministic_stub",
         "kind": "aggregation",
-        "public_inputs_hash": public,
-        "round_id": round_id,
-        "aggregate_commitment": aggregate_commitment,
-        "cohort_size": cohort_size,
-    }
+        "proofUri": f"r2://gefi-proofs/agg/{public[:8]}/{proof_path.name}",
+        "publicInputsHash": public,
+        "modelVersionHash": model_version_hash,
+        "commitment": aggregate_commitment,
+        "sequence": "0",
+    })
     proof_path.write_text(json.dumps(artifact, indent=2), encoding="utf-8")
-    return {
-        "proof_uri": f"r2://gefi-proofs/agg/{public[:8]}/{proof_path.name}",
-        "public_inputs_hash": public,
-        "local_path": str(proof_path),
-        "prover": "ezkl_stub",
-    }
+    return artifact
+
 
 
 def main() -> None:
@@ -102,6 +102,7 @@ def main() -> None:
     c.add_argument("--out", type=Path, default=DEFAULT_CLIENT_OUT)
 
     a = sub.add_parser("aggregate")
+    a.add_argument("--model-hash", required=True)
     a.add_argument("--round-id", required=True)
     a.add_argument("--aggregate-commitment", required=True)
     a.add_argument("--cohort-size", type=int, required=True)
@@ -111,7 +112,7 @@ def main() -> None:
     if args.cmd == "client-update":
         result = prove_client_update(args.model_hash, args.update_commitment, args.clip_norm, Path(args.out))
     else:
-        result = prove_aggregation(args.round_id, args.aggregate_commitment, args.cohort_size, Path(args.out))
+        result = prove_aggregation(args.round_id, args.aggregate_commitment, args.cohort_size, Path(args.out), args.model_hash)
     print(json.dumps(result, indent=2))
 
 

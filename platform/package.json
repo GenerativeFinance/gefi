@@ -12,9 +12,10 @@
     "db:migrate": "pnpm --filter @gefi/db migrate"
   },
   "engines": {
-    "node": ">=20"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "devDependencies": {
-    "playwright": "^1.63.0"
+    "playwright": "^1.63.0",
+    "vite": "^7.3.8"
   }
 }

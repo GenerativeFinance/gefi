@@ -20,7 +20,7 @@ import type {
   TickerQuote,
 } from "./client.js";
 
-const DELAY = typeof process !== "undefined" && process.env["NODE_ENV"] === "test" ? 0 : 120;
+const DELAY = import.meta.env.MODE === "test" ? 0 : 120;
 
 const delay = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 

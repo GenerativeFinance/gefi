@@ -16,9 +16,9 @@ let tenantStatus: string;
 let roles: string[];
 let participant: FederationParticipant;
 let round: FederationRound;
-let put: Mock<[], Promise<undefined>>;
+let put: Mock<() => Promise<undefined>>;
 let env: ApiEnv;
-let provider: Mock<[], Promise<Response>>;
+let provider: Mock<() => Promise<Response>>;
 
 beforeEach(async () => {
   tenantId = "tenant-a"; membership = true; tenantStatus = "active"; roles = ["admin"];

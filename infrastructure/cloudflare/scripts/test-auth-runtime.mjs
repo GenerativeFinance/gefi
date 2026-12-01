@@ -5,11 +5,12 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const wranglerRequire = createRequire(require.resolve("wrangler/package.json"));
-const { Miniflare, Response } = wranglerRequire("miniflare");
+const { Miniflare, Response, convertV4MiniflareOptions } = wranglerRequire("miniflare");
 const { build } = wranglerRequire("esbuild");
 const bundle = async name => (await build({ entryPoints: [`workers/${name}/src/index.ts`], bundle: true, write: false, format: "esm", platform: "browser", target: "es2022" })).outputFiles[0].text;
 let providerStatus = 200;
-const mf = new Miniflare({ workers: [
+// Miniflare 5 exposes the supported converter for the v4-style test fixture.
+const mf = new Miniflare(convertV4MiniflareOptions({ workers: [
   { name: "api", modules: true, script: await bundle("api"), compatibilityDate: "2026-04-01", compatibilityFlags: ["nodejs_compat"],
     bindings: { WORKER_REGION: "us", ENVIRONMENT: "dev", API_PUBLIC_URL: "http://localhost:8787", SITE_PUBLIC_URL: "http://localhost:8788", AUTH_USER_AUDIENCE: "gefi-api:user:dev", FEDERATION_INTERNAL_TOKEN: "service-secret" },
     serviceBindings: { AUTH: "auth" }, d1Databases: ["DB"], r2Buckets: ["ARTIFACTS"],
@@ -22,7 +23,7 @@ const mf = new Miniflare({ workers: [
       return new Response(JSON.stringify({ app: { client_id: "our-app" }, user: { id: 123, type: "User" } }), { status: providerStatus, headers: { "Content-Type": "application/json" } });
     },
   },
-] });
+] }));
 let checks = 0;
 const path = "/v1/federation/rounds/r1";
 const call = (route, token, method = "GET", body, participantToken = "participant-secret") => mf.dispatchFetch(`http://localhost:8787${route}`, {
