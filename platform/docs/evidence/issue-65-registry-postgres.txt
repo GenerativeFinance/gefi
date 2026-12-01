@@ -1,0 +1,20 @@
+127.0.0.1:5432 - accepting connections
+
+ RUN  v4.1.12 /workspace/gefi-s01-65/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  22 passed | 1 skipped (23)
+   Start at  10:41:36
+   Duration  3.25s (transform 547ms, setup 0ms, import 1.21s, tests 1.89s, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-65/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 22 skipped (23)
+   Start at  10:41:42
+   Duration  1.45s (transform 477ms, setup 0ms, import 1.11s, tests 196ms, environment 0ms)
+
+PASS: actual numerical cash API, immutable exact receipts, idempotency and restore

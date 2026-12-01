@@ -9,3 +9,5 @@ Dedicated actual PostgreSQL tests:23 cash checks (15 golden engine cases plus8 a
 The API stores actual typed output bytes and manifest/attempt/receipt IDs, compares independent golden expected balances/crossings/static states, blocks mismatched currency/context/project access, prevents generic artifact-route bypass and persists failed/blocked attempts. Full production composition, shared registry ingestion and UI acceptance remain open. No language provider/evaluation, predictive utility, DP sampler or full cash-workload proof ran. These are explicitly not closure claims for #65/#66 or catalogue experiments. [Integration contract](../financial/cash-api.md).
 
 PR publication is separately blocked by exact GitHub response Forbidden; no successful PR/claim is asserted.
+
+Final catalogue identity correction tested at `a5c9c18d1d6b116f313b436b5258109ae3f7c849`: all23 actual cash PostgreSQL checks pass again. Every golden case now asserts the manifest definition equals the accepted GF-M38 catalogue ID. This remains a narrow numerical primitive, not completion or activation of the planned GF-M38 catalogue product.
