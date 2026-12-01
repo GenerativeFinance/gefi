@@ -69,8 +69,11 @@ are serialized.
 The measured workflow includes two fresh setups and two proved contributions (trusted and rogue key),
 not three-client aggregation. It must not be compared as the same workload as
 PR #219's three-client/SQLite fixture. One retained run supplies neither a
-latency distribution nor a scalability claim. Network/key-distribution sizes
-remain unknown. No portable verification key is exported by this harness.
+latency distribution nor a scalability claim. The report measures both proof
+files and the upstream Context/Contribution JSON sizes through upstream
+Serialize implementations, without adding a wire serializer or dumping private
+packets. Opaque private packet encoding, setup/key export and network/key-
+distribution sizes remain unknown. No portable verification key is exported by this harness.
 
 Session 02 retains CI and the approved backend/context contract; Session 01
 retains expected-context authorization, API/DB state and atomic acceptance.

@@ -72,7 +72,7 @@ def main():
         "command":command,"nativeExitCode":process.returncode,"wallSeconds":wall,
         "nativeCpuSeconds":usage.ru_utime+usage.ru_stime,
         "nativePeakRssBytes":usage.ru_maxrss if sys.platform == "darwin" else usage.ru_maxrss*1024,
-        "phaseSeconds":report["timingsSeconds"],"proofBytes":len(proof),"caseCount":report["caseCount"],
+        "phaseSeconds":report["timingsSeconds"],"artifactSizes":report["artifactSizes"],"caseCount":report["caseCount"],
         "repetitions":1,"networkBytes":None,"keyDistributionBytes":None,
         "scope":"two synthetic contributions (trusted and rogue key) plus adversarial checks and two fresh local setups; all roles one process; compiler excluded",
         "limits":{"wallSeconds":300,"cpuSeconds":300,"perLogFileBytes":16*1024*1024},
