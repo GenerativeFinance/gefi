@@ -1,0 +1,157 @@
+{
+  "cases": [
+    {
+      "id": "full-participation-dilution",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "decisionDate": "2026-01-01",
+        "reservesMinor": "100",
+        "fundNavMinor": "1000",
+        "maxPositionNavPpm": 500000,
+        "roundPolicy": "common_fixed_round_total_fractional_simulation",
+        "objective": "weighted_incremental_net_proceeds_no_discount",
+        "scenarios": [
+          {
+            "id": "base",
+            "exitDate": "2027-01-01",
+            "objectiveWeightPpm": 1000000
+          }
+        ],
+        "companies": [
+          {
+            "id": "A",
+            "heldUnits": "10",
+            "preRoundUnits": "100",
+            "preMoneyMinor": "1000",
+            "roundTotalMinor": "1000",
+            "maxParticipationMinor": "100",
+            "currentMarkMinor": "100",
+            "exitEquityByScenarioMinor": [
+              "4000"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "selectedChoices": [
+          {
+            "companyId": "A",
+            "choice": "full"
+          }
+        ],
+        "committedReserveMinor": "100",
+        "objectiveExactMinor": {
+          "numerator": "100",
+          "denominator": "1"
+        }
+      }
+    },
+    {
+      "id": "insufficient-reserve-partial",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "decisionDate": "2026-01-01",
+        "reservesMinor": "50",
+        "fundNavMinor": "1000",
+        "maxPositionNavPpm": 500000,
+        "roundPolicy": "common_fixed_round_total_fractional_simulation",
+        "objective": "weighted_incremental_net_proceeds_no_discount",
+        "scenarios": [
+          {
+            "id": "base",
+            "exitDate": "2027-01-01",
+            "objectiveWeightPpm": 1000000
+          }
+        ],
+        "companies": [
+          {
+            "id": "A",
+            "heldUnits": "10",
+            "preRoundUnits": "100",
+            "preMoneyMinor": "1000",
+            "roundTotalMinor": "1000",
+            "maxParticipationMinor": "100",
+            "currentMarkMinor": "100",
+            "exitEquityByScenarioMinor": [
+              "4000"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "selectedChoices": [
+          {
+            "choice": "half"
+          }
+        ],
+        "remainingReserveMinor": "0",
+        "objectiveExactMinor": {
+          "numerator": "50",
+          "denominator": "1"
+        }
+      }
+    },
+    {
+      "id": "competing-allocation",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "decisionDate": "2026-01-01",
+        "reservesMinor": "100",
+        "fundNavMinor": "1000",
+        "maxPositionNavPpm": 500000,
+        "roundPolicy": "common_fixed_round_total_fractional_simulation",
+        "objective": "weighted_incremental_net_proceeds_no_discount",
+        "scenarios": [
+          {
+            "id": "base",
+            "exitDate": "2027-01-01",
+            "objectiveWeightPpm": 1000000
+          }
+        ],
+        "companies": [
+          {
+            "id": "A",
+            "heldUnits": "10",
+            "preRoundUnits": "100",
+            "preMoneyMinor": "1000",
+            "roundTotalMinor": "1000",
+            "maxParticipationMinor": "100",
+            "currentMarkMinor": "100",
+            "exitEquityByScenarioMinor": [
+              "4000"
+            ]
+          },
+          {
+            "id": "B",
+            "heldUnits": "10",
+            "preRoundUnits": "100",
+            "preMoneyMinor": "1000",
+            "roundTotalMinor": "1000",
+            "maxParticipationMinor": "100",
+            "currentMarkMinor": "100",
+            "exitEquityByScenarioMinor": [
+              "6000"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "selectedChoices": [
+          {
+            "choice": "none"
+          },
+          {
+            "choice": "full"
+          }
+        ],
+        "objectiveExactMinor": {
+          "numerator": "200",
+          "denominator": "1"
+        }
+      }
+    }
+  ]
+}
