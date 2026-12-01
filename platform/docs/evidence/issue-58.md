@@ -25,3 +25,11 @@ The [component handoff](../canonical-authorization.md) describes the missing pri
 runtime binding, project/resource contracts and genuine statement/key policy gates.
 Neither #58 nor #75 is closed by this component. No generated artifact/reference
 is described as proof of live OAuth or native cryptographic acceptance.
+
+Follow-up implementation `3edab840aca04dd528bfc04de4b09af7bcec16e7` explicitly
+preserves denial/rollback HTTP responses and canonicalizes tenant UUID casing.
+The focused API suite passed 45 tests (1 optional Rust HTTP service check skipped),
+API typecheck passed, and the complete 25-test PostgreSQL/recovery gate passed with
+the additional uppercase-tenant assertion. The isolated #75 service-expectation
+change is `8e93a8b` for Session 04's #218 integration; it does not claim that the
+unconfigured optional live Rust test was executed here.

@@ -34,3 +34,12 @@ responses for expected contribution denials were fixed and the complete gate rer
 contracts, authoritative enrollment, masked-byte integrity and genuine verifier/key
 policy. No live OAuth, production signing-key provisioning or native proof
 verification is claimed by this evidence. Refs #63; no issue closure.
+
+Security follow-up `33824377c95cb453777e01777cdcacb93feebdb8` verifies the signature
+before classifying an expired credential and returns the same untrusted failure
+for missing/existing round context. The federation namespace is capped at 16 KiB
+before taking its tenant transaction. New regression assertions cover forged-expiry
+and unknown-round probes plus the byte cap. API dependency types passed, the focused
+API suite passed 45 tests (1 optional live Rust test skipped), and the 30-test real
+PostgreSQL/recovery gate passed again. See `issue-63-api-followup.txt` and
+`issue-63-postgres-followup.txt`. No new production verification capability is claimed.
