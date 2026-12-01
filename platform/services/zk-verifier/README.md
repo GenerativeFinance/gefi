@@ -70,3 +70,15 @@ retains seven actual PostgreSQL/API/native checks against native ea761a6. The
 v1 routes in this PR remain unavailable; numeric_statement_only /
 applicationBinding:not_proven cannot authorize a private application round.
 Earlier proposal/draft statements above describe the original evidence period.
+
+## Standalone API adoption
+
+PR218 now includes Session01's exact published adoption5a1bcba as a
+cherry-pick, preserving its author and all four API file contents. The default
+client and actual HTTP test expect503/false when the v1 backend is unavailable.
+The API rejects without completing the round or charging the legacy policy
+counter; charging follows verification. Explicit server-owned demo mode remains
+simulation. The standalone branch passed20API/live methods,3Rust methods and
+API typechecking on1a46b5a; evidence is in `evidence/standalone-api-adoption`.
+This resolves the stale standalone CI expectation rather than changing a draft
+flag or enabling stub success. Genuine numeric v2 remains the additive PR231.
