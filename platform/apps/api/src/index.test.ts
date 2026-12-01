@@ -107,8 +107,8 @@ describe("gefi-api", () => {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        modelId: "11111111-1111-1111-1111-111111111111",
-        scenarioId: "22222222-2222-2222-2222-222222222222",
+        modelId: "11111111-1111-4111-8111-111111111111",
+        scenarioId: "22222222-2222-4222-8222-222222222222",
         assumptions: [
           { key: "cash_on_hand", value: 500_000, unit: "currency" },
           { key: "monthly_burn", value: 50_000, unit: "currency" },

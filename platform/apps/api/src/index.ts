@@ -1,3 +1,4 @@
+import { bodyLimit } from "hono/body-limit";
 import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, type ApiSecurity, type Principal } from "./authorization.js";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
@@ -191,6 +192,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
   });
 
   // --- AI tools ---
+  app.use("/v1/ai/tools/*", bodyLimit({maxSize:256*1024,onError:(c)=>c.json({error:"tool_payload_too_large"},413)}));
   app.post("/v1/ai/tools/:tool", async (c) => {
     const store = c.get("store");
     const toolParse = ToolNameSchema.safeParse(c.req.param("tool"));
