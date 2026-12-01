@@ -9,12 +9,16 @@
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "db:generate": "pnpm --filter @gefi/db generate",
-    "db:migrate": "pnpm --filter @gefi/db migrate"
+    "db:migrate": "pnpm --filter @gefi/db migrate",
+    "audit:prod": "node scripts/audit-dependencies.mjs",
+    "test:security": "node --test scripts/audit-dependencies.test.mjs && pnpm --filter @gefi/web test:security",
+    "audit:all": "node scripts/audit-dependencies.mjs security/reports/all --all"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
-    "playwright": "^1.63.0"
+    "playwright": "^1.63.0",
+    "vite": "^7.3.7"
   }
 }

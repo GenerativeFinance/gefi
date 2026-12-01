@@ -24,6 +24,10 @@ platform/
 
 ## Quick start
 
+Validation and dependency CI use Node 24.22.3 (`.node-version`) and pnpm
+10.33.3 (`packageManager`). Dependency inventory, release policy, and upgrade
+evidence: [security/dependency-advisories.md](security/dependency-advisories.md).
+
 ```bash
 cd platform
 pnpm install
