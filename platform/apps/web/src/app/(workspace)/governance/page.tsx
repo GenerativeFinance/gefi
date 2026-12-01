@@ -7,7 +7,7 @@ import { Icon } from "@/components/m8/icon";
 export default async function GovernancePage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
  const params=await searchParams;const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : undefined;
   return (
-    <Shell active="cases" crumbs={["Northwind Analytics", "Governance", "GOV-0019"]} role="Risk reviewer">
+    <Shell project="Atlas Runway Plan" active="cases" crumbs={["Northwind Analytics", "Governance", "GOV-0019"]} role="Risk reviewer">
 <div className="ph">
 <div><h1>Governance</h1><p>Internal risk and compliance review for Northwind Analytics. Reviewers here are organisation roles, not government regulators.</p></div>
 <div className="acts"><a className="btn" href="#std">Standards & policies</a><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">Open case</button></div>

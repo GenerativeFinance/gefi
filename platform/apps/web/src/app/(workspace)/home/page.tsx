@@ -1,3 +1,4 @@
+import { WorkspaceOverview } from "@/components/m8/workspace-overview";
 export const metadata = {"title": "Home \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
@@ -7,8 +8,8 @@ import { Icon } from "@/components/m8/icon";
 export default function HomePage() {
   return (
     <Shell active="home" crumbs={["Northwind Analytics", "Home"]}>
-<div className="ph">
-<div><h1>Home</h1><p>Northwind Analytics (demo) · 3 projects you belong to · last visit Nov 30, 2026, 18:42 CET</p></div>
+<div className="ph"><div><h1>Home</h1><p>Northwind Analytics demo · shared fixture and browser-session records. No authenticated membership or live activity is implied.</p></div></div><WorkspaceOverview/><details className="card col"><summary>Original static activity reference examples</summary><div className="ph">
+<div><h2>Home</h2><p>Northwind Analytics (demo) · 3 projects you belong to · last visit Nov 30, 2026, 18:42 CET</p></div>
 <div className="acts"><Link className="btn" href="/data"><Icon name="plug" size={14} />Connect data</Link><Link className="btn p" href="/onboarding"><Icon name="plus" size={14} />New project</Link></div>
 </div>
 
@@ -73,6 +74,7 @@ export default function HomePage() {
 </div>
 </div>
 
+</details>
     </Shell>
   );
 }

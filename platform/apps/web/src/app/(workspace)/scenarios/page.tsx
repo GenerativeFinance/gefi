@@ -9,15 +9,16 @@ export default async function ScenarioStudioPage({searchParams}: {searchParams: 
   const params=await searchParams;
   const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : undefined;
   return (
-    <Shell active="scenario" crumbs={["Atlas Runway Plan", "Models", "Scenario Studio"]} mobileActions={[{"label": "Table view", "primary": false, "href": null}, {"label": "New scenario", "primary": true, "href": null}]}>
+    <Shell project="Atlas Runway Plan" active="scenario" crumbs={["Atlas Runway Plan", "Models", "Scenario Studio"]} mobileActions={[{"label": "Table view", "primary": false, "href": null}, {"label": "New scenario", "primary": true, "href": null}]}>
 <div className="ph">
 <div><h1>Scenario Studio</h1><p>Compare changed-assumption calculations and generated scenario distributions — each labelled for what it is. Scenarios are illustrative, not forecasts or advice.</p></div>
 <div className="acts"><span className="chip sim">Saved for this session only</span><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">New scenario</button></div>
 </div>
-<div className="seg" role="tablist" aria-label="Scenario type"><a className="on" href="#calc" role="tab" aria-selected={true}>Calculated · MDL-0007</a><a href="#gen" role="tab" aria-selected={false}>Generated · MDL-0015</a><a href="#syn" role="tab" aria-selected={false}>Synthetic data</a></div>
 
 <FinancialJourney view="scenarios" runId={value("run")} modelId={value("model")} source={value("source")} />
-<details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
+<details className="card col"><summary>Original static M8 reference example · not the selected run</summary>
+<nav className="seg" aria-label="Scenario reference examples"><a href="#calc">Calculated · MDL-0007</a><a href="#gen">Generated · MDL-0015</a><a href="#syn">Synthetic data</a></nav>
+<p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <section className="card" id="calc" aria-labelledby="h-c">
 <div className="ch"><h3 id="h-c">Baseline vs downside · cash balance (USD)</h3><div className="row"><span className="chip inf">Deterministic</span><span className="chip sim">Simulated engine</span><span className="tag">ASM-0007 v4</span></div></div>
 <div className="split">

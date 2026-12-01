@@ -61,7 +61,8 @@ test("new local revisions preserve historical fixture snapshots and exact calcul
   const result = calculateSessionRun({ ...raw(), "A-03": "0.03" }, 1);
   assert.ok(result.ok);
   assert.equal(result.run.modelVersion, "1.3");
-  assert.equal(result.run.id, "LOCAL-RUN-1");
+  assert.match(result.run.id, /^LOCAL-RUN-[a-f0-9-]{36}$/);
+  assert.notEqual(result.run.id, calculateSessionRun({ ...raw(), "A-03": "0.03" }, 1).run.id);
   assert.equal(fixtures[0].signature, oldSignature);
   assert.equal(
     fixtures[0].assumptions.find((a) => a.id === "A-03").value,

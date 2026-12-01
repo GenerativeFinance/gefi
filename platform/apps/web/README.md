@@ -13,7 +13,7 @@ pnpm --filter @gefi/web dev      # http://localhost:3000
 pnpm --filter @gefi/web test     # fixture identity checks (node --test)
 ```
 
-The control API is `platform/apps/api`; the existing public demo pages use
+The control API is `platform/apps/api`; the loopback-only calculation reader uses
 `NEXT_PUBLIC_API_BASE` (default localhost:8787). `pnpm --filter @gefi/web build`
 packages this app. The workspace screens below use labelled demo fixtures.
 
@@ -21,7 +21,7 @@ packages this app. The workspace screens below use labelled demo fixtures.
 
 | Group | Routes | Notes |
 |---|---|---|
-| `(public)` | `/`, `/workspace`, `/federation`, `/privacy` | Existing pages, unchanged. `/workspace` and `/federation` call the control-plane API (`API_BASE`). |
+| `(public)` | `/`, `/workspace`, `/federation`, `/privacy` | `/workspace?calculation=<uuid>` validates a stored calculation from the local development API. /federation redirects to the M8 readiness screen. |
 | `(workspace)` | `/home` … `/integration-review` | **M8 Claude Design programme** (issues #94–#112) inside one shared shell. |
 
 ## M8 workspace
@@ -63,8 +63,7 @@ Styles for the group live in `src/app/(workspace)/m8.css` and are scoped to `.ap
 The registry replaces the previous four-card `/models` stub as a demo prototype;
 this is not completed migration of the 92-model catalogue or a durable workspace.
 Existing route paths are preserved by the `(public)` and `(workspace)` groups;
-parenthesized directory names do not appear in URLs. No legacy redirects are
-activated. `/models/startup-runway-tracker` and `/legal/privacy` remain staged.
+parenthesized directory names do not appear in URLs. The original federation console URL redirects to /federations. `/models/startup-runway-tracker` and `/legal/privacy` remain staged.
 
 Run `python3 scripts/validate-architecture.py` from `platform/` for inventory
 coverage, or add `--http-base http://localhost:3000` for the existing representative
@@ -87,7 +86,7 @@ perspective are descriptive demo context. Removed unsourced sidebar count badges
 
 [Design context](DESIGN.md) and [behavior/ownership contract](UX-CONTRACT.md) record
 the existing visual identity and incremental migration boundaries. Public legacy
-pages are outside the scoped premium audit and retain their current behavior.
+pages were outside the original scoped premium audit.
 
 Run `pnpm --filter @gefi/web test:browser` against a built app on port 3215
 (`WEB_TEST_URL` overrides it). It uses the repository's existing Playwright dev
@@ -126,3 +125,18 @@ Envelope inspection distinguishes malformed, mismatched and verifier-unavailable
 it never trusts a pasted verified field. [Exact validation and gaps](docs/session05-data-validation.md).
 `test:data-browser` targets port3217, with the same environment overrides as the
 other browser suites. No server registration, upload, verifier or federation call occurs.
+
+## Session 05 final interaction pass
+
+The remaining modules now support local discovery, reviewed unsubmitted drafts,
+whole-share paper rebalance proposals, task guides and read-only deployment/admin
+previews. Home derives counts from typed fixtures/session records. The shared
+shell keeps the named financial/ML project context through navigation; it never
+claims an authenticated context switch. Old static comps remain collapsed
+references. Consequential actions stay unavailable.
+
+[Queue-by-queue coverage, exact tested revision, final results and open backend
+contracts](docs/session05-final-review.md). Run `test:modules-browser` against port3218
+by default, using the standard browser-suite environment overrides. These checks
+supplement the financial, data and shared-shell browser suites. Full M8 acceptance,
+authenticated persistence, actual AT/text-zoom and server integration remain open.

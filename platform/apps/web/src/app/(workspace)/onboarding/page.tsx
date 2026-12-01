@@ -1,3 +1,4 @@
+import { StatePanel } from "@/components/m8/state-panel";
 export const metadata = {"title": "Set up your first project \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
@@ -7,8 +8,8 @@ import { Icon } from "@/components/m8/icon";
 export default function OnboardingPage() {
   return (
     <Shell active="projects" crumbs={["Northwind Analytics", "Projects", "New project"]}>
-<div className="ph">
-<div><h1>Set up your first project</h1><p>About 3 minutes. You can skip personalisation and browse templates or guides at any time.</p></div>
+<h1>Workspace setup</h1><StatePanel title="Persisted project creation unavailable" action={{href:"/models",label:"Open the existing demo registry"}}>No authenticated organization/project creation contract is connected. Opening the Atlas demo does not create a real project or grant access. The setup wizard below is a reference design.</StatePanel><details className="card col"><summary>Original static onboarding reference</summary><div className="ph">
+<div><h2>Set up your first project</h2><p>About 3 minutes. You can skip personalisation and browse templates or guides at any time.</p></div>
 <div className="acts"><Link className="btn" href="/marketplace">Skip — browse marketplace</Link></div>
 </div>
 <ol className="steps" aria-label="Setup progress" style={{listStyle: "none", padding: "0", margin: "0"}}>
@@ -56,6 +57,7 @@ export default function OnboardingPage() {
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

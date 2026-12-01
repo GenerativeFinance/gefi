@@ -27,6 +27,7 @@ export function Shell({
   active,
   crumbs,
   role = "Model builder",
+  project,
   axes = DEFAULT_AXES,
   mobileActions,
   children,
@@ -34,12 +35,16 @@ export function Shell({
   active: string;
   crumbs: string[];
   role?: string;
+  project?: "Atlas Runway Plan" | "SME Credit Pilot" | "Synthetic Ledger Study" | "All demo projects";
   axes?: Axis[];
   mobileActions?: MobileAction[];
   children: ReactNode;
 }) {
+  const contextProject=project??(crumbs.includes("Atlas Runway Plan")?"Atlas Runway Plan":crumbs.includes("SME Credit Pilot")?"SME Credit Pilot":"All demo projects");
+  const projectId=contextProject==="Atlas Runway Plan"?"PRJ-014":contextProject==="SME Credit Pilot"?"PRJ-011":contextProject==="Synthetic Ledger Study"?"PRJ-016":"";
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const menuButton = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const id = useId();
   const results = searchDestinations(query);
@@ -50,16 +55,24 @@ export function Shell({
         <Link className="logo" href="/home" aria-label="GeFi home">
           <i><Icon name="net" size={16} /></i>GeFi
         </Link>
-        <Link className="ctx" href="/collaboration" aria-label="Open demo project: Northwind Analytics, Atlas Runway Plan">
+        <Link className="ctx" href={projectId?`/models?project=${projectId}`:"/models"} aria-label={`Browse demo project context: Northwind Analytics, ${contextProject}`}>
           <Icon name="folder" size={13} />
-          <span>Northwind Analytics (demo) / Atlas Runway Plan</span>
+          <span>Northwind Analytics (demo) / {contextProject}</span>
         </Link>
-        <div className="workspace-search">
-          <label className="srch" htmlFor={`${id}-search`}>
+        <div className="workspace-search" onKeyDown={event => {
+          if (event.key === "Escape" && query) {
+            event.preventDefault();
+            setQuery("");
+            search.current?.focus();
+          }
+        }} onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setQuery("");
+        }}>
+          <div className="srch">
             <Icon name="search" size={13} />
-            <input ref={search} id={`${id}-search`} type="search" placeholder="Find a workspace page" aria-label="Find a workspace page" aria-describedby={`${id}-search-help`} value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Escape") setQuery(""); }} />
+            <input ref={search} id={`${id}-search`} type="search" placeholder="Find a workspace page" aria-label="Find a workspace page" aria-describedby={`${id}-search-help`} value={query} onChange={event => setQuery(event.target.value)} />
             {query && <button type="button" className="ib" aria-label="Clear page search" onClick={() => { setQuery(""); search.current?.focus(); }}><Icon name="x" size={12} /></button>}
-          </label>
+          </div>
           {query && <section className="search-results" aria-label="Page search results">
             <p id={`${id}-search-help`} className="xs mu">Local page search · demo workspace</p>
             <p className="sm" role="status">{results.length ? `${results.length} pages found` : "No matching pages. Try models, data or reviews."}</p>
@@ -92,8 +105,14 @@ export function Shell({
       </div>
       <p className="prototype-boundary xs mu">Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected. <Link href="/integration-review">Integration status</Link></p>
       <div className="lay">
-        <button className="btn navigation-toggle" type="button" aria-expanded={navigationOpen} aria-controls={`${id}-navigation`} onClick={() => setNavigationOpen(!navigationOpen)}>Workspace navigation <Icon name="chev" size={12} /></button>
-        <nav id={`${id}-navigation`} className={`side${navigationOpen ? " expanded" : ""}`} aria-label="Workspace navigation">
+        <button ref={menuButton} className="btn navigation-toggle" type="button" aria-expanded={navigationOpen} aria-controls={`${id}-navigation`} onClick={() => setNavigationOpen(!navigationOpen)}>Workspace navigation <Icon name="chev" size={12} /></button>
+        <nav id={`${id}-navigation`} className={`side${navigationOpen ? " expanded" : ""}`} aria-label="Workspace navigation" onKeyDown={event => {
+          if (event.key === "Escape" && navigationOpen && menuButton.current?.offsetParent) {
+            event.preventDefault();
+            setNavigationOpen(false);
+            menuButton.current.focus();
+          }
+        }}>
           {NAV.map((g) => (
             <div key={g.group} style={{ display: "contents" }}>
               <h4>{g.group}</h4>

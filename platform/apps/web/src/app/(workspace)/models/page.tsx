@@ -9,7 +9,7 @@ export default async function RegistryPage({searchParams}: {searchParams: Promis
   const params=await searchParams;
   const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : "";
   return (
-    <Shell active="registry" crumbs={["Northwind Analytics", "Models", "Registry"]}>
+    <Shell project={value("project")==="PRJ-014"?"Atlas Runway Plan":value("project")==="PRJ-011"?"SME Credit Pilot":value("project")==="PRJ-016"?"Synthetic Ledger Study":"All demo projects"} active="registry" crumbs={["Northwind Analytics", "Models", "Registry"]}>
 <div className="ph">
 <div><h1>Model registry</h1><p>Demo models span Atlas Runway Plan, SME Credit Pilot and Synthetic Ledger Study. Templates preserve the repository&apos;s 92 financial specifications as reusable families.</p></div>
 <div className="acts"><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Compare versions</span><Link className="btn p" href="/models/builder"><Icon name="plus" size={14} />Open cash-flow demo</Link></div>

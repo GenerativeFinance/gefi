@@ -127,7 +127,6 @@ export type MetadataDraftInput = {
 };
 export function createMetadataDraft(
   input: MetadataDraftInput,
-  sequence: number,
 ):
   | { ok: true; dataset: DatasetVersion }
   | { ok: false; errors: Record<string, string> } {
@@ -171,7 +170,7 @@ export function createMetadataDraft(
   return {
     ok: true,
     dataset: Object.freeze({
-      id: `LOCAL-DATA-${sequence}`,
+      id: `LOCAL-DATA-${crypto.randomUUID()}`,
       version: 1,
       name: input.name.trim(),
       owner: input.owner.trim(),
@@ -196,7 +195,7 @@ export function inspectEvidence(
   kind: "malformed" | "mismatched" | "verifier_unavailable";
   message: string;
 } {
-  if (text.length > 65536)
+  if (new TextEncoder().encode(text).length > 65536)
     return {
       kind: "malformed",
       message: "Envelope exceeds the 64 KiB inspection limit.",

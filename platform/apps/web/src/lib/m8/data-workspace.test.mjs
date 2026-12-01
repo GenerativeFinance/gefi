@@ -45,13 +45,13 @@ test("metadata registration validates temporal availability, schema and required
     { currency: "JPY" },
   ])
     assert.equal(
-      createMetadataDraft({ ...input, ...changed }, 1).ok,
+      createMetadataDraft({ ...input, ...changed }).ok,
       false,
       JSON.stringify(changed),
     );
 });
 test("valid metadata is a separate immutable pending record, never an approved dataset", () => {
-  const result = createMetadataDraft(input, 1);
+  const result = createMetadataDraft(input);
   assert.ok(result.ok);
   assert.equal(result.dataset.rights, "unreviewed");
   assert.equal(result.dataset.connection, "not_connected");
@@ -59,7 +59,8 @@ test("valid metadata is a separate immutable pending record, never an approved d
   assert.throws(() => {
     result.dataset.columns.push("private");
   }, TypeError);
-  const other = createMetadataDraft(input, 2);
+  const other = createMetadataDraft(input);
+  assert.notEqual(other.dataset.id, result.dataset.id);
   assert.equal(
     metadataIdentity(result.dataset),
     metadataIdentity(other.dataset),
