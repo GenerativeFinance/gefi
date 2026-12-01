@@ -1,81 +1,23 @@
 127.0.0.1:5432 - accepting connections
 PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
 
- RUN  v3.2.7 /workspace/gefi/platform/packages/db
+ RUN  v4.1.12 /workspace/gefi-s01-59/platform/packages/db
 
-stdout | src/repository.test.ts > PostgreSQL durable runtime (dedicated *_test database)
-{
-  severity_local: 'NOTICE',
-  severity: 'NOTICE',
-  code: '00000',
-  message: 'schema "drizzle" does not exist, skipping',
-  file: 'dropcmds.c',
-  line: '521',
-  routine: 'does_not_exist_skipping'
-}
-
-stdout | src/repository.test.ts > PostgreSQL durable runtime (dedicated *_test database)
-{
-  severity_local: 'NOTICE',
-  severity: 'NOTICE',
-  code: '42P06',
-  message: 'schema "drizzle" already exists, skipping',
-  file: 'schemacmds.c',
-  line: '132',
-  routine: 'CreateSchemaCommand'
-}
-
-stdout | src/repository.test.ts > PostgreSQL durable runtime (dedicated *_test database)
-{
-  severity_local: 'NOTICE',
-  severity: 'NOTICE',
-  code: '42P07',
-  message: 'relation "__drizzle_migrations" already exists, skipping',
-  file: 'parse_utilcmd.c',
-  line: '207',
-  routine: 'transformCreateStmt'
-}
-
-stdout | src/repository.test.ts > PostgreSQL durable runtime (dedicated *_test database)
-{
-  severity_local: 'NOTICE',
-  severity: 'NOTICE',
-  code: '42P06',
-  message: 'schema "drizzle" already exists, skipping',
-  file: 'schemacmds.c',
-  line: '132',
-  routine: 'CreateSchemaCommand'
-}
-
-stdout | src/repository.test.ts > PostgreSQL durable runtime (dedicated *_test database)
-{
-  severity_local: 'NOTICE',
-  severity: 'NOTICE',
-  code: '42P07',
-  message: 'relation "__drizzle_migrations" already exists, skipping',
-  file: 'parse_utilcmd.c',
-  line: '207',
-  routine: 'transformCreateStmt'
-}
-
- ✓ src/repository.test.ts (4 tests | 1 skipped) 6352ms
-   ✓ PostgreSQL durable runtime (dedicated *_test database) > selects PostgreSQL, shares models, and atomically accepts one concurrent aggregation across processes  3955ms
-   ✓ PostgreSQL durable runtime (dedicated *_test database) > reserves against a shared budget and rejects invalid epsilon without changing durable state  2160ms
 
  Test Files  1 passed (1)
       Tests  3 passed | 1 skipped (4)
-   Start at  00:57:44
-   Duration  7.13s (transform 91ms, setup 0ms, collect 543ms, tests 6.35s, environment 0ms, prepare 65ms)
+   Start at  01:28:04
+   Duration  7.70s (transform 131ms, setup 0ms, import 976ms, tests 6.52s, environment 0ms)
 
+127.0.0.1:5432 - accepting connections
 
- RUN  v3.2.7 /workspace/gefi/platform/packages/db
+ RUN  v4.1.12 /workspace/gefi-s01-59/platform/packages/db
 
- ✓ src/repository.test.ts (4 tests | 3 skipped) 105ms
 
  Test Files  1 passed (1)
       Tests  1 passed | 3 skipped (4)
-   Start at  00:57:53
-   Duration  862ms (transform 97ms, setup 0ms, collect 482ms, tests 105ms, environment 0ms, prepare 70ms)
+   Start at  01:28:14
+   Duration  863ms (transform 101ms, setup 0ms, import 610ms, tests 105ms, environment 0ms)
 
  id |                               hash                               |  created_at
 ----+------------------------------------------------------------------+---------------

@@ -118,7 +118,7 @@ pg_restore --exit-on-error --dbname="$RESTORE_DATABASE_URL" accepted-state.dump
 After restore, run the same migrator, validate ledger sums, receipts, manifests,
 ownership and artifact references, then start the API against the restored database.
 The fixture compares every tenant row from source and restore, including reservation
-state, proof URI, masked-update URI and migration history. API process restart and
+state, proof URI, masked-update URI and migration history. API process restart, database restart and
 two simultaneous API processes are exercised separately.
 
 A database dump preserves external artifact **references**, not the bytes behind

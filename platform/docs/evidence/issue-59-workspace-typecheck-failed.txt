@@ -1,0 +1,42 @@
+
+> gefi-platform@ typecheck /workspace/gefi-s01-59/platform
+> pnpm -r run typecheck
+
+Scope: 8 of 9 workspace projects
+packages/crypto-types typecheck$ tsc --noEmit
+packages/db typecheck$ tsc --noEmit
+packages/schemas typecheck$ tsc --noEmit
+packages/crypto-types typecheck: Done
+packages/schemas typecheck: Done
+packages/db typecheck: Done
+packages/audit-events typecheck$ tsc --noEmit
+packages/calc typecheck$ tsc --noEmit
+apps/web typecheck$ tsc --noEmit
+packages/audit-events typecheck: Done
+packages/calc typecheck: Done
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(35,55): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(35,75): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(36,56): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(36,76): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(170,11): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(170,17): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(171,10): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(171,16): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(172,10): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(173,9): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(178,11): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(179,10): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(182,7): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(182,22): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(182,42): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(182,49): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(182,59): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(190,12): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(190,23): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(190,37): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: ../../packages/schemas/src/service-contracts.ts(192,24): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+apps/web typecheck: Failed
+/workspace/gefi-s01-59/platform/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @gefi/web@0.1.0 typecheck: `tsc --noEmit`
+Exit status 2
+ ELIFECYCLE  Command failed with exit code 2.
