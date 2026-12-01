@@ -1,26 +1,4 @@
-/**
- * Auth middleware for `gefi-api` — STUB pending the `gefi-auth` Worker.
- *
- * GeFi pivoted off Auth0 in May 2026. The RS256 / JWKS verifier that
- * used to live in `@gefi/auth` was removed; token verification is now
- * the responsibility of a dedicated `gefi-auth` Cloudflare Worker
- * (D1 + KV + Workers crypto + GitHub OAuth + WebAuthn) which has not
- * shipped yet.
- *
- * Until that lands, `tryAuthenticate` answers in three ways:
- *
- *   - No `Authorization` header        → `{auth: null}` (handlers
- *                                         that don't require auth
- *                                         continue, gated handlers
- *                                         return 401 via `requireAuth`).
- *   - `Authorization: Bearer …` set    → 503 `auth_unavailable`
- *                                         (no verifier wired up).
- *
- * `requireAuth`, `requireLooseAuth`, and `enforceCrossRegion` keep
- * their original shape so the dozens of call-sites compile unchanged.
- * Once `gefi-auth` ships, swap `tryAuthenticate` to call its verifier
- * via a Service binding — the rest of the file is untouched.
- */
+/** Verified GitHub user identity via the private gefi-auth service. */
 
 import type { Action, GefiAuthClaims, Resource } from "@gefi/auth/types";
 import { canPerform } from "@gefi/auth/rbac";
@@ -39,21 +17,83 @@ export type AuthResult =
   | { auth: GefiAuthClaims | LooseAuthClaims | null; response?: undefined }
   | { auth?: undefined; response: Response };
 
-/**
- * Returns `{auth: null}` if no bearer token is present (the request
- * proceeds; gated handlers will 401). Returns a 503 `auth_unavailable`
- * Response if a token IS present, because the verifier is not wired up
- * yet (see file header).
- */
-export async function tryAuthenticate(request: Request, _env: ApiEnv): Promise<AuthResult> {
-  const token = extractBearer(request.headers.get("Authorization"));
-  if (!token) return { auth: null };
-  return {
-    response: Response.json(
-      { ok: false, error: "auth_unavailable", detail: "gefi-auth Worker not yet deployed" },
-      { status: 503 },
-    ),
-  };
+/** Exact method/path audience for participant credentials. */
+export function isParticipantSubmission(request: Request): boolean {
+  return request.method === "POST" && /^\/v1\/federation\/rounds\/[^/]+\/updates\/?$/.test(new URL(request.url).pathname);
+}
+
+/** Web Crypto verifies the MAC without a secret-dependent string comparison. */
+export async function sameSecret(provided: string, expected: string): Promise<boolean> {
+  const key = await crypto.subtle.importKey("raw", crypto.getRandomValues(new Uint8Array(32)), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+  const encoder = new TextEncoder();
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(expected));
+  return crypto.subtle.verify("HMAC", key, signature, encoder.encode(provided));
+}
+
+const failure = (status: number, error: string): AuthResult => ({
+  response: Response.json({ ok: false, error }, { status, headers: { "Cache-Control": "no-store" } }),
+});
+
+export async function tryAuthenticate(request: Request, env: ApiEnv): Promise<AuthResult> {
+  const header = request.headers.get("Authorization");
+  const token = extractBearer(header);
+  if (isParticipantSubmission(request)) {
+    if (!env.FEDERATION_INTERNAL_TOKEN) return failure(503, "federation_misconfigured");
+    if (!token || !await sameSecret(token, env.FEDERATION_INTERNAL_TOKEN)) return failure(401, "node_token_required");
+    // No user principal is ever created for a service credential. The
+    // handler additionally verifies the round-bound participant secret.
+    return { auth: null };
+  }
+  if (!header) return { auth: null };
+  if (token && env.FEDERATION_INTERNAL_TOKEN && await sameSecret(token, env.FEDERATION_INTERNAL_TOKEN)) return failure(401, "auth_invalid");
+  if (!token || !/^gho_[A-Za-z0-9]+$/.test(token)) return failure(401, "auth_invalid");
+  if (!env.AUTH || !env.AUTH_USER_AUDIENCE) return failure(503, "auth_unavailable");
+  try {
+    const res = await env.AUTH.fetch(new Request("https://gefi-auth/v1/verify", {
+      method: "POST", headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(6000), redirect: "manual",
+    }));
+    if (res.status === 401) { await res.body?.cancel(); return failure(401, "auth_invalid"); }
+    if (res.status !== 200) { await res.body?.cancel(); return failure(503, "auth_unavailable"); }
+    const data = await res.json() as { active?: boolean; credential_type?: string; claims?: LooseAuthClaims };
+    const c = data.claims;
+    const now = Math.floor(Date.now() / 1000);
+    if (data.active !== true || data.credential_type !== "user" || !c ||
+        c.iss !== "https://github.com" || !/^github\|[1-9][0-9]*$/.test(c.sub) ||
+        c.aud !== env.AUTH_USER_AUDIENCE || !Number.isFinite(c.exp) || c.exp <= now ||
+        !Number.isFinite(c.iat) || c.iat > now || c.exp > now + 300) return failure(401, "auth_invalid");
+    // Copy only verified identity fields. Tenant/roles always come from
+    // current local membership, never client input or identity metadata.
+    const auth: LooseAuthClaims = {
+      iss: c.iss, sub: c.sub, aud: c.aud, exp: c.exp, iat: c.iat,
+      email: typeof c.email === "string" ? c.email : undefined, email_verified: c.email_verified === true,
+    };
+    const row = await env.DB.prepare(`SELECT t.id AS tenant_id, t.jurisdiction, t.entity_type,
+        t.kyc_tier, t.subscription_tier, t.status, m.roles_json
+      FROM users u JOIN memberships m ON m.user_id = u.id AND m.tenant_id = u.primary_tenant_id
+      JOIN tenants t ON t.id = m.tenant_id AND t.jurisdiction = m.jurisdiction
+      WHERE u.auth0_sub = ?`).bind(auth.sub).first<{
+        tenant_id: string; jurisdiction: GefiAuthClaims["jurisdiction"]; entity_type: GefiAuthClaims["entity_type"];
+        roles_json: string; status: string; kyc_tier: GefiAuthClaims["kyc_tier"]; subscription_tier: GefiAuthClaims["subscription_tier"];
+      }>();
+    if (row) {
+      if (row.status === "suspended" || row.status === "closed") return failure(403, "tenant_inactive");
+      const roles: unknown = JSON.parse(row.roles_json);
+      const allowed = ["admin", "developer", "investor", "data_provider", "regulator", "auditor", "compliance_officer"];
+      if (!Array.isArray(roles) || !roles.length || roles.some(r => !allowed.includes(r)) ||
+          !["eu", "us"].includes(row.jurisdiction) || !row.tenant_id ||
+          !["retail", "professional", "institutional", "data_provider"].includes(row.entity_type)) {
+        return failure(503, "auth_unavailable");
+      }
+      Object.assign(auth, {
+        tenant_id: row.tenant_id, jurisdiction: row.jurisdiction, entity_type: row.entity_type,
+        roles, kyc_tier: row.kyc_tier, subscription_tier: row.subscription_tier,
+      });
+    }
+    return { auth };
+  } catch {
+    return failure(503, "auth_unavailable");
+  }
 }
 
 /**
