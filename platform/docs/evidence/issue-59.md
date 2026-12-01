@@ -46,3 +46,11 @@ Integration handoffs for #69, #210 and Session 04 are in
 harness exposed Docker reassigning an ephemeral port; the harness now rediscovers
 the port after restart and the complete gate passed. No data loss was inferred
 from that connection failure.
+
+Follow-up implementation `8828356bbdf83d425aff3fbb125afcfeed0ca437` canonicalizes
+configured tenant UUIDs and explicitly replaces finalized handler responses when
+a database transaction rolls back. `pnpm --filter @gefi/api test` passed 28 tests
+(with 1 optional Rust HTTP test skipped); API typecheck passed. The 3 new
+commit-failure cases verify a handler's stale 201 cannot escape as success after
+unique/ownership/ledger failures. Original live migration/recovery evidence above
+remains identified by its original exact tested revision.
