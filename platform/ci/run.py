@@ -53,6 +53,22 @@ def named_gate_passed(raw, suite):
     return bool(matches) and all(r.get("assertionResults") and all(a.get("status") == "passed" for a in r["assertionResults"]) for r in matches)
 
 
+def node_test_counts(output, suite_path):
+    """Require one complete Node TAP summary; truncated output fails closed."""
+    # Node reports an empty test file itself as one passing test. Require a
+    # declared test as well, so an accidentally emptied fixture cannot go green.
+    declared = re.findall(r"^# Subtest: (.+)$", output, re.MULTILINE)
+    if not any(Path(name).name != Path(suite_path).name for name in declared):
+        return counts(0, 0)
+    values = {}
+    for key in ("tests", "pass", "fail", "cancelled", "skipped", "todo"):
+        matches = re.findall(r"^# " + key + r" (\d+)$", output, re.MULTILINE)
+        if len(matches) != 1:
+            return counts(0, 0)
+        values[key] = int(matches[0])
+    return counts(values["tests"], values["pass"], values["fail"] + values["cancelled"], values["skipped"] + values["todo"])
+
+
 def identity():
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
@@ -108,6 +124,10 @@ def typescript():
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
                     if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
                         checks.append({"name": name, "status": "passed" if named_gate_passed(raw, gate["suite"]) else "failed", "counts": None})
+    code, output = execute(["node", "--test", "--test-reporter=tap", "src/lib/m8/fixtures.test.mjs"], ROOT / "apps/web")
+    value = node_test_counts(output, "fixtures.test.mjs")
+    checks.append({"name": "web-fixture-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
+                   "scope": "UI fixture consistency only; not financial model experiment evidence"})
     checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
                command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
                command_check("platform-build", ["pnpm", "build"])]
@@ -129,6 +149,7 @@ def python_tests():
 def rust():
     checks = []
     for service, manifest in [("secure-aggregation", "services/secure-aggregation/Cargo.toml"), ("zk-verifier", "services/zk-verifier/Cargo.toml"), ("service-contracts", "packages/service-contracts/Cargo.toml")]:
+        checks.append(command_check(f"{service}-format", ["cargo", "fmt", "--manifest-path", manifest, "--", "--check"]))
         checks += [command_check(f"{service}-clippy", ["cargo", "clippy", "--locked", "--manifest-path", manifest, "--all-targets", "--", "-D", "warnings"])]
         code, output = execute(["cargo", "test", "--locked", "--manifest-path", manifest, "--", "--format", "terse"])
         matches = re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;", output)
