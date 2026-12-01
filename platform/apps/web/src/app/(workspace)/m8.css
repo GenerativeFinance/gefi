@@ -155,3 +155,4 @@
 .app .btn[aria-disabled="true"]{opacity:.65;pointer-events:none}
 .app textarea{resize:none;min-height:100px}
 .prototype-boundary{margin:0;padding:8px 20px;border-bottom:1px solid var(--ln);background:var(--s1)}
+@media(max-width:700px){.app .ctx{order:1;flex-basis:100%;max-width:none;justify-content:flex-start}.app .workspace-search{order:2}.top>.sp{min-width:0}}

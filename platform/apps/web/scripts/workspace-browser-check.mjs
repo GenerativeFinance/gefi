@@ -48,6 +48,7 @@ try {
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Skip to workspace content');
   await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'workspace-main');
+  await page.getByRole('heading', { name: 'Home', exact: true }).click();
   await page.screenshot({ path: `${output}/home-390.png`, fullPage: true });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + '/integration-review');
