@@ -83,7 +83,11 @@ native proof evidence. A fixture authority exercises the broker seam; it does
 not establish PostgreSQL-backed API admission. Run Session 01's actual live
 adapter suite separately before reporting that integration complete.
 
-Rust 1.100.1 is needed by the merged schema dependencies. The pinned native crate
+Local reproduction uses Rust1.100.1. Actual Ubuntu24.04 x86_64 CI also passed
+all six native verifier test methods, formatting and strict Clippy with Rust1.91.1
+(run46636586289); unrelated inherited aggregation formatting and stale API stub
+expectations keep the combined workflow red. See `evidence/native-ci.json`.
+The pinned native crate
 requires serde 1.0.228, serde_json 1.0.145 and sha2 0.10.8; Cargo.lock records this
 compatibility profile. This service build is distinct from the earlier Python
 wheel / Rust 1.85.1 profile. No dependency security audit is implied.
