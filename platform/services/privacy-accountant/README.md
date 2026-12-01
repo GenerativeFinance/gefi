@@ -144,3 +144,17 @@ concurrency/restart validation and truthful UI/API capability enforcement.
 See [INTEGRATION.md](INTEGRATION.md) for the accepted Session01 whole-scope
 reservation/disclosure mapping and inspected actual process-crash/PostgreSQL
 evidence. Production sampling remains unavailable; this package has no ledger.
+
+## Distinct capability boundaries
+
+| Boundary | Supported status |
+| --- | --- |
+| Gaussian numerical accountant | Executed conditional q=1, zero-out profile with pinned dp-accounting0.6.0 |
+| Actual randomized clipping/noise mechanism | Unavailable; no production sampler executed |
+| Durable reservations/disclosures | Session01 owns and tested the separate PostgreSQL adapter; this pure package does not persist or establish history completeness |
+| Private release authorization | Blocked regardless of ledger availability until the protected mechanism/boundary is implemented |
+
+The production guard names the missing mechanism and participant boundary; it
+does not report an external ledger as unavailable merely because this package
+does not implement one. Portable service conformance is documented in
+[INTEGRATION.md](INTEGRATION.md).

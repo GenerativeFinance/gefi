@@ -141,7 +141,7 @@ class GaussianAccounting(unittest.TestCase):
                     account("protected-a", [], 1e-5)
 
     def test_production_release_remains_unavailable(self):
-        with self.assertRaisesRegex(CapabilityUnavailable, "sampler.*ledger"):
+        with self.assertRaisesRegex(CapabilityUnavailable, "sampler.*boundary"):
             require_production_release()
 
     def test_public_fixture_clipping_and_shape_bounds(self):

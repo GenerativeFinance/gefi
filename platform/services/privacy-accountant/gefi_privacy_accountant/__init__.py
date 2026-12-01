@@ -168,5 +168,5 @@ def account(protected_scope_id: str, exposures: list[Exposure] | tuple[Exposure,
 
 
 def require_production_release() -> None:
-    """Accounting is available; production noise and durable release enforcement are not."""
-    raise CapabilityUnavailable("production sampler, participant boundary and durable exposure ledger are not integrated")
+    """Conditional accounting cannot authorize a private release, regardless of ledger availability."""
+    raise CapabilityUnavailable("production sampler and protected participant boundary are unavailable; conditional accounting cannot authorize release")
