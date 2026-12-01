@@ -30,14 +30,21 @@ import {
   type ContributionLedgerClient,
 } from "@gefi/onchain-federation";
 import type { ApiEnv, Region } from "@gefi/shared-types";
-import { requireAuth } from "../../middleware/auth.js";
-import type { Handler } from "../../router.js";
+import { requireAuth, sameSecret } from "../../middleware/auth.js";
+import type { Handler, RouteContext } from "../../router.js";
 
 function adminOnly(claims: { roles: string[] }): Response | null {
   if (!claims.roles.includes("admin")) {
     return Response.json({ ok: false, error: "admin_required" }, { status: 403 });
   }
   return null;
+}
+
+/** Model ownership is the round's coordinating organization; admin is tenant-local. */
+async function ownsModel(rc: RouteContext, modelId: string, tenantId: string): Promise<boolean> {
+  const model = await rc.env.DB.prepare("SELECT developer_tenant_id, jurisdiction FROM models WHERE id = ?")
+    .bind(modelId).first<{ developer_tenant_id: string; jurisdiction: Region }>();
+  return model?.developer_tenant_id === tenantId && model.jurisdiction === rc.env.WORKER_REGION;
 }
 
 function modelRegistry(env: ApiEnv): ModelRegistryClient {
@@ -94,6 +101,9 @@ export const createRoundHandler: Handler = async (rc) => {
   if (body.jurisdiction !== rc.env.WORKER_REGION) {
     return Response.json({ ok: false, error: "jurisdiction_must_match_region" }, { status: 400 });
   }
+  if (auth.claims.jurisdiction !== body.jurisdiction || !await ownsModel(rc, body.model_id, auth.claims.tenant_id)) {
+    return Response.json({ ok: false, error: "round_access_denied" }, { status: 403 });
+  }
   const store = new FederationStore(rc.env.DB);
   const round = await store.createRound({
     modelId: body.model_id,
@@ -131,6 +141,10 @@ export const inviteParticipantHandler: Handler = async (rc) => {
   const store = new FederationStore(rc.env.DB);
   const round = await store.getRound(id);
   if (!round) return Response.json({ ok: false, error: "round_not_found" }, { status: 404 });
+  if (round.jurisdiction !== auth.claims.jurisdiction || round.jurisdiction !== rc.env.WORKER_REGION ||
+      !await ownsModel(rc, round.modelId, auth.claims.tenant_id)) {
+    return Response.json({ ok: false, error: "round_access_denied" }, { status: 403 });
+  }
   if (body.jurisdiction !== round.jurisdiction) {
     return Response.json({ ok: false, error: "jurisdiction_mismatch" }, { status: 400 });
   }
@@ -186,7 +200,7 @@ export const submitUpdateHandler: Handler = async (rc) => {
   const expected = rc.env.FEDERATION_INTERNAL_TOKEN;
   if (!expected) return Response.json({ ok: false, error: "federation_misconfigured" }, { status: 500 });
   const provided = rc.request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ?? null;
-  if (!provided || provided !== expected) {
+  if (!provided || !await sameSecret(provided, expected)) {
     return Response.json({ ok: false, error: "node_token_required" }, { status: 401 });
   }
   const participantToken = rc.request.headers.get("X-Participant-Token");
@@ -219,6 +233,15 @@ export const submitUpdateHandler: Handler = async (rc) => {
   }
   if (participant.tenantId !== body.tenant_id) {
     return Response.json({ ok: false, error: "tenant_mismatch" }, { status: 403 });
+  }
+  if (round.jurisdiction !== rc.env.WORKER_REGION || participant.jurisdiction !== round.jurisdiction ||
+      !["invited", "accepted", "submitted"].includes(participant.status)) {
+    return Response.json({ ok: false, error: "participant_access_denied" }, { status: 403 });
+  }
+  const tenant = await rc.env.DB.prepare("SELECT status, jurisdiction FROM tenants WHERE id = ?")
+    .bind(participant.tenantId).first<{ status: string; jurisdiction: Region }>();
+  if (!tenant || tenant.status !== "active" || tenant.jurisdiction !== round.jurisdiction) {
+    return Response.json({ ok: false, error: "participant_access_denied" }, { status: 403 });
   }
   if (round.secureAggregation && !body.mask_sum_sha256) {
     return Response.json({ ok: false, error: "mask_sum_required" }, { status: 400 });
@@ -293,6 +316,10 @@ export const aggregateRoundHandler: Handler = async (rc) => {
   const store = new FederationStore(rc.env.DB);
   const round = await store.getRound(id);
   if (!round) return Response.json({ ok: false, error: "round_not_found" }, { status: 404 });
+  if (round.jurisdiction !== auth.claims.jurisdiction || round.jurisdiction !== rc.env.WORKER_REGION ||
+      !await ownsModel(rc, round.modelId, auth.claims.tenant_id)) {
+    return Response.json({ ok: false, error: "round_access_denied" }, { status: 403 });
+  }
   if (round.status !== "collect" && round.status !== "invite") {
     return Response.json({ ok: false, error: "round_not_collecting", status: round.status }, { status: 409 });
   }
@@ -487,15 +514,21 @@ export const getRoundHandler: Handler = async (rc) => {
   const store = new FederationStore(rc.env.DB);
   const round = await store.getRound(id);
   if (!round) return Response.json({ ok: false, error: "round_not_found" }, { status: 404 });
-  if (round.jurisdiction !== auth.claims.jurisdiction) {
+  if (round.jurisdiction !== auth.claims.jurisdiction || round.jurisdiction !== rc.env.WORKER_REGION) {
     return Response.json({ ok: false, error: "cross_jurisdiction" }, { status: 403 });
   }
-  const participants = await store.listParticipants(id);
+  const owner = await ownsModel(rc, round.modelId, auth.claims.tenant_id);
+  const member = await store.findParticipantByTenant(id, auth.claims.tenant_id);
+  if (!owner && (!member || member.jurisdiction !== round.jurisdiction ||
+      !["invited", "accepted", "submitted"].includes(member.status))) {
+    return Response.json({ ok: false, error: "round_access_denied" }, { status: 403 });
+  }
+  const participants = owner ? await store.listParticipants(id) : [member!];
   const updates = await store.listUpdates(id);
   return Response.json({
     ok: true,
     round,
-    participants,
+    participants: participants.map(({ nodeTokenHash: _hash, attestationQuote: _quote, ...p }) => p),
     update_count: updates.length,
   });
 };
