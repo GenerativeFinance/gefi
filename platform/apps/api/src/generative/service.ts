@@ -1,3 +1,4 @@
+import {scenarioPolicy} from "./scenario.js";
 import {z} from 'zod';
 import {randomUUID} from 'node:crypto';
 import type {Repository,MemoryStore,GroundedRecord} from '@gefi/db';
@@ -27,7 +28,7 @@ export type GroundedOptions={
 type SavedDraft={capability:string;context:DraftContext;sources:GroundedSource[];plan:CitationPlan;draft:ReturnType<typeof assembleGroundedDraft>;specific:Record<string,unknown>;parentDraftId:string|null;attemptId:string};
 export function groundedDraftService(repository:Repository,tenantId:string,options:GroundedOptions){
  if(!/^[a-f0-9]{40}$/.test(options.sourceRevision))throw new Error('source_revision_required');
- const policies:Record<string,DraftPolicy>={['gefi-copilot']:copilotPolicy,...options.policies};
+ const policies:Record<string,DraftPolicy>={['gefi-copilot']:copilotPolicy,['scenario-narrative-engine']:scenarioPolicy,...options.policies};
  const tx=<T>(p:Principal,projectId:string,permission:string,fn:(s:MemoryStore,a:Admission)=>Promise<T>)=>repository.transaction(tenantId,async s=>{
   const actor=currentPrincipal(s,p.subject,tenantId);if(actor.userId!==p.userId||p.organizationId!==tenantId)throw new AccessError(403,'current_identity_required');
   const a=options.resolveAdmission(s,actor,projectId);if(a.subjectId!==p.userId)throw new AccessError(403,'project_admission_required');authorize(a,{tenantId,projectId},permission);return fn(s,a);
