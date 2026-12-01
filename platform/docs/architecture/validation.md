@@ -1,9 +1,17 @@
 # ENG-21 validation evidence
 
 Date: 1 December 2026. Inspected baseline:
-`84f437f82a0e183519dc1dee4d695db40ce4cd3d` plus this issue's documentation/validator
+`e3b419145fdd96f56a49b83523a7e81fdc571b10` plus this issue's documentation/validator
 change. The PR and issue evidence comment identify the exact tested commit.
 No application routes, redirects, DNS, deployment or business logic were changed.
+
+Main advanced during this task with dependency remediation (#209). It was
+merged without conflicts and the inventory checks were repeated successfully.
+The HTTP run used Next 15.5.25 before that merge. A patched-version repeat was
+blocked: the host pnpm 11 minimum-release-age policy rejected 33 newly locked
+entries (including Rollup 4.69.1), so dependencies were not linked. The policy
+was not relaxed. The merge did not change the five page sources or Next routing
+configuration; no patched-version HTTP result is claimed.
 
 ## Returned artifacts
 
@@ -40,7 +48,7 @@ no archived application dependencies are needed.
 OpenAPI row and one canonical API ownership row separately. Each omission was
 detected. No source fixture or production state was changed for these checks.
 
-**PASS:** 11 read-only local HTTP checks using the locked Next.js **15.5.25** dev
+**PASS:** 11 read-only local HTTP checks using the locked Next.js **15.5.25** (pre-security-merge) dev
 server. The checks compare status and prohibit migration to a different
 path/origin; trailing-slash normalization has an explicit Location assertion.
 
@@ -64,8 +72,8 @@ asserts both normalization destinations and final slashless 404s; the repeat
 passed. No runtime routing was changed to make the check pass.
 
 **PASS:** JSON parsing of the prompt library and `git diff --check`.
-Dependencies installed with the frozen lockfile; no manifest/lockfile versions
-were changed. These are documentation/inventory checks and local development
+Initial dependencies installed with the frozen lockfile; the post-merge refresh
+was blocked as recorded above. This PR makes no independent dependency changes. These are documentation/inventory checks and local development
 route observations. A production build, live-host redirect/cutover, API security,
 financial/ML experiment, Rust proof or participant-isolation test was **not run**
 for this architecture-only change. Existing delivery issues retain those gates.

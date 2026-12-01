@@ -2,7 +2,7 @@
 
 Date: 1 December 2026. Status: **accepted repository direction; deployment staged**.
 Work item: [ENG-21 / #70](https://github.com/GenerativeFinance/gefi/issues/70).
-Inspected source: `84f437f82a0e183519dc1dee4d695db40ce4cd3d`.
+Inspected source: `e3b419145fdd96f56a49b83523a7e81fdc571b10`.
 
 ## Decision and precedence
 
