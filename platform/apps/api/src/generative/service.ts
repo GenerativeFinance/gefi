@@ -1,3 +1,4 @@
+import {disclosurePolicy} from "./disclosure.js";
 import {reportPolicy} from "./report.js";
 import {memoPolicy} from "./memo.js";
 import {scenarioPolicy} from "./scenario.js";
@@ -30,22 +31,22 @@ export type GroundedOptions={
 type SavedDraft={capability:string;context:DraftContext;sources:GroundedSource[];plan:CitationPlan;draft:ReturnType<typeof assembleGroundedDraft>;specific:Record<string,unknown>;parentDraftId:string|null;attemptId:string};
 export function groundedDraftService(repository:Repository,tenantId:string,options:GroundedOptions){
  if(!/^[a-f0-9]{40}$/.test(options.sourceRevision))throw new Error('source_revision_required');
- const policies:Record<string,DraftPolicy>={['gefi-copilot']:copilotPolicy,['scenario-narrative-engine']:scenarioPolicy,['ic-credit-memo-generator']:memoPolicy,['board-lp-report-generator']:reportPolicy,...options.policies};
+ const policies:Record<string,DraftPolicy>={['gefi-copilot']:copilotPolicy,['scenario-narrative-engine']:scenarioPolicy,['ic-credit-memo-generator']:memoPolicy,['board-lp-report-generator']:reportPolicy,['disclosure-drafter']:disclosurePolicy,...options.policies};
  const tx=<T>(p:Principal,projectId:string,permission:string,fn:(s:MemoryStore,a:Admission)=>Promise<T>)=>repository.transaction(tenantId,async s=>{
   const actor=currentPrincipal(s,p.subject,tenantId);if(actor.userId!==p.userId||p.organizationId!==tenantId)throw new AccessError(403,'current_identity_required');
-  const a=options.resolveAdmission(s,actor,projectId);if(a.subjectId!==p.userId)throw new AccessError(403,'project_admission_required');authorize(a,{tenantId,projectId},permission);return fn(s,a);
+  const a=options.resolveAdmission(s,actor,projectId);if(a.subjectId!==p.userId)throw new AccessError(403,'project_admission_required');try{authorize(a,{tenantId,projectId},permission);}catch{throw new AccessError(403,'project_permission_required');}return fn(s,a);
  });
  function owned(s:MemoryStore,recordId:string,kind:string){const r=s.groundedRecords.find(r=>r.id===recordId&&r.kind===kind);if(!r||r.organizationId!==tenantId||hash(r.body)!==r.sha256)throw new AccessError(403,'grounded_record_unavailable');return r;}
  const save=(s:MemoryStore,p:Principal,c:DraftContext,kind:string,body:Record<string,unknown>)=>{const row:GroundedRecord={id:randomUUID(),organizationId:tenantId,modelId:c.modelId,projectId:c.projectId,kind,body:structuredClone(body),sha256:hash(body),createdBy:p.userId,createdAt:new Date()};s.groundedRecords.push(row);return row;};
  async function sources(s:MemoryStore,a:Admission,c:DraftContext,ids:string[],purpose:'draft'|'review'|'export'){
   if(!s.models.some(m=>m.id===c.modelId&&m.organizationId===tenantId))throw new AccessError(403,'owned_model_required');
-  const rows:GroundedSource[]=[];for(const sourceId of ids){const b=options.loadSource(s,a,sourceId,purpose);if(!b)throw new AccessError(403,'source_not_authorized');const row=await groundSource(a,b,c.projectId,c.period);if(row.sourceId!==sourceId)throw new Error('source_identity_mismatch');if(row.payload.facts.some(f=>!c.units.includes(f.unit)))throw new Error('source_unit_not_in_context');rows.push(row);}
+  const rows:GroundedSource[]=[];for(const sourceId of ids){const b=options.loadSource(s,a,sourceId,purpose);if(!b)throw new AccessError(403,'source_not_authorized');const expectedPeriod=b.manifest.body.parameters.evidenceRole==='prior_filing'&&c.configuration.priorPeriod?Period.parse(c.configuration.priorPeriod):c.period;const row=await groundSource(a,b,c.projectId,expectedPeriod);if(row.sourceId!==sourceId)throw new Error('source_identity_mismatch');if(row.payload.facts.some(f=>!c.units.includes(f.unit)))throw new Error('source_unit_not_in_context');rows.push(row);}
   if(rows.reduce((n,s)=>n+Buffer.byteLength(s.bytesBase64),0)>2*1024*1024)throw new Error('source_resource_limit');return rows;
  }
  async function current(s:MemoryStore,a:Admission,body:SavedDraft,purpose:'draft'|'review'|'export'){
   const policy=Object.hasOwn(policies,body.capability)?policies[body.capability]:undefined;if(!policy)throw new Error('unsupported_capability');policy.authorize?.(a,body.context,purpose);
   const rows=await sources(s,a,body.context,body.sources.map(r=>r.sourceId),purpose);
-  if(rows.some((r,i)=>r.fingerprint!==body.sources[i].fingerprint))throw new Error('stale_source_citation');return rows;
+  if(rows.some((r,i)=>r.fingerprint!==body.sources[i].fingerprint))throw new Error('stale_source_citation');if(hash(policy.validate(body.context,rows,body.plan))!==hash(body.specific))throw new Error('stale_grounding_policy');return rows;
  }
  async function status(s:MemoryStore,record:GroundedRecord){
   const events=s.groundedRecords.filter(r=>r.kind==='review'&&r.body.draftId===record.id&&r.body.draftDigest===record.sha256);

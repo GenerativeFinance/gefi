@@ -1,9 +1,10 @@
+import {AccessError} from "../authorization.js";
 import {z} from 'zod';
 import {canonical} from '@gefi/schemas/domain/common';
 import type {DraftPolicy} from './service.js';
 const id=z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 const configuration=z.object({kind:z.enum(['board','lp']),investorScope:id,performanceRunId:id,markSnapshotId:id,commentaryVersion:id}).strict();
-export const reportPolicy:DraftPolicy={experimentId:'GF-M78',authorize:(a,context)=>{const c=configuration.parse(context.configuration);if(!a.permissions.includes(`reports:${c.kind}:${c.investorScope}:read`))throw new Error('report_recipient_scope_required');},validate:(context,sources)=>{
+export const reportPolicy:DraftPolicy={experimentId:'GF-M78',authorize:(a,context)=>{const c=configuration.parse(context.configuration);if(!a.permissions.includes(`reports:${c.kind}:${c.investorScope}:read`))throw new AccessError(403,'report_recipient_scope_required');},validate:(context,sources)=>{
  const c=configuration.parse(context.configuration);if(sources.some(s=>canonical(s.payload.period)!==canonical(context.period)))throw new Error('report_period_mismatch');
  for(const s of sources)if(s.manifest.body.parameters.investorScope!==c.investorScope)throw new Error('report_investor_scope_mismatch');
  const role=(name:string)=>sources.filter(s=>s.manifest.body.parameters.evidenceRole===name),performance=role('performance');
