@@ -73,3 +73,7 @@ Ordinary proof-required completion remains 503 until approved expected statement
 key/backend policy and genuine verifier context are integrated. Tests that create
 a completed round use an explicitly labeled simulation fixture; no genuine native
 proof or production workload support is asserted.
+
+The follow-up transport/authentication gate caps federation bodies at 16 KiB before
+tenant work and does not reveal missing-round or expiry classification to a caller
+whose signature/context has not been authenticated.
