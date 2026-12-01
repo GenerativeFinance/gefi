@@ -1,4 +1,12 @@
 # GeFi — Claude Design prompts queue (automated canvas generation)
+
+> **Current target: `platform/apps/web` (product/design) and `platform/apps/api`
+> (control API).** [ADR-0001](../platform/docs/architecture/ADR-0001-canonical-platform.md) supersedes conflicting historical instructions
+> below. Preserve useful requirements and labeled fixtures; do not resume old
+> Jekyll/mock/independent-shell build queues as current product work. Transitional
+> security/maintenance fixes remain allowed. Historical completion is not
+> canonical implementation, deployment or accepted model/proof evidence.
+
 _Every Claude Design prompt from gefi-prompt-pack.md, pulled onto its own queue and tagged with
 which master prefix applies. This is the queue the continuous design-canvas loop works through —
 one canvas (or small artboard set) per row, drafted and published as a Claude Design canvas

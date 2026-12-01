@@ -1,11 +1,21 @@
-# @gefi/web
+# Canonical GeFi web application
 
-Next.js 15 app for the GeFi platform (canonical UI target; legacy Jekyll `app/` is not extended).
+Every new product screen, marketing/content migration and design implementation
+targets **`platform/apps/web`** (Next.js / React / TypeScript). See
+[ADR-0001](../../docs/architecture/ADR-0001-canonical-platform.md) and the
+[URL migration map](../../docs/architecture/legacy-route-map.csv). Legacy Jekyll
+`app/` is not extended.
+
+From `platform/`, install the locked workspace dependencies, then use:
 
 ```bash
 pnpm --filter @gefi/web dev      # http://localhost:3000
 pnpm --filter @gefi/web test     # fixture identity checks (node --test)
 ```
+
+The control API is `platform/apps/api`; the existing public demo pages use
+`NEXT_PUBLIC_API_BASE` (default localhost:8787). `pnpm --filter @gefi/web build`
+packages this app. The workspace screens below use labelled demo fixtures.
 
 ## Route groups
 
@@ -49,3 +59,14 @@ figures printed elsewhere (runway 19 months, Dec 2028 cash $1,196,313, PF-01 $10
 markup ported from the design canvas and should be wired to typed adapters as backend contracts land.
 
 Styles for the group live in `src/app/(workspace)/m8.css` and are scoped to `.app`.
+
+The registry replaces the previous four-card `/models` stub as a demo prototype;
+this is not completed migration of the 92-model catalogue or a durable workspace.
+Existing route paths are preserved by the `(public)` and `(workspace)` groups;
+parenthesized directory names do not appear in URLs. No legacy redirects are
+activated. `/models/startup-runway-tracker` and `/legal/privacy` remain staged.
+
+Run `python3 scripts/validate-architecture.py` from `platform/` for inventory
+coverage, or add `--http-base http://localhost:3000` for the existing representative
+route probes. These checks do not certify authentication, financial quality,
+production proof verification or complete feature migration.
