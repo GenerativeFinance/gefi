@@ -1,3 +1,13 @@
+Current additive integration: Session02's verifier-v2 contract is approved and
+implemented by [PR231](https://github.com/GenerativeFinance/gefi/pull/231).
+Session01's [actual native/PostgreSQL evidence](https://github.com/GenerativeFinance/gefi/blob/159d0f9/platform/docs/evidence/issue-76-v2-native-postgres.md)
+now contains eight passing service-boundary checks, including a real valid numeric
+proof with an invalid contribution signature rejected independently. The local
+v1 adapter below still omits a native ProofManifest because v1 enums are unchanged;
+a numeric-only v2 receipt cannot establish private application acceptance.
+Original proposal/blocked-integration statements below describe the earlier local
+fixture stage, not the current additive HTTP integration.
+
 # Pinned local FZKML adapter — Session 04 / #74
 
 This adapter invokes actual Rust-owned BN254 Groth16 proving and verification
