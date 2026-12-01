@@ -56,8 +56,8 @@ Open http://localhost:3000 — workspace + federation console talk to http://loc
 ### Federated learning slice (Python)
 
 ```bash
-python3 services/fl-coordinator/coordinator.py --clients 3
-python3 services/fl-client/client.py --participant-id bank-a --seed 1
+python3 services/fl-coordinator/coordinator.py --clients 3 --simulation
+python3 services/fl-client/client.py --participant-id bank-a --seed 1 --simulation
 ```
 
 ### Quant engine

@@ -1,0 +1,19 @@
+{
+  "mainBase": "427e319",
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "scope": "Local native/research validation only; passed numeric results cannot establish private application acceptance, DP, financial quality or payment.",
+  "testedSourceRevision": "b551fe510c2e64e10893e48fdecc5a8954294cdb",
+  "rustTests": 4,
+  "pythonBoundaryTests": 4,
+  "skipped": 0,
+  "rust": "1.100.1",
+  "python": "3.11.14",
+  "numpy": "2.2.6",
+  "formatAndStrictClippy": "passed",
+  "isolatedTransport": "PR236 explicit public artifact component only; native private Packet/key codec remains unavailable",
+  "transcripts": {
+    "refresh-rust-tests.txt": "87669cf085504f00b2af6d9bcfd9b89a3950cda592f6b36dc7e96da0f9e0e7e6",
+    "refresh-python-tests.txt": "60599468c54d9b345cba5f0c7b2d30760e77a23bd23893d5eaab65c0392d9116",
+    "refresh-python-first-failed.txt": "c066103ee2ab5f203471a4abe6b40be13649762041c59dc0f4e4fab6a1fa17dc"
+  }
+}
