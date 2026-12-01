@@ -18,7 +18,10 @@ backend identity, outcome/reason and verifier runtime/source identity. No URI sh
 or caller success flag is evidence.
 
 The Python ResearchSession has a trusted ephemeral local keypair with no supported
-key export. A keyContextId must therefore identify an active trusted verifier
+key export. Session 04's PR #216 reports upstream key and parameter digests: bind
+those to the trusted expected context as well as the statement/proof digests.
+Digest availability does not imply portable key export or post-restart verification.
+A keyContextId must therefore identify an active trusted verifier
 context/session, not claim a portable verifying key. If a key digest cannot be
 computed through an authorized supported interface, keep it absent and state the
 limitation. After restart or loss of the local context, verification is blocked;
