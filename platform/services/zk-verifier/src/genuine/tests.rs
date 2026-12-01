@@ -85,6 +85,7 @@ async fn broker(
             )
                 .into_response()
         }
+        6 => tokio::time::sleep(Duration::from_secs(3)).await,
         _ => {}
     }
     let call = authority.calls.fetch_add(1, Ordering::SeqCst) + 1;
@@ -195,11 +196,13 @@ impl Fixture {
         )
     }
     async fn rejection(&self, name: &str, request: &Value, code: &str) {
+        let before = self.native.calls.load(Ordering::SeqCst);
         let (status, result) = self.send(request, true).await;
+        let native_calls = self.native.calls.load(Ordering::SeqCst) - before;
         assert!(status >= 400, "{name}: {result}");
         assert_eq!(result["code"], code, "{name}: {result}");
         assert!(validate("Error", &result), "{name}: {result}");
-        println!("V2_CASE {name} status={status} code={code}");
+        println!("V2_CASE {name} status={status} code={code} native_calls={native_calls}");
     }
 }
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -292,20 +295,61 @@ async fn native_proof_and_independent_broker_over_real_http() {
     fixture
         .rejection("changed_output", &changed, "statement_mismatch")
         .await;
-    for (name, mut invalid) in [
-        ("admitted_zero_proof", request.clone()),
-        ("admitted_wrong_output", request.clone()),
+    for (name, pointer, replacement) in [
+        ("changed_count", "/clients/0/count", json!(2)),
+        ("changed_weight", "/weight", json!("9")),
     ] {
-        if name == "admitted_zero_proof" {
-            invalid["proof"]["bytes"] = json!(STANDARD.encode([0u8; 128]));
-            invalid["expected"]["proofArtifact"]["sha256"] = json!(sha(&[0u8; 128]));
-        } else {
-            invalid["statement"]["output"] = json!("10");
-            invalid["expected"]["statementDigest"] =
-                json!(canonical_statement_digest(&invalid["statement"]).unwrap());
+        let mut changed = request.clone();
+        *changed["statement"].pointer_mut(pointer).unwrap() = replacement;
+        let before = fixture.native.calls.load(Ordering::SeqCst);
+        fixture
+            .rejection(name, &changed, "statement_mismatch")
+            .await;
+        assert_eq!(fixture.native.calls.load(Ordering::SeqCst), before);
+    }
+    changed = request.clone();
+    changed["statement"]["clients"]
+        .as_array_mut()
+        .unwrap()
+        .swap(0, 1);
+    let before = fixture.native.calls.load(Ordering::SeqCst);
+    fixture
+        .rejection("changed_client_order", &changed, "statement_mismatch")
+        .await;
+    assert_eq!(fixture.native.calls.load(Ordering::SeqCst), before);
+    for name in [
+        "admitted_zero_proof",
+        "admitted_wrong_output",
+        "admitted_wrong_count",
+        "admitted_wrong_weight",
+        "admitted_wrong_input",
+        "admitted_wrong_client_order",
+    ] {
+        let mut invalid = request.clone();
+        match name {
+            "admitted_zero_proof" => {
+                invalid["proof"]["bytes"] = json!(STANDARD.encode([0u8; 128]));
+                invalid["expected"]["proofArtifact"]["sha256"] = json!(sha(&[0u8; 128]));
+            }
+            "admitted_wrong_output" => invalid["statement"]["output"] = json!("10"),
+            "admitted_wrong_count" => invalid["statement"]["clients"][0]["count"] = json!(2),
+            "admitted_wrong_weight" => invalid["statement"]["weight"] = json!("9"),
+            "admitted_wrong_input" => invalid["statement"]["clients"][0]["x"] = json!("15"),
+            "admitted_wrong_client_order" => invalid["statement"]["clients"]
+                .as_array_mut()
+                .unwrap()
+                .swap(0, 1),
+            _ => unreachable!(),
         }
+        // The independently stored fixture admission permits these changed
+        // statements so a shape/digest rejection cannot masquerade as native
+        // cryptographic input binding. The old genuine proof must still fail.
+        invalid["expected"]["statementDigest"] =
+            json!(canonical_statement_digest(&invalid["statement"]).unwrap());
         fixture.authorize(&invalid);
+        let before = fixture.native.calls.load(Ordering::SeqCst);
         let (status, rejected) = fixture.send(&invalid, true).await;
+        assert_eq!(fixture.native.calls.load(Ordering::SeqCst), before + 1);
         assert_eq!(status, 200, "{name}: {rejected}");
         assert_eq!(rejected["reason"], "proof_rejected");
         assert_eq!(rejected["verified"], false);
@@ -490,6 +534,14 @@ async fn native_proof_and_independent_broker_over_real_http() {
             "backend_unavailable",
         )
         .await;
+    fixture.authority.mode.store(6, Ordering::SeqCst);
+    fixture
+        .rejection(
+            "broker_real_response_timeout",
+            &request,
+            "backend_unavailable",
+        )
+        .await;
     fixture.authority.mode.store(0, Ordering::SeqCst);
     fixture.authorize(&request);
     if let Ok(path) = std::env::var("GEFI_V2_EVIDENCE_DIR") {
@@ -539,4 +591,98 @@ async fn absent_backend_never_satisfies_genuine_gate() {
     assert!(validate("Error", &value));
     assert_eq!(value["code"], "backend_unavailable");
     assert_eq!(value["verified"], false);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn actual_prover_capacity_survives_client_cancellation() {
+    let fixture = Fixture::new().await;
+    let statement = template()["statement"].clone();
+    let (ready_tx, ready_rx) = tokio::sync::oneshot::channel();
+    let (release_tx, release_rx) = std::sync::mpsc::channel();
+    let native = fixture.native.clone();
+    // Controlled engine contention, not a simulated successful proof or an OOM
+    // claim. The actual HTTP handler submits actual pinned native proving work.
+    let holder = std::thread::spawn(move || {
+        let _guard = native.session.lock().unwrap();
+        ready_tx.send(()).unwrap();
+        let _ = release_rx.recv();
+    });
+    ready_rx.await.unwrap();
+    let client = fixture.client.clone();
+    let url = format!("{}/v2/prove/numeric-statement", fixture.url);
+    let body = statement.to_string();
+    let job = tokio::spawn(async move {
+        client
+            .post(url)
+            .bearer_auth(SERVICE_TOKEN)
+            .header("content-type", "application/json")
+            .body(body)
+            .send()
+            .await
+    });
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while fixture.service.native_slots.available_permits() != 0 {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .unwrap();
+    for name in [
+        "actual_prover_capacity_busy",
+        "client_cancellation_keeps_native_capacity",
+    ] {
+        if name == "client_cancellation_keeps_native_capacity" {
+            job.abort();
+            tokio::task::yield_now().await;
+        }
+        let response = fixture
+            .client
+            .post(format!("{}/v2/prove/numeric-statement", fixture.url))
+            .bearer_auth(SERVICE_TOKEN)
+            .header("content-type", "application/json")
+            .body(statement.to_string())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status().as_u16(), 503);
+        let error: Value = serde_json::from_slice(&response.bytes().await.unwrap()).unwrap();
+        assert!(validate("Error", &error));
+        assert_eq!(error["code"], "backend_unavailable");
+        assert_eq!(fixture.service.native_slots.available_permits(), 0);
+        println!("V2_CASE {name} status=503 code=backend_unavailable boundary=native_capacity");
+    }
+    release_tx.send(()).unwrap();
+    holder.join().unwrap();
+    tokio::time::timeout(Duration::from_secs(20), async {
+        while fixture.service.native_slots.available_permits() != 1 {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .unwrap();
+    let response = fixture
+        .client
+        .post(format!("{}/v2/prove/numeric-statement", fixture.url))
+        .bearer_auth(SERVICE_TOKEN)
+        .header("content-type", "application/json")
+        .body(statement.to_string())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status().as_u16(), 200);
+    let proof: Value = serde_json::from_slice(&response.bytes().await.unwrap()).unwrap();
+    assert!(validate("Proof", &proof));
+    let mut request = template();
+    request["deadlineAt"] = json!(timestamp(120));
+    request["expected"]["key"] = fixture.native.key();
+    request["expected"]["proofArtifact"]["sha256"] = json!(sha(&STANDARD
+        .decode(proof["bytes"].as_str().unwrap())
+        .unwrap()));
+    request["proof"] = proof;
+    fixture.authorize(&request);
+    let (status, verified) = fixture.send(&request, true).await;
+    assert_eq!(status, 200);
+    assert_eq!(verified["verified"], true);
+    assert_eq!(verified["applicationBinding"], "not_proven");
+    println!("V2_CASE actual_prover_recovers_after_cancellation status=200 verified=true boundary=native");
 }
