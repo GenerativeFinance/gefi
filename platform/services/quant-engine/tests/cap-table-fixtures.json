@@ -1,0 +1,180 @@
+{
+  "cases": [
+    {
+      "id": "pre_money-pool",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "1000"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "0",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "round",
+            "date": "2026-02-01",
+            "type": "round",
+            "payload": {
+              "investor": "investor",
+              "preMoneyMinor": "1000",
+              "investmentMinor": "100",
+              "poolTopupShares": "100",
+              "poolTiming": "pre_money",
+              "pricingBasis": "known_fully_diluted_including_unallocated"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "positions": {
+          "founder": "1000",
+          "investor": "110"
+        },
+        "unallocatedPoolShares": "100",
+        "knownFullyDilutedShares": "1210",
+        "cashRaisedAndExerciseMinor": "100"
+      }
+    },
+    {
+      "id": "post_money-pool",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "1000"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "0",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "round",
+            "date": "2026-02-01",
+            "type": "round",
+            "payload": {
+              "investor": "investor",
+              "preMoneyMinor": "1000",
+              "investmentMinor": "100",
+              "poolTopupShares": "100",
+              "poolTiming": "post_money",
+              "pricingBasis": "known_fully_diluted_including_unallocated"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "positions": {
+          "founder": "1000",
+          "investor": "100"
+        },
+        "unallocatedPoolShares": "100",
+        "knownFullyDilutedShares": "1200",
+        "cashRaisedAndExerciseMinor": "100"
+      }
+    },
+    {
+      "id": "grant-transfer-exercise-cancel-split",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "1000"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "200",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "grant",
+            "date": "2026-02-01",
+            "type": "grant",
+            "payload": {
+              "id": "award",
+              "holder": "employee",
+              "shares": "100",
+              "vestedShares": "40",
+              "exercisePriceMinorPerShare": "4"
+            }
+          },
+          {
+            "id": "transfer",
+            "date": "2026-02-01",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "alice",
+              "shares": "100"
+            }
+          },
+          {
+            "id": "exercise",
+            "date": "2026-02-01",
+            "type": "exercise",
+            "payload": {
+              "awardId": "award",
+              "shares": "20"
+            }
+          },
+          {
+            "id": "cancel",
+            "date": "2026-02-01",
+            "type": "cancel",
+            "payload": {
+              "awardId": "award",
+              "shares": "30",
+              "vestedShares": "0",
+              "returnToPool": true
+            }
+          },
+          {
+            "id": "split",
+            "date": "2026-02-01",
+            "type": "split",
+            "payload": {
+              "numerator": 2,
+              "denominator": 1
+            }
+          }
+        ]
+      },
+      "expected": {
+        "positions": {
+          "founder": "1800",
+          "alice": "200",
+          "employee": "40"
+        },
+        "outstandingShares": "2040",
+        "unallocatedPoolShares": "260",
+        "knownFullyDilutedShares": "2400",
+        "cashRaisedAndExerciseMinor": "80",
+        "awards": [
+          {
+            "shares": "100",
+            "vestedShares": "40",
+            "exercisePriceMinorPerShare": "2"
+          }
+        ]
+      }
+    }
+  ]
+}
