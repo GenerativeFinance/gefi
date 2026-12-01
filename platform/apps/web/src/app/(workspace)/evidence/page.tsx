@@ -1,3 +1,4 @@
+export const metadata = {"title": "Evidence & privacy \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -8,7 +9,7 @@ export default function EvidencePage() {
     <Shell active="evidence" crumbs={["SME Credit Pilot", "Governance", "Evidence & privacy"]} role="Risk reviewer">
 <div className="ph">
 <div><h1>Evidence & privacy</h1><p>What has actually been checked, for which exact artifacts — and what hasn&apos;t. Selected: <span className="tag">MDL-0012 v0.5</span> <span className="tag">FR-118</span> <span className="tag">DEP-009</span></p></div>
-<div className="acts"><select className="btn" aria-label="Select object"><option>MDL-0012 v0.5 · SME default classifier</option></select></div>
+<div className="acts"><select disabled title="Prototype filter — not connected" className="btn" aria-label="Select object"><option>MDL-0012 v0.5 · SME default classifier</option></select></div>
 </div>
 
 <section className="card" aria-labelledby="h-sum">
@@ -39,7 +40,7 @@ export default function EvidencePage() {
 <div className="card" style={{background: "#0B0E1A"}}><span className="sec">Would establish (if real)</span><p className="sm" style={{marginTop: "6px"}}>Which updates were combined, under which configuration.</p></div>
 <div className="card" style={{background: "#0B0E1A"}}><span className="sec">Does not establish</span><p className="sm" style={{marginTop: "6px"}}>Profitability · statistical accuracy · fairness · legal compliance · confidentiality of any borrower.</p></div>
 </div>
-<div className="row" style={{marginTop: "12px"}}><button className="btn s" type="button" disabled>Download evidence JSON</button><span className="xs mu2">No real artifact exists. <a href="#">View illustrative structure</a></span></div>
+<div className="row" style={{marginTop: "12px"}}><button className="btn s" type="button" disabled>Download evidence JSON</button><span className="xs mu2">No real artifact exists. <span  aria-disabled="true" title="Prototype only — this interaction is not connected">View illustrative structure</span></span></div>
 </section>
 
 <section className="card nar" aria-labelledby="h-fz">

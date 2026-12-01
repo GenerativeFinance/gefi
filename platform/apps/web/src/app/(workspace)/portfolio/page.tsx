@@ -1,3 +1,4 @@
+export const metadata = {"title": "Research paper portfolio \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 
@@ -8,7 +9,7 @@ export default function PortfolioPage() {
 <div className="ph">
 <div><div className="row"><span className="tag">PF-01</span><span className="chip inf">Paper account</span><span className="chip sim">Simulated execution</span></div>
 <h1 style={{marginTop: "8px"}}>Research paper portfolio</h1><p>Base currency USD · prices as of Nov 30, 2026 close (delayed demo feed) · opened Jun 2, 2026</p></div>
-<div className="acts"><div className="seg" role="group" aria-label="Environment"><a href="#">Research</a><a className="on" href="#">Paper</a><a href="#" aria-disabled={true} title="Live execution isn't implemented or authorised">Live · unavailable</a></div><a className="btn p" href="#rebal">Review rebalance</a></div>
+<div className="acts"><div className="seg" role="group" aria-label="Environment"><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Research</span><span className="on"  aria-disabled="true" title="Prototype only — this interaction is not connected">Paper</span><span  aria-disabled="true" title="Live execution is unavailable">Live · unavailable</span></div><a className="btn p" href="#rebal">Review rebalance</a></div>
 </div>
 
 <div className="g4">
@@ -61,7 +62,7 @@ export default function PortfolioPage() {
 </div>
 <div className="nar">
 <dl className="kvs xs"><dt>Constraints</dt><dd>min trade $500 · drift threshold 1.0 pt · no shorting</dd><dt>Cash check</dt><dd>$12,750.00 available ≥ $9,955.20 max buy at limit</dd><dt>Market hours</dt><dd>Fills simulated at next session open, Dec 1, 2026 15:30 CET</dd><dt>Realised P&L if NVDA fills</dt><dd className="mono">+$458.00 (20 × (141.20 − 118.30))</dd></dl>
-<button className="btn p" type="button" style={{width: "100%", marginTop: "12px"}}>Submit 2 paper orders</button>
+<button disabled title="Prototype only — this action is not connected" className="btn p" type="button" style={{width: "100%", marginTop: "12px"}}>Submit 2 paper orders</button>
 <p className="xs mu2" style={{marginTop: "6px"}}>Simulated submission — no broker is contacted.</p>
 </div>
 </div>
@@ -71,12 +72,12 @@ export default function PortfolioPage() {
 <h3 id="h-os" style={{fontSize: "16px"}}>Order outcomes & states</h3>
 <div className="g4">
 <div className="st"><span className="chip ok"><Icon name="check" size={11} />Filled · simulated</span><h4 className="mono">ORD-P-0046 · 20 NVDA @ 141.20</h4><p>Receipt SIM-RCPT-0046 · not a broker confirmation.</p></div>
-<div className="st warn"><span className="chip wa">Partially filled · simulated</span><h4 className="mono">ORD-P-0045 · 90 / 136 BND</h4><p>46 remain open until day end. <a href="#">Cancel remainder</a></p></div>
+<div className="st warn"><span className="chip wa">Partially filled · simulated</span><h4 className="mono">ORD-P-0045 · 90 / 136 BND</h4><p>46 remain open until day end. <span  aria-disabled="true" title="Prototype only — this interaction is not connected">Cancel remainder</span></p></div>
 <div className="st err"><span className="chip bad">Rejected · simulated</span><h4>Insufficient paper cash</h4><p>Order needed $14,200; $12,750 available.</p></div>
 <div className="st warn"><span className="chip wa">Stale price</span><h4>BND price is 19 h old</h4><p>Submit stays disabled until prices refresh.</p></div>
 <div className="st err"><span className="chip bad">Invalid order</span><h4>Quantity must be a whole number</h4></div>
 <div className="st"><span className="chip ol">Unsupported asset</span><h4>Options aren&apos;t supported in paper mode</h4></div>
-<div className="st"><span className="chip">No account</span><h4>Create a paper account to start</h4><a className="btn s p" href="#">Create paper account</a></div>
+<div className="st"><span className="chip">No account</span><h4>Create a paper account to start</h4><span className="btn s p"  aria-disabled="true" title="Prototype only — this interaction is not connected">Create paper account</span></div>
 <div className="st err"><span className="chip bad">Service disconnected</span><h4>Paper engine offline</h4><p>No orders were submitted.</p></div>
 </div>
 </section>

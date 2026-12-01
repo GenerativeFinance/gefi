@@ -1,3 +1,4 @@
+export const metadata = {"title": "Learning & docs \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -8,11 +9,11 @@ export default function LearningPage() {
     <Shell active="learn" crumbs={["Northwind Analytics", "Learning & docs"]}>
 <div className="ph">
 <div><h1>Learning & docs</h1><p>Short guides for real jobs in GeFi, with honest notes on what is supported today. Docs for platform version 0.8 (demo).</p></div>
-<div className="acts"><label className="srch" style={{maxWidth: "320px"}}><Icon name="search" size={13} /><input type="search" placeholder="Search guides and reference" aria-label="Search docs" /></label></div>
+<div className="acts"><label className="srch" style={{maxWidth: "320px"}}><Icon name="search" size={13} /><input disabled title="Prototype input — not connected" type="search" placeholder="Search guides and reference" aria-label="Search docs" /></label></div>
 </div>
 
 <section className="card" aria-labelledby="h-paths">
-<div className="ch"><h3 id="h-paths">Paths by task</h3><div className="seg" role="group" aria-label="Role"><a className="on" href="#">Model builder</a><a href="#">Data custodian</a><a href="#">Reviewer</a><a href="#">Analyst</a></div></div>
+<div className="ch"><h3 id="h-paths">Paths by task</h3><div className="seg" role="group" aria-label="Role"><span className="on"  aria-disabled="true" title="Prototype only — this interaction is not connected">Model builder</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Data custodian</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Reviewer</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Analyst</span></div></div>
 <div className="g3">
 <div className="kpi"><div className="row"><span className="chip inf">Deterministic</span><span className="sp"></span><span className="xs mu2">25 min · 5 steps</span></div><h4 style={{marginTop: "10px"}}>Build your first runway model</h4><p className="sm mu" style={{marginTop: "4px"}}>Template → sourced assumptions → run → downside → cited explanation.</p><p className="xs mu2" style={{marginTop: "8px"}}>Prereq: none · Progress not saved (no persistence)</p><a className="btn s p" href="#guide" style={{marginTop: "10px"}}>Start</a></div>
 <div className="kpi"><div className="row"><span className="chip pri">Generative</span><span className="sp"></span><span className="xs mu2">15 min · 3 steps</span></div><h4 style={{marginTop: "10px"}}>Read a generated scenario fan</h4><p className="sm mu" style={{marginTop: "4px"}}>Bands vs paths vs forecasts, and why 86% coverage matters.</p><p className="xs mu2" style={{marginTop: "8px"}}>Prereq: runway model</p><Link className="btn s" href="/scenarios" style={{marginTop: "10px"}}>Start</Link></div>
@@ -31,7 +32,7 @@ export default function LearningPage() {
 <ol className="sm" style={{margin: "10px 0 0", paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "6px"}}><li>Open <span className="tag">MDL-0007</span> › Build › Assumptions.</li><li>Choose <b>Add scenario</b> › name it “Downside”.</li><li>Set A-03 to <span className="mono">2.0%</span>, add a source note (“user-defined stress”).</li><li>Run. Expect a new run ID and cash-out in Aug 2028 with the demo inputs.</li></ol>
 <pre className="mono xs" style={{margin: "12px 0 0", padding: "12px", borderRadius: "8px", background: "#0B0E1A", border: "1px solid #262C45", overflowX: "auto", color: "#A3AAC2"}}>POST /v1/models/MDL-0007/runs   # planned contract — not live
 {"{"} &quot;assumptionSet&quot;: &quot;ASM-0007@4&quot;, &quot;scenario&quot;: &quot;downside&quot;, &quot;overrides&quot;: {"{"} &quot;A-03&quot;: 0.02 {"}"} {"}"}</pre>
-<div className="row" style={{marginTop: "14px"}}><Link className="btn p" href="/models/builder">Open demo template</Link><a className="btn" href="#">Next: explain the result</a><span className="xs mu2">You&apos;ll return here after the run.</span></div>
+<div className="row" style={{marginTop: "14px"}}><Link className="btn p" href="/models/builder">Open demo template</Link><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Next: explain the result</span><span className="xs mu2">You&apos;ll return here after the run.</span></div>
 </section>
 
 <aside className="nar">

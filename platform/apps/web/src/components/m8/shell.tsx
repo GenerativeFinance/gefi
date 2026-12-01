@@ -1,55 +1,16 @@
+"use client";
+
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
+import { NAV, breadcrumbHref, searchDestinations } from "@/lib/m8/navigation";
 import { Icon } from "./icon";
 
 /**
  * Shared GeFi workspace shell (DESIGN-01).
  * - Organization / project context, global search, notifications.
- * - Demo view selector: changes layout emphasis only. It is NOT authentication or authorization.
+ * - Demo perspective is descriptive, never authentication or authorization.
  * - Four independent status axes (data provenance, computation, verification, environment).
  */
-
-type NavItem = { key: string; icon: string; label: string; href: string; count?: number };
-
-const NAV: { group: string; items: NavItem[] }[] = [
-  { group: "Workspace", items: [
-    { key: "home", icon: "home", label: "Home", href: "/home" },
-    { key: "projects", icon: "folder", label: "Projects", href: "/collaboration", count: 3 },
-  ] },
-  { group: "Data", items: [
-    { key: "data", icon: "db", label: "Datasets", href: "/data", count: 4 },
-    { key: "conn", icon: "plug", label: "Connections", href: "/data#reg", count: 2 },
-  ] },
-  { group: "Models", items: [
-    { key: "registry", icon: "cube", label: "Registry", href: "/models", count: 6 },
-    { key: "builder", icon: "build", label: "Model Builder", href: "/models/builder" },
-    { key: "scenario", icon: "wave", label: "Scenario Studio", href: "/scenarios" },
-  ] },
-  { group: "Experiments", items: [
-    { key: "eval", icon: "flask", label: "Evaluation", href: "/evaluation" },
-    { key: "fed", icon: "net", label: "Federations", href: "/federations", count: 1 },
-  ] },
-  { group: "Operations", items: [
-    { key: "deploy", icon: "rocket", label: "Deployments", href: "/deployments", count: 1 },
-    { key: "monitor", icon: "pulse", label: "Monitoring", href: "/deployments#h-slo", count: 1 },
-  ] },
-  { group: "Discover", items: [
-    { key: "market", icon: "store", label: "Marketplace", href: "/marketplace" },
-  ] },
-  { group: "Governance", items: [
-    { key: "review", icon: "eye", label: "Reviews", href: "/reviews", count: 2 },
-    { key: "cases", icon: "gavel", label: "Cases", href: "/governance", count: 1 },
-    { key: "evidence", icon: "shield", label: "Evidence & privacy", href: "/evidence" },
-  ] },
-  { group: "More", items: [
-    { key: "portfolio", icon: "pie", label: "Portfolio (paper)", href: "/portfolio" },
-    { key: "reports", icon: "doc", label: "Reports", href: "/reports" },
-    { key: "collab", icon: "users", label: "Collaboration", href: "/collaboration" },
-    { key: "funding", icon: "coin", label: "Funding & bounties", href: "/funding" },
-    { key: "learn", icon: "book", label: "Learning & docs", href: "/learn" },
-    { key: "admin", icon: "gear", label: "Administration", href: "/admin" },
-  ] },
-];
 
 export type Axis = { icon: string; label: string; value: string };
 
@@ -77,42 +38,44 @@ export function Shell({
   mobileActions?: MobileAction[];
   children: ReactNode;
 }) {
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const results = searchDestinations(query);
   return (
     <div className="app">
+      <a className="skip-link" href="#workspace-main">Skip to workspace content</a>
       <header className="top">
         <Link className="logo" href="/home" aria-label="GeFi home">
           <i><Icon name="net" size={16} /></i>GeFi
         </Link>
-        <button
-          className="ctx"
-          type="button"
-          aria-label="Organization and project: Northwind Analytics, Atlas Runway Plan"
-        >
+        <Link className="ctx" href="/collaboration" aria-label="Open demo project: Northwind Analytics, Atlas Runway Plan">
           <Icon name="folder" size={13} />
-          <span>
-            Northwind Analytics <span className="mu2">(demo)</span> / Atlas Runway Plan
-          </span>
-          <Icon name="chev" size={12} />
-        </button>
-        <label className="srch">
-          <Icon name="search" size={13} />
-          <input type="search" placeholder="Search models, runs, datasets, cases (⌘K)" aria-label="Global search" />
-        </label>
+          <span>Northwind Analytics (demo) / Atlas Runway Plan</span>
+        </Link>
+        <div className="workspace-search">
+          <label className="srch" htmlFor={`${id}-search`}>
+            <Icon name="search" size={13} />
+            <input ref={search} id={`${id}-search`} type="search" placeholder="Find a workspace page" aria-label="Find a workspace page" aria-describedby={`${id}-search-help`} value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Escape") setQuery(""); }} />
+            {query && <button type="button" className="ib" aria-label="Clear page search" onClick={() => { setQuery(""); search.current?.focus(); }}><Icon name="x" size={12} /></button>}
+          </label>
+          {query && <section className="search-results" aria-label="Page search results">
+            <p id={`${id}-search-help`} className="xs mu">Local page search · demo workspace</p>
+            <p className="sm" role="status">{results.length ? `${results.length} pages found` : "No matching pages. Try models, data or reviews."}</p>
+            <ul>{results.map(item => <li key={item.key}><Link href={item.href} onClick={() => setQuery("")}>{item.label}</Link></li>)}</ul>
+          </section>}
+          {!query && <span id={`${id}-search-help`} className="sr-only">Search navigation pages, not private model or run records.</span>}
+        </div>
         <span className="sp" />
         <span
           className="rolesel hide-sm"
-          title="Demo view selector — changes layout only; it does not sign you in or grant access"
+          title="Demo page perspective; it does not sign you in or grant access"
         >
           <Icon name="eye" size={12} />
-          Demo view: <b style={{ color: "#F1F3FC", fontWeight: 500 }}>{role}</b>
-          <Icon name="chev" size={12} />
+          Demo perspective: <b style={{ color: "#F1F3FC", fontWeight: 500 }}>{role}</b>
         </span>
-        <button className="ib" type="button" aria-label="Notifications, 3 unread">
-          <Icon name="bell" size={15} />
-          <span
-            style={{ position: "absolute", top: 6, right: 7, width: 7, height: 7, borderRadius: "50%", background: "#F87171" }}
-          />
-        </button>
+        <Link className="ib" href="/home#h-attn" aria-label="Open demo attention items"><Icon name="bell" size={15} /></Link>
         <span className="av" aria-label="Ana Ribeiro">AR</span>
       </header>
       <div className="axes" aria-label="Session scope">
@@ -127,8 +90,10 @@ export function Shell({
           Session-only demo · changes are not saved
         </span>
       </div>
+      <p className="prototype-boundary xs mu">Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected. <Link href="/integration-review">Integration status</Link></p>
       <div className="lay">
-        <nav className="side" aria-label="Workspace navigation">
+        <button className="btn navigation-toggle" type="button" aria-expanded={navigationOpen} aria-controls={`${id}-navigation`} onClick={() => setNavigationOpen(!navigationOpen)}>Workspace navigation <Icon name="chev" size={12} /></button>
+        <nav id={`${id}-navigation`} className={`side${navigationOpen ? " expanded" : ""}`} aria-label="Workspace navigation">
           {NAV.map((g) => (
             <div key={g.group} style={{ display: "contents" }}>
               <h4>{g.group}</h4>
@@ -141,25 +106,17 @@ export function Shell({
                 >
                   <Icon name={it.icon} />
                   {it.label}
-                  {it.count ? <em>{it.count}</em> : null}
                 </Link>
               ))}
             </div>
           ))}
         </nav>
-        <main className="main">
-          <nav className="crumbs" aria-label="Breadcrumb">
-            {crumbs.map((c, i) =>
-              i < crumbs.length - 1 ? (
-                <span key={c} style={{ display: "contents" }}>
-                  <a href="#">{c}</a>
-                  <i>/</i>
-                </span>
-              ) : (
-                <span key={c} aria-current="page">{c}</span>
-              ),
-            )}
-          </nav>
+        <main className="main" id="workspace-main" tabIndex={-1}>
+          <nav className="crumbs" aria-label="Breadcrumb"><ol>
+            {crumbs.map((label, index) => <li key={`${index}-${label}`}>
+              {index < crumbs.length - 1 && breadcrumbHref(label) ? <Link href={breadcrumbHref(label)}>{label}</Link> : <span aria-current={index === crumbs.length - 1 ? "page" : undefined}>{label}</span>}
+            </li>)}
+          </ol></nav>
           {children}
         </main>
       </div>
@@ -169,7 +126,7 @@ export function Shell({
             a.href ? (
               <a key={a.label} className={`btn${a.primary ? " p" : ""}`} href={a.href}>{a.label}</a>
             ) : (
-              <button key={a.label} type="button" className={`btn${a.primary ? " p" : ""}`}>{a.label}</button>
+              <button key={a.label} type="button" disabled title="Not connected in this prototype" className={`btn${a.primary ? " p" : ""}`}>{a.label} · unavailable</button>
             ),
           )}
         </div>

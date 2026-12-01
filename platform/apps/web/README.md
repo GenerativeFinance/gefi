@@ -70,3 +70,27 @@ Run `python3 scripts/validate-architecture.py` from `platform/` for inventory
 coverage, or add `--http-base http://localhost:3000` for the existing representative
 route probes. These checks do not certify authentication, financial quality,
 production proof verification or complete feature migration.
+
+## Session 05 integration audit and shared shell
+
+The original M8 routes at `ba4af640` had 96 empty hash links, 29 buttons and
+zero route-level service calls. [The retained baseline](docs/m8-baseline-audit.json)
+is a static source inventory, not a passing interaction test. `/integration-review`
+now describes actual service/fixture gaps instead of claiming the full journeys
+were tested. Existing unconnected comp buttons/inputs/selects are disabled;
+empty hash links are plain unavailable prototype labels.
+
+Shared shell page search, clear/no-results recovery, route navigation, project
+link, attention link, responsive navigation disclosure and skip link now work.
+Search is local navigation search, not a remote object catalogue. The project and
+perspective are descriptive demo context. Removed unsourced sidebar count badges.
+
+[Design context](DESIGN.md) and [behavior/ownership contract](UX-CONTRACT.md) record
+the existing visual identity and incremental migration boundaries. Public legacy
+pages are outside the scoped premium audit and retain their current behavior.
+
+Run `pnpm --filter @gefi/web test:browser` against a built app on port 3215
+(`WEB_TEST_URL` overrides it). It uses the repository's existing Playwright dev
+dependency; install its browser or set `CHROMIUM_EXECUTABLE_PATH` to an installed
+Chrome executable. Test output/screenshots go to `/tmp/gefi-s05-browser` by default.
+This is a fresh headless profile and does not use a person's signed-in browser.
