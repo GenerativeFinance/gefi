@@ -40,6 +40,7 @@ describe.skipIf(!url)("canonical authorization against PostgreSQL",()=>{
    expect((await request(orgA,path,method,method==='POST'?{}:undefined,null)).status).toBe(401);
  });
  it('checks two-tenant list/detail/audit/export and forged body ownership',async()=>{
+   expect((await request(orgA.toUpperCase(),'/models')).status).toBe(200);
    expect((await (await request(orgA,'/models')).json()).items.map((x:{id:string})=>x.id)).toEqual([modelA]);
    expect((await (await request(orgA,'/audit')).json()).items.map((x:{kind:string})=>x.kind)).toEqual(['fixture.a']);
    expect((await request(orgB,'/models')).status).toBe(403);

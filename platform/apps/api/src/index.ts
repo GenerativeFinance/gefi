@@ -26,6 +26,7 @@ export type AppEnv = {
 
 export function createApp(source: Repository | MemoryStore, tenantId: string | null = null, security?: ApiSecurity) {
   const repository = "transaction" in source ? source : memoryRepository(source);
+  tenantId = tenantId?.toLowerCase() ?? null;
   if (repository.kind === "postgres" && !tenantId) throw new Error("tenant_required");
   const demo = security?.mode === "demo" || (!security && repository.kind === "memory");
   if (demo && process.env.NODE_ENV === "production") throw new Error("demo_mode_forbidden_in_production");
@@ -53,10 +54,10 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
       });
     } catch (error) {
       if (error instanceof RequestRollback) return;
-      if (error instanceof AccessError) return c.json({ error: error.message }, error.status);
+      if (error instanceof AccessError) { c.res = c.json({ error: error.message }, error.status); return; }
       const code = (error as { code?: string }).code;
-      if (code === "23505") return c.json({ error: "conflict" }, 409);
-      if (code === "23503" || code === "23514") return c.json({ error: "ownership_or_constraint_violation" }, 409);
+      if (code === "23505") { c.res = c.json({ error: "conflict" }, 409); return; }
+      if (code === "23503" || code === "23514") { c.res = c.json({ error: "ownership_or_constraint_violation" }, 409); return; }
       throw error;
     }
   });
