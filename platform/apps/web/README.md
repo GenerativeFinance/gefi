@@ -94,3 +94,26 @@ Run `pnpm --filter @gefi/web test:browser` against a built app on port 3215
 dependency; install its browser or set `CHROMIUM_EXECUTABLE_PATH` to an installed
 Chrome executable. Test output/screenshots go to `/tmp/gefi-s05-browser` by default.
 This is a fresh headless profile and does not use a person's signed-in browser.
+
+## Connected financial demo
+
+Registry filters commit to `/models` URL parameters. Persisted source mode is an
+explicit unavailable state, not a fixture fallback. Model selection keeps exact
+IDs and shows unavailable/unknown resources distinctly.
+
+The primary `/models/builder` → `/scenarios` → `/evaluation` → `/reviews` →
+`/governance` → `/reports` path now uses one immutable local run selection.
+Edit the six sourced inputs, calculate a bounded local snapshot, compare all 24
+periods, inspect cited values, retain an unsubmitted decision draft and download
+an actual local JSON report. A-03=0.03 produces LOCAL-RUN-1 with Dec 2028 closing
+cash approximately USD -927,715 and 20 full months before first shortfall.
+Old reference examples are collapsed and clearly separate from selection.
+
+No server save occurs. Drafts/runs live in workspace memory; refresh resets them
+and missing local run links fail explicitly. No LLM provider, recorded approval,
+proof, permission or external delivery is implied. Exact tested source, artifacts,
+commands and limitations: [financial validation](docs/session05-financial-validation.md).
+
+`pnpm --filter @gefi/web test:financial-browser` targets port3216 by default;
+`WEB_TEST_URL`, `WEB_TEST_EVIDENCE` and `CHROMIUM_EXECUTABLE_PATH` override its
+server, output location and executable. It uses a fresh headless test profile.
