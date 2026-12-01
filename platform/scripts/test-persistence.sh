@@ -31,6 +31,9 @@ TEST_CONTRIBUTION_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/g
 docker exec "$container" createdb -U gefi gefi_tools_test
 TEST_TOOL_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tools_test" \
   pnpm --filter @gefi/db exec vitest run tests/tools.test.ts -t 'durable financial tool lifecycle'
+docker exec "$container" createdb -U gefi gefi_identity_test
+TEST_IDENTITY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_identity_test" \
+  pnpm --filter @gefi/db exec vitest run tests/identity-composition.test.ts
 # Verify durable rows survive a database restart, as well as API process restarts.
 docker restart "$container" >/dev/null
 for attempt in $(seq 1 60); do
