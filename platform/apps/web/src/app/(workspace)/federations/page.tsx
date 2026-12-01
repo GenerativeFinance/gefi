@@ -1,15 +1,19 @@
+import { DataWorkbench } from "@/components/m8/data-workbench";
 export const metadata = {"title": "SME default \u2014 4-bank pilot \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 
 // Design source: M8 canvas · D07-Federation
-export default function FederationRunPage() {
+export default async function FederationRunPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
+ const params=await searchParams;const selected=typeof params.dataset === "string" ? params.dataset : undefined;
   return (
-    <Shell active="fed" crumbs={["SME Credit Pilot", "Experiments", "FED-03", "FR-118"]} role="Federation operator" axes={[{"icon": "db", "label": "Data", "value": "Participant-held"}, {"icon": "cpu", "label": "Compute", "value": "Simulated"}, {"icon": "shield", "label": "Verification", "value": "Not integrated"}, {"icon": "flag", "label": "Environment", "value": "Research"}]}>
-<div className="ph">
+    <Shell project="SME Credit Pilot" active="fed" crumbs={["SME Credit Pilot", "Experiments", "FED-03", "FR-118"]} role="Federation operator" axes={[{"icon": "db", "label": "Data", "value": "Demo metadata"}, {"icon": "cpu", "label": "Compute", "value": "Simulated"}, {"icon": "shield", "label": "Verification", "value": "Not integrated"}, {"icon": "flag", "label": "Environment", "value": "Research"}]}>
+<div className="ph"><div><h1>Federation readiness</h1><p>Inspect exact version metadata and capability boundaries. This workspace is a labelled local demo.</p></div></div>
+<DataWorkbench key={selected??"default"} view="federations" selected={selected}/>
+<details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
 <div><div className="row"><span className="tag">FED-03</span><span className="chip sim"><Icon name="cpu" size={12} />Simulated federation</span><span className="chip">Verification not integrated</span></div>
-<h1 style={{marginTop: "8px"}}>SME default — 4-bank pilot</h1><p>Purpose: train MDL-0012 across four lenders without moving raw ledgers. Operator Kenji Mori · agreement AGR-FED-03 v2 · quorum 3 of 4.</p></div>
+<h2 style={{marginTop: "8px"}}>SME default — 4-bank pilot</h2><p>Purpose: train MDL-0012 across four lenders without moving raw ledgers. Operator Kenji Mori · agreement AGR-FED-03 v2 · quorum 3 of 4.</p></div>
 <div className="acts"><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Setup</span><span className="btn d"  aria-disabled="true" title="Prototype only — this interaction is not connected">Cancel run</span></div>
 </div>
 <nav className="otabs" aria-label="Federation sections"><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Overview</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Participants 4</span><span  className="on" aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Run FR-118</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">History 3</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Policy</span></nav>
@@ -90,6 +94,7 @@ export default function FederationRunPage() {
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

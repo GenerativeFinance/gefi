@@ -32,6 +32,7 @@ try {
       .getByRole("searchbox", { name: "Search models", exact: true })
       .fill("Atlas Ana");
     await page.getByRole("button", { name: "Apply filters" }).click();
+    await page.getByRole("status").filter({hasText:"1 of 6 demo models"}).waitFor();
     assert.equal(
       await page.getByRole("link", { name: "Open model", exact: true }).count(),
       1,
@@ -58,10 +59,11 @@ try {
     await region
       .getByRole("button", { name: "Calculate local snapshot" })
       .click();
-    await page.waitForURL(/run=LOCAL-RUN-1/);
+    await page.waitForURL(/run=LOCAL-RUN-/);
+    const runId = new URL(page.url()).searchParams.get("run");
     const closing = await page.getByTestId("selected-closing").textContent();
     await region.getByRole("link", { name: "Scenarios", exact: true }).click();
-    await page.waitForURL(/scenarios.*LOCAL-RUN-1/);
+    await page.waitForURL(/scenarios.*LOCAL-RUN-/);
     assert.equal(
       await page.getByTestId("selected-closing").textContent(),
       closing,
@@ -96,6 +98,7 @@ try {
       .getByRole("region", { name: "Connected financial demo" })
       .getByRole("link", { name: "Reports", exact: true })
       .click();
+    await page.getByRole("button", {name:"Preview JSON export"}).click();
     const downloadPromise = page.waitForEvent("download");
     await page
       .getByRole("button", { name: "Download selected demo report (JSON)" })
@@ -103,7 +106,7 @@ try {
     const download = await downloadPromise;
     await download.saveAs(`${output}/report-${width}.json`);
     const report = JSON.parse(readFileSync(`${output}/report-${width}.json`));
-    assert.equal(report.runId, "LOCAL-RUN-1");
+    assert.equal(report.runId, runId);
     assert.equal(report.periods.length, 24);
     assert.equal(report.review, "not_recorded");
     assert.equal(report.explanation.closing, report.summary.closing);
@@ -123,6 +126,14 @@ try {
     await page
       .getByRole("heading", { name: "Run unavailable in this demo session" })
       .waitFor();
+    await page.getByRole("link",{name:"Open baseline fixture explicitly"}).click();
+    await page.getByLabel(/Revenue growth · A-03/).fill("0.07");
+    await page.getByRole("button",{name:"Calculate local snapshot"}).click();
+    await page.waitForURL(/run=LOCAL-RUN-/);
+    assert.notEqual(new URL(page.url()).searchParams.get("run"),runId);
+    await page.goBack();
+    await page.goBack();
+    await page.getByRole("heading",{name:"Run unavailable in this demo session"}).waitFor();
     checks.push({
       width,
       closing,

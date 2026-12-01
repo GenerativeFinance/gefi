@@ -1,3 +1,4 @@
+import { ModuleWorkbench } from "@/components/m8/module-workbench";
 export const metadata = {"title": "SME default classifier \u00b7 paper scoring \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
@@ -6,10 +7,12 @@ import { Icon } from "@/components/m8/icon";
 // Design source: M8 canvas · D10-Deploy
 export default function DeploymentPage() {
   return (
-    <Shell active="deploy" crumbs={["SME Credit Pilot", "Operations", "DEP-009"]} role="Model builder" axes={[{"icon": "db", "label": "Data", "value": "Connected (demo) · 1 stale"}, {"icon": "cpu", "label": "Compute", "value": "Simulated service"}, {"icon": "shield", "label": "Verification", "value": "Not required"}, {"icon": "flag", "label": "Environment", "value": "Paper"}]}>
-<div className="ph">
+    <Shell project="SME Credit Pilot" active="deploy" crumbs={["SME Credit Pilot", "Operations", "DEP-009"]} role="Model builder" axes={[{"icon": "db", "label": "Data", "value": "Connected (demo) · 1 stale"}, {"icon": "cpu", "label": "Compute", "value": "Simulated service"}, {"icon": "shield", "label": "Verification", "value": "Not required"}, {"icon": "flag", "label": "Environment", "value": "Paper"}]}>
+<div className="ph"><div><h1>Deployment capability preview</h1><p>Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
+<ModuleWorkbench key="deployments" view="deployments"/>
+<details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
 <div><div className="row"><span className="tag">DEP-009</span><span className="chip pri">Deployed</span><span className="chip ok">Approved w/ conditions · REV-0058</span><span className="chip wa"><Icon name="warn" size={11} />Degraded</span><span className="chip">Proof: not required by policy</span><span className="chip inf">Paper</span></div>
-<h1 style={{marginTop: "8px"}}>SME default classifier · paper scoring</h1><p>MDL-0012 v0.5 · sha256:7d1a…3c · region eu-central (simulated) · 2 consumers · budget $200 / month (demo)</p></div>
+<h2 style={{marginTop: "8px"}}>SME default classifier · paper scoring</h2><p>MDL-0012 v0.5 · sha256:7d1a…3c · region eu-central (simulated) · 2 consumers · budget $200 / month (demo)</p></div>
 <div className="acts"><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Roll back…</span><a className="btn d" href="#pause">Pause…</a></div>
 </div>
 <div className="call sim"><Icon name="info" size={14} /><span className="sm"><b>Demo deployment — no live service.</b> Traffic, latency and receipts below are simulated telemetry. No endpoint exists.</span></div>
@@ -81,6 +84,7 @@ export default function DeploymentPage() {
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

@@ -8,7 +8,7 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
   const params=await searchParams;
   const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : undefined;
   return (
-    <Shell active="reports" crumbs={["Northwind Analytics", "Reports"]} role="Analyst">
+    <Shell project="Atlas Runway Plan" active="reports" crumbs={["Northwind Analytics", "Reports"]} role="Analyst">
 <div className="ph">
 <div><h1>Reports</h1><p>Every report states its sources, versions, period and audience before any chart is chosen. Delivery and scheduling are previews until a messaging service exists.</p></div>
 <div className="acts"><button disabled title="Prototype only — this action is not connected" className="btn p" type="button"><Icon name="plus" size={14} />New report</button></div>

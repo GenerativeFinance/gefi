@@ -1,14 +1,18 @@
+import { ModuleWorkbench } from "@/components/m8/module-workbench";
 export const metadata = {"title": "Learning & docs \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 
 // Design source: M8 canvas · D17-Learning
-export default function LearningPage() {
+export default async function LearningPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
+ const params=await searchParams;const guide=typeof params.guide === "string" ? params.guide : undefined;
   return (
     <Shell active="learn" crumbs={["Northwind Analytics", "Learning & docs"]}>
-<div className="ph">
-<div><h1>Learning & docs</h1><p>Short guides for real jobs in GeFi, with honest notes on what is supported today. Docs for platform version 0.8 (demo).</p></div>
+<div className="ph"><div><h1>Task guides and supported demos</h1><p>Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
+<ModuleWorkbench key="learn" view="learn" guide={guide}/>
+<details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
+<div><h2>Learning & docs</h2><p>Short guides for real jobs in GeFi, with honest notes on what is supported today. Docs for platform version 0.8 (demo).</p></div>
 <div className="acts"><label className="srch" style={{maxWidth: "320px"}}><Icon name="search" size={13} /><input disabled title="Prototype input — not connected" type="search" placeholder="Search guides and reference" aria-label="Search docs" /></label></div>
 </div>
 
@@ -69,6 +73,7 @@ export default function LearningPage() {
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

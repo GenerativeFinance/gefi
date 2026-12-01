@@ -1,3 +1,4 @@
+import { StateGallery } from "@/components/m8/state-gallery";
 export const metadata = {"title": "Tokens, components, states & fixture graph \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
@@ -9,11 +10,13 @@ export default function DesignSystemPage() {
     <Shell active="" crumbs={["Northwind Analytics", "Design system"]}>
 <div className="ph">
 <div><div className="sec">DESIGN-02</div><h1 style={{marginTop: "6px"}}>Tokens, components, states & fixture graph</h1><p>One reusable system for <span className="mono">platform/apps/web</span>. Every later module uses these primitives and the same fixture IDs.</p></div>
-<div className="acts"><span className="chip ol">Contrast checked to WCAG AA on #121628</span></div>
+<div className="acts"><span className="chip ol">Declared token pairs checked; full accessibility review outstanding</span></div>
 </div>
+<StateGallery/>
+
 
 <section className="card" aria-labelledby="h-tok">
-<div className="ch"><h3 id="h-tok">Colour tokens</h3><span className="mu sm">Text pairs ≥ 4.5:1 · controls ≥ 3:1 · status never colour-only</span></div>
+<div className="ch"><h3 id="h-tok">Colour tokens</h3><span className="mu sm">Token contrast checks are scoped evidence; every control still needs rendered accessibility review</span></div>
 <div className="g5">
 <div className="col"><div style={{height: "44px", borderRadius: "8px", background: "#0B0E1A", border: "1px solid #353D60"}}></div><span className="sm b">bg</span><span className="xs mono mu">#0B0E1A</span></div>
 <div className="col"><div style={{height: "44px", borderRadius: "8px", background: "#121628", border: "1px solid #353D60"}}></div><span className="sm b">surface-1</span><span className="xs mono mu">#121628</span></div>

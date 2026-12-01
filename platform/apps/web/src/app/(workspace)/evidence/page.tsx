@@ -1,14 +1,21 @@
+import { StatementInspector } from "@/components/m8/statement-inspector";
+import { PublicStatementSchema } from "@gefi/schemas";
+import golden from "../../../../../../contracts/v1/golden.json";
+import { DataWorkbench } from "@/components/m8/data-workbench";
 export const metadata = {"title": "Evidence & privacy \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
-import { Icon } from "@/components/m8/icon";
 
 // Design source: M8 canvas · D08-Evidence
-export default function EvidencePage() {
+export default async function EvidencePage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
+ const params=await searchParams;const selected=typeof params.dataset === "string" ? params.dataset : undefined;
   return (
-    <Shell active="evidence" crumbs={["SME Credit Pilot", "Governance", "Evidence & privacy"]} role="Risk reviewer">
-<div className="ph">
-<div><h1>Evidence & privacy</h1><p>What has actually been checked, for which exact artifacts — and what hasn&apos;t. Selected: <span className="tag">MDL-0012 v0.5</span> <span className="tag">FR-118</span> <span className="tag">DEP-009</span></p></div>
+    <Shell project="SME Credit Pilot" active="evidence" crumbs={["SME Credit Pilot", "Governance", "Evidence & privacy"]} role="Risk reviewer">
+<div className="ph"><div><h1>Scoped evidence inspection</h1><p>Inspect exact version metadata and capability boundaries. This workspace is a labelled local demo.</p></div></div>
+<DataWorkbench key={selected??"default"} view="evidence" selected={selected}/>
+<StatementInspector sample={PublicStatementSchema.parse(golden.statements[0].statement)} expected={golden.statements[0].sha256} />
+<details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
+<div><h2>Evidence & privacy</h2><p>What has actually been checked, for which exact artifacts — and what hasn&apos;t. Selected: <span className="tag">MDL-0012 v0.5</span> <span className="tag">FR-118</span> <span className="tag">DEP-009</span></p></div>
 <div className="acts"><select disabled title="Prototype filter — not connected" className="btn" aria-label="Select object"><option>MDL-0012 v0.5 · SME default classifier</option></select></div>
 </div>
 
@@ -78,10 +85,11 @@ export default function EvidencePage() {
 <div className="st err"><span className="chip bad">Mismatch</span><p>Digest differs from v0.5.</p></div>
 <div className="st err"><span className="chip bad">Failed</span><p>Verifier rejected the proof.</p></div>
 <div className="st warn"><span className="chip wa">Stale / revoked</span><p>Data grant revoked since.</p></div>
-<div className="st"><span className="chip ok"><Icon name="shield" size={11} />Verified</span><p>Only with a real result for a named statement.</p></div>
+<div className="st"><span className="chip wa">Verified state unavailable</span><p>Only with a real result for a named statement.</p></div>
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

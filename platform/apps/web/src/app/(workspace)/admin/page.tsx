@@ -1,3 +1,4 @@
+import { ModuleWorkbench } from "@/components/m8/module-workbench";
 export const metadata = {"title": "Administration \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -6,8 +7,10 @@ import { Icon } from "@/components/m8/icon";
 export default function AdminPage() {
   return (
     <Shell active="admin" crumbs={["Northwind Analytics", "Administration"]} role="Platform admin">
-<div className="ph">
-<div><h1>Administration</h1><p>Northwind Analytics (demo). These controls are visual only: enforcement needs the auth and persistence backend, which isn&apos;t built yet.</p></div>
+<div className="ph"><div><h1>Administration state preview</h1><p>Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
+<ModuleWorkbench key="admin" view="admin"/>
+<details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
+<div><h2>Administration</h2><p>Northwind Analytics (demo). These controls are visual only: enforcement needs the auth and persistence backend, which isn&apos;t built yet.</p></div>
 <div className="acts"><span className="chip sim">Demo-only · all actions simulated</span></div>
 </div>
 <nav className="otabs" aria-label="Admin sections"><span className="on"  aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Users 7</span><a href="#mod">Moderation 2</a><a href="#sec">Security 1</a><a href="#sup">Support 4</a><a href="#set">Settings</a></nav>
@@ -81,6 +84,7 @@ export default function AdminPage() {
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

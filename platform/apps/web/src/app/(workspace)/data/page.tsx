@@ -1,13 +1,17 @@
+import { DataWorkbench } from "@/components/m8/data-workbench";
 export const metadata = {"title": "Data \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 
 // Design source: M8 canvas · D06-Data
-export default function DataPage() {
+export default async function DataPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
+ const params=await searchParams;const selected=typeof params.dataset === "string" ? params.dataset : undefined;
   return (
-    <Shell active="data" crumbs={["Northwind Analytics", "Data", "Datasets"]} role="Data custodian">
-<div className="ph">
-<div><h1>Data</h1><p>Registered datasets, immutable versions, connections and the agreements that say where computation may run.</p></div>
+    <Shell project="SME Credit Pilot" active="data" crumbs={["Northwind Analytics", "Data", "Datasets"]} role="Data custodian">
+<div className="ph"><div><h1>Dataset metadata</h1><p>Inspect exact version metadata and capability boundaries. This workspace is a labelled local demo.</p></div></div>
+<DataWorkbench key={selected??"default"} view="data" selected={selected}/>
+<details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
+<div><h2>Data</h2><p>Registered datasets, immutable versions, connections and the agreements that say where computation may run.</p></div>
 <div className="acts"><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Connections 2</span><a className="btn p" href="#reg"><Icon name="plus" size={14} />Register dataset</a></div>
 </div>
 <div className="g4">
@@ -32,7 +36,7 @@ export default function DataPage() {
 <div className="g2">
 <label className="card" style={{background: "#181D33", borderColor: "#B3AAFF", cursor: "pointer"}}><div className="row"><input disabled title="Prototype input — not connected" type="radio" name="loc" defaultChecked /><b>Connect data in place</b><span className="chip ok">Supported in demo</span></div>
 <p className="sm mu" style={{marginTop: "8px"}}>A local connector runs in your environment. Records stay there.</p>
-<dl className="kvs xs" style={{marginTop: "8px"}}><dt>Leaves your site</dt><dd>Schema, row counts, quality summary, and — only during an approved run — model updates</dd><dt>Never leaves</dt><dd>Raw records</dd></dl></label>
+<dl className="kvs xs" style={{marginTop: "8px"}}><dt>Leaves your site</dt><dd>Schema, row counts, quality summary, and — only during an approved run — model updates</dd><dt>Never leaves</dt><dd>Raw records (design intent only; not a runtime guarantee)</dd></dl></label>
 <label className="card" style={{background: "#0B0E1A", cursor: "pointer"}}><div className="row"><input disabled title="Prototype input — not connected" type="radio" name="loc" /><b>Upload permitted data</b><span className="chip">Planned</span></div>
 <p className="sm mu" style={{marginTop: "8px"}}>Copies records to GeFi storage. Not available until durable storage and residency controls exist.</p>
 <dl className="kvs xs" style={{marginTop: "8px"}}><dt>Leaves your site</dt><dd>All uploaded records</dd></dl></label>
@@ -87,6 +91,7 @@ export default function DataPage() {
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

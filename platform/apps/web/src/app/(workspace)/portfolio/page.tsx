@@ -1,3 +1,4 @@
+import { ModuleWorkbench } from "@/components/m8/module-workbench";
 export const metadata = {"title": "Research paper portfolio \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -6,9 +7,11 @@ import { Icon } from "@/components/m8/icon";
 export default function PortfolioPage() {
   return (
     <Shell active="portfolio" crumbs={["Northwind Analytics", "Portfolio (paper)", "PF-01"]} role="Analyst" mobileActions={[{"label": "Holdings", "primary": false, "href": null}, {"label": "Review rebalance", "primary": true, "href": "#rebal"}]}>
-<div className="ph">
+<div className="ph"><div><h1>Paper portfolio proposals</h1><p>Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
+<ModuleWorkbench key="portfolio" view="portfolio"/>
+<details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
 <div><div className="row"><span className="tag">PF-01</span><span className="chip inf">Paper account</span><span className="chip sim">Simulated execution</span></div>
-<h1 style={{marginTop: "8px"}}>Research paper portfolio</h1><p>Base currency USD · prices as of Nov 30, 2026 close (delayed demo feed) · opened Jun 2, 2026</p></div>
+<h2 style={{marginTop: "8px"}}>Research paper portfolio</h2><p>Base currency USD · prices as of Nov 30, 2026 close (delayed demo feed) · opened Jun 2, 2026</p></div>
 <div className="acts"><div className="seg" role="group" aria-label="Environment"><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Research</span><span className="on"  aria-disabled="true" title="Prototype only — this interaction is not connected">Paper</span><span  aria-disabled="true" title="Live execution is unavailable">Live · unavailable</span></div><a className="btn p" href="#rebal">Review rebalance</a></div>
 </div>
 
@@ -82,6 +85,7 @@ export default function PortfolioPage() {
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

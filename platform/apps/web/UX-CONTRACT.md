@@ -104,3 +104,53 @@ labels and the unsubmitted draft when present. No server artifact persistence,
 external delivery or permission grant is implied. Old M8 design examples remain
 collapsed and labelled separately from current selection. Tables preserve column
 readability through horizontal scroll rather than compressing text into letters.
+
+## Dataset / evidence interaction slice
+
+`data-workspace.ts` owns typed versioned metadata, bounded validation and scoped
+structural inspection. `DataWorkbench` reuses those records across data/federation/
+evidence routes. Local metadata drafts remain unregistered, unreviewed and not
+connected; duplicates reuse the same record. Dates are explicit ISO UTC, including
+event versus availability order. No raw records or credentials are requested.
+Dataset switching resets inspection results instead of carrying evidence to another
+context. Unknown/gone versions fail specifically; no substitution occurs.
+
+Next Form owns GET navigation for registry filters and dataset selection so browser
+memory survives ordinary in-app navigation. Applied filters are separate from
+uncommitted search text. The prototype's schema/purpose checks do not replace an
+accepted backend model manifest, policy decision or enrollment.
+
+Only one of four dataset fixtures passes the declared metadata check; quorum stays
+blocked. A matching envelope is still verifier-unavailable. Every supplied verified
+field is untrusted; there is no real Verified path without an authenticated supported
+receipt. Stale, rights, currency, schema and offline reasons remain separate. Old
+progress/registration/evidence mocks are labelled collapsed reference examples.
+
+## Remaining module drafts / final interaction pass
+
+`module-workflows.ts` and `ModuleWorkbench` own the bounded UI previews for existing
+fixture descriptors, paper proposals, invitation/task/funding drafts, guides and
+operation/account inspection. `DraftField` owns simple unsubmitted text/email
+fields with labels, correction text and first-invalid focus. Forms review a frozen
+payload before retaining it; edits invalidate a preview and task source selection
+cannot silently retarget it. Consequential backend actions remain disabled.
+
+WorkspaceProvider deduplicates immutable browser-memory draft payloads by kind,
+exact scope and fields. These are not database audit events or service receipts.
+Reload warning and explicit reset boundaries apply. The paper proposal only uses
+fixed PF-01 prices, declared fees and whole-share rounding; no orders/fills occur.
+License-use drafts do not grant rights or charge anything. Invitation previews
+send no email/token and cannot enroll participants or confer dataset rights.
+
+Guides name supported fixture versions, link into the real demo and return to the
+guide. Read markers remain local, not certification. Deployment/admin controls
+inspect intended effects or independent account/identity/membership design states;
+they do not authorize or apply changes. Raw project/role state remains controlled
+by future accepted service contracts.
+
+Home counts derive from typed MODELS/DATASETS and provider snapshots/drafts; no
+unrelated dashboard numbers are presented as measured live activity. The shell's
+read-only project context names the actual demo project for financial/ML routes
+and links to its registry filter; cross-project discovery is labelled All demo
+projects. The original component/state gallery is reference material; the primary
+state preview clearly distinguishes zero/unknown/unavailable/not measured.
