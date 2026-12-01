@@ -1,14 +1,12 @@
-//! Validated v1 adapter. Verification remains a deterministic simulation (#75).
+//! Validated v1 boundary. Unconfigured genuine verification fails closed (#75).
 use axum::{
-    extract::rejection::JsonRejection,
+    extract::{rejection::JsonRejection, DefaultBodyLimit},
     http::StatusCode,
     response::{IntoResponse, Response},
     routing::post,
     Json, Router,
 };
-use gefi_service_contracts::{
-    validate, AggregationVerifyRequest, ClientVerifyRequest, VerifyResult, VERSION,
-};
+use gefi_service_contracts::{validate, AggregationVerifyRequest, ClientVerifyRequest, VERSION};
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
 use tower_http::cors::CorsLayer;
@@ -23,59 +21,44 @@ fn error(code: &str, message: &str) -> Response {
 fn request<T: DeserializeOwned>(
     name: &str,
     payload: Result<Json<Value>, JsonRejection>,
-) -> Result<T, Response> {
-    let Json(value) =
-        payload.map_err(|_| error("invalid_payload", "expected a JSON request body"))?;
+) -> Result<T, (&'static str, &'static str)> {
+    let Json(value) = payload.map_err(|_| ("invalid_payload", "expected a JSON request body"))?;
     if value.get("schemaVersion").is_some_and(|v| v != VERSION) {
-        return Err(error("unsupported_version", "unsupported schemaVersion"));
+        return Err(("unsupported_version", "unsupported schemaVersion"));
     }
     validate(name, &value)
-        .map_err(|_| error("invalid_payload", "payload violates service contract v1"))?;
-    serde_json::from_value(value).map_err(|_| error("invalid_payload", "payload cannot be decoded"))
+        .map_err(|_| ("invalid_payload", "payload violates service contract v1"))?;
+    serde_json::from_value(value).map_err(|_| ("invalid_payload", "payload cannot be decoded"))
 }
-fn result(verified: bool, proof_uri: String, detail: &str) -> Response {
-    let value = VerifyResult {
-        schema_version: VERSION.into(),
-        verified,
-        prover: "deterministic_stub".into(),
-        proof_uri,
-        detail: detail.into(),
-    };
-    Json(value).into_response()
+fn unavailable() -> Response {
+    (
+        StatusCode::SERVICE_UNAVAILABLE,
+        Json(json!({"schemaVersion":VERSION,"error":{
+            "code":"internal_error",
+            "message":"genuine verifier backend and trusted expected context are unavailable"
+        }})),
+    )
+        .into_response()
 }
 async fn verify_client(payload: Result<Json<Value>, JsonRejection>) -> Response {
-    let req: ClientVerifyRequest = match request("ClientVerifyRequest", payload) {
-        Ok(v) => v,
-        Err(e) => return e,
-    };
-    let ok = req.proof_uri.contains(&req.public_inputs_hash[..8]);
-    result(
-        ok,
-        req.proof_uri,
-        if ok { "stub_match" } else { "stub_mismatch" },
-    )
+    // Request validation is necessary but never constitutes proof verification.
+    match request::<ClientVerifyRequest>("ClientVerifyRequest", payload) {
+        Ok(_) => unavailable(),
+        Err((code, message)) => error(code, message),
+    }
 }
 async fn verify_agg(payload: Result<Json<Value>, JsonRejection>) -> Response {
-    let req: AggregationVerifyRequest = match request("AggregationVerifyRequest", payload) {
-        Ok(v) => v,
-        Err(e) => return e,
-    };
-    let ok = req.cohort_size >= req.min_cohort_size;
-    result(
-        ok,
-        req.proof_uri,
-        if ok {
-            "stub_aggregate_ok"
-        } else {
-            "stub_cohort_too_small"
-        },
-    )
+    match request::<AggregationVerifyRequest>("AggregationVerifyRequest", payload) {
+        Ok(_) => unavailable(),
+        Err((code, message)) => error(code, message),
+    }
 }
 fn app() -> Router {
     Router::new()
         .route("/health", axum::routing::get(|| async { "ok" }))
         .route("/v1/verify/client-update", post(verify_client))
         .route("/v1/verify/aggregation", post(verify_agg))
+        .layer(DefaultBodyLimit::max(16 * 1024))
         .layer(CorsLayer::permissive())
 }
 #[tokio::main]
@@ -120,9 +103,9 @@ mod tests {
             };
             let (status, response) = send(path, &f["value"].to_string()).await;
             if f["valid"] == true {
-                assert_eq!(status, StatusCode::OK, "{}", f["name"]);
-                validate("VerifyResult", &response).unwrap();
-                assert_eq!(response["proofUri"], f["value"]["proofUri"]);
+                assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{}", f["name"]);
+                validate("ServiceError", &response).unwrap();
+                assert!(response.get("verified").is_none());
             } else {
                 assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{}", f["name"]);
                 validate("ServiceError", &response).unwrap();
@@ -133,5 +116,39 @@ mod tests {
             assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
             validate("ServiceError", &response).unwrap();
         }
+    }
+    #[tokio::test]
+    async fn uri_hash_and_cohort_shapes_never_verify() {
+        let digest = "a".repeat(64);
+        let client = json!({"schemaVersion":VERSION,"publicInputsHash":digest,
+            "proofUri":format!("file:///invented/{digest}/ezkl.proof")});
+        let aggregation = json!({"schemaVersion":VERSION,"roundId":"round1",
+            "aggregateCommitment":digest,"cohortSize":4294967295_u32,"minCohortSize":1,
+            "modelVersionHash":digest,"proofUri":"r2://invented/ezkl.proof"});
+        for (path, payload) in [
+            ("/v1/verify/client-update", client.clone()),
+            ("/v1/verify/aggregation", aggregation),
+        ] {
+            let (status, body) = send(path, &payload.to_string()).await;
+            assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+            validate("ServiceError", &body).unwrap();
+            assert!(body.get("verified").is_none());
+        }
+        let mut forged = client;
+        forged["verified"] = json!(true);
+        assert_eq!(
+            send("/v1/verify/client-update", &forged.to_string())
+                .await
+                .0,
+            StatusCode::UNPROCESSABLE_ENTITY
+        );
+    }
+
+    #[tokio::test]
+    async fn oversized_json_is_rejected_before_processing() {
+        let data = format!("{{\"unused\":\"{}\"}}", "x".repeat(17000));
+        let (status, body) = send("/v1/verify/client-update", &data).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+        validate("ServiceError", &body).unwrap();
     }
 }
