@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gefi-auth",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Wrangler 3 supports logs; trace configuration requires a tooling upgrade.
+  "observability": { "enabled": true },
+  "vars": { "AUTH_USER_AUDIENCE": "gefi-api:user:dev" },
+  "env": {
+    "staging": { "vars": { "AUTH_USER_AUDIENCE": "gefi-api:user:staging" } },
+    "prod": { "vars": { "AUTH_USER_AUDIENCE": "gefi-api:user:prod" } }
+  }
+}

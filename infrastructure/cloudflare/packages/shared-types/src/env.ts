@@ -173,6 +173,10 @@ export interface ApiEnv
     AnchorSecrets,
     BaseChainSecrets,
     FederationSecrets {
+  /** Private, revocation-aware GitHub OAuth verifier. No public URL fallback. */
+  AUTH?: Fetcher;
+  /** User audience is separate from the participant submission route. */
+  AUTH_USER_AUDIENCE?: string;
   /** Primary OLTP store for tenant + user + subscription rows. */
   DB: D1Database;
   /** Object store for uploaded artifacts (filings, model weights, etc.). */
