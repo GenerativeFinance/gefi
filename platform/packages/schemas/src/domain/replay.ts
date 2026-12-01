@@ -62,6 +62,7 @@ export class ReplayRepository {
     this.runs.attempt(context, { id: options.newAttemptId, runId: options.mode === "exact_replay" ? original.runId : options.derivedRunId,
       manifestId: manifest.manifestId, parentAttemptId: options.mode === "exact_replay" ? original.attemptId : null, createdAt: options.now });
     receipt = { ...receipt, manifestId: manifest.manifestId, newAttemptId: options.newAttemptId, inputMatch: true };
+    this.receipts.set(options.newAttemptId, immutable({ ...receipt, status: "inconclusive", reason: "execution_in_progress" }));
     try {
       const output = await runner.execute(new Uint8Array(input), new Uint8Array(inferenceContext), manifest);
       const outputDigest = await bytesDigest(output);
@@ -77,7 +78,7 @@ export class ReplayRepository {
     this.receipts.set(options.newAttemptId, immutable(receipt)); return immutable(receipt);
   }
   history(context: Admission, receiptId: string): ReplayReceipt[] {
-    this.runs.receipt(context, receiptId);
+    this.historical(context, receiptId);
     return [...this.receipts.values()].filter((r) => r.originalReceiptId === receiptId).map((r) => immutable(r));
   }
 }

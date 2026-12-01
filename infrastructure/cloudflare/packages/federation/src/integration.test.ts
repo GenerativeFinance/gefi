@@ -19,13 +19,13 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  aggregateAndAverage,
+  simulateAggregateAndAverage,
   aggregateFingerprint,
   fedAvg,
   type MaskedUpdate,
   type PlaintextUpdate,
 } from "./index.js";
-import { DeterministicMaskSource, maskUpdate } from "./secure-agg.js";
+import { DeterministicMaskSource, simulateMaskUpdate } from "./secure-agg.js";
 import { tmcShapley } from "./shapley.js";
 import { computeRewards, StubRewardDistributor } from "@gefi/onchain-federation";
 
@@ -63,13 +63,13 @@ describe("3-node consortium round", () => {
     }));
     const plaintextAgg = fedAvg(plaintext);
 
-    // Masked path. The aggregateAndAverage convention is "vector pre-multiplied
+    // Masked path. The simulateAggregateAndAverage convention is "vector pre-multiplied
     // by sample count" — sum then divide by Σ samples.
     const source = new DeterministicMaskSource();
     const masked: MaskedUpdate[] = [];
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i]!;
-      const out = await maskUpdate(
+      const out = await simulateMaskUpdate(
         { roundId, participantId: n.participantId, cohort, update: preWeighted(i + 1, n.sampleCount) },
         source,
       );
@@ -81,7 +81,7 @@ describe("3-node consortium round", () => {
         sampleCount: n.sampleCount,
       });
     }
-    const { aggregate: maskedAgg, totalSamples: ts2 } = aggregateAndAverage(masked);
+    const { aggregate: maskedAgg, totalSamples: ts2 } = simulateAggregateAndAverage(masked);
     expect(ts2).toBe(totalSamples);
     for (let i = 0; i < DIM; i++) {
       expect(Math.abs(maskedAgg[i]! - plaintextAgg[i]!)).toBeLessThan(1e-9);

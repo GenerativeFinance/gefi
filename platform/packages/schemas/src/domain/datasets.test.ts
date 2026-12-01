@@ -29,10 +29,20 @@ it("separates training, evaluation, redistribution and raw-local boundaries", as
 });
 it("applies revocation and expiry to new work with explicit existing-artifact handling", async () => {
   const { repository, body, policy } = await setup();
+  expect((await repository.admitUse(admission, body.id, "training", "commitment", "2028-01-01T00:00:00Z")).status).toBe("blocked");
   await repository.policy(admission, { ...policy, id: "policy-2", version: 2, revoked: true });
   const decision = await repository.admitUse(admission, body.id, "training", "commitment", body.asOf);
   expect(decision.status).toBe("blocked"); expect(decision).toHaveProperty("existingArtifactAction", "quarantine");
   await expect(repository.policy(admission, policy)).rejects.toThrow("policy_version_must_increase");
+  expect(repository.resolvePolicy(admission, body.policyDigest).revoked).toBe(false);
+  expect(() => repository.resolvePolicy({ ...admission, tenantId: "tenant-b" }, body.policyDigest)).toThrow("not_found");
 });
 for (const [name, change] of [["future availability", { records: [{ id: "r", eventTime: "2026-06-01T00:00:00Z", availableAt: "2027-01-01T00:00:00Z", vintageId: "v1" }] }], ["correction without reason", { parentSnapshotId: "snapshot-1" }], ["private records in metadata", { rawRecords: [123] }]] as const)
   it(`rejects ${name}`, async () => { const { body } = await setup(); expect(SnapshotBody.safeParse({ ...body, ...change }).success).toBe(false); });
+it("does not overwrite a snapshot under concurrent admissions", async () => {
+  const { repository, body } = await setup();
+  const correction = { ...body, id: "snapshot-race", asOf: "2026-12-02T00:00:00Z", parentSnapshotId: body.id, correctionReason: "Synthetic concurrent correction" };
+  const outcomes = await Promise.allSettled([repository.snapshot(admission, correction), repository.snapshot(admission, { ...correction, contentDigest: "d".repeat(64) })]);
+  expect(outcomes.filter((o) => o.status === "fulfilled")).toHaveLength(1);
+  expect(repository.resolve(admission, body.id).body.contentDigest).toBe(body.contentDigest);
+});
