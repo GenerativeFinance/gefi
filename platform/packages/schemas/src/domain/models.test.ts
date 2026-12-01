@@ -26,6 +26,13 @@ describe("92-model definition registry", () => {
   it("requires pinned executable/configuration/environment artifacts and evidence for a version", () => {
     expect(ModelVersion.safeParse({ id: "v1", definitionId: catalogue[0].id, version: "1" }).success).toBe(false);
   });
+  it("does not grant implemented availability from merely plausible evidence IDs", () => {
+    const definition = ModelDefinition.parse({ ...catalogue[0], availability: "implemented", capabilities: ["prediction"] });
+    const artifact = { id: "artifact-1", sha256: "a".repeat(64), bytes: 1, mediaType: "application/octet-stream" };
+    const version = ModelVersion.parse({ schemaVersion: definition.schemaVersion, id: "version-1", definitionId: definition.id, version: "v1", engine: artifact, configuration: artifact, environment: artifact, capabilities: ["prediction"], acceptedEvidenceIds: ["unknown-evidence"] });
+    expect(capabilityResponse(definition, version, "prediction").status).toBe("blocked");
+    expect(capabilityResponse(definition, version, "prediction", () => false).status).toBe("blocked");
+  });
   it("domain digest is order-invariant, domain-separated and rejects ambiguous values", async () => {
     expect(await digest("manifest", { a: 1, b: 2 })).toBe(await digest("manifest", { b: 2, a: 1 }));
     expect(await digest("manifest", { a: 1 })).not.toBe(await digest("result", { a: 1 }));
