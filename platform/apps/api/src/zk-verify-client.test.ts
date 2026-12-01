@@ -1,3 +1,4 @@
+import { createMemoryStore } from "@gefi/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   verifyClientUpdateProof,
@@ -31,7 +32,7 @@ function mock(body: unknown, status = 200) {
 describe("verifier boundary", () => {
   it("sends versioned camelCase and validates success", async () => {
     const fetch = mock(result);
-    expect(await verifyClientUpdateProof(input)).toEqual(result);
+    expect(await verifyClientUpdateProof(input, {allowSimulation:true})).toEqual(result);
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
       ...input,
       schemaVersion: CONTRACT_VERSION,
@@ -105,7 +106,10 @@ describe("verifier boundary", () => {
 describe("control API proof adapter", () => {
   it("maps a client verification request without leaking kind to the wire", async () => {
     vi.stubEnv("ZK_VERIFIER_URL", "");
-    const response = await createApp().request(
+    const store = createMemoryStore();
+    store.trainingRounds.push({ id: "round-1", modelId: "model-1", modelVersionHash: "b".repeat(64),
+      status: "enrolling", protocolVersion: "gefi-fl-v0.1", minCohortSize: 3, privacy: {}, createdAt: new Date(), completedAt: null });
+    const response = await createApp(store).request(
       "/v1/federation/rounds/round-1/proofs/verify",
       {
         method: "POST",
@@ -118,7 +122,7 @@ describe("control API proof adapter", () => {
   });
   it("rejects unknown kinds and malformed bodies clearly", async () => {
     for (const body of [JSON.stringify({ kind: "new_kind", ...input }), "{"]) {
-      const response = await createApp().request(
+      const response = await createApp(createMemoryStore()).request(
         "/v1/federation/rounds/round-1/proofs/verify",
         {
           method: "POST",
@@ -130,4 +134,22 @@ describe("control API proof adapter", () => {
       ServiceErrorSchema.parse(await response.json());
     }
   });
+});
+
+describe("ordinary verification cannot accept simulation or missing expected context",()=>{
+ it("rejects local proof-shaped success unless explicitly simulated",async()=>{
+  vi.stubEnv("ZK_VERIFIER_URL","");
+  expect((await verifyClientUpdateProof(input)).verified).toBe(false);
+  expect((await verifyClientUpdateProof(input,{allowSimulation:true})).verified).toBe(true);
+ });
+ it("rejects remote stub and named-prover success without approved key/statement context",async()=>{
+  mock(result);
+  expect((await verifyClientUpdateProof(input)).detail).toBe("verifier_context_not_configured");
+  mock({...result,prover:"ezkl",detail:"named_backend_without_context"});
+  expect((await verifyClientUpdateProof(input)).verified).toBe(false);
+ });
+ it("does not permit simulation in production",async()=>{
+  vi.stubEnv("NODE_ENV","production");vi.stubEnv("ZK_VERIFIER_URL","");
+  expect((await verifyClientUpdateProof(input,{allowSimulation:true})).verified).toBe(false);
+ });
 });
