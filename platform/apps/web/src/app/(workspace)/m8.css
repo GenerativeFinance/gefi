@@ -168,3 +168,21 @@
 .app textarea.btn{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;text-align:left}
 :root{--control-border:#7180AC}
 .app .btn:not(.p):not(:disabled),.app .ctx,.app .ib,.app .srch{border-color:var(--control-border)}
+
+/* Keep long immutable identifiers readable at narrow widths and native zoom. */
+.app .main { overflow-wrap: anywhere; }
+.app select.btn { max-width: 100%; min-width: 0; }
+.app .report-dialog {
+  margin: auto;
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: #f1f3fc;
+  background: #14192c;
+  border: 1px solid #7180ac;
+  border-radius: 0.75rem;
+}
+.app .report-dialog > * + * { margin-top: 0.75rem; }
+.app .report-dialog::backdrop { background: rgb(5 8 18 / 80%); }

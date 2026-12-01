@@ -8,37 +8,30 @@ import {
   inputSignature,
   MODELS,
   parseInputs,
-  reportBundle,
   sourceBoundExplanation,
   summarizeRun,
   type FieldErrors,
 } from "@/lib/m8/model-workspace";
+import { ReportDownload } from "./report-download";
 import { StatePanel } from "./state-panel";
 import { useWorkspace } from "./workspace-provider";
 
 type View =
   "builder" | "scenarios" | "evaluation" | "reviews" | "reports" | "governance";
-export function FinancialJourney({
-  view,
-  runId = "RUN-2291",
-  modelId = "MDL-0007",
-  source = "demo",
-}: {
-  view: View;
-  runId?: string;
-  modelId?: string;
-  source?: string;
-}) {
+type JourneyProps = { view: View; runId?: string; modelId?: string; source?: string };
+export function FinancialJourney(props: JourneyProps) {
+  return <SelectedRunJourney key={JSON.stringify([props.view, props.modelId, props.source, props.runId])} {...props} />;
+}
+function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", source = "demo" }: JourneyProps) {
   const { runs, addRun, draft, setDraft, decisions, setDecision } =
     useWorkspace();
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState("");
-  const [comparison, setComparison] = useState("RUN-2292");
+  const [comparison, setComparison] = useState(runId === "RUN-2292" ? "RUN-2291" : "RUN-2292");
   const [decision, setDecisionChoice] = useState("changes_requested");
   const [reason, setReason] = useState("");
-  const [download, setDownload] = useState("");
   const [reasonError, setReasonError] = useState(false);
   const reasonInput = useRef<HTMLTextAreaElement>(null);
   const model = MODELS.find((model) => model.id === modelId);
@@ -119,7 +112,7 @@ export function FinancialJourney({
     }
     setErrors({});
     const previous = runs.find((run) => run.signature === result.run.signature);
-    if (!previous && runs.length >= 102) {
+    if (!previous && runs.filter(item => item.origin === "local_session").length >= 100) {
       setErrors({
         _form:
           "This demo session has reached its 100 local-run limit. Export needed runs before reloading.",
@@ -134,31 +127,6 @@ export function FinancialJourney({
         : `Calculated ${chosen.id} locally. No server save occurred.`,
     );
     router.push(`/models/builder?model=MDL-0007&source=demo&run=${chosen.id}`);
-  }
-  function exportRun() {
-    if (!run) return;
-    const blob = new Blob(
-      [
-        JSON.stringify(
-          {
-            ...reportBundle(run),
-            unsubmittedDecisionDraft: decisions[run.id] ?? null,
-          },
-          null,
-          2,
-        ),
-      ],
-      { type: "application/json" },
-    );
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${run.id}-demo-report.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setDownload(
-      `${run.id}-demo-report.json prepared locally from the selected snapshot. No server artifact or delivery receipt was created.`,
-    );
   }
   function previewDecision(event: FormEvent) {
     event.preventDefault();
@@ -549,14 +517,8 @@ export function FinancialJourney({
             labels. No public sharing, permission grant, email, schedule or
             server artifact is created.
           </p>
-          <button className="btn p" type="button" onClick={exportRun}>
-            Download selected demo report (JSON)
-          </button>
-          {download && (
-            <p role="status" className="sm">
-              {download}
-            </p>
-          )}
+          <ReportDownload run={run} decision={decisions[run.id]} />
+          <Link className="sm" href="/workspace">Retrieve a separate local API calculation by UUID</Link>
         </section>
       )}
     </section>

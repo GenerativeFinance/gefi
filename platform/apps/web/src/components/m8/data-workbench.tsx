@@ -39,7 +39,7 @@ export function DataWorkbench({
     const raw = Object.fromEntries(
       new FormData(event.currentTarget),
     ) as MetadataDraftInput;
-    const result = createMetadataDraft(raw, datasets.length + 1);
+    const result = createMetadataDraft(raw);
     if (!result.ok) {
       setErrors(result.errors);
       (
@@ -459,8 +459,7 @@ export function DataWorkbench({
             </table>
           </div>
           <p className="sm mu">
-            FZKML-EX-01 remains standalone. Engineering must provide an accepted
-            statement, version/context, artifact digests and verifier receipt
+            FZKML-EX-01 remains standalone. Integration requires an authenticated run binding, proof artifact and verifier receipt
             before a real Verified state is possible. This inspector never
             promotes a client-provided status field to verified.
           </p>

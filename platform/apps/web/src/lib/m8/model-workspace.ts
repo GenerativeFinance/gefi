@@ -179,6 +179,9 @@ function snapshot(
   });
 }
 export function initialRuns(): RunSnapshot[] {
+  const scenarioInputs = (growth: number, name: string) => ASM_0007_V4.map(a =>
+    a.id === "A-03" ? { ...a, value: growth, source: name + " fixture override", owner: "Demo scenario author" } : a);
+  const upside = scenarioInputs(0.08, "Upside");
   return [
     snapshot(
       "RUN-2291",
@@ -190,12 +193,14 @@ export function initialRuns(): RunSnapshot[] {
     ),
     snapshot(
       "RUN-2292",
-      ASM_0007_V4.map((a) => (a.id === "A-03" ? { ...a, value: 0.02 } : a)),
+      scenarioInputs(0.02, "Downside"),
       DOWNSIDE,
       "Downside (user-defined)",
       "ASM-0007 v4 + A-03 override",
       "demo_fixture",
     ),
+    snapshot("DEMO-UPSIDE-08", upside, runCashFlow(upside), "Upside (8% monthly growth)",
+      "ASM-0007 v4 + upside A-03 override", "demo_fixture"),
   ];
 }
 export function parseInputs(
@@ -260,7 +265,7 @@ export function calculateSessionRun(
   return {
     ok: true,
     run: snapshot(
-      `LOCAL-RUN-${sequence}`,
+      `LOCAL-RUN-${crypto.randomUUID()}`,
       parsed.assumptions,
       periods,
       "User-defined local calculation",

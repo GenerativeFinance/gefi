@@ -40,7 +40,7 @@ try {
       .click();
     await region
       .getByRole("status")
-      .filter({ hasText: "LOCAL-DATA-1@1 retained" })
+      .filter({ hasText: /LOCAL-DATA-[a-f0-9-]+@1 retained/ })
       .waitFor();
     await region
       .getByRole("button", { name: "Keep unregistered metadata draft" })
@@ -50,9 +50,10 @@ try {
       .filter({ hasText: "no duplicate was created" })
       .waitFor();
     await region
-      .getByRole("link", { name: "LOCAL-DATA-1 v1 · Example metadata" })
+      .getByRole("link", { name: /LOCAL-DATA-[a-f0-9-]+ v1 · Example metadata/ })
       .click();
-    await page.waitForURL(/LOCAL-DATA-1/);
+    await page.waitForURL(/LOCAL-DATA-/);
+    const localKey = new URL(page.url()).searchParams.get("dataset");
     await region
       .getByRole("link", { name: "Federation readiness", exact: true })
       .click();
@@ -64,7 +65,9 @@ try {
       .waitFor();
     await region.getByLabel("Exact dataset version").selectOption("DS-0102@3");
     await region.getByRole("button", { name: "Open dataset version" }).click();
-    assert.equal(await region.getByLabel("Exact dataset version").locator("option[value=\"LOCAL-DATA-1@1\"]").count(),1);
+    await page.waitForURL(url => url.searchParams.get("dataset") === "DS-0102@3");
+    await region.getByText(/Metadata-only demo.*DS-0102 v3/).first().waitFor();
+    assert.equal(await region.getByLabel("Exact dataset version").locator(`option[value="${localKey}"]`).count(),1);
     await region
       .getByRole("button", { name: "Inspect selected compatibility" })
       .click();

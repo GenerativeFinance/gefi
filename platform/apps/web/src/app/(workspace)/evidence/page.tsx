@@ -1,3 +1,6 @@
+import { StatementInspector } from "@/components/m8/statement-inspector";
+import { PublicStatementSchema } from "@gefi/schemas";
+import golden from "../../../../../../contracts/v1/golden.json";
 import { DataWorkbench } from "@/components/m8/data-workbench";
 export const metadata = {"title": "Evidence & privacy \u2014 GeFi"};
 import Link from "next/link";
@@ -10,6 +13,7 @@ export default async function EvidencePage({searchParams}: {searchParams: Promis
     <Shell project="SME Credit Pilot" active="evidence" crumbs={["SME Credit Pilot", "Governance", "Evidence & privacy"]} role="Risk reviewer">
 <div className="ph"><div><h1>Scoped evidence inspection</h1><p>Inspect exact version metadata and capability boundaries. This workspace is a labelled local demo.</p></div></div>
 <DataWorkbench key={selected??"default"} view="evidence" selected={selected}/>
+<StatementInspector sample={PublicStatementSchema.parse(golden.statements[0].statement)} expected={golden.statements[0].sha256} />
 <details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
 <div><h2>Evidence & privacy</h2><p>What has actually been checked, for which exact artifacts — and what hasn&apos;t. Selected: <span className="tag">MDL-0012 v0.5</span> <span className="tag">FR-118</span> <span className="tag">DEP-009</span></p></div>
 <div className="acts"><select disabled title="Prototype filter — not connected" className="btn" aria-label="Select object"><option>MDL-0012 v0.5 · SME default classifier</option></select></div>
