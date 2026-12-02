@@ -15,7 +15,10 @@ root = Path(__file__).parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("--node", default="node")
 parser.add_argument("--pnpm-js")
+parser.add_argument("--report-stem", default="session03-queue")
 args = parser.parse_args()
+if not re.fullmatch(r"[a-z0-9-]{1,80}", args.report_stem):
+    raise ValueError("invalid report stem")
 launcher = [args.node, args.pnpm_js] if args.pnpm_js else ["pnpm"]
 env = {
     **os.environ,
@@ -23,7 +26,7 @@ env = {
     "PYTHONPATH": str(root),
     "PYTHONDONTWRITEBYTECODE": "1",
 }
-logdir = root / "tests/session03-queue-evidence"
+logdir = root / ("tests/" + args.report_stem + "-evidence")
 logdir.mkdir(exist_ok=True)
 checks = {}
 commands = {
@@ -71,7 +74,7 @@ artifacts = {}
 for path in list((root / "tests").glob("*-observed.json")) + list(
     (root.parents[1] / "packages/calc/fixtures").glob("*observed.json")
 ):
-    if path.name == "session03-queue-observed.json":
+    if path.name == args.report_stem + "-observed.json":
         continue
     artifacts[str(path.relative_to(root.parents[1]))] = hashlib.sha256(
         path.read_bytes()
@@ -105,7 +108,7 @@ output = {
         "not predictive performance or investment utility",
     ],
 }
-(root / "tests/session03-queue-observed.json").write_text(
+(root / ("tests/" + args.report_stem + "-observed.json")).write_text(
     json.dumps(output, indent=2) + "\n"
 )
 print(
