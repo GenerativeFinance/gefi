@@ -1,0 +1,101 @@
+{
+  "scope": "partial_synthetic_numerical_reference",
+  "experimentStatus": "not_run",
+  "status": "passed",
+  "sourceRevision": "133bec9cd44d6a4a7314bd8b883eb9ea19e9519e",
+  "pythonVersion": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "protocol": {
+    "scope": "partial_synthetic_numerical_reference_not_GF-M20_completion",
+    "declaredBeforeExecution": true,
+    "rng": "none_deterministic_lattice",
+    "analyticCall": {
+      "assetMinor": 100,
+      "exerciseMinor": 100,
+      "annualRatePpm": 50000,
+      "yieldPpm": 0,
+      "volatilityPpm": 200000,
+      "actualDays": 365,
+      "independentClosedFormMinor": 10.450583572185565,
+      "stepAbsoluteErrorLimitsMinor": {
+        "128": 0.03,
+        "256": 0.015,
+        "512": 0.008
+      },
+      "requiresSuccessiveErrorReduction": true
+    },
+    "abandonBoundary": {
+      "assetMinor": 100,
+      "salvageMinor": 100,
+      "annualRatePpm": 50000,
+      "yieldPpm": 0,
+      "volatilityPpm": 200000,
+      "steps": [
+        128,
+        256,
+        512
+      ],
+      "comparisonTimeFraction": 0.5,
+      "maximumPairwiseExerciseBoundaryDifferenceMinor": 5.0
+    },
+    "zeroVolatilityAbsoluteToleranceMinor": 1e-10,
+    "fixtureFloatAbsoluteToleranceMinor": 1e-10,
+    "resourceBounds": {
+      "maximumSteps": 512,
+      "maximumActualDays": 3650
+    }
+  },
+  "analyticConvergence": [
+    {
+      "steps": 128,
+      "expectedClosedFormMinor": 10.45058357218555,
+      "observedOptionMinor": 10.434976156747211,
+      "absoluteErrorMinor": 0.01560741543833899,
+      "frozenErrorLimitMinor": 0.03,
+      "executionWallSeconds": 0.0018421669956296682
+    },
+    {
+      "steps": 256,
+      "expectedClosedFormMinor": 10.45058357218555,
+      "observedOptionMinor": 10.442775999824029,
+      "absoluteErrorMinor": 0.007807572361521409,
+      "frozenErrorLimitMinor": 0.015,
+      "executionWallSeconds": 0.007001374993706122
+    },
+    {
+      "steps": 512,
+      "expectedClosedFormMinor": 10.45058357218555,
+      "observedOptionMinor": 10.446678826817326,
+      "absoluteErrorMinor": 0.0039047453682243827,
+      "frozenErrorLimitMinor": 0.008,
+      "executionWallSeconds": 0.028436749998945743
+    }
+  ],
+  "boundaryRefinement": [
+    {
+      "steps": 128,
+      "midpointMaximumExerciseStateMinor": 83.79668855787563,
+      "optionValueMinor": 6.08408709910939,
+      "restrictedPolicyMinor": 100.0
+    },
+    {
+      "steps": 256,
+      "midpointMaximumExerciseStateMinor": 83.9457020769207,
+      "optionValueMinor": 6.08725832770943,
+      "restrictedPolicyMinor": 100.0
+    },
+    {
+      "steps": 512,
+      "midpointMaximumExerciseStateMinor": 83.7966885578754,
+      "optionValueMinor": 6.08885082928926,
+      "restrictedPolicyMinor": 100.0
+    }
+  ],
+  "observedBoundaryWidthMinor": 0.14901351904529747,
+  "rng": "none_deterministic_lattice",
+  "limitations": [
+    "not calibrated project volatility",
+    "risk-neutral spanning assumption unvalidated",
+    "not predictive or investment utility evidence",
+    "full-workload proof unsupported"
+  ]
+}
