@@ -1,0 +1,118 @@
+"""Full deterministic replay across the preserved Session 03 numerical stack."""
+
+import copy, importlib, json
+from pathlib import Path
+
+ROOT = Path(__file__).parents[1]
+TARGETS = {
+    "monte-carlo": ("monte_carlo", "monte_carlo"),
+    "vc-portfolio": ("vc_portfolio", "vc_portfolio"),
+    "follow-on": ("follow_on", "follow_on"),
+    "liquidation": ("liquidation", "liquidation"),
+    "purchase-allocation": ("purchase_allocation", "purchase_allocation"),
+    "merger": ("merger", "merger"),
+    "accretion-dilution": ("accretion_dilution", "accretion_dilution"),
+    "recapitalization": ("recapitalization", "recapitalization"),
+    "lbo": ("lbo", "lbo"),
+    "mbo": ("mbo", "mbo"),
+    "growth-equity": ("growth_equity", "growth_equity"),
+    "ipo": ("ipo", "ipo"),
+    "spin-off": ("spin_off", "spin_off"),
+    "carve-out": ("carve_out", "carve_out"),
+    "infrastructure": ("infrastructure", "infrastructure"),
+    "renewable": ("renewable", "renewable"),
+    "re-development": ("re_development", "re_development"),
+    "real-options": ("real_options", "real_options"),
+    "debt": ("debt", "debt_schedule"),
+    "startup": ("startup", "startup_model"),
+    "capital-budgeting": ("capital_budgeting", "capital_budget"),
+    "vc-valuation": ("vc_valuation", "vc_valuation"),
+    "cap-table": ("cap_table", "cap_table"),
+    "conversion": ("conversion", "convert_instruments"),
+    "waterfall": ("waterfall", "distribute_waterfall"),
+    "fund-cash": ("fund_cash", "fund_cash_flow"),
+    "fund-performance": ("fund_performance", "fund_performance"),
+    "lease-buy": ("lease_buy", "lease_vs_buy"),
+    "project-finance": ("project_finance", "project_finance"),
+    "real-estate": ("real_estate", "underwrite_acquisition"),
+    "financed-startup": ("financed_startup", "financed_startup_model"),
+    "sparse-fund-performance": (
+        "sparse_dated_returns",
+        "fund_performance_with_sparse_irrs",
+    ),
+}
+
+
+def replay():
+    rows = []
+    for name, (module, entry) in TARGETS.items():
+        function = getattr(importlib.import_module("gefi_quant." + module), entry)
+        data = json.loads((ROOT / "tests" / f"{name}-observed.json").read_text())
+        assert data["cases"]
+        for case in data["cases"]:
+            supplied = copy.deepcopy(case["input"])
+            output = function(supplied)
+            assert supplied == case["input"], (name, case["id"], "mutated input")
+            assert output == case["observed"], (
+                name,
+                case["id"],
+                "changed complete output",
+            )
+            rows.append(
+                {
+                    "component": name,
+                    "caseId": case["id"],
+                    "fullRecordedObservationMatched": True,
+                    "inputUnchanged": True,
+                }
+            )
+    for name, module, entry in [
+        ("cash-flow", "cash", "project_cash"),
+        ("runway", "runway", "plan_runway"),
+        ("working-capital", "working_capital", "working_capital_period"),
+    ]:
+        data = json.loads(
+            (
+                ROOT.parents[1] / "packages/calc/fixtures" / f"{name}-observed.json"
+            ).read_text()
+        )
+        function = getattr(importlib.import_module("gefi_quant." + module), entry)
+        for case in data["cases"]:
+            supplied = copy.deepcopy(case["input"])
+            output = function(supplied)
+            assert (
+                supplied == case["input"]
+                and output == case["observedPython"] == case["observedTypeScript"]
+            ), (name, case["id"])
+            rows.append(
+                {
+                    "component": name,
+                    "caseId": case["id"],
+                    "fullRecordedObservationMatched": True,
+                    "inputUnchanged": True,
+                }
+            )
+    collection = json.loads(
+        (
+            ROOT.parents[1] / "packages/calc/fixtures/working-capital-observed.json"
+        ).read_text()
+    )["collections"]
+    supplied = copy.deepcopy(collection["input"])
+    function = getattr(
+        importlib.import_module("gefi_quant.working_capital"), "schedule_collections"
+    )
+    output = function(supplied)
+    assert (
+        supplied == collection["input"]
+        and output == collection["observedPython"] == collection["observedTypeScript"]
+    )
+    rows.append(
+        {
+            "component": "working-capital",
+            "caseId": "collection-schedule",
+            "fullRecordedObservationMatched": True,
+            "inputUnchanged": True,
+        }
+    )
+    assert rows and len(TARGETS) == 32
+    return rows
