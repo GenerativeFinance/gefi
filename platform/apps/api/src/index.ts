@@ -13,6 +13,7 @@ import {
   type PrivacyBudgetState,
 } from "./privacy-budget.js";
 import { verifyClientUpdateProof, verifyAggregationProof } from "./zk-verify-client.js";
+import type { Readiness } from "./readiness.js";
 
 export type AppEnv = {
   Variables: {
@@ -21,7 +22,7 @@ export type AppEnv = {
   };
 };
 
-export function createApp(store: MemoryStore = createMemoryStore()) {
+export function createApp(store: MemoryStore = createMemoryStore(), checkReadiness?: () => Promise<Readiness>) {
   const budgets = new Map<string, PrivacyBudgetState>();
   const verificationPolicy = { allowSimulation: process.env.GEFI_MODE === "demo" };
   const app = new Hono<AppEnv>();
@@ -33,7 +34,17 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
     await next();
   });
 
-  app.get("/health", (c) => c.json({ ok: true, service: "gefi-api", privacyClaim: PUBLIC_PRIVACY_CLAIM }));
+  app.get("/live", (c) => c.json({ ok: true, service: "gefi-api" }));
+  app.get("/health", async (c) => {
+    if (!checkReadiness) return c.json({ ok: true, service: "gefi-api", privacyClaim: PUBLIC_PRIVACY_CLAIM });
+    const result = await checkReadiness();
+    return c.json({ ...result, privacyClaim: PUBLIC_PRIVACY_CLAIM }, result.ok ? 200 : 503);
+  });
+  app.get("/ready", async (c) => {
+    if (!checkReadiness) return c.json({ ok: false, error: "runtime_not_configured" }, 503);
+    const result = await checkReadiness();
+    return c.json(result, result.ok ? 200 : 503);
+  });
 
   // --- Auth stub (Phase 1: bearer demo token; gefi-auth Worker replaces this) ---
   app.get("/v1/auth/me", (c) => {
