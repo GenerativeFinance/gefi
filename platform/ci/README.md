@@ -77,3 +77,17 @@ sameCandidateCheckout=false. It cannot satisfy this application's release gate.
 The record is compliance/evidence/linux-native-2026-12-01.json; no production,
 private-round, DP, durable replay or financial approval follows. The initial
 read-only uv-cache installation failure is retained separately, not hidden.
+# Session 04 public research jobs
+
+The schedule and manual `contributions` tier run the published held-out
+contribution adapter with CPython 3.11.14. Locally, run
+`python ci/research_components.py contributions` from `platform/` after the
+frozen Node install. The normalized report includes the adapter's collected
+test counts and requires passing source-bound evidence with proof and privacy
+both `not_run`.
+
+The manual `transport` tier first generates and verifies a public numeric
+proof with the existing genuine native gate. It passes that job's exact proof
+and report to `python ci/research_components.py transport --fixture PATH
+--native-report ci-results/native.json`. The transport report records the
+policy tests, live mTLS case count, proof digest and the blocked protected pilot.
