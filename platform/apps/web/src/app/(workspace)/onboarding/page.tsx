@@ -1,3 +1,5 @@
+import { StatePanel } from "@/components/m8/state-panel";
+export const metadata = {"title": "Set up your first project \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -6,8 +8,8 @@ import { Icon } from "@/components/m8/icon";
 export default function OnboardingPage() {
   return (
     <Shell active="projects" crumbs={["Northwind Analytics", "Projects", "New project"]}>
-<div className="ph">
-<div><h1>Set up your first project</h1><p>About 3 minutes. You can skip personalisation and browse templates or guides at any time.</p></div>
+<h1>Workspace setup</h1><StatePanel title="Persisted project creation unavailable" action={{href:"/models",label:"Open the existing demo registry"}}>No authenticated organization/project creation contract is connected. Opening the Atlas demo does not create a real project or grant access. The setup wizard below is a reference design.</StatePanel><details className="card col"><summary>Original static onboarding reference</summary><div className="ph">
+<div><h2>Set up your first project</h2><p>About 3 minutes. You can skip personalisation and browse templates or guides at any time.</p></div>
 <div className="acts"><Link className="btn" href="/marketplace">Skip — browse marketplace</Link></div>
 </div>
 <ol className="steps" aria-label="Setup progress" style={{listStyle: "none", padding: "0", margin: "0"}}>
@@ -18,14 +20,14 @@ export default function OnboardingPage() {
 <section className="card wide" aria-labelledby="h-form">
 <div className="ch"><h3 id="h-form">3 · Create project</h3><span className="chip sim">Session-only — not saved after reset</span></div>
 <div className="g2">
-<label className="col sm">Project name *<input defaultValue="Atlas Runway Plan" style={{height: "40px", padding: "0 12px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}} /></label>
-<label className="col sm">Organization<select style={{height: "40px", padding: "0 10px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}}><option>Northwind Analytics (demo)</option></select></label>
+<label className="col sm">Project name *<input disabled title="Prototype input — not connected" defaultValue="Atlas Runway Plan" style={{height: "40px", padding: "0 12px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}} /></label>
+<label className="col sm">Organization<select disabled title="Prototype filter — not connected" style={{height: "40px", padding: "0 10px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}}><option>Northwind Analytics (demo)</option></select></label>
 </div>
-<label className="col sm" style={{marginTop: "12px"}}>Purpose<textarea rows={2} style={{padding: "10px 12px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A", resize: "vertical"}} defaultValue="24-month cash and runway plan for board review, with a downside case." /></label>
+<label className="col sm" style={{marginTop: "12px"}}>Purpose<textarea disabled className="resize-none" title="Prototype input — not connected" rows={2} style={{padding: "10px 12px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A", resize: "vertical"}} defaultValue="24-month cash and runway plan for board review, with a downside case." /></label>
 <fieldset style={{border: "0", padding: "0", margin: "14px 0 0"}}><legend className="sm" style={{marginBottom: "8px"}}>Goals selected in step 2</legend>
 <div className="row"><span className="chip pri"><Icon name="check" size={12} />Build a financial model</span><span className="chip pri"><Icon name="check" size={12} />Compare scenarios</span><span className="chip ol">Govern & review</span><span className="chip ol">Provide data</span></div></fieldset>
 <div className="call inf" style={{marginTop: "14px"}}><Icon name="info" size={14} /><span>Your demo view is <b>Model builder</b>. It only changes layout emphasis; it does not sign you in or grant permissions.</span></div>
-<div className="row" style={{marginTop: "16px", justifyContent: "space-between"}}><a className="btn" href="#">Back</a><Link className="btn p" href="/models">Continue to templates <Icon name="right" size={13} /></Link></div>
+<div className="row" style={{marginTop: "16px", justifyContent: "space-between"}}><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Back</span><Link className="btn p" href="/models">Continue to templates <Icon name="right" size={13} /></Link></div>
 </section>
 
 <aside className="card nar" aria-labelledby="h-ck">
@@ -44,17 +46,18 @@ export default function OnboardingPage() {
 <section aria-labelledby="h-ctx" className="col" style={{gap: "12px"}}>
 <div className="ch" style={{margin: "0"}}><h3 id="h-ctx" style={{fontSize: "16px"}}>Context and access states — each has its own recovery</h3><span className="mu sm">Replaces the generic “Regulator Not Found”</span></div>
 <div className="g4">
-<div className="st warn"><span className="chip wa"><Icon name="users" size={12} />Missing profile</span><h4>Finish your profile to continue</h4><p>Display name and time zone are needed before you can be assigned reviews.</p><a className="btn s p" href="#">Complete profile</a></div>
-<div className="st"><span className="chip"><Icon name="folder" size={12} />No organization</span><h4>You aren&apos;t in an organization yet</h4><p>Create a demo organization, or ask an admin to invite you.</p><a className="btn s" href="#">Create demo organization</a></div>
-<div className="st"><span className="chip"><Icon name="search" size={12} />Project not found</span><h4>PRJ-019 doesn&apos;t exist in Northwind Analytics</h4><p>It may be in another organization or have been archived.</p><div className="row"><a className="btn s" href="#">Switch organization</a><Link className="btn s" href="/home">Go to Home</Link></div></div>
-<div className="st err"><span className="chip bad"><Icon name="lockoff" size={12} />No access</span><h4>You can&apos;t open MDL-0012 v0.5</h4><p>Owner: SME Credit Pilot. Your demo view “Analyst” has no access to this project.</p><a className="btn s" href="#">Request access from Kenji Mori</a></div>
-<div className="st warn"><span className="chip wa"><Icon name="clock" size={12} />Invitation expired</span><h4>Invitation to SME Credit Pilot expired</h4><p>Created Nov 16, 2026 by Kenji Mori (simulated invitation); valid 14 days. No access was granted.</p><a className="btn s" href="#">Ask for a new invitation</a></div>
-<div className="st err"><span className="chip bad"><Icon name="warn" size={12} />Service unavailable</span><h4>Workspace service didn&apos;t respond</h4><p>Your project context is kept. Nothing was changed.</p><a className="btn s" href="#"><Icon name="retry" size={12} />Retry</a></div>
+<div className="st warn"><span className="chip wa"><Icon name="users" size={12} />Missing profile</span><h4>Finish your profile to continue</h4><p>Display name and time zone are needed before you can be assigned reviews.</p><span className="btn s p"  aria-disabled="true" title="Prototype only — this interaction is not connected">Complete profile</span></div>
+<div className="st"><span className="chip"><Icon name="folder" size={12} />No organization</span><h4>You aren&apos;t in an organization yet</h4><p>Create a demo organization, or ask an admin to invite you.</p><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Create demo organization</span></div>
+<div className="st"><span className="chip"><Icon name="search" size={12} />Project not found</span><h4>PRJ-019 doesn&apos;t exist in Northwind Analytics</h4><p>It may be in another organization or have been archived.</p><div className="row"><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Switch organization</span><Link className="btn s" href="/home">Go to Home</Link></div></div>
+<div className="st err"><span className="chip bad"><Icon name="lockoff" size={12} />No access</span><h4>You can&apos;t open MDL-0012 v0.5</h4><p>Owner: SME Credit Pilot. Your demo view “Analyst” has no access to this project.</p><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Request access from Kenji Mori</span></div>
+<div className="st warn"><span className="chip wa"><Icon name="clock" size={12} />Invitation expired</span><h4>Invitation to SME Credit Pilot expired</h4><p>Created Nov 16, 2026 by Kenji Mori (simulated invitation); valid 14 days. No access was granted.</p><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Ask for a new invitation</span></div>
+<div className="st err"><span className="chip bad"><Icon name="warn" size={12} />Service unavailable</span><h4>Workspace service didn&apos;t respond</h4><p>Your project context is kept. Nothing was changed.</p><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected"><Icon name="retry" size={12} />Retry</span></div>
 <div className="st"><span className="chip ok"><Icon name="check" size={12} />Context restored</span><h4>Back to Atlas Runway Plan › Model Builder</h4><p>Restored after sign-in redirect: project, model, open tab and environment (Paper).</p></div>
 <div className="st"><span className="chip ol">Planned</span><h4>Sign in / account screens</h4><p>Authentication isn&apos;t implemented. The demo opens with a fixed session; no credentials are collected.</p></div>
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

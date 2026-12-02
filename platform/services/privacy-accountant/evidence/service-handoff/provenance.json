@@ -1,0 +1,24 @@
+{
+  "testedSourceRevision": "e6ba61ee36a2089e95a95f6c395ede790fb50d9a",
+  "ownerAdapterSource": "0905e70a05bffb2b48ae082969ad913f659a4374",
+  "ownerAdapterSha256": "7155a082acbe48ec601c9ada6bee10a2b85dfd48fdfda02259202158a53618e1",
+  "python": "3.11.14",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "testSuite": {
+    "passed": 18,
+    "skipped": 0,
+    "failed": 0
+  },
+  "actualAdapterProcessCases": 16,
+  "dependencies": "Fresh CPython3.11.14 venv, offline --require-hashes --only-binary=:all: install from actually downloaded macOS arm64 wheels; pip check passed. Linux x86_64 wheels downloaded/hash-bound only, not executed here.",
+  "requirementsLockSha256": "8fb1fd5102a1e6d36663e05d742785130bb043cc83769ea3be95678ee3d6e0c5",
+  "mechanismExecution": "not_run",
+  "durableReleaseEnforcement": "owned by Session01; not exercised on this Mac; supplied complete histories do not prove storage completeness or dispatch idempotency",
+  "artifacts": {
+    "evidence.json": "ba9497719a03159e2bbd64fa8acc82212ddbec2e5c62515c58ed8c646294bdbd",
+    "report.json": "2af3ff502af74b121165f90e020987750af0a77122852359fce448d3c7591502",
+    "pip-check.txt": "dbc9fa6cb6c2a90b75a8658259ea3b683a78a529a53532e23471ae99967d482e",
+    "tests.txt": "3aab6d1bb2a55dcdc209dbb5413200afa1a09e147bf75ca5e52be156eb773a93",
+    "install.txt": "6647564df3ce0ab28da92f8945c4837074a3ba3eec13f444d149740cd80615cb"
+  }
+}

@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Build an isolated demo stack, test contracts/configuration/outages, preserve evidence."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+PLATFORM = Path(__file__).resolve().parents[1]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", default=str(PLATFORM / "infra/docker/reports"))
+    args = parser.parse_args()
+    output = Path(args.output).resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    project = f"gefi69-{os.getpid()}"
+    compose = ["docker", "compose", "--project-name", project, "--file", str(PLATFORM / "infra/docker/docker-compose.yml")]
+    record = {"status": "not_run", "sourceRevision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=PLATFORM, text=True).strip(), "project": project, "steps": []}
+
+    def command(name: str, arguments: list[str], *, expected_error: str | None = None, timeout: int = 120) -> str:
+        print(f"{name}: starting", flush=True)
+        start = time.monotonic()
+        result = subprocess.run(arguments, cwd=PLATFORM, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
+        (output / f"{name}.txt").write_text(result.stdout)
+        passed = result.returncode == 0 if expected_error is None else result.returncode != 0 and expected_error in result.stdout
+        record["steps"].append({"name": name, "status": "passed" if passed else "failed", "exitCode": result.returncode, "expectedError": expected_error, "elapsedSeconds": round(time.monotonic() - start, 3)})
+        print(f"{name}: {'passed' if passed else 'failed'} (exit {result.returncode})", flush=True)
+        if not passed:
+            raise RuntimeError(f"{name} failed; see {name}.txt: {result.stdout[-2000:]}")
+        return result.stdout
+
+    def http(base: str, path: str, *, data=None, expected: int = 200):
+        body = None if data is None else json.dumps(data).encode()
+        request = Request(base + path, data=body, headers={"content-type": "application/json"})
+        try:
+            with urlopen(request, timeout=8) as response:
+                status, payload = response.status, response.read()
+        except HTTPError as error:
+            status, payload = error.code, error.read()
+        assert status == expected, (path, status, payload[:1000])
+        return json.loads(payload)
+
+    api = f"http://127.0.0.1:{os.environ.get('GEFI_API_PORT', '8787')}"
+    web = f"http://127.0.0.1:{os.environ.get('GEFI_WEB_PORT', '3000')}"
+
+    def wait_ready(base: str, expected: int = 200):
+        deadline = time.monotonic() + 45
+        while True:
+            try:
+                return http(base, "/ready", expected=expected)
+            except (AssertionError, OSError, URLError):
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.5)
+
+    try:
+        command("docker-version", ["docker", "version"])
+        command("compose-version", ["docker", "compose", "version"])
+        resolved = json.loads(command("compose-resolved", compose + ["config", "--format", "json"]))
+        for name in ["api", "web", "quant", "verifier"]:
+            build = resolved["services"][name]["build"]
+            assert Path(build["context"]).resolve() == PLATFORM
+            assert (PLATFORM / build["dockerfile"]).is_file()
+        assert resolved["services"]["web"]["environment"]["API_INTERNAL_URL"] == "http://api:8787"
+        assert resolved["services"]["api"]["environment"]["QUANT_ENGINE_URL"] == "http://quant:8090"
+        assert resolved["services"]["api"]["environment"]["ZK_VERIFIER_URL"] == "http://verifier:8092"
+        command("clean-build", compose + ["--progress", "plain", "build", "--no-cache"], timeout=1200)
+
+        negative = [
+            ("api-no-mode", "api", {"GEFI_MODE": ""}, "GEFI_MODE"),
+            ("api-no-production-database", "api", {"GEFI_MODE": "production", "DATABASE_URL": ""}, "DATABASE_URL"),
+            ("api-no-production-verifier", "api", {"GEFI_MODE": "production", "ZK_VERIFIER_URL": ""}, "ZK_VERIFIER_URL"),
+            ("api-invalid-port", "api", {"PORT": "invalid"}, "PORT"),
+            ("api-production-capability", "api", {"GEFI_MODE": "production"}, "Production startup is unavailable"),
+            ("web-no-production-api", "web", {"GEFI_MODE": "production", "API_INTERNAL_URL": ""}, "API_INTERNAL_URL"),
+            ("web-production-loopback", "web", {"GEFI_MODE": "production", "API_INTERNAL_URL": "http://localhost:8787"}, "loopback"),
+            ("quant-no-mode", "quant", {"GEFI_MODE": ""}, "GEFI_MODE=demo"),
+            ("verifier-no-mode", "verifier", {"GEFI_MODE": ""}, "GEFI_MODE=demo"),
+        ]
+        for name, service, environment, expected_error in negative:
+            arguments = compose + ["run", "--rm", "--no-deps"]
+            for key, value in environment.items():
+                arguments += ["--env", f"{key}={value}"]
+            command(name, arguments + [service], expected_error=expected_error, timeout=60)
+
+        command("startup", compose + ["up", "--detach", "--wait", "--wait-timeout", "180"], timeout=240)
+        ready = wait_ready(api)
+        assert ready["mode"] == "demo" and ready["storage"] == "memory" and ready["proofVerification"] == "simulation"
+        assert ready["productionReady"] is False
+        assert all(value == "ready" for value in ready["dependencies"].values())
+        assert wait_ready(web)["service"] == "gefi-web"
+        command("runtime-versions", compose + ["exec", "-T", "api", "sh", "-c", "node --version && pnpm --version"])
+        command("container-dns-and-quant", compose + ["exec", "-T", "api", "node", "-e", """
+          (async()=>{
+            const q=await fetch('http://quant:8090/v1/models/demo/calculations',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({modelId:'demo',scenarioId:'base',assumptions:[{key:'cash_on_hand',value:1000000,unit:'currency'},{key:'monthly_burn',value:100000,unit:'currency'},{key:'monthly_revenue',value:50000,unit:'currency'}]})});
+            const result=await q.json();
+            if(!q.ok||result.engine!=='python'||result.metrics.runway_months!==20)throw Error(JSON.stringify(result));
+            const v=await fetch('http://verifier:8092/ready');const verifier=await v.json();
+            if(!v.ok||verifier.proofVerification!=='unavailable'||verifier.productionReady!==false)throw Error('invalid verifier capability');
+            console.log(JSON.stringify({quant:result,verifier}));
+          })().catch(e=>{console.error(e);process.exit(1)});
+        """])
+        org = http(web, "/api/control/v1/organizations", data={"name": "Docker contract", "slug": "docker-contract"}, expected=201)
+        model = http(web, "/api/control/v1/models", data={"organizationId": org["id"], "name": "Runway"}, expected=201)
+        scenario = http(web, f"/api/control/v1/models/{model['id']}/scenarios", data={"name": "Base"}, expected=201)
+        calculation = http(web, f"/api/control/v1/models/{model['id']}/calculations", data={"scenarioId": scenario["id"], "assumptions": [{"key": "cash_on_hand", "value": 1000000, "unit": "currency"}, {"key": "monthly_burn", "value": 100000, "unit": "currency"}, {"key": "monthly_revenue", "value": 50000, "unit": "currency"}]}, expected=201)
+        assert calculation["metrics"]["runway_months"] == 20 and calculation["engine"] == "typescript"
+        (output / "service-contract.json").write_text(json.dumps({"apiReadiness": ready, "calculation": calculation}, indent=2) + "\n")
+        record["steps"].append({"name": "web-proxy-runway-contract", "status": "passed"})
+
+        for service in ["quant", "verifier", "postgres"]:
+            command(f"stop-{service}", compose + ["stop", "--timeout", "2", service])
+            unavailable = wait_ready(api, expected=503)
+            assert unavailable["dependencies"][service] == "unavailable"
+            assert http(api, "/live")["ok"] is True
+            wait_ready(web, expected=503)
+            command(f"recover-{service}", compose + ["start", service])
+            wait_ready(api)
+            wait_ready(web)
+            record["steps"].append({"name": f"{service}-outage-and-recovery", "status": "passed"})
+        command("stop-api", compose + ["stop", "--timeout", "2", "api"])
+        wait_ready(web, expected=503)
+        assert http(web, "/api/control/v1/models", expected=503)["error"] == "control_api_unavailable"
+        command("recover-api", compose + ["start", "api"])
+        wait_ready(api)
+        wait_ready(web)
+        record["steps"].append({"name": "api-outage-and-recovery", "status": "passed"})
+        command("final-state", compose + ["ps", "--format", "json"])
+        record["status"] = "passed"
+        return 0
+    except Exception as error:
+        record["status"] = "failed"
+        record["error"] = str(error)
+        print(f"Docker smoke failed: {error}", flush=True)
+        return 1
+    finally:
+        try:
+            command("service-logs", compose + ["logs", "--no-color"], timeout=30)
+            command("cleanup", compose + ["down", "--volumes", "--remove-orphans"], timeout=60)
+        except Exception as error:
+            record["cleanupError"] = str(error)
+        (output / "result.json").write_text(json.dumps(record, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

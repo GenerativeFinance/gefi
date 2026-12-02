@@ -1,0 +1,47 @@
+
+> gefi-platform@ build /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-60/platform
+> pnpm -r run build
+
+Scope: 8 of 9 workspace projects
+apps/web build$ next build
+apps/web build:    ▲ Next.js 15.5.29
+apps/web build:    Creating an optimized production build ...
+apps/web build:  ✓ Compiled successfully in 1301ms
+apps/web build:    Linting and checking validity of types ...
+apps/web build:    Collecting page data ...
+apps/web build:    Generating static pages (0/9) ...
+apps/web build:    Generating static pages (2/9) 
+apps/web build:    Generating static pages (4/9) 
+apps/web build:    Generating static pages (6/9) 
+apps/web build:  ✓ Generating static pages (9/9)
+apps/web build:    Finalizing page optimization ...
+apps/web build:    Collecting build traces ...
+apps/web build: Route (app)                                 Size  First Load JS
+apps/web build: ┌ ○ /                                      160 B         106 kB
+apps/web build: ├ ○ /_not-found                            993 B         103 kB
+apps/web build: ├ ○ /federation                           1.8 kB         104 kB
+apps/web build: ├ ○ /models                                125 B         103 kB
+apps/web build: ├ ○ /privacy                               125 B         103 kB
+apps/web build: └ ○ /workspace                           1.47 kB         104 kB
+apps/web build: + First Load JS shared by all             102 kB
+apps/web build:   ├ chunks/0-d477da4e7212b935.js         46.3 kB
+apps/web build:   ├ chunks/e64953ca-9bc46569c7b795bf.js  54.2 kB
+apps/web build:   └ other shared chunks (total)           1.9 kB
+apps/web build: ○  (Static)  prerendered as static content
+apps/web build: Done
+apps/api build$ tsc --noEmit
+apps/api build: Done
+
+> @gefi/web@0.1.0 test:production /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-60/platform/apps/web
+> node --test scripts/production-compatibility.test.mjs
+
+✔ built application serves its connected pages (760.197709ms)
+✔ image optimizer handles a local image and rejects default-disallowed SVG (29.228041ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 887.407083
