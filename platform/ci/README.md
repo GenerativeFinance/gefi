@@ -88,3 +88,13 @@ proof with the existing genuine native gate. It passes that job's exact proof
 and report to `python ci/research_components.py transport --fixture PATH
 --native-report ci-results/native.json`. The transport report records the
 policy tests, live mTLS case count, proof digest and the blocked protected pilot.
+
+The manual `privacy-accounting` tier installs the accepted #217 wheel lock into
+a fresh CPython 3.11.14 environment. From `platform/`, run
+`python ci/privacy_accountant.py --adapter /absolute/accountant-reference.py`
+with the original adapter from Session 01 commit `0905e70`. The runner verifies
+its SHA-256, counts the accountant's unit tests, and invokes the owner handoff
+against the public synthetic corpus. The handoff must also observe a blocked
+result when the actual dependency is absent, even for an empty history.
+The published report contains counts and digests. Sampler and release gates
+continue to require their own evidence.
