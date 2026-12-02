@@ -1,0 +1,373 @@
+{
+  "scope": "partial_numerical_fixture_evidence",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "0e62b9a266dd8c854a7e1b9c230c2b642067d53a",
+  "pythonVersion": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "floatAbsoluteTolerance": 0,
+  "moneyToleranceMinor": "0",
+  "cases": [
+    {
+      "id": "mixed-conversion-shoe-range",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "offeringDate": "2026-01-01",
+        "securities": [
+          {
+            "id": "common",
+            "units": "60",
+            "commonNumerator": 1,
+            "commonDenominator": 1,
+            "conversionStatus": "supplied_approved_conversion"
+          },
+          {
+            "id": "preferred",
+            "units": "20",
+            "commonNumerator": 2,
+            "commonDenominator": 1,
+            "conversionStatus": "supplied_approved_conversion"
+          }
+        ],
+        "splitNumerator": 1,
+        "splitDenominator": 1,
+        "primaryShares": "20",
+        "secondaryShares": "10",
+        "extraPrimaryShares": "3",
+        "extraSecondaryShares": "2",
+        "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+        "pricePointsMinor": [
+          "10",
+          "20"
+        ],
+        "underwritingFeePpm": 70000,
+        "issuerFixedFeesMinor": "5",
+        "sellerFixedFeesMinor": "2",
+        "issuerOpeningCashMinor": "0",
+        "lockupExpiryDate": "2026-07-01"
+      },
+      "expected": {
+        "preOfferingCommonShares": "100",
+        "postOfferingCommonShares": "123",
+        "shareResidual": "0",
+        "priceSensitivity": [
+          {
+            "issuerNetProceedsMinor": "209",
+            "sellerNetProceedsMinor": "110",
+            "proceedsResidualMinor": "0"
+          },
+          {
+            "issuerNetProceedsMinor": "423",
+            "sellerNetProceedsMinor": "221",
+            "proceedsResidualMinor": "0"
+          }
+        ]
+      },
+      "observed": {
+        "model": "GF-M30",
+        "modelVersion": "ipo-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "convertedSecurities": [
+          {
+            "id": "common",
+            "postSplitCommonShares": "60"
+          },
+          {
+            "id": "preferred",
+            "postSplitCommonShares": "40"
+          }
+        ],
+        "preOfferingCommonShares": "100",
+        "postOfferingCommonShares": "123",
+        "publicOfferedShares": "35",
+        "retainedExistingShares": "88",
+        "shareResidual": "0",
+        "publicOwnership": {
+          "numerator": "35",
+          "denominator": "123"
+        },
+        "primaryDilutionFraction": {
+          "numerator": "23",
+          "denominator": "123"
+        },
+        "lockup": {
+          "expiryDate": "2026-07-01",
+          "retainedShares": "88",
+          "interpretation": "expiry_is_permission_not_a_predicted_sale"
+        },
+        "priceSensitivity": [
+          {
+            "priceMinorPerShare": "10",
+            "primaryGrossMinor": "230",
+            "secondaryGrossMinor": "120",
+            "issuerUnderwritingMinor": "16",
+            "sellerUnderwritingMinor": "8",
+            "issuerNetProceedsMinor": "209",
+            "sellerNetProceedsMinor": "110",
+            "issuerClosingCashMinor": "209",
+            "issuerFundingGapMinor": "0",
+            "sellerFeeGapMinor": "0",
+            "computationStatus": "computed",
+            "proceedsResidualMinor": "0"
+          },
+          {
+            "priceMinorPerShare": "20",
+            "primaryGrossMinor": "460",
+            "secondaryGrossMinor": "240",
+            "issuerUnderwritingMinor": "32",
+            "sellerUnderwritingMinor": "17",
+            "issuerNetProceedsMinor": "423",
+            "sellerNetProceedsMinor": "221",
+            "issuerClosingCashMinor": "423",
+            "issuerFundingGapMinor": "0",
+            "sellerFeeGapMinor": "0",
+            "computationStatus": "computed",
+            "proceedsResidualMinor": "0"
+          }
+        ],
+        "pricingStatus": "indicative_assumptions_not_actual_pricing"
+      },
+      "executionWallSeconds": 0.00019391700334381312
+    },
+    {
+      "id": "all-secondary",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "offeringDate": "2026-01-01",
+        "securities": [
+          {
+            "id": "common",
+            "units": "60",
+            "commonNumerator": 1,
+            "commonDenominator": 1,
+            "conversionStatus": "supplied_approved_conversion"
+          },
+          {
+            "id": "preferred",
+            "units": "20",
+            "commonNumerator": 2,
+            "commonDenominator": 1,
+            "conversionStatus": "supplied_approved_conversion"
+          }
+        ],
+        "splitNumerator": 1,
+        "splitDenominator": 1,
+        "primaryShares": "0",
+        "secondaryShares": "10",
+        "extraPrimaryShares": "0",
+        "extraSecondaryShares": "2",
+        "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+        "pricePointsMinor": [
+          "10",
+          "20"
+        ],
+        "underwritingFeePpm": 70000,
+        "issuerFixedFeesMinor": "0",
+        "sellerFixedFeesMinor": "2",
+        "issuerOpeningCashMinor": "0",
+        "lockupExpiryDate": "2026-07-01"
+      },
+      "expected": {
+        "postOfferingCommonShares": "100",
+        "priceSensitivity": [
+          {
+            "issuerClosingCashMinor": "0"
+          },
+          {
+            "issuerClosingCashMinor": "0"
+          }
+        ]
+      },
+      "observed": {
+        "model": "GF-M30",
+        "modelVersion": "ipo-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "convertedSecurities": [
+          {
+            "id": "common",
+            "postSplitCommonShares": "60"
+          },
+          {
+            "id": "preferred",
+            "postSplitCommonShares": "40"
+          }
+        ],
+        "preOfferingCommonShares": "100",
+        "postOfferingCommonShares": "100",
+        "publicOfferedShares": "12",
+        "retainedExistingShares": "88",
+        "shareResidual": "0",
+        "publicOwnership": {
+          "numerator": "3",
+          "denominator": "25"
+        },
+        "primaryDilutionFraction": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "lockup": {
+          "expiryDate": "2026-07-01",
+          "retainedShares": "88",
+          "interpretation": "expiry_is_permission_not_a_predicted_sale"
+        },
+        "priceSensitivity": [
+          {
+            "priceMinorPerShare": "10",
+            "primaryGrossMinor": "0",
+            "secondaryGrossMinor": "120",
+            "issuerUnderwritingMinor": "0",
+            "sellerUnderwritingMinor": "8",
+            "issuerNetProceedsMinor": "0",
+            "sellerNetProceedsMinor": "110",
+            "issuerClosingCashMinor": "0",
+            "issuerFundingGapMinor": "0",
+            "sellerFeeGapMinor": "0",
+            "computationStatus": "computed",
+            "proceedsResidualMinor": "0"
+          },
+          {
+            "priceMinorPerShare": "20",
+            "primaryGrossMinor": "0",
+            "secondaryGrossMinor": "240",
+            "issuerUnderwritingMinor": "0",
+            "sellerUnderwritingMinor": "17",
+            "issuerNetProceedsMinor": "0",
+            "sellerNetProceedsMinor": "221",
+            "issuerClosingCashMinor": "0",
+            "issuerFundingGapMinor": "0",
+            "sellerFeeGapMinor": "0",
+            "computationStatus": "computed",
+            "proceedsResidualMinor": "0"
+          }
+        ],
+        "pricingStatus": "indicative_assumptions_not_actual_pricing"
+      },
+      "executionWallSeconds": 3.137499879812822e-05
+    },
+    {
+      "id": "all-primary",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "offeringDate": "2026-01-01",
+        "securities": [
+          {
+            "id": "common",
+            "units": "60",
+            "commonNumerator": 1,
+            "commonDenominator": 1,
+            "conversionStatus": "supplied_approved_conversion"
+          },
+          {
+            "id": "preferred",
+            "units": "20",
+            "commonNumerator": 2,
+            "commonDenominator": 1,
+            "conversionStatus": "supplied_approved_conversion"
+          }
+        ],
+        "splitNumerator": 1,
+        "splitDenominator": 1,
+        "primaryShares": "20",
+        "secondaryShares": "0",
+        "extraPrimaryShares": "3",
+        "extraSecondaryShares": "0",
+        "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+        "pricePointsMinor": [
+          "10",
+          "20"
+        ],
+        "underwritingFeePpm": 70000,
+        "issuerFixedFeesMinor": "5",
+        "sellerFixedFeesMinor": "0",
+        "issuerOpeningCashMinor": "0",
+        "lockupExpiryDate": "2026-07-01"
+      },
+      "expected": {
+        "priceSensitivity": [
+          {
+            "sellerNetProceedsMinor": "0"
+          },
+          {
+            "sellerNetProceedsMinor": "0"
+          }
+        ]
+      },
+      "observed": {
+        "model": "GF-M30",
+        "modelVersion": "ipo-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "convertedSecurities": [
+          {
+            "id": "common",
+            "postSplitCommonShares": "60"
+          },
+          {
+            "id": "preferred",
+            "postSplitCommonShares": "40"
+          }
+        ],
+        "preOfferingCommonShares": "100",
+        "postOfferingCommonShares": "123",
+        "publicOfferedShares": "23",
+        "retainedExistingShares": "100",
+        "shareResidual": "0",
+        "publicOwnership": {
+          "numerator": "23",
+          "denominator": "123"
+        },
+        "primaryDilutionFraction": {
+          "numerator": "23",
+          "denominator": "123"
+        },
+        "lockup": {
+          "expiryDate": "2026-07-01",
+          "retainedShares": "100",
+          "interpretation": "expiry_is_permission_not_a_predicted_sale"
+        },
+        "priceSensitivity": [
+          {
+            "priceMinorPerShare": "10",
+            "primaryGrossMinor": "230",
+            "secondaryGrossMinor": "0",
+            "issuerUnderwritingMinor": "16",
+            "sellerUnderwritingMinor": "0",
+            "issuerNetProceedsMinor": "209",
+            "sellerNetProceedsMinor": "0",
+            "issuerClosingCashMinor": "209",
+            "issuerFundingGapMinor": "0",
+            "sellerFeeGapMinor": "0",
+            "computationStatus": "computed",
+            "proceedsResidualMinor": "0"
+          },
+          {
+            "priceMinorPerShare": "20",
+            "primaryGrossMinor": "460",
+            "secondaryGrossMinor": "0",
+            "issuerUnderwritingMinor": "32",
+            "sellerUnderwritingMinor": "0",
+            "issuerNetProceedsMinor": "423",
+            "sellerNetProceedsMinor": "0",
+            "issuerClosingCashMinor": "423",
+            "issuerFundingGapMinor": "0",
+            "sellerFeeGapMinor": "0",
+            "computationStatus": "computed",
+            "proceedsResidualMinor": "0"
+          }
+        ],
+        "pricingStatus": "indicative_assumptions_not_actual_pricing"
+      },
+      "executionWallSeconds": 2.2542000806424767e-05
+    }
+  ]
+}
