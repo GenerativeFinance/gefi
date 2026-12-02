@@ -1,0 +1,32 @@
+{
+  "calculation": "a9f235e6-63d3-44b7-9ab4-2aefc2348c5b",
+  "model": "090c9ff8-b8d3-414c-92a3-6c36938ecf41",
+  "scenario": "b186c56e-ceff-4ae8-8c0a-1a162e3472ba",
+  "metrics": {
+    "runway_months": 16.7,
+    "net_monthly_burn": 60000,
+    "cash_on_hand": 1000000,
+    "break_even_month": -1
+  },
+  "widths": [
+    1440,
+    1024,
+    390
+  ],
+  "real": [
+    "retrieval",
+    "reload",
+    "404"
+  ],
+  "injected": [
+    "401",
+    "403",
+    "503",
+    "identity mismatch",
+    "invalid schema",
+    "network interruption",
+    "superseded request"
+  ],
+  "browserApiMutations": [],
+  "pageErrors": []
+}

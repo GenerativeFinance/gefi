@@ -1,3 +1,5 @@
+import { ModuleWorkbench } from "@/components/m8/module-workbench";
+export const metadata = {"title": "Administration \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 
@@ -5,15 +7,17 @@ import { Icon } from "@/components/m8/icon";
 export default function AdminPage() {
   return (
     <Shell active="admin" crumbs={["Northwind Analytics", "Administration"]} role="Platform admin">
-<div className="ph">
-<div><h1>Administration</h1><p>Northwind Analytics (demo). These controls are visual only: enforcement needs the auth and persistence backend, which isn&apos;t built yet.</p></div>
+<div className="ph"><div><h1>Administration state preview</h1><p>Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
+<ModuleWorkbench key="admin" view="admin"/>
+<details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
+<div><h2>Administration</h2><p>Northwind Analytics (demo). These controls are visual only: enforcement needs the auth and persistence backend, which isn&apos;t built yet.</p></div>
 <div className="acts"><span className="chip sim">Demo-only · all actions simulated</span></div>
 </div>
-<nav className="otabs" aria-label="Admin sections"><a className="on" href="#" aria-current="page">Users 7</a><a href="#mod">Moderation 2</a><a href="#sec">Security 1</a><a href="#sup">Support 4</a><a href="#set">Settings</a></nav>
+<nav className="otabs" aria-label="Admin sections"><span className="on"  aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Users 7</span><a href="#mod">Moderation 2</a><a href="#sec">Security 1</a><a href="#sup">Support 4</a><a href="#set">Settings</a></nav>
 
 <div className="split">
 <section className="card wide" aria-labelledby="h-u">
-<div className="ch"><h3 id="h-u">Users <span className="xs mu2" style={{fontWeight: "400"}}>· showing 4 of 7</span></h3><label className="srch" style={{maxWidth: "260px"}}><Icon name="search" size={13} /><input type="search" placeholder="Search name or email" aria-label="Search users" /></label></div>
+<div className="ch"><h3 id="h-u">Users <span className="xs mu2" style={{fontWeight: "400"}}>· showing 4 of 7</span></h3><label className="srch" style={{maxWidth: "260px"}}><Icon name="search" size={13} /><input disabled title="Prototype input — not connected" type="search" placeholder="Search name or email" aria-label="Search users" /></label></div>
 <div className="tw" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>User</th><th>Access</th><th>Identity</th><th>Memberships · roles</th><th>Last active</th></tr></thead><tbody>
 <tr><td><b>Ana Ribeiro</b><div className="xs mu2">ana@northwind.example</div></td><td><span className="chip ok">Active</span></td><td><span className="chip">Not verified · planned</span></td><td>PRJ-014 owner · PRJ-016 builder</td><td className="mono xs">Dec 1, 10:44</td></tr>
 <tr><td><b>Tomás Weber</b></td><td><span className="chip ok">Active</span></td><td><span className="chip">Not verified · planned</span></td><td>Org risk reviewer</td><td className="mono xs">Dec 1, 09:58</td></tr>
@@ -26,7 +30,7 @@ export default function AdminPage() {
 <aside className="card nar" aria-labelledby="h-act">
 <div className="ch"><h3 id="h-act">Review: suspend guest-7731</h3></div>
 <dl className="kvs xs"><dt>Reason *</dt><dd>Security case SEC-0004 — 41 failed export attempts</dd><dt>Affects</dt><dd>PRJ-011 viewer access; 0 running jobs; 1 open discussion</dd><dt>Duration</dt><dd>7 days, then review</dd><dt>Notice</dt><dd>In-app message (simulated); email not sent</dd><dt>Appeal</dt><dd>Via support ticket, reviewed by a different admin</dd></dl>
-<button className="btn d" type="button" style={{width: "100%", marginTop: "12px"}}>Suspend (simulated receipt)</button>
+<button disabled title="Prototype only — this action is not connected" className="btn d" type="button" style={{width: "100%", marginTop: "12px"}}>Suspend (simulated receipt)</button>
 <p className="xs mu2" style={{marginTop: "6px"}}>Creates audit record ADM-0193. Doesn&apos;t actually block access until auth exists.</p>
 </aside>
 </div>
@@ -35,7 +39,7 @@ export default function AdminPage() {
 <section className="card" id="mod" aria-labelledby="h-m">
 <div className="ch"><h3 id="h-m">Moderation</h3><span className="xs mu2">Public content only</span></div>
 <div className="ev"><div><b className="sm">Community post claims “guaranteed 30% returns”</b><div className="xs mu">Reported by 2 users · automated flag: performance claim</div></div></div>
-<div className="row" style={{marginTop: "8px"}}><button className="btn s" type="button">Hide with reason</button><button className="btn s" type="button">Dismiss</button></div>
+<div className="row" style={{marginTop: "8px"}}><button disabled title="Prototype only — this action is not connected" className="btn s" type="button">Hide with reason</button><button disabled title="Prototype only — this action is not connected" className="btn s" type="button">Dismiss</button></div>
 <p className="xs mu2" style={{marginTop: "8px"}}>Model release approvals and dataset rights live in Governance, not here. Automated flags are suggestions.</p>
 </section>
 <section className="card" id="sec" aria-labelledby="h-s">
@@ -72,14 +76,15 @@ export default function AdminPage() {
 <div className="st err"><span className="chip bad">No permission</span><h4>Administration needs the admin role</h4></div>
 <div className="st warn"><span className="chip wa">Action conflict</span><h4>Kenji Mori changed guest-7731 a minute ago</h4><p>Review the latest state before continuing.</p></div>
 <div className="st"><span className="chip">Missing integration</span><h4>Email delivery not configured</h4><p>Notices stay in-app.</p></div>
-<div className="st warn"><span className="chip wa">Partial failure</span><h4>Role change applied to 2 of 3 projects</h4><a className="btn s" href="#">Retry 1</a></div>
+<div className="st warn"><span className="chip wa">Partial failure</span><h4>Role change applied to 2 of 3 projects</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Retry 1</span></div>
 <div className="st"><span className="chip sim">Simulated receipt</span><h4 className="mono">ADM-0193</h4><p>Suspension recorded in this session only.</p></div>
-<div className="st warn"><span className="chip wa">Stale record</span><h4>User list from 10:20</h4><a className="btn s" href="#">Refresh</a></div>
+<div className="st warn"><span className="chip wa">Stale record</span><h4>User list from 10:20</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Refresh</span></div>
 <div className="st"><span className="chip wa">Pending review</span><h4>Second admin must approve deletion</h4></div>
 <div className="st err"><span className="chip bad">Service error</span><h4>Directory unavailable</h4></div>
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }
