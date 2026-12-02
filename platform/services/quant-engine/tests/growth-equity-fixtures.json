@@ -1,0 +1,99 @@
+{
+  "cases": [
+    {
+      "id": "primary-only",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "20",
+        "secondaryUnits": "0",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "1200",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "expected": {
+        "issuerClosingCashMinor": "250",
+        "secondarySellerProceedsMinor": "0",
+        "postRoundUnits": "120",
+        "investorExitProceedsMinor": "200",
+        "fundingResidualMinor": "0"
+      }
+    },
+    {
+      "id": "secondary-only",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "0",
+        "secondaryUnits": "20",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "none",
+          "preferenceMultiplePpm": 0,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "not_applicable"
+        },
+        "exitEquityProceedsMinor": "1200",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "expected": {
+        "issuerClosingCashMinor": "50",
+        "secondarySellerProceedsMinor": "200",
+        "postRoundUnits": "100",
+        "investorExitProceedsMinor": "240"
+      }
+    },
+    {
+      "id": "mixed",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "10",
+        "secondaryUnits": "10",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "1100",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "expected": {
+        "issuerClosingCashMinor": "150",
+        "secondarySellerProceedsMinor": "100",
+        "postRoundUnits": "110",
+        "investorExitProceedsMinor": "200",
+        "investorAsConvertedOwnership": {
+          "numerator": "2",
+          "denominator": "11"
+        }
+      }
+    }
+  ]
+}
