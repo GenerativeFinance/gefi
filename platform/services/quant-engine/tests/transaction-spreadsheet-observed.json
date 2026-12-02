@@ -1,0 +1,1792 @@
+{
+  "scope": "partial_independent_spreadsheet_reference",
+  "experimentStatus": "not_run",
+  "status": "passed",
+  "sourceRevision": "8934cfe1c34ea023ce5265f06558ccc1e22ebc6e",
+  "spreadsheetEngine": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "builderEngine": "@oai/artifact-tool",
+  "pythonVersion": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "inputFixtureSha256": "9526cc1abf109d98ec19613d023d11ac47deb559620a097b6426cff90da06c1b",
+  "comparedCells": 270,
+  "numericComparisons": 268,
+  "deliveredWorkbookSha256": "f11d6db41b54d710ea401334873da947adf91494c3ccb8372193b7eae26a224e",
+  "nativeMixedWorkbookSha256": "93a84d9e02686cccc32adbb0b3105954756ea036777d20f4e6b0b3b689ab6162",
+  "nativeExportFormattingAttempt": {
+    "status": "failed",
+    "reason": "LibreOffice resave lacks the single Normal style expected by the bundled formatter",
+    "delivery": "original authoring format retained; native copies independently recalculated"
+  },
+  "builderSha256": "0166e8d754ba331f36235bd9467b62ce0454dce548a734362b4bea20fcdb0f74",
+  "savedStyleCheckExitCode": 0,
+  "savedFormulaCheckExitCode": 0,
+  "variants": [
+    {
+      "variant": "cash",
+      "case": 1,
+      "controls": {},
+      "nativeExitCode": 0,
+      "xlsxSha256": "a788608cf1517efe8263c5f8c3aa1a29b3b692369426a2a88985dd2443625e9e",
+      "formulaSha256": "4a865b85fa0f3427b78c3d509d8ae9d49dea356a0e2e3c027fde844bef3df18c",
+      "formulaCount": 153,
+      "checks": [
+        {
+          "cell": "Forecast!C14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C32",
+          "observedSpreadsheet": -8.0,
+          "pythonExact": "-8",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C41",
+          "observedSpreadsheet": 431.0,
+          "pythonExact": "431",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C45",
+          "observedSpreadsheet": 100.0,
+          "pythonExact": "100",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C47",
+          "observedSpreadsheet": -0.08,
+          "pythonExact": "-2/25",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C49",
+          "observedSpreadsheet": 20.0,
+          "pythonExact": "20",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C48",
+          "observedSpreadsheet": -1.8,
+          "pythonExact": "-9/5",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D24",
+          "observedSpreadsheet": 14.0,
+          "pythonExact": "14",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D32",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D41",
+          "observedSpreadsheet": 422.0,
+          "pythonExact": "422",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D45",
+          "observedSpreadsheet": 100.0,
+          "pythonExact": "100",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D47",
+          "observedSpreadsheet": 0.01,
+          "pythonExact": "1/100",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D49",
+          "observedSpreadsheet": 11.0,
+          "pythonExact": "11",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D48",
+          "observedSpreadsheet": -0.9,
+          "pythonExact": "-9/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E14",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E32",
+          "observedSpreadsheet": 3.0,
+          "pythonExact": "3",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E41",
+          "observedSpreadsheet": 404.0,
+          "pythonExact": "404",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E45",
+          "observedSpreadsheet": 100.0,
+          "pythonExact": "100",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E47",
+          "observedSpreadsheet": 0.03,
+          "pythonExact": "3/100",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E49",
+          "observedSpreadsheet": 9.0,
+          "pythonExact": "9",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E48",
+          "observedSpreadsheet": -0.7,
+          "pythonExact": "-7/10",
+          "absoluteTolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "variant": "stock",
+      "case": 2,
+      "controls": {},
+      "nativeExitCode": 0,
+      "xlsxSha256": "6a4e4c9895f55551505c7a7b3ef094d922f7ecb51145999ca3a78a217b576a47",
+      "formulaSha256": "4a865b85fa0f3427b78c3d509d8ae9d49dea356a0e2e3c027fde844bef3df18c",
+      "formulaCount": 153,
+      "checks": [
+        {
+          "cell": "Forecast!C14",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C32",
+          "observedSpreadsheet": -7.0,
+          "pythonExact": "-7",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C41",
+          "observedSpreadsheet": 512.0,
+          "pythonExact": "512",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C45",
+          "observedSpreadsheet": 115.0,
+          "pythonExact": "115",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C47",
+          "observedSpreadsheet": -0.0608695652173913,
+          "pythonExact": "-7/115",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C49",
+          "observedSpreadsheet": 20.5,
+          "pythonExact": "41/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C48",
+          "observedSpreadsheet": -1.60869565217391,
+          "pythonExact": "-37/23",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D14",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D24",
+          "observedSpreadsheet": 14.0,
+          "pythonExact": "14",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D32",
+          "observedSpreadsheet": 2.0,
+          "pythonExact": "2",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D41",
+          "observedSpreadsheet": 534.0,
+          "pythonExact": "534",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D45",
+          "observedSpreadsheet": 115.0,
+          "pythonExact": "115",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D47",
+          "observedSpreadsheet": 0.0173913043478261,
+          "pythonExact": "2/115",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D49",
+          "observedSpreadsheet": 11.5,
+          "pythonExact": "23/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D48",
+          "observedSpreadsheet": -0.826086956521739,
+          "pythonExact": "-19/23",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E14",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E32",
+          "observedSpreadsheet": 3.0,
+          "pythonExact": "3",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E41",
+          "observedSpreadsheet": 556.0,
+          "pythonExact": "556",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E45",
+          "observedSpreadsheet": 115.0,
+          "pythonExact": "115",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E47",
+          "observedSpreadsheet": 0.0260869565217391,
+          "pythonExact": "3/115",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E49",
+          "observedSpreadsheet": 10.5,
+          "pythonExact": "21/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E48",
+          "observedSpreadsheet": -0.739130434782609,
+          "pythonExact": "-17/23",
+          "absoluteTolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "variant": "mixed",
+      "case": 3,
+      "controls": {},
+      "nativeExitCode": 0,
+      "xlsxSha256": "93a84d9e02686cccc32adbb0b3105954756ea036777d20f4e6b0b3b689ab6162",
+      "formulaSha256": "4a865b85fa0f3427b78c3d509d8ae9d49dea356a0e2e3c027fde844bef3df18c",
+      "formulaCount": 153,
+      "checks": [
+        {
+          "cell": "Forecast!C14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C32",
+          "observedSpreadsheet": -8.0,
+          "pythonExact": "-8",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C41",
+          "observedSpreadsheet": 481.0,
+          "pythonExact": "481",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C47",
+          "observedSpreadsheet": -0.0761904761904762,
+          "pythonExact": "-8/105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C49",
+          "observedSpreadsheet": 20.5,
+          "pythonExact": "41/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C48",
+          "observedSpreadsheet": -1.76190476190476,
+          "pythonExact": "-37/21",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D24",
+          "observedSpreadsheet": 14.0,
+          "pythonExact": "14",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D32",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D41",
+          "observedSpreadsheet": 472.0,
+          "pythonExact": "472",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D47",
+          "observedSpreadsheet": 0.00952380952380953,
+          "pythonExact": "1/105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D49",
+          "observedSpreadsheet": 11.5,
+          "pythonExact": "23/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D48",
+          "observedSpreadsheet": -0.904761904761905,
+          "pythonExact": "-19/21",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E14",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E32",
+          "observedSpreadsheet": 3.0,
+          "pythonExact": "3",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E41",
+          "observedSpreadsheet": 454.0,
+          "pythonExact": "454",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E47",
+          "observedSpreadsheet": 0.0285714285714286,
+          "pythonExact": "1/35",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E49",
+          "observedSpreadsheet": 9.5,
+          "pythonExact": "19/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E48",
+          "observedSpreadsheet": -0.714285714285714,
+          "pythonExact": "-5/7",
+          "absoluteTolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "variant": "zero_buyer_income",
+      "case": 3,
+      "controls": {
+        "buyerIncome": 0
+      },
+      "nativeExitCode": 0,
+      "xlsxSha256": "be89f665d60cff446f15fd52a7ee855c12e4e529d4155ddd8c13fb4b90837323",
+      "formulaSha256": "4a865b85fa0f3427b78c3d509d8ae9d49dea356a0e2e3c027fde844bef3df18c",
+      "formulaCount": 153,
+      "checks": [
+        {
+          "cell": "Forecast!C14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C32",
+          "observedSpreadsheet": -18.0,
+          "pythonExact": "-18",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C41",
+          "observedSpreadsheet": 481.0,
+          "pythonExact": "481",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C46",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C47",
+          "observedSpreadsheet": -0.171428571428571,
+          "pythonExact": "-6/35",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C49",
+          "observedSpreadsheet": 20.0,
+          "pythonExact": "20",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C48",
+          "observedSpreadsheet": "n.a.",
+          "pythonExact": "n.a.",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D24",
+          "observedSpreadsheet": 14.0,
+          "pythonExact": "14",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D32",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D41",
+          "observedSpreadsheet": 472.0,
+          "pythonExact": "472",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D47",
+          "observedSpreadsheet": 0.00952380952380953,
+          "pythonExact": "1/105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D49",
+          "observedSpreadsheet": 11.5,
+          "pythonExact": "23/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D48",
+          "observedSpreadsheet": -0.904761904761905,
+          "pythonExact": "-19/21",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E14",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E32",
+          "observedSpreadsheet": 3.0,
+          "pythonExact": "3",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E41",
+          "observedSpreadsheet": 454.0,
+          "pythonExact": "454",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E47",
+          "observedSpreadsheet": 0.0285714285714286,
+          "pythonExact": "1/35",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E49",
+          "observedSpreadsheet": 9.5,
+          "pythonExact": "19/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E48",
+          "observedSpreadsheet": -0.714285714285714,
+          "pythonExact": "-5/7",
+          "absoluteTolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "variant": "negative_buyer_income",
+      "case": 3,
+      "controls": {
+        "buyerIncome": -10
+      },
+      "nativeExitCode": 0,
+      "xlsxSha256": "eef9b15d6dbff234eb0dd0734e10d4049e66aec8538360d258432f6dc426f9bb",
+      "formulaSha256": "4a865b85fa0f3427b78c3d509d8ae9d49dea356a0e2e3c027fde844bef3df18c",
+      "formulaCount": 153,
+      "checks": [
+        {
+          "cell": "Forecast!C14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C32",
+          "observedSpreadsheet": -28.0,
+          "pythonExact": "-28",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C41",
+          "observedSpreadsheet": 481.0,
+          "pythonExact": "481",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C46",
+          "observedSpreadsheet": -0.1,
+          "pythonExact": "-1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C47",
+          "observedSpreadsheet": -0.266666666666667,
+          "pythonExact": "-4/15",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C49",
+          "observedSpreadsheet": 19.5,
+          "pythonExact": "39/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C48",
+          "observedSpreadsheet": "n.a.",
+          "pythonExact": "n.a.",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D24",
+          "observedSpreadsheet": 14.0,
+          "pythonExact": "14",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D32",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D41",
+          "observedSpreadsheet": 472.0,
+          "pythonExact": "472",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D47",
+          "observedSpreadsheet": 0.00952380952380953,
+          "pythonExact": "1/105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D49",
+          "observedSpreadsheet": 11.5,
+          "pythonExact": "23/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D48",
+          "observedSpreadsheet": -0.904761904761905,
+          "pythonExact": "-19/21",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E14",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E32",
+          "observedSpreadsheet": 3.0,
+          "pythonExact": "3",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E41",
+          "observedSpreadsheet": 454.0,
+          "pythonExact": "454",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E47",
+          "observedSpreadsheet": 0.0285714285714286,
+          "pythonExact": "1/35",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E49",
+          "observedSpreadsheet": 9.5,
+          "pythonExact": "19/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E48",
+          "observedSpreadsheet": -0.714285714285714,
+          "pythonExact": "-5/7",
+          "absoluteTolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "variant": "changed_synergy",
+      "case": 3,
+      "controls": {
+        "synergy": 12
+      },
+      "nativeExitCode": 0,
+      "xlsxSha256": "b550c9b78c1be49fa7d9191bceb7c9063ffd1f5b4d6fab966fd02be65eac783f",
+      "formulaSha256": "4a865b85fa0f3427b78c3d509d8ae9d49dea356a0e2e3c027fde844bef3df18c",
+      "formulaCount": 153,
+      "checks": [
+        {
+          "cell": "Forecast!C14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C32",
+          "observedSpreadsheet": 2.0,
+          "pythonExact": "2",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C41",
+          "observedSpreadsheet": 491.0,
+          "pythonExact": "491",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C47",
+          "observedSpreadsheet": 0.0190476190476191,
+          "pythonExact": "2/105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C49",
+          "observedSpreadsheet": 20.5,
+          "pythonExact": "41/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C48",
+          "observedSpreadsheet": -0.80952380952381,
+          "pythonExact": "-17/21",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D24",
+          "observedSpreadsheet": 14.0,
+          "pythonExact": "14",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D32",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D41",
+          "observedSpreadsheet": 482.0,
+          "pythonExact": "482",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D47",
+          "observedSpreadsheet": 0.00952380952380953,
+          "pythonExact": "1/105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D49",
+          "observedSpreadsheet": 11.5,
+          "pythonExact": "23/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D48",
+          "observedSpreadsheet": -0.904761904761905,
+          "pythonExact": "-19/21",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E14",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E32",
+          "observedSpreadsheet": 3.0,
+          "pythonExact": "3",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E41",
+          "observedSpreadsheet": 464.0,
+          "pythonExact": "464",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E47",
+          "observedSpreadsheet": 0.0285714285714286,
+          "pythonExact": "1/35",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E49",
+          "observedSpreadsheet": 9.5,
+          "pythonExact": "19/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E48",
+          "observedSpreadsheet": -0.714285714285714,
+          "pythonExact": "-5/7",
+          "absoluteTolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "variant": "changed_fair_value",
+      "case": 3,
+      "controls": {
+        "fairValue": 101
+      },
+      "nativeExitCode": 0,
+      "xlsxSha256": "950a18194ad7c1f5c426e425c26371b46877730ec631a07faae18367018ec095",
+      "formulaSha256": "4a865b85fa0f3427b78c3d509d8ae9d49dea356a0e2e3c027fde844bef3df18c",
+      "formulaCount": 153,
+      "checks": [
+        {
+          "cell": "Forecast!C14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C24",
+          "observedSpreadsheet": 14.0,
+          "pythonExact": "14",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C32",
+          "observedSpreadsheet": -9.0,
+          "pythonExact": "-9",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C41",
+          "observedSpreadsheet": 481.0,
+          "pythonExact": "481",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C47",
+          "observedSpreadsheet": -0.0857142857142857,
+          "pythonExact": "-3/35",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C49",
+          "observedSpreadsheet": 21.5,
+          "pythonExact": "43/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C48",
+          "observedSpreadsheet": -1.85714285714286,
+          "pythonExact": "-13/7",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D32",
+          "observedSpreadsheet": 2.0,
+          "pythonExact": "2",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D41",
+          "observedSpreadsheet": 472.0,
+          "pythonExact": "472",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D47",
+          "observedSpreadsheet": 0.0190476190476191,
+          "pythonExact": "2/105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D49",
+          "observedSpreadsheet": 10.5,
+          "pythonExact": "21/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D48",
+          "observedSpreadsheet": -0.80952380952381,
+          "pythonExact": "-17/21",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E14",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E24",
+          "observedSpreadsheet": 14.0,
+          "pythonExact": "14",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E32",
+          "observedSpreadsheet": 2.0,
+          "pythonExact": "2",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E41",
+          "observedSpreadsheet": 454.0,
+          "pythonExact": "454",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E47",
+          "observedSpreadsheet": 0.0190476190476191,
+          "pythonExact": "2/105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E49",
+          "observedSpreadsheet": 10.5,
+          "pythonExact": "21/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E48",
+          "observedSpreadsheet": -0.80952380952381,
+          "pythonExact": "-17/21",
+          "absoluteTolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "variant": "changed_book_value",
+      "case": 3,
+      "controls": {
+        "bookValue": 61
+      },
+      "nativeExitCode": 0,
+      "xlsxSha256": "99331658f6297d037342dc19e71b1907a5701766454740645f9aa24a1b123f0c",
+      "formulaSha256": "4a865b85fa0f3427b78c3d509d8ae9d49dea356a0e2e3c027fde844bef3df18c",
+      "formulaCount": 153,
+      "checks": [
+        {
+          "cell": "Forecast!C14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C32",
+          "observedSpreadsheet": -8.0,
+          "pythonExact": "-8",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C41",
+          "observedSpreadsheet": 481.0,
+          "pythonExact": "481",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C47",
+          "observedSpreadsheet": -0.0761904761904762,
+          "pythonExact": "-8/105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C49",
+          "observedSpreadsheet": 20.5,
+          "pythonExact": "41/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C48",
+          "observedSpreadsheet": -1.76190476190476,
+          "pythonExact": "-37/21",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D32",
+          "observedSpreadsheet": 2.0,
+          "pythonExact": "2",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D41",
+          "observedSpreadsheet": 472.0,
+          "pythonExact": "472",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D47",
+          "observedSpreadsheet": 0.0190476190476191,
+          "pythonExact": "2/105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D49",
+          "observedSpreadsheet": 10.5,
+          "pythonExact": "21/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D48",
+          "observedSpreadsheet": -0.80952380952381,
+          "pythonExact": "-17/21",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E14",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E24",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E32",
+          "observedSpreadsheet": 3.0,
+          "pythonExact": "3",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E41",
+          "observedSpreadsheet": 454.0,
+          "pythonExact": "454",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E47",
+          "observedSpreadsheet": 0.0285714285714286,
+          "pythonExact": "1/35",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E49",
+          "observedSpreadsheet": 9.5,
+          "pythonExact": "19/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E48",
+          "observedSpreadsheet": -0.714285714285714,
+          "pythonExact": "-5/7",
+          "absoluteTolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "variant": "half_even_ties",
+      "case": 3,
+      "controls": {
+        "fairValue": 15,
+        "bookValue": 0,
+        "fairLife": 6,
+        "bookLife": 6
+      },
+      "nativeExitCode": 0,
+      "xlsxSha256": "9455d1759e5f4410ea7e1b3fc0d2184fb4e7dbadbba58780373b98d957fc48a5",
+      "formulaSha256": "4a865b85fa0f3427b78c3d509d8ae9d49dea356a0e2e3c027fde844bef3df18c",
+      "formulaCount": 153,
+      "checks": [
+        {
+          "cell": "Forecast!C14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C24",
+          "observedSpreadsheet": 2.0,
+          "pythonExact": "2",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C32",
+          "observedSpreadsheet": 3.0,
+          "pythonExact": "3",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C41",
+          "observedSpreadsheet": 481.0,
+          "pythonExact": "481",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!C45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C47",
+          "observedSpreadsheet": 0.0285714285714286,
+          "pythonExact": "1/35",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C49",
+          "observedSpreadsheet": 9.5,
+          "pythonExact": "19/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!C48",
+          "observedSpreadsheet": -0.714285714285714,
+          "pythonExact": "-5/7",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D14",
+          "observedSpreadsheet": 1.0,
+          "pythonExact": "1",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D24",
+          "observedSpreadsheet": 3.0,
+          "pythonExact": "3",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D32",
+          "observedSpreadsheet": 12.0,
+          "pythonExact": "12",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D41",
+          "observedSpreadsheet": 472.0,
+          "pythonExact": "472",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!D45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D47",
+          "observedSpreadsheet": 0.114285714285714,
+          "pythonExact": "4/35",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D49",
+          "observedSpreadsheet": 0.5,
+          "pythonExact": "1/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!D48",
+          "observedSpreadsheet": 0.142857142857143,
+          "pythonExact": "1/7",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E14",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E24",
+          "observedSpreadsheet": 3.0,
+          "pythonExact": "3",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E32",
+          "observedSpreadsheet": 13.0,
+          "pythonExact": "13",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E41",
+          "observedSpreadsheet": 454.0,
+          "pythonExact": "454",
+          "absoluteTolerance": 0
+        },
+        {
+          "cell": "Forecast!E45",
+          "observedSpreadsheet": 105.0,
+          "pythonExact": "105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E46",
+          "observedSpreadsheet": 0.1,
+          "pythonExact": "1/10",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E47",
+          "observedSpreadsheet": 0.123809523809524,
+          "pythonExact": "13/105",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E49",
+          "observedSpreadsheet": -0.5,
+          "pythonExact": "-1/2",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E50",
+          "observedSpreadsheet": 0.0,
+          "pythonExact": "0",
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "cell": "Forecast!E48",
+          "observedSpreadsheet": 0.238095238095238,
+          "pythonExact": "5/21",
+          "absoluteTolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "variant": "missing_buyer_income",
+      "case": 3,
+      "controls": {
+        "buyerIncome": null
+      },
+      "nativeExitCode": 0,
+      "xlsxSha256": "31f73302ef1b95001185a05517cd5a1051f7d18c77e35a16325f6c108aefac4b",
+      "formulaSha256": "4a865b85fa0f3427b78c3d509d8ae9d49dea356a0e2e3c027fde844bef3df18c",
+      "formulaCount": 153,
+      "checks": [
+        {
+          "missingInput": "Inputs!C30",
+          "unavailableCells": [
+            "Forecast!C32",
+            "Forecast!C46",
+            "Forecast!C47",
+            "Forecast!C48",
+            "Forecast!C49",
+            "Forecast!C50"
+          ],
+          "independentCashPreserved": [
+            481,
+            454
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Synthetic reference, no market calibration or investment utility",
+    "Full-month closing reference only; leap-year/timing/split coverage remains in Python",
+    "LibreOffice recalculation executed; Microsoft Excel was not executed",
+    "Complete-workload proof unsupported"
+  ]
+}
