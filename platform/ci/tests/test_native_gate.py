@@ -5,6 +5,14 @@ import native_gate
 
 
 class NativeGateTests(unittest.TestCase):
+    def test_owner_gate_counts_distinguish_failures_skips_and_incomplete_logs(self):
+        transcript = ("test_proof (test_adapter.NativeTests.test_proof) ... ok\n"
+                      "test_context (test_adapter.NativeTests.test_context) ... FAIL\n"
+                      "test_key (test_adapter.NativeTests.test_key) ... skipped 'backend missing'\n")
+        self.assertEqual(native_gate.owner_gate_counts(transcript, 3),
+                         {"collected": 3, "passed": 1, "failed": 1, "skipped": 1})
+        self.assertIsNone(native_gate.owner_gate_counts(transcript, 4))
+
     def test_missing_required_implementation_is_blocked_with_zero_collection(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)
