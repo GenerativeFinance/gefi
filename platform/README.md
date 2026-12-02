@@ -37,8 +37,9 @@ The supported container stack is an explicit local demo. See
 Production API startup is blocked until durable repositories and genuine
 verification are implemented; URLs alone do not enable those capabilities.
 
-Container/runtime validation uses Node 24.22.3 (`.node-version`) and pnpm
-10.33.3 (`packageManager`).
+Container, runtime and dependency validation use Node 24.22.3 (`.node-version`)
+and pnpm 10.33.3 (`packageManager`). See the
+[dependency inventory, release policy and upgrade evidence](security/dependency-advisories.md).
 
 ```bash
 cd platform
