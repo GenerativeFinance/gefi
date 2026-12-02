@@ -103,7 +103,7 @@ def main() -> int:
             const result=await q.json();
             if(!q.ok||result.engine!=='python'||result.metrics.runway_months!==20)throw Error(JSON.stringify(result));
             const v=await fetch('http://verifier:8092/ready');const verifier=await v.json();
-            if(!v.ok||verifier.proofVerification!=='simulation'||verifier.productionReady!==false)throw Error('invalid verifier capability');
+            if(!v.ok||verifier.proofVerification!=='unavailable'||verifier.productionReady!==false)throw Error('invalid verifier capability');
             console.log(JSON.stringify({quant:result,verifier}));
           })().catch(e=>{console.error(e);process.exit(1)});
         """])

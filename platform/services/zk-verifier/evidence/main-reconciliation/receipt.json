@@ -1,0 +1,41 @@
+{
+  "testedSourceRevision": "d4e9fb25712832fc03b286bf0ed2bd44a774c8b6",
+  "mainBaseRevision": "e29445225d6495c235cc6c815e69784c2755ed96",
+  "incorporatedConcurrentPublishedHead": "824173df0e6ecd6e8fcc70e942d9b0353e11a213",
+  "ownerPolicySource": "5a1bcba1519505fad0baf0254354f6690f248f49",
+  "ownerClientSourceUnchanged": true,
+  "runtime": {
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "rustc": "1.100.1",
+    "host": "macOS26.5.2 arm64"
+  },
+  "checks": {
+    "apiMethodsPassed": 35,
+    "apiFilesPassed": 8,
+    "actualRustLoopbackIntegration": true,
+    "apiSkips": 0,
+    "rustMethodsPassed": 3,
+    "rustSkips": 0,
+    "strictLockedClippy": "passed",
+    "apiTypecheck": "passed",
+    "offlineFrozenInstall": "passed"
+  },
+  "serviceProfile": {
+    "mode": "demo required by merged runtime startup guard",
+    "bind": "127.0.0.1:18192",
+    "v1ProofVerification": "unavailable",
+    "productionReady": false
+  },
+  "resolution": "Retained unchanged Session01 strict explicit simulation policy instead of redundant weaker env-only fallback guards; merged nonconflicting runtime/readiness and main changes. Preserved concurrent published readiness-unavailable correction. No new API authorization or persistence implementation.",
+  "draftRationale": "Genuine numeric v2 integration is separate; production transport, persistent keys and application binding remain unsupported.",
+  "limits": "Actual standalone v1 failure/readiness checks only. Does not claim genuine v1 proof verification, PostgreSQL execution, protected aggregation or DP.",
+  "artifacts": {
+    "rust.txt": "f9a1031d063a065ce007a164a7c82010a06410ed5f3a70a0415731124559b91f",
+    "install.txt": "b7199a2f7eb5a02d68094570dc4cd7be0653e2967a8cae0e25954f4eab063695",
+    "build.txt": "74325305d369cf3d15a4d66ac79cc4dd7d3625230976f13c6c1b27132486e6e8",
+    "api.txt": "3dbddce46834f49beec86868fbee27378c0587a21a0ecea08f5e268341c46b71",
+    "types.txt": "dbe33dde15ca7c4b9b0674d1eabd06689a318f196b872fdfd83a99d0b4cd4e7e",
+    "clippy.txt": "418669308f6c6bd3eab7858bab14927ff3f4e6d7478c99683eecf72dc8f88a9b"
+  }
+}

@@ -103,7 +103,7 @@ deployment profile.
 | API `/ready` and configured `/health` | Fresh database `SELECT 1` and identity-checked quant/verifier `/ready` probes; 503 on outage or malformed response |
 | Web `/ready` | Control API readiness through the configured runtime origin; 503 if unavailable or not ready |
 | Quant `/ready` | NumPy computation is available; explicitly demo, `productionReady=false` |
-| Verifier `/ready` | Simulation process is available; `proofVerification=simulation`, `productionReady=false` |
+| Verifier `/ready` | Service is reachable in demo mode, with `proofVerification=unavailable` and `productionReady=false` |
 
 API HTTP/database probes have two-second deadlines. The web proxy has a
 five-second upstream deadline and reports a 503 without falling back to another
