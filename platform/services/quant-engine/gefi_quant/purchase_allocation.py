@@ -91,21 +91,10 @@ def purchase_allocation(config):
             life = integer(asset["usefulLifeMonths"], 1, 600, "usefulLifeMonths")
         else:
             raise NumericalError("UNRESOLVED_USEFUL_LIFE_POLICY", identity)
-        closing = fair
-        rows = []
-        for i in range(horizon):
-            cumulative = round_even(fair * min(i + 1, life), life) if life else 0
-            prior = round_even(fair * min(i, life), life) if life else 0
-            charge = cumulative - prior
-            closing = fair - cumulative
-            charges[i] = checked(charges[i] + charge)
-            rows.append(
-                {
-                    "date": (month(start, i + 1) - timedelta(days=1)).isoformat(),
-                    "chargeMinor": str(charge),
-                    "closingBookMinor": str(closing),
-                }
-            )
+        rows = _asset_schedule(fair, life, start, horizon)
+        closing = int(rows[-1]["closingBookMinor"])
+        for i, row in enumerate(rows):
+            charges[i] = checked(charges[i] + int(row["chargeMinor"]))
         assets.append(
             {
                 "id": identity,
@@ -172,3 +161,18 @@ def purchase_allocation(config):
         ),
         "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values",
     }
+
+
+def _asset_schedule(value, life, start, horizon):
+    rows = []
+    for i in range(horizon):
+        cumulative = round_even(value * min(i + 1, life), life) if life else 0
+        prior = round_even(value * min(i, life), life) if life else 0
+        rows.append(
+            {
+                "date": (month(start, i + 1) - timedelta(days=1)).isoformat(),
+                "chargeMinor": str(cumulative - prior),
+                "closingBookMinor": str(value - cumulative),
+            }
+        )
+    return rows
