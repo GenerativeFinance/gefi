@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import subprocess
 import sys
 import tempfile
@@ -27,11 +28,24 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def owner_gate_counts(transcript, methods):
+    outcomes = re.findall(r"^test_[^\r\n]+ \.\.\. (ok|FAIL|ERROR|skipped[^\r\n]*|expected failure|unexpected success)$",
+                          transcript, re.MULTILINE)
+    if type(methods) is not int or methods < 0 or len(outcomes) != methods:
+        return None
+    passed = outcomes.count("ok")
+    skipped = sum(outcome.startswith("skipped") or outcome == "expected failure" for outcome in outcomes)
+    return {"collected": methods, "passed": passed, "failed": methods - passed - skipped, "skipped": skipped}
+
+
 def run(candidate, upstream, wheels, fixture_output):
     native = candidate / "services/zk-prover/fzkml"
+    cli = native.parent / "prove.py"
     checks = []
-    if not all((native / name).is_file() for name in ("build.py", "test_adapter.py", "run_fixture.py", "upstream.lock.json")):
-        return [{"name": "required-native-implementation", "status": "blocked", "counts": {"collected": 0, "passed": 0, "failed": 0, "skipped": 0}, "reason": "Session 04 implementation is absent from this exact candidate."}], {}
+    required = ("build.py", "test_adapter.py", "test_context_boundaries.py", "test_cli_boundary.py", "run_fixture.py",
+                "required_native_gate.py", "upstream.lock.json")
+    if not cli.is_file() or not all((native / name).is_file() for name in required):
+        return [{"name": "required-native-implementation", "status": "blocked", "counts": {"collected": 0, "passed": 0, "failed": 0, "skipped": 0}, "reason": "Session 04 adapter, context regressions and prover CLI are required on this candidate."}], {}
     pin = json.loads((native / "upstream.lock.json").read_text())
     receipt_file = wheels / "build-provenance.json"
     if not receipt_file.is_file():
@@ -56,36 +70,40 @@ def run(candidate, upstream, wheels, fixture_output):
         checks.append({"name": "native-wheel-install", "status": "failed", "counts": None})
         return checks, {}
     with tempfile.TemporaryDirectory(prefix="gefi-native-counts-") as temporary:
-        result_path = Path(temporary) / "tests.json"
-        code = """import json,sys,unittest
-from pathlib import Path
-native=Path(sys.argv[1]);sys.path.insert(0,str(native))
-suite=unittest.defaultTestLoader.discover(str(native),pattern='test_adapter.py',top_level_dir=str(native))
-r=unittest.TextTestRunner(verbosity=2).run(suite)
-failed=len(r.failures)+len(r.errors)+len(r.unexpectedSuccesses)
-skipped=len(r.skipped)+len(r.expectedFailures)
-Path(sys.argv[2]).write_text(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,failed=failed,skipped=skipped)))
-sys.exit(0 if r.wasSuccessful() and r.testsRun and not skipped else 1)
-"""
-        exit_code = command([sys.executable, "-c", code, str(native), str(result_path)], candidate)
-        counts = json.loads(result_path.read_text()) if result_path.is_file() else {"collected": 0, "passed": 0, "failed": 0, "skipped": 0}
-        passed = exit_code == 0 and counts["collected"] > 0 and counts["passed"] == counts["collected"] and not counts["skipped"]
-        checks.append({"name": "required-native-adapter-tests", "status": "passed" if passed else "failed", "counts": counts, "exit_code": exit_code})
+        output = Path(temporary) / "required-gate"
+        exit_code = command([sys.executable, str(native / "required_native_gate.py"), "--output", str(output)], candidate, 330)
+        result_path, log_path = output / "gate.json", output / "tests.txt"
+        result = json.loads(result_path.read_text()) if result_path.is_file() else {}
+        transcript = log_path.read_text() if log_path.is_file() else ""
+        print(transcript, end="", flush=True)
+        methods = result.get("testMethods")
+        counts = owner_gate_counts(transcript, methods)
+        passed = (exit_code == result.get("exitCode") == 0 and result.get("researchGate") == "passed"
+                  and result.get("productionIntegration") == "blocked" and counts is not None
+                  and counts["collected"] > 0 and counts["passed"] == counts["collected"])
+        checks.append({"name": "required-native-adapter-tests", "status": "passed" if passed else "failed", "counts": counts,
+                       "exit_code": exit_code, "ownerTestMethods": methods, "ownerLimits": result.get("limits")})
         if not passed:
             return checks, {"wheelSha256": receipt["wheelSha256"]}
     if fixture_output.exists():
         checks.append({"name": "genuine-public-fixture", "status": "failed", "counts": None, "reason": "fixture output must be fresh; previous attempts are retained"})
         return checks, {"wheelSha256": receipt["wheelSha256"]}
     try:
-        fixture_code = command([sys.executable, str(native / "run_fixture.py"), "--output", str(fixture_output)], candidate, 360)
+        fixture_code = command([sys.executable, str(cli), "fzknum-fixture", "--out", str(fixture_output)], candidate, 360)
     except subprocess.TimeoutExpired:
         checks.append({"name": "genuine-public-fixture", "status": "failed", "counts": None, "reason": "native fixture wall deadline exceeded"})
         return checks, {"wheelSha256": receipt["wheelSha256"]}
     observations = {}
     if fixture_code == 0:
         observations = json.loads((fixture_output / "measurements.json").read_text())
-        proof = fixture_output / "proof.bin"
-        successful = bool(observations.get("outcomes")) and all(v is True for v in observations["outcomes"].values()) and proof.stat().st_size == 128 and sha(proof) == observations["proofSha256"]
+        proof, statement = fixture_output / "proof.bin", fixture_output / "statement.bin"
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=candidate, text=True).strip()
+        outcomes = observations.get("outcomes", {})
+        successful = (observations.get("gefiRevision") == revision and observations.get("dirty") is False
+                      and observations.get("upstreamRevision") == pin["revision"] and outcomes.get("genuine_positive") is True
+                      and all(value is True for value in outcomes.values())
+                      and proof.is_file() and proof.stat().st_size == 128 and sha(proof) == observations.get("proofSha256")
+                      and statement.is_file() and statement.stat().st_size == 92 and sha(statement) == observations.get("statementBytesSha256"))
     else:
         successful = False
     checks.append({"name": "genuine-public-fixture", "status": "passed" if successful else "failed", "counts": None, "exit_code": fixture_code,
