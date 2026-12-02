@@ -19,9 +19,9 @@ except ImportError:  # pragma: no cover
 from coordinator import run_round
 
 
-def run_with_flower_or_fallback(num_clients: int = 3) -> dict:
-    """Prefer Flower FedAvg strategy metadata; always execute local slice."""
-    result = run_round(num_clients=num_clients)
+def run_with_flower_or_fallback(num_clients: int = 3, *, simulation: bool = False) -> dict:
+    """Public simulation only; importing Flower does not establish isolation."""
+    result = run_round(num_clients=num_clients, simulation=simulation)
     result["flower_available"] = HAS_FLWR
     if HAS_FLWR:
         result["strategy"] = "flwr.server.strategy.FedAvg"
@@ -33,4 +33,10 @@ def run_with_flower_or_fallback(num_clients: int = 3) -> dict:
 if __name__ == "__main__":
     import json
 
-    print(json.dumps(run_with_flower_or_fallback(), indent=2))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--simulation", action="store_true")
+    args = parser.parse_args()
+    if not args.simulation:
+        parser.error("protected federation unavailable; explicit --simulation required")
+    print(json.dumps(run_with_flower_or_fallback(simulation=True), indent=2))

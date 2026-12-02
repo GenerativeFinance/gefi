@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Institution FL client — local train with clip+DP, emit commitments only."""
+"""Public synthetic client simulation; no privacy/proof/transport assurance."""
 
 from __future__ import annotations
 
@@ -21,7 +21,10 @@ def main() -> None:
     parser.add_argument("--participant-id", required=True)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--model-version-hash", default="0" * 64)
+    parser.add_argument("--simulation", action="store_true", help="public synthetic data only")
     args = parser.parse_args()
+    if not args.simulation:
+        parser.error("participant-local protected adapter unavailable; use --simulation for public fixtures")
 
     rng = np.random.default_rng(args.seed)
     privacy = PrivacyParams()
@@ -32,7 +35,7 @@ def main() -> None:
         x, y, w, b, lr=0.2, clip_norm=privacy.clip_norm, noise_multiplier=privacy.noise_multiplier, rng=rng
     )
     delta = np.concatenate([w, np.array([b])])
-    # Client emits commitment + would send masked bytes to SecAgg service
+    # Fixture fingerprint only. No update or seed is sent to a masking service.
     update_commitment = domain_hash("update", delta.tobytes() + args.participant_id.encode())
     dataset_commitment = domain_hash("dataset", x.tobytes() + y.tobytes())
 
@@ -42,8 +45,11 @@ def main() -> None:
         "update_commitment": update_commitment,
         "dataset_snapshot_commitment": dataset_commitment,
         "clipped": True,
-        "dp_applied": True,
-        "masked_update_b64_len": int(delta.size * 8),  # size metadata only
+        "dp_applied": False,
+        "simulation": True,
+        "proof_verified": False,
+        "differential_privacy": "unavailable",
+        "synthetic_update_bytes": int(delta.size * 8),  # unmasked size metadata only
     }
     print(json.dumps(out, indent=2))
 

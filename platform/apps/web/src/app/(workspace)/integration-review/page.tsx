@@ -1,84 +1,41 @@
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
-import { Icon } from "@/components/m8/icon";
+import { StatePanel } from "@/components/m8/state-panel";
+import audit from "../../../../docs/m8-baseline-audit.json";
 
-// Design source: M8 canvas · D18-Integration
+export const metadata = { title: "Integration review — GeFi" };
+
 export default function IntegrationReviewPage() {
-  return (
-    <Shell active="" crumbs={["Northwind Analytics", "Programme map", "Integration review"]}>
-<div className="ph">
-<div><div className="sec">DESIGN-18 · Integration review</div><h1 style={{marginTop: "6px"}}>Cross-module integration review</h1><p>Both journeys traced end to end across the 19 modules, with the checks actually done and the dependencies still open. Review date Dec 1, 2026.</p></div>
-<div className="acts"><span className="chip wa">Not production-ready: auth, persistence, proofs and execution are absent</span></div>
-</div>
-
-<section className="card" aria-labelledby="h-j1">
-<div className="ch"><h3 id="h-j1">Journey 1 · financial calculation</h3><span className="chip ok">Identities consistent</span></div>
-<div className="tw" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>Step</th><th>Screen</th><th>Objects</th><th>Value carried</th><th>Check</th></tr></thead><tbody>
-<tr><td>Template</td><td><Link href="/models">03 Registry</Link></td><td className="mono">cash-flow/runway@2</td><td>Family: 15 specs</td><td><Icon name="check" size={13} /></td></tr>
-<tr><td>Sourced, versioned assumptions</td><td><Link href="/models/builder">03 Builder</Link></td><td className="mono">ASM-0007 v4</td><td>A-03 6.0% / 2.0%</td><td><Icon name="check" size={13} /></td></tr>
-<tr><td>Calculation graph</td><td><Link href="/models/builder">03 Builder</Link></td><td className="mono">D-01…D-05, O-01/02, C-01/02</td><td>D-04 Jan 2027 = −270,400</td><td><Icon name="check" size={13} /></td></tr>
-<tr><td>Deterministic run</td><td><Link href="/models/builder">03 Builder</Link></td><td className="mono">RUN-2291 · RUN-2292</td><td>Dec 2028 $1,196,313 · cash-out Aug 2028</td><td><Icon name="check" size={13} /></td></tr>
-<tr><td>Scenario compare</td><td><Link href="/scenarios">05 Studio</Link> · <Link href="/evaluation">09 Eval</Link></td><td className="mono">same runs</td><td>Runway 24+ vs 19 · sensitivity row matches</td><td><Icon name="check" size={13} /></td></tr>
-<tr><td>Cited explanation</td><td><Link href="/scenarios">05</Link> · <Link href="/models/builder">03</Link></td><td className="mono">EXP-0031</td><td>Cites A-03, RUN-2291/2292</td><td><Icon name="check" size={13} /></td></tr>
-<tr><td>AI-assisted / human review</td><td><Link href="/governance">13 Queue</Link></td><td className="mono">REV-0061</td><td>Assigned to Tomás Weber, due Dec 3</td><td><Icon name="warn" size={13} /> review screen shown for REV-0058; REV-0061 uses the same layout</td></tr>
-<tr><td>Report & collaboration</td><td><Link href="/reports">14</Link> · <Link href="/collaboration">15</Link></td><td className="mono">RPT-0013 · TSK-0042</td><td>Private until REV-0061</td><td><Icon name="check" size={13} /></td></tr>
-</tbody></table></div>
-</section>
-
-<section className="card" aria-labelledby="h-j2">
-<div className="ch"><h3 id="h-j2">Journey 2 · eligible ML / federated branch</h3><span className="chip ok">Identities consistent</span></div>
-<div className="steps">
-<Link className="stp done" href="/data"><b>1</b>DS-0102 v3 registered</Link><Link className="stp done" href="/federations"><b>2</b>FR-118 simulated · dropout</Link><Link className="stp done" href="/evaluation"><b>3</b>EVAL-0440 AUC 0.781</Link><Link className="stp done" href="/evidence"><b>4</b>Scoped evidence</Link><Link className="stp done" href="/reviews"><b>5</b>REV-0058 decision</Link><Link className="stp done" href="/governance"><b>6</b>GOV-0019 condition</Link><Link className="stp done" href="/deployments"><b>7</b>DEP-009 paper</Link><Link className="stp on" href="/deployments"><b>8</b>INC-0012 monitoring</Link>
-</div>
-<p className="sm mu" style={{marginTop: "10px"}}>FZKML-EX-01 appears only as a standalone example in 00, 04, 07, 08 and 17 — never as proof for MDL-0007 or MDL-0012.</p>
-</section>
-
-<div className="split">
-<section className="card wide" aria-labelledby="h-id">
-<div className="ch"><h3 id="h-id">Metric identities checked against the fixture script</h3></div>
-<div className="tw" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>Value</th><th>Appears in</th><th>Result</th></tr></thead><tbody>
-<tr><td className="mono">Dec 2028 cash $1,196,313</td><td>02 03 05 09 · EXP-0031</td><td><span className="chip ok">Match</span></td></tr>
-<tr><td className="mono">Downside runway 19 months</td><td>03 05 09 17</td><td><span className="chip ok">Match</span></td></tr>
-<tr><td className="mono">Σ NCF downside −6,846,713</td><td>03 reconciliation</td><td><span className="chip ok">= −1,446,713 − 5,400,000</span></td></tr>
-<tr><td className="mono">AUC 0.781 (0.769–0.793), n 12,480</td><td>04 09 11 14</td><td><span className="chip ok">Match</span></td></tr>
-<tr><td className="mono">PF-01 $108,204.00</td><td>12 (holdings sum 95,454 + cash 12,750)</td><td><span className="chip ok">Match</span></td></tr>
-<tr><td className="mono">Provider net $1,840.00</td><td>06 (2,300 − 20% fee)</td><td><span className="chip ok">Match</span></td></tr>
-<tr><td className="mono">Nav counts (reviews 2, cases 1, datasets 4)</td><td>shell vs 01 06 13</td><td><span className="chip ok">Match</span></td></tr>
-<tr><td className="mono">Marketplace facet counts</td><td>11</td><td><span className="chip wa">Fixed during review</span></td></tr>
-</tbody></table></div>
-</section>
-<section className="card nar" aria-labelledby="h-done">
-<div className="ch"><h3 id="h-done">What was actually checked</h3></div>
-<ul className="sm" style={{margin: "0", paddingLeft: "18px", display: "flex", flexDirection: "column", gap: "6px"}}>
-<li>Fixture arithmetic re-run in a script</li>
-<li>Labels: every Verified / paid / live / sent claim searched — none unscoped</li>
-<li>Semantic controls in markup (buttons, links, labels, fieldsets)</li>
-<li>Token contrast pairs computed for text on surfaces</li>
-</ul>
-<span className="sec" style={{display: "block", marginTop: "12px"}}>Not yet tested</span>
-<ul className="sm mu" style={{margin: "6px 0 0", paddingLeft: "18px", display: "flex", flexDirection: "column", gap: "6px"}}>
-<li>Keyboard walk-through in a browser</li>
-<li>200% zoom and screen-reader pass</li>
-<li>Any click behaviour — these are static comps</li>
-</ul>
-</section>
-</div>
-
-<section className="card" aria-labelledby="h-dep">
-<div className="ch"><h3 id="h-dep">Backend contracts still needed (for platform/apps/web)</h3></div>
-<div className="g3 sm">
-<div className="col"><b>Identity & access</b><span className="mu">Sessions, orgs, roles, RBAC enforcement — role selector stays a demo view until then.</span></div>
-<div className="col"><b>Persistence</b><span className="mu">Projects, assumption sets, runs, reviews, decisions as immutable records.</span></div>
-<div className="col"><b>Calculation engine</b><span className="mu">Deterministic graph executor with run IDs and reconciliation output.</span></div>
-<div className="col"><b>Narrative provider</b><span className="mu">Grounded explanation API that only cites supplied run values.</span></div>
-<div className="col"><b>FL coordinator & connectors</b><span className="mu">Real participant status, rounds, quorum; secure aggregation later.</span></div>
-<div className="col"><b>Proof integration</b><span className="mu">Named statements, verifier version, artifact digests — none today.</span></div>
-<div className="col"><b>Messaging</b><span className="mu">Invites, report delivery, notices — currently previews.</span></div>
-<div className="col"><b>Payments & payouts</b><span className="mu">Licences, pledges, provider earnings — demo records only.</span></div>
-<div className="col"><b>Paper execution engine</b><span className="mu">Order lifecycle and fills; live stays unavailable.</span></div>
-</div>
-</section>
-
-    </Shell>
-  );
+  return <Shell active="" crumbs={["Northwind Analytics", "Programme map", "Integration review"]}>
+    <div className="ph"><div><h1>Integration review</h1><p>What works, what is a fixture, and what still needs a service. The financial and ML journeys remain demo workflows.</p></div><span className="chip wa">Integration incomplete</span></div>
+    <StatePanel title="Current interaction boundary" action={{ href: "/models/builder", label: "Inspect the fixture calculation" }}>
+      Shared navigation and registry filtering work locally. The cash-flow Builder validates inputs and creates immutable browser-memory snapshots used by Scenario Studio, Evaluation, review/governance drafts and a real local JSON download. Baseline RUN-2291, downside RUN-2292 and the 8% upside are fixture snapshots. Marketplace discovery, paper rebalance proposals, collaboration/funding drafts, task guides and deployment/admin previews now work locally; consequential service actions remain unavailable. No M8 page submits a service request, saves a server model, records approval or sends a message.
+    </StatePanel>
+    <section className="card col"><h2 className="b">Current interaction map</h2><p className="sm">Financial: typed registry → validated local run → scenario comparison → cited explanation → unsubmitted review/governance draft → actual local JSON download. ML: exact metadata version → purpose/schema/freshness checks → blocked federation quorum → scoped envelope inspection without verification. Supporting modules retain only local drafts or read-only capability previews.</p><p className="sm mu">All work is browser-memory demo behavior. No service mutations, recorded approval, entitlement, raw-data upload, cryptographic verification, messaging or live execution are connected. Reload/restart persistence remains blocked on backend contracts.</p></section>
+    <section className="card col"><h2 className="b">Retrievable source records</h2>
+      <Link href="/workspace">Look up a calculation in the local development API</Link>
+      <Link href="/evaluation/runway-reference">Read Session 03’s observed GF-M38 cases</Link>
+      <Link href="/evidence#scalar-heading">Compare the standalone scalar statement digest</Link>
+    </section>
+    <section className="card" aria-labelledby="audit-heading"><div className="ch"><h2 id="audit-heading" className="b">Baseline audit of PR #215</h2><span className="tag">ba4af640</span></div>
+      <p className="sm mu">Static source inventory of {audit.routes.length} routes before Session 05 changes: {audit.routes.reduce((n, row) => n + row.placeholderLinks, 0)} placeholder links, {audit.routes.reduce((n, row) => n + row.buttons, 0)} buttons and zero service calls. Counts exclude the shared shell and do not establish click behavior. Open a module to inspect its demo states.</p>
+      <div className="tw"><table className="tbl"><caption className="sm mu">Baseline false affordances to resolve through the frontend queue</caption><thead><tr><th scope="col">Module</th><th scope="col">Placeholder links</th><th scope="col">Buttons</th><th scope="col">Inputs / selects</th><th scope="col">Service integration</th></tr></thead><tbody>{audit.routes.map(row => <tr key={row.route}><th scope="row"><Link href={row.route}>{row.route}</Link></th><td>{row.placeholderLinks}</td><td>{row.buttons}</td><td>{row.inputsAndSelects}</td><td>Not connected</td></tr>)}</tbody></table></div>
+    </section>
+    <section className="card" aria-labelledby="journey-heading"><h2 id="journey-heading" className="b">Financial journey · PRJ-014 / MDL-0007 v1.3</h2><ol className="col sm">
+      <li><Link href="/models">Registry</Link> → <Link href="/models/builder">sourced assumptions and formula graph</Link>: typed registry filters and bounded local assumption editing work; server creation and formula editing are unavailable.</li>
+      <li>RUN-2291 / RUN-2292 → <Link href="/scenarios">comparison</Link>: new LOCAL-RUN snapshots share exact values through all financial routes. Old reference examples are explicitly collapsed and do not follow selection.</li>
+      <li>EXP-0031 → <Link href="/reviews">review</Link>: the primary financial packet formats cited values from the selected run, without invoking an LLM. Decision drafts stay in memory and do not record approval. The original credit review is a collapsed reference example.</li>
+      <li><Link href="/reports">RPT-0013</Link> → <Link href="/collaboration">collaboration</Link>: selected-run JSON downloads are generated locally with source and unrecorded-review labels. Server artifact retrieval, sharing, invitations and message delivery remain unavailable.</li>
+    </ol></section>
+    <section className="card" aria-labelledby="ml-heading"><h2 id="ml-heading" className="b">ML journey · PRJ-011 / MDL-0012 v0.5</h2><p className="sm mu"><Link href="/data">DS-0102 v3</Link> → <Link href="/federations">FR-118</Link> → <Link href="/evaluation">EVAL-0440</Link> → <Link href="/evidence">evidence</Link> → <Link href="/reviews">REV-0058</Link> → <Link href="/deployments">DEP-009</Link>. All are fixture views; no participant training, verification, deployment or monitoring service is connected. FZKML-EX-01 remains a separate bounded example and proves neither financial model.</p></section>
+    <section className="card" aria-labelledby="dependencies-heading"><h2 id="dependencies-heading" className="b">Backend handoff</h2><div className="tw"><table className="tbl"><caption className="sm mu">Required contracts before production-backed UI can be enabled</caption><thead><tr><th>Capability</th><th>Existing implementation</th><th>Required integration</th></tr></thead><tbody>
+      <tr><th>Identity / persistence</th><td>Control API demo identity and MemoryStore; separate auth Worker</td><td>#58 / #59: authenticated tenant/project scope, durable reads and writes, revoked-session and conflict responses</td></tr>
+      <tr><th>Registry / Builder</th><td>Control API model list/create, scenario create and calculation endpoints; public /workspace calls these directly</td><td>#81 / #82 / #65 / #66: versioned model capabilities, assumption sources, graph execution and immutable run linkage. Fixture growth/period conventions must not be silently mapped to a different engine.</td></tr>
+      <tr><th>Results / explanations</th><td>Typed service contracts; M8 has no result ingestion</td><td>#72 / #73 / #86: immutable manifests and result artifacts; source-bound narrative provider with exact run citations</td></tr>
+      <tr><th>Review / reports</th><td>Fixture review packets, reports and tasks</td><td>#83: version-bound decisions, stale approval invalidation and audit history; authorized report retrieval/export</td></tr>
+      <tr><th>Data / federation / evidence</th><td>Separate engineering services and bounded FZKML adapter work</td><td>#85 / #63 / #74 / #75 / #76: permitted dataset versions, authenticated participants, contextual verification and atomic acceptance</td></tr>
+      <tr><th>Commerce / operations</th><td>Fixture paper orders, licenses, invitations and deployment records</td><td>#71 / #84 / #93: authorized durable state transitions and real receipts before enabling consequential actions</td></tr>
+    </tbody></table></div></section>
+    <StatePanel title="Validation is evidence, not a checklist of green badges" tone="warning" action={{ href: "/design-system", label: "Inspect shared demo states" }}>Fixture arithmetic tests do not verify screen-reader behavior, backend authorization, persistence or financial quality. The checked revision, commands, browser observations and remaining gaps are recorded in the frontend audit documentation and PR. Full assistive-technology validation remains outstanding.</StatePanel>
+  </Shell>;
 }

@@ -117,3 +117,74 @@
 .tbl .mono,.tag,.nw{white-space:nowrap}
 .ch .chip,.acts .chip{white-space:normal;height:auto;min-height:22px;padding-top:3px;padding-bottom:3px}
 .main{overflow-x:clip}
+
+/* Shared shell interaction and reflow contract. */
+.app :is(a,button,summary){-webkit-tap-highlight-color:var(--pris)}
+.app a,.app button:not(:disabled){cursor:pointer}
+.app .skip-link{position:fixed;top:8px;left:8px;z-index:100;background:var(--tx);color:var(--bg);padding:12px;transform:translateY(-200%)}
+.app .skip-link:focus{transform:none}
+.app .ctx{height:auto;min-height:36px;max-width:330px;padding-block:6px;color:var(--tx)}
+.app .ctx span{white-space:normal;overflow-wrap:anywhere}
+.app .ctx:hover,.app .ib:hover{background:var(--s2)}
+.workspace-search{flex:1 1 220px;position:relative;max-width:420px;min-width:0}
+.workspace-search .srch{display:flex;max-width:none}
+.workspace-search .srch:focus-within{outline:2px solid var(--prit);outline-offset:2px}
+.workspace-search input{min-width:0}
+.workspace-search .ib{height:28px;width:28px}
+.search-results{position:absolute;top:42px;left:0;right:0;z-index:20;background:var(--s1);border:1px solid var(--ln2);border-radius:var(--rc);padding:12px;max-height:45vh;overflow:auto}
+.search-results ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.search-results a{display:block;padding:8px;border-radius:var(--rc)}
+.search-results a:hover{background:var(--s2)}
+.navigation-toggle{display:none}
+.crumbs ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
+.crumbs li+li:before{content:'/';padding-right:6px;color:var(--mu2)}
+.app :is(h1,h2,h3,section,main){scroll-margin-block:16px}
+.app :is(th,td){overflow-wrap:anywhere}
+.app caption{text-align:left;padding:10px 12px}
+.app .tw:focus-visible{outline:2px solid var(--prit);outline-offset:2px}
+.app .main{overflow-x:visible;overflow-wrap:anywhere}
+.app .btn:disabled:hover{background:transparent}
+@media(max-width:1100px){.navigation-toggle{display:flex;margin:12px 20px}.side{display:none}.side.expanded{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));width:100%;overflow:visible}.side.expanded h4{display:block;grid-column:1/-1}.main{flex-basis:100%;width:100%}}
+@media(max-width:700px){.workspace-search{order:2;flex-basis:100%;max-width:none}.ctx{flex:1}.app .chip{max-width:100%;height:auto;min-height:22px;white-space:normal}.navigation-toggle{margin:12px 14px}.side.expanded{grid-template-columns:1fr 1fr}.mbar{flex-wrap:wrap;padding-bottom:max(10px,env(safe-area-inset-bottom))}.mbar .btn{white-space:normal;height:auto;min-height:38px}.axes .ax{height:auto;min-height:24px;white-space:normal}}
+/* Prototype controls retain layout without advertising a click action. */
+.seg span{padding:6px 12px;border-radius:7px;color:var(--mu);font-size:13px}
+.seg span.on{background:var(--pri);color:var(--tx);font-weight:600}
+.otabs span{padding:10px 14px;color:var(--mu);font-size:13.5px;border-bottom:2px solid transparent;white-space:nowrap}
+.otabs span.on{color:var(--tx);border-color:var(--prit);font-weight:600}
+.app [aria-disabled="true"]{cursor:default}
+.app .btn[aria-disabled="true"]{opacity:.65;pointer-events:none}
+.app textarea{resize:none;min-height:100px}
+.prototype-boundary{margin:0;padding:8px 20px;border-bottom:1px solid var(--ln);background:var(--s1)}
+@media(max-width:700px){.app .ctx{order:1;flex-basis:100%;max-width:none;justify-content:flex-start}.app .workspace-search{order:2}.top>.sp{min-width:0}}
+/* Real financial/registry form controls remain within their reflow columns. */
+.app form{min-width:0}
+.app form label,.app form .col{min-width:0}
+.app :is(input,select,textarea){min-width:0;max-width:100%}
+.app details>summary{cursor:pointer;font-weight:600}
+.app details[open]>summary{margin-bottom:16px}
+.app .tbl tbody tr[id]{scroll-margin-top:24px}
+.app .tbl{min-width:640px}
+.app .skip-link:not(:focus){clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+.app textarea.btn{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;text-align:left}
+:root{--control-border:#7180AC}
+.app .btn:not(.p):not(:disabled),.app .ctx,.app .ib,.app .srch{border-color:var(--control-border)}
+
+/* Keep long immutable identifiers readable at narrow widths and native zoom. */
+.app .main { overflow-wrap: anywhere; }
+.app select.btn { max-width: 100%; min-width: 0; }
+.app .report-dialog {
+  margin: auto;
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: #f1f3fc;
+  background: #14192c;
+  border: 1px solid #7180ac;
+  border-radius: 0.75rem;
+}
+.app .report-dialog > * + * { margin-top: 0.75rem; }
+.app .report-dialog::backdrop { background: rgb(5 8 18 / 80%); }
+
+.app .wrap-json { white-space: pre-wrap; overflow-wrap: anywhere; }

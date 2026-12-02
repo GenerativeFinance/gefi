@@ -13,6 +13,7 @@ import {
   type PrivacyBudgetState,
 } from "./privacy-budget.js";
 import { verifyClientUpdateProof, verifyAggregationProof } from "./zk-verify-client.js";
+import type { Readiness } from "./readiness.js";
 
 export type AppEnv = {
   Variables: {
@@ -21,8 +22,9 @@ export type AppEnv = {
   };
 };
 
-export function createApp(store: MemoryStore = createMemoryStore()) {
+export function createApp(store: MemoryStore = createMemoryStore(), checkReadiness?: () => Promise<Readiness>) {
   const budgets = new Map<string, PrivacyBudgetState>();
+  const verificationPolicy = { allowSimulation: process.env.GEFI_MODE === "demo" };
   const app = new Hono<AppEnv>();
 
   app.use("*", cors({ origin: ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"] }));
@@ -32,7 +34,17 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
     await next();
   });
 
-  app.get("/health", (c) => c.json({ ok: true, service: "gefi-api", privacyClaim: PUBLIC_PRIVACY_CLAIM }));
+  app.get("/live", (c) => c.json({ ok: true, service: "gefi-api" }));
+  app.get("/health", async (c) => {
+    if (!checkReadiness) return c.json({ ok: true, service: "gefi-api", privacyClaim: PUBLIC_PRIVACY_CLAIM });
+    const result = await checkReadiness();
+    return c.json({ ...result, privacyClaim: PUBLIC_PRIVACY_CLAIM }, result.ok ? 200 : 503);
+  });
+  app.get("/ready", async (c) => {
+    if (!checkReadiness) return c.json({ ok: false, error: "runtime_not_configured" }, 503);
+    const result = await checkReadiness();
+    return c.json(result, result.ok ? 200 : 503);
+  });
 
   // --- Auth stub (Phase 1: bearer demo token; gefi-auth Worker replaces this) ---
   app.get("/v1/auth/me", (c) => {
@@ -271,8 +283,6 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
     if (!canSpend(budget, eps)) {
       return c.json({ error: "privacy_budget_exhausted" }, 403);
     }
-    spendEpsilon(budget, eps);
-
     const participantSetHash = createHash("sha256")
       .update(updates.map((u) => u.participantId).sort().join("|"))
       .digest("hex");
@@ -286,7 +296,16 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
       cohortSize: updates.length,
       minCohortSize: round.minCohortSize,
       modelVersionHash: round.modelVersionHash,
-    });
+    }, verificationPolicy);
+    if (!aggProof.verified) {
+      if (aggProof.detail.startsWith("verifier_")) {
+        return c.json({ error: "verification_unavailable" }, 503);
+      }
+      return c.json({ error: "proof_not_verified" }, 422);
+    }
+    if (round.status !== "enrolling") return c.json({ error: "round_closed" }, 409);
+    if (!canSpend(budget, eps)) return c.json({ error: "privacy_budget_exhausted" }, 403);
+    spendEpsilon(budget, eps);
 
     const proof = {
       id: randomUUID(),
@@ -340,7 +359,12 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
     }).strict().safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ schemaVersion: CONTRACT_VERSION, error: { code: "invalid_payload", message: "invalid proof verification request" } }, 422);
     const body = parsed.data;
-    if (body.kind === "client_update") return c.json(await verifyClientUpdateProof({ publicInputsHash: body.publicInputsHash, proofUri: body.proofUri }));
+    if (body.kind === "client_update") {
+      return c.json(await verifyClientUpdateProof({
+        publicInputsHash: body.publicInputsHash,
+        proofUri: body.proofUri,
+      }, verificationPolicy));
+    }
     const round = store.trainingRounds.find((r) => r.id === roundId);
     if (!round) return c.json({ error: "not_found" }, 404);
     const cohortSize = store.clientUpdates.filter((u) => u.roundId === roundId).length;
@@ -352,7 +376,7 @@ export function createApp(store: MemoryStore = createMemoryStore()) {
       minCohortSize: round.minCohortSize,
       modelVersionHash: round.modelVersionHash,
       proofUri: body.proofUri,
-    });
+    }, verificationPolicy);
     return c.json(result);
   });
 

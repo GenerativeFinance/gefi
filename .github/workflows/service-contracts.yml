@@ -5,10 +5,13 @@ on:
   push:
     branches: [main]
     paths: ["platform/**", ".github/workflows/service-contracts.yml"]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   contracts:
+    env:
+      GEFI_MODE: demo
     runs-on: ubuntu-latest
     defaults:
       run:

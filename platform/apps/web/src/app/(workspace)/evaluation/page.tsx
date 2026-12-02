@@ -1,17 +1,25 @@
+import { FinancialJourney } from "@/components/m8/financial-journey";
+export const metadata = {"title": "Evaluation \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 
 // Design source: M8 canvas · D09-Evaluation
-export default function EvaluationPage() {
+export default async function EvaluationPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
+  const params=await searchParams;
+  const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : undefined;
   return (
-    <Shell active="eval" crumbs={["Northwind Analytics", "Experiments", "Evaluation"]}>
+    <Shell project="Atlas Runway Plan" active="eval" crumbs={["Northwind Analytics", "Experiments", "Evaluation"]}>
 <div className="ph">
 <div><h1>Evaluation</h1><p>Pick the protocol that fits the model class. Each result binds to an immutable run with its data, configuration and runtime mode.</p></div>
-<div className="acts"><button className="btn p" type="button">New evaluation</button></div>
+<div className="acts"><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">New evaluation</button></div>
 </div>
-<div className="seg" role="tablist" aria-label="Evaluation type"><a className="on" href="#fin">Financial validation</a><a href="#pred">Predictive</a><a href="#bt">Strategy backtest</a><a href="#gen">Generative</a></div>
 
+<p><Link className="btn" href="/evaluation/runway-reference">Inspect recorded GF-M38 numerical cases</Link></p>
+<FinancialJourney view="evaluation" runId={value("run")} modelId={value("model")} source={value("source")} />
+<details className="card col"><summary>Original static M8 reference example · not the selected run</summary>
+<nav className="seg" aria-label="Evaluation reference examples"><a href="#fin">Financial validation</a><a href="#pred">Predictive</a><a href="#bt">Strategy backtest</a><a href="#gen">Generative</a></nav>
+<p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <section className="card" id="fin" aria-labelledby="h-fin">
 <div className="ch"><h3 id="h-fin">Financial validation · MDL-0007 v1.3 · RUN-2291 / RUN-2292</h3><div className="row"><span className="chip inf">Deterministic</span><span className="chip sim">Simulated engine</span><span className="xs mu2">No accuracy score or train/test split applies</span></div></div>
 <div className="split">
@@ -93,10 +101,11 @@ export default function EvaluationPage() {
 <div className="st"><span className="chip inf">Running</span><div className="bar"><i style={{width: "60%"}}></i></div><p>Fold 3 of 5 · simulated</p></div>
 <div className="st warn"><span className="chip wa">Stale</span><h4>Model changed to v0.6-draft</h4><p>EVAL-0440 still describes v0.5 only.</p></div>
 <div className="st"><span className="chip">Missing benchmark</span><h4>No benchmark series selected</h4><p>Relative metrics shown as —.</p></div>
-<div className="st err"><span className="chip bad">Failed</span><h4>Out of memory in fold 2</h4><p>No metrics recorded. <a href="#">Retry</a></p></div>
+<div className="st err"><span className="chip bad">Failed</span><h4>Out of memory in fold 2</h4><p>No metrics recorded. <span  aria-disabled="true" title="Prototype only — this interaction is not connected">Retry</span></p></div>
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }
