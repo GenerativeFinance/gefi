@@ -83,3 +83,15 @@ simulation. The standalone branch passed20API/live methods,3Rust methods and
 API typechecking on1a46b5a; evidence is in `evidence/standalone-api-adoption`.
 This resolves the stale standalone CI expectation rather than changing a draft
 flag or enabling stub success. Genuine numeric v2 remains the additive PR231.
+
+
+### Current-main reconciliation
+
+`evidence/main-reconciliation/receipt.json` records the exact source and base
+including the concurrent published824173d fix. All35API tests across8files
+passed, including actual loopback v1 HTTP and readiness checks, alongside3Rust
+methods, strict locked Clippy and API typechecking. The strict Session01 client
+policy remains byte-identical to5a1bcba. Merged runtime startup requires explicit
+demo mode; v1 readiness reports proof verification unavailable and production
+not ready. This evidence does not promote v1 to genuine verification. The PR
+stays draft pending the separately documented production integration requirements.
