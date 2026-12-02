@@ -170,7 +170,7 @@ def contracts():
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    env = {**os.environ, "ZK_VERIFIER_BIND": f"127.0.0.1:{port}"}
+    env = {**os.environ, "GEFI_MODE": "demo", "ZK_VERIFIER_BIND": f"127.0.0.1:{port}"}
     with tempfile.TemporaryFile() as log:
         process = subprocess.Popen([str(ROOT / "services/zk-verifier/target/debug/gefi-zk-verifier")], env=env, stdout=log, stderr=log)
         try:
