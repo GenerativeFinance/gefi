@@ -1,33 +1,88 @@
+name: gefi-demo
+
+# Explicit local simulation. Production API/quant/verifier startup is guarded
+# until durable repositories and genuine verification are implemented.
 services:
   postgres:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: gefi
-      POSTGRES_PASSWORD: gefi
+      POSTGRES_PASSWORD: gefi_demo_only
       POSTGRES_DB: gefi
-    ports:
-      - "5432:5432"
     volumes:
       - gefi_pg:/var/lib/postgresql/data
-
-  api:
-    build:
-      context: ..
-      dockerfile: infra/docker/Dockerfile.api
-    environment:
-      PORT: "8787"
-      DATABASE_URL: postgres://gefi:gefi@postgres:5432/gefi
-    ports:
-      - "8787:8787"
-    depends_on:
-      - postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gefi -d gefi"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
 
   quant:
     build:
-      context: ../services/quant-engine
-      dockerfile: ../../infra/docker/Dockerfile.quant
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.quant
+    environment:
+      GEFI_MODE: demo
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/ready', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  verifier:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.verifier
+    environment:
+      GEFI_MODE: demo
+      ZK_VERIFIER_BIND: 0.0.0.0:8092
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--max-time", "2", "http://127.0.0.1:8092/ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.api
+    environment:
+      NODE_ENV: production
+      GEFI_MODE: demo
+      PORT: "8787"
+      DATABASE_URL: postgres://gefi:gefi_demo_only@postgres:5432/gefi
+      QUANT_ENGINE_URL: http://quant:8090
+      ZK_VERIFIER_URL: http://verifier:8092
     ports:
-      - "8090:8090"
+      - "127.0.0.1:${GEFI_API_PORT:-8787}:8787"
+    depends_on:
+      postgres: { condition: service_healthy }
+      quant: { condition: service_healthy }
+      verifier: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.web
+    environment:
+      NODE_ENV: production
+      GEFI_MODE: demo
+      API_INTERNAL_URL: http://api:8787
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "127.0.0.1:${GEFI_WEB_PORT:-3000}:3000"
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 6s
+      retries: 20
 
 volumes:
   gefi_pg:

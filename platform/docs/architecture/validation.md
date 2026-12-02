@@ -84,3 +84,18 @@ D-01 individual maintainers; D-02 production hosts/regions/DNS window;
 D-03 canonical identity and account linking; D-04 artifact storage/access/retention;
 D-05 generation-specific slug/ID collisions and retirement; D-06 real participant
 administration/isolation/transport. See task owners and safe states in the backlog.
+
+## PR #214 merge validation
+
+Main `0043cbc` includes the new Cloudflare auth Worker and accepted Python
+service-contract adapter. Merging that tree into the runtime-configuration PR
+exposed two inventory omissions. Both boundaries are now listed using the
+existing MIG-03/MIG-04 roles and migration decisions; no runtime ownership or
+service contract is redefined. The inventory validator passes with 51 boundaries,
+31 contracts, 407 source routes, 92 root model pages and five canonical pages.
+The earlier 49-boundary observations above remain historical evidence.
+
+The merge keeps main's ES2022 web compiler target for the accepted BigInt
+contracts, explicit GEFI_MODE/runtime API configuration, and the warning that
+PostgreSQL readiness is not durable MemoryStore persistence. No DNS or production
+cutover is performed by resolving these conflicts.
