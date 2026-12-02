@@ -61,7 +61,10 @@ is historical and must not be carried forward as a current failed result without
 rerunning it. #212 and #214 remain open; their dependency/runtime work is preserved.
 
 Manual tier `genuine` (also required by `release`) runs the actual Session 04
-builder/test/fixture when present in the selected candidate. It uses the separate
+builder, bounded regression runner and public prover CLI in the selected candidate.
+The runner requires the context and CLI suites from the merged #221/#222 stack.
+It verifies both retained artifact digests and the source revision reported by the
+prover. It uses the separate
 upstream Python 3.11.14 / Rust 1.85.1 / uv 0.9.11 / maturin 1.8.3 CPU profile, not
 GeFi's newer Rust profile. Missing implementation/wheel, zero tests, skips or
 unavailable backend fail. No fixture bytes or keys are replaced by mocks. Only a
