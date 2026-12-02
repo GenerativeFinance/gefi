@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/lib/m8/fixtures.test.mjs"
+    "test": "node --test src/lib/m8/fixtures.test.mjs",
+    "test:runtime": "node --test scripts/runtime-config.test.mjs"
   },
   "dependencies": {
     "@gefi/schemas": "workspace:*",

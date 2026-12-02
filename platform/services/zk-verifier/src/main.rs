@@ -56,6 +56,10 @@ async fn verify_agg(payload: Result<Json<Value>, JsonRejection>) -> Response {
 fn app() -> Router {
     Router::new()
         .route("/health", axum::routing::get(|| async { "ok" }))
+        .route("/ready", axum::routing::get(|| async {
+            Json(json!({"ok": true, "service": "gefi-zk-verifier", "mode": "demo",
+                "proofVerification": "simulation", "productionReady": false}))
+        }))
         .route("/v1/verify/client-update", post(verify_client))
         .route("/v1/verify/aggregation", post(verify_agg))
         .layer(DefaultBodyLimit::max(16 * 1024))
@@ -63,6 +67,10 @@ fn app() -> Router {
 }
 #[tokio::main]
 async fn main() {
+    if std::env::var("GEFI_MODE").as_deref() != Ok("demo") {
+        eprintln!("GEFI_MODE=demo is required: this verifier simulates proof checks; genuine production verification is not implemented (#75)");
+        std::process::exit(1);
+    }
     let addr = std::env::var("ZK_VERIFIER_BIND").unwrap_or_else(|_| "0.0.0.0:8092".into());
     let listener = tokio::net::TcpListener::bind(&addr).await.expect("bind");
     eprintln!("gefi-zk-verifier listening on {addr}");
