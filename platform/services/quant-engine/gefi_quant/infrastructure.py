@@ -95,7 +95,12 @@ def infrastructure(c):
         if b == end:
             source["revenueMinor"] = str(checked(revenue + comp))
             source["maintenanceCapexMinor"] = str(
-                checked(int(source["maintenanceCapexMinor"]) + handback)
+                checked(
+                    _nonnegative(
+                        source["maintenanceCapexMinor"], "maintenanceCapexMinor"
+                    )
+                    + handback
+                )
             )
         periods.append(source)
         rows.append(

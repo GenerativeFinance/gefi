@@ -35,3 +35,10 @@ class InfraTests(unittest.TestCase):
         c["project"]["periods"][0]["revenueMinor"] = "1"
         with self.assertRaises(NumericalError):
             infrastructure(c)
+
+    def test_terminal_obligation_rejects_noncanonical_money(self):
+        for value in ["01", True, -1, None]:
+            c = copy.deepcopy(CASES[0]["input"])
+            c["project"]["periods"][-1]["maintenanceCapexMinor"] = value
+            with self.assertRaises(NumericalError):
+                infrastructure(c)
