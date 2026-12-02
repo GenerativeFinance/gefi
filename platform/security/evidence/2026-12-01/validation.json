@@ -1,0 +1,124 @@
+{
+  "recordedAt": "2026-12-01T00:59:44.707918+00:00",
+  "issue": "https://github.com/GenerativeFinance/gefi/issues/60",
+  "baselineRevision": "84f437f82a0e183519dc1dee4d695db40ce4cd3d",
+  "baselineLockfileSha256": "4d837bd9fe3437f053828c1ddb86433577f798d28af11c3127beca824a9cd262",
+  "testedRevision": "e1ef00ecec2b6a764f69b34b24aed4d8e3edea76",
+  "testedLockfileSha256": "3c411ff0c442a66d0413e260c8ac029338e53fe985826f83f167026657c17af1",
+  "tools": {
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "vitest": "4.1.12",
+    "postgres": "16.16",
+    "postgresHarness": "embedded-postgres@16.16.0-beta.19 (temporary, outside application dependencies)"
+  },
+  "host": "macOS arm64",
+  "results": [
+    {
+      "command": "pnpm audit --prod --json (baseline)",
+      "status": "failed",
+      "exitCode": 1,
+      "findings": {
+        "critical": 1,
+        "high": 7,
+        "moderate": 14,
+        "low": 1
+      },
+      "evidence": "audit-before.json"
+    },
+    {
+      "command": "pnpm audit:prod (candidate)",
+      "status": "passed",
+      "exitCode": 0,
+      "findings": {
+        "critical": 0,
+        "high": 0,
+        "moderate": 0,
+        "low": 0
+      },
+      "evidence": "audit-after.json"
+    },
+    {
+      "command": "pnpm audit:all (candidate)",
+      "status": "passed",
+      "exitCode": 0,
+      "underlyingAuditExitCode": 1,
+      "findings": {
+        "critical": 0,
+        "high": 0,
+        "moderate": 2,
+        "low": 0
+      },
+      "dispositionExpiry": "2026-12-15T00:00:00Z",
+      "evidence": "audit-all-after.json"
+    },
+    {
+      "command": "pnpm install --frozen-lockfile",
+      "status": "passed",
+      "exitCode": 0,
+      "evidence": "compatibility-passed.log"
+    },
+    {
+      "command": "pnpm typecheck (concurrent with next build)",
+      "status": "failed",
+      "exitCode": 2,
+      "reason": "Build regenerated .next/types while tsc read them; rerun sequentially. CI steps are sequential.",
+      "evidence": "typecheck-concurrency-failed.log"
+    },
+    {
+      "command": "pnpm typecheck (sequential)",
+      "status": "passed",
+      "exitCode": 0,
+      "evidence": "compatibility-passed.log"
+    },
+    {
+      "command": "pnpm test",
+      "status": "passed",
+      "exitCode": 0,
+      "tests": 15,
+      "evidence": "compatibility-passed.log"
+    },
+    {
+      "command": "pnpm test:security",
+      "status": "passed",
+      "exitCode": 0,
+      "tests": 7,
+      "evidence": "compatibility-passed.log"
+    },
+    {
+      "command": "TEST_DATABASE_URL=<temporary localhost PostgreSQL 16.16> pnpm --filter @gefi/db test:integration",
+      "status": "passed",
+      "exitCode": 0,
+      "tests": 1,
+      "evidence": "compatibility-passed.log"
+    },
+    {
+      "command": "pnpm build",
+      "status": "passed",
+      "exitCode": 0,
+      "evidence": "build-production-passed.log"
+    },
+    {
+      "command": "pnpm --filter @gefi/web test:production",
+      "status": "passed",
+      "exitCode": 0,
+      "tests": 2,
+      "evidence": "build-production-passed.log"
+    }
+  ],
+  "scopeLimits": [
+    "No deployed-service exploitability claim",
+    "Linux/native target validation is run by the pull-request CI, distinct from these macOS local results",
+    "No Python/Rust audit or production migration"
+  ],
+  "evidenceSha256": {
+    "audit-after-provenance.json": "1f8c38b69d316d10bfd2a0e21f7a825fc90f18d133bc680ebfcea947a534c0ce",
+    "audit-after.json": "29ee66fc8f97cc42750de7da4457b0ca39835f04f49db0f31e93975c3c646340",
+    "audit-all-after-provenance.json": "759408840d287ca42001b973f4443508b65af2bf8e8b826f3c0744217ee59f46",
+    "audit-all-after.json": "235408ec3ede0b59f2d2f1397ccc7ba989c0e57102502efebeccdc4a5bc33f30",
+    "audit-before.json": "acf163fab35c9b78a9791baa99bf6f2ea1e9c2fe3c9c8a4457bc7e876e084c2e",
+    "build-production-passed.log": "ff2e542c24f1948c8ad69403a400776d2052916aed10719243ca739d02d43f51",
+    "compatibility-passed.log": "e1cc55545aadb3ebf7a3058e2cbd67d16f283bcfe0ed62d13f876279447e9e92",
+    "typecheck-concurrency-failed.log": "cf1a72203712beb14c81441669080dace473dee875586bbc2e9d50abd76b399a"
+  }
+}
