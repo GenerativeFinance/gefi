@@ -74,3 +74,32 @@ sameCandidateCheckout=false. It cannot satisfy this application's release gate.
 The record is compliance/evidence/linux-native-2026-12-01.json; no production,
 private-round, DP, durable replay or financial approval follows. The initial
 read-only uv-cache installation failure is retained separately, not hidden.
+# Financial numerical conformance
+
+The manual `financial` tier runs the available Session 03 stack's counted
+TypeScript and Python suites, then writes all 17 owner fixture reports. To run
+the same adapter from `platform/` after a frozen install:
+
+```sh
+GEFI_PYTHON=python3 pnpm --filter @gefi/api exec tsx ../../ci/financial-conformance.mts
+```
+
+The runner requires a clean candidate and a fresh output directory. The default
+is `ci-results/financial-conformance`. Supply an absolute directory as an
+optional argument to retain multiple attempts. Missing model source or fixtures,
+zero tests, failures, skipped tests, wrong source/algorithm identities or
+inconsistent currency precision fail the lane. The TypeScript suite includes
+the owner's Python parity assertion. The published summary reports the two
+suite counts individually.
+
+The manifest records the original fixture digest, source tree, runtime and
+approved component ID. The existing #73 envelope records synthetic fixture
+evidence by receipt. Its metric counts fixture cases. The original reports
+preserve minor-unit strings, exact ratios and unavailable states and remain in
+the run directory. The financed startup and sparse dated IRR profiles have
+distinct algorithm IDs and declared nested currency/precision fields. Their
+reports retain accrued and paid liabilities, default-truncated horizons, all
+root alternatives, tagged IRR states and decimal-only rates. CI publishes only
+the manifests, evidence and receipt metadata in `summary.json`. Catalogue experiments and proof/privacy remain
+`not_run`. API migration and model-specific experiment acceptance have their
+own gates.
