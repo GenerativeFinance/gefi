@@ -1,8 +1,14 @@
-# GeFi Platform (Next.js + Workers API + Python + Rust)
+# GeFi Platform (Next.js + Node control API + Python + Rust)
 
-Canonical implementation of the **TypeScript control plane + Python intelligence + Rust crypto** architecture with **layered privacy** (FL locality + SecAgg + DP + ZK protocol proofs).
+Canonical product workspace: **`platform/apps/web`** for every new screen and
+`platform/apps/api` for the product control API. The current runnable API is a
+Node/Hono server; a Workers deployment adapter is not implemented here.
 
-> The legacy Jekyll site at the repo root is **deprecated** for new product work. See [JEKYLL_DEPRECATED.md](./JEKYLL_DEPRECATED.md).
+Read [ADR-0001](docs/architecture/ADR-0001-canonical-platform.md) for language
+ownership, tracked source/contract inventory, trust boundaries and migration.
+[Pending tasks](docs/architecture/migration-tasks.md) distinguish existing
+prototypes from staged product capability. Older Jekyll, Cloudflare, playground
+and legacy shells are requirements/adaptation sources, not new product targets.
 
 ## Layout
 
@@ -26,9 +32,14 @@ Shared service wire contracts and reproduction commands: [`contracts/README.md`]
 
 ## Quick start
 
-Validation and dependency CI use Node 24.22.3 (`.node-version`) and pnpm
-10.33.3 (`packageManager`). Dependency inventory, release policy, and upgrade
-evidence: [security/dependency-advisories.md](security/dependency-advisories.md).
+The supported container stack is an explicit local demo. See
+[Docker setup, runtime configuration and readiness](infra/docker/README.md).
+Production API startup is blocked until durable repositories and genuine
+verification are implemented; URLs alone do not enable those capabilities.
+
+Container, runtime and dependency validation use Node 24.22.3 (`.node-version`)
+and pnpm 10.33.3 (`packageManager`). See the
+[dependency inventory, release policy and upgrade evidence](security/dependency-advisories.md).
 
 ```bash
 cd platform
@@ -37,8 +48,8 @@ pnpm --filter @gefi/api test
 pnpm --filter @gefi/calc test
 
 # API + web (two terminals)
-pnpm --filter @gefi/api dev
-pnpm --filter @gefi/web dev
+GEFI_MODE=demo pnpm --filter @gefi/api dev
+GEFI_MODE=demo pnpm --filter @gefi/web dev
 ```
 
 Open http://localhost:3000 — workspace + federation console talk to http://localhost:8787.
@@ -46,15 +57,15 @@ Open http://localhost:3000 — workspace + federation console talk to http://loc
 ### Federated learning slice (Python)
 
 ```bash
-python3 services/fl-coordinator/coordinator.py --clients 3
-python3 services/fl-client/client.py --participant-id bank-a --seed 1
+python3 services/fl-coordinator/coordinator.py --clients 3 --simulation
+python3 services/fl-client/client.py --participant-id bank-a --seed 1 --simulation
 ```
 
 ### Quant engine
 
 ```bash
 pip install -r services/quant-engine/requirements.txt
-uvicorn services.quant-engine.main:app --app-dir services/quant-engine --port 8090
+GEFI_MODE=demo uvicorn main:app --app-dir services/quant-engine --port 8090
 ```
 
 ### Rust crypto services
@@ -62,7 +73,7 @@ uvicorn services.quant-engine.main:app --app-dir services/quant-engine --port 80
 ```bash
 cargo test --manifest-path services/secure-aggregation/Cargo.toml
 cargo run --manifest-path services/secure-aggregation/Cargo.toml
-cargo run --manifest-path services/zk-verifier/Cargo.toml
+GEFI_MODE=demo cargo run --manifest-path services/zk-verifier/Cargo.toml
 ```
 
 ### ZK prover stub
@@ -75,14 +86,16 @@ python3 services/zk-prover/prove.py client-update \
 
 ## Privacy claim
 
-See `docs/threat-model.md`. Short form: data stays local; SecAgg hides individual updates; DP tracks (ε,δ); ZK verifies protocol compliance — **not** absolute privacy.
+See `docs/threat-model.md`. These are intended protocol boundaries, not guarantees established by the local demos. See `docs/limitations.md` and the ADR; current SecAgg, accountant and proof paths contain prototypes/stubs.
 
 ## Environment
 
 | Variable | Purpose |
 |----------|---------|
-| `DATABASE_URL` | Postgres (optional; API uses memory store if unset) |
+| `GEFI_MODE` | Explicit `demo` or `production`; production API capabilities are currently blocked |
+| `DATABASE_URL` | PostgreSQL readiness probe in demo; mandatory in production configuration; the API still uses MemoryStore and this setting does not persist state (#59) |
 | `PORT` | API port (default 8787) |
-| `NEXT_PUBLIC_API_BASE` | Web → API base URL |
+| `API_INTERNAL_URL` | Runtime web-server → API origin; required in production, local default only in explicit demo |
+| `QUANT_ENGINE_URL` | API → quant readiness origin, e.g. `http://quant:8090` in Compose |
 | `ZK_VERIFIER_URL` | e.g. `http://localhost:8092` |
 | `SECAGG_BIND` / `ZK_VERIFIER_BIND` | Rust service binds |

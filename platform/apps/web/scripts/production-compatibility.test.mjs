@@ -18,7 +18,8 @@ before(async () => {
   await new Promise((resolve) => reservation.close(resolve));
   base = `http://127.0.0.1:${port}`;
   server = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", String(port)], {
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "pipe", "pipe"],
+    env: { ...process.env, GEFI_MODE: "demo", NEXT_TELEMETRY_DISABLED: "1" },
+    stdio: ["ignore", "pipe", "pipe"],
   });
   server.stdout.on("data", (data) => { logs += data; });
   server.stderr.on("data", (data) => { logs += data; });

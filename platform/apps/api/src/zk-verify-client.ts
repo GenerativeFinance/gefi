@@ -57,6 +57,7 @@ export async function verifyClientUpdateProof(
   });
   if (process.env.ZK_VERIFIER_URL)
     return remoteVerify("/v1/verify/client-update", request);
+  if (process.env.GEFI_MODE !== "demo") return VerifyResultSchema.parse({ schemaVersion: CONTRACT_VERSION, verified: false, prover: "deterministic_stub", proofUri: request.proofUri, detail: "verifier_not_configured" });
   const ok = request.proofUri.includes(request.publicInputsHash.slice(0, 8));
   return VerifyResultSchema.parse({
     schemaVersion: CONTRACT_VERSION,
@@ -82,6 +83,7 @@ export async function verifyAggregationProof(
   });
   if (process.env.ZK_VERIFIER_URL)
     return remoteVerify("/v1/verify/aggregation", request);
+  if (process.env.GEFI_MODE !== "demo") return VerifyResultSchema.parse({ schemaVersion: CONTRACT_VERSION, verified: false, prover: "deterministic_stub", proofUri: request.proofUri, detail: "verifier_not_configured" });
   const ok = request.cohortSize >= request.minCohortSize;
   return VerifyResultSchema.parse({
     schemaVersion: CONTRACT_VERSION,

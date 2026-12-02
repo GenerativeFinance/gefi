@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Canonical GeFi web application
 
-## Getting Started
+Every new product screen, marketing/content migration and design implementation
+targets **`platform/apps/web`** (Next.js / React / TypeScript). See
+[ADR-0001](../../docs/architecture/ADR-0001-canonical-platform.md) and the
+[URL migration map](../../docs/architecture/legacy-route-map.csv). Legacy Jekyll
+`app/` is not extended.
 
-First, run the development server:
+From `platform/`, install the locked workspace dependencies, then use:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm --filter @gefi/web dev      # http://localhost:3000
+pnpm --filter @gefi/web test     # fixture identity checks (node --test)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The control API is `platform/apps/api`; the existing public demo pages use
+`NEXT_PUBLIC_API_BASE` (default localhost:8787). `pnpm --filter @gefi/web build`
+packages this app. The workspace screens below use labelled demo fixtures.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Route groups
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Group | Routes | Notes |
+|---|---|---|
+| `(public)` | `/`, `/workspace`, `/federation`, `/privacy` | Existing pages, unchanged. `/workspace` and `/federation` call the control-plane API (`API_BASE`). |
+| `(workspace)` | `/home` … `/integration-review` | **M8 Claude Design programme** (issues #94–#112) inside one shared shell. |
 
-## Learn More
+## M8 workspace
 
-To learn more about Next.js, take a look at the following resources:
+| Issue | Route |
+|---|---|
+| #94 brief & IA | `/programme` |
+| #95 shell, home, first use | `/home`, `/onboarding` |
+| #96 tokens, states, fixtures | `/design-system`, `src/lib/m8/fixtures.ts` |
+| #97 registry & Model Builder | `/models`, `/models/builder` |
+| #98 AI-assisted review | `/reviews` |
+| #99 Scenario Studio | `/scenarios` |
+| #100 data workspace | `/data` |
+| #102 federation | `/federations` |
+| #101 capability matrix & evidence | `/evidence` |
+| #103 evaluation & backtesting | `/evaluation` |
+| #105 deployment & monitoring | `/deployments` |
+| #106 marketplace | `/marketplace` |
+| #107 portfolio & paper orders | `/portfolio` |
+| #104 governance | `/governance` |
+| #108 reports | `/reports` |
+| #109 collaboration | `/collaboration` |
+| #110 funding & bounties | `/funding` |
+| #111 learning & docs | `/learn` |
+| #112 admin + integration review | `/admin`, `/integration-review` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Truth rules.** Every M8 screen is a labelled prototype on one demo fixture graph (Northwind Analytics / Atlas Runway Plan).
+The status strip under the top bar keeps four axes separate: data provenance, computation, verification, environment.
+Nothing in this group performs authentication, persistence, proof verification, payments, messaging or live execution.
+The demo-view selector changes layout only — it is not authorization.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**What is computed vs static.** `src/lib/m8/fixtures.ts` holds typed status unions, the ASM-0007 assumption set and a
+deterministic cash-flow engine; the Model Builder run table is computed from it, and `fixtures.test.mjs` asserts the
+figures printed elsewhere (runway 19 months, Dec 2028 cash $1,196,313, PF-01 $108,204.00, …). Other screens are static
+markup ported from the design canvas and should be wired to typed adapters as backend contracts land.
 
-## Deploy on Vercel
+Styles for the group live in `src/app/(workspace)/m8.css` and are scoped to `.app`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The registry replaces the previous four-card `/models` stub as a demo prototype;
+this is not completed migration of the 92-model catalogue or a durable workspace.
+Existing route paths are preserved by the `(public)` and `(workspace)` groups;
+parenthesized directory names do not appear in URLs. No legacy redirects are
+activated. `/models/startup-runway-tracker` and `/legal/privacy` remain staged.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run `python3 scripts/validate-architecture.py` from `platform/` for inventory
+coverage, or add `--http-base http://localhost:3000` for the existing representative
+route probes. These checks do not certify authentication, financial quality,
+production proof verification or complete feature migration.

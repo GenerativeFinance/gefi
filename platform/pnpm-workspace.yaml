@@ -3,8 +3,9 @@ packages:
   - "packages/*"
 
 overrides:
-  # Retain main's patched Next/PostCSS and Drizzle tooling floors.
+  # Next 15.5.29 still pins PostCSS 8.4.31; use the patched compatible 8.x API.
   "next@15.5.29>postcss": "^8.5.34"
+  # Drizzle Kit's legacy TS loader retains esbuild 0.18 without this override.
   "@esbuild-kit/core-utils>esbuild": "^0.25.12"
   # Preserve the additional transitive floors from the platform audit.
   "source-map-js": "^1.2.2"
