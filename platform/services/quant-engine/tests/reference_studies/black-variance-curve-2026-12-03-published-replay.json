@@ -1,0 +1,1041 @@
+{
+  "scope": "public_synthetic_owner_numerical_conformance",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "proof": "not_run",
+  "privacy": "not_run",
+  "sourceRevision": "a1e10870b2ddcbd969fd6f94741d191b40389890",
+  "ownerPublicationRevision": "64921054d169028af02de2ead59499532ef2ac88",
+  "historicalSourceRevision": "b2776483ac192326655159fa3f25f29ef13e4acf",
+  "study": "published-2026-12-02",
+  "python": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "ownerFixtureDigests": {
+    "services/quant-engine/tests/monte-carlo-observed.json": "dcfefb9e39fa2549321518e3ff9df275f1dc61f7dbf7623a711ce9b0c179b41d",
+    "services/quant-engine/tests/lease-buy-observed.json": "c24c74c161283317241ae48eb9cfe804d91765414d2d7ba300cad0b2f58c2a64",
+    "services/quant-engine/tests/growth-equity-observed.json": "ed789922e6875b26beefc04d203af2b117b8c11516d930335d538745d6050e07",
+    "services/quant-engine/tests/session03-stack-observed.json": "58682766f8aa4a37e54b12a3b851fda3d06a9130cbc93aa540bc502848038a4f",
+    "services/quant-engine/tests/real-estate-observed.json": "c0d5164540e7458d89e0a68de4f581878d2f1fae987551d9985977e5b0cae8b6",
+    "services/quant-engine/tests/conversion-observed.json": "52c4ddd6549fa4aabe1530cfdc35cfe757b5ef5a9bb793f9968a24b75e0d33fa",
+    "services/quant-engine/tests/sparse-fund-performance-observed.json": "6f5db9e179e1f0f7cbb23d5b6b557e0042432efbc4e85d33a82a5b566d8e6015",
+    "services/quant-engine/tests/re-development-observed.json": "8ffe5528e8c3963ff261c4407383ac9dc1a0fb2dac115f38718cac70197e4bde",
+    "services/quant-engine/tests/cap-table-observed.json": "f0aa50314291eb49090a8f9c3364e4dfe35d0fc5c75e42ee661c9c23e6b6041e",
+    "services/quant-engine/tests/mbo-observed.json": "a2b9c36db485c3f328d2b11903d83ff7e816b6622229322258c105a780a244d2",
+    "services/quant-engine/tests/renewable-observed.json": "12b3001395fc0acc78a0bef26d79c863061e20f50203694630747344416e0870",
+    "services/quant-engine/tests/follow-on-observed.json": "9cebe889c72173dfabd6abf38ff79418fb2a86a876381b63d2db29b79fb12002",
+    "services/quant-engine/tests/purchase-allocation-observed.json": "47824607dae5ddd76547da0a362b3388e2e6340d02cf91b7bf5b115124845361",
+    "services/quant-engine/tests/accretion-dilution-observed.json": "326897c7d61509a30ac9a233c9e4abc8469521af8e409d0a0c6c752f65fd160b",
+    "services/quant-engine/tests/accretion-forecast-observed.json": "6a9df6a92011295a07c33cbebf2e564da9134ac02134519eed66d7cb0f949855",
+    "services/quant-engine/tests/lbo-observed.json": "1d49c43c7aab0f82650b2a2bcd8f1b9f3564d5a6348e22e931513de56d41fc5b",
+    "services/quant-engine/tests/real-options-observed.json": "3a0909da0db3d6fc57d0c4f12954dd534334023c125a9a4894859ca8b61d2e21",
+    "services/quant-engine/tests/carve-out-observed.json": "4eb39c78308ee22d692e012a7853423e1725d53815d5b6055d33566e2793e94d",
+    "services/quant-engine/tests/merger-observed.json": "732662a9d183a893cb955db547686fcc3aa469cac0a0aed0802b98651ac92607",
+    "services/quant-engine/tests/ipo-observed.json": "57cfee194e9067f464c5e62078e4a36f20bebd41851bf27b88c65ec2b60c5e78",
+    "services/quant-engine/tests/vc-portfolio-observed.json": "458d5abf55baf458c55b901fd20da11b380e34288b0c779199c94af19480c088",
+    "services/quant-engine/tests/session03-queue-observed.json": "d8f37a0de7181084ffc10ae1529a0e35086afb5ee432836ea80323824079f6ac",
+    "services/quant-engine/tests/real-options-reference-observed.json": "481ca7d13a9472eb88ec0e1622fdc629b9b677239a8884939aaebc0c6c7b05ca",
+    "services/quant-engine/tests/spin-off-observed.json": "a3c3b855bdb75924f2c1a9fd1237b9794d2d630b5a16c4836d22de3cc4460593",
+    "services/quant-engine/tests/financed-startup-observed.json": "4fbfb4bf6be71b81bcb136622193598d139e4e14dec782b854d7d2878e5133f0",
+    "services/quant-engine/tests/vc-valuation-observed.json": "87f297368062af016e4008cb3defdb257128c7ad3170c9310eb11ab3cd39c6c6",
+    "services/quant-engine/tests/infrastructure-observed.json": "d8afc73b69beee685abfecf20c710f0642eb9743c73c11f0f92f0a6f16796e32",
+    "services/quant-engine/tests/fund-performance-observed.json": "039dfd2fd22536200db3a021c93a7c8a9e531058103b9e33a4df4295114d257c",
+    "services/quant-engine/tests/recapitalization-observed.json": "ebb552297eb8b4721b61321629979eb54660ed56d9f909be9e4831e4b4d7f994",
+    "services/quant-engine/tests/transaction-spreadsheet-observed.json": "5d7b19ef2805b364e80eb609aefd6b5bdaa8a602b32178fcce42fa8d011870c1",
+    "services/quant-engine/tests/debt-observed.json": "edc96d434ea39c5b4cabb46c49e3e37b72e83b59c792d043ab5e11639fa6e607",
+    "services/quant-engine/tests/startup-observed.json": "75a7b3d398370789b35b409a6c66eea5ff1ff8c5dac69810af807a71a7d10ca0",
+    "services/quant-engine/tests/purchase-allocation-stepup-observed.json": "fb2283b548f567a0c50c07f207619aa61c0b45dedde063256a095503b2b24b82",
+    "services/quant-engine/tests/capital-budgeting-observed.json": "92996661ea4f0c1378a5003273f311081856e8aceac76d07f18209e2c5155783",
+    "services/quant-engine/tests/liquidation-observed.json": "7f96c9860b7fa4fede2525b76ab6faff0c711ee9b5c8786115b11c43488f6e57",
+    "services/quant-engine/tests/fund-cash-observed.json": "f89cc4c9a1328a7484732a7a16c4f989e87094c8b9e187ded357aaed5d321eb3",
+    "services/quant-engine/tests/monte-carlo-reference-observed.json": "9920c30c6533d85d3295c3ff8c0fb5f77ea6ac28ca5e96f21d9b1131ad4fde19",
+    "services/quant-engine/tests/waterfall-observed.json": "2ac6019c7f96d365fadea4b9249a1f46cc697e7f50074bd2c8415941df7b1372",
+    "services/quant-engine/tests/accretion-sensitivity-observed.json": "ea88e593873dc3706b3108668856523bfc223984442f310e95c575276d1a0a1e",
+    "services/quant-engine/tests/merger-forecast-observed.json": "126470386b92ab219a460967193b607e73fa16c0d5c8de2e5d7b53a23cb3a872",
+    "services/quant-engine/tests/project-finance-observed.json": "03833c5454f3676b2d93b5616e28aa49e9313e5be1ab98979daadd6343e1f188",
+    "packages/calc/fixtures/working-capital-observed.json": "5b1757555dff2fce09a8a86c93e4324b855d7f569028e0c711111414ea97ca4c",
+    "packages/calc/fixtures/runway-observed.json": "20361f2c8fec0eab978549130c72b98cc4a9af91510ae098a19cbf0f12ff8392",
+    "packages/calc/fixtures/cash-flow-observed.json": "fcafd26f3b01dfedd38c1bd3b3d0a3a750b62516731b86f9f81394a345570cb2"
+  },
+  "ownerReplayDriverSha256": "6ec66ec1189047d09cdb13ff38a2aebcd712828c65b214b4a8bc669213be55e3",
+  "ownerSourceTreeSha256": "061f77d66cbd0032422053d5f987fa774a2f223bc37db1b53da463e68c4fbf02",
+  "components": {
+    "accretion-dilution": 3,
+    "accretion-forecast": 3,
+    "accretion-sensitivity": 2,
+    "cap-table": 3,
+    "capital-budgeting": 5,
+    "carve-out": 2,
+    "cash-flow": 15,
+    "conversion": 5,
+    "debt": 11,
+    "financed-startup": 4,
+    "follow-on": 3,
+    "fund-cash": 3,
+    "fund-performance": 4,
+    "growth-equity": 3,
+    "infrastructure": 3,
+    "ipo": 3,
+    "lbo": 3,
+    "lease-buy": 3,
+    "liquidation": 3,
+    "mbo": 3,
+    "merger": 3,
+    "merger-forecast": 3,
+    "monte-carlo": 1,
+    "project-finance": 4,
+    "purchase-allocation": 3,
+    "purchase-allocation-stepup": 3,
+    "re-development": 2,
+    "real-estate": 4,
+    "real-options": 3,
+    "recapitalization": 3,
+    "renewable": 3,
+    "runway": 10,
+    "sparse-fund-performance": 6,
+    "spin-off": 2,
+    "startup": 3,
+    "vc-portfolio": 3,
+    "vc-valuation": 4,
+    "waterfall": 5,
+    "working-capital": 5
+  },
+  "cases": [
+    {
+      "component": "purchase-allocation-stepup",
+      "caseId": "incremental-not-double-charge",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "purchase-allocation-stepup",
+      "caseId": "different-book-life",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "purchase-allocation-stepup",
+      "caseId": "missing-carrying-value",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "merger-forecast",
+      "caseId": "mixed-three-month-cash-and-income",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "merger-forecast",
+      "caseId": "cash-only-three-month",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "merger-forecast",
+      "caseId": "stock-only-no-incremental-debt",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "accretion-forecast",
+      "caseId": "three-period-exact-eps-and-conditional-synergy",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "accretion-forecast",
+      "caseId": "dated-two-for-one-split",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "accretion-forecast",
+      "caseId": "zero-earnings-comparison-is-not-percentage",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "accretion-sensitivity",
+      "caseId": "eight-cell-price-mix-synergy-grid",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "accretion-sensitivity",
+      "caseId": "unfunded-cash-mix-cells-remain-blocked",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "monte-carlo",
+      "caseId": "zero-volatility-constant-index",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "vc-portfolio",
+      "caseId": "follow-on-partial-exit-and-fund-cash",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "vc-portfolio",
+      "caseId": "explicit-dated-fx",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "vc-portfolio",
+      "caseId": "writeoff-is-not-cash",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "follow-on",
+      "caseId": "full-participation-dilution",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "follow-on",
+      "caseId": "insufficient-reserve-partial",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "follow-on",
+      "caseId": "competing-allocation",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "liquidation",
+      "caseId": "partial-recovery-seniority",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "liquidation",
+      "caseId": "contested-known-rank-reserved",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "liquidation",
+      "caseId": "unresolved-priority-blocks-allocation",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "purchase-allocation",
+      "caseId": "mixed-consideration-and-rounding",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "purchase-allocation",
+      "caseId": "negative-residual-review",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "purchase-allocation",
+      "caseId": "unresolved-value-not-goodwill-plug",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "merger",
+      "caseId": "cash-deal",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "merger",
+      "caseId": "stock-deal",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "merger",
+      "caseId": "mixed-deal",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "accretion-dilution",
+      "caseId": "cash-deal",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "accretion-dilution",
+      "caseId": "stock-deal",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "accretion-dilution",
+      "caseId": "mixed-deal",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "recapitalization",
+      "caseId": "full-refinance",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "recapitalization",
+      "caseId": "insufficient-payoff",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "recapitalization",
+      "caseId": "full-excess-sweep",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "lbo",
+      "caseId": "sweep-and-exit",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "lbo",
+      "caseId": "insolvent-exit",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "lbo",
+      "caseId": "unfunded-entry",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "mbo",
+      "caseId": "no-incentive-rollover",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "mbo",
+      "caseId": "half-vested-profit-incentive",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "mbo",
+      "caseId": "fully-vested-profit-incentive",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "growth-equity",
+      "caseId": "primary-only",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "growth-equity",
+      "caseId": "secondary-only",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "growth-equity",
+      "caseId": "mixed",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "ipo",
+      "caseId": "mixed-conversion-shoe-range",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "ipo",
+      "caseId": "all-secondary",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "ipo",
+      "caseId": "all-primary",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "spin-off",
+      "caseId": "reported-allocated-standalone",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "spin-off",
+      "caseId": "headcount-no-transition",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "carve-out",
+      "caseId": "known-ledger-and-diligence-gap",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "carve-out",
+      "caseId": "unmapped-cost-blocks",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "infrastructure",
+      "caseId": "capped-concession-handback",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "infrastructure",
+      "caseId": "delayed-completion-loses-year",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "infrastructure",
+      "caseId": "early-termination-compensation",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "renewable",
+      "caseId": "leap-outage-curtailment-mixed-price",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "renewable",
+      "caseId": "negative-merchant-price",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "renewable",
+      "caseId": "one-year-degradation",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "re-development",
+      "caseId": "phased-sale-lagged-cash",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "re-development",
+      "caseId": "slow-absorption-unsold",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "real-options",
+      "caseId": "zero-vol-delay-known-exercise",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "real-options",
+      "caseId": "zero-vol-expand",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "real-options",
+      "caseId": "zero-vol-abandon",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "debt",
+      "caseId": "fixed-amortization",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "debt",
+      "caseId": "intra-period-rate-reset",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "debt",
+      "caseId": "negative-reference-floor",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "debt",
+      "caseId": "actual-actual-year-split",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "debt",
+      "caseId": "priority-sweep-reserve",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "debt",
+      "caseId": "capacity-exhaustion",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "debt",
+      "caseId": "mandatory-priority-shortfall",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "debt",
+      "caseId": "maturity-balloon",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "debt",
+      "caseId": "undrawn-and-fixed-fees",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "debt",
+      "caseId": "half-even-interest-1",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "debt",
+      "caseId": "half-even-interest-3",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "startup",
+      "caseId": "cohorts-delays-hiring-equity",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "startup",
+      "caseId": "zero-revenue",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "startup",
+      "caseId": "equality-before-first-breach",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "capital-budgeting",
+      "caseId": "one-period-npv",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "capital-budgeting",
+      "caseId": "multiple-irr",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "capital-budgeting",
+      "caseId": "no-payback-undefined-irr",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "capital-budgeting",
+      "caseId": "capital-dependency-exclusion",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "capital-budgeting",
+      "caseId": "delayed-start",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "vc-valuation",
+      "caseId": "no-dilution",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "vc-valuation",
+      "caseId": "two-round-dilution",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "vc-valuation",
+      "caseId": "annual-versus-moic-two-years",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "vc-valuation",
+      "caseId": "infeasible-ownership",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cap-table",
+      "caseId": "pre_money-pool",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cap-table",
+      "caseId": "post_money-pool",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cap-table",
+      "caseId": "grant-transfer-exercise-cancel-split",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "conversion",
+      "caseId": "cap-binds",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "conversion",
+      "caseId": "discount-binds",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "conversion",
+      "caseId": "simultaneous-pre_money_safe",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "conversion",
+      "caseId": "simultaneous-post_money_safe",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "conversion",
+      "caseId": "note-simple-interest",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "waterfall",
+      "caseId": "nonparticipating-preference",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "waterfall",
+      "caseId": "conversion-after-breakpoint",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "waterfall",
+      "caseId": "participation-cap",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "waterfall",
+      "caseId": "insufficient-seniority",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "waterfall",
+      "caseId": "equal-rank-rounding-tie",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "fund-cash",
+      "caseId": "calls-retention-recall",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "fund-cash",
+      "caseId": "defaulting-participant",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "fund-cash",
+      "caseId": "accelerated-deployment-no-exits",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "fund-performance",
+      "caseId": "gross-net-and-nav",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "fund-performance",
+      "caseId": "irregular-interim-zero-irr",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "fund-performance",
+      "caseId": "zero-paid-in",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "fund-performance",
+      "caseId": "multiple-sign-changes",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "lease-buy",
+      "caseId": "equivalent-pv",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "lease-buy",
+      "caseId": "residual-stress",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "lease-buy",
+      "caseId": "early-termination-with-replacement",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "project-finance",
+      "caseId": "construction-operation-linked-debt",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "project-finance",
+      "caseId": "rampup-breach-reserve-draw",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "project-finance",
+      "caseId": "construction-delay-default-block",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "project-finance",
+      "caseId": "declared-sculpted-repayments",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "real-estate",
+      "caseId": "financed-property-vs-investor",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "real-estate",
+      "caseId": "vacancy-concession-expense-inflation",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "real-estate",
+      "caseId": "unlevered-zero-service",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "real-estate",
+      "caseId": "explicit-refinancing-actions",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "financed-startup",
+      "caseId": "monthly-borrowing-accrual-and-amortization",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "financed-startup",
+      "caseId": "default-stops-future-months",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "financed-startup",
+      "caseId": "opening-arrears-versus-new-fee-expense",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "financed-startup",
+      "caseId": "deficit-before-next-month-borrowing",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "sparse-fund-performance",
+      "caseId": "two-annual-irrs",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "sparse-fund-performance",
+      "caseId": "unequal-date-gaps",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "sparse-fund-performance",
+      "caseId": "repeated-zero-root",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "sparse-fund-performance",
+      "caseId": "two-year-grid-annualization",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "sparse-fund-performance",
+      "caseId": "long-irregular-grid-unavailable",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "sparse-fund-performance",
+      "caseId": "nonconventional-no-finite-root",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "constant-burn",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "threshold-equality-not-breach",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "growth-differs-from-static",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "delayed-collection",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "cash-generating",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "zero-burn-zero-cash",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "half-even-upper",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "half-even-lower",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "minus-one-hundred-percent-growth",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "leap-year",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "funding-scenario",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "intra-month-breach-recovery",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "same-day-netting",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "large-exact-money",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "cash-flow",
+      "caseId": "plus-one-hundred-percent-growth",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "runway",
+      "caseId": "base-recurring",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "runway",
+      "caseId": "prorated-hire-start-and-end",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "runway",
+      "caseId": "unfunded",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "runway",
+      "caseId": "funding-scenario",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "runway",
+      "caseId": "stale-explicitly-allowed",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "runway",
+      "caseId": "leap-month-hire",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "runway",
+      "caseId": "delayed-collections",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "runway",
+      "caseId": "threshold-equality",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "runway",
+      "caseId": "cash-generating-no-crossing",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "runway",
+      "caseId": "zero-burn-no-crossing",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "working-capital",
+      "caseId": "reconciled-30-day-period",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "working-capital",
+      "caseId": "leap-february-29-days",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "working-capital",
+      "caseId": "undefined-zero-denominators",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "working-capital",
+      "caseId": "negative-cycle-supported",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    },
+    {
+      "component": "working-capital",
+      "caseId": "collection-schedule",
+      "fullRecordedObservationMatched": true,
+      "inputUnchanged": true
+    }
+  ],
+  "spreadsheet": {
+    "historicalEngine": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+    "historicalVariantCount": 10,
+    "historicalComparedCells": 270,
+    "historicalNumericComparisons": 268,
+    "deliveredFormulaCount": 153,
+    "deliveredFormulaSha256": "4a865b85fa0f3427b78c3d509d8ae9d49dea356a0e2e3c027fde844bef3df18c",
+    "deliveredWorkbookSha256": "d64990c0fd7d9bedeee33d724c149f47fbbddb1fc3b1e3f3e9f788f042b37db5",
+    "inputFixtureSha256": "9526cc1abf109d98ec19613d023d11ac47deb559620a097b6426cff90da06c1b",
+    "builderSha256": "0166e8d754ba331f36235bd9467b62ce0454dce548a734362b4bea20fcdb0f74",
+    "freshRecalculation": {
+      "status": "not_run"
+    }
+  }
+}

@@ -64,6 +64,339 @@
     }
   },
   {
+    "id": "quote-iv-2026-12-03",
+    "modelDefinitionId": "model-volatility-surface-service",
+    "producer": "gefi_quant.quote_iv.quote_iv",
+    "fixtureSha256": "ad14f9bcd9fde6477e1907205c2e710dd70f3ab50ed6195663a199def160af7b",
+    "protocolDigest": "1df459b28c66641b547554c401b38d0b7ef20f2d589144cc451e5c2d03869945",
+    "population": [
+      "ask-below-intrinsic",
+      "bid-above-upper",
+      "bounded-nonconvergence",
+      "crossed",
+      "declared-conditioning-threshold",
+      "expiry",
+      "expiry-price-mismatch",
+      "failed-call-put-spread",
+      "inconsistent-day-count",
+      "independent-atm-call",
+      "independent-atm-put",
+      "independent-discounted",
+      "independent-itm-call",
+      "independent-itm-put",
+      "independent-negative-rate-discount",
+      "independent-one-year-high-vol",
+      "independent-otm-call",
+      "independent-otm-put",
+      "independent-two-year",
+      "independent-two-year-low-vol",
+      "invalid-calendar",
+      "matched-call-put",
+      "near-upper-unidentifiable",
+      "negative-year-fraction-at-expiry",
+      "proof-required",
+      "root-outside-bracket",
+      "spread-parity-not-midpoint-equality",
+      "unsupported-contract",
+      "upper-bound-no-finite-iv",
+      "zero-vol-atm",
+      "zero-vol-unidentifiable-tail",
+      "leap-one-day-analytical-inverse"
+    ],
+    "metrics": {
+      "acceptedCount": {
+        "unit": "quote count",
+        "denominator": 16
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged computation outcome",
+        "denominator": 1
+      },
+      "parityChecks.0.matched": {
+        "unit": "spread parity flag",
+        "denominator": 3
+      },
+      "parityChecks.0.midpointResidual": {
+        "unit": "unrounded USD per underlying unit",
+        "denominator": 2
+      },
+      "quotes.0.acceptedForCalibration": {
+        "unit": "calibration eligibility flag",
+        "denominator": 1
+      },
+      "quotes.0.candidateImpliedVolatility": {
+        "unit": "annualized decimal volatility or null",
+        "denominator": 2
+      },
+      "quotes.0.code": {
+        "unit": "controlled quote exclusion code",
+        "denominator": 7
+      },
+      "quotes.0.illConditioned": {
+        "unit": "conditioning flag",
+        "denominator": 1
+      },
+      "quotes.0.impliedVolatility": {
+        "unit": "annualized decimal volatility or null",
+        "denominator": 18
+      },
+      "quotes.0.reconstructedPrice": {
+        "unit": "unrounded USD per underlying unit",
+        "denominator": 11
+      },
+      "quotes.0.solver.converged": {
+        "unit": "solver convergence flag",
+        "denominator": 1
+      },
+      "quotes.0.status": {
+        "unit": "tagged quote outcome",
+        "denominator": 9
+      },
+      "quotes.0.vegaPerAnnualizedVolatility": {
+        "unit": "unrounded USD per underlying unit per unit of annualized decimal volatility",
+        "denominator": 11
+      },
+      "quotes.0.yearFractionExact": {
+        "unit": "exact ACT/365F fraction",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "15a583fdd9ce7ad6a779e55d844e7cb373756f912b03a923f44edd989d3a54e6",
+    "comparisonPolicy": {
+      "archivedDifferencesSha256": "d1de974a371bea1553da97ed235942247b8710c9f7fa8e5d997446473e5f37ca",
+      "numericComparisons": 55,
+      "absoluteTolerances": {
+        "quotes.0.impliedVolatility": 2e-09,
+        "quotes.0.reconstructedPrice": 2e-09,
+        "quotes.0.vegaPerAnnualizedVolatility": 2e-07
+      }
+    },
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M89",
+      "algorithmVersion": "quote-iv-black76-1.0.0",
+      "unitlessOutcomes": {
+        "proof-required": {
+          "model": "GF-M89",
+          "modelVersion": "quote-iv-black76-1.0.0",
+          "configurationSha256": "405e5cc2ea2728b2138b0736b215ba3031de6819033f333fee468cbb08d14035",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
+  },
+  {
+    "id": "black-variance-curve-2026-12-03",
+    "modelDefinitionId": "model-volatility-surface-service",
+    "producer": "gefi_quant.black_variance_curve.black_variance_curve",
+    "fixtureSha256": "d8d4b9284a6f1592adfe86d044de7f57e44fe80d42fec3b69c32192a1ecbe1b1",
+    "protocolDigest": "b0b4140419bb03f3a93a812e14ec49c5d4545f84baaef360b99ee76f141f08d1",
+    "population": [
+      "binding-upper-variance",
+      "bounded-merge-failure",
+      "diagnostic-grid-binary64-collapse",
+      "frozen-heldout-quote",
+      "heldout-beyond-horizon",
+      "inconsistent-strike-market",
+      "inconsistent-term-market-rejected",
+      "input-exclusion-preserved",
+      "insufficient-data",
+      "known-constant-volatility",
+      "linear-variance-not-linear-volatility",
+      "no-extrapolation",
+      "noisy-within-spreads",
+      "pooled-parameter-sensitivity",
+      "required-holdout-absent",
+      "sparse-tenor-with-zero-anchor",
+      "unequal-weight-pool",
+      "unsupported-proof",
+      "zero-variance-bound"
+    ],
+    "metrics": {
+      "accepted": {
+        "unit": "required diagnostic acceptance flag",
+        "denominator": 13
+      },
+      "candidateCurve": {
+        "unit": "candidate curve or null",
+        "denominator": 1
+      },
+      "candidateCurve.knots.0.totalVariance": {
+        "unit": "annualized decimal volatility squared times ACT/365F years",
+        "denominator": 2
+      },
+      "candidateCurve.knots.1.totalVariance": {
+        "unit": "annualized decimal volatility squared times ACT/365F years",
+        "denominator": 2
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged computation outcome",
+        "denominator": 4
+      },
+      "curve": {
+        "unit": "accepted curve or null",
+        "denominator": 5
+      },
+      "curve.knots.0.totalVariance": {
+        "unit": "annualized decimal volatility squared times ACT/365F years",
+        "denominator": 3
+      },
+      "curve.knots.1.totalVariance": {
+        "unit": "annualized decimal volatility squared times ACT/365F years",
+        "denominator": 3
+      },
+      "curve.knots.1.upperBoundActive": {
+        "unit": "total variance cap flag",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled input outcome code",
+        "denominator": 1
+      },
+      "exclusions.0.code": {
+        "unit": "controlled quote exclusion code",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "controlled input field",
+        "denominator": 1
+      },
+      "holdout.comparedQuotes": {
+        "unit": "holdout quote count",
+        "denominator": 1
+      },
+      "holdout.status": {
+        "unit": "holdout coverage status",
+        "denominator": 2
+      },
+      "holdout.weightedPriceRMSE": {
+        "unit": "unrounded USD per underlying unit or null",
+        "denominator": 2
+      },
+      "parameterSensitivity.0.upTotalVarianceDeltas.0": {
+        "unit": "exact rational total variance increment",
+        "denominator": 1
+      },
+      "parameterSensitivity.0.upTotalVarianceDeltas.1": {
+        "unit": "exact rational total variance increment",
+        "denominator": 1
+      },
+      "queryResults.0.annualizedVolatility": {
+        "unit": "annualized decimal volatility or null",
+        "denominator": 2
+      },
+      "queryResults.0.status": {
+        "unit": "query availability status",
+        "denominator": 1
+      },
+      "queryResults.0.totalVariance": {
+        "unit": "annualized decimal volatility squared times ACT/365F years",
+        "denominator": 1
+      },
+      "queryResults.1.annualizedVolatility": {
+        "unit": "annualized decimal volatility or null",
+        "denominator": 1
+      },
+      "queryResults.1.price": {
+        "unit": "unrounded USD per underlying unit or null",
+        "denominator": 1
+      },
+      "requiredDiagnostics.absolutePriceResidual": {
+        "unit": "required price residual gate",
+        "denominator": 1
+      },
+      "requiredDiagnostics.inputMidpointStrikeGrids": {
+        "unit": "required input strike grid gate",
+        "denominator": 1
+      },
+      "requiredDiagnostics.requiredHoldout": {
+        "unit": "required holdout coverage gate",
+        "denominator": 2
+      },
+      "solver.converged": {
+        "unit": "solver convergence flag",
+        "denominator": 1
+      },
+      "solver.merges": {
+        "unit": "weighted isotonic merge count",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "aa4b24f17dd54b8f44512b6549102511787db20b80b9a1a122d98b4e50440231",
+    "comparisonPolicy": {
+      "kind": "timed_variance_curve",
+      "archivedDifferencesSha256": "41a9562ce99d85a33f2dcc1ca66db9b0207e0e3833121a1c06948bc4b72043a4",
+      "numericComparisons": 17,
+      "caseAbsoluteTolerances": {
+        "known-constant-volatility": {
+          "curve.knots.0.totalVariance": 2e-09,
+          "curve.knots.1.totalVariance": 2e-09
+        },
+        "sparse-tenor-with-zero-anchor": {
+          "queryResults.0.annualizedVolatility": 2e-09
+        },
+        "inconsistent-term-market-rejected": {
+          "candidateCurve.knots.0.totalVariance": 2e-09,
+          "candidateCurve.knots.1.totalVariance": 2e-09
+        },
+        "unequal-weight-pool": {
+          "candidateCurve.knots.0.totalVariance": 2e-09,
+          "candidateCurve.knots.1.totalVariance": 2e-09
+        },
+        "binding-upper-variance": {
+          "curve.knots.1.totalVariance": 1e-15
+        },
+        "linear-variance-not-linear-volatility": {
+          "queryResults.0.totalVariance": 2e-09,
+          "queryResults.0.annualizedVolatility": 2e-09
+        },
+        "frozen-heldout-quote": {
+          "holdout.weightedPriceRMSE": 2e-08
+        },
+        "noisy-within-spreads": {
+          "curve.knots.0.totalVariance": 2e-09
+        }
+      },
+      "absoluteTolerances": {}
+    },
+    "unitBinding": {
+      "inputPath": "/quoteArtifact",
+      "resultPath": "",
+      "experimentId": "GF-M89",
+      "algorithmVersion": "black-term-variance-1.0.0",
+      "unitlessOutcomes": {
+        "unsupported-proof": {
+          "model": "GF-M89",
+          "modelVersion": "black-term-variance-1.0.0",
+          "configurationSha256": "95a3d070d791bccdd5338bb9a854b80826ec81bd1b44d39a60338f82572f14a9",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY",
+          "runtimeScope": "artifact_replay_fit_diagnostics_sensitivity_queries_before_final_digest_serialization"
+        },
+        "diagnostic-grid-binary64-collapse": {
+          "errorCode": "DIAGNOSTIC_GRID_PRECISION",
+          "field": "diagnosticMoneyness"
+        }
+      }
+    }
+  },
+  {
     "id": "portfolio-2026-12-03",
     "modelDefinitionId": "model-portfolio-optimiser",
     "producer": "gefi_quant.portfolio_optimiser.portfolio_optimiser",
