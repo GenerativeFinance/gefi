@@ -11,7 +11,7 @@ export type JobSpec = z.infer<typeof JobSpec>;
 export type Measurements = z.infer<typeof Measurements>;
 export type JobStage = "queued" | "preparing" | "training" | "proving" | "verifying" | "evaluating" | "publishing" | "completed" | "failed" | "cancel_requested" | "canceled";
 export type JobState = { spec: JobSpec; specDigest: string; stage: JobStage; attempt: number; fence: number; leaseUntil: string | null; startedAt: string | null;
-  measurements: Measurements; exposureReceiptIds: string[]; events: { stage: JobStage; at: string; reason: string | null; attempt: number }[] };
+  outputReceiptId: string | null; measurements: Measurements; exposureReceiptIds: string[]; events: { stage: JobStage; at: string; reason: string | null; attempt: number }[] };
 export type Capacity = { cpuSlots: number; memoryBytes: number; gpuCount: number };
 /** Durable implementation must transactionally compare the fencing generation and
  * update job + reservations + events together. Never implement this as get/set.
@@ -30,8 +30,10 @@ const transitions: Partial<Record<JobStage, JobStage[]>> = {
  * Worker adapters must enforce hard resource limits and honor lease expiry.
  */
 export class JobCoordinator {
-  private readonly jobs = new Map<string, JobState>();
-  constructor(private readonly capacity: Capacity, private readonly outputCommitted: (job: JobState, receiptId: string) => boolean) {}
+  constructor(private readonly capacity: Capacity, private readonly outputCommitted: (job: JobState, receiptId: string) => boolean,
+    // A trusted store can outlive this coordinator instance. This reference map
+    // only serializes transitions within one process.
+    private readonly jobs = new Map<string, JobState>()) {}
   async admit(context: Admission, input: unknown, now: string): Promise<JobState> {
     const spec = JobSpec.parse(input); Timestamp.parse(now); authorize(context, spec.scope, "jobs:write");
     if (spec.inputBytes > spec.maxInputBytes || spec.cpuSlots > this.capacity.cpuSlots || spec.ceilings.memoryBytes > this.capacity.memoryBytes || spec.ceilings.gpuCount > this.capacity.gpuCount) throw new Error("capacity_or_input_limit");
@@ -39,8 +41,8 @@ export class JobCoordinator {
     const previous = [...this.jobs.values()].find((j) => j.spec.scope.tenantId === spec.scope.tenantId && j.spec.scope.projectId === spec.scope.projectId && j.spec.idempotencyKey === spec.idempotencyKey);
     if (previous) { if (previous.specDigest !== specDigest) throw new Error("idempotency_conflict"); return immutable(previous); }
     if (this.jobs.has(spec.id)) throw new Error("job_exists");
-    const job: JobState = { spec, specDigest, stage: "queued", attempt: 0, fence: 0, leaseUntil: null, startedAt: null, measurements: emptyMeasurements(), exposureReceiptIds: [], events: [{ stage: "queued", at: now, reason: null, attempt: 0 }] };
-    this.jobs.set(spec.id, job); return this.commit(job);
+    const job: JobState = { spec, specDigest, stage: "queued", attempt: 0, fence: 0, leaseUntil: null, startedAt: null, outputReceiptId: null, measurements: emptyMeasurements(), exposureReceiptIds: [], events: [{ stage: "queued", at: now, reason: null, attempt: 0 }] };
+    return this.commit(job);
   }
   get(context: Admission, id: string): JobState {
     const job = this.jobs.get(id); if (!job) throw new Error("not_found");
@@ -73,8 +75,15 @@ export class JobCoordinator {
   advance(context: Admission, id: string, fence: number, stage: JobStage, now: string, receiptId?: string): JobState {
     const job = this.leased(context, id, fence, now);
     if (!transitions[job.stage]?.includes(stage)) throw new Error("invalid_job_transition");
-    if (stage === "completed" && (!receiptId || !this.outputCommitted(job, receiptId))) throw new Error("output_not_committed");
-    this.event(job, stage, now); if (stage === "completed") job.leaseUntil = null;
+    if (stage === "completed") {
+      const receipt = Id.parse(receiptId);
+      const previous = this.jobs.get(id);
+      if (this.outputCommitted(immutable(job), receipt) !== true) throw new Error("output_not_committed");
+      if (this.jobs.get(id) !== previous) throw new Error("job_changed_during_completion");
+      job.outputReceiptId = receipt;
+      job.leaseUntil = null;
+    }
+    this.event(job, stage, now);
     return this.commit(job);
   }
   measure(context: Admission, id: string, fence: number, input: unknown, exposureReceiptIds: string[], now: string): JobState {
@@ -97,7 +106,7 @@ export class JobCoordinator {
   }
   cancel(context: Admission, id: string, now: string): JobState {
     const job = this.owned(context, id);
-    if (["completed", "failed", "canceled"].includes(job.stage)) return this.commit(job);
+    if (["completed", "failed", "cancel_requested", "canceled"].includes(job.stage)) return immutable(job);
     this.event(job, active(job) ? "cancel_requested" : "canceled", now);
     return this.commit(job);
   }

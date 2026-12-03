@@ -96,3 +96,11 @@ atomic job/reservation/event transaction seam; the included coordinator is only
 an in-process reference. Session 01 supplies durable transactions and worker
 adapters; workers must enforce OS limits and stop on lease loss. No real scheduler,
 worker-crash recovery service or resource sandbox is claimed by these unit tests.
+
+The [v1 job fixture](examples/job-spec.v1.json) is a synthetic worker admission
+example. Parse it with `JobSpec` from `@gefi/schemas/domain/jobs`. Session 05
+can render the admitted `JobState.stage` and show the accepted output through
+`outputReceiptId` when present. Session 01 must commit lease fencing, status,
+reservations, events and the output receipt reference in one transaction. The
+reference tests recreate a coordinator over a retained process-local map.
+Production restart recovery requires persisted storage.
