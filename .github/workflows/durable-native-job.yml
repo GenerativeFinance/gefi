@@ -46,6 +46,7 @@ jobs:
         with:
           node-version: 24.22.3
       - uses: actions/setup-python@v5.6.0
+        id: accountant-python
         with:
           python-version: 3.11.14
       - name: Existing owner dependencies
@@ -64,7 +65,7 @@ jobs:
         env:
           GEFI_DURABLE_NATIVE_DATABASE: postgres://gefi:public-fixture-only@127.0.0.1:5432/gefi_durable_native_test
           GEFI_NATIVE_CONTRACT_FIXTURES: _owner-worker/platform/contracts/v2/fixtures.json
-          TEST_ACCOUNTANT_PYTHON: python
+          TEST_ACCOUNTANT_PYTHON: ${{ steps.accountant-python.outputs.python-path }}
           TEST_ACCOUNTANT_ROOT: _pinned-accountant/platform/services/privacy-accountant
           TEST_ACCOUNTANT_SOURCE_REVISION: e780ab03b6529726d7cb94a582537706f6f9591e
         run: >-
