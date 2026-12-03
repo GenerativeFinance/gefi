@@ -1,4 +1,12 @@
-# Session 03 continuation status — 2 December 2026
+# Session 03 continuation status — 3 December 2026
+
+## Existing stack delivery verification
+
+The remote PR and ancestry review on 3 December found #272/#273/#275/#276 merged into their declared stack bases, with #274 still open into `codex/s03/141-stepup-amortization`. The #275 merge (`4ce1de9`) preceded the #276 merge (`1f44a6a`), so #274 did not contain the workbook evidence. The delivery candidate merges `1f44a6a` into the existing #274 head without rewriting or duplicating numerical commits. All original branches and workbook artifacts remain preserved. This is a stack integration, not evidence that the stack has landed in main.
+
+Current execution at `a68a2ee2d734f95bdb0310f8d0d655b25da4773b`: 145 Python methods, 43 TypeScript calc tests and calc typecheck pass; 154 complete outputs across 39 components replay exactly with input immutability. Commands, runtime identity, artifact digests and logs are in `tests/session03-delivery-observed.json` and `tests/session03-delivery-evidence/`. The workbook's historical native execution is preserved; this replay does not claim a fresh LibreOffice or Excel execution. Later partial-period evidence must be separately executed and attributed.
+
+The earlier LBO dependency audit failures were repaired in PR #262 (`0be6ae3`), with its 10 executed GitHub checks successful. The historical snapshots below retain their original provenance and do not describe current CI or merge status.
 
 The entire assigned queue was recovered before extending existing implementations. Original worktrees, branches and commits remain preserved. Current main was inspected at cc735f82daeb22eb16e7181bf07be351a0ebb198. Shared service/proof contracts from #62 are present, while a shared financial execution registry/#81 and experiment-result envelope/#73 are absent. All changes below remain inside calc/quant-engine.
 
