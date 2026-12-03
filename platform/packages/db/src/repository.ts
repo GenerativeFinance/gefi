@@ -30,7 +30,7 @@ export function memoryRepository(state: MemoryStore): Repository {
 
 // Dependency order for incremental writes. Tables/columns never come from requests.
 const tables = {
-  organizations: "organizations", models: "models", modelVersions: "model_versions",
+  organizations: "organizations", users: "users", memberships: "memberships", models: "models", modelVersions: "model_versions",
   scenarios: "scenarios", assumptions: "assumptions", calculations: "calculations",
   participants: "participants", trainingRounds: "training_rounds",
   roundManifests: "round_manifests", clientUpdates: "client_updates",
@@ -58,6 +58,7 @@ export function postgresRepository(connectionString: string): Repository {
         for (const [key, table] of Object.entries(tables) as [Key, string][]) {
           let rows;
           if (key === "organizations") rows = await sql`select * from organizations where id = ${tenantId} order by id`;
+          else if (key === "users") rows = await sql`select u.* from users u join memberships m on m.user_id=u.id where m.organization_id=${tenantId} order by u.created_at,u.id`;
           else if (key === "privacyBudgets") rows = await sql`select t.* from privacy_budgets t join models m on m.id=t.model_id where m.organization_id=${tenantId} order by t.updated_at, t.id`;
           else if (key === "assumptions") rows = await sql`select t.* from assumptions t join models m on m.id=t.model_id where m.organization_id=${tenantId} order by t.effective_from, t.id`;
           else if (modelChildren.has(key)) rows = await sql`select t.* from ${sql(table)} t join models m on m.id = t.model_id where m.organization_id = ${tenantId} order by t.created_at, t.id`;
@@ -69,6 +70,9 @@ export function postgresRepository(connectionString: string): Repository {
         const before = structuredClone(state);
         const value = await work(state);
         for (const [key, table] of Object.entries(tables) as [Key, string][]) {
+          if ((key === "users" || key === "memberships") && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
+            throw new Error("identity_administration_requires_dedicated_repository");
+          }
           const old = new Map((before[key] as Row[]).map(row => [row.id, JSON.stringify(row)]));
           const retained = new Set((state[key] as Row[]).map(row => row.id));
           if ([...old.keys()].some(id => !retained.has(id))) throw new Error("repository_deletion_not_supported");

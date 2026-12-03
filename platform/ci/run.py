@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "ci-results"
 POSTGRES_SUITES = {
     "postgres-persistence": "src/repository.test.ts",
+    "postgres-authorization": "tests/authorization.test.ts",
+    "postgres-identity": "tests/identity-composition.test.ts",
     "postgres-restore": "src/restore.test.ts",
 }
 

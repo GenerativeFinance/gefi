@@ -1,3 +1,4 @@
+import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, type ApiSecurity, type Principal } from "./authorization.js";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { randomUUID, createHash } from "node:crypto";
@@ -20,20 +21,34 @@ export type AppEnv = {
   Variables: {
     store: MemoryStore;
     tenantId: string | null;
+    principal: Principal | null;
   };
 };
 
-export function createApp(source: Repository | MemoryStore, tenantId: string | null = null, checkReadiness?: () => Promise<Readiness>) {
+export function createApp(source: Repository | MemoryStore, tenantId: string | null = null, security?: ApiSecurity, checkReadiness?: () => Promise<Readiness>) {
   const repository = "transaction" in source ? source : memoryRepository(source);
   tenantId = tenantId?.toLowerCase() ?? null;
   if (repository.kind === "postgres" && !tenantId) throw new Error("tenant_required");
-  const verificationPolicy = { allowSimulation: process.env.GEFI_MODE === "demo" };
+  const demo = security?.mode === "demo" || (!security && repository.kind === "memory");
+  if (demo && process.env.NODE_ENV === "production" && (process.env.GEFI_MODE !== "demo" || repository.kind !== "memory")) {
+    throw new Error("demo_mode_forbidden_in_production");
+  }
+  const verificationPolicy = { allowSimulation: demo && (security?.mode === "demo" || process.env.GEFI_MODE === "demo") };
   const app = new Hono<AppEnv>();
 
   app.use("*", cors({ origin: ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"] }));
   app.use("/v1/*", async (c, next) => {
     try {
+      let subject: string | null = null;
+      if (!demo) {
+        if (!security || security.mode !== "authenticated") throw new AccessError(503,"identity_verifier_required");
+        subject = await verifiedSubject(c.req.raw, security);
+      }
       await repository.transaction(tenantId, async (store) => {
+        const principal = subject && tenantId ? currentPrincipal(store, subject, tenantId) : null;
+        if (!demo && !principal) throw new AccessError(403,"membership_required");
+        if (principal) authorizeRoute(principal, c.req.method, c.req.path);
+        c.set("principal", principal);
         c.set("store", store);
         c.set("tenantId", tenantId);
         await next();
@@ -43,6 +58,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
       });
     } catch (error) {
       if (error instanceof RequestRollback) return;
+      if (error instanceof AccessError) { c.res = c.json({ error: error.message }, error.status); return; }
       const code = (error as { code?: string }).code;
       if (code === "23505") { c.res = c.json({ error: "conflict" }, 409); return; }
       if (code === "23503" || code === "23514") { c.res = c.json({ error: "ownership_or_constraint_violation" }, 409); return; }
@@ -64,6 +80,8 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
 
   // --- Auth stub (Phase 1: bearer demo token; gefi-auth Worker replaces this) ---
   app.get("/v1/auth/me", (c) => {
+    const principal = c.get("principal");
+    if (principal) return c.json({ userId: principal.userId, email: principal.email, organizationId: principal.organizationId, roles: [principal.role] });
     const auth = c.req.header("authorization");
     if (!auth?.startsWith("Bearer ")) {
       return c.json({ error: "unauthorized" }, 401);
@@ -191,7 +209,16 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     const store = c.get("store");
     const toolParse = ToolNameSchema.safeParse(c.req.param("tool"));
     if (!toolParse.success) return c.json({ error: "unknown_tool" }, 404);
-    const args = await c.req.json<Record<string, unknown>>();
+    const argsParse = z.record(z.string(), z.unknown()).safeParse(await c.req.json().catch(() => null));
+    if (!argsParse.success) return c.json({ error: "invalid_tool_arguments" }, 400);
+    const args = argsParse.data;
+    if (!demo) {
+      if (args.organizationId !== undefined && args.organizationId !== tenantId) return c.json({ error: "not_found" }, 404);
+      if (typeof args.modelId !== "string" && toolParse.data !== "create_model") return c.json({ error: "model_required" }, 400);
+      if (typeof args.modelId === "string" && !store.models.some(m => m.id === args.modelId)) return c.json({ error: "not_found" }, 404);
+      if (args.scenarioId !== undefined && !store.scenarios.some(s => s.id === args.scenarioId && s.modelId === args.modelId)) return c.json({ error: "not_found" }, 404);
+      if (toolParse.data === "create_model") args.organizationId = tenantId;
+    }
     const result = invokeTool(toolParse.data, args);
     store.auditEvents.push({
       id: randomUUID(),
@@ -426,10 +453,12 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     const round = store.trainingRounds.find((r) => r.id === roundId);
     if (!round) return c.json({ error: "not_found" }, 404);
     if (body.kind === "client_update") {
-      return c.json(await verifyClientUpdateProof({
+      const result = await verifyClientUpdateProof({
         publicInputsHash: body.publicInputsHash,
         proofUri: body.proofUri,
-      }, verificationPolicy));
+      }, verificationPolicy);
+      if (!demo && result.detail.startsWith("verifier_")) return c.json({schemaVersion:CONTRACT_VERSION,error:{code:"verification_failed",message:"Approved verifier statement and key context unavailable"}},503);
+      return c.json(result);
     }
     const cohortSize = store.clientUpdates.filter((u) => u.roundId === roundId).length;
     if (cohortSize < round.minCohortSize || cohortSize === 0) return c.json({ error: "cohort_too_small" }, 409);
@@ -441,6 +470,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
       modelVersionHash: round.modelVersionHash,
       proofUri: body.proofUri,
     }, verificationPolicy);
+    if (!demo && result.detail.startsWith("verifier_")) return c.json({schemaVersion:CONTRACT_VERSION,error:{code:"verification_failed",message:"Approved verifier statement and key context unavailable"}},503);
     return c.json(result);
   });
 

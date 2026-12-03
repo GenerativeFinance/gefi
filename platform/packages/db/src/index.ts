@@ -101,6 +101,8 @@ export type MemoryAudit = {
 
 export type MemoryStore = {
   organizations: MemoryOrg[];
+  users: MemoryUser[];
+  memberships: MemoryMembership[];
   models: MemoryModel[];
   scenarios: MemoryScenario[];
   assumptions: unknown[];
@@ -121,6 +123,8 @@ export type MemoryStore = {
 export function createMemoryStore(): MemoryStore {
   return {
     organizations: [],
+    users: [],
+    memberships: [],
     models: [],
     scenarios: [],
     assumptions: [],
@@ -163,3 +167,6 @@ export type MemoryAggregationCommitment = {
   id: string; roundId: string; modelVersionHash: string; participantSetHash: string;
   aggregateCommitment: string; cohortSize: number; minCohortSize: number; createdAt: Date;
 };
+
+export type MemoryUser = { id: string; email: string; displayName: string; identitySubject: string | null; disabledAt: Date | null; createdAt: Date };
+export type MemoryMembership = { id: string; organizationId: string; userId: string; role: string; createdAt: Date };
