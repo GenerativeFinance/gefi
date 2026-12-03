@@ -18,7 +18,7 @@ const security={mode:"authenticated" as const,audience:"canonical:test",verifyId
 }};
 const request=async(org:string,path:string,method="GET",body?:unknown,token:string|null="gho_A")=>{
  const app=createApp(repo,org,security);
- return app.request('/v1'+path,{method,headers:{...(token?{Authorization:`Bearer ${token}`} :{}),"Content-Type":"application/json","X-Role":"owner","X-Organization-ID":orgB},...(body!==undefined?{body:JSON.stringify(body)}:{})});
+ return app.request('/v1'+path,{method,headers:{...(token?{Authorization:`Bearer ${token}`} :{}),"Content-Type":"application/json","Idempotency-Key":`fixture-${path.split("/").at(-2)}`,"X-Role":"owner","X-Organization-ID":orgB},...(body!==undefined?{body:JSON.stringify(body)}:{})});
 };
 describe.skipIf(!url)("canonical authorization against PostgreSQL",()=>{
  beforeAll(async()=>{
@@ -86,7 +86,9 @@ describe.skipIf(!url)("canonical authorization against PostgreSQL",()=>{
    }
    expect((await request(orgA,`/federation/rounds/${round.id}/aggregate`,'POST',{})).status).toBe(503);
    const retained=await (await request(orgA,`/federation/rounds/${round.id}`)).json();
-   expect(retained.round.status).toBe('enrolling'); expect(retained.proofs).toEqual([]);
+   expect(retained.round.status).toBe('aborted'); expect(retained.proofs).toEqual([]);
+   expect(retained.acceptance.stage).toBe('failed');
+   expect(retained.acceptance.failure).toBe('approved_context_unavailable');
    const budget=await (await request(orgA,`/models/${model.id}/privacy-budget`)).json();
    expect(budget.epsilonSpent).toBe(0); expect(budget.epsilonReserved).toBe(0.5);
  });

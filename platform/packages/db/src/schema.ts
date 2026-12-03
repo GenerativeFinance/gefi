@@ -247,3 +247,47 @@ export const roundRoster = pgTable("round_roster", {
  policyHash: text("policy_hash").notNull(),
  createdAt: timestamp("created_at", {withTimezone:true}).notNull().defaultNow(),
 }, t => [uniqueIndex("roster_round_participant").on(t.roundId,t.participantId)]);
+/** Proposal/review/application state; no external action is implied by a proposal. */
+export const toolChanges = pgTable("tool_changes", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ modelId:uuid("model_id").references(()=>models.id),tool:text("tool").notNull(),args:jsonb("args").notNull(),
+ inputHash:text("input_hash").notNull(),idempotencyKey:text("idempotency_key").notNull(),state:text("state").notNull(),
+ proposedBy:text("proposed_by").notNull(),reviewedBy:text("reviewed_by"),reason:text("reason"),source:text("source"),
+ expectedVersion:integer("expected_version"),result:jsonb("result"),
+ createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),updatedAt:timestamp("updated_at",{withTimezone:true}).notNull().defaultNow(),
+}, t=>[uniqueIndex("tool_change_idempotency").on(t.organizationId,t.idempotencyKey)]);
+/** Actual export/snapshot bytes, committed before an artifact receipt is returned. */
+export const artifacts = pgTable("artifacts", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ modelId:uuid("model_id").notNull().references(()=>models.id),kind:text("kind").notNull(),modelVersion:integer("model_version").notNull(),
+ content:text("content").notNull(),sha256:text("sha256").notNull(),mediaType:text("media_type").notNull(),
+ createdBy:text("created_by").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),
+}, t=>[uniqueIndex("artifact_content_identity").on(t.organizationId,t.modelId,t.kind,t.sha256)]);
+
+export const roundOperations = pgTable("round_operations", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ roundId:uuid("round_id").notNull().unique().references(()=>trainingRounds.id),idempotencyKey:text("idempotency_key").notNull(),
+ inputHash:text("input_hash").notNull(),contextHash:text("context_hash").notNull(),stage:text("stage").notNull(),revision:integer("revision").notNull(),
+ result:jsonb("result"),failure:text("failure"),httpStatus:integer("http_status").notNull(),
+ createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),updatedAt:timestamp("updated_at",{withTimezone:true}).notNull().defaultNow(),
+}, t=>[uniqueIndex("round_operation_key").on(t.organizationId,t.idempotencyKey)]);
+export const roundEffects = pgTable("round_effects", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ operationId:uuid("operation_id").notNull().references(()=>roundOperations.id),roundId:uuid("round_id").notNull().references(()=>trainingRounds.id),
+ effectKey:text("effect_key").notNull().unique(),kind:text("kind").notNull(),state:text("state").notNull(),attempts:integer("attempts").notNull().default(0),
+ leaseToken:text("lease_token"),leaseUntil:timestamp("lease_until",{withTimezone:true}),input:jsonb("input").notNull(),output:jsonb("output"),
+ createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),updatedAt:timestamp("updated_at",{withTimezone:true}).notNull().defaultNow(),
+}, t=>[uniqueIndex("round_effect_kind").on(t.operationId,t.kind)]);
+export const roundEvents = pgTable("round_events", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ operationId:uuid("operation_id").notNull().references(()=>roundOperations.id),roundId:uuid("round_id").notNull().references(()=>trainingRounds.id),
+ kind:text("kind").notNull(),stage:text("stage").notNull(),revision:integer("revision").notNull(),payload:jsonb("payload").notNull(),
+ createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),
+}, t=>[uniqueIndex("round_event_revision").on(t.operationId,t.revision)]);
+export const exposureEvents = pgTable("exposure_events", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ modelId:uuid("model_id").notNull().references(()=>models.id),roundId:uuid("round_id").notNull().references(()=>trainingRounds.id),
+ operationId:uuid("operation_id").notNull().references(()=>roundOperations.id),effectKey:text("effect_key").notNull().unique(),
+ epsilon:doublePrecision("epsilon").notNull(),accountantVersion:text("accountant_version").notNull(),mode:text("mode").notNull(),state:text("state").notNull(),
+ artifactReferences:jsonb("artifact_references").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),
+});
