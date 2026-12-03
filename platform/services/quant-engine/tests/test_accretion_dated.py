@@ -1,6 +1,7 @@
 from copy import deepcopy
 from fractions import Fraction
 import json
+import hashlib
 from pathlib import Path
 import unittest
 
@@ -9,6 +10,8 @@ from gefi_quant.accretion_forecast import accretion_dilution_forecast
 from gefi_quant.cash import NumericalError
 from record_transaction_oracle import fraction
 from transaction_partial_cases import reference_cases
+from record_partial_period_oracle import compare_partial
+from record_transaction_oracle import cached_workbook
 
 
 def config(index=0):
@@ -16,6 +19,21 @@ def config(index=0):
 
 
 class DatedAccretionTests(unittest.TestCase):
+    def test_native_dated_share_references_and_full_observations(self):
+        root=Path(__file__).parents[1]
+        record=json.loads((root/"tests/dated-share-spreadsheet-observed.json").read_text())
+        self.assertEqual(len(record["variants"]),8)
+        for case in record["variants"]:
+            supplied=deepcopy(case["input"])
+            result=accretion_dilution_dated_forecast(supplied)
+            self.assertEqual(supplied,case["input"])
+            self.assertEqual(result,case["observed"])
+            path=root/case["nativeArtifact"]
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),case["nativeWorkbookSha256"])
+            sheets,formulas=cached_workbook(path)
+            self.assertEqual(compare_partial(sheets,supplied,result),case["checks"])
+            self.assertEqual(hashlib.sha256(json.dumps(formulas).encode()).hexdigest(),case["formulaSha256"])
+
     def test_midperiod_split_has_independent_daily_share_reference(self):
         c = config()
         c["splitEvents"] = [{"date":"2026-01-20","numerator":2,"denominator":1}]
