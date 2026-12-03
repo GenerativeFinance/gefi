@@ -42,12 +42,23 @@ after(async () => {
 });
 
 test("built application serves its connected pages", async () => {
-  for (const path of ["/", "/workspace", "/models", "/federation", "/privacy"]) {
+  for (const path of [
+    "/", "/workspace", "/models", "/federation", "/privacy",
+    "/explore/models", "/explore/models?job=forecast-cash&availability=spec", "/explore/models/cash-flow-runway",
+    "/explore/models/working-capital-forecaster", "/use-cases/forecast-cash-runway", "/resources",
+    "/resources/methods/runway-calculation", "/pricing", "/about", "/contact", "/legal",
+  ]) {
     const response = await fetch(`${base}${path}`);
     assert.equal(response.status, 200, path);
     assert.match(response.headers.get("content-type"), /text\/html/);
     assert.match(await response.text(), /GeFi/);
   }
+});
+
+test("old catalogue slug redirects to the public runway page", async () => {
+  const response = await fetch(`${base}/explore/models/startup-runway-tracker`, { redirect: "manual" });
+  assert.equal(response.status, 308);
+  assert.match(response.headers.get("location") ?? "", /\/explore\/models\/cash-flow-runway$/);
 });
 
 test("image optimizer handles a local image and rejects default-disallowed SVG", async () => {

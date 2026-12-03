@@ -1,0 +1,190 @@
+{
+  "sourceRevision": "a62a325441241c470b3162af96a0bec1aa668e46",
+  "scope": "public synthetic workerd/D1/R2 artifact integrity; no private aggregation/privacy guarantee",
+  "checks": 33,
+  "outcomes": [
+    {
+      "caseId": "r2-1",
+      "case": "stored bytes match receipt",
+      "passed": true
+    },
+    {
+      "caseId": "r2-2",
+      "case": "key includes actual content digest",
+      "passed": true
+    },
+    {
+      "caseId": "r2-3",
+      "case": "identical retry returns original receipt",
+      "passed": true
+    },
+    {
+      "caseId": "r2-4",
+      "case": "conflicting retry cannot overwrite accepted bytes",
+      "passed": true
+    },
+    {
+      "caseId": "r2-5",
+      "case": "different concurrent payloads have exactly one winner",
+      "passed": true
+    },
+    {
+      "caseId": "r2-6",
+      "case": "raced winner digest remains bound",
+      "passed": true
+    },
+    {
+      "caseId": "r2-7",
+      "case": "identical concurrent retries are idempotent",
+      "passed": true
+    },
+    {
+      "caseId": "r2-8",
+      "case": "corruption rejected before aggregate state changes",
+      "passed": true
+    },
+    {
+      "caseId": "r2-9",
+      "case": "stored vector dimensions are checked",
+      "passed": true
+    },
+    {
+      "caseId": "r2-10",
+      "case": "invalid or oversized vector rejected",
+      "passed": true
+    },
+    {
+      "caseId": "r2-11",
+      "case": "invalid or oversized vector rejected",
+      "passed": true
+    },
+    {
+      "caseId": "r2-12",
+      "case": "invalid or oversized vector rejected",
+      "passed": true
+    },
+    {
+      "caseId": "r2-13",
+      "case": "zero sample count is rejected",
+      "passed": true
+    },
+    {
+      "caseId": "r2-14",
+      "case": "streaming body limit is enforced",
+      "passed": true
+    },
+    {
+      "caseId": "r2-15",
+      "case": "invalid inputs create no accepted receipt",
+      "passed": true
+    },
+    {
+      "caseId": "r2-16",
+      "case": "crash cannot create accepted receipt",
+      "passed": true
+    },
+    {
+      "caseId": "r2-17",
+      "case": "cleanup retains retry winner",
+      "passed": true
+    },
+    {
+      "caseId": "r2-18",
+      "case": "crash cannot create accepted receipt",
+      "passed": true
+    },
+    {
+      "caseId": "r2-19",
+      "case": "cleanup retains retry winner",
+      "passed": true
+    },
+    {
+      "caseId": "r2-20",
+      "case": "participant credential rotation fences upload acceptance",
+      "passed": true
+    },
+    {
+      "caseId": "r2-21",
+      "case": "revoked uploader creates no receipt",
+      "passed": true
+    },
+    {
+      "caseId": "r2-22",
+      "case": "stale uploader reached committed intent",
+      "passed": true
+    },
+    {
+      "caseId": "r2-23",
+      "case": "late uploader fenced after orphan cleanup",
+      "passed": true
+    },
+    {
+      "caseId": "r2-24",
+      "case": "late write is not accepted",
+      "passed": true
+    },
+    {
+      "caseId": "r2-25",
+      "case": "new generation remains safe from old cleanup",
+      "passed": true
+    },
+    {
+      "caseId": "r2-26",
+      "case": "expired cleanup claim recovers",
+      "passed": true
+    },
+    {
+      "caseId": "r2-27",
+      "case": "private aggregation unavailable",
+      "passed": true
+    },
+    {
+      "caseId": "r2-28",
+      "case": "DP unavailable",
+      "passed": true
+    },
+    {
+      "caseId": "r2-29",
+      "case": "hardware attestation unavailable",
+      "passed": true
+    },
+    {
+      "caseId": "r2-30",
+      "case": "masked plaintext fallback denied",
+      "passed": true
+    },
+    {
+      "caseId": "r2-31",
+      "case": "explicit public fixture mode required",
+      "passed": true
+    },
+    {
+      "caseId": "r2-32",
+      "case": "accepted database receipt cannot be updated",
+      "passed": true
+    },
+    {
+      "caseId": "r2-33",
+      "case": "accepted database receipt cannot be deleted",
+      "passed": true
+    }
+  ],
+  "accepted": {
+    "id": "fu_a757784658474858985a4b8b",
+    "roundId": "r1",
+    "participantId": "p1",
+    "r2Key": "federation/rounds/r1/updates/p1/dc91ce9a50ddc828740aa26743716897fdb2bb64f1db662fe263a59be56145ae/36d6245e65974547bff37d2b0d3eb812.f64le",
+    "sha256": "dc91ce9a50ddc828740aa26743716897fdb2bb64f1db662fe263a59be56145ae",
+    "bytes": 16
+  },
+  "racedWinner": {
+    "id": "fu_7bd27faa88be4f628496605c",
+    "r2Key": "federation/rounds/r2/updates/p2/bed9efba025f2da91e4ece76e380f86ca1cd1765aea7f5bb87f607b547061efa/c6ccb9e337a349d98d9071065725807c.f64le",
+    "sha256": "bed9efba025f2da91e4ece76e380f86ca1cd1765aea7f5bb87f607b547061efa"
+  },
+  "lateUploadRecovery": {
+    "id": "fu_da0033fe9ec3448195808063",
+    "r2Key": "federation/rounds/r9/updates/p9/dc91ce9a50ddc828740aa26743716897fdb2bb64f1db662fe263a59be56145ae/13ee5148d3d64b338df1ab7f6226efb0.f64le",
+    "sha256": "dc91ce9a50ddc828740aa26743716897fdb2bb64f1db662fe263a59be56145ae"
+  }
+}

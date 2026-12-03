@@ -1,0 +1,118 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
+import { SiteIcon } from "@/components/site/icon";
+import { AVAILABILITY_LABEL, INVENTORY, JOBS, findEntry } from "@/lib/site/inventory";
+import definitions from "@/lib/m8/catalogue-definitions.json" with { type: "json" };
+import leads from "@/lib/site/model-leads.json" with { type: "json" };
+
+/**
+ * Generic page for every catalogue entry that has no hand-built page.
+ * It only shows what the inventory knows: name, family, availability, the
+ * one-line summary from the research write-up (_models/<slug>.md `lead`) and,
+ * where written, the question it answers. No method detail, inputs, accuracy or
+ * price is invented here; when a full specification is published it replaces this.
+ */
+type Props = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() {
+  return INVENTORY.filter((e) => e.slug !== "cash-flow-runway").map((e) => ({ slug: e.slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const e = findEntry((await params).slug);
+  if (!e) return { title: "Model not found" };
+  return { title: `${e.name} — ${AVAILABILITY_LABEL[e.availability]}`, description: e.question ?? (leads as Record<string, string>)[e.sourceSlug] };
+}
+
+export default async function ModelEntryPage({ params }: Props) {
+  const { slug } = await params;
+  const e = findEntry(slug);
+  if (!e) notFound();
+  if (e.slug !== slug) permanentRedirect(`/explore/models/${e.slug}`);
+  const def = definitions.find((d) => d.slug === e.sourceSlug);
+  const lead = (leads as Record<string, string>)[e.sourceSlug];
+  const job = JOBS.find((j) => j.id === e.job);
+  const sample = e.availability === "sample";
+
+  return (
+    <>
+      <section className="sec" style={{ paddingTop: 40, paddingBottom: 40 }}>
+        <div className="wrap">
+          <nav aria-label="Breadcrumb" className="sm">
+            <Link href="/explore/models">Models</Link> <span className="mu">/</span>{" "}
+            {job && <><Link href={`/explore/models?job=${job.id}`}>{job.label}</Link> <span className="mu">/</span>{" "}</>}
+            <span aria-current="page">{e.name}</span>
+          </nav>
+          <h1 className="h1" style={{ fontSize: "clamp(36px, 6vw, 52px)", marginTop: 18 }}>{e.name}</h1>
+          {e.question && <p className="lead" style={{ marginTop: 12, maxWidth: 680 }}>{e.question}</p>}
+          <div className="row" style={{ gap: 8, marginTop: 18 }}>
+            <span className={`st ${e.availability}`}><SiteIcon name={sample ? "chart" : "doc"} size={14} />{AVAILABILITY_LABEL[e.availability]}</span>
+            <span className="st out">Not runnable</span>
+            <span className="st out">{sample ? "Sample evaluation only" : "Not evaluated"}</span>
+          </div>
+          <div className="prov inf" style={{ marginTop: 20, maxWidth: 820 }}>
+            <SiteIcon name="info" size={16} />
+            <span>
+              {sample ? (
+                <><b>This model has a sample evaluation, not a working model.</b> The sample uses fictional data and shows how results would be reported. You can’t run it on your own numbers.</>
+              ) : (
+                <><b>This is a research specification, not a working model.</b> There is no sample result yet, so none is shown, and no accuracy figure is claimed.</>
+              )}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec alt" aria-labelledby="what">
+        <div className="wrap split">
+          <div className="a stack" style={{ gap: 28 }}>
+            <div>
+              <h2 id="what" className="h3">What it is designed to do</h2>
+              {lead ? (
+                <p style={{ marginTop: 8 }}>{lead}</p>
+              ) : (
+                <p className="mu" style={{ marginTop: 8 }}>The summary for this specification hasn’t been written yet.</p>
+              )}
+              <p className="xs mu" style={{ marginTop: 8 }}>Summary from the research write-up. It describes intended behaviour, not something you can use today.</p>
+            </div>
+            {sample && (
+              <div>
+                <h2 className="h3">The sample</h2>
+                <p style={{ marginTop: 8 }}>
+                  The demo workspace shows a sample evaluation for this model on fictional data, with its checks and limits.{" "}
+                  <Link href="/evaluation">Open the sample evaluation</Link>
+                </p>
+              </div>
+            )}
+          </div>
+          <aside className="b stack">
+            <div className="card">
+              <h2 className="b" style={{ fontSize: 17 }}>What you can do now</h2>
+              <div className="stack" style={{ gap: 10, marginTop: 12 }}>
+                <Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway model instead</Link>
+                <Link className="btn" href="/contact?topic=model">Tell us you need this</Link>
+                <button className="btn" type="button" disabled aria-describedby="run-why">Run · not available</button>
+                <p id="run-why" className="xs mu">Run is disabled because this model isn’t built yet.</p>
+              </div>
+            </div>
+            <div className="card">
+              <h2 className="b" style={{ fontSize: 17 }}>Status</h2>
+              <dl className="sm" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "6px 12px", marginTop: 10 }}>
+                <dt className="mu">Availability</dt><dd style={{ margin: 0 }}>{AVAILABILITY_LABEL[e.availability]}</dd>
+                <dt className="mu">Output type</dt><dd style={{ margin: 0 }}>{e.output}</dd>
+                <dt className="mu">Family</dt><dd style={{ margin: 0 }}>{e.family}</dd>
+                {def?.wing && <><dt className="mu">Area</dt><dd style={{ margin: 0 }}>{def.wing}</dd></>}
+                {def?.experimentId && <><dt className="mu">Reference</dt><dd className="mono" style={{ margin: 0 }}>{def.experimentId}</dd></>}
+              </dl>
+            </div>
+            <div className="prov">
+              <SiteIcon name="lock" size={16} />
+              <span>Reading this page involves no data of yours. <Link href="/privacy">Privacy overview</Link></span>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </>
+  );
+}
