@@ -1,0 +1,153 @@
+{
+  "sourceRevision": "a1e10870b2ddcbd969fd6f94741d191b40389890",
+  "profile": "black-variance-curve-2026-12-03",
+  "status": "passed",
+  "observedArtifactSha256": "aa4b24f17dd54b8f44512b6549102511787db20b80b9a1a122d98b4e50440231",
+  "inputSha256": "d8d4b9284a6f1592adfe86d044de7f57e44fe80d42fec3b69c32192a1ecbe1b1",
+  "command": [
+    "/Users/guillaumelauzier/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-201-curve/platform/services/quant-engine/tests/record_reference_differences.py",
+    "black-variance-curve-2026-12-03"
+  ],
+  "recorderSha256": "a223b16f15156ab0557122f15c34a00fcaaf0e6c7d4797abb6c59790a6912f7c",
+  "python": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "numericComparisons": 17,
+  "comparisons": [
+    {
+      "caseId": "known-constant-volatility",
+      "path": "curve.knots.0.totalVariance",
+      "expected": 0.04,
+      "observed": 0.04000000000053357,
+      "observedMinusExpected": "5.3357E-13",
+      "absoluteTolerance": "2E-9"
+    },
+    {
+      "caseId": "known-constant-volatility",
+      "path": "curve.knots.1.totalVariance",
+      "expected": 0.08,
+      "observed": 0.07999999999985448,
+      "observedMinusExpected": "-1.4552E-13",
+      "absoluteTolerance": "2E-9"
+    },
+    {
+      "caseId": "known-constant-volatility",
+      "path": "solver.merges",
+      "expected": 0,
+      "observed": 0,
+      "observedMinusExpected": "0",
+      "absoluteTolerance": "0"
+    },
+    {
+      "caseId": "sparse-tenor-with-zero-anchor",
+      "path": "queryResults.0.annualizedVolatility",
+      "expected": 0.2,
+      "observed": 0.1999999999998181,
+      "observedMinusExpected": "-1.819E-13",
+      "absoluteTolerance": "2E-9"
+    },
+    {
+      "caseId": "inconsistent-term-market-rejected",
+      "path": "candidateCurve.knots.0.totalVariance",
+      "expected": 0.09,
+      "observed": 0.0899999999998363,
+      "observedMinusExpected": "-1.637E-13",
+      "absoluteTolerance": "2E-9"
+    },
+    {
+      "caseId": "inconsistent-term-market-rejected",
+      "path": "candidateCurve.knots.1.totalVariance",
+      "expected": 0.09,
+      "observed": 0.0899999999998363,
+      "observedMinusExpected": "-1.637E-13",
+      "absoluteTolerance": "2E-9"
+    },
+    {
+      "caseId": "inconsistent-term-market-rejected",
+      "path": "solver.merges",
+      "expected": 1,
+      "observed": 1,
+      "observedMinusExpected": "0",
+      "absoluteTolerance": "0"
+    },
+    {
+      "caseId": "unequal-weight-pool",
+      "path": "candidateCurve.knots.0.totalVariance",
+      "expected": 0.125,
+      "observed": 0.12499999999977263,
+      "observedMinusExpected": "-2.2737E-13",
+      "absoluteTolerance": "2E-9"
+    },
+    {
+      "caseId": "unequal-weight-pool",
+      "path": "candidateCurve.knots.1.totalVariance",
+      "expected": 0.125,
+      "observed": 0.12499999999977263,
+      "observedMinusExpected": "-2.2737E-13",
+      "absoluteTolerance": "2E-9"
+    },
+    {
+      "caseId": "binding-upper-variance",
+      "path": "curve.knots.1.totalVariance",
+      "expected": 0.05,
+      "observed": 0.05,
+      "observedMinusExpected": "0.00",
+      "absoluteTolerance": "1E-15"
+    },
+    {
+      "caseId": "zero-variance-bound",
+      "path": "curve.knots.0.totalVariance",
+      "expected": 0.0,
+      "observed": 0.0,
+      "observedMinusExpected": "0.0",
+      "absoluteTolerance": "0"
+    },
+    {
+      "caseId": "zero-variance-bound",
+      "path": "curve.knots.1.totalVariance",
+      "expected": 0.0,
+      "observed": 0.0,
+      "observedMinusExpected": "0.0",
+      "absoluteTolerance": "0"
+    },
+    {
+      "caseId": "linear-variance-not-linear-volatility",
+      "path": "queryResults.0.totalVariance",
+      "expected": 0.10980821917808219,
+      "observed": 0.10980821917788246,
+      "observedMinusExpected": "-1.9973E-13",
+      "absoluteTolerance": "2E-9"
+    },
+    {
+      "caseId": "linear-variance-not-linear-volatility",
+      "path": "queryResults.0.annualizedVolatility",
+      "expected": 0.2706887416963809,
+      "observed": 0.2706887416961347,
+      "observedMinusExpected": "-2.462E-13",
+      "absoluteTolerance": "2E-9"
+    },
+    {
+      "caseId": "frozen-heldout-quote",
+      "path": "holdout.comparedQuotes",
+      "expected": 1,
+      "observed": 1,
+      "observedMinusExpected": "0",
+      "absoluteTolerance": "0"
+    },
+    {
+      "caseId": "frozen-heldout-quote",
+      "path": "holdout.weightedPriceRMSE",
+      "expected": 0.0,
+      "observed": 9.01145824627747e-12,
+      "observedMinusExpected": "9.01145824627747E-12",
+      "absoluteTolerance": "2E-8"
+    },
+    {
+      "caseId": "noisy-within-spreads",
+      "path": "curve.knots.0.totalVariance",
+      "expected": 0.04000006409795934,
+      "observed": 0.04000006409853345,
+      "observedMinusExpected": "5.7411E-13",
+      "absoluteTolerance": "2E-9"
+    }
+  ]
+}
