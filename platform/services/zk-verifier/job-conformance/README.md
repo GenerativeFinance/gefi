@@ -30,15 +30,19 @@ then registers its local stop observation for the owner callback. This is a
 controlled trusted-host observer, not remote attestation or a public stop API.
 
 The required hosted gate runs actual PostgreSQL17.12, all15unchanged owner
-migrations, authenticated owner HTTP routes and five Rust/native executions:
+migrations, authenticated owner HTTP routes, Session01's pinned Python accountant
+and exact manifest-bound `manifestJobExposureIds` resolver, plus five Rust/native
+executions:
 cancellation; lease/policy-authority loss; actual native-child SIGKILL; rejection
 of old receipt/key before verification; fresh normal-worker genuine recovery.
 Completion requires the active attempt's admitted output and confirmed stop.
 Stale credentials/fences/results, forged stop flags and early acknowledgements
-reject. Resource observations, prior attempt records and a controlled owner
-exposure reference survive recovery. The reference tests opaque retention, not
-actual private-ledger disclosure; production job-to-ledger binding remains an
-owner activation requirement.
+reject. Resource observations and prior attempt records survive recovery. The
+owner fixture reserves one public synthetic release through its real pinned
+accountant, marks possible exposure before simulated dispatch, resolves that
+receipt through the admitted manifest and checks its PostgreSQL event history
+after native recovery. This demonstrates conditional owner-ledger composition
+for public synthetic bytes; it does not activate private production release.
 
 Negative schedules use a feature-only bounded workload: verify the admitted
 proof, then repeatedly generate and verify actual native proofs under the same
