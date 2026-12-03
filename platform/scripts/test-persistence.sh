@@ -12,12 +12,11 @@ trap cleanup EXIT
 run_suite() {
   local name=$1
   local test_file=$2
-  shift 2
   local -a reporters=()
   if [[ -n "${GEFI_POSTGRES_REPORT_DIR:-}" ]]; then
     reporters=(--reporter=default --reporter=json "--outputFile.json=$GEFI_POSTGRES_REPORT_DIR/$name.json")
   fi
-  pnpm --filter @gefi/db exec vitest run "$test_file" "$@" "${reporters[@]}"
+  pnpm --filter @gefi/db exec vitest run "$test_file" "${reporters[@]}"
 }
 # Ephemeral local fixture credentials only; never use these for a deployed DB.
 docker run -d --name "$container" -e POSTGRES_USER=gefi -e POSTGRES_PASSWORD=fixture-only \
