@@ -35,3 +35,9 @@ Distribution stays blocked until the actual wheel/container, transitive contents
 notices and applicable component/data/model/content permissions are reviewed.
 Automated metadata/byte coverage is not a universal legal compatibility judgment.
 No private manuscript, private data, witness or key material is retained here.
+
+The [Linux wheel diagnostic](fzkml-linux-wheel.diagnostic.json) identifies
+the exact inspected research wheel and the candidate that exercised its
+upstream notice checker. The macOS owner record and this Linux diagnostic have
+separate wheel identities. The Linux artifact has no release distribution
+approval, and the release scanner still needs the actual deployable package.
