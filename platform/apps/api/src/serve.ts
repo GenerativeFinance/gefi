@@ -1,9 +1,17 @@
 import { serve } from "@hono/node-server";
+import { createNodeIdentity } from "./node-identity.js";
 import { createRuntime } from "./runtime.js";
 
-const { app, config, readiness, repository, tenantId } = createRuntime();
+const identity = createNodeIdentity(process.env);
+const { app, config, readiness, repository, tenantId } = createRuntime(process.env, identity);
 const closeResources = () => Promise.allSettled([readiness.close(), repository.close()]);
 
+try {
+  await identity?.checkAvailability?.();
+} catch {
+  await closeResources();
+  throw new Error("The private identity verifier is required before startup");
+}
 if (repository.kind === "postgres") {
   try {
     await repository.transaction(tenantId, async () => {});

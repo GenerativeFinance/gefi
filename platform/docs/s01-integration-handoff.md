@@ -57,3 +57,18 @@ The web tsconfig targets ES2017 while #211 exports BigInt literal code from shar
 schemas. Full `pnpm typecheck` fails there. The API and all API dependency type
 checks pass; frontend ownership belongs to Session 05. The exact full-check output
 is retained with ENG-02 evidence. No frontend files were modified here.
+
+## Follow-up authorization branch
+
+`codex/s01/58-canonical-authorization` is explicitly dependent on this persistence
+branch. It adds migration 0003 (verified provider subject/account suspension), fresh
+membership lookup, protected route policy and a private-binding adapter interface.
+The ordinary runtime now refuses to start without that injected trusted verifier.
+The #69 owner must reconcile its runtime composition with this requirement; a demo
+or public-service fallback is not an integration strategy.
+
+Session 04 subsequently requested immediate API fallback guarding. On the #58
+branch, local simulation requires explicit non-production permission and ordinary
+remote verified-success remains blocked until the expected statement/key/backend
+contract is approved. No crypto-service files were edited. See
+`docs/canonical-authorization.md` and `docs/evidence/issue-58.md` on that branch.
