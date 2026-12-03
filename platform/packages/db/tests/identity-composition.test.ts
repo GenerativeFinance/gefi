@@ -1,5 +1,12 @@
 import {beforeAll,afterAll,beforeEach,describe,it,expect,vi} from 'vitest';
 import {randomUUID} from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {fileURLToPath} from 'node:url';
 import postgres from 'postgres';
 import {drizzle} from 'drizzle-orm/postgres-js';
@@ -8,6 +15,7 @@ import {postgresRepository} from '../src/repository';
 import {createApp} from '../../../apps/api/src/index';
 import {privateBindingVerifier,type ApiSecurity} from '../../../apps/api/src/authorization';
 const url=process.env.TEST_IDENTITY_DATABASE_URL;
+const nodeFetch = globalThis.fetch;
 let db:ReturnType<typeof postgres>,repo:ReturnType<typeof postgresRepository>,worker:{fetch(request:Request,env:Record<string,string>):Promise<Response>};
 const orgA=randomUUID(),orgB=randomUUID(),userA=randomUUID(),userB=randomUUID(),modelA=randomUUID(),modelB=randomUUID();
 let revoked=false,outage=false,wrongApp=false,expired=false,configured=true;
@@ -50,4 +58,66 @@ describe.skipIf(!url)('merged identity Worker and canonical PostgreSQL compositi
   try{expect((await request(orgA,'gho_userA','/models','POST',{organizationId:orgA,name:'Denied'})).status).toBe(403);await db`delete from memberships where user_id=${userA}`;expect((await request(orgA,'gho_userA')).status).toBe(403);}
   finally{await db`insert into memberships(organization_id,user_id,role) values(${orgA},${userA},'developer')`;}
  });
+ it('serves authenticated PostgreSQL through the actual Node entry point and private socket', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'gefi-id-'));
+  const socket = join(directory, 'auth.sock');
+  const relay = createServer(async (incoming, outgoing) => {
+   expect(incoming.headers['x-tenant-id']).toBeUndefined();
+   expect(incoming.headers['x-gefi-role']).toBeUndefined();
+   const headers = new Headers();
+   if (incoming.headers.authorization) headers.set('authorization', incoming.headers.authorization);
+   const result = await worker.fetch(new Request(`https://gefi-auth${incoming.url}`, { method: incoming.method, headers }),
+    configured ? env : { AUTH_USER_AUDIENCE: env.AUTH_USER_AUDIENCE });
+   outgoing.writeHead(result.status, { 'content-type': 'application/json' });
+   outgoing.end(await result.text());
+  });
+  const reservation = createServer().listen(0, '127.0.0.1');
+  await once(reservation, 'listening');
+  const { port } = reservation.address() as AddressInfo;
+  await new Promise<void>(resolve => reservation.close(() => resolve()));
+  relay.listen(socket);
+  await once(relay, 'listening');
+  const apiDir = fileURLToPath(new URL('../../../apps/api', import.meta.url));
+  const child = spawn(join(apiDir, 'node_modules/.bin/tsx'), ['src/serve.ts'], {
+   cwd: apiDir, env: { ...process.env, GEFI_MODE: 'demo', NODE_ENV: 'test', PORT: String(port),
+    DATABASE_URL: url, GEFI_ORGANIZATION_ID: orgA, GEFI_IDENTITY_SOCKET: socket, GEFI_IDENTITY_AUDIENCE: env.AUTH_USER_AUDIENCE },
+   stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let logs = '';
+  child.stderr!.on('data', bytes => { logs += bytes; });
+  child.stdout!.resume();
+  const origin = `http://127.0.0.1:${port}`;
+  const get = (path: string, token?: string) => nodeFetch(origin + path, {
+   headers: { ...(token && { authorization: `Bearer ${token}` }), 'x-tenant-id': orgB, 'x-gefi-role': 'admin' },
+  });
+  try {
+   let live: Response | undefined;
+   for (let attempt = 0; attempt < 80; attempt++) {
+    if (child.exitCode !== null) throw new Error(`Canonical runtime exited: ${logs}`);
+    live = await get('/live').catch(() => undefined);
+    if (live?.ok) break;
+    await new Promise(resolve => setTimeout(resolve, 75));
+   }
+   expect(live?.status).toBe(200);
+   expect((await get('/v1/models')).status).toBe(401);
+   expect((await get('/v1/models', 'gho_userB')).status).toBe(403);
+   const owned = await get('/v1/models', 'gho_userA');
+   expect(owned.status).toBe(200);
+   expect((await owned.json()).items.map((model: { id: string }) => model.id)).toEqual([modelA]);
+   expect(await (await get('/ready')).json()).toMatchObject({ storage: 'postgres', productionReady: false,
+    proofVerification: 'unavailable', dependencies: { identity: 'ready', postgres: 'ready' } });
+   configured = false;
+   expect((await get('/v1/models', 'gho_userA')).status).toBe(503);
+   expect(await (await get('/ready')).json()).toMatchObject({ ok: false, dependencies: { identity: 'unavailable' } });
+  } finally {
+   if (child.exitCode === null) {
+    const exited = once(child, 'exit');
+    child.kill('SIGTERM');
+    await exited;
+   }
+   relay.closeAllConnections();
+   await new Promise<void>(resolve => relay.close(() => resolve()));
+   await rm(directory, { recursive: true, force: true });
+  }
+ }, 15_000);
 });

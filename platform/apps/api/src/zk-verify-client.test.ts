@@ -106,6 +106,7 @@ describe("verifier boundary", () => {
 describe("control API proof adapter", () => {
   it("maps a client verification request without leaking kind to the wire", async () => {
     vi.stubEnv("ZK_VERIFIER_URL", "");
+    vi.stubEnv("GEFI_MODE", "demo");
     const store = createMemoryStore();
     store.trainingRounds.push({ id: "round-1", modelId: "model-1", modelVersionHash: "b".repeat(64),
       status: "enrolling", protocolVersion: "gefi-fl-v0.1", minCohortSize: 3, privacy: {}, createdAt: new Date(), completedAt: null });
@@ -119,6 +120,43 @@ describe("control API proof adapter", () => {
     );
     expect(response.status).toBe(200);
     expect((await response.json()).prover).toBe("deterministic_stub");
+  });
+  it("leaves a full-quorum round and its budget unchanged when verification is unavailable", async () => {
+    vi.stubEnv("GEFI_MODE", "");
+    vi.stubEnv("ZK_VERIFIER_URL", "");
+    const store = createMemoryStore();
+    const app = createApp(store);
+    const post = (path: string, body: unknown) => app.request(path, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const organization = await (await post("/v1/organizations", { name: "Fixture", slug: "fixture" })).json();
+    const model = await (await post("/v1/models", { organizationId: organization.id, name: "Fixture" })).json();
+    const round = await (await post("/v1/federation/rounds", {
+      modelId: model.id,
+      modelVersionHash: "b".repeat(64),
+      minCohortSize: 3,
+    })).json();
+    const path = "/v1/federation/rounds/" + round.id;
+    for (const participantId of ["fixture-a", "fixture-b", "fixture-c"]) {
+      expect((await post(path + "/updates", {
+        participantId,
+        updateCommitment: "c".repeat(64),
+        datasetSnapshotCommitment: "d".repeat(64),
+        signature: "synthetic legacy fixture",
+        dpApplied: true,
+      })).status).toBe(201);
+    }
+    const budgetPath = "/v1/models/" + model.id + "/privacy-budget";
+    const before = await (await app.request(budgetPath)).json();
+
+    const response = await post(path + "/aggregate", {});
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "verification_unavailable" });
+    expect(await (await app.request(budgetPath)).json()).toEqual(before);
+    expect(store.trainingRounds[0]).toMatchObject({ status: "enrolling", completedAt: null });
+    expect(store.proofArtifacts).toEqual([]);
   });
   it("rejects unknown kinds and malformed bodies clearly", async () => {
     for (const body of [JSON.stringify({ kind: "new_kind", ...input }), "{"]) {
