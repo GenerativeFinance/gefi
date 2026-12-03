@@ -141,7 +141,7 @@ def main():
 
     skill = Path(args.skill_dir)/"container_tools"
     target = output/"transaction-oracle.xlsx"
-    run([sys.executable,str(skill/"set_default_font.py"),str(target),"--calculation-only"])
+    run([sys.executable,str(skill/"set_default_font.py"),str(target),"--middle","--print-output","Forecast","--print-input","Inputs","--time-helpers","Forecast!6:6"])
     # Workbook is an extension of the preserved authoring layout. Only the
     # expanded ranges and their affected dependencies are checked/restyled.
     style = run([sys.executable,str(skill/"check_style.py"),str(target),"--title","Forecast!B2:H2","--title","Inputs!B2:G2","--gutter","Forecast!A","--gutter","Inputs!A","--period-header","Forecast!C7:E7","--result-body","Forecast!C58:E58"])

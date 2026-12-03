@@ -37,7 +37,7 @@ for (const [sheet, title, last] of [[forecast, 'Independent transaction referenc
   sheet.getRange(`C7:${last}60`).setNumberFormat('#,##0;(#,##0);"-"');
   sheet.freezePanes.freezeRows(7); sheet.freezePanes.freezeColumns(2);
 }
-inputs.getRange('D7:F7').values = [['Cash-only', 'Stock-only', 'Mixed']];
+inputs.getRange('D7:F7').values = [supplied ? [null,null,'Supplied'] : ['Cash-only', 'Stock-only', 'Mixed']];
 write(inputs, 'C7', 'Active');
 write(inputs, 'B5', 'Case selected'); formula(inputs, 'C5', '=Forecast!C5');
 inputs.getRange('C5').format.horizontalAlignment = 'center';
@@ -53,9 +53,9 @@ const caseDrivers = [
 ];
 caseDrivers.forEach(([label, get], i) => {
   const row = i + 8; write(inputs, `B${row}`, label);
-  inputs.getRange(`D${row}:F${row}`).values = [cases.map(f => Number(get(f)))];
-  formula(inputs, `C${row}`, `=CHOOSE($C$5,D${row},E${row},F${row})`);
-  formula(inputs, `G${row}`, `=COUNT(OFFSET(D${row},0,$C$5-1))=1`);
+  inputs.getRange(`D${row}:F${row}`).values = [supplied ? [null,null,Number(get(base))] : cases.map(f => Number(get(f)))];
+  formula(inputs, `C${row}`, supplied ? `=F${row}` : `=CHOOSE($C$5,D${row},E${row},F${row})`);
+  formula(inputs, `G${row}`, supplied ? `=COUNT(F${row})=1` : `=COUNT(OFFSET(D${row},0,$C$5-1))=1`);
 });
 const common = [
   [14, 'Acquisition closing date', new Date(`${base.transaction.closingDate}T00:00:00Z`)],
@@ -100,9 +100,10 @@ inputs.getRange('C7:G7').format.fill = '#F2F2F2'; inputs.getRange('C7:G7').forma
 inputs.getRange('C8:C13').format.fill = '#E8EEF2';
 for (const r of [7,16,20,27,30,38]) write(inputs, `A${r}`, 'x');
 write(forecast, 'B5', 'Case selected (1 cash, 2 stock, 3 mixed)'); write(forecast, 'C5', options.case ?? 3);
-forecast.getRange('C5').dataValidation = { rule: { type: 'whole', operator: 'between', formula1: 1, formula2: 3 } };
+if (!supplied) forecast.getRange('C5').dataValidation = { rule: { type: 'whole', operator: 'between', formula1: 1, formula2: 3 } };
 forecast.getRange('C5').format = {fill:'#FFF2CC',font:{name:'Helvetica Neue',size:10,color:'#0000FF'},horizontalAlignment:'center',verticalAlignment:'center',borders:{preset:'outside',style:'dashed',color:'#336B87'}};
 formula(forecast, 'E5', '=CHOOSE(C5,"Cash-only","Stock-only","Mixed")'); forecast.getRange('E5').format.horizontalAlignment = 'center';
+if (supplied) { write(forecast,'B5','Transaction inputs'); write(forecast,'C5','Supplied'); forecast.getRange('E5').clear({applyTo:'contents'}); }
 forecast.getRange('C6:E6').format.font.italic = true;
 write(forecast, 'B7', 'USD cents, reporting start');
 const labels = {
@@ -149,6 +150,9 @@ forecast.getRange('C53:E55').setNumberFormat('0.0000;(0.0000);0.0000');
 forecast.getRange('C58:E58').setNumberFormat('@');
 forecast.getRange('C58:E58').format.wrapText=true; forecast.getRange('B58:E58').format.rowHeight=30;
 forecast.getRange('C53:E53').setNumberFormat('0.0%');
+forecast.getRange('C43:E45').setNumberFormat('0.0000;(0.0000);0.0000');
+forecast.getRange('C28:E28').setNumberFormat('0.0000;(0.0000);0.0000');
+forecast.getRange('C37:E37').setNumberFormat('0.0000;(0.0000);0.0000');
 forecast.getRange('C12:E12').setNumberFormat('0.0%'); forecast.getRange('C13:E13').setNumberFormat('0.0000'); forecast.getRange('C18:E18').setNumberFormat('0.0000'); forecast.getRange('C49:E49').setNumberFormat('0.0;(0.0);0.0'); forecast.getRange('C46:E47').setNumberFormat('0.0000;(0.0000);0.0000'); forecast.getRange('C48:E48').setNumberFormat('0.0%;(0.0%);0.0%'); forecast.getRange('C50:E50').setNumberFormat('0.00');
 for (const row of [11,18,26,34,43]) write(forecast,`A${row}`,'x');
 for (const row of [16,24,32,41,45,47,49]) { forecast.getRange(`B${row}:E${row}`).format.font.bold=true; forecast.getRange(`B${row}:E${row}`).format.borders={top:{style:'thin',color:'#CCD6DE'}}; }
