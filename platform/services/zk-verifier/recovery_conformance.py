@@ -41,7 +41,7 @@ def main():
     fixtures = json.loads((root / 'platform/contracts/v2/fixtures.json').read_text())
     request = deepcopy(next(f['value'] for f in fixtures if f['name'] == 'structural-request-no-proof-claim'))
     # This independently configured authority is not writable by caller HTTP.
-    state = {'record': None}
+    state = {'records': {}, 'available': True}
     lock = threading.Lock()
 
     class Broker(BaseHTTPRequestHandler):
@@ -53,11 +53,13 @@ def main():
                 self.send_error(401)
                 return
             with lock:
-                record = deepcopy(state['record'])
-            if record is None:
+                record = next((deepcopy(r) for identity, r in state['records'].items()
+                               if self.path == '/internal/verifier/admissions/' + identity), None)
+                available = state['available']
+            if not available:
                 code, body = 503, {'schemaVersion': VERSION, 'requestId': None,
                                   'status': 'blocked', 'verified': False, 'code': 'backend_unavailable'}
-            elif self.path != '/internal/verifier/admissions/' + record['expected']['admissionContextId']:
+            elif record is None:
                 self.send_error(404)
                 return
             else:
@@ -151,7 +153,7 @@ def main():
         record = {'requestId': request['requestId'], 'expected': deepcopy(request['expected']),
                   'activeKey': deepcopy(key), 'admissionExpiresAt': timestamp(180)}
         with lock:
-            state['record'] = record
+            state['records'][record['expected']['admissionContextId']] = deepcopy(record)
         status, result = call(base, '/v2/verify/numeric-statement', request)
         assert status == 200 and result['verified'] is True and result['verifierSourceRevision'] == source
         assert result['verificationScope'] == 'numeric_statement_only' and result['applicationBinding'] == 'not_proven'
@@ -172,19 +174,22 @@ def main():
         altered[0] ^= 1
         changed['proof']['bytes'] = base64.b64encode(altered).decode()
         changed['expected']['proofArtifact']['sha256'] = hashlib.sha256(altered).hexdigest()
+        changed['requestId'] += '-altered-proof'
+        changed['expected']['admissionContextId'] += '-altered-proof'
         with lock:
-            state['record']['expected'] = deepcopy(changed['expected'])
+            state['records'][changed['expected']['admissionContextId']] = {
+                'requestId': changed['requestId'], 'expected': deepcopy(changed['expected']),
+                'activeKey': deepcopy(key), 'admissionExpiresAt': timestamp(180)}
         status, body = call(base, '/v2/verify/numeric-statement', changed)
         assert status == 200 and body['verified'] is False and body['reason'] == 'proof_rejected'
         add('independently_bound_altered_proof_fails_native', status, body, 'native_verification')
         with lock:
-            state['record'] = None
+            state['available'] = False
         status, body = call(base, '/v2/verify/numeric-statement', request)
         assert status == 503 and body['code'] == 'backend_unavailable'
         add('actual_broker_unavailable', status, body, 'authenticated_admission_availability')
         with lock:
-            state['record'] = record
-            state['record']['expected'] = deepcopy(request['expected'])
+            state['available'] = True
         status, body = call(base, '/v2/verify/numeric-statement', request)
         assert status == 200 and body['verified'] is True
         add('genuine_recovery_after_broker_failure', status, body, 'native_verification')

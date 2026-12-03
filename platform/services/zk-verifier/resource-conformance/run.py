@@ -76,6 +76,9 @@ def main():
                 'lease_loss_cancellation', 'descendant_group_cleanup',
                 'actual_http_lease_after_native_verification', 'actual_http_deadline_after_native_verification',
                 'actual_http_client_cancel_after_native_verification',
+                'old_admission_rejected_before_actual_http_genuine_recovery_after_lease',
+                'old_admission_rejected_before_actual_http_genuine_recovery_after_deadline',
+                'old_admission_rejected_before_actual_http_genuine_recovery_after_client_cancel',
                 'actual_production_service_http_numeric_positive',
                 'actual_parent_sigkill_terminates_and_reaps_worker'}
     if (report['sourceRevision'] != source or report['skipped'] != 0 or len(names) != len(set(names))

@@ -138,7 +138,7 @@ mod linux {
         add(
             cases,
             name,
-            json!({"freshKey":key,"oldKeyRejectedByIdentity":key!=*old,
+            json!({"freshKey":key,"keyContextChanged":key!=*old,
             "freshProofSha256":hash(&STANDARD.decode(proof["bytes"].as_str().unwrap()).unwrap()),"genuineVerified":true}),
         );
     }
@@ -147,6 +147,7 @@ mod linux {
     const BROKER_TOKEN: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
     struct HttpFixture {
         native: Arc<Supervisor>,
+        sequence: std::sync::atomic::AtomicU64,
         authority: Arc<Mutex<TrustedAdmission>>,
         url: String,
         client: reqwest::Client,
@@ -216,6 +217,7 @@ mod linux {
             let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
             Self {
                 native,
+                sequence: std::sync::atomic::AtomicU64::new(0),
                 authority,
                 url,
                 client: reqwest::Client::new(),
@@ -242,9 +244,20 @@ mod linux {
                     .unwrap()
             ));
             request["expected"]["key"] = self.native.key().unwrap();
+            let serial = self
+                .sequence
+                .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let suffix = format!(
+                "{}-{serial}",
+                request["expected"]["key"]["keyContextId"].as_str().unwrap()
+            );
+            request["requestId"] = json!(format!("resource-request-{suffix}"));
+            request["expected"]["admissionContextId"] =
+                json!(format!("resource-admission-{suffix}"));
             request["deadlineAt"] = json!((Utc::now() + ChronoDuration::milliseconds(deadline_ms))
                 .to_rfc3339_opts(chrono::SecondsFormat::Millis, true));
             let mut record = self.authority.lock().unwrap();
+            record.request_id = request["requestId"].as_str().unwrap().into();
             record.expected = request["expected"].clone();
             record.active_key = Some(self.native.key().unwrap());
             assert!(genuine::validate("Request",&request),"HTTP fixture must satisfy the accepted contract before native activity is expected");
@@ -268,10 +281,45 @@ mod linux {
                 (code, value)
             })
         }
-        async fn recovered_http(&self, cases: &mut Vec<Value>, name: &str, old: &Value) {
+        async fn recovered_http(
+            &self,
+            cases: &mut Vec<Value>,
+            name: &str,
+            old: &Value,
+            previous: &Value,
+        ) {
             let new = wait_rotation(&self.native, old).await;
             assert_ne!(&new, old);
+            let before = self
+                .native
+                .observations()
+                .iter()
+                .filter(|v| v.get("jobId").is_some())
+                .count();
+            let mut retry = previous.clone();
+            retry["deadlineAt"] = json!((Utc::now() + ChronoDuration::seconds(3))
+                .to_rfc3339_opts(chrono::SecondsFormat::Millis, true));
+            let (code, rejection) = self.verify_task(&retry).await.unwrap();
+            assert_eq!(code, 503, "{rejection}");
+            assert_eq!(rejection["code"], "key_context_unavailable");
+            let after = self
+                .native
+                .observations()
+                .iter()
+                .filter(|v| v.get("jobId").is_some())
+                .count();
+            assert_eq!(before, after);
+            add(
+                cases,
+                &format!("old_admission_rejected_before_{name}"),
+                json!({"status":code,"error":rejection,"nativeDispatched":false}),
+            );
             let request = self.prepare(3000).await;
+            assert_ne!(request["requestId"], previous["requestId"]);
+            assert_ne!(
+                request["expected"]["admissionContextId"],
+                previous["expected"]["admissionContextId"]
+            );
             let (status, result) = self.verify_task(&request).await.unwrap();
             assert_eq!(status, 200, "{result}");
             assert_eq!(result["verified"], true);
@@ -597,18 +645,18 @@ mod linux {
             let task = fixture.verify_task(&request);
             wait_activity(&fixture.native, "nativeFinished").await;
             if mode == "lease" {
-                fixture.authority.lock().unwrap().expected["rosterDigest"] = json!("c".repeat(64));
+                fixture.authority.lock().unwrap().active_key = None;
             }
             if mode == "client_cancel" {
                 task.abort();
                 let _ = task.await;
             } else {
                 let (status, result) = task.await.unwrap();
-                assert_eq!(status, if mode == "lease" { 422 } else { 503 }, "{result}");
+                assert_eq!(status, 503, "{result}");
                 assert_eq!(
                     result["code"],
                     if mode == "lease" {
-                        "context_mismatch"
+                        "key_context_unavailable"
                     } else {
                         "deadline_exceeded"
                     }
@@ -637,6 +685,7 @@ mod linux {
                     &mut cases,
                     &format!("actual_http_genuine_recovery_after_{mode}"),
                     &old,
+                    &request,
                 )
                 .await;
             fixture.native.shutdown();
