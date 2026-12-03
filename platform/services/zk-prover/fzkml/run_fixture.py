@@ -30,7 +30,8 @@ def worker(output):
     adapter = Adapter(config)
     proof = adapter.prove(expected)
     after_prove = time.perf_counter()
-    assert adapter.verify(expected, proof), "genuine proof rejected"
+    if not adapter.verify(expected, proof):
+        raise RuntimeError("genuine proof rejected")
     after_verify = time.perf_counter()
     outcomes = {"genuine_positive": True}
     for name, data in [("flipped_proof", bytes([proof.result.proof[0] ^ 1]) + proof.result.proof[1:]),

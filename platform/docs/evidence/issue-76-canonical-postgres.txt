@@ -1,0 +1,117 @@
+Source (tree differs from the tested tree only in ancestor evidence): dfa88d78f2e177ef5352e576d9e3054f2179a9b1
+Commands from platform: pnpm --filter @gefi/db --filter @gefi/api typecheck; pnpm --filter @gefi/api test; bash scripts/test-persistence.sh
+
+Scope: 2 of 9 workspace projects
+packages/db typecheck$ tsc --noEmit
+packages/db typecheck: Done
+apps/api typecheck$ tsc --noEmit
+apps/api typecheck: Done
+
+> @gefi/api@0.1.0 test /workspace/gefi-s01-76/platform/apps/api
+> vitest run
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-76/platform/apps/api
+
+
+ Test Files  12 passed | 1 skipped (13)
+      Tests  56 passed | 1 skipped (57)
+   Start at  11:46:18
+   Duration  4.02s (transform 662ms, setup 0ms, import 8.96s, tests 579ms, environment 2ms)
+
+127.0.0.1:5432 - accepting connections
+PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+ RUN  v4.1.12 /workspace/gefi-s01-76/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 1 skipped (4)
+   Start at  11:47:10
+   Duration  9.82s (transform 156ms, setup 0ms, import 669ms, tests 8.92s, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-76/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  11:47:25
+   Duration  1.78s (transform 304ms, setup 0ms, import 870ms, tests 664ms, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-76/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  11:47:28
+   Duration  2.20s (transform 278ms, setup 0ms, import 884ms, tests 1.17s, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-76/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  11 passed | 1 skipped (12)
+   Start at  11:47:31
+   Duration  2.12s (transform 324ms, setup 0ms, import 1.05s, tests 926ms, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-76/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  14 passed | 1 skipped (15)
+   Start at  11:47:34
+   Duration  7.85s (transform 289ms, setup 0ms, import 911ms, tests 6.76s, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-76/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  11:47:43
+   Duration  3.47s (transform 342ms, setup 0ms, import 1.19s, tests 2.11s, environment 0ms)
+
+127.0.0.1:5432 - accepting connections
+
+ RUN  v4.1.12 /workspace/gefi-s01-76/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  11:47:50
+   Duration  887ms (transform 119ms, setup 0ms, import 602ms, tests 143ms, environment 0ms)
+
+ id |                               hash                               |  created_at
+----+------------------------------------------------------------------+---------------
+  1 | 3780998c901c214c79296392f931d09f9c31c346c9c05565a968b5c00468c2bd | 1796085668770
+  2 | 040449315422a7d0e6099c6677474f9407deff8d5164949e477d53b79aeb9938 | 1796085711244
+  3 | 19ca25e15dc386c34c170018d4a242b5167c4a861bc16ef74510159ba3bbfd19 | 1796085835705
+  4 | e7d2422b292f4bd0b744596a29352384a7dc0f57611db1f2006c31f00cc8fa09 | 1796088679641
+  5 | cffda2fb39d2d3c347d3777d6e1a64f8286a7032f452cd75f506d67919504727 | 1796089318557
+  6 | 8c3192a8986b2cd08974ba7c1ae04212dca772d4d9a2b4a68d9eace5c91d525c | 1796090733784
+  7 | 206b95d5c44de272d60db5c62a4451378aa995efe0282887ba963cadba9d8028 | 1796092690466
+(7 rows)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-76/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 11 skipped (12)
+   Start at  11:47:52
+   Duration  1.26s (transform 319ms, setup 0ms, import 966ms, tests 142ms, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-76/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 14 skipped (15)
+   Start at  11:47:55
+   Duration  1.38s (transform 312ms, setup 0ms, import 946ms, tests 171ms, environment 0ms)
+
+PASS: migration, restart, concurrent acceptance, tenant invariants, and restore fixture

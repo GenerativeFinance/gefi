@@ -17,3 +17,6 @@ Actual 8 model test methods and10 complete reference observations are in tests/r
 Session02 contract handoff: new model-local input unit context `/market` and result root; capital/exposures are explicitly minor-unit quantities, weights/returns dimensionless, covariance squared period returns, risk period-return units. The existing fixed17-component financial adapter has no selector/coverage plan for this slice. Its adoption and the shared evidence envelope remain Session02's responsibility. No registry receipt or catalogue availability was manufactured.
 
 Method reference: Boyd & Vandenberghe, Convex Optimization, quadratic programming and equality-constrained minimisation: https://web.stanford.edu/~boyd/cvxbook/. Fixture values above are independently derived from documented synthetic inputs, not calculator-produced expected answers. No market dataset or old ticker simulator supplies an oracle.
+
+
+Final full-suite regression: 194 collected methods, zero failures/skips, tested source `1692b467ae6eb08c3cda6a9896f0804fb0c9376c`; actual command/runtime/log digest in tests/reference_studies/portfolio-2026-12-03-regression.json. The shared reference harness rejects optimized Python before assertions can be disabled. All existing numerical files relative to #311 remain byte-unchanged.

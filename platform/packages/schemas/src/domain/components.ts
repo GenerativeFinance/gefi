@@ -22,7 +22,7 @@ export const ComponentInventory = z.object({ schemaVersion: z.literal(DOMAIN_VER
 export type ComponentInventory = z.infer<typeof ComponentInventory>;
 export type PackageScan = { artifactDigest: string; artifactBytes: number; files: { path: string; sha256: string; bytes: number }[] };
 /** Reader is a trusted exact-artifact scanner, never caller-supplied JSON. */
-export interface PackageReader { scan(artifact: z.infer<typeof ArtifactIdentity>): Promise<PackageScan> }
+export interface PackageReader { scan(artifact: z.infer<typeof ArtifactIdentity>, admission: Admission): Promise<PackageScan> }
 export const RightsDecision = z.object({ id: Id, componentId: Id, artifactDigest: Digest, category: z.enum(["software", "model", "content"]), uses: z.array(Use).min(1), expiresAt: Timestamp, status: z.enum(["approved", "denied", "unresolved"]) }).strict();
 export type RightsDecision = z.infer<typeof RightsDecision>;
 export type RightsResolver = {
@@ -37,7 +37,7 @@ export async function assessDistribution(input: unknown, reader: PackageReader, 
   for (const component of inventory.components) authorize(admission, component.scope, "artifacts:publish");
   const failures: { componentId: string | null; reason: string }[] = [];
   const fail = (reason: string, componentId: string | null = null) => failures.push({ componentId, reason });
-  const scan = await reader.scan(inventory.candidate);
+  const scan = await reader.scan(inventory.candidate, admission);
   if (scan.artifactDigest !== inventory.candidate.sha256 || scan.artifactBytes !== inventory.candidate.bytes) fail("candidate_artifact_mismatch");
   const ids = inventory.components.map((c) => c.id), paths = inventory.files.map((f) => f.path);
   if (new Set(ids).size !== ids.length || new Set(paths).size !== paths.length || new Set(scan.files.map((f) => f.path)).size !== scan.files.length) fail("duplicate_component_or_package_path");

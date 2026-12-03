@@ -1,0 +1,147 @@
+{
+  "dataset": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "synthetic-cash-observations",
+    "scope": {
+      "tenantId": "synthetic-tenant",
+      "projectId": "synthetic-financial-research"
+    },
+    "providerId": "synthetic-provider",
+    "name": "Synthetic monthly cash observations with retained provider corrections",
+    "storageBoundary": "participant_local",
+    "fields": [
+      {
+        "name": "closing_balance",
+        "type": "number",
+        "unit": "USD minor units"
+      }
+    ]
+  },
+  "snapshot": {
+    "snapshotDigest": "abfaf14279fea2da30900c546046255cfcf9f5343668c5c5353730104e4c4274",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "datasetId": "synthetic-cash-observations",
+      "scope": {
+        "tenantId": "synthetic-tenant",
+        "projectId": "synthetic-financial-research"
+      },
+      "providerId": "synthetic-provider",
+      "id": "cash-observations-v2",
+      "contentDigest": "e94373daf8afb5373c65275e61dab3ea039ed7cb7677c2ccbcff9018d95e9675",
+      "schemaDigest": "e031b96cbdacf039f402ee31f0e694833d755f97df9760d28de0a4c2ce17351e",
+      "policyDigest": "cefc8cc8daf477a67c2dc88a13c47627951b90538d40305f218b2f9059bd0639",
+      "asOf": "2026-12-01T00:00:00Z",
+      "interval": {
+        "start": "2026-10-01T00:00:00Z",
+        "end": "2026-11-01T00:00:00Z"
+      },
+      "records": [
+        {
+          "id": "synthetic-october",
+          "eventTime": "2026-10-31T00:00:00Z",
+          "availableAt": "2026-11-28T00:00:00Z",
+          "vintageId": "corrected"
+        }
+      ],
+      "quality": [
+        {
+          "checkId": "cutoff-consistency",
+          "status": "passed",
+          "limitation": "Synthetic example supplies cutoff metadata only."
+        }
+      ],
+      "parentSnapshotId": "cash-observations-v1",
+      "correctionReason": "Provider recorded a corrected October vintage"
+    }
+  },
+  "snapshotPolicy": {
+    "schemaVersion": "gefi.domain.v1",
+    "datasetId": "synthetic-cash-observations",
+    "scope": {
+      "tenantId": "synthetic-tenant",
+      "projectId": "synthetic-financial-research"
+    },
+    "providerId": "synthetic-provider",
+    "id": "synthetic-local-policy",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-03-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+      "training",
+      "evaluation",
+      "derived_artifact"
+    ],
+    "permittedOutputs": [
+      "aggregate_metrics",
+      "derived_artifact",
+      "raw_records"
+    ],
+    "existingArtifactAction": "require_review",
+    "retentionUntil": "2027-02-01T00:00:00Z"
+  },
+  "suppliedPolicy": {
+    "schemaVersion": "gefi.domain.v1",
+    "datasetId": "synthetic-cash-observations",
+    "scope": {
+      "tenantId": "synthetic-tenant",
+      "projectId": "synthetic-financial-research"
+    },
+    "providerId": "synthetic-provider",
+    "id": "synthetic-local-policy",
+    "version": 2,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+      "evaluation",
+      "derived_artifact"
+    ],
+    "permittedOutputs": [
+      "aggregate_metrics",
+      "derived_artifact",
+      "raw_records"
+    ],
+    "existingArtifactAction": "quarantine",
+    "retentionUntil": "2026-12-20T00:00:00Z"
+  },
+  "parentSnapshot": {
+    "snapshotDigest": "1fbba32a47058cf549c0d1b20dfd03ef157cd19c8d67bfc9f9e4128859954843",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "datasetId": "synthetic-cash-observations",
+      "scope": {
+        "tenantId": "synthetic-tenant",
+        "projectId": "synthetic-financial-research"
+      },
+      "providerId": "synthetic-provider",
+      "id": "cash-observations-v1",
+      "contentDigest": "65f8fd0af13f5feba1b5ef6f67778f8553d691130c8040abeb69a873e6e68bf7",
+      "schemaDigest": "e031b96cbdacf039f402ee31f0e694833d755f97df9760d28de0a4c2ce17351e",
+      "policyDigest": "cefc8cc8daf477a67c2dc88a13c47627951b90538d40305f218b2f9059bd0639",
+      "asOf": "2026-11-25T00:00:00Z",
+      "interval": {
+        "start": "2026-10-01T00:00:00Z",
+        "end": "2026-11-01T00:00:00Z"
+      },
+      "records": [
+        {
+          "id": "synthetic-october",
+          "eventTime": "2026-10-31T00:00:00Z",
+          "availableAt": "2026-11-01T00:00:00Z",
+          "vintageId": "original"
+        }
+      ],
+      "quality": [
+        {
+          "checkId": "cutoff-consistency",
+          "status": "passed",
+          "limitation": "Synthetic example supplies cutoff metadata only."
+        }
+      ],
+      "parentSnapshotId": null,
+      "correctionReason": null
+    }
+  }
+}

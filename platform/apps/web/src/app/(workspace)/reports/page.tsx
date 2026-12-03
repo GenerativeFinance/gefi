@@ -12,10 +12,9 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
     <Shell project="Atlas Runway Plan" active="reports" crumbs={["Northwind Analytics", "Reports"]} role="Analyst">
 <div className="ph">
 <div><h1>Reports</h1><p>Every report states its sources, versions, period and audience before any chart is chosen. Delivery and scheduling are previews until a messaging service exists.</p></div>
-<div className="acts"><button disabled title="Prototype only — this action is not connected" className="btn p" type="button"><Icon name="plus" size={14} />New report</button></div>
+<div className="acts"><Link className="btn p" href="/reports/cash-receipt">Inspect a local cash receipt</Link></div>
 </div>
 
-<p><Link className="btn" href="/reports/cash-receipt">Inspect a local cash receipt</Link></p>
 <FinancialJourney view="reports" runId={value("run")} modelId={value("model")} source={value("source")} />
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <div className="tw"><table className="tbl">

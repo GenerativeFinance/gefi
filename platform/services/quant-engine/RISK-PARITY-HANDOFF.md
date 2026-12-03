@@ -1,0 +1,20 @@
+# GF-M70 bounded risk-budget allocator
+
+`gefi_quant.risk_parity.risk_parity`, versionrisk-parity-1.0.1, current studyrisk-parity-scaled-2026-12-03. Reuses #115's 1–4-asset covariance, currency, period, identity, exact PSD and explicit ridge validation. Full GF-M70 remains not_run; this is synthetic numerical conformance.
+
+Solve `.5*x'Q*x − sum(b_i*log(x_i))`, x>0, on an explicitly positive-definite effective covariance. Coordinate updates solve the positive quadratic root; declare max1–20000 iterations, stationarity tolerance1e-12 through1e-6, and risk-share/constraint tolerance10times that value. Non-convergence returns solver_failed with null weights. Singular/zero-risk covariance remains unavailable; explicit ridge does not erase original-covariance risk reporting. Source: Griveau-Billion, Richard & Roncalli(2013), https://arxiv.org/abs/1311.4057.
+
+The supported decision rule requires the supplied positive risk budgets exactly within tolerance. It does not relax those budgets to meet composition bounds/groups/turnover. A unique unconstrained SPD risk-budget candidate that violates a supported limit is infeasible, with diagnostic candidate contributions/residuals preserved and top-level weights null. Same-input equal-weight and constrained minimum-variance comparisons report their own risk and constraints. They are distinct decision rules, not substitute successful risk-budget results.
+
+Target volatility scales the converged composition against original covariance. Output gross weights sum to the required leverage, not necessarily1. A leverage-cap conflict remains infeasible while required scale and borrowing remain in the diagnostic candidate. Scaling below1 retains uninvested cash. Successful coordinate values are rationalized only after convergence; exposures, cash and borrowing then satisfy exact rational minor-unit funding identity. No executable trades, rounded borrowing or financing cost is inferred; borrowing terms are required. Zero-risk targets and singular original covariance have explicit unavailable outcomes.
+
+Independent diagonal reference: with variances.04/.09, equal budgets imply weights.6/.4 and variance.0288; budgets.8/.2 imply weights.75/.25. Equal-volatility symmetry, high correlation, binding caps, infeasible caps/leverage, singular/zero covariance and deliberate iteration failure are tested.7model test methods,10current complete expected/observed cases; full quant suite201methods. Tests also verify contribution identities, gross scaling, exact funding, invalid inputs and input immutability. The first source2d8d5d9/initial study is preserved separately; currentfcd3777 study adds explicit gross weights. No old receipt was overwritten.
+
+Reproduction: `PYTHONPATH=platform/services/quant-engine python3 platform/services/quant-engine/tests/record_reference_study.py risk-parity-scaled-2026-12-03 --pattern test_risk_parity.py`. Current receipt and actual transcript under tests/reference_studies contain source/runtime/tree/input/module/log digests and full outputs. Future changes require a new versioned receipt. Both original154/39 and extended194/44 studies are unchanged.
+
+Session02 handoff: unit context `/market`, result root. Distinguish normalized diagnostic composition from gross asset weights, exact rational minor-unit exposures/borrowing/cash, fractional period volatility, risk-share and variance/stddev-contribution units. No shared selector/schema, catalogue admission or financial superiority claim is introduced. Statistical superiority requires permitted data, preregistration and held-out evaluation; complete-workload proof unsupported.
+
+
+
+
+Final full-suite regression: 201 collected methods, zero failures/skips, tested source `a7330651a3fafda05de331c3075d67d583b57d73`; actual command/runtime/log digest in tests/reference_studies/risk-parity-scaled-2026-12-03-regression.json. The shared reference harness rejects optimized Python before assertions can be disabled. All existing numerical files relative to #311 remain byte-unchanged.
