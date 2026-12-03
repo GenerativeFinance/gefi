@@ -1,0 +1,67 @@
+{
+  "manifest": {
+    "manifestId": "ad80bb3036ff24dcaee1d0c604a9d41d0c5b712af4941ee7d5d33d28de8ebe47",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "tenant-a",
+        "projectId": "project-a"
+      },
+      "modelDefinitionId": "model-startup-runway",
+      "modelVersionId": "version-1",
+      "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sourceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "environmentDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "engine": {
+        "id": "engine-v1",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mediaType": "application/octet-stream",
+        "bytes": 5
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "semantics-1",
+      "parameters": {
+        "seed": 42
+      },
+      "policies": [
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      ],
+      "ceilings": {
+        "cpuSeconds": 1,
+        "memoryBytes": 1024,
+        "wallSeconds": 10,
+        "artifactBytes": 1024,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "attempt": {
+    "id": "attempt-1",
+    "runId": "run-1",
+    "manifestId": "ad80bb3036ff24dcaee1d0c604a9d41d0c5b712af4941ee7d5d33d28de8ebe47",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-01T00:00:00Z"
+  },
+  "outputUtf8": "output",
+  "receipt": {
+    "id": "receipt-1",
+    "scope": {
+      "tenantId": "tenant-a",
+      "projectId": "project-a"
+    },
+    "runId": "run-1",
+    "attemptId": "attempt-1",
+    "manifestId": "ad80bb3036ff24dcaee1d0c604a9d41d0c5b712af4941ee7d5d33d28de8ebe47",
+    "modelVersionId": "version-1",
+    "artifact": {
+      "id": "output-1",
+      "mediaType": "text/plain",
+      "bytes": 6,
+      "sha256": "e0ee8bb50685e05fa0f47ed04203ae953fdfd055f5bd2892ea186504254f8c3a"
+    },
+    "createdAt": "2026-12-01T00:00:00Z"
+  }
+}
