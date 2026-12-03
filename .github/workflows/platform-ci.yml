@@ -161,10 +161,38 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  native_resources:
+    name: Platform / Linux native resources
+    if: github.event_name == 'workflow_dispatch' && (inputs.tier == 'genuine' || inputs.tier == 'release')
+    uses: ./.github/workflows/native-resource-limits.yml
+    with:
+      tier: ${{ inputs.tier }}
+
+  native_artifact:
+    name: Platform / Admitted native artifact
+    if: github.event_name == 'workflow_dispatch' && (inputs.tier == 'genuine' || inputs.tier == 'release')
+    uses: ./.github/workflows/admitted-native-artifact.yml
+    with:
+      tier: ${{ inputs.tier }}
+
+  native_job:
+    name: Platform / Durable native job
+    if: github.event_name == 'workflow_dispatch' && (inputs.tier == 'genuine' || inputs.tier == 'release')
+    uses: ./.github/workflows/durable-native-job.yml
+    with:
+      tier: ${{ inputs.tier }}
+
+  native_distribution:
+    name: Platform / Native distribution inspection
+    if: github.event_name == 'workflow_dispatch' && inputs.tier == 'release'
+    uses: ./.github/workflows/native-service-distribution.yml
+    with:
+      tier: ${{ inputs.tier }}
+
   required:
     name: Platform / Required
     if: always()
-    needs: [typescript, python, rust, contracts]
+    needs: [typescript, python, rust, contracts, genuine, native_resources, native_artifact, native_job, native_distribution]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -174,10 +202,16 @@ jobs:
           pattern: platform-*
           merge-multiple: true
           path: platform/ci-results
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: github.event_name == 'workflow_dispatch' && (inputs.tier == 'genuine' || inputs.tier == 'release')
+        with:
+          pattern: '*-${{ github.sha }}'
+          path: platform/ci-results/native-profiles
       - name: Require actual successful jobs and nonempty same-source reports
         if: always()
         env:
           CI_JOB_RESULTS: ${{ toJSON(needs) }}
+          CI_VALIDATION_TIER: ${{ inputs.tier || 'pr' }}
         run: python3 ci/aggregate.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
@@ -211,7 +245,7 @@ jobs:
   release:
     name: Platform / Exact artifact release gate
     if: always() && github.event_name == 'workflow_dispatch' && inputs.tier == 'release'
-    needs: [required, genuine]
+    needs: [required]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -292,7 +326,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: native-proof-summary
+          name: native-proof-${{ github.sha }}
           path: platform/ci-results/native.json
           if-no-files-found: error
           retention-days: 7

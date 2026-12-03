@@ -1,7 +1,6 @@
 name: Native Linux resource conformance
 
-# Focused service conformance evidence. Session02 retains the canonical required
-# gate and decides promotion/wiring; this job does not change that aggregate.
+# Standalone service conformance and the canonical genuine/release profiles.
 on:
   pull_request:
     paths:
@@ -10,12 +9,17 @@ on:
       - 'platform/contracts/v2/**'
       - '.github/workflows/native-resource-limits.yml'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      tier:
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: native-resource-${{ github.ref }}
+  group: native-resource-${{ github.workflow }}-${{ github.ref }}:${{ inputs.tier || github.event_name }}
   cancel-in-progress: true
 
 jobs:

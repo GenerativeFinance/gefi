@@ -6,10 +6,15 @@ on:
       - 'platform/packages/service-contracts/**'
       - '.github/workflows/native-service-distribution.yml'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      tier:
+        type: string
+        required: true
 permissions:
   contents: read
 concurrency:
-  group: native-service-distribution-${{ github.event.pull_request.number || github.ref }}
+  group: native-service-distribution-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}:${{ inputs.tier || github.event_name }}
   cancel-in-progress: true
 jobs:
   exact-normal-package:
@@ -52,9 +57,10 @@ jobs:
         env:
           GEFI_SERVICE_DISTRIBUTION_EVIDENCE: ${{ runner.temp }}/service-distribution
           GEFI_COMPONENTS_CHECKOUT: ${{ github.workspace }}/_owner-contracts
-        run: >-
-          python3 -m unittest discover -s platform/services/zk-verifier/distribution
-          -p test_package.py -v
+        shell: bash
+        run: |
+          python3 -m unittest discover -s platform/services/zk-verifier/distribution \
+            -p test_package.py -v 2>&1 | tee "$RUNNER_TEMP/service-distribution/package-tests.txt"
       - name: Retain inspection observations, not the blocked binary package
         if: always()
         uses: actions/upload-artifact@v4.6.2

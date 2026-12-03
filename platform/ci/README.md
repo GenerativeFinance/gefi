@@ -67,12 +67,20 @@ Main 16a759a includes the web ES2020 target fix; the earlier ES2017 failure abov
 is historical and must not be carried forward as a current failed result without
 rerunning it. #212 and #214 remain open; their dependency/runtime work is preserved.
 
-Manual tier `genuine` (also required by `release`) runs the actual Session 04
-builder/test/fixture when present in the selected candidate. It uses the separate
-upstream Python 3.11.14 / Rust 1.85.1 / uv 0.9.11 / maturin 1.8.3 CPU profile, not
-GeFi's newer Rust profile. Missing implementation/wheel, zero tests, skips or
-unavailable backend fail. No fixture bytes or keys are replaced by mocks. Only a
-normalized native summary is uploaded; private data/witness/key material is not.
+The manual `genuine` and `release` tiers require four same-commit native jobs
+in Platform / Required. The Python wheel gate uses pinned upstream Rust 1.85.1.
+The service gates use Linux and Rust 1.91.1 to exercise kernel resource limits,
+PostgreSQL-authorized artifact consumption, and durable job fencing, cancellation
+and recovery. The PR and scheduled profiles retain their existing job sets.
+The independent focused service workflows remain available.
+
+The required check uses the jobs' actual conclusions, observed counts, source
+revisions and retained proof and receipt digests. The normal service and the
+feature-only workload fixture are built separately. The release tier also
+requires an inspection of the actual normal service package and runs its
+tamper tests. Inspection currently records blocked software rights. Separate
+release assessment still requires exact-candidate authorization, runtime
+configuration and restore and rollback evidence.
 
 A local dependency validation against Session 04's exact PR216 candidate 8d95acb
 built a Linux wheel, passed its actual notice checker, 11 native adapter tests and
