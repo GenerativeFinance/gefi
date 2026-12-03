@@ -1,5 +1,9 @@
 # Session 03 continuation status — 3 December 2026
 
+## Current owner handoff
+
+`SESSION03-OWNER-ADOPTION-HANDOFF.md` records the delivered/merged274 path, new focused PRs298/304/306/308/309 and the final malformed-input follow-up. The current candidate passes182 Python methods,43 calc tests/typecheck and194 complete outputs across44 components, plus19 controlled invalid-configuration cases. The26 new native variants add1465 comparisons with actual LibreOffice engine attribution; original workbook evidence remains preserved. Session02's now-published owner contract/storage work is acknowledged, with precise producer fixtures, nested unit mappings and frozen-old-versus-new replay profile requirements. The historical snapshots below retain their original provenance; full GF-M experiments remain not_run.
+
 ## Existing stack delivery verification
 
 The next bounded reference candidate adds 18 freshly executed LibreOffice variants with 977 comparisons (891 numeric, 86 states); monetary postings match exactly and fractional differences are at most approximately 4.483e-13 against tolerance 1e-12. All native copies, full model outputs, input/formula/workbook digests and execution receipts are preserved in `tests/partial-period-spreadsheet-observed.json`. Current execution at `25f5305` passes 151 Python methods, 43 calc tests/typecheck and all 154 prior complete replays across 39 components; the new native study additionally replays its 18 complete model outputs. See `PARTIAL-PERIOD-REFERENCE-HANDOFF.md` for scope and remaining gates.
