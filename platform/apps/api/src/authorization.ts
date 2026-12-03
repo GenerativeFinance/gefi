@@ -7,6 +7,7 @@ export type ApiSecurity = { mode: "demo" } | {
   audience: string;
   /** Trusted server-side adapter for PR #210's PRIVATE service binding; never client claims. */
   verifyIdentity: (request: Request) => Promise<unknown>;
+  checkAvailability?: () => Promise<void>;
 };
 export class AccessError extends Error {
   constructor(public status: 401 | 403 | 503, message: string) { super(message); }

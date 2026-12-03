@@ -1,7 +1,6 @@
-"""GeFi Flower FL coordinator — FedAvg with DP-aware client config.
+"""Public synthetic, single-process FL simulation.
 
-This service orchestrates rounds. Cryptographic SecAgg and proof verification
-live in the Rust services; this process must never log unmasked gradients.
+No privacy guarantee, participant isolation or genuine proof is supplied here.
 """
 
 from __future__ import annotations
@@ -25,9 +24,9 @@ class PrivacyParams:
     sampling_rate: float = 1.0
     round_number: int = 0
     delta: float = 1e-5
-    epsilon_spent: float = 0.0
+    epsilon_spent: float | None = None
     epsilon_total: float = 4.0
-    accountant_version: str = "gefi-rdp-basic-v0"
+    accountant_version: str | None = None
 
 
 def domain_hash(label: str, payload: bytes) -> str:
@@ -56,7 +55,7 @@ def train_logreg_step(
     noise_multiplier: float,
     rng: np.random.Generator,
 ) -> Tuple[np.ndarray, float]:
-    """One local SGD step with clip-then-Gaussian-DP (Opacus-style ordering)."""
+    """Seeded numerical clip/noise simulation; not a validated DP mechanism."""
     pred = 1.0 / (1.0 + np.exp(-(x @ weights + bias)))
     err = pred - y
     grad_w = (x.T @ err) / len(y)
@@ -68,7 +67,7 @@ def train_logreg_step(
     if norm > clip_norm:
         grad_vec = grad_vec * (clip_norm / norm)
 
-    # DP noise after clip
+    # Seeded public-fixture perturbation after clipping
     noise = rng.normal(scale=noise_multiplier * clip_norm, size=grad_vec.shape)
     grad_vec = grad_vec + noise
 
@@ -85,9 +84,13 @@ def fedavg(weight_list: List[np.ndarray], bias_list: List[float]) -> Tuple[np.nd
     return w, b
 
 
-def run_round(num_clients: int = 3, min_cohort: int = 3, seed: int = 42) -> Dict:
-    if num_clients < min_cohort:
-        raise ValueError("cohort_too_small")
+def run_round(num_clients: int = 3, min_cohort: int = 3, seed: int = 42, *, simulation: bool = False) -> Dict:
+    if simulation is not True:
+        raise RuntimeError("participant_local_federation_unavailable; explicit public simulation required")
+    if type(num_clients) is not int or type(min_cohort) is not int or not 1 <= min_cohort <= num_clients <= 64:
+        raise ValueError("invalid_cohort_bounds")
+    if type(seed) is not int or not 0 <= seed <= 2**32 - 1:
+        raise ValueError("invalid_simulation_seed")
 
     rng = np.random.default_rng(seed)
     global_w = np.zeros(4)
@@ -116,7 +119,7 @@ def run_round(num_clients: int = 3, min_cohort: int = 3, seed: int = 42) -> Dict
             rng=rng,
         )
         delta = np.concatenate([w - global_w, np.array([b - global_b])])
-        # Masked update only — coordinator path should only see this
+        # All synthetic updates and masks are in this process; no privacy boundary.
         masked = delta + masks[i] - (mask_sum / num_clients)
         masked_updates.append(masked)
         commit = domain_hash("update", masked.tobytes() + f"client-{i}".encode())
@@ -137,7 +140,7 @@ def run_round(num_clients: int = 3, min_cohort: int = 3, seed: int = 42) -> Dict
     model_hash = domain_hash("model", new_w.tobytes() + np.array([new_b]).tobytes())
     aggregate_commitment = domain_hash("aggregate", b"".join(bytes.fromhex(c) for c in commitments))
 
-    privacy.epsilon_spent = 0.5
+    privacy.epsilon_spent = None
     privacy.round_number = 0
 
     result = {
@@ -149,7 +152,11 @@ def run_round(num_clients: int = 3, min_cohort: int = 3, seed: int = 42) -> Dict
         "update_commitments": commitments,
         "aggregate_commitment": aggregate_commitment,
         "privacy": asdict(privacy),
-        "note": "Masked updates only; raw gradients never returned.",
+        "simulation": True,
+        "proof_verified": False,
+        "private_aggregation": False,
+        "differential_privacy": "unavailable",
+        "note": "All clients, raw synthetic updates and seeds share one process; hashes are fixture fingerprints.",
     }
     return result
 
@@ -158,8 +165,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="GeFi FL coordinator vertical slice")
     parser.add_argument("--clients", type=int, default=3)
     parser.add_argument("--out", type=str, default="")
+    parser.add_argument("--simulation", action="store_true", help="public synthetic data only; no privacy assurance")
     args = parser.parse_args()
-    result = run_round(num_clients=args.clients)
+    if not args.simulation:
+        parser.error("participant-local federation unavailable; use --simulation for public fixtures")
+    result = run_round(num_clients=args.clients, simulation=True)
     text = json.dumps(result, indent=2)
     print(text)
     if args.out:

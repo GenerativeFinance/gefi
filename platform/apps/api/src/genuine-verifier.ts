@@ -19,7 +19,7 @@ export type NumericVerifierOptions = {
     researchLocal?: boolean;
     now?: () => number;
     fetch?: typeof fetch;
-    resolveModelContext: (state: MemoryStore, modelId: string, roundId: string) => Pick<Application, 'projectId' | 'modelVersionId' | 'parent'>;
+    resolveModelContext: (state: MemoryStore, modelId: string, roundId: string, actor: Principal) => Pick<Application, 'projectId' | 'modelVersionId' | 'parent'>;
 };
 class Boundary extends Error {
     constructor(readonly code: 'context_mismatch' | 'artifact_mismatch' | 'statement_mismatch' | 'key_context_unavailable' | 'key_mismatch' | 'deadline_exceeded' | 'backend_unavailable' | 'unsupported_relation' | 'internal_error' | 'unauthorized' | 'validation_failed') { super(code); }
@@ -41,19 +41,19 @@ export function createGenuineVerifier(repository: Repository, tenantId: string, 
     const tx = <T>(work: (s: MemoryStore) => Promise<T>) => repository.transaction(tenantId, work);
     function actor(s: MemoryStore, subject: string) { const p = currentPrincipal(s, subject, tenantId); if (!['owner', 'admin', 'developer'].includes(p.role))
         throw new AccessError(403, 'verifier_admission_permission_required'); return p; }
-    function application(s: MemoryStore, roundId: string): Application {
+    function application(s: MemoryStore, roundId: string, principal: Principal): Application {
         const round = s.trainingRounds.find(r => r.id === roundId), manifest = s.roundManifests.find(m => m.roundId === roundId);
         if (!round || !manifest || !['enrolling', 'proving'].includes(round.status))
             throw new Boundary('context_mismatch');
         const roster = s.roundRoster.filter(r => r.roundId === roundId).map(r => ({ participantId: r.participantId, publicKey: r.publicKey })).sort((a, b) => a.participantId.localeCompare(b.participantId));
         if (roster.length !== round.minCohortSize || roster.some(r => !s.participants.some(p => p.id === r.participantId && p.publicKey === r.publicKey && ['active', 'enrolled'].includes(p.status))))
             throw new Boundary('context_mismatch');
-        return ApplicationContextV2.parse({ ...options.resolveModelContext(s, round.modelId, round.id), tenantId, modelId: round.modelId, roundId, rosterDigest: digest(roster), policyDigest: digest(manifest.manifest) });
+        return ApplicationContextV2.parse({ ...options.resolveModelContext(s, round.modelId, round.id, principal), tenantId, modelId: round.modelId, roundId, rosterDigest: digest(roster), policyDigest: digest(manifest.manifest) });
     }
-    function recheck(s: MemoryStore, row: VerifierAdmission) { actor(s, row.subject); if (row.expiresAt.getTime() <= now())
-        throw new Boundary('deadline_exceeded'); if (s.verifierRevocations.some(r => r.admissionId === row.id) || digest(application(s, row.roundId)) !== row.applicationHash)
+    function recheck(s: MemoryStore, row: VerifierAdmission) { const principal = actor(s, row.subject); if (row.expiresAt.getTime() <= now())
+        throw new Boundary('deadline_exceeded'); if (s.verifierRevocations.some(r => r.admissionId === row.id) || digest(application(s, row.roundId, principal)) !== row.applicationHash)
         throw new Boundary('context_mismatch'); }
-    async function request(path: string, body?: unknown): Promise<unknown> {
+    async function request(path: string, body?: unknown, expectedRequestId?: string): Promise<unknown> {
         if (!configured())
             throw new Boundary('backend_unavailable');
         let response: Response;
@@ -91,8 +91,11 @@ export function createGenuineVerifier(repository: Repository, tenantId: string, 
         catch {
             throw new Boundary('internal_error');
         }
+        const error = GenuineVerifierErrorV2.safeParse(value);
+        if (error.success && expectedRequestId !== undefined &&
+            error.data.requestId !== null && error.data.requestId !== expectedRequestId)
+            throw new Boundary('context_mismatch');
         if (!response.ok) {
-            const error = GenuineVerifierErrorV2.safeParse(value);
             throw new Boundary(error.success ? error.data.code : 'backend_unavailable');
         }
         return value;
@@ -117,7 +120,14 @@ export function createGenuineVerifier(repository: Repository, tenantId: string, 
             const expiry = Math.min(Date.parse(input.authorizationExpiresAt), now() + 60000);
             if (!Number.isFinite(expiry) || expiry <= now())
                 throw new Boundary('deadline_exceeded');
-            const statement = PublicStatementSchema.parse(input.statement), before = await key(), proof = proofSchema.parse(await request('/v2/prove/numeric-statement', statement)), after = await key();
+            const statement = PublicStatementSchema.parse(input.statement);
+            const expectedApplication = await tx(async (s) =>
+                application(s, input.roundId, actor(s, input.principal.subject)));
+            const before = await key();
+            if (expiry <= now())
+                throw new Boundary('deadline_exceeded');
+            const proof = proofSchema.parse(await request('/v2/prove/numeric-statement', statement));
+            const after = await key();
             if (canonical(before) !== canonical(after))
                 throw new Boundary('key_context_unavailable');
             const bytes = Buffer.from(proof.bytes, 'base64');
@@ -125,10 +135,12 @@ export function createGenuineVerifier(repository: Repository, tenantId: string, 
                 throw new Boundary('artifact_mismatch');
             const sha256 = createHash('sha256').update(bytes).digest('hex'), statementDigest = await canonicalStatementDigest(statement), id = randomUUID();
             return tx(async (s) => {
-                actor(s, input.principal.subject);
+                const principal = actor(s, input.principal.subject);
                 if (expiry <= now())
                     throw new Boundary('deadline_exceeded');
-                const app = application(s, input.roundId);
+                const app = application(s, input.roundId, principal);
+                if (digest(app) !== digest(expectedApplication))
+                    throw new Boundary('context_mismatch');
                 const value = GenuineVerifyRequestV2.parse({ schemaVersion: VERIFIER_V2, requestId: randomUUID(), backend: 'fzkml_groth16', relation: 'fzknum-1.0.0', deadlineAt: new Date(expiry).toISOString(), statement, proof, expected: { admissionContextId: id, application: app, key: before, upstreamRevision: '1a8192fb1552ae4e124ef305841e81f540079d43', numericContractId: 'fzknum-1.0.0', numericContractDigest: '87d097bb7c7af37def94289290fb53e996fc63094144150bc4b1e7112a8b50c0', statementDigest, proofArtifact: { sha256, byteLength: 128 } } });
                 await admitGenuineVerifyRequestV2(value, { requestId: value.requestId, expected: value.expected, activeKey: before, admissionExpiresAt: value.deadlineAt }, now());
                 const row: VerifierAdmission = { id, organizationId: tenantId, roundId: app.roundId, modelId: app.modelId, subject: input.principal.subject, applicationHash: digest(app), request: value, expiresAt: new Date(expiry), createdAt: new Date(now()) };
@@ -155,14 +167,25 @@ export function createGenuineVerifier(repository: Repository, tenantId: string, 
                 if (canonical(active) !== canonical(value.expected.key))
                     throw new Boundary('key_context_unavailable');
                 const admitted = await admitGenuineVerifyRequestV2(value, { requestId: value.requestId, expected: value.expected, admissionExpiresAt: row.expiresAt.toISOString(), activeKey: active }, now());
-                const raw = await request('/v2/verify/numeric-statement', value), error = GenuineVerifierErrorV2.safeParse(raw);
-                if (error.success && error.data.requestId !== null && error.data.requestId !== value.requestId)
-                    throw new Boundary('context_mismatch');
+                const raw = await request('/v2/verify/numeric-statement', value, value.requestId);
+                const error = GenuineVerifierErrorV2.safeParse(raw);
                 observed = error.success ? error.data : await bindGenuineVerifyResultV2(raw, admitted);
                 if (canonical(await key()) !== canonical(value.expected.key))
                     throw new Boundary('key_context_unavailable');
-                return tx(async (s) => { recheck(s, row); const previous = s.numericVerifications.find(v => v.admissionId === row.id && v.status === 'passed'); if (previous)
-                    return GenuineVerifyResultV2.parse(previous.result); s.numericVerifications.push({ id: randomUUID(), organizationId: tenantId, admissionId: row.id, status: observed!.status, result: observed!, observation: null, createdAt: new Date(now()) }); return observed!; });
+                const result = observed;
+                return await tx(async (s) => {
+                    recheck(s, row);
+                    if (result.status === 'passed') {
+                        const previous = s.numericVerifications.find(v =>
+                            v.admissionId === row.id && v.status === 'passed');
+                        if (previous) return GenuineVerifyResultV2.parse(previous.result);
+                    }
+                    s.numericVerifications.push({
+                        id: randomUUID(), organizationId: tenantId, admissionId: row.id,
+                        status: result.status, result, observation: null, createdAt: new Date(now()),
+                    });
+                    return result;
+                });
             }
             catch (e) {
                 const code = e instanceof Boundary ? e.code : e instanceof AccessError ? 'unauthorized' : e && typeof e === 'object' && 'code' in e && ['context_mismatch', 'artifact_mismatch', 'statement_mismatch', 'key_mismatch', 'key_context_unavailable', 'deadline_exceeded'].includes(String(e.code)) ? e.code as Boundary['code'] : 'internal_error';

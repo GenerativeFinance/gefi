@@ -1,0 +1,459 @@
+{
+  "testedSourceRevision": "9a68337466b0c69addd02872cff5a5e977bc4ae7",
+  "accountant": "dp-accounting/0.6.0:RdpAccountant",
+  "runtime": {
+    "python": "3.11.14",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "machine": "arm64"
+  },
+  "dependencies": {
+    "dp-accounting": "0.6.0",
+    "absl-py": "2.3.1",
+    "attrs": "23.2.0",
+    "dm-tree": "0.1.9",
+    "mpmath": "1.3.0",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "wrapt": "1.17.2",
+    "jsonschema": "4.23.0",
+    "jsonschema-specifications": "2025.9.1",
+    "referencing": "0.36.2",
+    "rpds-py": "0.27.1",
+    "typing-extensions": "4.15.0"
+  },
+  "scope": "Conditional ideal Gaussian accounting; public synthetic fixtures only",
+  "productionRelease": {
+    "status": "blocked",
+    "reason": "production sampler, participant boundary and durable exposure ledger are not integrated"
+  },
+  "cases": [
+    {
+      "noiseMultipliers": [],
+      "result": {
+        "protected_scope_id": "synthetic-public",
+        "epsilon": 0.0,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "optimal_order": 1.25,
+        "exposure_count": 0,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      },
+      "independentRdp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "analyticGaussianEpsilonLowerBound": 0.0,
+      "basicRdpEpsilonUpperBound": 0.0,
+      "warmAccountingMilliseconds": [
+        7.624959,
+        1.708459,
+        2.801667
+      ],
+      "pythonTracedPeakBytes": 40789
+    },
+    {
+      "noiseMultipliers": [
+        1.0
+      ],
+      "result": {
+        "protected_scope_id": "synthetic-public",
+        "epsilon": 5.087861628831665,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.625,
+          0.75,
+          0.875,
+          1.0,
+          1.5,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0
+        ],
+        "optimal_order": 4.0,
+        "exposure_count": 1,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      },
+      "independentRdp": [
+        0.625,
+        0.75,
+        0.875,
+        1.0,
+        1.5,
+        2.0,
+        4.0,
+        8.0,
+        16.0,
+        32.0,
+        64.0,
+        128.0,
+        256.0
+      ],
+      "analyticGaussianEpsilonLowerBound": 4.3771780956812245,
+      "basicRdpEpsilonUpperBound": 5.644703637852889,
+      "warmAccountingMilliseconds": [
+        10.016208,
+        1.575958,
+        2.043334
+      ],
+      "pythonTracedPeakBytes": 37270
+    },
+    {
+      "noiseMultipliers": [
+        2.0
+      ],
+      "result": {
+        "protected_scope_id": "synthetic-public",
+        "epsilon": 2.2141091678455336,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.375,
+          0.5,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0
+        ],
+        "optimal_order": 8.0,
+        "exposure_count": 1,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      },
+      "independentRdp": [
+        0.15625,
+        0.1875,
+        0.21875,
+        0.25,
+        0.375,
+        0.5,
+        1.0,
+        2.0,
+        4.0,
+        8.0,
+        16.0,
+        32.0,
+        64.0
+      ],
+      "analyticGaussianEpsilonLowerBound": 1.9930914044151196,
+      "basicRdpEpsilonUpperBound": 2.64470363785289,
+      "warmAccountingMilliseconds": [
+        20.32275,
+        1.617041,
+        5.373542
+      ],
+      "pythonTracedPeakBytes": 37291
+    },
+    {
+      "noiseMultipliers": [
+        3.0
+      ],
+      "result": {
+        "protected_scope_id": "synthetic-public",
+        "epsilon": 1.4070394839333473,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.06944444444444445,
+          0.08333333333333333,
+          0.09722222222222222,
+          0.1111111111111111,
+          0.16666666666666666,
+          0.2222222222222222,
+          0.4444444444444444,
+          0.8888888888888888,
+          1.7777777777777777,
+          3.5555555555555554,
+          7.111111111111111,
+          14.222222222222221,
+          28.444444444444443
+        ],
+        "optimal_order": 16.0,
+        "exposure_count": 1,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      },
+      "independentRdp": [
+        0.06944444444444445,
+        0.08333333333333333,
+        0.09722222222222222,
+        0.1111111111111111,
+        0.16666666666666666,
+        0.2222222222222222,
+        0.4444444444444444,
+        0.8888888888888888,
+        1.7777777777777777,
+        3.5555555555555554,
+        7.111111111111111,
+        14.222222222222221,
+        28.444444444444443
+      ],
+      "analyticGaussianEpsilonLowerBound": 1.2710877669435985,
+      "basicRdpEpsilonUpperBound": 1.6564172532202373,
+      "warmAccountingMilliseconds": [
+        3.241292,
+        1.682917,
+        141.73325
+      ],
+      "pythonTracedPeakBytes": 37032
+    },
+    {
+      "noiseMultipliers": [
+        1.0,
+        2.0
+      ],
+      "result": {
+        "protected_scope_id": "synthetic-public",
+        "epsilon": 5.587861628831665,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.78125,
+          0.9375,
+          1.09375,
+          1.25,
+          1.875,
+          2.5,
+          5.0,
+          10.0,
+          20.0,
+          40.0,
+          80.0,
+          160.0,
+          320.0
+        ],
+        "optimal_order": 4.0,
+        "exposure_count": 2,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      },
+      "independentRdp": [
+        0.78125,
+        0.9375,
+        1.09375,
+        1.25,
+        1.875,
+        2.5,
+        5.0,
+        10.0,
+        20.0,
+        40.0,
+        80.0,
+        160.0,
+        320.0
+      ],
+      "analyticGaussianEpsilonLowerBound": 4.983306405970709,
+      "basicRdpEpsilonUpperBound": 6.337641821656743,
+      "warmAccountingMilliseconds": [
+        3.911125,
+        3.262541,
+        4.440708
+      ],
+      "pythonTracedPeakBytes": 36864
+    },
+    {
+      "noiseMultipliers": [
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "result": {
+        "protected_scope_id": "synthetic-public",
+        "epsilon": 8.087861628831664,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          1.5625,
+          1.875,
+          2.1875,
+          2.5,
+          3.75,
+          5.0,
+          10.0,
+          20.0,
+          40.0,
+          80.0,
+          160.0,
+          320.0,
+          640.0
+        ],
+        "optimal_order": 4.0,
+        "exposure_count": 10,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      },
+      "independentRdp": [
+        1.5625,
+        1.875,
+        2.1875,
+        2.5,
+        3.75,
+        5.0,
+        10.0,
+        20.0,
+        40.0,
+        80.0,
+        160.0,
+        320.0,
+        640.0
+      ],
+      "analyticGaussianEpsilonLowerBound": 7.511275900744782,
+      "basicRdpEpsilonUpperBound": 8.837641821656742,
+      "warmAccountingMilliseconds": [
+        4.483417,
+        2.450125,
+        2.280209
+      ],
+      "pythonTracedPeakBytes": 36832
+    }
+  ],
+  "publicClippingFixture": {
+    "input": [
+      3,
+      4
+    ],
+    "clipNorm": 1,
+    "output": [
+      0.6000000000000001,
+      0.8
+    ]
+  },
+  "measurementLimits": "Three warm calls per named fixture; Python traced allocations only, not total RSS, transport, native memory or model/proof performance. Host load is uncontrolled."
+}

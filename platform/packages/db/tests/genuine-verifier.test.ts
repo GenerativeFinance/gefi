@@ -16,7 +16,8 @@ let db: ReturnType<typeof postgres>, repo: ReturnType<typeof postgresRepository>
 const principal: Principal = { userId: user, organizationId: org, subject: 'github|301', email: 'numeric@example.test', role: 'admin' };
 const security = { mode: 'authenticated' as const, audience: 'numeric-fixture', verifyIdentity: async () => ({ active: true, credential_type: 'user', claims: { iss: 'https://github.com', sub: principal.subject, aud: 'numeric-fixture', iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 120 } }) };
 async function fixture() {
-    let clock = Date.now(), key = { keyContextId: randomUUID(), verifyingKeyDigest: 'b'.repeat(64), provingParametersDigest: 'c'.repeat(64) }, project = 'project-fixture', loseKey = false, rotateDuringProve = false, rotateDuringVerify = false, wrongResponse = false, oversized = false;
+    let clock = Date.now(), key = { keyContextId: randomUUID(), verifyingKeyDigest: 'b'.repeat(64), provingParametersDigest: 'c'.repeat(64) }, project = 'project-fixture', loseKey = false, rotateDuringProve = false, rotateDuringVerify = false, wrongResponse = false, wrongErrorRequest = false, proofRejected = false, oversized = false;
+    let changeProjectAfterVerification = false;
     const app = createApp(repo, org, security), post = async (path: string, body: unknown) => { const response = await app.request('/v1' + path, { method: 'POST', headers: { Authorization: 'Bearer gho_fixture', 'content-type': 'application/json' }, body: JSON.stringify(body) }); expect(response.status).toBe(201); return response.json(); };
     const model = await post('/models', { organizationId: org, name: 'Public numeric fixture' }), participants = [];
     for (let i = 0; i < 3; i++) {
@@ -43,12 +44,22 @@ async function fixture() {
             const request = JSON.parse(String(init?.body)) as GenuineVerifyRequestV2;
             const trusted = await service.resolve(request.expected.admissionContextId, 'Bearer ' + 'b'.repeat(64));
             expect(request.expected).toEqual(trusted.expected);
+            if (wrongErrorRequest) {
+                return Response.json({
+                    schemaVersion: 'gefi.verifier.v2', requestId: 'foreign-request',
+                    status: 'blocked', verified: false, code: 'backend_unavailable',
+                }, { status: 503 });
+            }
             if (oversized)
                 return new Response(' '.repeat(16385));
             const result = { schemaVersion: 'gefi.verifier.v2', requestId: wrongResponse ? 'foreign-request' : request.requestId, backend: 'fzkml_groth16', proofDigest: request.expected.proofArtifact.sha256, proofByteLength: 128, statementDigest: request.expected.statementDigest, expectedContextDigest: await expectedContextDigestV2(request.expected), key, verificationScope: 'numeric_statement_only', applicationBinding: 'not_proven', verifierSourceRevision: 'd'.repeat(40), verifierEnvironmentDigest: 'e'.repeat(64), status: 'passed', verified: true, reason: 'verified_numeric_statement' };
             if (rotateDuringVerify)
                 key = { ...key, keyContextId: randomUUID() };
-            return Response.json(result);
+            if (changeProjectAfterVerification)
+                project = 'changed-project';
+            return Response.json(proofRejected
+                ? { ...result, status: 'failed', verified: false, reason: 'proof_rejected' }
+                : result);
         } };
     service = createGenuineVerifier(repo, org, options);
     const brokerApp = createApp(repo, org, security);
@@ -58,8 +69,11 @@ async function fixture() {
             loseKey = true; if (name === 'rotateProve')
             rotateDuringProve = true; if (name === 'rotateVerify')
             rotateDuringVerify = true; if (name === 'wrongResponse')
-            wrongResponse = true; if (name === 'oversized')
-            oversized = true; if (name === 'project')
+            wrongResponse = true; if (name === 'wrongErrorRequest')
+            wrongErrorRequest = true; if (name === 'proofRejected')
+            proofRejected = true; if (name === 'oversized')
+            oversized = true; if (name === 'changeProjectAfterVerification')
+            changeProjectAfterVerification = true; if (name === 'project')
             project = 'changed-project'; } };
 }
 describe.skipIf(!url || !!restore)('durable verifier-v2 admission and numeric scope', () => {
@@ -92,9 +106,40 @@ describe.skipIf(!url || !!restore)('durable verifier-v2 admission and numeric sc
         expect((await db `select id from proof_artifacts where round_id=${f.round.id}`).length).toBe(0);
     });
     it('rejects a rebound verifier response rather than trusting a success flag', async () => { const f = await fixture(), admission = await f.issue(); f.set('wrongResponse'); const result = await f.service.verify(admission.admissionContextId, principal); expect(result.status).toBe('failed'); expect('code' in result && result.code).toBe('context_mismatch'); });
+    it('keeps a fresh proof rejection distinct from an earlier passing receipt', async () => {
+        const f = await fixture();
+        const admission = await f.issue();
+        const id = admission.admissionContextId;
+        expect((await f.service.verify(id, principal)).status).toBe('passed');
+        f.set('proofRejected');
+        const rejection = await f.service.verify(id, principal);
+        expect(rejection).toMatchObject({ status: 'failed', verified: false, reason: 'proof_rejected' });
+        const records = await db`select status, result from numeric_verifications where admission_id = ${id}`;
+        expect(records.map(record => record.status).sort()).toEqual(['failed', 'passed']);
+        expect(records.find(record => record.status === 'failed')?.result).toEqual(rejection);
+    });
+    it('classifies a non-2xx verifier error for a different request as a context mismatch', async () => {
+        const f = await fixture();
+        const admission = await f.issue();
+        f.set('wrongErrorRequest');
+        expect(await f.service.verify(admission.admissionContextId, principal)).toMatchObject({
+            requestId: admission.requestId, status: 'failed', verified: false, code: 'context_mismatch',
+        });
+    });
     it('does not issue an admission when the resident key changes during proof preparation', async () => { const f = await fixture(); f.set('rotateProve'); await expect(f.issue()).rejects.toThrow('key_context_unavailable'); expect((await db `select id from verifier_admissions where round_id=${f.round.id}`).length).toBe(0); });
     it('blocks previous evidence after active key context loss, including a retained prior numeric receipt', async () => { const f = await fixture(), admission = await f.issue(); expect((await f.service.verify(admission.admissionContextId, principal)).status).toBe('passed'); f.set('loseKey'); const result = await f.service.verify(admission.admissionContextId, principal); expect(result.status).toBe('blocked'); expect('code' in result && result.code).toBe('key_context_unavailable'); });
     it('rechecks active native key after verification and preserves the distinct observed outcome', async () => { const f = await fixture(), admission = await f.issue(); f.set('rotateVerify'); expect((await f.service.verify(admission.admissionContextId, principal)).status).toBe('blocked'); const [record] = await db `select result,observation from numeric_verifications where admission_id=${admission.admissionContextId}`; expect(record.result.status).toBe('blocked'); expect(record.observation.status).toBe('passed'); });
+    it('retains the numeric observation when the application context changes before commit', async () => {
+        const f = await fixture();
+        const admission = await f.issue();
+        f.set('changeProjectAfterVerification');
+        const result = await f.service.verify(admission.admissionContextId, principal);
+        expect(result).toMatchObject({ status: 'failed', code: 'context_mismatch' });
+        const rows = await db`select status, result, observation from numeric_verifications where admission_id=${admission.admissionContextId}`;
+        expect(rows).toHaveLength(1);
+        expect(rows[0]).toMatchObject({ status: 'failed', result, observation: { status: 'passed' } });
+        expect((await db`select id from proof_artifacts where round_id=${f.round.id}`).length).toBe(0);
+    });
     it('invalidates broker context after project/policy or enrolled-key change', async () => {
         for (const change of ['project', 'roster']) {
             const f = await fixture(), admission = await f.issue();

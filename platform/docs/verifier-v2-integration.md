@@ -72,3 +72,23 @@ cases. Session 01 will run its live adapter suite with
 `TEST_GENUINE_VERIFIER_URL`, `TEST_GENUINE_VERIFIER_SERVICE_TOKEN`,
 `TEST_GENUINE_ADMISSION_URL` and `TEST_GENUINE_ADMISSION_TOKEN` using fixture-only
 credentials. No private packet, witness or key bytes are requested.
+
+## Live PostgreSQL conformance
+
+Build Session 04's verifier from a clean checkout of
+`fde18d3af6104908b679e84e83a5e03d26f21662` with `cargo +1.100.1 build --release
+--locked --manifest-path platform/services/zk-verifier/Cargo.toml`. From the API
+checkout with its pinned pnpm dependencies installed and Docker available, run:
+
+```bash
+TEST_NATIVE_VERIFIER_BIN=/absolute/path/to/release/gefi-zk-verifier \
+TEST_NATIVE_VERIFIER_SOURCE_REVISION=fde18d3af6104908b679e84e83a5e03d26f21662 \
+bash platform/scripts/test-genuine-verifier-live.sh
+```
+
+The runner provisions and removes a dedicated PostgreSQL 17 container. It starts
+and stops the actual Rust process and an API broker on loopback, with distinct
+fixture credentials generated for each run. It supplies the native process's
+`GEFI_VERIFIER_BROKER_URL` and `GEFI_VERIFIER_BROKER_TOKEN` directly. This runner
+requires the explicit binary and revision and runs the live test file with zero
+skips. See [runtime evidence](evidence/issue-76-v2-native-postgres.md).

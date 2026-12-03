@@ -2,8 +2,8 @@
 
 ## Runtime and tenant boundary
 
-`DATABASE_URL` selects PostgreSQL unconditionally. A connection/schema/tenant failure
-fails startup; it never falls back to memory. Run `pnpm db:migrate` from `platform/`
+Set `GEFI_MODE=demo`, `DATABASE_URL` and `GEFI_ORGANIZATION_ID` for the loopback-only
+durable runtime. A connection, schema or tenant failure prevents startup. Run `pnpm db:migrate` from `platform/`
 with `DATABASE_URL` set before starting the API. Migrations are deployment operations,
 not a race between API replicas. Use a separately controlled migration role.
 
@@ -28,14 +28,14 @@ VALUES ('00000000-0000-4000-8000-000000000010','Development','development');
 ```bash
 # platform/, DATABASE_URL supplied securely in the process environment
 pnpm db:migrate
-GEFI_ORGANIZATION_ID=00000000-0000-4000-8000-000000000010 pnpm dev:api
+GEFI_MODE=demo GEFI_ORGANIZATION_ID=00000000-0000-4000-8000-000000000010 pnpm dev:api
 ```
 
-For the existing self-contained browser demos, explicitly use
-`GEFI_DEMO_MODE=true pnpm dev:api` without `DATABASE_URL`. Memory is refused with
-`NODE_ENV=production`, even if that demo flag is present. Tests inject their memory
-adapter explicitly; `createApp()` has no implicit default store. Never use demo mode
-for durable acceptance or privacy accounting.
+The existing browser and container demo uses `GEFI_MODE=demo` without an organization
+ID. It uses memory storage and treats an optional `DATABASE_URL` as a readiness
+probe. `/ready` reports the selected storage and `/live` reports process liveness.
+Tests inject their memory adapter explicitly. `GEFI_MODE=production` remains blocked
+pending authenticated startup and genuine verification.
 
 ## Transaction and storage contract
 
