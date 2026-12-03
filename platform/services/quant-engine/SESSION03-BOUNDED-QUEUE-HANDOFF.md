@@ -52,3 +52,7 @@ The standalone linux-enforcement job144323407733 failed at linux_native_limits.r
 ## Owner fixture correction and all four merged models
 
 The maintainer merged#336/#346/#348 and correctly retargeted#342 into#311 before merging it. Session03 then adopted exact published Session04 fix177cc621 as8b6012398fc6b7798bca15b2dcd624c79ff52f1b. Fresh actual8b60123 passed217Python/43calc/typecheck,154/39,194/44 and41complete new cases; full receipts/logs/hashes are session03-bounded-native-fix-*. Owner Linux source65f879d passed run47127832768, separately from current-head hosted status. Session02 published#363 for all41cases/67comparisons. No model acceptance or native guarantee was broadened.
+
+## Current-main numerical checkpoint
+
+Published#3110f7938e0b914225b4e202ba741adea169ded5eba integrates main2aa08fc and all four models. Both component/compliance conflicts retained exact main files. Fresh217quant,10componenttests,schematypecheck,154/39,194/44 and41complete references pass. Full numerical receipts and transcript are session03-bounded-main-refresh-*. Hosted checks remain separately pending; the original failed928receipt is preserved.
