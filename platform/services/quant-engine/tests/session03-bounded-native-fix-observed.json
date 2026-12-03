@@ -1,0 +1,32 @@
+{
+  "kind": "numerical-verification-after-owner-native-fixture-fix",
+  "sourceRevision": "8b6012398fc6b7798bca15b2dcd624c79ff52f1b",
+  "ownerOriginalFix": "177cc621ee995b85db38b8b1eb7134c007f9fa4d",
+  "ownerVerifiedLinuxSource": "65f879d0c08441697123ab131e816decd94b20a4",
+  "ownerVerifiedLinuxRun": "https://github.com/GenerativeFinance/gefi/actions/runs/47127832768",
+  "currentHeadHosted": "pending",
+  "quantMethodsPassed": 217,
+  "calcTestsPassed": 43,
+  "calcTypecheckExitCode": 0,
+  "originalReplay": {
+    "outputs": 154,
+    "components": 39
+  },
+  "extendedReplay": {
+    "outputs": 194,
+    "components": 44
+  },
+  "newReferenceCases": 41,
+  "artifacts": {
+    "replays.json": "c52870eea8b2f9da1af71373e3119852fc0188ee6a614396f817929468844209",
+    "frozen.json": "8ca385950c4baf80b7849a3fa74fcc05f9f0bd0a167f6dc6a6fc73005ef27696",
+    "typecheck.log": "001c24f50b2c11faa6b09d3a8b7770274e76a55645e0a819afa7ed65e6afee1c",
+    "quant.log": "5863043d558615cbc4c17bbfab6ddb49c941dcec48cc5113f3f2fd6f5e077ba3",
+    "calc.log": "f1e07361d199740079d6510f0df0bb61dcc6b536a2a43c691e6e0a9a49486fb6"
+  },
+  "limitations": [
+    "Linux execution at8b60123 has not been observed",
+    "Fresh native spreadsheet execution not_run",
+    "GF-M02/70/07/92 experiments not_run"
+  ]
+}

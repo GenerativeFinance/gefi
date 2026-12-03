@@ -48,3 +48,7 @@ Actual integrated source8b576bc01472ffa54bee66fbee4ad302fc8d49b2 includes latest
 ## Hosted follow-up at #311 head928d183
 
 The standalone linux-enforcement job144323407733 failed at linux_native_limits.rs:892 (`libc::WIFSIGNALED(status)`); actual failed log/artifact identities are retained in tests/session03-bounded-hosted-status.json. Sessions01/02 received the precise failure for owner reconciliation. Canonical #311 lanes were still queued at this observation. #336/#346/#348 hosted required gates passed; #342 execution jobs passed with its final Required gate queued. These hosted states are separate from the completed numerical receipts. Do not report current #311 green from its earlier7d1009c execution.
+
+## Owner fixture correction and all four merged models
+
+The maintainer merged#336/#346/#348 and correctly retargeted#342 into#311 before merging it. Session03 then adopted exact published Session04 fix177cc621 as8b6012398fc6b7798bca15b2dcd624c79ff52f1b. Fresh actual8b60123 passed217Python/43calc/typecheck,154/39,194/44 and41complete new cases; full receipts/logs/hashes are session03-bounded-native-fix-*. Owner Linux source65f879d passed run47127832768, separately from current-head hosted status. Session02 published#363 for all41cases/67comparisons. No model acceptance or native guarantee was broadened.
