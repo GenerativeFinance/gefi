@@ -1,0 +1,29 @@
+{
+  "sourceRevision": "b1152be6112b8481d205b29f9ac66b1d1404e02d",
+  "command": [
+    "/Users/guillaumelauzier/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "platform/services/quant-engine/tests",
+    "-v"
+  ],
+  "environment": {
+    "PYTHONPATH": "platform/services/quant-engine",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "collectedMethods": 225,
+  "exitCode": 0,
+  "logSha256": "db2a27291b5a278a725dcd707974182e3b80997e3560f3d42334699f94631926",
+  "originalReplay": {
+    "outputs": 154,
+    "components": 39,
+    "artifactSha256": "d4446f422e52f033569352d7791245aa38dd36fac94293af4583867830895d12"
+  },
+  "extendedReplay": {
+    "outputs": 194,
+    "components": 44
+  },
+  "experimentStatus": "not_run"
+}
