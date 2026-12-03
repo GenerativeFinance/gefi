@@ -64,6 +64,137 @@
     }
   },
   {
+    "id": "quote-iv-2026-12-03",
+    "modelDefinitionId": "model-volatility-surface-service",
+    "producer": "gefi_quant.quote_iv.quote_iv",
+    "fixtureSha256": "ad14f9bcd9fde6477e1907205c2e710dd70f3ab50ed6195663a199def160af7b",
+    "protocolDigest": "1df459b28c66641b547554c401b38d0b7ef20f2d589144cc451e5c2d03869945",
+    "population": [
+      "ask-below-intrinsic",
+      "bid-above-upper",
+      "bounded-nonconvergence",
+      "crossed",
+      "declared-conditioning-threshold",
+      "expiry",
+      "expiry-price-mismatch",
+      "failed-call-put-spread",
+      "inconsistent-day-count",
+      "independent-atm-call",
+      "independent-atm-put",
+      "independent-discounted",
+      "independent-itm-call",
+      "independent-itm-put",
+      "independent-negative-rate-discount",
+      "independent-one-year-high-vol",
+      "independent-otm-call",
+      "independent-otm-put",
+      "independent-two-year",
+      "independent-two-year-low-vol",
+      "invalid-calendar",
+      "matched-call-put",
+      "near-upper-unidentifiable",
+      "negative-year-fraction-at-expiry",
+      "proof-required",
+      "root-outside-bracket",
+      "spread-parity-not-midpoint-equality",
+      "unsupported-contract",
+      "upper-bound-no-finite-iv",
+      "zero-vol-atm",
+      "zero-vol-unidentifiable-tail",
+      "leap-one-day-analytical-inverse"
+    ],
+    "metrics": {
+      "acceptedCount": {
+        "unit": "quote count",
+        "denominator": 16
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged computation outcome",
+        "denominator": 1
+      },
+      "parityChecks.0.matched": {
+        "unit": "spread parity flag",
+        "denominator": 3
+      },
+      "parityChecks.0.midpointResidual": {
+        "unit": "unrounded USD per underlying unit",
+        "denominator": 2
+      },
+      "quotes.0.acceptedForCalibration": {
+        "unit": "calibration eligibility flag",
+        "denominator": 1
+      },
+      "quotes.0.candidateImpliedVolatility": {
+        "unit": "annualized decimal volatility or null",
+        "denominator": 2
+      },
+      "quotes.0.code": {
+        "unit": "controlled quote exclusion code",
+        "denominator": 7
+      },
+      "quotes.0.illConditioned": {
+        "unit": "conditioning flag",
+        "denominator": 1
+      },
+      "quotes.0.impliedVolatility": {
+        "unit": "annualized decimal volatility or null",
+        "denominator": 18
+      },
+      "quotes.0.reconstructedPrice": {
+        "unit": "unrounded USD per underlying unit",
+        "denominator": 11
+      },
+      "quotes.0.solver.converged": {
+        "unit": "solver convergence flag",
+        "denominator": 1
+      },
+      "quotes.0.status": {
+        "unit": "tagged quote outcome",
+        "denominator": 9
+      },
+      "quotes.0.vegaPerAnnualizedVolatility": {
+        "unit": "unrounded USD per underlying unit per unit of annualized decimal volatility",
+        "denominator": 11
+      },
+      "quotes.0.yearFractionExact": {
+        "unit": "exact ACT/365F fraction",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "15a583fdd9ce7ad6a779e55d844e7cb373756f912b03a923f44edd989d3a54e6",
+    "comparisonPolicy": {
+      "archivedDifferencesSha256": "d1de974a371bea1553da97ed235942247b8710c9f7fa8e5d997446473e5f37ca",
+      "numericComparisons": 55,
+      "absoluteTolerances": {
+        "quotes.0.impliedVolatility": 2e-09,
+        "quotes.0.reconstructedPrice": 2e-09,
+        "quotes.0.vegaPerAnnualizedVolatility": 2e-07
+      }
+    },
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M89",
+      "algorithmVersion": "quote-iv-black76-1.0.0",
+      "unitlessOutcomes": {
+        "proof-required": {
+          "model": "GF-M89",
+          "modelVersion": "quote-iv-black76-1.0.0",
+          "configurationSha256": "405e5cc2ea2728b2138b0736b215ba3031de6819033f333fee468cbb08d14035",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
+  },
+  {
     "id": "portfolio-2026-12-03",
     "modelDefinitionId": "model-portfolio-optimiser",
     "producer": "gefi_quant.portfolio_optimiser.portfolio_optimiser",

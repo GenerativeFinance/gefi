@@ -81,7 +81,7 @@ async function run() {
   const before = sourceRevision = git("rev-parse", "HEAD");
   const catalogue = validateRegistry(JSON.parse(readFileSync(join(root, "packages/schemas/src/domain/catalogue.v1.json"), "utf8")));
   const byExperiment = new Map(catalogue.map((definition) => [definition.experimentId, definition]));
-  const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "evaluation", "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/financial-conformance.mts", "ci/financial_owner_evidence.py", "ci/financial-owner-studies.json", "ci/financial-owner-observations.mts", "pnpm-lock.yaml");
+  const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "evaluation", "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/quote-iv-reference-admission.mts", "ci/financial-conformance.mts", "ci/financial_owner_evidence.py", "ci/financial-owner-studies.json", "ci/financial-owner-observations.mts", "pnpm-lock.yaml");
   const sourceDigest = await bytesDigest(new TextEncoder().encode(sourceTree));
   const runtime = { node: process.version, pnpm: command("pnpm", ["--version"]), python: command(python, ["--version"]), platform: process.platform, arch: process.arch };
   const environmentDigest = await digest("environment", runtime);
