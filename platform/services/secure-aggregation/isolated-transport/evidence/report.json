@@ -1,0 +1,1154 @@
+{
+  "source_revision": "7755c1bd9b446aa756fb16ff9c0046890889241c",
+  "profile": "public-artifact-transport-component-v1",
+  "artifact_sha256": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+  "artifact_bytes": 128,
+  "private_aggregation": "blocked_native_packet_and_key_codec_unavailable",
+  "application_acceptance": "not_run",
+  "proof_verification_in_this_harness": "not_run",
+  "privacy": "not_run",
+  "runtime": {
+    "python": "3.11.14",
+    "ssl": "OpenSSL 3.5.4 30 Sep 2025",
+    "certificate_tool": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "wall_seconds": 2.720348750000994
+  },
+  "topology": {
+    "coordinator_processes": 6,
+    "client_invocations": 38,
+    "enrollment_fingerprints": {
+      "coordinator": "0c3a40ec2cfa2f86c243342ca23b5ff9a1477593df3534effe060526b9310890",
+      "participant-1": "487fb8799e9bbd9698bf066734e0878a0c8e7bb21b06ce0a5321dbf5fce506d8",
+      "participant-2": "253d4099bb793497a5184a9966fedaa20a8e5652cd3043fdfbc989183c1b28e2",
+      "participant-3": "94f14688a5d77da652c876f4e85b3ff348fc559e9b7c59439234bb9d68d25f16",
+      "recipient-1": "08f6286fa28380bb5f18bc398be68925cd3635f5439046bc3574df8c8473d932",
+      "recipient-2": "aa1bccf64971c1a42a725d53c8f33d1fac38dba4a2273e09ee9fc44c440c0351",
+      "recipient-3": "64faf45ddcec2a29f72b51fed8f8bf78f41c58038bdf4c77de003e5350121d73",
+      "unenrolled": "a9b9d850e75395505ddcdc23bea8d9f74d60a83efce3022402a638080fb16a69"
+    },
+    "participant_slots": 3,
+    "recipient_slots": 3,
+    "recipient_threshold": 2
+  },
+  "cases": [
+    {
+      "name": "actual_public_delivery",
+      "status": "passed",
+      "code": "public_transport_delivery"
+    },
+    {
+      "name": "identical_public_delivery_retry",
+      "status": "passed",
+      "code": "public_transport_delivery"
+    },
+    {
+      "name": "identical_participant_delivery",
+      "status": "passed",
+      "code": "identical_delivery"
+    },
+    {
+      "name": "changed_artifact_same_identity",
+      "status": "failed",
+      "code": "immutable_delivery_conflict"
+    },
+    {
+      "name": "role_impersonation",
+      "status": "failed",
+      "code": "role_impersonation"
+    },
+    {
+      "name": "unenrolled_ca_signed_peer",
+      "status": "failed",
+      "code": "unenrolled_or_revoked_peer"
+    },
+    {
+      "name": "participant_cannot_release",
+      "status": "failed",
+      "code": "role_operation_denied"
+    },
+    {
+      "name": "changed_release_identity",
+      "status": "failed",
+      "code": "release_identity_mismatch"
+    },
+    {
+      "name": "changed_roundId",
+      "status": "failed",
+      "code": "context_mismatch"
+    },
+    {
+      "name": "changed_rosterDigest",
+      "status": "failed",
+      "code": "context_mismatch"
+    },
+    {
+      "name": "changed_policyDigest",
+      "status": "failed",
+      "code": "context_mismatch"
+    },
+    {
+      "name": "old_epoch_after_restart",
+      "status": "failed",
+      "code": "epoch_mismatch"
+    },
+    {
+      "name": "restart_cannot_recreate_delivery",
+      "status": "failed",
+      "code": "insufficient_recipients"
+    },
+    {
+      "name": "restart_recipient_1_reenrollment",
+      "status": "passed",
+      "code": "recipient_ready"
+    },
+    {
+      "name": "restart_recipient_2_reenrollment",
+      "status": "passed",
+      "code": "recipient_ready"
+    },
+    {
+      "name": "restart_has_no_participant_state",
+      "status": "failed",
+      "code": "insufficient_participants"
+    },
+    {
+      "name": "participant_dropout",
+      "status": "failed",
+      "code": "insufficient_participants"
+    },
+    {
+      "name": "insufficient_recipients",
+      "status": "failed",
+      "code": "insufficient_recipients"
+    },
+    {
+      "name": "failed_release_authorization",
+      "status": "failed",
+      "code": "release_not_authorized"
+    },
+    {
+      "name": "revoked_participant",
+      "status": "failed",
+      "code": "unenrolled_or_revoked_peer"
+    }
+  ],
+  "runs": [
+    {
+      "context": {
+        "profile": "public-artifact-transport-component-v1",
+        "roundId": "public-round-1",
+        "rosterDigest": "5604e560d17bdb3fcbea65ebaba693378eb800448481866dbff907d292143665",
+        "policyDigest": "f70823dd33ec298bb18ab1a1b7d5d20dd8bd851978f26c4beb781829beae9862",
+        "relation": "transported_bytes_only_unverified_relation"
+      },
+      "termination": {
+        "exitCode": -9,
+        "mode": "SIGKILL_after_observed_public_delivery",
+        "telemetry": "last pre-crash snapshot"
+      },
+      "coordinator": {
+        "pid": 41486,
+        "wall_seconds": 0.4530304170039017,
+        "user_cpu_seconds": 0.027382,
+        "system_cpu_seconds": 0.008459999999999999,
+        "maximum_resident_set_bytes": 25214976,
+        "application_bytes_sent": 1798,
+        "application_bytes_received": 4749,
+        "events": [
+          {
+            "peerCertificateSha256": "487fb8799e9bbd9698bf066734e0878a0c8e7bb21b06ce0a5321dbf5fce506d8",
+            "tls": "TLSv1.3",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "253d4099bb793497a5184a9966fedaa20a8e5652cd3043fdfbc989183c1b28e2",
+            "tls": "TLSv1.3",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "94f14688a5d77da652c876f4e85b3ff348fc559e9b7c59439234bb9d68d25f16",
+            "tls": "TLSv1.3",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "08f6286fa28380bb5f18bc398be68925cd3635f5439046bc3574df8c8473d932",
+            "tls": "TLSv1.3",
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "aa1bccf64971c1a42a725d53c8f33d1fac38dba4a2273e09ee9fc44c440c0351",
+            "tls": "TLSv1.3",
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "08f6286fa28380bb5f18bc398be68925cd3635f5439046bc3574df8c8473d932",
+            "tls": "TLSv1.3",
+            "code": "public_transport_delivery",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "08f6286fa28380bb5f18bc398be68925cd3635f5439046bc3574df8c8473d932",
+            "tls": "TLSv1.3",
+            "code": "public_transport_delivery",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "487fb8799e9bbd9698bf066734e0878a0c8e7bb21b06ce0a5321dbf5fce506d8",
+            "tls": "TLSv1.3",
+            "code": "identical_delivery",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "487fb8799e9bbd9698bf066734e0878a0c8e7bb21b06ce0a5321dbf5fce506d8",
+            "tls": "TLSv1.3",
+            "code": "immutable_delivery_conflict",
+            "status": "failed"
+          },
+          {
+            "peerCertificateSha256": "253d4099bb793497a5184a9966fedaa20a8e5652cd3043fdfbc989183c1b28e2",
+            "tls": "TLSv1.3",
+            "code": "role_impersonation",
+            "status": "failed"
+          },
+          {
+            "peerCertificateSha256": "a9b9d850e75395505ddcdc23bea8d9f74d60a83efce3022402a638080fb16a69",
+            "tls": "TLSv1.3",
+            "code": "unenrolled_or_revoked_peer",
+            "status": "failed"
+          },
+          {
+            "peerCertificateSha256": "487fb8799e9bbd9698bf066734e0878a0c8e7bb21b06ce0a5321dbf5fce506d8",
+            "tls": "TLSv1.3",
+            "code": "role_operation_denied",
+            "status": "failed"
+          },
+          {
+            "peerCertificateSha256": "08f6286fa28380bb5f18bc398be68925cd3635f5439046bc3574df8c8473d932",
+            "tls": "TLSv1.3",
+            "code": "release_identity_mismatch",
+            "status": "failed"
+          },
+          {
+            "peerCertificateSha256": "487fb8799e9bbd9698bf066734e0878a0c8e7bb21b06ce0a5321dbf5fce506d8",
+            "tls": "TLSv1.3",
+            "code": "context_mismatch",
+            "status": "failed"
+          },
+          {
+            "peerCertificateSha256": "487fb8799e9bbd9698bf066734e0878a0c8e7bb21b06ce0a5321dbf5fce506d8",
+            "tls": "TLSv1.3",
+            "code": "context_mismatch",
+            "status": "failed"
+          },
+          {
+            "peerCertificateSha256": "487fb8799e9bbd9698bf066734e0878a0c8e7bb21b06ce0a5321dbf5fce506d8",
+            "tls": "TLSv1.3",
+            "code": "context_mismatch",
+            "status": "failed"
+          }
+        ],
+        "participants_staged": 3,
+        "recipients_ready": 2,
+        "public_delivery_observed": true,
+        "durable_acceptance": "unavailable"
+      },
+      "clients": [
+        {
+          "pid": 41487,
+          "wall_seconds": 0.006651749994489364,
+          "user_cpu_seconds": 0.016985999999999998,
+          "system_cpu_seconds": 0.004674,
+          "maximum_resident_set_bytes": 25165824,
+          "response": {
+            "artifactDigest": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 136
+        },
+        {
+          "pid": 41488,
+          "wall_seconds": 0.0032598750040051527,
+          "user_cpu_seconds": 0.017261,
+          "system_cpu_seconds": 0.0043879999999999995,
+          "maximum_resident_set_bytes": 25362432,
+          "response": {
+            "artifactDigest": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 136
+        },
+        {
+          "pid": 41489,
+          "wall_seconds": 0.0032330000030924566,
+          "user_cpu_seconds": 0.017242999999999998,
+          "system_cpu_seconds": 0.004404,
+          "maximum_resident_set_bytes": 25395200,
+          "response": {
+            "artifactDigest": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 136
+        },
+        {
+          "pid": 41490,
+          "wall_seconds": 0.0032842500004335307,
+          "user_cpu_seconds": 0.017224,
+          "system_cpu_seconds": 0.004357,
+          "maximum_resident_set_bytes": 25264128,
+          "response": {
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 166,
+          "application_bytes_received": 45
+        },
+        {
+          "pid": 41491,
+          "wall_seconds": 0.0032744170021032915,
+          "user_cpu_seconds": 0.017058,
+          "system_cpu_seconds": 0.00432,
+          "maximum_resident_set_bytes": 25264128,
+          "response": {
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 166,
+          "application_bytes_received": 45
+        },
+        {
+          "pid": 41492,
+          "wall_seconds": 0.0032285830020555295,
+          "user_cpu_seconds": 0.017242,
+          "system_cpu_seconds": 0.0043419999999999995,
+          "maximum_resident_set_bytes": 25329664,
+          "response": {
+            "artifact": "Tp2676dK36+7tovUyAPSJjVPYNh0dEP59IMY1M6o26No6UNyElEzIn/3Bthtupue3fzGrIqSibnfCCGRbqVjEOr8PtXvn1jMlUqnBqbr8VqzXRLN6YAcy/RKYltJHKsbH0pWk0xCdoQGv7WcEnE2YfO/ldoYukre7djuRapAM5A=",
+            "artifactDigest": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+            "code": "public_transport_delivery",
+            "releaseId": "public-transport-delivery-v1",
+            "retry": false,
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 211,
+          "application_bytes_received": 382
+        },
+        {
+          "pid": 41493,
+          "wall_seconds": 0.0033467079992988147,
+          "user_cpu_seconds": 0.017339999999999998,
+          "system_cpu_seconds": 0.004458999999999999,
+          "maximum_resident_set_bytes": 25329664,
+          "response": {
+            "artifact": "Tp2676dK36+7tovUyAPSJjVPYNh0dEP59IMY1M6o26No6UNyElEzIn/3Bthtupue3fzGrIqSibnfCCGRbqVjEOr8PtXvn1jMlUqnBqbr8VqzXRLN6YAcy/RKYltJHKsbH0pWk0xCdoQGv7WcEnE2YfO/ldoYukre7djuRapAM5A=",
+            "artifactDigest": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+            "code": "public_transport_delivery",
+            "releaseId": "public-transport-delivery-v1",
+            "retry": true,
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 211,
+          "application_bytes_received": 381
+        },
+        {
+          "pid": 41494,
+          "wall_seconds": 0.0032586669985903427,
+          "user_cpu_seconds": 0.017223,
+          "system_cpu_seconds": 0.004463,
+          "maximum_resident_set_bytes": 25362432,
+          "response": {
+            "artifactDigest": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+            "code": "identical_delivery",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 132
+        },
+        {
+          "pid": 41495,
+          "wall_seconds": 0.0031799580028746277,
+          "user_cpu_seconds": 0.01728,
+          "system_cpu_seconds": 0.0044729999999999995,
+          "maximum_resident_set_bytes": 25247744,
+          "response": {
+            "code": "immutable_delivery_conflict",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 57
+        },
+        {
+          "pid": 41496,
+          "wall_seconds": 0.003264916995249223,
+          "user_cpu_seconds": 0.017270999999999998,
+          "system_cpu_seconds": 0.004405,
+          "maximum_resident_set_bytes": 25313280,
+          "response": {
+            "code": "role_impersonation",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 48
+        },
+        {
+          "pid": 41497,
+          "wall_seconds": 0.0032372909990954213,
+          "user_cpu_seconds": 0.017223,
+          "system_cpu_seconds": 0.004412,
+          "maximum_resident_set_bytes": 25313280,
+          "response": {
+            "code": "unenrolled_or_revoked_peer",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 56
+        },
+        {
+          "pid": 41498,
+          "wall_seconds": 0.00317324999923585,
+          "user_cpu_seconds": 0.017072999999999998,
+          "system_cpu_seconds": 0.004287,
+          "maximum_resident_set_bytes": 25313280,
+          "response": {
+            "code": "role_operation_denied",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 213,
+          "application_bytes_received": 51
+        },
+        {
+          "pid": 41499,
+          "wall_seconds": 0.0031702499982202426,
+          "user_cpu_seconds": 0.017141999999999998,
+          "system_cpu_seconds": 0.0045449999999999996,
+          "maximum_resident_set_bytes": 25214976,
+          "response": {
+            "code": "release_identity_mismatch",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 192,
+          "application_bytes_received": 55
+        },
+        {
+          "pid": 41500,
+          "wall_seconds": 0.0032542920016567223,
+          "user_cpu_seconds": 0.017294,
+          "system_cpu_seconds": 0.004326,
+          "maximum_resident_set_bytes": 25214976,
+          "response": {
+            "code": "context_mismatch",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 46
+        },
+        {
+          "pid": 41501,
+          "wall_seconds": 0.003207667003152892,
+          "user_cpu_seconds": 0.017329999999999998,
+          "system_cpu_seconds": 0.004455,
+          "maximum_resident_set_bytes": 25264128,
+          "response": {
+            "code": "context_mismatch",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 46
+        },
+        {
+          "pid": 41502,
+          "wall_seconds": 0.003235541000321973,
+          "user_cpu_seconds": 0.017296,
+          "system_cpu_seconds": 0.004345,
+          "maximum_resident_set_bytes": 25329664,
+          "response": {
+            "code": "context_mismatch",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 46
+        }
+      ],
+      "communication": {
+        "client_application_bytes_sent": 4749,
+        "client_application_bytes_received": 1798,
+        "coordinator_application_bytes_sent": 1798,
+        "coordinator_application_bytes_received": 4749,
+        "scope": "actual JSON bytes on mTLS channels; excludes TLS/TCP framing"
+      }
+    },
+    {
+      "context": {
+        "profile": "public-artifact-transport-component-v1",
+        "roundId": "public-round-1",
+        "rosterDigest": "5604e560d17bdb3fcbea65ebaba693378eb800448481866dbff907d292143665",
+        "policyDigest": "f70823dd33ec298bb18ab1a1b7d5d20dd8bd851978f26c4beb781829beae9862",
+        "relation": "transported_bytes_only_unverified_relation"
+      },
+      "termination": {
+        "exitCode": 0,
+        "mode": "graceful",
+        "telemetry": "final process snapshot"
+      },
+      "coordinator": {
+        "pid": 41503,
+        "wall_seconds": 0.3489562079994357,
+        "user_cpu_seconds": 0.019646,
+        "system_cpu_seconds": 0.0052959999999999995,
+        "maximum_resident_set_bytes": 25001984,
+        "application_bytes_sent": 242,
+        "application_bytes_received": 1113,
+        "events": [
+          {
+            "peerCertificateSha256": "487fb8799e9bbd9698bf066734e0878a0c8e7bb21b06ce0a5321dbf5fce506d8",
+            "tls": "TLSv1.3",
+            "code": "epoch_mismatch",
+            "status": "failed"
+          },
+          {
+            "peerCertificateSha256": "08f6286fa28380bb5f18bc398be68925cd3635f5439046bc3574df8c8473d932",
+            "tls": "TLSv1.3",
+            "code": "insufficient_recipients",
+            "status": "failed"
+          },
+          {
+            "peerCertificateSha256": "08f6286fa28380bb5f18bc398be68925cd3635f5439046bc3574df8c8473d932",
+            "tls": "TLSv1.3",
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "aa1bccf64971c1a42a725d53c8f33d1fac38dba4a2273e09ee9fc44c440c0351",
+            "tls": "TLSv1.3",
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "08f6286fa28380bb5f18bc398be68925cd3635f5439046bc3574df8c8473d932",
+            "tls": "TLSv1.3",
+            "code": "insufficient_participants",
+            "status": "failed"
+          }
+        ],
+        "participants_staged": 0,
+        "recipients_ready": 2,
+        "public_delivery_observed": false,
+        "durable_acceptance": "unavailable"
+      },
+      "clients": [
+        {
+          "pid": 41504,
+          "wall_seconds": 0.0036727920014527626,
+          "user_cpu_seconds": 0.017259999999999998,
+          "system_cpu_seconds": 0.004396,
+          "maximum_resident_set_bytes": 25329664,
+          "response": {
+            "code": "epoch_mismatch",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 44
+        },
+        {
+          "pid": 41505,
+          "wall_seconds": 0.0032407089966000058,
+          "user_cpu_seconds": 0.017164,
+          "system_cpu_seconds": 0.00432,
+          "maximum_resident_set_bytes": 25329664,
+          "response": {
+            "code": "insufficient_recipients",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 211,
+          "application_bytes_received": 53
+        },
+        {
+          "pid": 41506,
+          "wall_seconds": 0.003190709001501091,
+          "user_cpu_seconds": 0.016996,
+          "system_cpu_seconds": 0.004268,
+          "maximum_resident_set_bytes": 25198592,
+          "response": {
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 166,
+          "application_bytes_received": 45
+        },
+        {
+          "pid": 41507,
+          "wall_seconds": 0.0030953329987823963,
+          "user_cpu_seconds": 0.017157,
+          "system_cpu_seconds": 0.004304,
+          "maximum_resident_set_bytes": 25247744,
+          "response": {
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 166,
+          "application_bytes_received": 45
+        },
+        {
+          "pid": 41508,
+          "wall_seconds": 0.0031369999996968545,
+          "user_cpu_seconds": 0.017238,
+          "system_cpu_seconds": 0.00439,
+          "maximum_resident_set_bytes": 25313280,
+          "response": {
+            "code": "insufficient_participants",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 211,
+          "application_bytes_received": 55
+        }
+      ],
+      "communication": {
+        "client_application_bytes_sent": 1113,
+        "client_application_bytes_received": 242,
+        "coordinator_application_bytes_sent": 242,
+        "coordinator_application_bytes_received": 1113,
+        "scope": "actual JSON bytes on mTLS channels; excludes TLS/TCP framing"
+      }
+    },
+    {
+      "context": {
+        "profile": "public-artifact-transport-component-v1",
+        "roundId": "public-round-1",
+        "rosterDigest": "5604e560d17bdb3fcbea65ebaba693378eb800448481866dbff907d292143665",
+        "policyDigest": "f70823dd33ec298bb18ab1a1b7d5d20dd8bd851978f26c4beb781829beae9862",
+        "relation": "transported_bytes_only_unverified_relation"
+      },
+      "termination": {
+        "exitCode": 0,
+        "mode": "graceful",
+        "telemetry": "final process snapshot"
+      },
+      "coordinator": {
+        "pid": 41509,
+        "wall_seconds": 0.3669093340067775,
+        "user_cpu_seconds": 0.029382,
+        "system_cpu_seconds": 0.008328,
+        "maximum_resident_set_bytes": 25051136,
+        "application_bytes_sent": 417,
+        "application_bytes_received": 1261,
+        "events": [
+          {
+            "peerCertificateSha256": "487fb8799e9bbd9698bf066734e0878a0c8e7bb21b06ce0a5321dbf5fce506d8",
+            "tls": "TLSv1.3",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "253d4099bb793497a5184a9966fedaa20a8e5652cd3043fdfbc989183c1b28e2",
+            "tls": "TLSv1.3",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "08f6286fa28380bb5f18bc398be68925cd3635f5439046bc3574df8c8473d932",
+            "tls": "TLSv1.3",
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "aa1bccf64971c1a42a725d53c8f33d1fac38dba4a2273e09ee9fc44c440c0351",
+            "tls": "TLSv1.3",
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "08f6286fa28380bb5f18bc398be68925cd3635f5439046bc3574df8c8473d932",
+            "tls": "TLSv1.3",
+            "code": "insufficient_participants",
+            "status": "failed"
+          }
+        ],
+        "participants_staged": 2,
+        "recipients_ready": 2,
+        "public_delivery_observed": false,
+        "durable_acceptance": "unavailable"
+      },
+      "clients": [
+        {
+          "pid": 41510,
+          "wall_seconds": 0.004323708999436349,
+          "user_cpu_seconds": 0.021557999999999997,
+          "system_cpu_seconds": 0.007273,
+          "maximum_resident_set_bytes": 25362432,
+          "response": {
+            "artifactDigest": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 136
+        },
+        {
+          "pid": 41511,
+          "wall_seconds": 0.003820624995569233,
+          "user_cpu_seconds": 0.018442999999999998,
+          "system_cpu_seconds": 0.005129,
+          "maximum_resident_set_bytes": 25329664,
+          "response": {
+            "artifactDigest": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 136
+        },
+        {
+          "pid": 41512,
+          "wall_seconds": 0.0035087079959339462,
+          "user_cpu_seconds": 0.017786,
+          "system_cpu_seconds": 0.0050609999999999995,
+          "maximum_resident_set_bytes": 25214976,
+          "response": {
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 166,
+          "application_bytes_received": 45
+        },
+        {
+          "pid": 41513,
+          "wall_seconds": 0.0031767089967615902,
+          "user_cpu_seconds": 0.017291,
+          "system_cpu_seconds": 0.004582,
+          "maximum_resident_set_bytes": 25247744,
+          "response": {
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 166,
+          "application_bytes_received": 45
+        },
+        {
+          "pid": 41514,
+          "wall_seconds": 0.0032742500043241307,
+          "user_cpu_seconds": 0.017067,
+          "system_cpu_seconds": 0.004354,
+          "maximum_resident_set_bytes": 25362432,
+          "response": {
+            "code": "insufficient_participants",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 211,
+          "application_bytes_received": 55
+        }
+      ],
+      "communication": {
+        "client_application_bytes_sent": 1261,
+        "client_application_bytes_received": 417,
+        "coordinator_application_bytes_sent": 417,
+        "coordinator_application_bytes_received": 1261,
+        "scope": "actual JSON bytes on mTLS channels; excludes TLS/TCP framing"
+      }
+    },
+    {
+      "context": {
+        "profile": "public-artifact-transport-component-v1",
+        "roundId": "public-round-1",
+        "rosterDigest": "5604e560d17bdb3fcbea65ebaba693378eb800448481866dbff907d292143665",
+        "policyDigest": "f70823dd33ec298bb18ab1a1b7d5d20dd8bd851978f26c4beb781829beae9862",
+        "relation": "transported_bytes_only_unverified_relation"
+      },
+      "termination": {
+        "exitCode": 0,
+        "mode": "graceful",
+        "telemetry": "final process snapshot"
+      },
+      "coordinator": {
+        "pid": 41515,
+        "wall_seconds": 0.3500186249948456,
+        "user_cpu_seconds": 0.034143,
+        "system_cpu_seconds": 0.010647,
+        "maximum_resident_set_bytes": 25133056,
+        "application_bytes_sent": 506,
+        "application_bytes_received": 1454,
+        "events": [
+          {
+            "peerCertificateSha256": "487fb8799e9bbd9698bf066734e0878a0c8e7bb21b06ce0a5321dbf5fce506d8",
+            "tls": "TLSv1.3",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "253d4099bb793497a5184a9966fedaa20a8e5652cd3043fdfbc989183c1b28e2",
+            "tls": "TLSv1.3",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "94f14688a5d77da652c876f4e85b3ff348fc559e9b7c59439234bb9d68d25f16",
+            "tls": "TLSv1.3",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "08f6286fa28380bb5f18bc398be68925cd3635f5439046bc3574df8c8473d932",
+            "tls": "TLSv1.3",
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "08f6286fa28380bb5f18bc398be68925cd3635f5439046bc3574df8c8473d932",
+            "tls": "TLSv1.3",
+            "code": "insufficient_recipients",
+            "status": "failed"
+          }
+        ],
+        "participants_staged": 3,
+        "recipients_ready": 1,
+        "public_delivery_observed": false,
+        "durable_acceptance": "unavailable"
+      },
+      "clients": [
+        {
+          "pid": 41516,
+          "wall_seconds": 0.004034791003505234,
+          "user_cpu_seconds": 0.021242999999999998,
+          "system_cpu_seconds": 0.005162,
+          "maximum_resident_set_bytes": 25313280,
+          "response": {
+            "artifactDigest": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 136
+        },
+        {
+          "pid": 41517,
+          "wall_seconds": 0.003329917002702132,
+          "user_cpu_seconds": 0.018143,
+          "system_cpu_seconds": 0.0046429999999999996,
+          "maximum_resident_set_bytes": 25198592,
+          "response": {
+            "artifactDigest": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 136
+        },
+        {
+          "pid": 41518,
+          "wall_seconds": 0.00324137500138022,
+          "user_cpu_seconds": 0.017221,
+          "system_cpu_seconds": 0.004464,
+          "maximum_resident_set_bytes": 25296896,
+          "response": {
+            "artifactDigest": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 136
+        },
+        {
+          "pid": 41519,
+          "wall_seconds": 0.00333212500117952,
+          "user_cpu_seconds": 0.017100999999999998,
+          "system_cpu_seconds": 0.004353,
+          "maximum_resident_set_bytes": 25395200,
+          "response": {
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 166,
+          "application_bytes_received": 45
+        },
+        {
+          "pid": 41520,
+          "wall_seconds": 0.003315957997983787,
+          "user_cpu_seconds": 0.017086999999999998,
+          "system_cpu_seconds": 0.004307,
+          "maximum_resident_set_bytes": 25329664,
+          "response": {
+            "code": "insufficient_recipients",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 211,
+          "application_bytes_received": 53
+        }
+      ],
+      "communication": {
+        "client_application_bytes_sent": 1454,
+        "client_application_bytes_received": 506,
+        "coordinator_application_bytes_sent": 506,
+        "coordinator_application_bytes_received": 1454,
+        "scope": "actual JSON bytes on mTLS channels; excludes TLS/TCP framing"
+      }
+    },
+    {
+      "context": {
+        "profile": "public-artifact-transport-component-v1",
+        "roundId": "public-round-1",
+        "rosterDigest": "5604e560d17bdb3fcbea65ebaba693378eb800448481866dbff907d292143665",
+        "policyDigest": "a7b1ecb269edf6818d2ba268058b7ae9ebddbcda13cf8025cf92cfa738728d75",
+        "relation": "transported_bytes_only_unverified_relation"
+      },
+      "termination": {
+        "exitCode": 0,
+        "mode": "graceful",
+        "telemetry": "final process snapshot"
+      },
+      "coordinator": {
+        "pid": 41530,
+        "wall_seconds": 0.38088533299742267,
+        "user_cpu_seconds": 0.02465,
+        "system_cpu_seconds": 0.006572,
+        "maximum_resident_set_bytes": 25018368,
+        "application_bytes_sent": 550,
+        "application_bytes_received": 1620,
+        "events": [
+          {
+            "peerCertificateSha256": "487fb8799e9bbd9698bf066734e0878a0c8e7bb21b06ce0a5321dbf5fce506d8",
+            "tls": "TLSv1.3",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "253d4099bb793497a5184a9966fedaa20a8e5652cd3043fdfbc989183c1b28e2",
+            "tls": "TLSv1.3",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "94f14688a5d77da652c876f4e85b3ff348fc559e9b7c59439234bb9d68d25f16",
+            "tls": "TLSv1.3",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "08f6286fa28380bb5f18bc398be68925cd3635f5439046bc3574df8c8473d932",
+            "tls": "TLSv1.3",
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "aa1bccf64971c1a42a725d53c8f33d1fac38dba4a2273e09ee9fc44c440c0351",
+            "tls": "TLSv1.3",
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          {
+            "peerCertificateSha256": "08f6286fa28380bb5f18bc398be68925cd3635f5439046bc3574df8c8473d932",
+            "tls": "TLSv1.3",
+            "code": "release_not_authorized",
+            "status": "failed"
+          }
+        ],
+        "participants_staged": 3,
+        "recipients_ready": 2,
+        "public_delivery_observed": false,
+        "durable_acceptance": "unavailable"
+      },
+      "clients": [
+        {
+          "pid": 41542,
+          "wall_seconds": 0.0037610829967889003,
+          "user_cpu_seconds": 0.018687,
+          "system_cpu_seconds": 0.004684,
+          "maximum_resident_set_bytes": 25395200,
+          "response": {
+            "artifactDigest": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 136
+        },
+        {
+          "pid": 41549,
+          "wall_seconds": 0.0034159170027123764,
+          "user_cpu_seconds": 0.018817,
+          "system_cpu_seconds": 0.00483,
+          "maximum_resident_set_bytes": 25362432,
+          "response": {
+            "artifactDigest": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 136
+        },
+        {
+          "pid": 41550,
+          "wall_seconds": 0.003566374994989019,
+          "user_cpu_seconds": 0.01868,
+          "system_cpu_seconds": 0.004731,
+          "maximum_resident_set_bytes": 25247744,
+          "response": {
+            "artifactDigest": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+            "code": "public_artifact_staged",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 136
+        },
+        {
+          "pid": 41552,
+          "wall_seconds": 0.003343874996062368,
+          "user_cpu_seconds": 0.018597,
+          "system_cpu_seconds": 0.004651,
+          "maximum_resident_set_bytes": 25329664,
+          "response": {
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 166,
+          "application_bytes_received": 45
+        },
+        {
+          "pid": 41553,
+          "wall_seconds": 0.003326709003886208,
+          "user_cpu_seconds": 0.018706,
+          "system_cpu_seconds": 0.004706,
+          "maximum_resident_set_bytes": 25231360,
+          "response": {
+            "code": "recipient_ready",
+            "status": "passed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 166,
+          "application_bytes_received": 45
+        },
+        {
+          "pid": 41554,
+          "wall_seconds": 0.003467458998784423,
+          "user_cpu_seconds": 0.018805,
+          "system_cpu_seconds": 0.00463,
+          "maximum_resident_set_bytes": 25329664,
+          "response": {
+            "code": "release_not_authorized",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 211,
+          "application_bytes_received": 52
+        }
+      ],
+      "communication": {
+        "client_application_bytes_sent": 1620,
+        "client_application_bytes_received": 550,
+        "coordinator_application_bytes_sent": 550,
+        "coordinator_application_bytes_received": 1620,
+        "scope": "actual JSON bytes on mTLS channels; excludes TLS/TCP framing"
+      }
+    },
+    {
+      "context": {
+        "profile": "public-artifact-transport-component-v1",
+        "roundId": "public-round-1",
+        "rosterDigest": "5604e560d17bdb3fcbea65ebaba693378eb800448481866dbff907d292143665",
+        "policyDigest": "f70823dd33ec298bb18ab1a1b7d5d20dd8bd851978f26c4beb781829beae9862",
+        "relation": "transported_bytes_only_unverified_relation"
+      },
+      "termination": {
+        "exitCode": 0,
+        "mode": "graceful",
+        "telemetry": "final process snapshot"
+      },
+      "coordinator": {
+        "pid": 41590,
+        "wall_seconds": 0.2383269170022686,
+        "user_cpu_seconds": 0.018646,
+        "system_cpu_seconds": 0.0047009999999999994,
+        "maximum_resident_set_bytes": 24985600,
+        "application_bytes_sent": 56,
+        "application_bytes_received": 359,
+        "events": [
+          {
+            "peerCertificateSha256": "487fb8799e9bbd9698bf066734e0878a0c8e7bb21b06ce0a5321dbf5fce506d8",
+            "tls": "TLSv1.3",
+            "code": "unenrolled_or_revoked_peer",
+            "status": "failed"
+          }
+        ],
+        "participants_staged": 0,
+        "recipients_ready": 0,
+        "public_delivery_observed": false,
+        "durable_acceptance": "unavailable"
+      },
+      "clients": [
+        {
+          "pid": 41591,
+          "wall_seconds": 0.0037166659967624582,
+          "user_cpu_seconds": 0.019184,
+          "system_cpu_seconds": 0.004717,
+          "maximum_resident_set_bytes": 25214976,
+          "response": {
+            "code": "unenrolled_or_revoked_peer",
+            "status": "failed"
+          },
+          "tls": "TLSv1.3",
+          "application_bytes_sent": 359,
+          "application_bytes_received": 56
+        }
+      ],
+      "communication": {
+        "client_application_bytes_sent": 359,
+        "client_application_bytes_received": 56,
+        "coordinator_application_bytes_sent": 56,
+        "coordinator_application_bytes_received": 359,
+        "scope": "actual JSON bytes on mTLS channels; excludes TLS/TCP framing"
+      }
+    }
+  ],
+  "limitations": [
+    "Transport component only. No native private Packet/key serialization contract exists at FZKML pin1a8192fb1552ae4e124ef305841e81f540079d43.",
+    "The128bytes are transported as a declared PUBLIC artifact. This harness does not verify their relation, aggregate private contributions or handle private witnesses.",
+    "Roles have distinct processes and certificate keys, but share one trusted host/filesystem; no host administrator, OS sandbox, remote deployment or collusion protection is established.",
+    "Release authorization and retries apply only to volatile public transport delivery. Restart discards state and fails old epochs closed; durable admission, accepted state and exposure history require Session01's owner adapter.",
+    "Communication counts actual JSON application bytes sent/received over TLS, excluding TLS records, certificates, TCP/IP headers and retransmissions.",
+    "No production privacy, DP, financial quality or payment approval is established."
+  ]
+}
