@@ -7,6 +7,7 @@ import { EvidenceRepository } from "../packages/schemas/src/domain/evidence.ts";
 import { buildManifest, ManifestRepository } from "../packages/schemas/src/domain/manifests.ts";
 import { validateRegistry } from "../packages/schemas/src/domain/models.ts";
 import { NUMERICAL_CONFORMANCE_ROLE, NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId, recordNumericalConformance, type NumericalComponent } from "../packages/schemas/src/domain/numerical-evidence.ts";
+import { projectNumericalReceiptStatus } from "../packages/schemas/src/domain/receipt-status-projection.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 import studies from "./financial-owner-studies.json";
 import { validateExtendedObservations, type OwnerReplayCase } from "./financial-owner-observations.mts";
@@ -224,6 +225,12 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     ownerStudies.push({ profile, manifest, receipt, evidence: evidence.export(context, `${queueId}-result`, () => true) });
   }
   if (git("status", "--porcelain") || git("rev-parse", "HEAD") !== before) throw new Error("checkout changed during financial conformance");
+  const statusProjection = projectNumericalReceiptStatus({
+    catalogue, sourceRevision: before, context, runs, evidence,
+    resultIds: [...plans.map(({ id }) => `${id}-result`), ...queuePlans.map(({ queueId }) => `${queueId}-result`)],
+    publicationPolicy: result => result.scope.tenantId === scope.tenantId && result.scope.projectId === scope.projectId,
+  });
+  writeFileSync(join(output, "receipt-status-projection.json"), JSON.stringify(statusProjection, null, 2) + "\n");
   return { status: "passed", sourceRevision: before, sourceDigest, environmentDigest, runtime,
     suites, components, ownerQueue: ownerStudies.find(({ profile }) => profile === "published-2026-12-02"), ownerStudies };
 }
