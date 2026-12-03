@@ -43,7 +43,7 @@ const grants: RunManifestServices = {
     projectIds: principal.role === "viewer" ? [otherScope.projectId] : [scope.projectId, otherScope.projectId],
     permissions: principal.role === "viewer" ? ["runs:read"] : ["runs:read", "runs:write"],
   }),
-  checkBindings: vi.fn(),
+  checkBindings: vi.fn(() => true),
   readPermittedArtifact: vi.fn(async (allowedScope, identity, limit) => {
     if (allowedScope.tenantId !== org || identity.sha256 !== artifact.sha256 || bytes.length > limit) {
       throw new Error("artifact_unavailable");
@@ -83,6 +83,10 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
     const changed = await buildManifest({ ...baseBody, parameters: { horizon: 2 } });
     expect(changed.manifestId).not.toEqual(manifest.manifestId);
     await expect(run.admit({ ...changed, manifestId: manifest.manifestId })).rejects.toThrow("manifest_digest_mismatch");
+    const denied = createRunManifestRepository(primary, { subject, organizationId: org }, {
+      ...grants, checkBindings: () => false,
+    });
+    await expect(denied.admit(manifest)).rejects.toThrow("run_binding_unavailable");
     const peer = createRunManifestRepository(otherInstance, { subject, organizationId: org }, grants);
     expect(await Promise.all([run.admit(manifest), peer.admit(manifest)])).toEqual([manifest, manifest]);
     await expect(run.admit(changed)).resolves.toEqual(changed);
