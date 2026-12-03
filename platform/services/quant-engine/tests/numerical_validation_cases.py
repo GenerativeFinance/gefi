@@ -31,3 +31,14 @@ def validation_cases():
         del c["forecast"]["periods"][0][key]
         add("blocked-forecast-missing-"+key,"dated",c,"FORECAST_PERIOD_CONTEXT")
     return cases
+
+
+def action_validation_cases():
+    cases=[]
+    for model in ("merger","dated","accrual"):
+        for label,value in (("null",None),("array",[]),("string","invalid-action"),("boolean",True)):
+            c=reference_accrual() if model=="accrual" else deepcopy(reference_dated_cases()[0]["input"]) if model=="dated" else reference_accrual()["forecast"]
+            f=c if model=="merger" else c["forecast"]
+            f["acquisitionDebt"]["periods"][0]["actions"][0]=value
+            cases.append({"id":model+"-debt-action-"+label,"model":model,"input":c,"expectedErrorCode":"FORECAST_DEBT_ACTION_REQUIRED"})
+    return cases
