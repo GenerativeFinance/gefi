@@ -46,12 +46,12 @@ class QuantContractTests(unittest.TestCase):
 
 class FederatedReferenceTests(unittest.TestCase):
     def test_below_minimum_cohort_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "cohort_too_small"):
-            run_round(num_clients=2)
+        with self.assertRaisesRegex(ValueError, "invalid_cohort_bounds"):
+            run_round(num_clients=2, simulation=True)
 
     def test_seeded_round_is_deterministic_without_raw_updates(self):
-        result = run_round(num_clients=3, seed=42)
-        self.assertEqual(result, run_round(num_clients=3, seed=42))
+        result = run_round(num_clients=3, seed=42, simulation=True)
+        self.assertEqual(result, run_round(num_clients=3, seed=42, simulation=True))
         self.assertEqual(len(set(result["update_commitments"])), 3)
         self.assertNotIn("gradients", result)
         self.assertNotIn("masked_updates", result)
