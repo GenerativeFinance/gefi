@@ -1,0 +1,45 @@
+{
+  "status": "passed",
+  "sourceRevision": "a25f05ea1e6ff3cd57158bbc28670528128cb517",
+  "ancestorHeads": [
+    "64921054d169028af02de2ead59499532ef2ac88",
+    "1f44a6aa48bc947546b18a8b657966522f6c5350",
+    "643d709f1fedc11bd773a465330910547f401dac",
+    "167bb465b9339631b1db21e93ddcfaf5f2476b46",
+    "606aee22ce179ae16a1119f350a26e3d04de418a",
+    "459360ce489da4a2e1d481cee3648f9515a91519",
+    "d52cc9df9146fc369067840cdc5566a2c208bd30",
+    "a687d66323f07ba9e59d6438e4484e125f516ac2",
+    "34ab5d8c9f75de66450e9c4aa40746e6593694ac",
+    "7ed6f2bd44525042620777f2cd51a4810c85088c"
+  ],
+  "ownerBase": "7ed6f2bd44525042620777f2cd51a4810c85088c",
+  "changedPathsWithinSession03Ownership": true,
+  "legacyBuilderEqualsHistoricalSource": "b2776483ac192326655159fa3f25f29ef13e4acf",
+  "timingBuilderEqualsExtendedSource": "34ab5d8c9f75de66450e9c4aa40746e6593694ac",
+  "builderSha256": {
+    "platform/services/quant-engine/tests/build_transaction_oracle.mjs": "0166e8d754ba331f36235bd9467b62ce0454dce548a734362b4bea20fcdb0f74",
+    "platform/services/quant-engine/tests/build_transaction_timing_oracle.mjs": "010a04cfe007d7fc63df348edb80cd2c65eb94d4a573dde20f64fc5d1563f4aa"
+  },
+  "ownerReplayCommand": [
+    "/Users/guillaumelauzier/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "platform/ci/financial_owner_evidence.py",
+    "--out",
+    "/private/tmp/s03-owner-rollup-a25f05e.json"
+  ],
+  "ownerReplayExitCode": 0,
+  "freshSpreadsheetRecalculation": "not_run",
+  "unresolvedMainMerge": {
+    "base": "e89c80d2397142f2a19707c9484a32774ccf634a",
+    "conflictPaths": [
+      "platform/apps/api/src/index.ts",
+      "platform/ci/run.py"
+    ],
+    "mergeAborted": true,
+    "owners": [
+      "Session01",
+      "Session02"
+    ]
+  },
+  "experimentStatus": "not_run"
+}

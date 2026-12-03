@@ -77,3 +77,8 @@ The expanded suite includes145 collected Python methods,43 TypeScript calc tests
 No workflow run was returned for #273/#274/#275 at the recorded check, so CI is not reported green. The prior LBO platform job passed while root/Cloudflare/playground dependency audits failed; those repairs remain with their owning session. Publication itself is available through the connector and authorized remote.
 
 Remaining numerical and product limits are model-specific, rather than blanket blockers: approved journal/tax policies, full accrual balance sheets, extended calendar/close-timing spreadsheet coverage, richer security/financing structures, calibrated data and registered empirical executions where required. Every model handoff preserves those limits. The next integration action is review/merge the stacked numerical changes in dependency order and bind their adapters through Sessions02/01/05; full GF-M closure requires those gates and the model-specific registered evidence.
+
+
+## Owner integration continuation
+
+`codex/s03/transaction-owner-integration` preserves the owner contract and all published numerical heads. Tested source `a25f05e` passes the original owner 154/39 replay and explicit extended 194/44 replay, 185 Python methods, 43 calc tests and typecheck. See TRANSACTION-OWNER-INTEGRATION-HANDOFF.md. Canonical-main API/CI conflicts remain with Sessions01/02; this is a draft roll-up, not completed main integration.
