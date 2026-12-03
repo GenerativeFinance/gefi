@@ -1,0 +1,65 @@
+{
+  "testedSourceRevision": "fbf3735454071ae40af8fdf70c200e84b11bde62",
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "runtime": {
+    "rust": "1.85.1",
+    "collectorPython": "3.11.14",
+    "jsonschema": "4.25.1",
+    "platform": "macOS26.5.2arm64",
+    "cpu": "Apple M3 Pro",
+    "installedMemoryBytes": 19327352832
+  },
+  "results": {
+    "genuineNativeCases": 32,
+    "verifiedPrivateTransition": 1,
+    "negativeCasesRejected": 30,
+    "inMemoryRecipientRedelivery": "idempotent",
+    "productionIntegration": "blocked",
+    "acceptedStatePublication": "not_run"
+  },
+  "nativeBuildCommand": "cargo +1.85.1 build --release --locked --manifest-path platform/services/zk-verifier/fzkml-context-gate/Cargo.toml",
+  "clippyCommand": "cargo +1.85.1 clippy --release --locked --manifest-path platform/services/zk-verifier/fzkml-context-gate/Cargo.toml -- -D warnings",
+  "artifacts": {
+    "evidence.json": {
+      "bytes": 396,
+      "sha256": "d49284cb4a202d544e7e9eadf7cccb192fe876a27b6dca7d5845dc80b9b4da36"
+    },
+    "stdout.txt": {
+      "bytes": 7346,
+      "sha256": "67a9c944c689cbaa4b2d0d978da7e631319b42e4cae58d1c341cbf06cb770876"
+    },
+    "measurements.json": {
+      "bytes": 1703,
+      "sha256": "fec6dbeda2ab571f705445c556f72a83eebb45eb9b64bcb6c23caa5455b18917"
+    },
+    "build.txt": {
+      "bytes": 242,
+      "sha256": "f72a2fc2faf66c54d03523912cbf8a2b215067418dfbf51bfa68c97e5a053663"
+    },
+    "locked-dependencies.json": {
+      "bytes": 234,
+      "sha256": "dc8e19c1acd18961659ddebd459ee9519e47744e3c5cc9cd309d976f952c72d5"
+    },
+    "stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "clippy.txt": {
+      "bytes": 242,
+      "sha256": "52ff121339d1870abffdf61c43921a47d1d71be62895261bf3552d9fa4a1070f"
+    },
+    "artifacts/report.json": {
+      "bytes": 9200,
+      "sha256": "64ad6cbef91d944c67ee1ac3fd0bad51aaa61d03feb4fdc3c164db0c69370bbc"
+    },
+    "artifacts/rogue-proof.bin": {
+      "bytes": 128,
+      "sha256": "a6c9eea235ccc04fd8427a8e52e9119461e3f891999f866c99c53ec50dd1c9cf"
+    },
+    "artifacts/proof.bin": {
+      "bytes": 128,
+      "sha256": "f308d8f8758cc624cc564232981176ea6a4d9def2bc50feccc15881cf3c4b30f"
+    }
+  },
+  "limitations": "Actual private arithmetic proof and authenticated-recipient research checks only. All roles one process, two randomized local setups and two synthetic contributions. No network or key-export cost, GeFi wire activation, tenant access, persistent accepted-state, DP, personhood or financial workload guarantee. Policy-ID binding does not evaluate or authorize policy semantics."
+}

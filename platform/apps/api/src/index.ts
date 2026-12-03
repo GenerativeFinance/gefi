@@ -15,6 +15,7 @@ import {
   createBudget,
 } from "./privacy-budget.js";
 import { verifyClientUpdateProof, verifyAggregationProof } from "./zk-verify-client.js";
+import type { Readiness } from "./readiness.js";
 
 class RequestRollback extends Error {}
 
@@ -26,12 +27,15 @@ export type AppEnv = {
   };
 };
 
-export function createApp(source: Repository | MemoryStore, tenantId: string | null = null, security?: ApiSecurity) {
+export function createApp(source: Repository | MemoryStore, tenantId: string | null = null, security?: ApiSecurity, checkReadiness?: () => Promise<Readiness>) {
   const repository = "transaction" in source ? source : memoryRepository(source);
   tenantId = tenantId?.toLowerCase() ?? null;
   if (repository.kind === "postgres" && !tenantId) throw new Error("tenant_required");
   const demo = security?.mode === "demo" || (!security && repository.kind === "memory");
-  if (demo && process.env.NODE_ENV === "production") throw new Error("demo_mode_forbidden_in_production");
+  if (demo && process.env.NODE_ENV === "production" && (process.env.GEFI_MODE !== "demo" || repository.kind !== "memory")) {
+    throw new Error("demo_mode_forbidden_in_production");
+  }
+  const verificationPolicy = { allowSimulation: demo && (security?.mode === "demo" || process.env.GEFI_MODE === "demo") };
   const app = new Hono<AppEnv>();
 
   app.use("*", cors({ origin: ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"] }));
@@ -80,7 +84,17 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     }
   });
 
-  app.get("/health", (c) => c.json({ ok: true, service: "gefi-api", privacyClaim: PUBLIC_PRIVACY_CLAIM }));
+  app.get("/live", (c) => c.json({ ok: true, service: "gefi-api" }));
+  app.get("/health", async (c) => {
+    if (!checkReadiness) return c.json({ ok: true, service: "gefi-api", privacyClaim: PUBLIC_PRIVACY_CLAIM });
+    const result = await checkReadiness();
+    return c.json({ ...result, privacyClaim: PUBLIC_PRIVACY_CLAIM }, result.ok ? 200 : 503);
+  });
+  app.get("/ready", async (c) => {
+    if (!checkReadiness) return c.json({ ok: false, error: "runtime_not_configured" }, 503);
+    const result = await checkReadiness();
+    return c.json(result, result.ok ? 200 : 503);
+  });
 
   // --- Auth stub (Phase 1: bearer demo token; gefi-auth Worker replaces this) ---
   app.get("/v1/auth/me", (c) => {
@@ -379,7 +393,6 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     if (!canSpend(budget, eps)) {
       return c.json({ error: "privacy_budget_exhausted" }, 403);
     }
-
     const participantSetHash = createHash("sha256")
       .update(updates.map((u) => u.participantId).sort().join("|"))
       .digest("hex");
@@ -393,11 +406,17 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
       cohortSize: updates.length,
       minCohortSize: round.minCohortSize,
       modelVersionHash: round.modelVersionHash,
-    }, { allowSimulation: demo });
-
-    if (!demo && !aggProof.verified && aggProof.detail.startsWith("verifier_")) return c.json({error:"verification_unavailable"},503);
-    if (!aggProof.verified) return c.json({ error: "proof_not_verified" }, 422);
+    }, verificationPolicy);
+    if (!aggProof.verified) {
+      if (aggProof.detail.startsWith("verifier_")) {
+        return c.json({ error: "verification_unavailable" }, 503);
+      }
+      return c.json({ error: "proof_not_verified" }, 422);
+    }
+    if (round.status !== "enrolling") return c.json({ error: "round_closed" }, 409);
+    if (!canSpend(budget, eps)) return c.json({ error: "privacy_budget_exhausted" }, 403);
     spendEpsilon(budget, eps);
+
     reservation.status = "spent";
     store.aggregationCommitments.push({ id: randomUUID(), roundId,
       modelVersionHash: round.modelVersionHash, participantSetHash, aggregateCommitment,
@@ -455,14 +474,16 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     }).strict().safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ schemaVersion: CONTRACT_VERSION, error: { code: "invalid_payload", message: "invalid proof verification request" } }, 422);
     const body = parsed.data;
-    if (!store.trainingRounds.some(r => r.id === roundId)) return c.json({ error: "not_found" }, 404);
+    const round = store.trainingRounds.find((r) => r.id === roundId);
+    if (!round) return c.json({ error: "not_found" }, 404);
     if (body.kind === "client_update") {
-      const result = await verifyClientUpdateProof({ publicInputsHash: body.publicInputsHash, proofUri: body.proofUri }, { allowSimulation: demo });
+      const result = await verifyClientUpdateProof({
+        publicInputsHash: body.publicInputsHash,
+        proofUri: body.proofUri,
+      }, verificationPolicy);
       if (!demo && result.detail.startsWith("verifier_")) return c.json({schemaVersion:CONTRACT_VERSION,error:{code:"verification_failed",message:"Approved verifier statement and key context unavailable"}},503);
       return c.json(result);
     }
-    const round = store.trainingRounds.find((r) => r.id === roundId);
-    if (!round) return c.json({ error: "not_found" }, 404);
     const cohortSize = store.clientUpdates.filter((u) => u.roundId === roundId).length;
     if (cohortSize < round.minCohortSize || cohortSize === 0) return c.json({ error: "cohort_too_small" }, 409);
     const result = await verifyAggregationProof({
@@ -472,7 +493,7 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
       minCohortSize: round.minCohortSize,
       modelVersionHash: round.modelVersionHash,
       proofUri: body.proofUri,
-    }, { allowSimulation: demo });
+    }, verificationPolicy);
     if (!demo && result.detail.startsWith("verifier_")) return c.json({schemaVersion:CONTRACT_VERSION,error:{code:"verification_failed",message:"Approved verifier statement and key context unavailable"}},503);
     return c.json(result);
   });
