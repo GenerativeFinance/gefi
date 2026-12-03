@@ -44,3 +44,7 @@ Published focused source heads at this handoff:
 ## Final combined owner-parent refresh
 
 Actual integrated source8b576bc01472ffa54bee66fbee4ad302fc8d49b2 includes latest#311928d183 plus all four focused model heads. Fresh217Python methods,43calc tests/typecheck, published154/39, extended194/44 and41new complete reference payloads pass on that source. The new41outputs equal the previously delivered full payload byte-for-value; its canonical digest and complete-artifact digest are recorded in tests/session03-bounded-owner-models-observed.json. Full current-source old replay and command/log artifacts are session03-bounded-owner-frozen.json and session03-bounded-owner-refresh-*. No original workbook or numerical reference bytes were changed. User/owner merges may advance main; preserve the recorded source and rerun for the next actual candidate.
+
+## Hosted follow-up at #311 head928d183
+
+The standalone linux-enforcement job144323407733 failed at linux_native_limits.rs:892 (`libc::WIFSIGNALED(status)`); actual failed log/artifact identities are retained in tests/session03-bounded-hosted-status.json. Sessions01/02 received the precise failure for owner reconciliation. Canonical #311 lanes were still queued at this observation. #336/#346/#348 hosted required gates passed; #342 execution jobs passed with its final Required gate queued. These hosted states are separate from the completed numerical receipts. Do not report current #311 green from its earlier7d1009c execution.

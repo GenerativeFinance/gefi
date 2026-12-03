@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "kind": "hosted-status-observation",
+  "integrationHead": "928d1831eab77c5a0a50e23caed3c78751675ffc",
+  "observedAtUtc": "2026-12-03T14:41:47.468421+00:00",
+  "status": "failed_external_owner_gate",
+  "failedCheck": {
+    "name": "linux-enforcement",
+    "runId": 47126270292,
+    "jobId": 144323407733,
+    "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47126270292/job/144323407733",
+    "test": "linux::required_linux_native_resource_gate",
+    "location": "platform/services/zk-verifier/tests/linux_native_limits.rs:892",
+    "observed": "assertion failed: libc::WIFSIGNALED(status)",
+    "exitCode": 101,
+    "artifactId": 15733622126,
+    "artifactZipSha256": "1f93c19f8e13aca1efa1fc2ca6a541b964cfa76221f9999931c774f6143df91a",
+    "localDecodedLog": "/private/tmp/s03-311-native-928d183.log",
+    "localDecodedLogSha256": "977b5c3535369661386389814ebb61cacdc62d5f654e7a2776961be086673219"
+  },
+  "numericalSource": "8b576bc01472ffa54bee66fbee4ad302fc8d49b2",
+  "localQuantMethodsPassed": 217,
+  "localCalcTestsPassed": 43,
+  "originalReplay": {
+    "outputs": 154,
+    "components": 39
+  },
+  "extendedReplay": {
+    "outputs": 194,
+    "components": 44
+  },
+  "newReferenceCasesPassed": 41,
+  "ownerHandoff": "Sent exact failing log and artifact to Sessions01/02; native guarantees remain with proof owner. No native or CI semantics changed by Session03."
+}
