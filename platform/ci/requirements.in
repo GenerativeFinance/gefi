@@ -1,0 +1,8 @@
+# Deterministic CPU-only CI; no Flower/Torch training or paid model clients.
+numpy==2.2.6
+fastapi==0.115.14
+pydantic==2.11.7
+httpx==0.28.1
+uvicorn==0.34.3
+
+-r ../services/contracts/requirements.txt

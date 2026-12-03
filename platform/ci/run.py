@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""Canonical CI runner. Persist normalized results, never raw test payloads."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+import socket
+import time
+import urllib.request
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "ci-results"
+
+
+def execute(command, cwd=ROOT, timeout=600):
+    try:
+        result = subprocess.run(command, cwd=cwd, text=True, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, timeout=timeout)
+        print(result.stdout, end="", flush=True)
+        return result.returncode, result.stdout
+    except FileNotFoundError:
+        return 127, "required executable missing"
+    except subprocess.TimeoutExpired:
+        return 124, "required command timed out"
+
+
+def counts(total, passed, failed=0, skipped=0):
+    return {"collected": total, "passed": passed, "failed": failed, "skipped": skipped}
+
+
+def valid_counts(value):
+    return (isinstance(value, dict) and all(type(value.get(k)) is int and value[k] >= 0 for k in ("collected", "passed", "failed", "skipped"))
+            and value["collected"] == value["passed"] + value["failed"] + value["skipped"]
+            and value["collected"] > 0 and value["passed"] > 0 and value["failed"] == 0
+            and value["skipped"] == 0)
+
+
+def test_status(code, value):
+    return "passed" if code == 0 and valid_counts(value) else "failed"
+
+
+def named_gate_passed(raw, suite):
+    matches = [r for r in raw.get("testResults", []) if r.get("name", "").endswith("/" + suite)]
+    return bool(matches) and all(r.get("assertionResults") and all(a.get("status") == "passed" for a in r["assertionResults"]) for r in matches)
+
+
+def node_test_counts(output, suite_path):
+    """Require one complete Node TAP summary; truncated output fails closed."""
+    # Node reports an empty test file itself as one passing test. Require a
+    # declared test as well, so an accidentally emptied fixture cannot go green.
+    declared = re.findall(r"^# Subtest: (.+)$", output, re.MULTILINE)
+    if not any(Path(name).name != Path(suite_path).name for name in declared):
+        return counts(0, 0)
+    values = {}
+    for key in ("tests", "pass", "fail", "cancelled", "skipped", "todo"):
+        matches = re.findall(r"^# " + key + r" (\d+)$", output, re.MULTILINE)
+        if len(matches) != 1:
+            return counts(0, 0)
+        values[key] = int(matches[0])
+    return counts(values["tests"], values["pass"], values["fail"] + values["cancelled"], values["skipped"] + values["todo"])
+
+
+def identity():
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+    # Hash checked-in and untracked source, excluding ignored caches/data/secrets.
+    names = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "-z", "platform", ".github", "tasks/prompt-library.json"], cwd=ROOT.parent).split(b"\0")
+    digest = hashlib.sha256()
+    for name in sorted(set(names) - {b""}):
+        path = ROOT.parent / os.fsdecode(name)
+        if path.is_file():
+            digest.update(name + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+    versions = {"python": platform.python_version()}
+    for name in ("node", "pnpm", "rustc", "cargo"):
+        try:
+            versions[name] = subprocess.check_output([name, "--version"], text=True, stderr=subprocess.DEVNULL).strip()
+        except (FileNotFoundError, subprocess.CalledProcessError):
+            versions[name] = "unavailable"
+    return {"revision": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain")),
+            "source_sha256": digest.hexdigest(), "runtimes": versions}
+
+
+def write_report(lane, checks):
+    RESULTS.mkdir(exist_ok=True)
+    report = {"lane": lane, **identity(), "checks": checks,
+              "status": "passed" if checks and all(c["status"] == "passed" for c in checks) else "failed"}
+    (RESULTS / f"{lane}.json").write_text(json.dumps(report, indent=2) + "\n")
+    print(json.dumps({"lane": lane, "status": report["status"], "checks": checks}, indent=2))
+    return 0 if report["status"] == "passed" else 1
+
+
+def command_check(name, command, cwd=ROOT):
+    code, _ = execute(command, cwd)
+    return {"name": name, "status": "blocked" if code == 127 else ("passed" if code == 0 else "failed"), "exit_code": code, "counts": None}
+
+
+def typescript():
+    checks = []
+    # Do not invoke workspace placeholder test scripts. Each suite must collect.
+    for package in ("schemas", "db", "api", "calc", "ai-tools"):
+        with tempfile.TemporaryDirectory(prefix="gefi-vitest-") as directory:
+            output = Path(directory) / "result.json"
+            command = ["pnpm", "--filter", f"@gefi/{package}", "exec", "vitest", "run", "--reporter=json", f"--outputFile={output}"]
+            if package == "api": command += ["--exclude", "src/zk-verifier.integration.test.ts"]
+            code, _ = execute(command)
+            value = counts(0, 0)
+            raw = {}
+            try:
+                raw = json.loads(output.read_text())
+                value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"], raw["numPendingTests"] + raw.get("numTodoTests", 0))
+            except (OSError, ValueError, KeyError):
+                pass
+            checks.append({"name": f"typescript-{package}", "status": test_status(code, value), "exit_code": code, "counts": value})
+            if package in ("api", "schemas"):
+                for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
+                    if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
+                        checks.append({"name": name, "status": "passed" if named_gate_passed(raw, gate["suite"]) else "failed", "counts": None})
+    code, output = execute(["node", "--test", "--test-reporter=tap", "src/lib/m8/fixtures.test.mjs"], ROOT / "apps/web")
+    value = node_test_counts(output, "fixtures.test.mjs")
+    checks.append({"name": "web-fixture-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
+                   "scope": "UI fixture consistency only; not financial model experiment evidence"})
+    checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
+               command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
+               command_check("platform-build", ["pnpm", "build"])]
+    return write_report("typescript", checks)
+
+
+def python_tests():
+    sys.path.insert(0, str(ROOT / "ci"))
+    sys.path.insert(0, str(ROOT / "services/contracts"))
+    groups = (
+        ("python-ci-tests", ROOT / "ci/tests", "test_*.py"),
+        ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
+        ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
+    )
+    checks = []
+    for name, folder, pattern in groups:
+        if not folder.is_dir():
+            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0)})
+            continue
+        suite = unittest.TestLoader().discover(str(folder), pattern=pattern, top_level_dir=str(folder))
+        result = unittest.TextTestRunner(verbosity=2).run(suite)
+        failures = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
+        skipped = len(result.skipped) + len(result.expectedFailures)
+        value = counts(result.testsRun, result.testsRun - failures - skipped, failures, skipped)
+        checks.append({"name": name, "status": test_status(0 if result.wasSuccessful() else 1, value), "counts": value})
+    return write_report("python", checks)
+
+
+def rust():
+    checks = []
+    for service, manifest in [("secure-aggregation", "services/secure-aggregation/Cargo.toml"), ("zk-verifier", "services/zk-verifier/Cargo.toml"), ("service-contracts", "packages/service-contracts/Cargo.toml")]:
+        checks.append(command_check(f"{service}-format", ["cargo", "fmt", "--manifest-path", manifest, "--", "--check"]))
+        checks += [command_check(f"{service}-clippy", ["cargo", "clippy", "--locked", "--manifest-path", manifest, "--all-targets", "--", "-D", "warnings"])]
+        code, output = execute(["cargo", "test", "--locked", "--manifest-path", manifest, "--", "--format", "terse"])
+        matches = re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;", output)
+        passed, failed, skipped = (sum(int(m[i]) for m in matches) for i in range(3))
+        value = counts(passed + failed + skipped, passed, failed, skipped)
+        checks.append({"name": f"{service}-tests", "status": "blocked" if code == 127 else test_status(code, value), "exit_code": code, "counts": value})
+    return write_report("rust", checks)
+
+
+
+def contracts():
+    build = command_check("verifier-build", ["cargo", "build", "--locked", "--manifest-path", "services/zk-verifier/Cargo.toml"])
+    checks = [build]
+    if build["status"] != "passed":
+        checks.append({"name": "live-typescript-rust", "status": "blocked", "counts": counts(0, 0)})
+        return write_report("contracts", checks)
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    env = {**os.environ, "GEFI_MODE": "demo", "ZK_VERIFIER_BIND": f"127.0.0.1:{port}"}
+    with tempfile.TemporaryFile() as log:
+        process = subprocess.Popen([str(ROOT / "services/zk-verifier/target/debug/gefi-zk-verifier")], env=env, stdout=log, stderr=log)
+        try:
+            url = f"http://127.0.0.1:{port}"
+            for _ in range(100):
+                if process.poll() is not None: raise RuntimeError("verifier exited before readiness")
+                try:
+                    with urllib.request.urlopen(url + "/health", timeout=1) as response:
+                        if response.status == 200: break
+                except OSError: time.sleep(0.1)
+            else: raise RuntimeError("verifier readiness timeout")
+            with tempfile.TemporaryDirectory() as directory:
+                output = Path(directory) / "result.json"
+                old = os.environ.get("TEST_ZK_VERIFIER_URL")
+                os.environ["TEST_ZK_VERIFIER_URL"] = url
+                try:
+                    code, _ = execute(["pnpm", "--filter", "@gefi/api", "exec", "vitest", "run", "src/zk-verifier.integration.test.ts", "--reporter=json", f"--outputFile={output}"])
+                finally:
+                    if old is None: os.environ.pop("TEST_ZK_VERIFIER_URL", None)
+                    else: os.environ["TEST_ZK_VERIFIER_URL"] = old
+                raw = json.loads(output.read_text())
+                value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"], raw["numPendingTests"] + raw.get("numTodoTests", 0))
+                checks.append({"name": "live-typescript-rust", "status": test_status(code, value), "counts": value, "scope": "live v1 HTTP unavailable and invalid-request envelopes"})
+        except (OSError, ValueError, RuntimeError) as error:
+            checks.append({"name": "live-typescript-rust", "status": "failed", "counts": counts(0, 0), "reason": type(error).__name__})
+        finally:
+            process.terminate()
+            try: process.wait(timeout=5)
+            except subprocess.TimeoutExpired: process.kill(); process.wait()
+    return write_report("contracts", checks)
+
+
+def release():
+    # Readiness inventory is NOT executed proof evidence. Keep release red until
+    # each blocked capability has an implemented exact-artifact executable gate.
+    gates = json.loads((ROOT / "ci/gates.json").read_text())
+    checks = []
+    for name, gate in gates.items():
+        checks.append({"name": name, "status": "blocked", "counts": None,
+                       "reason": gate.get("reason", "Fast regression exists, but exact-artifact release execution is not wired."), "issue": gate["issue"]})
+    return write_report("release", checks)
+
+
+def research():
+    sys.path.insert(0, str(ROOT / "services/fl-coordinator"))
+    from coordinator import run_round
+    results = [run_round(num_clients=3, seed=seed, simulation=True) for seed in range(10)]
+    passed = sum(0 <= row["accuracy"] <= 1 and len(row["update_commitments"]) == 3
+                 and row["simulation"] is True and row["proof_verified"] is False
+                 and row["private_aggregation"] is False and row["differential_privacy"] == "unavailable"
+                 for row in results)
+    value = counts(len(results), passed, len(results) - passed)
+    # Only synthetic aggregate metrics; never publish updates, datasets or witnesses.
+    return write_report("research", [{"name": "synthetic-fedavg-seeds", "status": test_status(0, value), "counts": value,
+                                     "accuracy_range": [min(r["accuracy"] for r in results), max(r["accuracy"] for r in results)],
+                                     "scope": "synthetic prototype only; no privacy or proof acceptance claim"}])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("lane", choices=["typescript", "python", "rust", "contracts", "release", "research"])
+    args = parser.parse_args()
+    return {"typescript": typescript, "python": python_tests, "rust": rust, "contracts": contracts, "release": release, "research": research}[args.lane]()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
