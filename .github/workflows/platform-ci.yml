@@ -258,9 +258,9 @@ jobs:
         run: |
           if [ -x "$RUNNER_TEMP/native-runtime/bin/python" ]; then
             export PATH="$RUNNER_TEMP/native-runtime/bin:$PATH"
-            "$RUNNER_TEMP/native-runtime/bin/python" ci/native_gate.py --upstream "$RUNNER_TEMP/fzkml" --wheels "$RUNNER_TEMP/native-wheels" --fixture-output "$RUNNER_TEMP/native-fixture"
+            "$RUNNER_TEMP/native-runtime/bin/python" ci/native_gate.py --require-same-candidate --upstream "$RUNNER_TEMP/fzkml" --wheels "$RUNNER_TEMP/native-wheels" --fixture-output "$RUNNER_TEMP/native-fixture"
           else
-            python ci/native_gate.py --upstream "$RUNNER_TEMP/fzkml" --wheels "$RUNNER_TEMP/native-wheels" --fixture-output "$RUNNER_TEMP/native-fixture"
+            python ci/native_gate.py --require-same-candidate --upstream "$RUNNER_TEMP/fzkml" --wheels "$RUNNER_TEMP/native-wheels" --fixture-output "$RUNNER_TEMP/native-fixture"
           fi
       - name: Exercise public mTLS delivery using the proof generated in this job
         if: inputs.tier == 'transport'
