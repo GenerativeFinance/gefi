@@ -149,7 +149,7 @@ def main():
             for notice in preserved['license_files']:
                 data=(upstream/notice['path']).read_bytes()
                 if sha(data)!=notice['sha256']:raise ValueError('upstream_notice_hash_mismatch')
-                texts.append((Path(notice['path']).name,data))
+                texts.append((notice['path'],data))
         else:
             for f in sorted(base.rglob('*')):
                 if f.is_file() and not f.is_symlink() and any(k in f.name.lower() for k in ['license','notice','copying','copyright']) and f.stat().st_size<=2**21:
