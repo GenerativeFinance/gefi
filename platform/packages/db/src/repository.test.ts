@@ -29,7 +29,7 @@ async function start(port: number, tenantId: string = tenant) {
   child.stderr!.on("data", b => { logs += b; });
   for (let i = 0; i < 100; i++) {
     if (child.exitCode !== null) throw new Error(`API exited: ${logs}`);
-    try { if ((await fetch(`http://localhost:${port}/health`)).ok) return child; } catch {}
+    try { if ((await fetch(`http://127.0.0.1:${port}/live`)).ok) return child; } catch {}
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   throw new Error(`API startup timed out: ${logs}`);
@@ -42,7 +42,7 @@ async function stop(child: ChildProcess) {
   processes.delete(child);
 }
 async function request(port: number, path: string, body?: unknown) {
-  const res = await fetch(`http://localhost:${port}/v1${path}`, body === undefined ? {} : {
+  const res = await fetch(`http://127.0.0.1:${port}/v1${path}`, body === undefined ? {} : {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
   });
   return { status: res.status, body: await res.json() };

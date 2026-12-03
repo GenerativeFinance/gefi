@@ -1,0 +1,248 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { mkdirSync, writeFileSync } from "node:fs";
+const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
+const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-s05-modules";
+mkdirSync(output, { recursive: true });
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
+});
+const page = await browser.newPage();
+const errors = [];
+const checks = [];
+page.on("pageerror", (error) => errors.push(String(error)));
+page.on("dialog", (dialog) => dialog.accept());
+try {
+  for (const width of [1440, 1024, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + "/marketplace");
+    let region = page.getByRole("region", { name: "Connected module demo" });
+    await region
+      .getByRole("searchbox", { name: "Search demo catalogue" })
+      .fill("absent-model");
+    await region
+      .getByRole("heading", { name: "No matching descriptors" })
+      .waitFor();
+    await region
+      .getByRole("button", { name: "Clear catalogue search" })
+      .click();
+    assert.equal(
+      await region
+        .getByRole("searchbox", { name: "Search demo catalogue" })
+        .inputValue(),
+      "",
+    );
+    await region
+      .getByRole("button", { name: "Keep license-use draft" })
+      .click();
+    await region
+      .getByRole("button", { name: "Keep license-use draft" })
+      .click();
+    await region
+      .getByRole("status")
+      .filter({ hasText: "no duplicate was added" })
+      .waitFor();
+    await page.goto(base + "/portfolio");
+    region = page.getByRole("region", { name: "Connected module demo" });
+    await region
+      .getByLabel("Illustrative transaction-fee assumption (basis points)")
+      .fill("-1");
+    await region
+      .getByRole("button", { name: "Preview whole-share rebalance" })
+      .click();
+    await region.getByRole("heading", { name: "Proposal blocked" }).waitFor();
+    await region
+      .getByLabel("Illustrative transaction-fee assumption (basis points)")
+      .fill("10");
+    await region
+      .getByRole("button", { name: "Preview whole-share rebalance" })
+      .click();
+    await region
+      .getByRole("button", { name: "Keep unsubmitted rebalance proposal" })
+      .click();
+    assert.ok(
+      await region
+        .getByRole("button", { name: "Place orders · unavailable" })
+        .isDisabled(),
+    );
+    await page.goto(base + "/collaboration");
+    region = page.getByRole("region", { name: "Connected module demo" });
+    await region
+      .getByRole("button", { name: "Review invitation draft" })
+      .click();
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.getAttribute("name")),
+      "email",
+    );
+    await region
+      .getByLabel("Invitee email", { exact: true })
+      .fill("demo@example.com");
+    await region
+      .getByRole("button", { name: "Review invitation draft" })
+      .click();
+    await region
+      .getByRole("heading", { name: "Review unsubmitted draft" })
+      .waitFor();
+    await region
+      .getByRole("button", { name: "Keep unsubmitted draft", exact: true })
+      .click();
+    await region
+      .getByRole("status")
+      .filter({ hasText: "No external action" })
+      .waitFor();
+    await region
+      .getByLabel("Discussion text", { exact: true })
+      .fill("Source date needs review.");
+    await region
+      .getByLabel("Remediation task", { exact: true })
+      .fill("Check the source against RUN-2291.");
+    await region
+      .getByRole("button", { name: "Review source-linked task draft" })
+      .click();
+    await region
+      .getByRole("heading", { name: "Review unsubmitted draft" })
+      .waitFor();
+    await region
+      .getByLabel("Source run", { exact: true })
+      .selectOption("RUN-2292");
+    assert.equal(
+      await region
+        .getByRole("heading", { name: "Review unsubmitted draft" })
+        .count(),
+      0,
+    );
+    await region
+      .getByRole("button", { name: "Review source-linked task draft" })
+      .click();
+    await region
+      .getByRole("button", { name: "Keep unsubmitted draft", exact: true })
+      .click();
+    const retained = region.locator("details").filter({has:page.locator("summary").filter({hasText:"task · PRJ-014/RUN-2292"})});
+    await retained.locator("summary").click();
+    await retained.getByText("Source date needs review.", {exact:true}).waitFor();
+    await retained.getByRole("link",{name:"Open original review packet"}).click();
+    await page.waitForURL("**/reviews?*run=RUN-2292");
+    await page.goBack();
+    await retained.locator("summary").waitFor();
+    if (!await retained.getAttribute("open") && !await retained.getByRole("link").isVisible()) await retained.locator("summary").click();
+    await retained.getByText("Check the source against RUN-2291.",{exact:true}).waitFor();
+    await page.goto(base + "/funding");
+    region = page.getByRole("region", { name: "Connected module demo" });
+    await region
+      .getByRole("button", { name: "Review funding brief draft" })
+      .click();
+    await region.getByRole("alert").waitFor();
+    for (const [label, value] of [
+      ["Deliverable and acceptance evidence", "Run-bound reference report"],
+      ["Requested budget (USD)", "1000"],
+      ["Milestone and proposed deadline", "Review draft on Dec 8, 2026"],
+      ["Proposed code/data/model rights", "Pending rights review"],
+      ["Proposed reviewer / authority to confirm", "Unassigned reviewer"],
+      ["Change request and dispute process", "Return for changes; no payout"],
+    ])
+      await region.getByLabel(label, { exact: true }).fill(value);
+    await region
+      .getByRole("button", { name: "Review funding brief draft" })
+      .click();
+    await region
+      .getByRole("button", { name: "Keep unsubmitted draft", exact: true })
+      .click();
+    await page.goto(base + "/learn?guide=runway");
+    region = page.getByRole("region", { name: "Connected module demo" });
+    await region
+      .getByRole("searchbox", { name: "Search task guides" })
+      .fill("no-guide");
+    await region.getByRole("heading", { name: "No matching guides" }).waitFor();
+    await region.getByRole("button", { name: "Clear guide search" }).click();
+    await region
+      .getByRole("link", { name: "Open the supported demo step" })
+      .click();
+    await page.waitForURL(/models\/builder.*RUN-2291/);
+    await page
+      .getByRole("link", { name: "Return to the runway guide" })
+      .click();
+    await page.waitForURL(/learn\?guide=runway/);
+    await page
+      .getByRole("region", { name: "Connected module demo" })
+      .getByRole("button", { name: "Mark read in this session" })
+      .click();
+    await page.goto(base + "/deployments");
+    region = page.getByRole("region", { name: "Connected module demo" });
+    await region.getByLabel("Proposed operation").selectOption("rollback");
+    await region
+      .getByRole("button", { name: "Inspect proposed effect" })
+      .click();
+    await region
+      .getByRole("heading", { name: "Operation unavailable" })
+      .waitFor();
+    assert.ok(
+      await region
+        .getByRole("button", { name: "Apply operation · unavailable" })
+        .isDisabled(),
+    );
+    await page.goto(base + "/admin");
+    region = page.getByRole("region", { name: "Connected module demo" });
+    await region.getByLabel("Account access state").selectOption("revoked");
+    await region.getByLabel("Identity review state").selectOption("expired");
+    await region.getByLabel("Project membership state").selectOption("removed");
+    await region.getByText(/None establishes effective permission/).waitFor();
+    assert.equal(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth + 1,
+      ),
+      true,
+    );
+    await page.screenshot({
+      path: `${output}/admin-${width}.png`,
+      fullPage: true,
+    });
+    await page.goto(base + "/design-system");
+    await page.getByLabel("Preview state").selectOption("simulated_pass");
+    await page
+      .getByRole("heading", { name: "simulated pass", exact: true })
+      .waitFor();
+    checks.push({
+      width,
+      modules: [
+        "marketplace discovery/draft dedup",
+        "paper fee error/proposal",
+        "invitation and exact-run task drafts",
+        "funding validation/review",
+        "guide search/open/return",
+        "unavailable operation preview",
+        "independent account axes",
+        "shared state preview",
+      ],
+      serverActions: 0,
+    });
+  }
+  assert.deepEqual(errors, []);
+  writeFileSync(
+    `${output}/results.json`,
+    JSON.stringify(
+      {
+        checks,
+        pageErrors: errors,
+        limitations: [
+          "No AT or actual text zoom",
+          "No server permissions/entitlements/orders/messages/deployment actions",
+        ],
+      },
+      null,
+      2,
+    ),
+  );
+  console.log(
+    JSON.stringify({
+      viewports: 3,
+      moduleChecks: 24,
+      pageErrors: errors.length,
+      evidence: output,
+    }),
+  );
+} finally {
+  await browser.close();
+}

@@ -1,0 +1,79 @@
+Source: 0808fa6acf91e864c43645751b71e693c4cd038b
+Commands from platform: pnpm --filter @gefi/db --filter @gefi/api typecheck; pnpm --filter @gefi/api test; bash scripts/test-persistence.sh
+
+Scope: 2 of 9 workspace projects
+packages/db typecheck$ tsc --noEmit
+packages/db typecheck: Done
+apps/api typecheck$ tsc --noEmit
+apps/api typecheck: Done
+
+> @gefi/api@0.1.0 test /workspace/gefi-s01-63/platform/apps/api
+> vitest run
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-63/platform/apps/api
+
+
+ Test Files  11 passed | 1 skipped (12)
+      Tests  54 passed | 1 skipped (55)
+   Start at  11:42:27
+   Duration  4.04s (transform 620ms, setup 0ms, import 7.92s, tests 612ms, environment 2ms)
+
+127.0.0.1:5432 - accepting connections
+PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+ RUN  v4.1.12 /workspace/gefi-s01-63/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 1 skipped (4)
+   Start at  11:45:23
+   Duration  8.50s (transform 145ms, setup 0ms, import 1.04s, tests 7.32s, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-63/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  11:45:36
+   Duration  1.59s (transform 296ms, setup 0ms, import 910ms, tests 527ms, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-63/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  11:45:38
+   Duration  1.67s (transform 265ms, setup 0ms, import 897ms, tests 622ms, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-63/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  11:45:41
+   Duration  2.83s (transform 263ms, setup 0ms, import 910ms, tests 1.78s, environment 0ms)
+
+127.0.0.1:5432 - accepting connections
+
+ RUN  v4.1.12 /workspace/gefi-s01-63/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  11:45:46
+   Duration  900ms (transform 112ms, setup 0ms, import 625ms, tests 123ms, environment 0ms)
+
+ id |                               hash                               |  created_at
+----+------------------------------------------------------------------+---------------
+  1 | 3780998c901c214c79296392f931d09f9c31c346c9c05565a968b5c00468c2bd | 1796085668770
+  2 | 040449315422a7d0e6099c6677474f9407deff8d5164949e477d53b79aeb9938 | 1796085711244
+  3 | 19ca25e15dc386c34c170018d4a242b5167c4a861bc16ef74510159ba3bbfd19 | 1796085835705
+  4 | e7d2422b292f4bd0b744596a29352384a7dc0f57611db1f2006c31f00cc8fa09 | 1796088679641
+  5 | cffda2fb39d2d3c347d3777d6e1a64f8286a7032f452cd75f506d67919504727 | 1796089318557
+(5 rows)
+
+PASS: migration, restart, concurrent acceptance, tenant invariants, and restore fixture

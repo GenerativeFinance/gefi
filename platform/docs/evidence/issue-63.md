@@ -43,3 +43,14 @@ and unknown-round probes plus the byte cap. API dependency types passed, the foc
 API suite passed 45 tests (1 optional live Rust test skipped), and the 30-test real
 PostgreSQL/recovery gate passed again. See `issue-63-api-followup.txt` and
 `issue-63-postgres-followup.txt`. No new production verification capability is claimed.
+
+## Canonical Node and PostgreSQL rerun
+
+Source `0808fa6` includes the canonical Node startup and #58 private-identity
+composition. API and DB typechecks passed. The API suite passed 54 tests, with
+the separately configured Rust HTTP test reserved. The PostgreSQL 17.12 gate
+passed 36 checks across durable process/concurrency, authorization, signed
+contributions, identity composition and a restored snapshot. The signed cases
+include Ed25519 context substitution, identical/conflicting duplicates and
+revocation against a frozen roster. [Command transcript](issue-63-canonical-postgres.txt)
+retains the full source SHA and all five migration records.

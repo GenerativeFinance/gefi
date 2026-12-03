@@ -54,3 +54,20 @@ a database transaction rolls back. `pnpm --filter @gefi/api test` passed 28 test
 commit-failure cases verify a handler's stale 201 cannot escape as success after
 unique/ownership/ledger failures. Original live migration/recovery evidence above
 remains identified by its original exact tested revision.
+
+## Canonical Node runtime refresh
+
+Source `1931db2` merges `main` at `cc735f82daeb22eb16e7181bf07be351a0ebb198`.
+Node 24.22.3 and pnpm 10.33.3 passed frozen installation and API/DB typechecks.
+The API ran 40 tests with one live-verifier case reserved for the verifier job.
+`bash platform/scripts/test-persistence.sh` passed five distinct checks with
+PostgreSQL 17.12 across its primary and restore phases. The runner applies
+migrations 0000–0002 to a populated prior schema, refuses startup for an unknown
+organization, checks the selected storage through `/ready`, and compares durable
+state after two-instance concurrency, process/database restart and dump/restore.
+[PostgreSQL transcript](issue-59-canonical-postgres.txt).
+
+The PostgreSQL runtime is loopback-only in this foundation PR. The existing
+container demo uses the DB URL for readiness when an organization is absent.
+Production startup remains blocked pending trusted identity and genuine
+application verification. The run used disposable tenants and explicit demo proofs.

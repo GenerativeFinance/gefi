@@ -11,12 +11,19 @@ Session 02 contracts before authorization coverage can be claimed for them.
 verifyIdentity })` accepts a **trusted server-side verifier adapter**, not claims
 from an HTTP caller. `privateBindingVerifier(binding)` consumes PR #210's private
 Cloudflare `fetch` binding, forwarding only Authorization to its fixed verification
-path with manual redirects and a six-second timeout. It does not implement OAuth
-or modify the Cloudflare Worker. The canonical Node service cannot invent that
-private binding: its ordinary durable startup now fails without an injected adapter.
-The #69 owner must supply the supported private bridge/runtime injection before
-production startup. A public URL, decoded JWT body or caller-supplied user/role
-object is not a valid replacement.
+path with manual redirects and a six-second timeout. The Node entry point consumes
+this contract through an operator-controlled Unix socket (`GEFI_IDENTITY_SOCKET`).
+Set `GEFI_IDENTITY_AUDIENCE` to the audience that the private Worker actually issues.
+The relay must forward the fixed `POST /v1/verify` route to the private binding.
+Give the Node process permission to connect and restrict socket creation and
+replacement to the relay operator. GitHub OAuth credentials stay with `gefi-auth`.
+
+The authenticated PostgreSQL entry requires `GEFI_MODE=demo`, `DATABASE_URL`, a
+provisioned `GEFI_ORGANIZATION_ID`, and the socket and audience settings above.
+It binds loopback and checks the database schema, tenant and identity relay before
+listening. `/ready` reports identity reachability via the Worker's unauthenticated
+401 envelope. That probe exercises relay and Worker configuration. Live OAuth,
+relay deployment and genuine application verification remain production gates.
 
 Only an active user envelope with the expected issuer, audience, immutable subject,
 issued time and bounded expiry is accepted. Participant credentials do not create
