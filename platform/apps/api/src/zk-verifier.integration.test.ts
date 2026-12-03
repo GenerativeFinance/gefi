@@ -8,6 +8,12 @@ const url = process.env.TEST_ZK_VERIFIER_URL;
 afterEach(() => vi.unstubAllEnvs());
 it.runIf(url)("TypeScript talks to the actual Rust HTTP service", async () => {
   vi.stubEnv("ZK_VERIFIER_URL", url!);
+  const ready = await fetch(`${url}/ready`);
+  expect(ready.status).toBe(200);
+  expect(await ready.json()).toMatchObject({
+    ok: true, service: "gefi-zk-verifier", mode: "demo",
+    proofVerification: "unavailable", productionReady: false,
+  });
   const proofUri = "r2://gefi-proofs/aaaaaaaa/proof";
   const client = await verifyClientUpdateProof({
     publicInputsHash: "a".repeat(64),

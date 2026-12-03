@@ -24,6 +24,7 @@ export interface AcceptanceDriver {
 }
 export type AcceptanceOptions = {
     driver?: AcceptanceDriver;
+    allowSimulation?: boolean;
     now?: () => number;
     fault?: (point: string) => void;
     leaseMs?: number;
@@ -187,6 +188,10 @@ export function acceptanceCoordinator(repository: Repository, tenantId: string |
                         throw new Rejected(409, 'frozen_roster_requires_review');
                     if (updates.length < round.minCohortSize)
                         throw new Rejected(409, 'cohort_too_small');
+                    // An unconfigured demo has no permission to run a simulation.
+                    // Fail before admitting an operation or recording any exposure.
+                    if (demo && !options.driver && (!options.allowSimulation || process.env.ZK_VERIFIER_URL || process.env.NODE_ENV === 'production'))
+                        throw new Rejected(503, 'verification_unavailable');
                     const idempotencyKey = key ?? (demo ? `demo:${roundId}` : '');
                     if (!/^[A-Za-z0-9:_-]{1,128}$/.test(idempotencyKey))
                         throw new Rejected(400, 'idempotency_key_required');

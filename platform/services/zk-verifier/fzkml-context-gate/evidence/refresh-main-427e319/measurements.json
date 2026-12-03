@@ -1,0 +1,49 @@
+{
+  "gefiRevision": "e331e87cb57aeb71201ba9ccc6d1f8f277c13b37",
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "binarySha256": "4ab10e3393793e19ab8b8b343f16a62dd47f0d5ddfeb4f40b54eb7e00adc7535",
+  "cargoLockSha256": "55845cb037c09c9af68294f3e48b351dbe087530eefc0b056e48b53e31c5f004",
+  "runtime": {
+    "python": "3.11.14",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "architecture": "arm64"
+  },
+  "command": [
+    "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-private-context/platform/services/zk-verifier/fzkml-context-gate/target/release/gefi-fzkml-context-gate",
+    "/private/tmp/gefi-s04-final-context-gate/artifacts"
+  ],
+  "nativeExitCode": 0,
+  "wallSeconds": 2.0193038750003325,
+  "nativeCpuSeconds": 1.183195,
+  "nativePeakRssBytes": 28180480,
+  "phaseSeconds": {
+    "foreignSetupAndVerify": 0.564523125,
+    "positiveVerify": 0.001342458,
+    "prove": 0.263124583,
+    "setup": 0.322071042,
+    "total": 1.175402292
+  },
+  "artifactSizes": {
+    "contextJsonBytes": 1616,
+    "networkBytes": null,
+    "privatePacketEncodedBytes": null,
+    "provingParametersBytes": null,
+    "rogueContributionJsonBytes": 1946,
+    "rogueProofBytes": 128,
+    "trustedContributionJsonBytes": 1958,
+    "trustedProofBytes": 128,
+    "verifyingKeyBytes": null
+  },
+  "caseCount": 32,
+  "repetitions": 1,
+  "networkBytes": null,
+  "keyDistributionBytes": null,
+  "scope": "two synthetic contributions (trusted and rogue key) plus adversarial checks and two fresh local setups; all roles one process; compiler excluded",
+  "limits": {
+    "wallSeconds": 300,
+    "cpuSeconds": 300,
+    "perLogFileBytes": 16777216
+  },
+  "productionIntegration": "blocked",
+  "acceptedStatePublication": "not_run"
+}

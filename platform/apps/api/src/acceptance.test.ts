@@ -9,7 +9,7 @@ import * as verifier from "./zk-verify-client.js";
 describe("failed acceptance", () => {
   it("retains a conservative exposure charge without accepted artifacts on verification failure", async () => {
     const state = createMemoryStore();
-    const app = createApp(state);
+    const app = createApp(state, null, { mode: 'demo' });
     const post = async (path: string, body: unknown) => app.request(path, {
       method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),
     });
