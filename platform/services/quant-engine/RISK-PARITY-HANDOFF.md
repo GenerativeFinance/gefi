@@ -15,7 +15,6 @@ Reproduction: `PYTHONPATH=platform/services/quant-engine python3 platform/servic
 Session02 handoff: unit context `/market`, result root. Distinguish normalized diagnostic composition from gross asset weights, exact rational minor-unit exposures/borrowing/cash, fractional period volatility, risk-share and variance/stddev-contribution units. No shared selector/schema, catalogue admission or financial superiority claim is introduced. Statistical superiority requires permitted data, preregistration and held-out evaluation; complete-workload proof unsupported.
 
 
-Final full-suite regression: 201 collected methods, zero failures/skips, tested source `2f77630d2cd6a370dd2296bd70c305f84baa99ff`; actual command/runtime/log digest in tests/reference_studies/risk-parity-scaled-2026-12-03-regression.json. The shared reference harness rejects optimized Python before assertions can be disabled. All existing numerical files relative to #311 remain byte-unchanged.
 
 
 Final full-suite regression: 201 collected methods, zero failures/skips, tested source `a7330651a3fafda05de331c3075d67d583b57d73`; actual command/runtime/log digest in tests/reference_studies/risk-parity-scaled-2026-12-03-regression.json. The shared reference harness rejects optimized Python before assertions can be disabled. All existing numerical files relative to #311 remain byte-unchanged.
