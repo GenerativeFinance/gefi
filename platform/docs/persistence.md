@@ -1,0 +1,149 @@
+# Durable control-plane persistence (ENG-02 / #59)
+
+## Runtime and tenant boundary
+
+Set `GEFI_MODE=demo`, `DATABASE_URL` and `GEFI_ORGANIZATION_ID` for the loopback-only
+durable runtime. A connection, schema or tenant failure prevents startup. Run `pnpm db:migrate` from `platform/`
+with `DATABASE_URL` set before starting the API. Migrations are deployment operations,
+not a race between API replicas. Use a separately controlled migration role.
+
+Durable startup also requires `GEFI_ORGANIZATION_ID`, the UUID of an existing
+organization. Until authenticated tenancy lands in #58, each durable API deployment
+is explicitly scoped to one organization. This configuration is a storage boundary,
+not user authentication: the existing bearer stub is not production authentication.
+Do not expose this API publicly before #58/#61. Do not derive the tenant from an
+untrusted header or request body. Future auth middleware can inject a verified tenant
+into the repository transaction instead of the deployment-scoped value.
+
+Provision organizations and enrolled participants out of band with an administrative
+connection. The API cannot create organizations in durable mode, and contributions
+must reference participants already owned by that organization. Example development
+provisioning (use your own identifiers and public keys):
+
+```sql
+INSERT INTO organizations(id,name,slug)
+VALUES ('00000000-0000-4000-8000-000000000010','Development','development');
+```
+
+```bash
+# platform/, DATABASE_URL supplied securely in the process environment
+pnpm db:migrate
+GEFI_MODE=demo GEFI_ORGANIZATION_ID=00000000-0000-4000-8000-000000000010 pnpm dev:api
+```
+
+The existing browser and container demo uses `GEFI_MODE=demo` without an organization
+ID. It uses memory storage and treats an optional `DATABASE_URL` as a readiness
+probe. `/ready` reports the selected storage and `/live` reports process liveness.
+Tests inject their memory adapter explicitly. `GEFI_MODE=production` remains blocked
+pending authenticated startup and genuine verification.
+
+## Transaction and storage contract
+
+The repository is a request-scoped unit of work over normalized PostgreSQL tables.
+It loads only the selected tenant's rows and writes only new/changed rows; it does not
+replace or delete database snapshots. New records use INSERT, so a conflicting
+ID cannot overwrite a row belonging to another tenant. A transaction-scoped advisory lock per tenant
+serializes API writers across processes, using the canonical UUID representation
+regardless of casing. Transactions explicitly select READ COMMITTED isolation even
+when the database default differs. The read snapshot is taken after acquiring
+the lock. The tenant setting is local to the transaction and database triggers reject
+cross-scope writes. Foreign keys, participant ownership checks and unique indexes
+provide additional constraints for non-API writes. These are not a substitute for
+using a restricted database role and authenticated application access.
+
+All mutations are committed before the HTTP response returns. Handler exceptions,
+HTTP errors and constraint errors roll back the unit of work. Memory tests use the
+same serialized, copy-on-write rollback semantics. All application writers must use
+this repository contract; administrative concurrent writes must be coordinated.
+
+Persisted records include models, scenarios/calculations, model-version hashes,
+round manifests, enrolled participants, accepted masked contribution receipts and
+commitments, aggregation commitments, proof receipts and artifact URIs, audit events,
+privacy budgets and per-round reservations. Receipt/evidence tables are append-only.
+Completed rounds require their manifest, spent reservation, quorum, aggregation
+commitment and verified proof row at transaction commit.
+
+Round creation reserves the declared positive finite `epsilonPerRound` against the
+shared budget. Acceptance spends that exact reservation together with the completed
+round, proof, commitment and audit row. Concurrent acceptance cannot spend it twice.
+Database deferred constraints check ledger sums and prevent over-reservation. Open
+rounds retain reservations after a crash; automatic expiration/release is deliberately
+absent because failure does not prove privacy was not exposed. An operational abort
+and reconciliation policy belongs to the privacy/acceptance workstreams (#64/#76).
+This change retains the existing simplified accountant and deterministic proof stub;
+it does not establish a valid DP mechanism or genuine cryptographic verification.
+
+This first implementation reads the tenant's full control-plane working set on each
+request and holds its tenant lock through verification. It favors correctness for the
+foundation slice over throughput. Large histories need paged repositories and finer
+lock granularity in a later change, preserving the same atomic acceptance contract.
+Do not use this approach for unbounded training data or gradient payloads.
+
+## Migration contract
+
+The committed Drizzle journal applies:
+
+1. `0000_flowery_sue_storm`: exact pre-change relational schema, formerly unversioned.
+2. `0001_lazy_night_nurse`: manifests and reservation ledger tables.
+3. `0002_durable_invariants`: ownership/uniqueness, finite budgets, ledger/acceptance
+   checks, evidence immutability and scoped-write triggers.
+
+Custom SQL constraints in `0002` are intentional and must be preserved in subsequent
+migrations. Use `db:migrate`, not a schema push that could omit those constraints.
+Re-running the migrator is a no-op. Keep the journal with the SQL files.
+
+The integration fixture upgrades populated baseline-schema organizations, models and
+zero-spend budgets and verifies that data survives. Existing rounds without manifests
+or nonzero legacy expenditure fail migration instead of inventing trustworthy ledger
+entries. Reconcile those using audited receipts before a separately reviewed data
+migration. No migration can recover lost process-local models, receipts or budgets.
+For an existing database created without a migration journal, verify its exact schema
+and take a backup before an administrator baselines it; blindly marking the initial
+migration applied is unsupported. The automated supported prior schema has its
+initial migration recorded and valid parent/ownership/uniqueness relationships.
+
+## Backup and restore
+
+Use a consistent PostgreSQL dump of **all** application tables plus the `drizzle`
+migration schema. Never independently copy just the budget or accepted round tables.
+For production use secure PostgreSQL credential configuration instead of embedding
+credentials in shell commands:
+
+```bash
+pg_dump --format=custom --file=accepted-state.dump "$DATABASE_URL"
+# Restore to a newly created, isolated database, with writers stopped.
+pg_restore --exit-on-error --dbname="$RESTORE_DATABASE_URL" accepted-state.dump
+```
+
+After restore, run the same migrator, validate ledger sums, receipts, manifests,
+ownership and artifact references, then start the API against the restored database.
+The fixture compares every tenant row from source and restore, including reservation
+state, proof URI, masked-update URI and migration history. API process restart, database restart and
+two simultaneous API processes are exercised separately.
+
+A database dump preserves external artifact **references**, not the bytes behind
+`r2://`/other URIs. Object-store versioning, retention, consistent artifact snapshots,
+checksums and access restoration must be operated separately before a restored run
+can be trusted or resumed. The fixture uses illustrative URIs and does not claim
+external artifact availability, production backup scheduling, PITR, measured RPO/RTO,
+PostgreSQL failover or genuine proof recovery.
+
+## Reproducible validation
+
+From `platform/`, with Docker, Node >=20 and pinned pnpm 10.33.3:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm test
+bash scripts/test-persistence.sh
+```
+
+The Docker script owns a disposable PostgreSQL 17 container, two dedicated test
+databases and a temporary dump. It cleans those resources on exit and requires free
+API ports 18871/18872. It prints PostgreSQL version and migration hashes. It tests
+migration from the prior schema, repeat migration, two actual API processes,
+concurrent acceptance/reservation, API restart, tenant isolation, rollback, database
+ownership/uniqueness/ledger constraints, then dump/restore row equality. Integration
+tests are explicitly skipped in normal `pnpm test` when database URLs are absent;
+the Docker script is the required persistence gate, not those skipped results.

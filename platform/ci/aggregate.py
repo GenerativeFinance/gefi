@@ -2,10 +2,10 @@
 import json
 import os
 
-from run import RESULTS, identity, valid_counts, write_report
+from run import POSTGRES_SUITES, RESULTS, identity, valid_counts, write_report
 
 MEASURED = {
-    "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools", "web-fixture-tests"},
+    "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools", "web-fixture-tests", *POSTGRES_SUITES},
     "python": {"python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},

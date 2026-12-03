@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createReadiness } from "./readiness.js";
 import { createApp } from "./index.js";
 import { readRuntimeConfig } from "./runtime-config.js";
+import { createMemoryStore } from "@gefi/db";
 
 const cleanup: Array<() => Promise<unknown>> = [];
 afterEach(async () => { while (cleanup.length) await cleanup.pop()!(); });
@@ -34,7 +35,7 @@ describe("dependency readiness", () => {
     const verifier = await dependency("gefi-zk-verifier");
     const readiness = createReadiness(readRuntimeConfig({ GEFI_MODE: "demo", QUANT_ENGINE_URL: quant.url, ZK_VERIFIER_URL: verifier.url }));
     cleanup.push(readiness.close);
-    const app = createApp(undefined, readiness.check);
+    const app = createApp(createMemoryStore(), null, readiness.check);
     const ready = await app.request("/ready");
     expect(ready.status).toBe(200);
     expect(await ready.json()).toMatchObject({ mode: "demo", storage: "memory", proofVerification: "simulation", productionReady: false, dependencies: { postgres: "not_configured_demo", quant: "ready", verifier: "ready" } });
