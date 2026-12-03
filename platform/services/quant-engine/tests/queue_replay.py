@@ -131,5 +131,12 @@ def replay():
         supplied = copy.deepcopy(case["input"])
         assert function(supplied) == case["observed"] and supplied == case["input"]
         rows.append({"component":"accretion-dated-forecast","caseId":case["id"],"fullRecordedObservationMatched":True,"inputUnchanged":True})
+    producer=json.loads((ROOT/"tests/cash-artifact-producer-fixtures.json").read_text())
+    function=getattr(importlib.import_module("gefi_quant.cash_artifact"),"cash_flow_artifact")
+    assert producer["cases"] and producer["realRunAdmitted"] is False
+    for case in producer["cases"]:
+        supplied=copy.deepcopy(case["producerInput"])
+        assert function(supplied)==case["artifact"] and supplied==case["producerInput"]
+        rows.append({"component":"cash-artifact-producer","caseId":case["id"],"fullRecordedObservationMatched":True,"inputUnchanged":True})
     assert rows and len(TARGETS) == 39
     return rows
