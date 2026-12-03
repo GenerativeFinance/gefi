@@ -43,6 +43,10 @@ accountant, marks possible exposure before simulated dispatch, resolves that
 receipt through the admitted manifest and checks its PostgreSQL event history
 after native recovery. This demonstrates conditional owner-ledger composition
 for public synthetic bytes; it does not activate private production release.
+The owner accountant adapter deliberately launches its child with a restricted
+environment; the hosted harness wraps the exact setup-python 3.11.14 interpreter
+to restore only its own shared-library directory, retaining the adapter's other
+environment restrictions.
 
 Negative schedules use a feature-only bounded workload: verify the admitted
 proof, then repeatedly generate and verify actual native proofs under the same
