@@ -101,7 +101,10 @@ describe.skipIf(!url)("PostgreSQL durable runtime (dedicated *_test database)", 
     expect(duplicate.status).toBe(409);
     const aggregate = () => `/federation/rounds/${roundId}/aggregate`;
     const results = await Promise.all([request(18871, aggregate(), {}), request(18872, aggregate(), {})]);
-    expect(results.map(r => r.status).sort()).toEqual([200,409]);
+    expect(results.some(result => result.status === 200)).toBe(true);
+    expect(results.every(result => [200, 202].includes(result.status))).toBe(true);
+    expect(results[0].body.operationId).toBeTypeOf("string");
+    expect(results[1].body.operationId).toBe(results[0].body.operationId);
     expect((await request(18872, `/models/${modelId}/privacy-budget`)).body).toMatchObject({ epsilonSpent: 0.75, epsilonReserved: 0 });
     await stop(first); await stop(second);
     const restarted = await start(18871);
