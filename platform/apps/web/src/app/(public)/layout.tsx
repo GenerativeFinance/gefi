@@ -1,15 +1,24 @@
-import { Geist, Geist_Mono } from "next/font/google";
-import { Nav } from "@/components/nav";
+import { Inter, JetBrains_Mono } from "next/font/google";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
+import "./site.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const mono = JetBrains_Mono({ variable: "--font-jbm", subsets: ["latin"] });
 
-/** Public site + live API vertical slices (unchanged pages, moved into a route group). */
+/**
+ * Public website (results & privacy redesign, Dec 3, 2026).
+ * Light public density on the shared GeFi tokens. Every figure on these pages is
+ * fictional sample data or derived from the model inventory; nothing here implies
+ * authentication, persistence, certification or live execution.
+ */
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`${geistSans.variable} ${geistMono.variable}`}>
-      <Nav />
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+    <div className={`site ${inter.variable} ${mono.variable}`}>
+      <a className="skip" href="#main">Skip to content</a>
+      <SiteHeader />
+      <main id="main" tabIndex={-1}>{children}</main>
+      <SiteFooter />
     </div>
   );
 }
