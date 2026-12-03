@@ -1,0 +1,227 @@
+{
+  "scope": "public_synthetic_numerical_integration_conformance",
+  "status": "passed",
+  "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+  "branch": "codex/s03/treasury-volatility-conformance",
+  "sources": {
+    "treasury": "01bcf43f4233b0615e9a5d1bf0c8ee9f33ea910e",
+    "quoteIv": "961e13e52204b56e8ea95df2b5062e248430a18e",
+    "varianceCurve": "de35f5bbfb489875461b007ffd284b056b473b3e",
+    "session02QuoteAdmission": "3e49c9e53bcabda63de513fd5f5485923031f053",
+    "session02TreasuryAdmission": "6f7576ccdd841ada16eace6e4accd8227add6a60"
+  },
+  "commands": [
+    [
+      "pnpm",
+      "--filter",
+      "@gefi/api",
+      "exec",
+      "tsx",
+      "../../ci/financial-conformance.mts",
+      "/private/tmp/s03-treasury-volatility-conformance"
+    ],
+    [
+      "pnpm",
+      "--filter",
+      "@gefi/api",
+      "exec",
+      "tsx",
+      "--test",
+      "../../ci/tests/financial-owner-observations.test.mts",
+      "../../ci/tests/financial-owner-reference-admission.test.mts"
+    ]
+  ],
+  "cwd": "platform",
+  "environment": {
+    "GEFI_PYTHON": "/private/tmp/s03-311-python/bin/python",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "exitCodes": [
+    0,
+    0
+  ],
+  "pythonTests": 243,
+  "calcTests": 43,
+  "ownerAdmissionTests": 11,
+  "originalReplay": {
+    "outputs": 154,
+    "components": 39
+  },
+  "extendedReplay": {
+    "outputs": 194,
+    "components": 44
+  },
+  "artifacts": [
+    {
+      "path": "admission-tests.txt",
+      "bytes": 1128,
+      "sha256": "4f3f75e519e8812a6251c1cb99781d63b661496b6eae2bde46d4502fe53112ef"
+    },
+    {
+      "path": "cap-table.json",
+      "bytes": 14339,
+      "sha256": "da2d219b4f30dced06626d560a16138b103f76fdb87acf37d4ae4e7dcb355c86"
+    },
+    {
+      "path": "capital-budgeting.json",
+      "bytes": 22702,
+      "sha256": "c8b0b8d17e52084119d4ef6171a216340ef8c9720993fd284a9d7583220cda40"
+    },
+    {
+      "path": "cashflow.json",
+      "bytes": 84549,
+      "sha256": "8df01cd418fe13a8a306f76b9d4edc724531197bc5de942f0ee7b078e4dd4dc2"
+    },
+    {
+      "path": "conversion.json",
+      "bytes": 17889,
+      "sha256": "0ab2ff36b78ea081203322837aa4d8eef9aefc3926e45f3b78c7d0a347cc1d5a"
+    },
+    {
+      "path": "debt.json",
+      "bytes": 62165,
+      "sha256": "007c8f028950223e710f4ae38ea5c29f4caf9af6501e82dc48a4c8c2bee33cfb"
+    },
+    {
+      "path": "financed-startup.json",
+      "bytes": 79157,
+      "sha256": "a9332c0f59e761f6b8ac6f0002624d097850f672f700a414a33bc4fa5f660545"
+    },
+    {
+      "path": "financial-command.txt",
+      "bytes": 36248,
+      "sha256": "2be7de614a3fb903db757a7b42a5dd2221350892f9e136cf40501c0774d29dd8"
+    },
+    {
+      "path": "fund-cash.json",
+      "bytes": 15481,
+      "sha256": "54c937a847b963fccddca493d7f167ee204bdc6671a6d19bd3dd64c2e3f01b5a"
+    },
+    {
+      "path": "fund-performance-sparse-irr.json",
+      "bytes": 67399,
+      "sha256": "762083913b29a11b4e65bec7c0b3dfe116d51398e3fa983e070521b92b33fc92"
+    },
+    {
+      "path": "fund-performance.json",
+      "bytes": 24753,
+      "sha256": "0b523de13a71bbbe8328fdffa8a8d7c605b2635da7c30b2620ae86c87395eb4b"
+    },
+    {
+      "path": "lease-buy.json",
+      "bytes": 10855,
+      "sha256": "8436f60ce2a3f8bc0d57a322a0d51da5d6ed43f97145956eff80bf95892ad282"
+    },
+    {
+      "path": "owner-model-reference.json",
+      "bytes": 1140633,
+      "sha256": "423f314bb84adab4c1b1b4356e2d11bfb762882b1ccba6e6e23fbc203466c9b6"
+    },
+    {
+      "path": "owner-model-study-cash-owner-reference.json",
+      "bytes": 197845,
+      "sha256": "c4076c8de950dd84c55d64ebcb6b9f18143cdc408d06bc686fbfb523d1319c81"
+    },
+    {
+      "path": "owner-model-study-liquidity-2026-12-03.json",
+      "bytes": 53344,
+      "sha256": "a741ca8a6b2d1e771626114d693b97dc36710ec094d4253454c12565d106f929"
+    },
+    {
+      "path": "owner-model-study-portfolio-2026-12-03.json",
+      "bytes": 57212,
+      "sha256": "18f480578ab5db2da96e3552bb002fa197901a66c15a7c6df282ba1ff114e47a"
+    },
+    {
+      "path": "owner-model-study-quote-iv-2026-12-03.json",
+      "bytes": 193147,
+      "sha256": "6f02b93eedb9133e672bf4b29fbbd8fff48e681eda959d7ac0df4658f7208e84"
+    },
+    {
+      "path": "owner-model-study-reserving-gap-2026-12-03.json",
+      "bytes": 84376,
+      "sha256": "32a41cc73cbab28677d1bb6af596bb8992a8f13033d863739f79c1f028d4081f"
+    },
+    {
+      "path": "owner-model-study-risk-parity-scaled-2026-12-03.json",
+      "bytes": 115896,
+      "sha256": "f10bea4da36531ece259e2a7ccfbaf516574a5a59a4fc33d92570e085aca4b5a"
+    },
+    {
+      "path": "owner-model-study-treasury-2026-12-03.json",
+      "bytes": 305910,
+      "sha256": "9956f9cde52d795290e0bee4d663b58e54b459e7ab58b090d082475b36792c2d"
+    },
+    {
+      "path": "owner-model-study-vc-portfolio-owner-reference.json",
+      "bytes": 20135,
+      "sha256": "abb62d5efcc63c57576413a6432ff0fca4e1ab11ce039ec2ce578ae5c4572c88"
+    },
+    {
+      "path": "owner-queue-extended-2026-12-03.json",
+      "bytes": 2329345,
+      "sha256": "e4dddad313a51c3f41f2b4d856ca6387f1ce297375db87eb8f44ca40df8799d3"
+    },
+    {
+      "path": "owner-queue.json",
+      "bytes": 33468,
+      "sha256": "39795bd0e1e1c5c05690367849a6727c046332bac3a08e8a1e2833893410b1af"
+    },
+    {
+      "path": "project-finance.json",
+      "bytes": 64338,
+      "sha256": "348c558b7c6f58c5940adac561acc5c5992cc244860144a9f0b64b3449d348d8"
+    },
+    {
+      "path": "re-underwriting.json",
+      "bytes": 75569,
+      "sha256": "12c8ad336dfaeb10b324eaeb1841ee0053254b27d00115ead0334246bb15510b"
+    },
+    {
+      "path": "receipt-status-projection.json",
+      "bytes": 134001,
+      "sha256": "41d193fce30c201cf46c368365dcc809ae52490ed937c586b9b8e23ab70946ab"
+    },
+    {
+      "path": "runway.json",
+      "bytes": 74285,
+      "sha256": "6b7c356d944ed893f38f5d180305492f3a5385c68913f06eb5e537c7d0f8a6e2"
+    },
+    {
+      "path": "startup.json",
+      "bytes": 27812,
+      "sha256": "3166fcb1f91878bbe70aeeeeaf87506d77162e26e8d0f6dba57fb21b236beb91"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 189812,
+      "sha256": "d30f0d073c271a00f53dd19ba44a37f20a93649dc852177998634a85e0788d56"
+    },
+    {
+      "path": "vc-valuation.json",
+      "bytes": 10143,
+      "sha256": "cc07cbeff53800f638efcabc31ce7b0b67933dd23b580750092b8bfa4ad0e6e6"
+    },
+    {
+      "path": "vitest.json",
+      "bytes": 13509,
+      "sha256": "73fae73daa695e70b72128743892b6be7d3b013e6408929afc6b26fb223b3f03"
+    },
+    {
+      "path": "waterfall.json",
+      "bytes": 13974,
+      "sha256": "7f9018b11de842f4e86d46c89a875191331be07a1ba40ec5d13236733cef4b4e"
+    },
+    {
+      "path": "working-capital.json",
+      "bytes": 23657,
+      "sha256": "50af574bdf9064a1568062b9af189d6ff28ee94a268dd8aedd88b3cf75cb7fd7"
+    }
+  ],
+  "limitations": [
+    "Isolated integration evidence; no manual shared production changes, no duplicate implementation PR.",
+    "Calibration separate study executes through Python tests; shared curve admission remains Session02-owned.",
+    "Historical spreadsheet bytes verified; no fresh spreadsheet engine execution.",
+    "Full GF-M, professional review and complete-workload proof remain not_run or unsupported."
+  ]
+}

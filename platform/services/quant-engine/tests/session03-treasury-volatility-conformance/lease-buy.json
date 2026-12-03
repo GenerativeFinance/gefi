@@ -1,0 +1,373 @@
+{
+  "scope": "partial_numerical_fixture_evidence",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+  "pythonVersion": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "floatAbsoluteTolerance": 0.0,
+  "moneyToleranceMinor": "0",
+  "cases": [
+    {
+      "id": "equivalent-pv",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 100000,
+        "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+        "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+        "purchaseCostMinor": "100",
+        "purchaseResidualMinor": "0",
+        "leaseUpfrontMinor": "0",
+        "leaseDepositMinor": "0",
+        "leaseDepositRefundMinor": "0",
+        "terminationPeriodIndex": null,
+        "terminationFeeMinor": "0",
+        "periods": [
+          {
+            "date": "2027-01-01",
+            "leasePaymentMinor": "110",
+            "leaseMaintenanceMinor": "0",
+            "replacementServiceMinor": "0",
+            "buyMaintenanceMinor": "0"
+          }
+        ],
+        "residualScenariosMinor": [
+          "0",
+          "22"
+        ]
+      },
+      "expected": {
+        "leasePresentCostMinor": "100",
+        "buyPresentCostMinor": "100",
+        "lowerPresentCost": "equal",
+        "breakEvenTerminalResidualExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      "observed": {
+        "model": "GF-M47",
+        "modelVersion": "lease-buy-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "rateUnit": "ratio_per_explicit_period",
+        "cashFlows": [
+          {
+            "date": "2026-01-01",
+            "leaseCostMinor": "0",
+            "buyCostMinor": "100"
+          },
+          {
+            "date": "2027-01-01",
+            "leaseCostMinor": "110",
+            "buyCostMinor": "0"
+          }
+        ],
+        "leasePresentCostExactMinor": {
+          "numerator": "100",
+          "denominator": "1"
+        },
+        "buyPresentCostExactMinor": {
+          "numerator": "100",
+          "denominator": "1"
+        },
+        "leasePresentCostMinor": "100",
+        "buyPresentCostMinor": "100",
+        "leaseMinusBuyExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "lowerPresentCost": "equal",
+        "breakEvenTerminalResidualExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "residualSensitivities": [
+          {
+            "residualMinor": "0",
+            "buyPresentCostExactMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "leaseMinusBuyExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "residualMinor": "22",
+            "buyPresentCostExactMinor": {
+              "numerator": "80",
+              "denominator": "1"
+            },
+            "leaseMinusBuyExactMinor": {
+              "numerator": "20",
+              "denominator": "1"
+            }
+          }
+        ],
+        "accounting": {
+          "status": "unavailable",
+          "reason": "no_reviewed_dated_accounting_policy_pack"
+        },
+        "tax": {
+          "status": "excluded_by_explicit_pre_tax_policy"
+        },
+        "flexibilityValue": {
+          "status": "unpriced",
+          "reason": "no_option_value_model"
+        }
+      },
+      "executionWallSeconds": 0.00013670799671672285
+    },
+    {
+      "id": "residual-stress",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 100000,
+        "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+        "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+        "purchaseCostMinor": "100",
+        "purchaseResidualMinor": "22",
+        "leaseUpfrontMinor": "0",
+        "leaseDepositMinor": "0",
+        "leaseDepositRefundMinor": "0",
+        "terminationPeriodIndex": null,
+        "terminationFeeMinor": "0",
+        "periods": [
+          {
+            "date": "2027-01-01",
+            "leasePaymentMinor": "110",
+            "leaseMaintenanceMinor": "0",
+            "replacementServiceMinor": "0",
+            "buyMaintenanceMinor": "0"
+          }
+        ],
+        "residualScenariosMinor": [
+          "0",
+          "22"
+        ]
+      },
+      "expected": {
+        "buyPresentCostMinor": "80",
+        "leaseMinusBuyExactMinor": {
+          "numerator": "20",
+          "denominator": "1"
+        },
+        "lowerPresentCost": "buy"
+      },
+      "observed": {
+        "model": "GF-M47",
+        "modelVersion": "lease-buy-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "rateUnit": "ratio_per_explicit_period",
+        "cashFlows": [
+          {
+            "date": "2026-01-01",
+            "leaseCostMinor": "0",
+            "buyCostMinor": "100"
+          },
+          {
+            "date": "2027-01-01",
+            "leaseCostMinor": "110",
+            "buyCostMinor": "-22"
+          }
+        ],
+        "leasePresentCostExactMinor": {
+          "numerator": "100",
+          "denominator": "1"
+        },
+        "buyPresentCostExactMinor": {
+          "numerator": "80",
+          "denominator": "1"
+        },
+        "leasePresentCostMinor": "100",
+        "buyPresentCostMinor": "80",
+        "leaseMinusBuyExactMinor": {
+          "numerator": "20",
+          "denominator": "1"
+        },
+        "lowerPresentCost": "buy",
+        "breakEvenTerminalResidualExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "residualSensitivities": [
+          {
+            "residualMinor": "0",
+            "buyPresentCostExactMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "leaseMinusBuyExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "residualMinor": "22",
+            "buyPresentCostExactMinor": {
+              "numerator": "80",
+              "denominator": "1"
+            },
+            "leaseMinusBuyExactMinor": {
+              "numerator": "20",
+              "denominator": "1"
+            }
+          }
+        ],
+        "accounting": {
+          "status": "unavailable",
+          "reason": "no_reviewed_dated_accounting_policy_pack"
+        },
+        "tax": {
+          "status": "excluded_by_explicit_pre_tax_policy"
+        },
+        "flexibilityValue": {
+          "status": "unpriced",
+          "reason": "no_option_value_model"
+        }
+      },
+      "executionWallSeconds": 3.491700044833124e-05
+    },
+    {
+      "id": "early-termination-with-replacement",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 0,
+        "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+        "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+        "purchaseCostMinor": "200",
+        "purchaseResidualMinor": "0",
+        "leaseUpfrontMinor": "0",
+        "leaseDepositMinor": "30",
+        "leaseDepositRefundMinor": "30",
+        "terminationPeriodIndex": 1,
+        "terminationFeeMinor": "20",
+        "periods": [
+          {
+            "date": "2027-01-01",
+            "leasePaymentMinor": "100",
+            "leaseMaintenanceMinor": "0",
+            "replacementServiceMinor": "0",
+            "buyMaintenanceMinor": "0"
+          },
+          {
+            "date": "2028-01-01",
+            "leasePaymentMinor": "0",
+            "leaseMaintenanceMinor": "0",
+            "replacementServiceMinor": "50",
+            "buyMaintenanceMinor": "0"
+          }
+        ],
+        "residualScenariosMinor": [
+          "0",
+          "22"
+        ]
+      },
+      "expected": {
+        "leasePresentCostMinor": "170",
+        "buyPresentCostMinor": "200",
+        "lowerPresentCost": "lease",
+        "breakEvenTerminalResidualExactMinor": {
+          "numerator": "30",
+          "denominator": "1"
+        }
+      },
+      "observed": {
+        "model": "GF-M47",
+        "modelVersion": "lease-buy-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "rateUnit": "ratio_per_explicit_period",
+        "cashFlows": [
+          {
+            "date": "2026-01-01",
+            "leaseCostMinor": "30",
+            "buyCostMinor": "200"
+          },
+          {
+            "date": "2027-01-01",
+            "leaseCostMinor": "90",
+            "buyCostMinor": "0"
+          },
+          {
+            "date": "2028-01-01",
+            "leaseCostMinor": "50",
+            "buyCostMinor": "0"
+          }
+        ],
+        "leasePresentCostExactMinor": {
+          "numerator": "170",
+          "denominator": "1"
+        },
+        "buyPresentCostExactMinor": {
+          "numerator": "200",
+          "denominator": "1"
+        },
+        "leasePresentCostMinor": "170",
+        "buyPresentCostMinor": "200",
+        "leaseMinusBuyExactMinor": {
+          "numerator": "-30",
+          "denominator": "1"
+        },
+        "lowerPresentCost": "lease",
+        "breakEvenTerminalResidualExactMinor": {
+          "numerator": "30",
+          "denominator": "1"
+        },
+        "residualSensitivities": [
+          {
+            "residualMinor": "0",
+            "buyPresentCostExactMinor": {
+              "numerator": "200",
+              "denominator": "1"
+            },
+            "leaseMinusBuyExactMinor": {
+              "numerator": "-30",
+              "denominator": "1"
+            }
+          },
+          {
+            "residualMinor": "22",
+            "buyPresentCostExactMinor": {
+              "numerator": "178",
+              "denominator": "1"
+            },
+            "leaseMinusBuyExactMinor": {
+              "numerator": "-8",
+              "denominator": "1"
+            }
+          }
+        ],
+        "accounting": {
+          "status": "unavailable",
+          "reason": "no_reviewed_dated_accounting_policy_pack"
+        },
+        "tax": {
+          "status": "excluded_by_explicit_pre_tax_policy"
+        },
+        "flexibilityValue": {
+          "status": "unpriced",
+          "reason": "no_option_value_model"
+        }
+      },
+      "executionWallSeconds": 3.649998689070344e-05
+    }
+  ]
+}

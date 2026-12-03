@@ -1,0 +1,5090 @@
+{
+  "status": "passed",
+  "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+  "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+  "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+  "runtime": {
+    "node": "v24.22.3",
+    "pnpm": "10.33.3",
+    "python": "Python 3.12.16",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "suites": {
+    "typescript": {
+      "collected": 43,
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0
+    },
+    "python": {
+      "collected": 243,
+      "passed": 243,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "components": [
+    {
+      "component": "cashflow",
+      "catalogueExperimentId": null,
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "constant-burn",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "threshold-equality-not-breach",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "growth-differs-from-static",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "delayed-collection",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "cash-generating",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "zero-burn-zero-cash",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "half-even-upper",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "half-even-lower",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "minus-one-hundred-percent-growth",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "leap-year",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "funding-scenario",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "intra-month-breach-recovery",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "same-day-netting",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "large-exact-money",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "plus-one-hundred-percent-growth",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "17c15b0243423752aafea3359bb08e10a33735e29ce818fe9706f12060beac3e",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "cashflow-core",
+          "modelVersionId": "cashflow",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "cashflow",
+          "parameters": {
+            "algorithmVersion": "cashflow-1.0.0",
+            "engines": "typescript-python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "4faef9b2b8156132b42ee74a080c6c42882d99065194fee00321bef85ae4adb4",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": null
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-cashflow-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-cashflow",
+        "attemptId": "numerical-conformance-cashflow-attempt",
+        "manifestId": "17c15b0243423752aafea3359bb08e10a33735e29ce818fe9706f12060beac3e",
+        "modelVersionId": "cashflow",
+        "artifact": {
+          "id": "cashflow",
+          "sha256": "8df01cd418fe13a8a306f76b9d4edc724531197bc5de942f0ee7b078e4dd4dc2",
+          "mediaType": "application/json",
+          "bytes": 84549
+        },
+        "createdAt": "2026-12-03T16:47:11.995Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-cashflow",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-cashflow-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "17c15b0243423752aafea3359bb08e10a33735e29ce818fe9706f12060beac3e",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "3c5ba22970b4f777ea46366bde70a882f709d32d878f2ec164e510184668f241",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 15,
+            "unit": "cases",
+            "denominator": 15,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "8df01cd418fe13a8a306f76b9d4edc724531197bc5de942f0ee7b078e4dd4dc2"
+          }
+        ]
+      }
+    },
+    {
+      "component": "runway",
+      "catalogueExperimentId": "GF-M38",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "base-recurring",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "prorated-hire-start-and-end",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "unfunded",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "funding-scenario",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "stale-explicitly-allowed",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "leap-month-hire",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "delayed-collections",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "threshold-equality",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "cash-generating-no-crossing",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "zero-burn-no-crossing",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "27b7e9ad5f53de6d18305e84684a15f46a22b09496fdf4ee99661554f3e66897",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-startup-runway-tracker",
+          "modelVersionId": "runway",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "runway",
+          "parameters": {
+            "algorithmVersion": "runway-1.0.0",
+            "engines": "typescript-python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "2c077d251d080afa354da6d0abd63502975b5d6c9deedcb6ba8d9cc2b26c36c2",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": "cash"
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-runway-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-runway",
+        "attemptId": "numerical-conformance-runway-attempt",
+        "manifestId": "27b7e9ad5f53de6d18305e84684a15f46a22b09496fdf4ee99661554f3e66897",
+        "modelVersionId": "runway",
+        "artifact": {
+          "id": "runway",
+          "sha256": "6b7c356d944ed893f38f5d180305492f3a5385c68913f06eb5e537c7d0f8a6e2",
+          "mediaType": "application/json",
+          "bytes": 74285
+        },
+        "createdAt": "2026-12-03T16:47:11.999Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-runway",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-runway-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "27b7e9ad5f53de6d18305e84684a15f46a22b09496fdf4ee99661554f3e66897",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "cc0d0420f21d0e84603d325cc3c4a54a2b72a9b11e53dc4ba8475c9e9a915069",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 10,
+            "unit": "cases",
+            "denominator": 10,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "6b7c356d944ed893f38f5d180305492f3a5385c68913f06eb5e537c7d0f8a6e2"
+          }
+        ]
+      }
+    },
+    {
+      "component": "working-capital",
+      "catalogueExperimentId": "GF-M49",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "reconciled-30-day-period",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "leap-february-29-days",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "undefined-zero-denominators",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "negative-cycle-supported",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "d5239cda433ef21dd5b9692522e33dd27cc64f11e3bd881fe9d7d424fee252e0",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-working-capital-forecaster",
+          "modelVersionId": "working-capital",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "working-capital",
+          "parameters": {
+            "algorithmVersion": "working-capital-1.0.0",
+            "engines": "typescript-python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "eccce992af0fbd08f02b092a5a4c493b19c6486b2b08bf5c08eb9576c771db19",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": null
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-working-capital-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-working-capital",
+        "attemptId": "numerical-conformance-working-capital-attempt",
+        "manifestId": "d5239cda433ef21dd5b9692522e33dd27cc64f11e3bd881fe9d7d424fee252e0",
+        "modelVersionId": "working-capital",
+        "artifact": {
+          "id": "working-capital",
+          "sha256": "50af574bdf9064a1568062b9af189d6ff28ee94a268dd8aedd88b3cf75cb7fd7",
+          "mediaType": "application/json",
+          "bytes": 23657
+        },
+        "createdAt": "2026-12-03T16:47:12.000Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-working-capital",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-working-capital-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "d5239cda433ef21dd5b9692522e33dd27cc64f11e3bd881fe9d7d424fee252e0",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "32c9bbfeedf24ecb57806749bae62db42080801eb7fcf14fd6919e76fcff8945",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 4,
+            "unit": "cases",
+            "denominator": 4,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "50af574bdf9064a1568062b9af189d6ff28ee94a268dd8aedd88b3cf75cb7fd7"
+          }
+        ]
+      }
+    },
+    {
+      "component": "debt",
+      "catalogueExperimentId": "GF-M48",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "fixed-amortization",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "intra-period-rate-reset",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "negative-reference-floor",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "actual-actual-year-split",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "priority-sweep-reserve",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "capacity-exhaustion",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "mandatory-priority-shortfall",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "maturity-balloon",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "undrawn-and-fixed-fees",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "half-even-interest-1",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "half-even-interest-3",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "32f6091b0fec6801442d31f706630f7cf38beddf9bed99a211a8cc9c6fcc7aec",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-debt-schedule-engine",
+          "modelVersionId": "debt",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "debt",
+          "parameters": {
+            "algorithmVersion": "debt-1.0.0",
+            "engines": "python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "aea17cdccaf6bcb18992d2ba05d472be33611a176c3f29bbc62fdbf76443e4a1",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": null
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-debt-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-debt",
+        "attemptId": "numerical-conformance-debt-attempt",
+        "manifestId": "32f6091b0fec6801442d31f706630f7cf38beddf9bed99a211a8cc9c6fcc7aec",
+        "modelVersionId": "debt",
+        "artifact": {
+          "id": "debt",
+          "sha256": "007c8f028950223e710f4ae38ea5c29f4caf9af6501e82dc48a4c8c2bee33cfb",
+          "mediaType": "application/json",
+          "bytes": 62165
+        },
+        "createdAt": "2026-12-03T16:47:12.042Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-debt",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-debt-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "32f6091b0fec6801442d31f706630f7cf38beddf9bed99a211a8cc9c6fcc7aec",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "7ee83e96a731b37a0b00d4ee6dc3a9c73101f51e775ebafd0fc9cc27d2831db8",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 11,
+            "unit": "cases",
+            "denominator": 11,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "007c8f028950223e710f4ae38ea5c29f4caf9af6501e82dc48a4c8c2bee33cfb"
+          }
+        ]
+      }
+    },
+    {
+      "component": "startup",
+      "catalogueExperimentId": "GF-M31",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "cohorts-delays-hiring-equity",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "zero-revenue",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "equality-before-first-breach",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "7bb9e4df1678938067b7740f5d8c32de9955b2ef934a2bbf3c9492401c646d5b",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-startup-financial-model",
+          "modelVersionId": "startup",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "startup",
+          "parameters": {
+            "algorithmVersion": "startup-1.0.0",
+            "engines": "python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "e110a5c82230d75d12d277d2435f7d1c82c1327d8e572c973b7ff7f3f769bd9c",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": null
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-startup-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-startup",
+        "attemptId": "numerical-conformance-startup-attempt",
+        "manifestId": "7bb9e4df1678938067b7740f5d8c32de9955b2ef934a2bbf3c9492401c646d5b",
+        "modelVersionId": "startup",
+        "artifact": {
+          "id": "startup",
+          "sha256": "3166fcb1f91878bbe70aeeeeaf87506d77162e26e8d0f6dba57fb21b236beb91",
+          "mediaType": "application/json",
+          "bytes": 27812
+        },
+        "createdAt": "2026-12-03T16:47:12.088Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-startup",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-startup-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "7bb9e4df1678938067b7740f5d8c32de9955b2ef934a2bbf3c9492401c646d5b",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "fa8e40281501028e033fa6e4976358db364876983b2e68f5600345f2bab031a3",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 3,
+            "unit": "cases",
+            "denominator": 3,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "3166fcb1f91878bbe70aeeeeaf87506d77162e26e8d0f6dba57fb21b236beb91"
+          }
+        ]
+      }
+    },
+    {
+      "component": "financed-startup",
+      "catalogueExperimentId": "GF-M31",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "monthly-borrowing-accrual-and-amortization",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "default-stops-future-months",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "opening-arrears-versus-new-fee-expense",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "deficit-before-next-month-borrowing",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "7f8feeb22c84920069323f141b7e1c23a53fb37a98bfc9c23956215a295b430f",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-startup-financial-model",
+          "modelVersionId": "financed-startup",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "financed-startup",
+          "parameters": {
+            "algorithmVersion": "financed-startup-1.0.0",
+            "engines": "python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "15030301cd91def275ed87a689c56427e4c53747045626c88933ed13bff468a8",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": "operating"
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-financed-startup-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-financed-startup",
+        "attemptId": "numerical-conformance-financed-startup-attempt",
+        "manifestId": "7f8feeb22c84920069323f141b7e1c23a53fb37a98bfc9c23956215a295b430f",
+        "modelVersionId": "financed-startup",
+        "artifact": {
+          "id": "financed-startup",
+          "sha256": "a9332c0f59e761f6b8ac6f0002624d097850f672f700a414a33bc4fa5f660545",
+          "mediaType": "application/json",
+          "bytes": 79157
+        },
+        "createdAt": "2026-12-03T16:47:12.134Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-financed-startup",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-financed-startup-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "7f8feeb22c84920069323f141b7e1c23a53fb37a98bfc9c23956215a295b430f",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "134601b577e2199394f3127fe5ef6354913d122a9968f633caf8cfd5a37f8c9c",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 4,
+            "unit": "cases",
+            "denominator": 4,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "a9332c0f59e761f6b8ac6f0002624d097850f672f700a414a33bc4fa5f660545"
+          }
+        ]
+      }
+    },
+    {
+      "component": "capital-budgeting",
+      "catalogueExperimentId": "GF-M41",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "one-period-npv",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "multiple-irr",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "no-payback-undefined-irr",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "capital-dependency-exclusion",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "delayed-start",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "4dd1a80183da3401a53b6c93501696c09e7f783098971526f00ff77b648e1b13",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-capital-budgeting-engine",
+          "modelVersionId": "capital-budgeting",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "capital-budgeting",
+          "parameters": {
+            "algorithmVersion": "capital-budgeting-1.0.0",
+            "engines": "python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "d260b671ea737766aeb4ccb76d49647b023038c0925162a15c70182f5e3779cc",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": null
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-capital-budgeting-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-capital-budgeting",
+        "attemptId": "numerical-conformance-capital-budgeting-attempt",
+        "manifestId": "4dd1a80183da3401a53b6c93501696c09e7f783098971526f00ff77b648e1b13",
+        "modelVersionId": "capital-budgeting",
+        "artifact": {
+          "id": "capital-budgeting",
+          "sha256": "c8b0b8d17e52084119d4ef6171a216340ef8c9720993fd284a9d7583220cda40",
+          "mediaType": "application/json",
+          "bytes": 22702
+        },
+        "createdAt": "2026-12-03T16:47:12.179Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-capital-budgeting",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-capital-budgeting-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "4dd1a80183da3401a53b6c93501696c09e7f783098971526f00ff77b648e1b13",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "7fbe117b1a787d8532cd1e920fb26b3e431a3eb7b2db4f8f517682b0eaa7eace",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 5,
+            "unit": "cases",
+            "denominator": 5,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "c8b0b8d17e52084119d4ef6171a216340ef8c9720993fd284a9d7583220cda40"
+          }
+        ]
+      }
+    },
+    {
+      "component": "lease-buy",
+      "catalogueExperimentId": "GF-M47",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "equivalent-pv",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "residual-stress",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "early-termination-with-replacement",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "9a4a8e304b90f0b57a8a94010e5a6fb82a182f073a92998795880c49fab2393e",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-lease-vs-buy-analyzer",
+          "modelVersionId": "lease-buy",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "lease-buy",
+          "parameters": {
+            "algorithmVersion": "lease-buy-1.0.0",
+            "engines": "python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "f3aedc076bac8547a23ffb19f74e92462680f4fe32a4fe81aeed496efeec7b7f",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": null
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-lease-buy-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-lease-buy",
+        "attemptId": "numerical-conformance-lease-buy-attempt",
+        "manifestId": "9a4a8e304b90f0b57a8a94010e5a6fb82a182f073a92998795880c49fab2393e",
+        "modelVersionId": "lease-buy",
+        "artifact": {
+          "id": "lease-buy",
+          "sha256": "8436f60ce2a3f8bc0d57a322a0d51da5d6ed43f97145956eff80bf95892ad282",
+          "mediaType": "application/json",
+          "bytes": 10855
+        },
+        "createdAt": "2026-12-03T16:47:12.222Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-lease-buy",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-lease-buy-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "9a4a8e304b90f0b57a8a94010e5a6fb82a182f073a92998795880c49fab2393e",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "5a33139c89018d9511e65fa5d012c3b0971717199060f467777ba7b86bc8d12c",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 3,
+            "unit": "cases",
+            "denominator": 3,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "8436f60ce2a3f8bc0d57a322a0d51da5d6ed43f97145956eff80bf95892ad282"
+          }
+        ]
+      }
+    },
+    {
+      "component": "vc-valuation",
+      "catalogueExperimentId": "GF-M32",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "no-dilution",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "two-round-dilution",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "annual-versus-moic-two-years",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "infeasible-ownership",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "88cb0086f076a9c18c4cd761122a1f4a248e73422c3bf8aa010a4377f5daca6b",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-vc-method-valuation",
+          "modelVersionId": "vc-valuation",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "vc-valuation",
+          "parameters": {
+            "algorithmVersion": "vc-valuation-1.0.0",
+            "engines": "python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "b79386c4eebf395c467cd41a78f3ec775101a98367934ed46429b69edd3ac9ec",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": null
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-vc-valuation-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-vc-valuation",
+        "attemptId": "numerical-conformance-vc-valuation-attempt",
+        "manifestId": "88cb0086f076a9c18c4cd761122a1f4a248e73422c3bf8aa010a4377f5daca6b",
+        "modelVersionId": "vc-valuation",
+        "artifact": {
+          "id": "vc-valuation",
+          "sha256": "cc07cbeff53800f638efcabc31ce7b0b67933dd23b580750092b8bfa4ad0e6e6",
+          "mediaType": "application/json",
+          "bytes": 10143
+        },
+        "createdAt": "2026-12-03T16:47:12.264Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-vc-valuation",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-vc-valuation-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "88cb0086f076a9c18c4cd761122a1f4a248e73422c3bf8aa010a4377f5daca6b",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "8544256e2a46d6a680023586ae0382a9383916e1df7feb46e628ba406981bdd1",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 4,
+            "unit": "cases",
+            "denominator": 4,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "cc07cbeff53800f638efcabc31ce7b0b67933dd23b580750092b8bfa4ad0e6e6"
+          }
+        ]
+      }
+    },
+    {
+      "component": "cap-table",
+      "catalogueExperimentId": "GF-M34",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "pre_money-pool",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "post_money-pool",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "grant-transfer-exercise-cancel-split",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "c5b9293509c3f56050cc10fccce0787c2486e65d588dc9da2bd1efbea1aca692",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-cap-table-manager",
+          "modelVersionId": "cap-table",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "cap-table",
+          "parameters": {
+            "algorithmVersion": "cap-table-1.0.0",
+            "engines": "python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "19fb6f55a87d31df3a32ea6f469aad32446000c48b5477c3f2b0ebf5d77f70fa",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": null
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-cap-table-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-cap-table",
+        "attemptId": "numerical-conformance-cap-table-attempt",
+        "manifestId": "c5b9293509c3f56050cc10fccce0787c2486e65d588dc9da2bd1efbea1aca692",
+        "modelVersionId": "cap-table",
+        "artifact": {
+          "id": "cap-table",
+          "sha256": "da2d219b4f30dced06626d560a16138b103f76fdb87acf37d4ae4e7dcb355c86",
+          "mediaType": "application/json",
+          "bytes": 14339
+        },
+        "createdAt": "2026-12-03T16:47:12.307Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-cap-table",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-cap-table-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "c5b9293509c3f56050cc10fccce0787c2486e65d588dc9da2bd1efbea1aca692",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "0e0d04d1822e58bfee3ca0e46971b96524906747315ff1f54343b78f1f8e3b0d",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 3,
+            "unit": "cases",
+            "denominator": 3,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "da2d219b4f30dced06626d560a16138b103f76fdb87acf37d4ae4e7dcb355c86"
+          }
+        ]
+      }
+    },
+    {
+      "component": "waterfall",
+      "catalogueExperimentId": "GF-M35",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "nonparticipating-preference",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "conversion-after-breakpoint",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "participation-cap",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "insufficient-seniority",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "equal-rank-rounding-tie",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "45787c33e0e9dcd18b6be6fbb67baccd2cfcef5875ca1fd8500b13c646e230b9",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-waterfall-distribution",
+          "modelVersionId": "waterfall",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "waterfall",
+          "parameters": {
+            "algorithmVersion": "waterfall-1.0.0",
+            "engines": "python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "0e092466ec900d97d90e038678e27ef3a29777144d5e4fad61547046563a0fef",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": null
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-waterfall-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-waterfall",
+        "attemptId": "numerical-conformance-waterfall-attempt",
+        "manifestId": "45787c33e0e9dcd18b6be6fbb67baccd2cfcef5875ca1fd8500b13c646e230b9",
+        "modelVersionId": "waterfall",
+        "artifact": {
+          "id": "waterfall",
+          "sha256": "7f9018b11de842f4e86d46c89a875191331be07a1ba40ec5d13236733cef4b4e",
+          "mediaType": "application/json",
+          "bytes": 13974
+        },
+        "createdAt": "2026-12-03T16:47:12.352Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-waterfall",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-waterfall-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "45787c33e0e9dcd18b6be6fbb67baccd2cfcef5875ca1fd8500b13c646e230b9",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "a9b3aeb72211a898f92f7fe7a0dc535bae8110446ea5a40228e7d8dbc1a6edd3",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 5,
+            "unit": "cases",
+            "denominator": 5,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "7f9018b11de842f4e86d46c89a875191331be07a1ba40ec5d13236733cef4b4e"
+          }
+        ]
+      }
+    },
+    {
+      "component": "conversion",
+      "catalogueExperimentId": "GF-M36",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "cap-binds",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "discount-binds",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "simultaneous-pre_money_safe",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "simultaneous-post_money_safe",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "note-simple-interest",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "14bc776c242d4fd700af9a44fae7bc271cf2232ec51da5195ca4ec5ebb3096fa",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-safe-note-conversion",
+          "modelVersionId": "conversion",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "conversion",
+          "parameters": {
+            "algorithmVersion": "conversion-1.0.0",
+            "engines": "python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "b7128f1e1b955a77ca28a6a7071aebd822ee532e32272bab0a0494934419e188",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": null
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-conversion-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-conversion",
+        "attemptId": "numerical-conformance-conversion-attempt",
+        "manifestId": "14bc776c242d4fd700af9a44fae7bc271cf2232ec51da5195ca4ec5ebb3096fa",
+        "modelVersionId": "conversion",
+        "artifact": {
+          "id": "conversion",
+          "sha256": "0ab2ff36b78ea081203322837aa4d8eef9aefc3926e45f3b78c7d0a347cc1d5a",
+          "mediaType": "application/json",
+          "bytes": 17889
+        },
+        "createdAt": "2026-12-03T16:47:12.396Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-conversion",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-conversion-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "14bc776c242d4fd700af9a44fae7bc271cf2232ec51da5195ca4ec5ebb3096fa",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "a97e6e3d6f77a123c9355e174d1283fa793df99e0063e8d045dfee557bc014f1",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 5,
+            "unit": "cases",
+            "denominator": 5,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "0ab2ff36b78ea081203322837aa4d8eef9aefc3926e45f3b78c7d0a347cc1d5a"
+          }
+        ]
+      }
+    },
+    {
+      "component": "fund-cash",
+      "catalogueExperimentId": "GF-M39",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "calls-retention-recall",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "defaulting-participant",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "accelerated-deployment-no-exits",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "51fa2fdd9e3d727c5bcac365f1105fae96de055b1711878114ae948f97744611",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-fund-cash-flow-modeler",
+          "modelVersionId": "fund-cash",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "fund-cash",
+          "parameters": {
+            "algorithmVersion": "fund-cash-1.0.0",
+            "engines": "python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "6d551e490f4cb6b6976613eed5ed6bfde2704a07b36cf24bdbf999090df4478f",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": null
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-fund-cash-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-fund-cash",
+        "attemptId": "numerical-conformance-fund-cash-attempt",
+        "manifestId": "51fa2fdd9e3d727c5bcac365f1105fae96de055b1711878114ae948f97744611",
+        "modelVersionId": "fund-cash",
+        "artifact": {
+          "id": "fund-cash",
+          "sha256": "54c937a847b963fccddca493d7f167ee204bdc6671a6d19bd3dd64c2e3f01b5a",
+          "mediaType": "application/json",
+          "bytes": 15481
+        },
+        "createdAt": "2026-12-03T16:47:12.441Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-fund-cash",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-fund-cash-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "51fa2fdd9e3d727c5bcac365f1105fae96de055b1711878114ae948f97744611",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "cf3e1edb6df98ca171317db23c494329272e819db73f7d563eaad0e98b761576",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 3,
+            "unit": "cases",
+            "denominator": 3,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "54c937a847b963fccddca493d7f167ee204bdc6671a6d19bd3dd64c2e3f01b5a"
+          }
+        ]
+      }
+    },
+    {
+      "component": "fund-performance",
+      "catalogueExperimentId": "GF-M40",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "gross-net-and-nav",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "irregular-interim-zero-irr",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "zero-paid-in",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "multiple-sign-changes",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "35d137b4d21f2bae3ad766df4910820c1ca3ce251286776efc1cedbac1555aff",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-fund-performance-engine",
+          "modelVersionId": "fund-performance",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "fund-performance",
+          "parameters": {
+            "algorithmVersion": "fund-performance-1.0.0",
+            "engines": "python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "059e7daacc447566db30460d94259a86f4f47d90885b82cbc943878bfd907843",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": null
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-fund-performance-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-fund-performance",
+        "attemptId": "numerical-conformance-fund-performance-attempt",
+        "manifestId": "35d137b4d21f2bae3ad766df4910820c1ca3ce251286776efc1cedbac1555aff",
+        "modelVersionId": "fund-performance",
+        "artifact": {
+          "id": "fund-performance",
+          "sha256": "0b523de13a71bbbe8328fdffa8a8d7c605b2635da7c30b2620ae86c87395eb4b",
+          "mediaType": "application/json",
+          "bytes": 24753
+        },
+        "createdAt": "2026-12-03T16:47:12.491Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-fund-performance",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-fund-performance-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "35d137b4d21f2bae3ad766df4910820c1ca3ce251286776efc1cedbac1555aff",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "b07c715df966a4c7e0b2b240a65275210a0b420b9be7082be133b5aed8d0b966",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 4,
+            "unit": "cases",
+            "denominator": 4,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "0b523de13a71bbbe8328fdffa8a8d7c605b2635da7c30b2620ae86c87395eb4b"
+          }
+        ]
+      }
+    },
+    {
+      "component": "fund-performance-sparse-irr",
+      "catalogueExperimentId": "GF-M40",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "two-annual-irrs",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "unequal-date-gaps",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "repeated-zero-root",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "two-year-grid-annualization",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "long-irregular-grid-unavailable",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "nonconventional-no-finite-root",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "55819f9c17ed771621c3576cb3d2d7732dc232585bf3b9078fb51591b7ec42cc",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-fund-performance-engine",
+          "modelVersionId": "fund-performance-sparse-irr",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "fund-performance-sparse-irr",
+          "parameters": {
+            "algorithmVersion": "fund-performance-sparse-irr-1.0.0",
+            "engines": "python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "e2c95be722b35641b97bf84e960f93a950203c68acfce24bec756c25b9639769",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": "performance"
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-fund-performance-sparse-irr-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-fund-performance-sparse-irr",
+        "attemptId": "numerical-conformance-fund-performance-sparse-irr-attempt",
+        "manifestId": "55819f9c17ed771621c3576cb3d2d7732dc232585bf3b9078fb51591b7ec42cc",
+        "modelVersionId": "fund-performance-sparse-irr",
+        "artifact": {
+          "id": "fund-performance-sparse-irr",
+          "sha256": "762083913b29a11b4e65bec7c0b3dfe116d51398e3fa983e070521b92b33fc92",
+          "mediaType": "application/json",
+          "bytes": 67399
+        },
+        "createdAt": "2026-12-03T16:47:12.556Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-fund-performance-sparse-irr",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-fund-performance-sparse-irr-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "55819f9c17ed771621c3576cb3d2d7732dc232585bf3b9078fb51591b7ec42cc",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "5e53d1024388189ce74b8b5a2fc793733165d0e6e8c70eaa4cf89b869a954995",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 6,
+            "unit": "cases",
+            "denominator": 6,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "762083913b29a11b4e65bec7c0b3dfe116d51398e3fa983e070521b92b33fc92"
+          }
+        ]
+      }
+    },
+    {
+      "component": "project-finance",
+      "catalogueExperimentId": "GF-M42",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "construction-operation-linked-debt",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "rampup-breach-reserve-draw",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "construction-delay-default-block",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "declared-sculpted-repayments",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "09a754e18e6bb9f84e7a712f36c5dc39a1f0744c10ea737849d45f54f20d1932",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-project-finance-modeler",
+          "modelVersionId": "project-finance",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "project-finance",
+          "parameters": {
+            "algorithmVersion": "project-finance-1.0.0",
+            "engines": "python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "b4b4a01cb08dfa425716b66b938b36b912c13d18829ac3488ca48d1909550aad",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": null
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-project-finance-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-project-finance",
+        "attemptId": "numerical-conformance-project-finance-attempt",
+        "manifestId": "09a754e18e6bb9f84e7a712f36c5dc39a1f0744c10ea737849d45f54f20d1932",
+        "modelVersionId": "project-finance",
+        "artifact": {
+          "id": "project-finance",
+          "sha256": "348c558b7c6f58c5940adac561acc5c5992cc244860144a9f0b64b3449d348d8",
+          "mediaType": "application/json",
+          "bytes": 64338
+        },
+        "createdAt": "2026-12-03T16:47:12.620Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-project-finance",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-project-finance-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "09a754e18e6bb9f84e7a712f36c5dc39a1f0744c10ea737849d45f54f20d1932",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "f4608cf4873157450535a851ff4a4b3b9146d3c262026719a532ff9368299396",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 4,
+            "unit": "cases",
+            "denominator": 4,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "348c558b7c6f58c5940adac561acc5c5992cc244860144a9f0b64b3449d348d8"
+          }
+        ]
+      }
+    },
+    {
+      "component": "re-underwriting",
+      "catalogueExperimentId": "GF-M46",
+      "catalogueExperimentStatus": "not_run",
+      "units": [
+        {
+          "caseId": "financed-property-vs-investor",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "vacancy-concession-expense-inflation",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "unlevered-zero-service",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        {
+          "caseId": "explicit-refinancing-actions",
+          "currency": "USD",
+          "minorDigits": 2
+        }
+      ],
+      "manifest": {
+        "manifestId": "c86391600e94d817663eff8f81500b2515d438946b8cf5e1bff8d47ddbfe43bf",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-re-acquisition-underwriter",
+          "modelVersionId": "re-underwriting",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "financial-conformance-runner",
+            "sha256": "948bb99e9ba7bcf833ebc24c070f4f2282e9643dfefc480084282e82ad002ce7",
+            "mediaType": "text/typescript",
+            "bytes": 20454
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "re-underwriting",
+          "parameters": {
+            "algorithmVersion": "re-underwriting-1.0.0",
+            "engines": "python",
+            "nodeVersion": "v24.22.3",
+            "pythonVersion": "Python 3.12.16",
+            "fixtureDigest": "b427347f227113f6e163d8e46d990b8c530f1fb18af843a372772277a9cd5979",
+            "scope": "partial_numerical_conformance",
+            "inputUnitField": null
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-re-underwriting-attempt-numerics",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-re-underwriting",
+        "attemptId": "numerical-conformance-re-underwriting-attempt",
+        "manifestId": "c86391600e94d817663eff8f81500b2515d438946b8cf5e1bff8d47ddbfe43bf",
+        "modelVersionId": "re-underwriting",
+        "artifact": {
+          "id": "re-underwriting",
+          "sha256": "12c8ad336dfaeb10b324eaeb1841ee0053254b27d00115ead0334246bb15510b",
+          "mediaType": "application/json",
+          "bytes": 75569
+        },
+        "createdAt": "2026-12-03T16:47:12.706Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-re-underwriting",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-re-underwriting-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "c86391600e94d817663eff8f81500b2515d438946b8cf5e1bff8d47ddbfe43bf",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "c33e6427b003b83d2720914e6555c4fcdfd384ef1c08321dd6e9772828657d97",
+        "criteria": [
+          {
+            "id": "nonempty-fixture-suite",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "gte",
+            "threshold": 1,
+            "description": "Execute owner fixture checks"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 4,
+            "unit": "cases",
+            "denominator": 4,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic numerical fixture conformance. The catalogue experiment remains not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "12c8ad336dfaeb10b324eaeb1841ee0053254b27d00115ead0334246bb15510b"
+          }
+        ]
+      }
+    }
+  ],
+  "modelReferenceStudies": [
+    {
+      "id": "numerical-conformance-cash-owner-reference-result",
+      "profile": "cash-owner-reference",
+      "manifest": {
+        "manifestId": "250a4fff39ba6102a707e67b00e69f58b15bda7fd09e2eebc5c53f9fa6eb89b0",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "cashflow-core",
+          "modelVersionId": "cash-owner-reference",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "owner-model-reference-driver",
+            "sha256": "33e7c83ba21ef9a919f339bcff99d06d67a631455ccfdab600733c3eac9e6a04",
+            "mediaType": "text/x-python",
+            "bytes": 8684
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "cash-owner-reference",
+          "parameters": {
+            "scope": "partial_numerical_conformance",
+            "producer": "gefi_quant.cash_artifact.cash_flow_artifact",
+            "profile": "cash-owner-reference",
+            "fixtureSha256": "9f4048965ca6bb3b7b2f5dd323de90cb5390f499937c371f6e6d2df9177a861f",
+            "protocolDigest": "3ae8b4272c335623126a25367f03f3ccfff4f140304e828199cde1b784f3d550",
+            "population": [
+              "cash-generating",
+              "constant-burn",
+              "delayed-collection",
+              "funding-scenario",
+              "growth-differs-from-static",
+              "half-even-lower",
+              "half-even-upper",
+              "intra-month-breach-recovery",
+              "large-exact-money",
+              "minus-one-hundred-percent-growth",
+              "plus-one-hundred-percent-growth",
+              "same-day-netting",
+              "threshold-equality-not-breach",
+              "zero-burn-zero-cash",
+              "leap-year"
+            ],
+            "observationUnits": {
+              "period-balances": "USD minor units",
+              "cash-crossing-and-runway-tags": "UTC dates and state tags",
+              "pending-receipt-balance": "USD minor units",
+              "complete-owner-artifact": "exact serialized values"
+            }
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 120,
+            "memoryBytes": 1073741824,
+            "wallSeconds": 120,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-cash-owner-reference-receipt",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-cash-owner-reference",
+        "attemptId": "numerical-conformance-cash-owner-reference-attempt",
+        "manifestId": "250a4fff39ba6102a707e67b00e69f58b15bda7fd09e2eebc5c53f9fa6eb89b0",
+        "modelVersionId": "cash-owner-reference",
+        "artifact": {
+          "id": "owner-model-study-cash-owner-reference",
+          "sha256": "c4076c8de950dd84c55d64ebcb6b9f18143cdc408d06bc686fbfb523d1319c81",
+          "mediaType": "application/json",
+          "bytes": 197845
+        },
+        "createdAt": "2026-12-03T16:47:16.342Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-cash-owner-reference",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-cash-owner-reference-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "250a4fff39ba6102a707e67b00e69f58b15bda7fd09e2eebc5c53f9fa6eb89b0",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "b4002ce17093e5d2ffffe58cf94be742577570c2b4f1c13148a7ca49efb30df4",
+        "criteria": [
+          {
+            "id": "period-balances",
+            "metricId": "period-balances",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 15,
+            "description": "Match every registered period-balances reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "cash-crossing-and-runway-tags",
+            "metricId": "cash-crossing-and-runway-tags",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 15,
+            "description": "Match every registered cash-crossing-and-runway-tags reference observation with declared unit UTC dates and state tags"
+          },
+          {
+            "id": "pending-receipt-balance",
+            "metricId": "pending-receipt-balance",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 15,
+            "description": "Match every registered pending-receipt-balance reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "complete-owner-artifact",
+            "metricId": "complete-owner-artifact",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 15,
+            "description": "Match every registered complete-owner-artifact reference observation with declared unit exact serialized values"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "period-balances",
+            "value": 15,
+            "unit": "comparisons",
+            "denominator": 15,
+            "interval": null
+          },
+          {
+            "id": "cash-crossing-and-runway-tags",
+            "value": 15,
+            "unit": "comparisons",
+            "denominator": 15,
+            "interval": null
+          },
+          {
+            "id": "pending-receipt-balance",
+            "value": 15,
+            "unit": "comparisons",
+            "denominator": 15,
+            "interval": null
+          },
+          {
+            "id": "complete-owner-artifact",
+            "value": 15,
+            "unit": "comparisons",
+            "denominator": 15,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic model references. No full catalogue experiment, proof, privacy or financial-use decision."
+        ],
+        "artifacts": [
+          {
+            "role": "owner-reference-report",
+            "sha256": "c4076c8de950dd84c55d64ebcb6b9f18143cdc408d06bc686fbfb523d1319c81"
+          }
+        ]
+      }
+    },
+    {
+      "id": "numerical-conformance-vc-portfolio-owner-reference-result",
+      "profile": "vc-portfolio-owner-reference",
+      "manifest": {
+        "manifestId": "07cea79de1638415ce4333eed0438792e6606806eaaaee08769cbcc0f2582dbd",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-vc-portfolio-tracker",
+          "modelVersionId": "vc-portfolio-owner-reference",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "owner-model-reference-driver",
+            "sha256": "33e7c83ba21ef9a919f339bcff99d06d67a631455ccfdab600733c3eac9e6a04",
+            "mediaType": "text/x-python",
+            "bytes": 8684
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "vc-portfolio-owner-reference",
+          "parameters": {
+            "scope": "partial_numerical_conformance",
+            "producer": "gefi_quant.vc_portfolio.vc_portfolio",
+            "profile": "vc-portfolio-owner-reference",
+            "fixtureSha256": "207357cfdf5cfcc44d3a706008abbe9e422a4c8d76cb74b8cef6e21f904b7372",
+            "protocolDigest": "9a3ac3707d7b36f10a52e5cf54fd74cae95611d4cf8a217e4bdc0a5f0cf889f7",
+            "population": [
+              "explicit-dated-fx",
+              "follow-on-partial-exit-and-fund-cash",
+              "writeoff-is-not-cash"
+            ],
+            "observationUnits": {
+              "exact-cash-and-nav": "USD minor units",
+              "position-units-and-rational-multiples": "exact units, rational numerators and denominators"
+            }
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 120,
+            "memoryBytes": 1073741824,
+            "wallSeconds": 120,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-vc-portfolio-owner-reference-receipt",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-vc-portfolio-owner-reference",
+        "attemptId": "numerical-conformance-vc-portfolio-owner-reference-attempt",
+        "manifestId": "07cea79de1638415ce4333eed0438792e6606806eaaaee08769cbcc0f2582dbd",
+        "modelVersionId": "vc-portfolio-owner-reference",
+        "artifact": {
+          "id": "owner-model-study-vc-portfolio-owner-reference",
+          "sha256": "abb62d5efcc63c57576413a6432ff0fca4e1ab11ce039ec2ce578ae5c4572c88",
+          "mediaType": "application/json",
+          "bytes": 20135
+        },
+        "createdAt": "2026-12-03T16:47:16.342Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-vc-portfolio-owner-reference",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-vc-portfolio-owner-reference-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "07cea79de1638415ce4333eed0438792e6606806eaaaee08769cbcc0f2582dbd",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "f1b829f95fa7dddb35bfc322c442b8030b039a9724f128ecff57f48b2699de69",
+        "criteria": [
+          {
+            "id": "exact-cash-and-nav",
+            "metricId": "exact-cash-and-nav",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 3,
+            "description": "Match every registered exact-cash-and-nav reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "position-units-and-rational-multiples",
+            "metricId": "position-units-and-rational-multiples",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 2,
+            "description": "Match every registered position-units-and-rational-multiples reference observation with declared unit exact units, rational numerators and denominators"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "exact-cash-and-nav",
+            "value": 3,
+            "unit": "comparisons",
+            "denominator": 3,
+            "interval": null
+          },
+          {
+            "id": "position-units-and-rational-multiples",
+            "value": 2,
+            "unit": "comparisons",
+            "denominator": 2,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic model references. No full catalogue experiment, proof, privacy or financial-use decision."
+        ],
+        "artifacts": [
+          {
+            "role": "owner-reference-report",
+            "sha256": "abb62d5efcc63c57576413a6432ff0fca4e1ab11ce039ec2ce578ae5c4572c88"
+          }
+        ]
+      }
+    },
+    {
+      "id": "numerical-conformance-quote-iv-2026-12-03-result",
+      "profile": "quote-iv-2026-12-03",
+      "manifest": {
+        "manifestId": "0fc6e1f273b63999c2812252fba250ea8dfb7acde90021432c456bea320fba89",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-volatility-surface-service",
+          "modelVersionId": "quote-iv-2026-12-03",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "owner-model-reference-driver",
+            "sha256": "33e7c83ba21ef9a919f339bcff99d06d67a631455ccfdab600733c3eac9e6a04",
+            "mediaType": "text/x-python",
+            "bytes": 8684
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "quote-iv-2026-12-03",
+          "parameters": {
+            "scope": "partial_numerical_conformance",
+            "producer": "gefi_quant.quote_iv.quote_iv",
+            "comparisonPolicy": {
+              "archivedDifferencesSha256": "d1de974a371bea1553da97ed235942247b8710c9f7fa8e5d997446473e5f37ca",
+              "numericComparisons": 55,
+              "absoluteTolerances": {
+                "quotes.0.impliedVolatility": 2e-9,
+                "quotes.0.reconstructedPrice": 2e-9,
+                "quotes.0.vegaPerAnnualizedVolatility": 2e-7
+              }
+            },
+            "profile": "quote-iv-2026-12-03",
+            "fixtureSha256": "ad14f9bcd9fde6477e1907205c2e710dd70f3ab50ed6195663a199def160af7b",
+            "protocolDigest": "1df459b28c66641b547554c401b38d0b7ef20f2d589144cc451e5c2d03869945",
+            "population": [
+              "ask-below-intrinsic",
+              "bid-above-upper",
+              "bounded-nonconvergence",
+              "crossed",
+              "declared-conditioning-threshold",
+              "expiry",
+              "expiry-price-mismatch",
+              "failed-call-put-spread",
+              "inconsistent-day-count",
+              "independent-atm-call",
+              "independent-atm-put",
+              "independent-discounted",
+              "independent-itm-call",
+              "independent-itm-put",
+              "independent-negative-rate-discount",
+              "independent-one-year-high-vol",
+              "independent-otm-call",
+              "independent-otm-put",
+              "independent-two-year",
+              "independent-two-year-low-vol",
+              "invalid-calendar",
+              "matched-call-put",
+              "near-upper-unidentifiable",
+              "negative-year-fraction-at-expiry",
+              "proof-required",
+              "root-outside-bracket",
+              "spread-parity-not-midpoint-equality",
+              "unsupported-contract",
+              "upper-bound-no-finite-iv",
+              "zero-vol-atm",
+              "zero-vol-unidentifiable-tail",
+              "leap-one-day-analytical-inverse"
+            ],
+            "archivedObservationsSha256": "15a583fdd9ce7ad6a779e55d844e7cb373756f912b03a923f44edd989d3a54e6",
+            "unitBinding": {
+              "inputPath": "",
+              "resultPath": "",
+              "experimentId": "GF-M89",
+              "algorithmVersion": "quote-iv-black76-1.0.0",
+              "unitlessOutcomes": {
+                "proof-required": {
+                  "model": "GF-M89",
+                  "modelVersion": "quote-iv-black76-1.0.0",
+                  "configurationSha256": "405e5cc2ea2728b2138b0736b215ba3031de6819033f333fee468cbb08d14035",
+                  "experimentStatus": "not_run",
+                  "assurance": "unsupported_complete_workload",
+                  "sourceIdentityStatus": "caller_declared_not_registry_verified",
+                  "computationStatus": "blocked",
+                  "code": "UNSUPPORTED_CAPABILITY"
+                }
+              }
+            },
+            "observationUnits": {
+              "acceptedCount": "quote count",
+              "code": "capability status code",
+              "computationStatus": "tagged computation outcome",
+              "parityChecks.0.matched": "spread parity flag",
+              "parityChecks.0.midpointResidual": "unrounded USD per underlying unit",
+              "quotes.0.acceptedForCalibration": "calibration eligibility flag",
+              "quotes.0.candidateImpliedVolatility": "annualized decimal volatility or null",
+              "quotes.0.code": "controlled quote exclusion code",
+              "quotes.0.illConditioned": "conditioning flag",
+              "quotes.0.impliedVolatility": "annualized decimal volatility or null",
+              "quotes.0.reconstructedPrice": "unrounded USD per underlying unit",
+              "quotes.0.solver.converged": "solver convergence flag",
+              "quotes.0.status": "tagged quote outcome",
+              "quotes.0.vegaPerAnnualizedVolatility": "unrounded USD per underlying unit per unit of annualized decimal volatility",
+              "quotes.0.yearFractionExact": "exact ACT/365F fraction"
+            }
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 120,
+            "memoryBytes": 1073741824,
+            "wallSeconds": 120,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-quote-iv-2026-12-03-receipt",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-quote-iv-2026-12-03",
+        "attemptId": "numerical-conformance-quote-iv-2026-12-03-attempt",
+        "manifestId": "0fc6e1f273b63999c2812252fba250ea8dfb7acde90021432c456bea320fba89",
+        "modelVersionId": "quote-iv-2026-12-03",
+        "artifact": {
+          "id": "owner-model-study-quote-iv-2026-12-03",
+          "sha256": "6f02b93eedb9133e672bf4b29fbbd8fff48e681eda959d7ac0df4658f7208e84",
+          "mediaType": "application/json",
+          "bytes": 193147
+        },
+        "createdAt": "2026-12-03T16:47:16.343Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-quote-iv-2026-12-03",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-quote-iv-2026-12-03-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "0fc6e1f273b63999c2812252fba250ea8dfb7acde90021432c456bea320fba89",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "abe93018f34e9ba8a4ba33fa98630a960e84499e5e47a967d1708cac5c23cf96",
+        "criteria": [
+          {
+            "id": "acceptedCount",
+            "metricId": "acceptedCount",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 16,
+            "description": "Match every registered acceptedCount reference observation with declared unit quote count"
+          },
+          {
+            "id": "code",
+            "metricId": "code",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered code reference observation with declared unit capability status code"
+          },
+          {
+            "id": "computationStatus",
+            "metricId": "computationStatus",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered computationStatus reference observation with declared unit tagged computation outcome"
+          },
+          {
+            "id": "parityChecks-0-matched",
+            "metricId": "parityChecks-0-matched",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 3,
+            "description": "Match every registered parityChecks.0.matched reference observation with declared unit spread parity flag"
+          },
+          {
+            "id": "parityChecks-0-midpointResidual",
+            "metricId": "parityChecks-0-midpointResidual",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 2,
+            "description": "Match every registered parityChecks.0.midpointResidual reference observation with declared unit unrounded USD per underlying unit"
+          },
+          {
+            "id": "quotes-0-acceptedForCalibration",
+            "metricId": "quotes-0-acceptedForCalibration",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered quotes.0.acceptedForCalibration reference observation with declared unit calibration eligibility flag"
+          },
+          {
+            "id": "quotes-0-candidateImpliedVolatility",
+            "metricId": "quotes-0-candidateImpliedVolatility",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 2,
+            "description": "Match every registered quotes.0.candidateImpliedVolatility reference observation with declared unit annualized decimal volatility or null"
+          },
+          {
+            "id": "quotes-0-code",
+            "metricId": "quotes-0-code",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 7,
+            "description": "Match every registered quotes.0.code reference observation with declared unit controlled quote exclusion code"
+          },
+          {
+            "id": "quotes-0-illConditioned",
+            "metricId": "quotes-0-illConditioned",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered quotes.0.illConditioned reference observation with declared unit conditioning flag"
+          },
+          {
+            "id": "quotes-0-impliedVolatility",
+            "metricId": "quotes-0-impliedVolatility",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 18,
+            "description": "Match every registered quotes.0.impliedVolatility reference observation with declared unit annualized decimal volatility or null"
+          },
+          {
+            "id": "quotes-0-reconstructedPrice",
+            "metricId": "quotes-0-reconstructedPrice",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 11,
+            "description": "Match every registered quotes.0.reconstructedPrice reference observation with declared unit unrounded USD per underlying unit"
+          },
+          {
+            "id": "quotes-0-solver-converged",
+            "metricId": "quotes-0-solver-converged",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered quotes.0.solver.converged reference observation with declared unit solver convergence flag"
+          },
+          {
+            "id": "quotes-0-status",
+            "metricId": "quotes-0-status",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 9,
+            "description": "Match every registered quotes.0.status reference observation with declared unit tagged quote outcome"
+          },
+          {
+            "id": "quotes-0-vegaPerAnnualizedVolatility",
+            "metricId": "quotes-0-vegaPerAnnualizedVolatility",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 11,
+            "description": "Match every registered quotes.0.vegaPerAnnualizedVolatility reference observation with declared unit unrounded USD per underlying unit per unit of annualized decimal volatility"
+          },
+          {
+            "id": "quotes-0-yearFractionExact",
+            "metricId": "quotes-0-yearFractionExact",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered quotes.0.yearFractionExact reference observation with declared unit exact ACT/365F fraction"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "acceptedCount",
+            "value": 16,
+            "unit": "comparisons",
+            "denominator": 16,
+            "interval": null
+          },
+          {
+            "id": "code",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "computationStatus",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "parityChecks-0-matched",
+            "value": 3,
+            "unit": "comparisons",
+            "denominator": 3,
+            "interval": null
+          },
+          {
+            "id": "parityChecks-0-midpointResidual",
+            "value": 2,
+            "unit": "comparisons",
+            "denominator": 2,
+            "interval": null
+          },
+          {
+            "id": "quotes-0-acceptedForCalibration",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "quotes-0-candidateImpliedVolatility",
+            "value": 2,
+            "unit": "comparisons",
+            "denominator": 2,
+            "interval": null
+          },
+          {
+            "id": "quotes-0-code",
+            "value": 7,
+            "unit": "comparisons",
+            "denominator": 7,
+            "interval": null
+          },
+          {
+            "id": "quotes-0-illConditioned",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "quotes-0-impliedVolatility",
+            "value": 18,
+            "unit": "comparisons",
+            "denominator": 18,
+            "interval": null
+          },
+          {
+            "id": "quotes-0-reconstructedPrice",
+            "value": 11,
+            "unit": "comparisons",
+            "denominator": 11,
+            "interval": null
+          },
+          {
+            "id": "quotes-0-solver-converged",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "quotes-0-status",
+            "value": 9,
+            "unit": "comparisons",
+            "denominator": 9,
+            "interval": null
+          },
+          {
+            "id": "quotes-0-vegaPerAnnualizedVolatility",
+            "value": 11,
+            "unit": "comparisons",
+            "denominator": 11,
+            "interval": null
+          },
+          {
+            "id": "quotes-0-yearFractionExact",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic model references. No full catalogue experiment, proof, privacy or financial-use decision."
+        ],
+        "artifacts": [
+          {
+            "role": "owner-reference-report",
+            "sha256": "6f02b93eedb9133e672bf4b29fbbd8fff48e681eda959d7ac0df4658f7208e84"
+          }
+        ]
+      }
+    },
+    {
+      "id": "numerical-conformance-portfolio-2026-12-03-result",
+      "profile": "portfolio-2026-12-03",
+      "manifest": {
+        "manifestId": "320965d23c3bc2ffa223cbd9070a0d64c8b39cb3e70e1d442b4aad0146649fba",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-portfolio-optimiser",
+          "modelVersionId": "portfolio-2026-12-03",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "owner-model-reference-driver",
+            "sha256": "33e7c83ba21ef9a919f339bcff99d06d67a631455ccfdab600733c3eac9e6a04",
+            "mediaType": "text/x-python",
+            "bytes": 8684
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "portfolio-2026-12-03",
+          "parameters": {
+            "scope": "partial_numerical_conformance",
+            "producer": "gefi_quant.portfolio_optimiser.portfolio_optimiser",
+            "profile": "portfolio-2026-12-03",
+            "fixtureSha256": "8b1cb4b96d90d23da52422d462c4a215e140dfe65a5e95dcf747d524aac5a2ab",
+            "protocolDigest": "c802917cc2c18f510f5f8960a047d970774e5ab7cf8200f16375aa78e379baa6",
+            "population": [
+              "group",
+              "infeasible_budget",
+              "mean_variance",
+              "proof_blocked",
+              "singular",
+              "turnover",
+              "two_asset",
+              "upper",
+              "zero_risk",
+              "zero_turnover"
+            ],
+            "archivedObservationsSha256": "d8e790cf061c73cd5742235358548a5a1706eb8179adc922cc696f3722dd0574",
+            "unitBinding": {
+              "inputPath": "/market",
+              "resultPath": "",
+              "experimentId": "GF-M02",
+              "algorithmVersion": "portfolio-optimiser-1.0.0",
+              "unitlessOutcomes": {
+                "proof_blocked": {
+                  "model": "GF-M02",
+                  "modelVersion": "portfolio-optimiser-1.0.0",
+                  "configurationSha256": "1ab1b2ce14d957df099398b06c50f5529edaa85adc679b25b121df00215a8f28",
+                  "experimentStatus": "not_run",
+                  "assurance": "unsupported_complete_workload",
+                  "sourceIdentityStatus": "caller_declared_not_registry_verified",
+                  "computationStatus": "blocked",
+                  "code": "UNSUPPORTED_CAPABILITY"
+                }
+              }
+            },
+            "observationUnits": {
+              "weights.0.weight": "dimensionless rational",
+              "variance": "period return squared",
+              "objective": "declared objective value",
+              "volatility": "period decimal return",
+              "computationStatus": "tagged availability",
+              "weights": "weights availability",
+              "code": "controlled outcome code"
+            }
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 120,
+            "memoryBytes": 1073741824,
+            "wallSeconds": 120,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-portfolio-2026-12-03-receipt",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-portfolio-2026-12-03",
+        "attemptId": "numerical-conformance-portfolio-2026-12-03-attempt",
+        "manifestId": "320965d23c3bc2ffa223cbd9070a0d64c8b39cb3e70e1d442b4aad0146649fba",
+        "modelVersionId": "portfolio-2026-12-03",
+        "artifact": {
+          "id": "owner-model-study-portfolio-2026-12-03",
+          "sha256": "18f480578ab5db2da96e3552bb002fa197901a66c15a7c6df282ba1ff114e47a",
+          "mediaType": "application/json",
+          "bytes": 57212
+        },
+        "createdAt": "2026-12-03T16:47:16.343Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-portfolio-2026-12-03",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-portfolio-2026-12-03-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "320965d23c3bc2ffa223cbd9070a0d64c8b39cb3e70e1d442b4aad0146649fba",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "9073df41822d053d0ff3fa0d405dff801a0c8f98b578b6add10ed1d7a79e7dfd",
+        "criteria": [
+          {
+            "id": "weights-0-weight",
+            "metricId": "weights-0-weight",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 7,
+            "description": "Match every registered weights.0.weight reference observation with declared unit dimensionless rational"
+          },
+          {
+            "id": "variance",
+            "metricId": "variance",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 3,
+            "description": "Match every registered variance reference observation with declared unit period return squared"
+          },
+          {
+            "id": "objective",
+            "metricId": "objective",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered objective reference observation with declared unit declared objective value"
+          },
+          {
+            "id": "volatility",
+            "metricId": "volatility",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered volatility reference observation with declared unit period decimal return"
+          },
+          {
+            "id": "computationStatus",
+            "metricId": "computationStatus",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered computationStatus reference observation with declared unit tagged availability"
+          },
+          {
+            "id": "weights",
+            "metricId": "weights",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered weights reference observation with declared unit weights availability"
+          },
+          {
+            "id": "code",
+            "metricId": "code",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered code reference observation with declared unit controlled outcome code"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "weights-0-weight",
+            "value": 7,
+            "unit": "comparisons",
+            "denominator": 7,
+            "interval": null
+          },
+          {
+            "id": "variance",
+            "value": 3,
+            "unit": "comparisons",
+            "denominator": 3,
+            "interval": null
+          },
+          {
+            "id": "objective",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "volatility",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "computationStatus",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "weights",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "code",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic model references. No full catalogue experiment, proof, privacy or financial-use decision."
+        ],
+        "artifacts": [
+          {
+            "role": "owner-reference-report",
+            "sha256": "18f480578ab5db2da96e3552bb002fa197901a66c15a7c6df282ba1ff114e47a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "numerical-conformance-liquidity-2026-12-03-result",
+      "profile": "liquidity-2026-12-03",
+      "manifest": {
+        "manifestId": "bf118dad60ba6cc42d7260ddcf6912239c4673e9da23b4ff6956efba090bb49b",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-liquidity-stress-engine",
+          "modelVersionId": "liquidity-2026-12-03",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "owner-model-reference-driver",
+            "sha256": "33e7c83ba21ef9a919f339bcff99d06d67a631455ccfdab600733c3eac9e6a04",
+            "mediaType": "text/x-python",
+            "bytes": 8684
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "liquidity-2026-12-03",
+          "parameters": {
+            "scope": "partial_numerical_conformance",
+            "producer": "gefi_quant.liquidity_stress.liquidity_stress",
+            "profile": "liquidity-2026-12-03",
+            "fixtureSha256": "b2daa9f46f41f34eb7f7e4a2d3dab6b31a85b7ff7dcea76535454d7c3f10805e",
+            "protocolDigest": "aa88b751ba257d06179cf1e3db2e27bfef668b8bc8601d67967d8ae63d0385e2",
+            "population": [
+              "adverse",
+              "clustered",
+              "collateral_haircut",
+              "delay",
+              "duplicate_capacity",
+              "late_maturity",
+              "leap_ladder",
+              "pledged",
+              "restricted_release",
+              "settlement_order"
+            ],
+            "archivedObservationsSha256": "86f9d947b23ba12e96813f2257fc8e985929193a7ff4339d597173f1d43e6b92",
+            "unitBinding": {
+              "inputPath": "",
+              "resultPath": "",
+              "experimentId": "GF-M07",
+              "algorithmVersion": "liquidity-stress-1.0.0",
+              "unitlessOutcomes": {
+                "duplicate_capacity": {
+                  "errorCode": "DUPLICATE_EVENT_OR_COLLATERAL",
+                  "field": "bond"
+                }
+              }
+            },
+            "observationUnits": {
+              "closingFreeMinor": "USD minor units",
+              "closingRestrictedMinor": "USD minor units",
+              "periods.1.free.closingMinor": "USD minor units",
+              "firstUnmetObligation.gapMinor": "USD minor units",
+              "collateral.0.state": "collateral availability tag",
+              "errorCode": "controlled outcome code"
+            }
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 120,
+            "memoryBytes": 1073741824,
+            "wallSeconds": 120,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-liquidity-2026-12-03-receipt",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-liquidity-2026-12-03",
+        "attemptId": "numerical-conformance-liquidity-2026-12-03-attempt",
+        "manifestId": "bf118dad60ba6cc42d7260ddcf6912239c4673e9da23b4ff6956efba090bb49b",
+        "modelVersionId": "liquidity-2026-12-03",
+        "artifact": {
+          "id": "owner-model-study-liquidity-2026-12-03",
+          "sha256": "a741ca8a6b2d1e771626114d693b97dc36710ec094d4253454c12565d106f929",
+          "mediaType": "application/json",
+          "bytes": 53344
+        },
+        "createdAt": "2026-12-03T16:47:16.343Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-liquidity-2026-12-03",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-liquidity-2026-12-03-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "bf118dad60ba6cc42d7260ddcf6912239c4673e9da23b4ff6956efba090bb49b",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "908c139d8859aca5111dae9f3b3e66a5841c4eb4abd6d574c8f5d8bc8f11dffa",
+        "criteria": [
+          {
+            "id": "closingFreeMinor",
+            "metricId": "closingFreeMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 6,
+            "description": "Match every registered closingFreeMinor reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "closingRestrictedMinor",
+            "metricId": "closingRestrictedMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 2,
+            "description": "Match every registered closingRestrictedMinor reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "periods-1-free-closingMinor",
+            "metricId": "periods-1-free-closingMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered periods.1.free.closingMinor reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "firstUnmetObligation-gapMinor",
+            "metricId": "firstUnmetObligation-gapMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 5,
+            "description": "Match every registered firstUnmetObligation.gapMinor reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "collateral-0-state",
+            "metricId": "collateral-0-state",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 2,
+            "description": "Match every registered collateral.0.state reference observation with declared unit collateral availability tag"
+          },
+          {
+            "id": "errorCode",
+            "metricId": "errorCode",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered errorCode reference observation with declared unit controlled outcome code"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "closingFreeMinor",
+            "value": 6,
+            "unit": "comparisons",
+            "denominator": 6,
+            "interval": null
+          },
+          {
+            "id": "closingRestrictedMinor",
+            "value": 2,
+            "unit": "comparisons",
+            "denominator": 2,
+            "interval": null
+          },
+          {
+            "id": "periods-1-free-closingMinor",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "firstUnmetObligation-gapMinor",
+            "value": 5,
+            "unit": "comparisons",
+            "denominator": 5,
+            "interval": null
+          },
+          {
+            "id": "collateral-0-state",
+            "value": 2,
+            "unit": "comparisons",
+            "denominator": 2,
+            "interval": null
+          },
+          {
+            "id": "errorCode",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic model references. No full catalogue experiment, proof, privacy or financial-use decision."
+        ],
+        "artifacts": [
+          {
+            "role": "owner-reference-report",
+            "sha256": "a741ca8a6b2d1e771626114d693b97dc36710ec094d4253454c12565d106f929"
+          }
+        ]
+      }
+    },
+    {
+      "id": "numerical-conformance-risk-parity-scaled-2026-12-03-result",
+      "profile": "risk-parity-scaled-2026-12-03",
+      "manifest": {
+        "manifestId": "e36ac8d8eeab5dafcd62c10ee1816d23079861c20a78c5a30b357db205c70126",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-risk-parity-allocator",
+          "modelVersionId": "risk-parity-scaled-2026-12-03",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "owner-model-reference-driver",
+            "sha256": "33e7c83ba21ef9a919f339bcff99d06d67a631455ccfdab600733c3eac9e6a04",
+            "mediaType": "text/x-python",
+            "bytes": 8684
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "risk-parity-scaled-2026-12-03",
+          "parameters": {
+            "scope": "partial_numerical_conformance",
+            "producer": "gefi_quant.risk_parity.risk_parity",
+            "profile": "risk-parity-scaled-2026-12-03",
+            "fixtureSha256": "a6d5d41e59eee26866aa461d1e7a73a4b60eda6f906d95e72f708bffd0abe03b",
+            "protocolDigest": "32a009cbda53c6e279f88a1ce33eadb9f28a937c17a70777da98efa9dff818b1",
+            "population": [
+              "binding_upper",
+              "cash_scaling",
+              "diagonal_equal",
+              "diagonal_unequal",
+              "infeasible_composition",
+              "leverage_conflict",
+              "singular",
+              "solver_failure",
+              "symmetric_high_correlation",
+              "zero_risk"
+            ],
+            "archivedObservationsSha256": "d0f28343bc48acb10c2127c645111154081502586bcab0ecdccc2d283a7eba0f",
+            "unitBinding": {
+              "inputPath": "/market",
+              "resultPath": "",
+              "experimentId": "GF-M70",
+              "algorithmVersion": "risk-parity-1.0.1",
+              "unitlessOutcomes": {}
+            },
+            "observationUnits": {
+              "candidate.originalRisk.variance": "period return squared",
+              "candidate.effectiveRisk.riskShares.0": "dimensionless variance-contribution share",
+              "computationStatus": "tagged allocation outcome",
+              "candidate.fundingIdentityResidualMinor": "USD rational minor units"
+            }
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 120,
+            "memoryBytes": 1073741824,
+            "wallSeconds": 120,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-risk-parity-scaled-2026-12-03-receipt",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-risk-parity-scaled-2026-12-03",
+        "attemptId": "numerical-conformance-risk-parity-scaled-2026-12-03-attempt",
+        "manifestId": "e36ac8d8eeab5dafcd62c10ee1816d23079861c20a78c5a30b357db205c70126",
+        "modelVersionId": "risk-parity-scaled-2026-12-03",
+        "artifact": {
+          "id": "owner-model-study-risk-parity-scaled-2026-12-03",
+          "sha256": "f10bea4da36531ece259e2a7ccfbaf516574a5a59a4fc33d92570e085aca4b5a",
+          "mediaType": "application/json",
+          "bytes": 115896
+        },
+        "createdAt": "2026-12-03T16:47:16.343Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-risk-parity-scaled-2026-12-03",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-risk-parity-scaled-2026-12-03-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "e36ac8d8eeab5dafcd62c10ee1816d23079861c20a78c5a30b357db205c70126",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "0c79f248803478ce5af95fbbadce60e734e13b0be5ad8c80661b35e574b0f8a5",
+        "criteria": [
+          {
+            "id": "candidate-originalRisk-variance",
+            "metricId": "candidate-originalRisk-variance",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered candidate.originalRisk.variance reference observation with declared unit period return squared"
+          },
+          {
+            "id": "candidate-effectiveRisk-riskShares-0",
+            "metricId": "candidate-effectiveRisk-riskShares-0",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 2,
+            "description": "Match every registered candidate.effectiveRisk.riskShares.0 reference observation with declared unit dimensionless variance-contribution share"
+          },
+          {
+            "id": "computationStatus",
+            "metricId": "computationStatus",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 6,
+            "description": "Match every registered computationStatus reference observation with declared unit tagged allocation outcome"
+          },
+          {
+            "id": "candidate-fundingIdentityResidualMinor",
+            "metricId": "candidate-fundingIdentityResidualMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered candidate.fundingIdentityResidualMinor reference observation with declared unit USD rational minor units"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "candidate-originalRisk-variance",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "candidate-effectiveRisk-riskShares-0",
+            "value": 2,
+            "unit": "comparisons",
+            "denominator": 2,
+            "interval": null
+          },
+          {
+            "id": "computationStatus",
+            "value": 6,
+            "unit": "comparisons",
+            "denominator": 6,
+            "interval": null
+          },
+          {
+            "id": "candidate-fundingIdentityResidualMinor",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic model references. No full catalogue experiment, proof, privacy or financial-use decision."
+        ],
+        "artifacts": [
+          {
+            "role": "owner-reference-report",
+            "sha256": "f10bea4da36531ece259e2a7ccfbaf516574a5a59a4fc33d92570e085aca4b5a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "numerical-conformance-reserving-gap-2026-12-03-result",
+      "profile": "reserving-gap-2026-12-03",
+      "manifest": {
+        "manifestId": "fcfbbf829bac2bcdd4edf388dc5ac8be9d8df18a2efec7feebe6f094b0411a71",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-reserving-engine",
+          "modelVersionId": "reserving-gap-2026-12-03",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "owner-model-reference-driver",
+            "sha256": "33e7c83ba21ef9a919f339bcff99d06d67a631455ccfdab600733c3eac9e6a04",
+            "mediaType": "text/x-python",
+            "bytes": 8684
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "reserving-gap-2026-12-03",
+          "parameters": {
+            "scope": "partial_numerical_conformance",
+            "producer": "gefi_quant.reserving.reserving",
+            "profile": "reserving-gap-2026-12-03",
+            "fixtureSha256": "e6c226c50718e8b006e3599b7afc026056356b95b81ebf61d1f577142c215c58",
+            "protocolDigest": "4cbeab940f7499efdb969eb26a8f2e5bc02ac4584f486ffbb3f0cf14398f7676",
+            "population": [
+              "chain_ladder",
+              "incremental",
+              "incurred_bf",
+              "internal_incremental_gap",
+              "missing_tail",
+              "override",
+              "paid_bf",
+              "recovery",
+              "sparse",
+              "tail",
+              "zero_denominator"
+            ],
+            "archivedObservationsSha256": "11411cfe3a5ab186798568b30f542e21d4f9407326b52d24f2e40b86ce21aa59",
+            "unitBinding": {
+              "inputPath": "",
+              "resultPath": "",
+              "experimentId": "GF-M92",
+              "algorithmVersion": "reserving-1.0.1",
+              "unitlessOutcomes": {}
+            },
+            "observationUnits": {
+              "cohorts.2.ultimateMinor": "USD posted minor units or null",
+              "cohorts.1.ultimateMinor": "USD posted minor units or null",
+              "cohorts.0.ultimateMinor": "USD posted minor units or null",
+              "cohorts.1.rawUltimateMinor": "USD rational minor units or null",
+              "cohorts.0.cumulativeMinor": "USD cumulative minor units or null",
+              "cohorts.0.incrementalMinor": "USD signed incremental minor units or null",
+              "totals.outstandingMinor": "USD outstanding minor units or null",
+              "totals.ibnrMinor": "USD IBNR minor units or null",
+              "factors.0.selectedFactor": "dimensionless rational development factor",
+              "factors.0.status": "tagged development factor availability",
+              "factors.1.status": "tagged development factor availability",
+              "cohorts.0.status": "tagged cohort availability",
+              "computationStatus": "tagged reserving outcome"
+            }
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 120,
+            "memoryBytes": 1073741824,
+            "wallSeconds": 120,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-reserving-gap-2026-12-03-receipt",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-reserving-gap-2026-12-03",
+        "attemptId": "numerical-conformance-reserving-gap-2026-12-03-attempt",
+        "manifestId": "fcfbbf829bac2bcdd4edf388dc5ac8be9d8df18a2efec7feebe6f094b0411a71",
+        "modelVersionId": "reserving-gap-2026-12-03",
+        "artifact": {
+          "id": "owner-model-study-reserving-gap-2026-12-03",
+          "sha256": "32a41cc73cbab28677d1bb6af596bb8992a8f13033d863739f79c1f028d4081f",
+          "mediaType": "application/json",
+          "bytes": 84376
+        },
+        "createdAt": "2026-12-03T16:47:16.343Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-reserving-gap-2026-12-03",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-reserving-gap-2026-12-03-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "fcfbbf829bac2bcdd4edf388dc5ac8be9d8df18a2efec7feebe6f094b0411a71",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "d8492f10c5024eeda12e382a66d1ab412c8aa1273f44efed27b8d92fecb1241f",
+        "criteria": [
+          {
+            "id": "cohorts-2-ultimateMinor",
+            "metricId": "cohorts-2-ultimateMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 6,
+            "description": "Match every registered cohorts.2.ultimateMinor reference observation with declared unit USD posted minor units or null"
+          },
+          {
+            "id": "cohorts-1-ultimateMinor",
+            "metricId": "cohorts-1-ultimateMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 4,
+            "description": "Match every registered cohorts.1.ultimateMinor reference observation with declared unit USD posted minor units or null"
+          },
+          {
+            "id": "cohorts-0-ultimateMinor",
+            "metricId": "cohorts-0-ultimateMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 2,
+            "description": "Match every registered cohorts.0.ultimateMinor reference observation with declared unit USD posted minor units or null"
+          },
+          {
+            "id": "cohorts-1-rawUltimateMinor",
+            "metricId": "cohorts-1-rawUltimateMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered cohorts.1.rawUltimateMinor reference observation with declared unit USD rational minor units or null"
+          },
+          {
+            "id": "cohorts-0-cumulativeMinor",
+            "metricId": "cohorts-0-cumulativeMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 2,
+            "description": "Match every registered cohorts.0.cumulativeMinor reference observation with declared unit USD cumulative minor units or null"
+          },
+          {
+            "id": "cohorts-0-incrementalMinor",
+            "metricId": "cohorts-0-incrementalMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered cohorts.0.incrementalMinor reference observation with declared unit USD signed incremental minor units or null"
+          },
+          {
+            "id": "totals-outstandingMinor",
+            "metricId": "totals-outstandingMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 2,
+            "description": "Match every registered totals.outstandingMinor reference observation with declared unit USD outstanding minor units or null"
+          },
+          {
+            "id": "totals-ibnrMinor",
+            "metricId": "totals-ibnrMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered totals.ibnrMinor reference observation with declared unit USD IBNR minor units or null"
+          },
+          {
+            "id": "factors-0-selectedFactor",
+            "metricId": "factors-0-selectedFactor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered factors.0.selectedFactor reference observation with declared unit dimensionless rational development factor"
+          },
+          {
+            "id": "factors-0-status",
+            "metricId": "factors-0-status",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 2,
+            "description": "Match every registered factors.0.status reference observation with declared unit tagged development factor availability"
+          },
+          {
+            "id": "factors-1-status",
+            "metricId": "factors-1-status",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered factors.1.status reference observation with declared unit tagged development factor availability"
+          },
+          {
+            "id": "cohorts-0-status",
+            "metricId": "cohorts-0-status",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered cohorts.0.status reference observation with declared unit tagged cohort availability"
+          },
+          {
+            "id": "computationStatus",
+            "metricId": "computationStatus",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered computationStatus reference observation with declared unit tagged reserving outcome"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cohorts-2-ultimateMinor",
+            "value": 6,
+            "unit": "comparisons",
+            "denominator": 6,
+            "interval": null
+          },
+          {
+            "id": "cohorts-1-ultimateMinor",
+            "value": 4,
+            "unit": "comparisons",
+            "denominator": 4,
+            "interval": null
+          },
+          {
+            "id": "cohorts-0-ultimateMinor",
+            "value": 2,
+            "unit": "comparisons",
+            "denominator": 2,
+            "interval": null
+          },
+          {
+            "id": "cohorts-1-rawUltimateMinor",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "cohorts-0-cumulativeMinor",
+            "value": 2,
+            "unit": "comparisons",
+            "denominator": 2,
+            "interval": null
+          },
+          {
+            "id": "cohorts-0-incrementalMinor",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "totals-outstandingMinor",
+            "value": 2,
+            "unit": "comparisons",
+            "denominator": 2,
+            "interval": null
+          },
+          {
+            "id": "totals-ibnrMinor",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "factors-0-selectedFactor",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "factors-0-status",
+            "value": 2,
+            "unit": "comparisons",
+            "denominator": 2,
+            "interval": null
+          },
+          {
+            "id": "factors-1-status",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "cohorts-0-status",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "computationStatus",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic model references. No full catalogue experiment, proof, privacy or financial-use decision."
+        ],
+        "artifacts": [
+          {
+            "role": "owner-reference-report",
+            "sha256": "32a41cc73cbab28677d1bb6af596bb8992a8f13033d863739f79c1f028d4081f"
+          }
+        ]
+      }
+    },
+    {
+      "id": "numerical-conformance-treasury-2026-12-03-result",
+      "profile": "treasury-2026-12-03",
+      "manifest": {
+        "manifestId": "b03c95b01dc194d329c13ca0bdc80b7385bf550643e530e9764ddbc849d69fb9",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "model-lp-treasury-cash-management",
+          "modelVersionId": "treasury-2026-12-03",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "owner-model-reference-driver",
+            "sha256": "33e7c83ba21ef9a919f339bcff99d06d67a631455ccfdab600733c3eac9e6a04",
+            "mediaType": "text/x-python",
+            "bytes": 8684
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "treasury-2026-12-03",
+          "parameters": {
+            "scope": "partial_numerical_conformance",
+            "producer": "gefi_quant.lp_treasury.lp_treasury",
+            "profile": "treasury-2026-12-03",
+            "fixtureSha256": "73d81992a3c160c95f8974b4fa9ba78e3b0367952b7f6c8c1a067e727a0b7554",
+            "protocolDigest": "d547cf140e1ce1157d9982d269c71592fed06ee375f1bd04f3827c5053ecd234",
+            "population": [
+              "aggregate-money-overflow",
+              "bank-outage-preserves-liability",
+              "counterparty-cap-rejects",
+              "delayed-distribution",
+              "feasible-leap-sweep",
+              "floor-rejects-sweep",
+              "ineligible-instrument",
+              "invalid-calendar-date",
+              "invalid-overcalled-commitment",
+              "locked-before-maturity",
+              "no-double-allocation",
+              "proof-required-blocked",
+              "proposal-forecast-truncated",
+              "reserve-unscheduled-commitment",
+              "reserved-before-settlement",
+              "restricted-is-not-cash",
+              "same-day-calls-first",
+              "same-day-receipts-first",
+              "zero-cash-no-obligation"
+            ],
+            "archivedObservationsSha256": "5aef585ffb6237441683696c2e710cda01db4397e5b310c2f680c5efb586f9e0",
+            "unitBinding": {
+              "inputPath": "",
+              "resultPath": "",
+              "experimentId": "GF-M90",
+              "algorithmVersion": "lp-treasury-1.0.0",
+              "unitlessOutcomes": {
+                "invalid-overcalled-commitment": {
+                  "errorCode": "CALLS_EXCEED_COMMITMENT",
+                  "field": "calls"
+                },
+                "invalid-calendar-date": {
+                  "errorCode": "INVALID_DATE",
+                  "field": "dueDate"
+                },
+                "aggregate-money-overflow": {
+                  "errorCode": "AMOUNT_RANGE",
+                  "field": "amountMinor"
+                },
+                "proof-required-blocked": {
+                  "model": "GF-M90",
+                  "modelVersion": "lp-treasury-1.0.0",
+                  "configurationSha256": "a21c30b4b8962773ffe2b9e867181b95f4f0a7eec3b8d740350a3b621fe28551",
+                  "experimentStatus": "not_run",
+                  "assurance": "unsupported_complete_workload",
+                  "sourceIdentityStatus": "caller_declared_not_registry_verified",
+                  "computationStatus": "blocked",
+                  "code": "UNSUPPORTED_CAPABILITY"
+                }
+              }
+            },
+            "completeObservationsSha256": "c8ab6839c3100197b3751c0db7f3b54deb33a782f8205705656df8ed9d87a43c",
+            "observationUnits": {
+              "acceptedProposalIds": "ordered feasible proposal IDs",
+              "proposalDecisions.0.accepted": "proposal feasibility flag",
+              "proposalDecisions.1.accepted": "proposal feasibility flag",
+              "proposalDecisions.0.reasons.0.code": "proposal rejection code",
+              "proposalDecisions.0.reasons.0.codes": "scenario constraint codes",
+              "scenarios.0.closingAssetsMinor": "USD minor units",
+              "scenarios.0.periods.0.accounts.cash.reservedMinor": "USD minor units",
+              "scenarios.0.periods.1.accounts.cash.freeMinor": "USD minor units",
+              "scenarios.0.periods.1.accounts.cash.reservedMinor": "USD minor units",
+              "scenarios.0.periods.1.counterpartyExposureMinor.bank": "USD minor units",
+              "scenarios.0.commitments.0.paidMinor": "USD minor units",
+              "scenarios.0.commitments.0.payableMinor": "USD minor units",
+              "scenarios.0.commitments.0.remainingUncalledMinor": "USD minor units",
+              "scenarios.0.forecastCoverage.reservedForUnforecastCallsMinor": "USD minor units",
+              "scenarios.0.maximumCallFundingGapMinor": "USD minor units",
+              "scenarios.0.firstUnmetObligation.gapMinor": "USD minor units",
+              "scenarios.0.firstUnmetObligation": "missed obligation or null",
+              "scenarios.0.feasible": "scenario feasibility flag",
+              "weightedScenarioShortfallShare": "supplied-scenario rational weight share",
+              "errorCode": "controlled outcome code",
+              "field": "input rejection field",
+              "computationStatus": "tagged treasury outcome",
+              "code": "capability status code"
+            }
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 120,
+            "memoryBytes": 1073741824,
+            "wallSeconds": 120,
+            "artifactBytes": 1048576,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-treasury-2026-12-03-receipt",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-treasury-2026-12-03",
+        "attemptId": "numerical-conformance-treasury-2026-12-03-attempt",
+        "manifestId": "b03c95b01dc194d329c13ca0bdc80b7385bf550643e530e9764ddbc849d69fb9",
+        "modelVersionId": "treasury-2026-12-03",
+        "artifact": {
+          "id": "owner-model-study-treasury-2026-12-03",
+          "sha256": "9956f9cde52d795290e0bee4d663b58e54b459e7ab58b090d082475b36792c2d",
+          "mediaType": "application/json",
+          "bytes": 305910
+        },
+        "createdAt": "2026-12-03T16:47:16.344Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-treasury-2026-12-03",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-treasury-2026-12-03-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "b03c95b01dc194d329c13ca0bdc80b7385bf550643e530e9764ddbc849d69fb9",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "977affc3d59588e6c020397b457ffc4131f221dbf594ee9ad64c2ee0609e41b8",
+        "criteria": [
+          {
+            "id": "acceptedProposalIds",
+            "metricId": "acceptedProposalIds",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 6,
+            "description": "Match every registered acceptedProposalIds reference observation with declared unit ordered feasible proposal IDs"
+          },
+          {
+            "id": "proposalDecisions-0-accepted",
+            "metricId": "proposalDecisions-0-accepted",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered proposalDecisions.0.accepted reference observation with declared unit proposal feasibility flag"
+          },
+          {
+            "id": "proposalDecisions-1-accepted",
+            "metricId": "proposalDecisions-1-accepted",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered proposalDecisions.1.accepted reference observation with declared unit proposal feasibility flag"
+          },
+          {
+            "id": "proposalDecisions-0-reasons-0-code",
+            "metricId": "proposalDecisions-0-reasons-0-code",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 2,
+            "description": "Match every registered proposalDecisions.0.reasons.0.code reference observation with declared unit proposal rejection code"
+          },
+          {
+            "id": "proposalDecisions-0-reasons-0-codes",
+            "metricId": "proposalDecisions-0-reasons-0-codes",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered proposalDecisions.0.reasons.0.codes reference observation with declared unit scenario constraint codes"
+          },
+          {
+            "id": "scenarios-0-closingAssetsMinor",
+            "metricId": "scenarios-0-closingAssetsMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 14,
+            "description": "Match every registered scenarios.0.closingAssetsMinor reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "scenarios-0-periods-0-accounts-cash-reservedMinor",
+            "metricId": "scenarios-0-periods-0-accounts-cash-reservedMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered scenarios.0.periods.0.accounts.cash.reservedMinor reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "scenarios-0-periods-1-accounts-cash-freeMinor",
+            "metricId": "scenarios-0-periods-1-accounts-cash-freeMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered scenarios.0.periods.1.accounts.cash.freeMinor reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "scenarios-0-periods-1-accounts-cash-reservedMinor",
+            "metricId": "scenarios-0-periods-1-accounts-cash-reservedMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered scenarios.0.periods.1.accounts.cash.reservedMinor reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "scenarios-0-periods-1-counterpartyExposureMinor-bank",
+            "metricId": "scenarios-0-periods-1-counterpartyExposureMinor-bank",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered scenarios.0.periods.1.counterpartyExposureMinor.bank reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "scenarios-0-commitments-0-paidMinor",
+            "metricId": "scenarios-0-commitments-0-paidMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered scenarios.0.commitments.0.paidMinor reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "scenarios-0-commitments-0-payableMinor",
+            "metricId": "scenarios-0-commitments-0-payableMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered scenarios.0.commitments.0.payableMinor reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "scenarios-0-commitments-0-remainingUncalledMinor",
+            "metricId": "scenarios-0-commitments-0-remainingUncalledMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered scenarios.0.commitments.0.remainingUncalledMinor reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "scenarios-0-forecastCoverage-reservedForUnforecastCallsMinor",
+            "metricId": "scenarios-0-forecastCoverage-reservedForUnforecastCallsMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered scenarios.0.forecastCoverage.reservedForUnforecastCallsMinor reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "scenarios-0-maximumCallFundingGapMinor",
+            "metricId": "scenarios-0-maximumCallFundingGapMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered scenarios.0.maximumCallFundingGapMinor reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "scenarios-0-firstUnmetObligation-gapMinor",
+            "metricId": "scenarios-0-firstUnmetObligation-gapMinor",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 5,
+            "description": "Match every registered scenarios.0.firstUnmetObligation.gapMinor reference observation with declared unit USD minor units"
+          },
+          {
+            "id": "scenarios-0-firstUnmetObligation",
+            "metricId": "scenarios-0-firstUnmetObligation",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered scenarios.0.firstUnmetObligation reference observation with declared unit missed obligation or null"
+          },
+          {
+            "id": "scenarios-0-feasible",
+            "metricId": "scenarios-0-feasible",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 5,
+            "description": "Match every registered scenarios.0.feasible reference observation with declared unit scenario feasibility flag"
+          },
+          {
+            "id": "weightedScenarioShortfallShare",
+            "metricId": "weightedScenarioShortfallShare",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered weightedScenarioShortfallShare reference observation with declared unit supplied-scenario rational weight share"
+          },
+          {
+            "id": "errorCode",
+            "metricId": "errorCode",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 3,
+            "description": "Match every registered errorCode reference observation with declared unit controlled outcome code"
+          },
+          {
+            "id": "field",
+            "metricId": "field",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 3,
+            "description": "Match every registered field reference observation with declared unit input rejection field"
+          },
+          {
+            "id": "computationStatus",
+            "metricId": "computationStatus",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered computationStatus reference observation with declared unit tagged treasury outcome"
+          },
+          {
+            "id": "code",
+            "metricId": "code",
+            "unit": "comparisons",
+            "operator": "eq",
+            "threshold": 1,
+            "description": "Match every registered code reference observation with declared unit capability status code"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "acceptedProposalIds",
+            "value": 6,
+            "unit": "comparisons",
+            "denominator": 6,
+            "interval": null
+          },
+          {
+            "id": "proposalDecisions-0-accepted",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "proposalDecisions-1-accepted",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "proposalDecisions-0-reasons-0-code",
+            "value": 2,
+            "unit": "comparisons",
+            "denominator": 2,
+            "interval": null
+          },
+          {
+            "id": "proposalDecisions-0-reasons-0-codes",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "scenarios-0-closingAssetsMinor",
+            "value": 14,
+            "unit": "comparisons",
+            "denominator": 14,
+            "interval": null
+          },
+          {
+            "id": "scenarios-0-periods-0-accounts-cash-reservedMinor",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "scenarios-0-periods-1-accounts-cash-freeMinor",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "scenarios-0-periods-1-accounts-cash-reservedMinor",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "scenarios-0-periods-1-counterpartyExposureMinor-bank",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "scenarios-0-commitments-0-paidMinor",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "scenarios-0-commitments-0-payableMinor",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "scenarios-0-commitments-0-remainingUncalledMinor",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "scenarios-0-forecastCoverage-reservedForUnforecastCallsMinor",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "scenarios-0-maximumCallFundingGapMinor",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "scenarios-0-firstUnmetObligation-gapMinor",
+            "value": 5,
+            "unit": "comparisons",
+            "denominator": 5,
+            "interval": null
+          },
+          {
+            "id": "scenarios-0-firstUnmetObligation",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "scenarios-0-feasible",
+            "value": 5,
+            "unit": "comparisons",
+            "denominator": 5,
+            "interval": null
+          },
+          {
+            "id": "weightedScenarioShortfallShare",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "errorCode",
+            "value": 3,
+            "unit": "comparisons",
+            "denominator": 3,
+            "interval": null
+          },
+          {
+            "id": "field",
+            "value": 3,
+            "unit": "comparisons",
+            "denominator": 3,
+            "interval": null
+          },
+          {
+            "id": "computationStatus",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          },
+          {
+            "id": "code",
+            "value": 1,
+            "unit": "comparisons",
+            "denominator": 1,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Public synthetic model references. No full catalogue experiment, proof, privacy or financial-use decision."
+        ],
+        "artifacts": [
+          {
+            "role": "owner-reference-report",
+            "sha256": "9956f9cde52d795290e0bee4d663b58e54b459e7ab58b090d082475b36792c2d"
+          }
+        ]
+      }
+    }
+  ],
+  "ownerQueue": {
+    "profile": "published-2026-12-02",
+    "manifest": {
+      "manifestId": "8b1666b118cecd04df3b542b3dd3dcf2fcada37e217123bf2bc12d69532dd962",
+      "body": {
+        "schemaVersion": "gefi.domain.v1",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "modelDefinitionId": "financial-fixture-owner-queue",
+        "modelVersionId": "owner-queue",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "engine": {
+          "id": "owner-replay-driver",
+          "sha256": "4c8e11d9af89963768f0feae1da7a75dfa7daf9c359b989c9914b06f3c8d6e3c",
+          "mediaType": "text/x-python",
+          "bytes": 14991
+        },
+        "datasets": [],
+        "transforms": [],
+        "numericalSemanticsId": "owner-queue",
+        "parameters": {
+          "scope": "partial_numerical_conformance",
+          "profile": "published-2026-12-02",
+          "caseDigest": "173a057bac42144b41f433e5f89212930b03ef3c626d5ce178b1e71b053d2ad2",
+          "ownerPublicationRevision": "64921054d169028af02de2ead59499532ef2ac88",
+          "historicalSourceRevision": "b2776483ac192326655159fa3f25f29ef13e4acf",
+          "ownerRecordDigest": "1451329dc881225c43abc636486cfd6cc9f182e0f6ba33195cc8984050afd9e3",
+          "algorithmVersion": "owner-queue-1.0.0",
+          "pythonVersion": "Python 3.12.16",
+          "components": 39,
+          "observations": 154
+        },
+        "policies": [
+          "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+        ],
+        "ceilings": {
+          "cpuSeconds": 600,
+          "memoryBytes": 2147483648,
+          "wallSeconds": 600,
+          "artifactBytes": 12582912,
+          "gpuCount": 0,
+          "spendingMicros": "0"
+        },
+        "requestedAssurance": "none"
+      }
+    },
+    "receipt": {
+      "id": "numerical-conformance-owner-queue-receipt",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "runId": "numerical-conformance-owner-queue",
+      "attemptId": "numerical-conformance-owner-queue-attempt",
+      "manifestId": "8b1666b118cecd04df3b542b3dd3dcf2fcada37e217123bf2bc12d69532dd962",
+      "modelVersionId": "owner-queue",
+      "artifact": {
+        "id": "owner-queue",
+        "sha256": "39795bd0e1e1c5c05690367849a6727c046332bac3a08e8a1e2833893410b1af",
+        "mediaType": "application/json",
+        "bytes": 33468
+      },
+      "createdAt": "2026-12-03T16:47:13.826Z"
+    },
+    "evidence": {
+      "schemaVersion": "gefi.domain.v1",
+      "experimentId": "numerical-conformance-owner-queue",
+      "experimentVersion": "v1",
+      "attemptId": "numerical-conformance-owner-queue-attempt",
+      "status": "passed",
+      "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+      "manifestId": "8b1666b118cecd04df3b542b3dd3dcf2fcada37e217123bf2bc12d69532dd962",
+      "parentAttemptId": null,
+      "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+      "dataVersions": [],
+      "configurationDigest": "fa6f052ebe309842577ce304a65ad085b0b12d13da1aa7cf0d58bef564656e3f",
+      "criteria": [
+        {
+          "id": "complete-owner-queue",
+          "metricId": "cases-passed",
+          "unit": "cases",
+          "operator": "eq",
+          "threshold": 154,
+          "description": "Replay every complete recorded owner observation"
+        },
+        {
+          "id": "complete-component-coverage",
+          "metricId": "components-replayed",
+          "unit": "components",
+          "operator": "eq",
+          "threshold": 39,
+          "description": "Cover every component in the versioned owner study"
+        }
+      ],
+      "metrics": [
+        {
+          "id": "cases-passed",
+          "value": 154,
+          "unit": "cases",
+          "denominator": 154,
+          "interval": null
+        },
+        {
+          "id": "components-replayed",
+          "value": 39,
+          "unit": "components",
+          "denominator": 39,
+          "interval": null
+        }
+      ],
+      "states": {
+        "computation": "passed",
+        "proof": "not_run",
+        "privacy": "not_run",
+        "review": "unreviewed"
+      },
+      "limitations": [
+        "Recorded public synthetic owner observations. Full catalogue experiments remain not_run."
+      ],
+      "artifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "39795bd0e1e1c5c05690367849a6727c046332bac3a08e8a1e2833893410b1af"
+        }
+      ]
+    }
+  },
+  "ownerStudies": [
+    {
+      "profile": "published-2026-12-02",
+      "manifest": {
+        "manifestId": "8b1666b118cecd04df3b542b3dd3dcf2fcada37e217123bf2bc12d69532dd962",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "financial-fixture-owner-queue",
+          "modelVersionId": "owner-queue",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "owner-replay-driver",
+            "sha256": "4c8e11d9af89963768f0feae1da7a75dfa7daf9c359b989c9914b06f3c8d6e3c",
+            "mediaType": "text/x-python",
+            "bytes": 14991
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "owner-queue",
+          "parameters": {
+            "scope": "partial_numerical_conformance",
+            "profile": "published-2026-12-02",
+            "caseDigest": "173a057bac42144b41f433e5f89212930b03ef3c626d5ce178b1e71b053d2ad2",
+            "ownerPublicationRevision": "64921054d169028af02de2ead59499532ef2ac88",
+            "historicalSourceRevision": "b2776483ac192326655159fa3f25f29ef13e4acf",
+            "ownerRecordDigest": "1451329dc881225c43abc636486cfd6cc9f182e0f6ba33195cc8984050afd9e3",
+            "algorithmVersion": "owner-queue-1.0.0",
+            "pythonVersion": "Python 3.12.16",
+            "components": 39,
+            "observations": 154
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 12582912,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-owner-queue-receipt",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-owner-queue",
+        "attemptId": "numerical-conformance-owner-queue-attempt",
+        "manifestId": "8b1666b118cecd04df3b542b3dd3dcf2fcada37e217123bf2bc12d69532dd962",
+        "modelVersionId": "owner-queue",
+        "artifact": {
+          "id": "owner-queue",
+          "sha256": "39795bd0e1e1c5c05690367849a6727c046332bac3a08e8a1e2833893410b1af",
+          "mediaType": "application/json",
+          "bytes": 33468
+        },
+        "createdAt": "2026-12-03T16:47:13.826Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-owner-queue",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-owner-queue-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "8b1666b118cecd04df3b542b3dd3dcf2fcada37e217123bf2bc12d69532dd962",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "fa6f052ebe309842577ce304a65ad085b0b12d13da1aa7cf0d58bef564656e3f",
+        "criteria": [
+          {
+            "id": "complete-owner-queue",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "eq",
+            "threshold": 154,
+            "description": "Replay every complete recorded owner observation"
+          },
+          {
+            "id": "complete-component-coverage",
+            "metricId": "components-replayed",
+            "unit": "components",
+            "operator": "eq",
+            "threshold": 39,
+            "description": "Cover every component in the versioned owner study"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 154,
+            "unit": "cases",
+            "denominator": 154,
+            "interval": null
+          },
+          {
+            "id": "components-replayed",
+            "value": 39,
+            "unit": "components",
+            "denominator": 39,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Recorded public synthetic owner observations. Full catalogue experiments remain not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "39795bd0e1e1c5c05690367849a6727c046332bac3a08e8a1e2833893410b1af"
+          }
+        ]
+      }
+    },
+    {
+      "profile": "extended-2026-12-03",
+      "manifest": {
+        "manifestId": "f90dae3d38c69dd4bf5f64c95029b921a387bf1031c83e991f2197b132e06096",
+        "body": {
+          "schemaVersion": "gefi.domain.v1",
+          "scope": {
+            "tenantId": "synthetic",
+            "projectId": "financial-conformance"
+          },
+          "modelDefinitionId": "financial-fixture-owner-queue",
+          "modelVersionId": "owner-queue-extended-2026-12-03",
+          "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+          "sourceDigest": "bd5919d6354ab032b9eeb8db2adbdac4bc4b077d0ab4bf5095a2d2935f272262",
+          "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+          "engine": {
+            "id": "owner-replay-driver",
+            "sha256": "4c8e11d9af89963768f0feae1da7a75dfa7daf9c359b989c9914b06f3c8d6e3c",
+            "mediaType": "text/x-python",
+            "bytes": 14991
+          },
+          "datasets": [],
+          "transforms": [],
+          "numericalSemanticsId": "owner-queue-extended-2026-12-03",
+          "parameters": {
+            "scope": "partial_numerical_conformance",
+            "profile": "extended-2026-12-03",
+            "caseDigest": "edabfea3cff13bd2257581cc5e57e2de1c0a58a5adf51784e6f38e223eda2e54",
+            "ownerPublicationRevision": "c92e20046f1aad5a451a8cebe81a0ac5df9cd86e",
+            "historicalSourceRevision": "a25f05ea1e6ff3cd57158bbc28670528128cb517",
+            "ownerRecordDigest": "3e7cf77cab50df5ac0fbfc72e7b34f4f90b759cc0f3a8965949d6f4261329ac2",
+            "algorithmVersion": "owner-queue-1.0.0",
+            "pythonVersion": "Python 3.12.16",
+            "components": 44,
+            "observations": 194
+          },
+          "policies": [
+            "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+          ],
+          "ceilings": {
+            "cpuSeconds": 600,
+            "memoryBytes": 2147483648,
+            "wallSeconds": 600,
+            "artifactBytes": 12582912,
+            "gpuCount": 0,
+            "spendingMicros": "0"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "receipt": {
+        "id": "numerical-conformance-owner-queue-extended-2026-12-03-receipt",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "runId": "numerical-conformance-owner-queue-extended-2026-12-03",
+        "attemptId": "numerical-conformance-owner-queue-extended-2026-12-03-attempt",
+        "manifestId": "f90dae3d38c69dd4bf5f64c95029b921a387bf1031c83e991f2197b132e06096",
+        "modelVersionId": "owner-queue-extended-2026-12-03",
+        "artifact": {
+          "id": "owner-queue-extended-2026-12-03",
+          "sha256": "e4dddad313a51c3f41f2b4d856ca6387f1ce297375db87eb8f44ca40df8799d3",
+          "mediaType": "application/json",
+          "bytes": 2329345
+        },
+        "createdAt": "2026-12-03T16:47:16.120Z"
+      },
+      "evidence": {
+        "schemaVersion": "gefi.domain.v1",
+        "experimentId": "numerical-conformance-owner-queue-extended-2026-12-03",
+        "experimentVersion": "v1",
+        "attemptId": "numerical-conformance-owner-queue-extended-2026-12-03-attempt",
+        "status": "passed",
+        "sourceRevision": "9b35153695346647c15f92bd8e31651afc164808",
+        "manifestId": "f90dae3d38c69dd4bf5f64c95029b921a387bf1031c83e991f2197b132e06096",
+        "parentAttemptId": null,
+        "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+        "dataVersions": [],
+        "configurationDigest": "fb49d045872234eb5768755bb2e3a9f8831308887afa9446a3cffb6a3059acf7",
+        "criteria": [
+          {
+            "id": "complete-owner-queue",
+            "metricId": "cases-passed",
+            "unit": "cases",
+            "operator": "eq",
+            "threshold": 194,
+            "description": "Replay every complete recorded owner observation"
+          },
+          {
+            "id": "complete-component-coverage",
+            "metricId": "components-replayed",
+            "unit": "components",
+            "operator": "eq",
+            "threshold": 44,
+            "description": "Cover every component in the versioned owner study"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "cases-passed",
+            "value": 194,
+            "unit": "cases",
+            "denominator": 194,
+            "interval": null
+          },
+          {
+            "id": "components-replayed",
+            "value": 44,
+            "unit": "components",
+            "denominator": 44,
+            "interval": null
+          }
+        ],
+        "states": {
+          "computation": "passed",
+          "proof": "not_run",
+          "privacy": "not_run",
+          "review": "unreviewed"
+        },
+        "limitations": [
+          "Recorded public synthetic owner observations. Full catalogue experiments remain not_run."
+        ],
+        "artifacts": [
+          {
+            "role": "numerical-conformance-report",
+            "sha256": "e4dddad313a51c3f41f2b4d856ca6387f1ce297375db87eb8f44ca40df8799d3"
+          }
+        ]
+      }
+    }
+  ]
+}
