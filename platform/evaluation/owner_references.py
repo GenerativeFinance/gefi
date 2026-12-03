@@ -154,6 +154,7 @@ def main():
         raise ValueError("reference receipt needs a clean source checkout")
     revision = git("rev-parse", "HEAD").decode().strip()
     source_tree = git("ls-tree", "-r", "HEAD", "--", "evaluation", "services/quant-engine")
+    from black_variance_curve_reference import run_black_variance_curve_reference
     from liquidity_reference import run_liquidity_reference
     from portfolio_optimiser_reference import run_portfolio_reference
     from quote_iv_reference import run_quote_iv_reference
@@ -161,7 +162,7 @@ def main():
     from risk_parity_reference import run_risk_parity_reference
 
     results = [run_profile(name) for name in PROFILES] + [
-        run_quote_iv_reference(),
+        run_quote_iv_reference(), run_black_variance_curve_reference(),
         run_portfolio_reference(), run_liquidity_reference(), run_risk_parity_reference(), run_reserving_reference(),
     ]
     with args.output.open("x") as file:

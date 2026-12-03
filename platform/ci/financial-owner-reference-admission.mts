@@ -9,6 +9,7 @@ import {
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 import plans from "./financial-owner-reference-plans.json";
 import { validateQuoteReference } from "./quote-iv-reference-admission.mts";
+import { validateVarianceCurveReference, withoutCurveExecutionTiming } from "./variance-curve-reference-admission.mts";
 
 const role = "owner-reference-report";
 type Plan = typeof plans[number];
@@ -27,7 +28,7 @@ function validateFrozenStudyUnits(plan: Plan, profile: Profile) {
   if (!binding) return;
   const { inputPath, resultPath, experimentId, algorithmVersion, unitlessOutcomes } = binding;
   if (profile.archived_observations_sha256 !== plan.archivedObservationsSha256 || profile.experiment_id !== experimentId
-      || (inputPath !== "" && inputPath !== "/market") || resultPath !== "") {
+      || (inputPath !== "" && inputPath !== "/market" && inputPath !== "/quoteArtifact") || resultPath !== "") {
     throw new Error("owner_reference_model_binding_mismatch");
   }
   for (const { id, input, observed } of profile.observations) {
@@ -36,7 +37,8 @@ function validateFrozenStudyUnits(plan: Plan, profile: Profile) {
     const unitless = Object.entries(unitlessOutcomes).find(([caseId]) => caseId === id)?.[1];
     if (unitless) {
       const fields = Object.entries(unitless);
-      if (Object.keys(observed).length !== fields.length || fields.some(([key, expected]) => observed[key] !== expected)) {
+      const outcome = plan.comparisonPolicy?.kind === "timed_variance_curve" ? withoutCurveExecutionTiming(observed) : observed;
+      if (Object.keys(outcome).length !== fields.length || fields.some(([key, expected]) => outcome[key] !== expected)) {
         throw new Error("owner_reference_unitless_outcome_mismatch");
       }
       continue;
@@ -67,7 +69,10 @@ export function validateOwnerReferenceReport(raw: unknown, sourceRevision: strin
       throw new Error("owner_reference_case_coverage");
     }
     validateFrozenStudyUnits(plan, profile);
-    if (plan.comparisonPolicy) profile = { ...profile, ...validateQuoteReference(profile, plan) };
+    if (plan.comparisonPolicy) {
+      const validate = plan.comparisonPolicy.kind === "timed_variance_curve" ? validateVarianceCurveReference : validateQuoteReference;
+      profile = { ...profile, ...validate(profile, plan) };
+    }
     const checks = Object.entries(plan.metrics);
     if (!profile.metrics || Object.keys(profile.metrics).length !== checks.length || checks.some(([name, criterion]) => {
       const observed = profile.metrics[name];

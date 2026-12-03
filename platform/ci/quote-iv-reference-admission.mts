@@ -1,29 +1,12 @@
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { canonical } from "../packages/schemas/src/domain/common.ts";
-
-type Check = { path: string; expected: unknown; absoluteTolerance?: number };
-type QuoteCase = { id: string; input: unknown; reference: string; checks: Check[] };
-type Observation = QuoteCase & { observed: Record<string, unknown>; inputUnchanged: boolean };
-type Runtime = { python: string; implementation: string; os: string; libc: string[] };
-type ComparisonPolicy = {
-  archivedDifferencesSha256: string;
-  numericComparisons: number;
-  absoluteTolerances: Record<string, number>;
-};
+import {
+  validateComparedReference, type ComparedProfile, type ComparisonPins,
+} from "./compared-reference-admission.mts";
 
 const diagnostics = [
   "impliedVolatility", "candidateImpliedVolatility", "reconstructedPrice", "priceResidual",
   "vegaPerAnnualizedVolatility", "linearizedHalfSpreadVolatility",
 ];
-
-function readPinned<T>(suffix: string, sha256: string): T {
-  const bytes = readFileSync(new URL(
-    `../services/quant-engine/tests/reference_studies/quote-iv-2026-12-03-${suffix}.json`, import.meta.url,
-  ));
-  if (createHash("sha256").update(bytes).digest("hex") !== sha256) throw new Error("quote_reference_archive_mismatch");
-  return JSON.parse(bytes.toString("utf8"));
-}
 
 function numericField(value: unknown): string | null {
   if (value === null) return null;
@@ -68,64 +51,7 @@ function stableQuoteOutcome(observed: Record<string, unknown>) {
   }) };
 }
 
-function atPath(observed: unknown, path: string): unknown {
-  return path.split(".").reduce<unknown>((value, key) => {
-    if (value === null || typeof value !== "object" || !Object.hasOwn(value, key)) {
-      throw new Error("quote_reference_missing_observation");
-    }
-    return (value as Record<string, unknown>)[key];
-  }, observed);
-}
-
-export function validateQuoteReference(profile: {
-  observations: unknown[];
-  archived_differences_sha256?: string;
-  replay_runtime?: Runtime;
-}, pins: { fixtureSha256: string; archivedObservationsSha256: string; comparisonPolicy: ComparisonPolicy }) {
-  const policy = pins.comparisonPolicy;
-  const runtime = profile.replay_runtime;
-  if (profile.archived_differences_sha256 !== policy.archivedDifferencesSha256 || !runtime ||
-      runtime.implementation !== "CPython" || typeof runtime.python !== "string" || !runtime.python ||
-      typeof runtime.os !== "string" || !runtime.os || !Array.isArray(runtime.libc) || runtime.libc.length !== 2 ||
-      runtime.libc.some(value => typeof value !== "string")) throw new Error("quote_reference_runtime_or_archive");
-  const fixture = readPinned<{ cases: QuoteCase[] }>("inputs", pins.fixtureSha256);
-  const archive = readPinned<{ sourceRevision: string; python: string; os: string; cases: Observation[] }>(
-    "observed", pins.archivedObservationsSha256,
-  );
-  const observations = new Map((profile.observations as Observation[]).map(row => [row.id, row]));
-  const archivedCases = new Map(archive.cases.map(row => [row.id, row.observed]));
-  const numericDifferences = [];
-  for (const expectedCase of fixture.cases) {
-    const current = observations.get(expectedCase.id);
-    if (!current) throw new Error("quote_reference_case_binding");
-    const { observed, inputUnchanged, ...reference } = current;
-    if (inputUnchanged !== true || canonical(reference) !== canonical(expectedCase)) {
-      throw new Error("quote_reference_case_binding");
-    }
-    for (const { path, expected, absoluteTolerance } of expectedCase.checks) {
-      const actual = atPath(observed, path);
-      if (absoluteTolerance !== undefined && absoluteTolerance !== policy.absoluteTolerances[path]) {
-        throw new Error("quote_reference_tolerance_policy");
-      }
-      if (typeof expected === "number") {
-        const tolerance = absoluteTolerance ?? 0;
-        if (typeof actual !== "number" || !Number.isFinite(actual) || Math.abs(actual - expected) > tolerance) {
-          throw new Error("quote_reference_numeric_tolerance");
-        }
-        numericDifferences.push({ caseId: current.id, path, expected, observed: actual,
-          observedMinusExpected: actual - expected || 0, absoluteTolerance: tolerance });
-      } else if (canonical(actual) !== canonical(expected)) {
-        throw new Error("quote_reference_exact_observation");
-      }
-    }
-    const archived = archivedCases.get(current.id);
-    if (!archived || canonical(stableQuoteOutcome(observed)) !== canonical(stableQuoteOutcome(archived))) {
-      throw new Error("quote_reference_control_outcome");
-    }
-  }
-  if (numericDifferences.length !== policy.numericComparisons) throw new Error("quote_reference_numeric_coverage");
-  return {
-    archived_runtime: { source_revision: archive.sourceRevision, python: archive.python, os: archive.os },
-    numeric_differences: numericDifferences,
-  };
+export function validateQuoteReference(profile: ComparedProfile, pins: ComparisonPins) {
+  return validateComparedReference(profile, pins, "quote", (observed, archived) =>
+    canonical(stableQuoteOutcome(observed)) === canonical(stableQuoteOutcome(archived)));
 }

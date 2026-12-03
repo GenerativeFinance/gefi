@@ -104,6 +104,49 @@ test("rejects substituted quote criteria, unit labels and solver conditioning", 
   assert.throws(() => validateOwnerReferenceReport(report, source), /quote_reference_exact_observation|quote_reference_control_outcome/);
 });
 
+test("admits a fresh curve execution with exact definition and separately retained timing", () => {
+  const report = envelope();
+  const profile = report.profiles.find(row => row.profile === "black-variance-curve-2026-12-03")!;
+  const sample = profile.observations.find(row => row.id === "known-constant-volatility")!;
+  const observed = sample.observed!;
+  observed.measuredRuntimeSeconds = 0.125;
+  observed.executionArtifactSha256 = "a".repeat(64);
+  const admitted = validateOwnerReferenceReport(report, source).find(row => row.profile === profile.profile)!;
+  assert.equal(admitted.observations.length, 19);
+  assert.equal(admitted.numeric_differences?.length, 17);
+  assert.equal(admitted.observations.find(row => row.id === sample.id)!.observed!.measuredRuntimeSeconds, 0.125);
+  assert.equal(admitted.observations.find(row => row.id === sample.id)!.observed!.executionArtifactSha256, "a".repeat(64));
+
+  const unitContext = sample.input!.quoteArtifact as Record<string, unknown>;
+  unitContext.minorDigits = 3;
+  assert.throws(() => validateOwnerReferenceReport(report, source), /numerical_unit_mismatch/);
+  unitContext.minorDigits = 2;
+
+  const rejected = profile.observations.find(row => row.id === "inconsistent-term-market-rejected")!;
+  rejected.observed!.curve = rejected.observed!.candidateCurve;
+  assert.throws(() => validateOwnerReferenceReport(report, source), /variance_curve_reference_exact_observation|variance_curve_reference_candidate_only/);
+});
+
+test("rejects fabricated curve quote replay differences and missing blocked-execution timing", () => {
+  const report = envelope();
+  const profile = report.profiles.find(row => row.profile === "black-variance-curve-2026-12-03")!;
+  const sample = profile.observations.find(row => row.id === "known-constant-volatility")!;
+  const quote = sample.input!.quoteArtifact as { quotes: { reconstructedPrice: number }[] };
+  const archived = quote.quotes[0].reconstructedPrice;
+  const replayed = archived + 1e-12;
+  const replay = { path: "quoteArtifact.quotes.0.reconstructedPrice", archived, replayed,
+    difference: archived - replayed, absoluteTolerance: 2e-10 };
+  sample.observed!.quoteArtifactReplayDifferences = [replay];
+  assert.doesNotThrow(() => validateOwnerReferenceReport(report, source));
+  replay.absoluteTolerance = 1;
+  assert.throws(() => validateOwnerReferenceReport(report, source), /variance_curve_reference_quote_tolerance/);
+  replay.absoluteTolerance = 2e-10;
+
+  const blocked = profile.observations.find(row => row.id === "unsupported-proof")!;
+  delete blocked.observed!.measuredRuntimeSeconds;
+  assert.throws(() => validateOwnerReferenceReport(report, source), /variance_curve_reference_execution_identity/);
+});
+
 test("allows only the registered controlled outcome when result units are unavailable", () => {
   const report = envelope();
   const liquidity = report.profiles.find(profile => profile.profile === "liquidity-2026-12-03")!;
