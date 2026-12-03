@@ -1,0 +1,276 @@
+import Form from "next/form";
+import Link from "next/link";
+import { Shell } from "@/components/m8/shell";
+import { StatePanel } from "@/components/m8/state-panel";
+import {
+  criterionLabels,
+  ownerEvaluation,
+  profileLabels,
+} from "@/lib/m8/owner-evaluation";
+import styles from "./owner-reference.module.css";
+
+export const metadata = { title: "Recorded financial validation — GeFi" };
+const route = "/evaluation/owner-reference";
+
+function recordedValue(value: unknown) {
+  if (value === undefined) return "See the original receipt";
+  return typeof value === "string" ? value : JSON.stringify(value, null, 2);
+}
+
+export default async function OwnerReference({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    profile?: string | string[];
+    observation?: string | string[];
+  }>;
+}) {
+  const { profile, observation } = await searchParams;
+  const study = ownerEvaluation.profiles.find(
+    (item) => item.profile === (profile ?? ownerEvaluation.profiles[0].profile),
+  );
+  const selected = study?.observations.find(
+    (item) => item.id === (observation ?? study.observations[0].id),
+  );
+  const source =
+    "https://github.com/GenerativeFinance/gefi/blob/" +
+    ownerEvaluation.source_revision +
+    "/platform";
+  return (
+    <Shell
+      active="eval"
+      crumbs={["Evaluation", "Recorded financial validation"]}
+      axes={[
+        { icon: "db", label: "Data", value: "Public synthetic fixtures" },
+        { icon: "cpu", label: "Compute", value: "Recorded owner observations" },
+        {
+          icon: "shield",
+          label: "Verification",
+          value: "Financial reference checks",
+        },
+        { icon: "flag", label: "Environment", value: "Research" },
+      ]}
+    >
+      <div className="ph">
+        <div>
+          <h1>Recorded financial validation</h1>
+          <p>
+            Inspect published reference checks against frozen cash-flow and
+            venture-portfolio examples.
+          </p>
+        </div>
+      </div>
+      <nav aria-label="Reference studies" className="card row">
+        {ownerEvaluation.profiles.map((item) => (
+          <Link
+            key={item.profile}
+            className="btn"
+            aria-current={study === item ? "page" : undefined}
+            href={{ pathname: route, query: { profile: item.profile } }}
+          >
+            {profileLabels[item.profile] ?? item.profile}
+          </Link>
+        ))}
+      </nav>
+      {study ? (
+        <>
+          <section className="card col" aria-label="Recorded study summary">
+            <h2>{profileLabels[study.profile] ?? study.profile}</h2>
+            <dl className="kvs">
+              <dt>Numerical reference study</dt>
+              <dd>{study.status.replaceAll("_", " ")}</dd>
+              <dt>Full model experiment</dt>
+              <dd>{study.experiment_status.replaceAll("_", " ")}</dd>
+              <dt>Proof</dt>
+              <dd>{study.proof_status.replaceAll("_", " ")}</dd>
+              <dt>Privacy</dt>
+              <dd>{study.privacy_status.replaceAll("_", " ")}</dd>
+              <dt>Reference cases</dt>
+              <dd>
+                {study.protocol.splits.test.length} tested ·{" "}
+                {study.protocol.excluded.length} excluded
+              </dd>
+              <dt>Horizon</dt>
+              <dd>{study.horizon}</dd>
+              <dt>Baseline</dt>
+              <dd>
+                <code>{study.baseline_id}</code>
+              </dd>
+              <dt>Cost basis</dt>
+              <dd>{study.cost_basis}</dd>
+              <dt>Uncertainty</dt>
+              <dd>Unavailable for these reference checks</dd>
+              <dt>Method</dt>
+              <dd>{study.design}</dd>
+            </dl>
+            <div
+              className="tw"
+              tabIndex={0}
+              role="region"
+              aria-label="Reference check coverage"
+            >
+              <table className={"tbl " + styles.coverage}>
+                <caption>
+                  Matched observations and tested samples by criterion
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Criterion</th>
+                    <th scope="col">Units</th>
+                    <th scope="col">Matched</th>
+                    <th scope="col">Tested</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(study.metrics).map(([id, metric]) => (
+                    <tr key={id}>
+                      <th scope="row">{criterionLabels[id] ?? id}</th>
+                      <td>{metric.unit}</td>
+                      <td>{metric.matched}</td>
+                      <td>{metric.denominator}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section className="card col" aria-label="Recorded case evidence">
+            <Form
+              key={study.profile + "/" + (selected?.id ?? "")}
+              className="row"
+              action={route}
+            >
+              <input type="hidden" name="profile" value={study.profile} />
+              <label className="col">
+                Reference case
+                <select
+                  className="btn"
+                  name="observation"
+                  defaultValue={selected?.id ?? ""}
+                  required
+                >
+                  {!selected && (
+                    <option value="" disabled>
+                      Select a case
+                    </option>
+                  )}
+                  {study.observations.map((item) => (
+                    <option key={item.id}>{item.id}</option>
+                  ))}
+                </select>
+              </label>
+              <button className="btn p">Read case</button>
+            </Form>
+            {selected ? (
+              <>
+                <h2>{selected.id}</h2>
+                <p>
+                  Information cutoff (UTC) ·{" "}
+                  <time dateTime={selected.information_cutoff}>
+                    {selected.information_cutoff}
+                  </time>
+                </p>
+                <div
+                  className={"col " + styles.caseValues}
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Case values against baseline"
+                >
+                  {Object.entries(selected.criteria).map(([id, item], index) =>
+                    item.expected === undefined && item.actual === undefined ? (
+                      <p key={id}>
+                        {criterionLabels[id] ?? id} ·{" "}
+                        {item.matches ? "Matched" : "Mismatch"}
+                      </p>
+                    ) : (
+                      <details key={id} open={index === 0}>
+                        <summary>
+                          {criterionLabels[id] ?? id} ·{" "}
+                          {item.matches ? "Matched" : "Mismatch"}
+                        </summary>
+                        <dl className={"g2 " + styles.values}>
+                          <div>
+                            <dt>Expected</dt>
+                            <dd>
+                              <pre className="wrap-json">
+                                {recordedValue(item.expected)}
+                              </pre>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Observed</dt>
+                            <dd>
+                              <pre className="wrap-json">
+                                {recordedValue(item.actual)}
+                              </pre>
+                            </dd>
+                          </div>
+                        </dl>
+                      </details>
+                    ),
+                  )}
+                </div>
+              </>
+            ) : (
+              <StatePanel title="Reference case unavailable" tone="warning">
+                Select an available case to see its recorded result.
+              </StatePanel>
+            )}
+          </section>
+          <details className="card">
+            <summary>Source and method details</summary>
+            <dl className="kvs">
+              <dt>Producer</dt>
+              <dd>
+                <a href={source + "/evaluation/owner_references.py"}>
+                  <code>{study.producer}</code>
+                </a>
+              </dd>
+              <dt>Input fixture</dt>
+              <dd>
+                <a
+                  href={
+                    source + "/services/quant-engine/tests/" + study.fixture
+                  }
+                >
+                  {study.fixture}
+                </a>
+                <br />
+                <code>{study.fixture_sha256}</code>
+              </dd>
+              <dt>Source revision</dt>
+              <dd>
+                <code>{ownerEvaluation.source_revision}</code>
+              </dd>
+              <dt>Source tree digest</dt>
+              <dd>
+                <code>{ownerEvaluation.source_tree_sha256}</code>
+              </dd>
+              <dt>Original receipt digest</dt>
+              <dd>
+                <code>{ownerEvaluation.receipt_sha256}</code>
+              </dd>
+              <dt>Protocol digest</dt>
+              <dd>
+                <code>{study.protocol.protocol_digest}</code>
+              </dd>
+              <dt>Runtime</dt>
+              <dd>Python {ownerEvaluation.python_version}</dd>
+            </dl>
+          </details>
+        </>
+      ) : (
+        <StatePanel
+          title="Reference study unavailable"
+          tone="warning"
+          action={{ href: route, label: "Open the default study" }}
+        >
+          Choose a published reference study.
+        </StatePanel>
+      )}
+      <Link className="btn" href="/evaluation">
+        Back to Evaluation
+      </Link>
+    </Shell>
+  );
+}

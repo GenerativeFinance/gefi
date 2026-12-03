@@ -1,0 +1,829 @@
+{
+  "source_revision": "53fe1fe870323a172b6d1e00479d63f8dc7997a5",
+  "source_tree_sha256": "896d45b8f85e1f13e674cb0b36c8d6a9152e3313134b4dbc870f4ca78114f236",
+  "receipt_sha256": "086555ea721cd6522a50050b61a1ec56f3b11929c676b555466d41894489056f",
+  "python_version": "3.9.6",
+  "profiles": [
+    {
+      "profile": "cash-owner-reference",
+      "version": "v1",
+      "scope": "public_synthetic_reference",
+      "status": "passed",
+      "experiment_status": "not_run",
+      "proof_status": "not_run",
+      "privacy_status": "not_run",
+      "producer": "gefi_quant.cash_artifact.cash_flow_artifact",
+      "fixture": "cash-artifact-producer-fixtures.json",
+      "fixture_sha256": "9f4048965ca6bb3b7b2f5dd323de90cb5390f499937c371f6e6d2df9177a861f",
+      "baseline_id": "session03-independent-cash-hand-reference",
+      "cost_basis": "Explicit forecast receipts, payments and dated events from owner inputs.",
+      "horizon": "Owner-declared calendar month periods",
+      "design": "Frozen public reference cases with no fit or blind holdout.",
+      "protocol": {
+        "protocol_digest": "3ae8b4272c335623126a25367f03f3ccfff4f140304e828199cde1b784f3d550",
+        "splits": {
+          "train": [],
+          "validation": [],
+          "test": [
+            "cash-generating",
+            "constant-burn",
+            "delayed-collection",
+            "funding-scenario",
+            "growth-differs-from-static",
+            "half-even-lower",
+            "half-even-upper",
+            "intra-month-breach-recovery",
+            "large-exact-money",
+            "minus-one-hundred-percent-growth",
+            "plus-one-hundred-percent-growth",
+            "same-day-netting",
+            "threshold-equality-not-breach",
+            "zero-burn-zero-cash",
+            "leap-year"
+          ]
+        },
+        "excluded": []
+      },
+      "metrics": {
+        "period-balances": {
+          "unit": "USD minor units",
+          "matched": 15,
+          "denominator": 15
+        },
+        "cash-crossing-and-runway-tags": {
+          "unit": "UTC dates and state tags",
+          "matched": 15,
+          "denominator": 15
+        },
+        "pending-receipt-balance": {
+          "unit": "USD minor units",
+          "matched": 15,
+          "denominator": 15
+        },
+        "complete-owner-artifact": {
+          "unit": "exact serialized values",
+          "matched": 15,
+          "denominator": 15
+        }
+      },
+      "observations": [
+        {
+          "id": "constant-burn",
+          "information_cutoff": "2026-01-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "7000",
+                "4000",
+                "1000",
+                "-2000"
+              ],
+              "expected": [
+                "7000",
+                "4000",
+                "1000",
+                "-2000"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": "2026-04-30",
+                "zeroDate": "2026-04-30",
+                "staticStatus": "finite"
+              },
+              "expected": {
+                "thresholdDate": "2026-04-30",
+                "zeroDate": "2026-04-30",
+                "staticStatus": "finite"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "0",
+              "expected": "0",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "threshold-equality-not-breach",
+          "information_cutoff": "2026-01-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "7000",
+                "4000",
+                "1000",
+                "-2000"
+              ],
+              "expected": [
+                "7000",
+                "4000",
+                "1000",
+                "-2000"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": "2026-03-31",
+                "zeroDate": "2026-04-30",
+                "staticStatus": "finite"
+              },
+              "expected": {
+                "thresholdDate": "2026-03-31",
+                "zeroDate": "2026-04-30",
+                "staticStatus": "finite"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "0",
+              "expected": "0",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "growth-differs-from-static",
+          "information_cutoff": "2026-01-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "3000",
+                "2000",
+                "2500",
+                "5250"
+              ],
+              "expected": [
+                "3000",
+                "2000",
+                "2500",
+                "5250"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": null,
+                "zeroDate": null,
+                "staticStatus": "finite"
+              },
+              "expected": {
+                "thresholdDate": null,
+                "zeroDate": null,
+                "staticStatus": "finite"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "0",
+              "expected": "0",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "delayed-collection",
+          "information_cutoff": "2026-01-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "2000",
+                "3000",
+                "4000"
+              ],
+              "expected": [
+                "2000",
+                "3000",
+                "4000"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": "2026-01-31",
+                "zeroDate": null,
+                "staticStatus": "unbounded"
+              },
+              "expected": {
+                "thresholdDate": "2026-01-31",
+                "zeroDate": null,
+                "staticStatus": "unbounded"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "5000",
+              "expected": "5000",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "cash-generating",
+          "information_cutoff": "2026-01-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "600",
+                "700",
+                "800"
+              ],
+              "expected": [
+                "600",
+                "700",
+                "800"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": null,
+                "zeroDate": null,
+                "staticStatus": "unbounded"
+              },
+              "expected": {
+                "thresholdDate": null,
+                "zeroDate": null,
+                "staticStatus": "unbounded"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "0",
+              "expected": "0",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "zero-burn-zero-cash",
+          "information_cutoff": "2026-01-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "0",
+                "0"
+              ],
+              "expected": [
+                "0",
+                "0"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": null,
+                "zeroDate": "2026-01-01",
+                "staticStatus": "unbounded"
+              },
+              "expected": {
+                "thresholdDate": null,
+                "zeroDate": "2026-01-01",
+                "staticStatus": "unbounded"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "0",
+              "expected": "0",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "half-even-upper",
+          "information_cutoff": "2026-01-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "1",
+                "3",
+                "6"
+              ],
+              "expected": [
+                "1",
+                "3",
+                "6"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": null,
+                "zeroDate": "2026-01-01",
+                "staticStatus": "unbounded"
+              },
+              "expected": {
+                "thresholdDate": null,
+                "zeroDate": "2026-01-01",
+                "staticStatus": "unbounded"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "0",
+              "expected": "0",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "half-even-lower",
+          "information_cutoff": "2026-01-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "2",
+                "4",
+                "6"
+              ],
+              "expected": [
+                "2",
+                "4",
+                "6"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": null,
+                "zeroDate": "2026-01-01",
+                "staticStatus": "unbounded"
+              },
+              "expected": {
+                "thresholdDate": null,
+                "zeroDate": "2026-01-01",
+                "staticStatus": "unbounded"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "0",
+              "expected": "0",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "minus-one-hundred-percent-growth",
+          "information_cutoff": "2026-01-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "400",
+                "200",
+                "0"
+              ],
+              "expected": [
+                "400",
+                "200",
+                "0"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": null,
+                "zeroDate": "2026-03-31",
+                "staticStatus": "finite"
+              },
+              "expected": {
+                "thresholdDate": null,
+                "zeroDate": "2026-03-31",
+                "staticStatus": "finite"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "0",
+              "expected": "0",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "leap-year",
+          "information_cutoff": "2028-02-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "200",
+                "100"
+              ],
+              "expected": [
+                "200",
+                "100"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": null,
+                "zeroDate": null,
+                "staticStatus": "finite"
+              },
+              "expected": {
+                "thresholdDate": null,
+                "zeroDate": null,
+                "staticStatus": "finite"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "0",
+              "expected": "0",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "funding-scenario",
+          "information_cutoff": "2026-01-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "3000",
+                "0"
+              ],
+              "expected": [
+                "3000",
+                "0"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": null,
+                "zeroDate": "2026-02-28",
+                "staticStatus": "finite"
+              },
+              "expected": {
+                "thresholdDate": null,
+                "zeroDate": "2026-02-28",
+                "staticStatus": "finite"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "0",
+              "expected": "0",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "intra-month-breach-recovery",
+          "information_cutoff": "2026-01-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "2000"
+              ],
+              "expected": [
+                "2000"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": "2026-01-10",
+                "zeroDate": "2026-01-10",
+                "staticStatus": "unbounded"
+              },
+              "expected": {
+                "thresholdDate": "2026-01-10",
+                "zeroDate": "2026-01-10",
+                "staticStatus": "unbounded"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "0",
+              "expected": "0",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "same-day-netting",
+          "information_cutoff": "2026-01-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "2000"
+              ],
+              "expected": [
+                "2000"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": null,
+                "zeroDate": null,
+                "staticStatus": "unbounded"
+              },
+              "expected": {
+                "thresholdDate": null,
+                "zeroDate": null,
+                "staticStatus": "unbounded"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "0",
+              "expected": "0",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "large-exact-money",
+          "information_cutoff": "2026-01-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "9007199254740992",
+                "9007199254740991"
+              ],
+              "expected": [
+                "9007199254740992",
+                "9007199254740991"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": null,
+                "zeroDate": null,
+                "staticStatus": "finite"
+              },
+              "expected": {
+                "thresholdDate": null,
+                "zeroDate": null,
+                "staticStatus": "finite"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "0",
+              "expected": "0",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "plus-one-hundred-percent-growth",
+          "information_cutoff": "2026-01-01T00:00:00Z",
+          "criteria": {
+            "period-balances": {
+              "actual": [
+                "1",
+                "3",
+                "7"
+              ],
+              "expected": [
+                "1",
+                "3",
+                "7"
+              ],
+              "matches": true
+            },
+            "cash-crossing-and-runway-tags": {
+              "actual": {
+                "thresholdDate": null,
+                "zeroDate": "2026-01-01",
+                "staticStatus": "unbounded"
+              },
+              "expected": {
+                "thresholdDate": null,
+                "zeroDate": "2026-01-01",
+                "staticStatus": "unbounded"
+              },
+              "matches": true
+            },
+            "pending-receipt-balance": {
+              "actual": "0",
+              "expected": "0",
+              "matches": true
+            },
+            "complete-owner-artifact": {
+              "matches": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "profile": "vc-portfolio-owner-reference",
+      "version": "v1",
+      "scope": "public_synthetic_reference",
+      "status": "passed",
+      "experiment_status": "not_run",
+      "proof_status": "not_run",
+      "privacy_status": "not_run",
+      "producer": "gefi_quant.vc_portfolio.vc_portfolio",
+      "fixture": "vc-portfolio-fixtures.json",
+      "fixture_sha256": "207357cfdf5cfcc44d3a706008abbe9e422a4c8d76cb74b8cef6e21f904b7372",
+      "baseline_id": "session03-independent-portfolio-hand-reference",
+      "cost_basis": "Whole-as-converted owner fixture policy with no fund fees. Input includes actual scenario cash events and explicit FX where applicable.",
+      "horizon": "Owner-declared valuation as-of date",
+      "design": "Frozen public reference cases with no fit or blind holdout.",
+      "protocol": {
+        "protocol_digest": "9a3ac3707d7b36f10a52e5cf54fd74cae95611d4cf8a217e4bdc0a5f0cf889f7",
+        "splits": {
+          "train": [],
+          "validation": [],
+          "test": [
+            "explicit-dated-fx",
+            "follow-on-partial-exit-and-fund-cash",
+            "writeoff-is-not-cash"
+          ]
+        },
+        "excluded": []
+      },
+      "metrics": {
+        "exact-cash-and-nav": {
+          "unit": "USD minor units",
+          "matched": 3,
+          "denominator": 3
+        },
+        "position-units-and-rational-multiples": {
+          "unit": "exact units, rational numerators and denominators",
+          "matched": 2,
+          "denominator": 2
+        }
+      },
+      "observations": [
+        {
+          "id": "follow-on-partial-exit-and-fund-cash",
+          "information_cutoff": "2027-01-01T00:00:00Z",
+          "criteria": {
+            "exact-cash-and-nav": {
+              "actual": {
+                "fundCashMinor": "770",
+                "holdingNavMinor": "480",
+                "fundNavMinor": "1250"
+              },
+              "expected": {
+                "fundCashMinor": "770",
+                "holdingNavMinor": "480",
+                "fundNavMinor": "1250"
+              },
+              "matches": true
+            },
+            "position-units-and-rational-multiples": {
+              "actual": {
+                "positions": [
+                  {
+                    "units": "120",
+                    "metrics": {
+                      "dpi": {
+                        "numerator": "12",
+                        "denominator": "35"
+                      },
+                      "tvpi": {
+                        "numerator": "12",
+                        "denominator": "7"
+                      }
+                    }
+                  }
+                ],
+                "fundMetrics": {
+                  "tvpi": {
+                    "numerator": "5",
+                    "denominator": "4"
+                  }
+                }
+              },
+              "expected": {
+                "positions": [
+                  {
+                    "units": "120",
+                    "metrics": {
+                      "dpi": {
+                        "numerator": "12",
+                        "denominator": "35"
+                      },
+                      "tvpi": {
+                        "numerator": "12",
+                        "denominator": "7"
+                      }
+                    }
+                  }
+                ],
+                "fundMetrics": {
+                  "tvpi": {
+                    "numerator": "5",
+                    "denominator": "4"
+                  }
+                }
+              },
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "explicit-dated-fx",
+          "information_cutoff": "2027-01-01T00:00:00Z",
+          "criteria": {
+            "exact-cash-and-nav": {
+              "actual": {
+                "fundCashMinor": "540",
+                "holdingNavMinor": "960",
+                "fundNavMinor": "1500"
+              },
+              "expected": {
+                "fundCashMinor": "540",
+                "holdingNavMinor": "960",
+                "fundNavMinor": "1500"
+              },
+              "matches": true
+            }
+          }
+        },
+        {
+          "id": "writeoff-is-not-cash",
+          "information_cutoff": "2027-01-01T00:00:00Z",
+          "criteria": {
+            "exact-cash-and-nav": {
+              "actual": {
+                "fundCashMinor": "770",
+                "holdingNavMinor": "0"
+              },
+              "expected": {
+                "fundCashMinor": "770",
+                "holdingNavMinor": "0"
+              },
+              "matches": true
+            },
+            "position-units-and-rational-multiples": {
+              "actual": {
+                "positions": [
+                  {
+                    "units": "0",
+                    "distributedMinor": "120"
+                  }
+                ]
+              },
+              "expected": {
+                "positions": [
+                  {
+                    "units": "0",
+                    "distributedMinor": "120"
+                  }
+                ]
+              },
+              "matches": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
