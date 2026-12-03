@@ -1,0 +1,162 @@
+{
+  "cases": [
+    {
+      "id": "mixed-conversion-shoe-range",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "offeringDate": "2026-01-01",
+        "securities": [
+          {
+            "id": "common",
+            "units": "60",
+            "commonNumerator": 1,
+            "commonDenominator": 1,
+            "conversionStatus": "supplied_approved_conversion"
+          },
+          {
+            "id": "preferred",
+            "units": "20",
+            "commonNumerator": 2,
+            "commonDenominator": 1,
+            "conversionStatus": "supplied_approved_conversion"
+          }
+        ],
+        "splitNumerator": 1,
+        "splitDenominator": 1,
+        "primaryShares": "20",
+        "secondaryShares": "10",
+        "extraPrimaryShares": "3",
+        "extraSecondaryShares": "2",
+        "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+        "pricePointsMinor": [
+          "10",
+          "20"
+        ],
+        "underwritingFeePpm": 70000,
+        "issuerFixedFeesMinor": "5",
+        "sellerFixedFeesMinor": "2",
+        "issuerOpeningCashMinor": "0",
+        "lockupExpiryDate": "2026-07-01"
+      },
+      "expected": {
+        "preOfferingCommonShares": "100",
+        "postOfferingCommonShares": "123",
+        "shareResidual": "0",
+        "priceSensitivity": [
+          {
+            "issuerNetProceedsMinor": "209",
+            "sellerNetProceedsMinor": "110",
+            "proceedsResidualMinor": "0"
+          },
+          {
+            "issuerNetProceedsMinor": "423",
+            "sellerNetProceedsMinor": "221",
+            "proceedsResidualMinor": "0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "all-secondary",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "offeringDate": "2026-01-01",
+        "securities": [
+          {
+            "id": "common",
+            "units": "60",
+            "commonNumerator": 1,
+            "commonDenominator": 1,
+            "conversionStatus": "supplied_approved_conversion"
+          },
+          {
+            "id": "preferred",
+            "units": "20",
+            "commonNumerator": 2,
+            "commonDenominator": 1,
+            "conversionStatus": "supplied_approved_conversion"
+          }
+        ],
+        "splitNumerator": 1,
+        "splitDenominator": 1,
+        "primaryShares": "0",
+        "secondaryShares": "10",
+        "extraPrimaryShares": "0",
+        "extraSecondaryShares": "2",
+        "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+        "pricePointsMinor": [
+          "10",
+          "20"
+        ],
+        "underwritingFeePpm": 70000,
+        "issuerFixedFeesMinor": "0",
+        "sellerFixedFeesMinor": "2",
+        "issuerOpeningCashMinor": "0",
+        "lockupExpiryDate": "2026-07-01"
+      },
+      "expected": {
+        "postOfferingCommonShares": "100",
+        "priceSensitivity": [
+          {
+            "issuerClosingCashMinor": "0"
+          },
+          {
+            "issuerClosingCashMinor": "0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "all-primary",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "offeringDate": "2026-01-01",
+        "securities": [
+          {
+            "id": "common",
+            "units": "60",
+            "commonNumerator": 1,
+            "commonDenominator": 1,
+            "conversionStatus": "supplied_approved_conversion"
+          },
+          {
+            "id": "preferred",
+            "units": "20",
+            "commonNumerator": 2,
+            "commonDenominator": 1,
+            "conversionStatus": "supplied_approved_conversion"
+          }
+        ],
+        "splitNumerator": 1,
+        "splitDenominator": 1,
+        "primaryShares": "20",
+        "secondaryShares": "0",
+        "extraPrimaryShares": "3",
+        "extraSecondaryShares": "0",
+        "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+        "pricePointsMinor": [
+          "10",
+          "20"
+        ],
+        "underwritingFeePpm": 70000,
+        "issuerFixedFeesMinor": "5",
+        "sellerFixedFeesMinor": "0",
+        "issuerOpeningCashMinor": "0",
+        "lockupExpiryDate": "2026-07-01"
+      },
+      "expected": {
+        "priceSensitivity": [
+          {
+            "sellerNetProceedsMinor": "0"
+          },
+          {
+            "sellerNetProceedsMinor": "0"
+          }
+        ]
+      }
+    }
+  ]
+}

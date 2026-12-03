@@ -1,0 +1,758 @@
+{
+  "scope": "partial_numerical_fixture_evidence",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "c06e8c44798be58eeb632ed22d453f0b1ada1f97",
+  "pythonVersion": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "floatAbsoluteTolerance": 0,
+  "moneyToleranceMinor": "0",
+  "cases": [
+    {
+      "id": "follow-on-partial-exit-and-fund-cash",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "asOfDate": "2027-01-01",
+        "openingCashMinor": "1000",
+        "fundingEvents": [],
+        "lpDistributions": [],
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "fxQuotes": [],
+        "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+        "positions": [
+          {
+            "id": "A",
+            "currency": "USD",
+            "minorDigits": 2,
+            "sector": "tech",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "seed",
+                "date": "2026-01-01",
+                "kind": "invest",
+                "shares": "100",
+                "amountMinor": "200"
+              },
+              {
+                "id": "follow",
+                "date": "2026-06-01",
+                "kind": "invest",
+                "shares": "50",
+                "amountMinor": "150"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-01",
+                "kind": "sell",
+                "shares": "30",
+                "amountMinor": "120"
+              }
+            ],
+            "mark": {
+              "id": "m1",
+              "date": "2027-01-01",
+              "valueMinor": "480",
+              "companyFullyDilutedUnits": "1000"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "fundCashMinor": "770",
+        "holdingNavMinor": "480",
+        "fundNavMinor": "1250",
+        "positions": [
+          {
+            "units": "120",
+            "metrics": {
+              "dpi": {
+                "numerator": "12",
+                "denominator": "35"
+              },
+              "tvpi": {
+                "numerator": "12",
+                "denominator": "7"
+              }
+            }
+          }
+        ],
+        "fundMetrics": {
+          "tvpi": {
+            "numerator": "5",
+            "denominator": "4"
+          }
+        }
+      },
+      "observed": {
+        "model": "GF-M33",
+        "modelVersion": "vc-portfolio-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "positions": [
+          {
+            "id": "A",
+            "sector": "tech",
+            "vintage": 2026,
+            "units": "120",
+            "ownership": {
+              "numerator": "3",
+              "denominator": "25"
+            },
+            "markId": "m1",
+            "markAgeDays": 0,
+            "stale": false,
+            "navMinor": "480",
+            "paidInMinor": "350",
+            "distributedMinor": "120",
+            "metrics": {
+              "dpi": {
+                "status": "finite",
+                "numerator": "12",
+                "denominator": "35"
+              },
+              "rvpi": {
+                "status": "finite",
+                "numerator": "48",
+                "denominator": "35"
+              },
+              "tvpi": {
+                "status": "finite",
+                "numerator": "12",
+                "denominator": "7"
+              },
+              "irr": {
+                "status": "unique",
+                "annualRate": 0.9312948049637079,
+                "dayCount": "ACT/365F",
+                "lowerAnnualRate": "0.931294804962829665125088874077591212434529498597092258115984951638659",
+                "upperAnnualRate": "0.931294804963707916321426710955239317071227755990617263862421026078648",
+                "npvResidualMinor": "-2.21798034573309548361906810502741176115061358316079957903E-11",
+                "iterations": 47,
+                "rateAbsoluteTolerance": "1e-12",
+                "npvAbsoluteToleranceMinor": "1e-8",
+                "logOnePlusRateBounds": [
+                  "-32",
+                  "32"
+                ],
+                "method": "single_sign_change_ACT_365F"
+              },
+              "tvpiResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "trace": [
+              {
+                "eventId": "seed",
+                "date": "2026-01-01",
+                "closingUnits": "100",
+                "baseAmountMinor": "200"
+              },
+              {
+                "eventId": "follow",
+                "date": "2026-06-01",
+                "closingUnits": "150",
+                "baseAmountMinor": "150"
+              },
+              {
+                "eventId": "exit",
+                "date": "2026-12-01",
+                "closingUnits": "120",
+                "baseAmountMinor": "120"
+              }
+            ]
+          }
+        ],
+        "holdingNavMinor": "480",
+        "fundCashMinor": "770",
+        "fundNavMinor": "1250",
+        "fundMetrics": {
+          "dpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "5",
+            "denominator": "4"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "5",
+            "denominator": "4"
+          },
+          "irr": {
+            "status": "unique",
+            "annualRate": 0.25000000000033634,
+            "dayCount": "ACT/365F",
+            "lowerAnnualRate": "0.249999999999767905363002571413933917862299326710154351713259396522227",
+            "upperAnnualRate": "0.250000000000336339551610675265180199146355346392615331667483785815365",
+            "npvResidualMinor": "-2.690716412884678125960136277071068725955432985297113072216E-10",
+            "iterations": 47,
+            "rateAbsoluteTolerance": "1e-12",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "method": "single_sign_change_ACT_365F"
+          },
+          "tvpiResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "cashPoints": [
+          {
+            "date": "2026-01-01",
+            "kind": "opening",
+            "cashMinor": "1000"
+          },
+          {
+            "date": "2026-01-01",
+            "kind": "posting",
+            "cashMinor": "800"
+          },
+          {
+            "date": "2026-06-01",
+            "kind": "posting",
+            "cashMinor": "650"
+          },
+          {
+            "date": "2026-12-01",
+            "kind": "posting",
+            "cashMinor": "770"
+          }
+        ],
+        "fundingStatus": "funded",
+        "cashResidualMinor": "0",
+        "navResidualMinor": "0",
+        "staleHoldingNavShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "sectorNavMinor": {
+          "tech": "480"
+        },
+        "fxQuoteIdsUsed": [],
+        "vintageNavMinor": {
+          "2026": "480"
+        },
+        "metricBasis": "gross_no_fund_fees_net_metrics_unavailable",
+        "benchmark": {
+          "status": "unavailable",
+          "reason": "no_approved_cohort"
+        }
+      },
+      "executionWallSeconds": 0.007217750004201662
+    },
+    {
+      "id": "explicit-dated-fx",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "asOfDate": "2027-01-01",
+        "openingCashMinor": "1000",
+        "fundingEvents": [],
+        "lpDistributions": [],
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "fxQuotes": [
+          {
+            "id": "fx0",
+            "currency": "EUR",
+            "date": "2026-01-01",
+            "baseMinorPerForeignMinorNumerator": "2",
+            "baseMinorPerForeignMinorDenominator": "1"
+          },
+          {
+            "id": "fx1",
+            "currency": "EUR",
+            "date": "2026-06-01",
+            "baseMinorPerForeignMinorNumerator": "2",
+            "baseMinorPerForeignMinorDenominator": "1"
+          },
+          {
+            "id": "fx2",
+            "currency": "EUR",
+            "date": "2026-12-01",
+            "baseMinorPerForeignMinorNumerator": "2",
+            "baseMinorPerForeignMinorDenominator": "1"
+          },
+          {
+            "id": "fx3",
+            "currency": "EUR",
+            "date": "2027-01-01",
+            "baseMinorPerForeignMinorNumerator": "2",
+            "baseMinorPerForeignMinorDenominator": "1"
+          }
+        ],
+        "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+        "positions": [
+          {
+            "id": "A",
+            "currency": "EUR",
+            "minorDigits": 2,
+            "sector": "tech",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "seed",
+                "date": "2026-01-01",
+                "kind": "invest",
+                "shares": "100",
+                "amountMinor": "200"
+              },
+              {
+                "id": "follow",
+                "date": "2026-06-01",
+                "kind": "invest",
+                "shares": "50",
+                "amountMinor": "150"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-01",
+                "kind": "sell",
+                "shares": "30",
+                "amountMinor": "120"
+              }
+            ],
+            "mark": {
+              "id": "m1",
+              "date": "2027-01-01",
+              "valueMinor": "480",
+              "companyFullyDilutedUnits": "1000"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "fundCashMinor": "540",
+        "holdingNavMinor": "960",
+        "fundNavMinor": "1500"
+      },
+      "observed": {
+        "model": "GF-M33",
+        "modelVersion": "vc-portfolio-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "positions": [
+          {
+            "id": "A",
+            "sector": "tech",
+            "vintage": 2026,
+            "units": "120",
+            "ownership": {
+              "numerator": "3",
+              "denominator": "25"
+            },
+            "markId": "m1",
+            "markAgeDays": 0,
+            "stale": false,
+            "navMinor": "960",
+            "paidInMinor": "700",
+            "distributedMinor": "240",
+            "metrics": {
+              "dpi": {
+                "status": "finite",
+                "numerator": "12",
+                "denominator": "35"
+              },
+              "rvpi": {
+                "status": "finite",
+                "numerator": "48",
+                "denominator": "35"
+              },
+              "tvpi": {
+                "status": "finite",
+                "numerator": "12",
+                "denominator": "7"
+              },
+              "irr": {
+                "status": "unique",
+                "annualRate": 0.9312948049637079,
+                "dayCount": "ACT/365F",
+                "lowerAnnualRate": "0.931294804962829665125088874077591212434529498597092258115984951638659",
+                "upperAnnualRate": "0.931294804963707916321426710955239317071227755990617263862421026078648",
+                "npvResidualMinor": "-4.43596069146619096723813621005482352230122716632159915807E-11",
+                "iterations": 47,
+                "rateAbsoluteTolerance": "1e-12",
+                "npvAbsoluteToleranceMinor": "1e-8",
+                "logOnePlusRateBounds": [
+                  "-32",
+                  "32"
+                ],
+                "method": "single_sign_change_ACT_365F"
+              },
+              "tvpiResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "trace": [
+              {
+                "eventId": "seed",
+                "date": "2026-01-01",
+                "closingUnits": "100",
+                "baseAmountMinor": "400"
+              },
+              {
+                "eventId": "follow",
+                "date": "2026-06-01",
+                "closingUnits": "150",
+                "baseAmountMinor": "300"
+              },
+              {
+                "eventId": "exit",
+                "date": "2026-12-01",
+                "closingUnits": "120",
+                "baseAmountMinor": "240"
+              }
+            ]
+          }
+        ],
+        "holdingNavMinor": "960",
+        "fundCashMinor": "540",
+        "fundNavMinor": "1500",
+        "fundMetrics": {
+          "dpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "3",
+            "denominator": "2"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "3",
+            "denominator": "2"
+          },
+          "irr": {
+            "status": "unique",
+            "annualRate": 0.5000000000001642,
+            "dayCount": "ACT/365F",
+            "lowerAnnualRate": "0.499999999999482085280719492829741660443944112954188924239823919363727",
+            "upperAnnualRate": "0.500000000000164206307049108584196215486109258412103055879707870616558",
+            "npvResidualMinor": "-1.094708713660604055924660115502757585732394548359084287645E-10",
+            "iterations": 47,
+            "rateAbsoluteTolerance": "1e-12",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "method": "single_sign_change_ACT_365F"
+          },
+          "tvpiResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "cashPoints": [
+          {
+            "date": "2026-01-01",
+            "kind": "opening",
+            "cashMinor": "1000"
+          },
+          {
+            "date": "2026-01-01",
+            "kind": "posting",
+            "cashMinor": "600"
+          },
+          {
+            "date": "2026-06-01",
+            "kind": "posting",
+            "cashMinor": "300"
+          },
+          {
+            "date": "2026-12-01",
+            "kind": "posting",
+            "cashMinor": "540"
+          }
+        ],
+        "fundingStatus": "funded",
+        "cashResidualMinor": "0",
+        "navResidualMinor": "0",
+        "staleHoldingNavShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "sectorNavMinor": {
+          "tech": "960"
+        },
+        "fxQuoteIdsUsed": [
+          "fx0",
+          "fx1",
+          "fx2",
+          "fx3"
+        ],
+        "vintageNavMinor": {
+          "2026": "960"
+        },
+        "metricBasis": "gross_no_fund_fees_net_metrics_unavailable",
+        "benchmark": {
+          "status": "unavailable",
+          "reason": "no_approved_cohort"
+        }
+      },
+      "executionWallSeconds": 0.007088499995006714
+    },
+    {
+      "id": "writeoff-is-not-cash",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "asOfDate": "2027-01-01",
+        "openingCashMinor": "1000",
+        "fundingEvents": [],
+        "lpDistributions": [],
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "fxQuotes": [],
+        "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+        "positions": [
+          {
+            "id": "A",
+            "currency": "USD",
+            "minorDigits": 2,
+            "sector": "tech",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "seed",
+                "date": "2026-01-01",
+                "kind": "invest",
+                "shares": "100",
+                "amountMinor": "200"
+              },
+              {
+                "id": "follow",
+                "date": "2026-06-01",
+                "kind": "invest",
+                "shares": "50",
+                "amountMinor": "150"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-01",
+                "kind": "sell",
+                "shares": "30",
+                "amountMinor": "120"
+              },
+              {
+                "id": "loss",
+                "date": "2027-01-01",
+                "kind": "write_off",
+                "shares": "120",
+                "amountMinor": "0"
+              }
+            ],
+            "mark": {
+              "id": "m1",
+              "date": "2027-01-01",
+              "valueMinor": "0",
+              "companyFullyDilutedUnits": "1000"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "fundCashMinor": "770",
+        "holdingNavMinor": "0",
+        "positions": [
+          {
+            "units": "0",
+            "distributedMinor": "120"
+          }
+        ]
+      },
+      "observed": {
+        "model": "GF-M33",
+        "modelVersion": "vc-portfolio-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "positions": [
+          {
+            "id": "A",
+            "sector": "tech",
+            "vintage": 2026,
+            "units": "0",
+            "ownership": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "markId": "m1",
+            "markAgeDays": 0,
+            "stale": false,
+            "navMinor": "0",
+            "paidInMinor": "350",
+            "distributedMinor": "120",
+            "metrics": {
+              "dpi": {
+                "status": "finite",
+                "numerator": "12",
+                "denominator": "35"
+              },
+              "rvpi": {
+                "status": "finite",
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "tvpi": {
+                "status": "finite",
+                "numerator": "12",
+                "denominator": "35"
+              },
+              "irr": {
+                "status": "unique",
+                "annualRate": -0.7806751884929403,
+                "dayCount": "ACT/365F",
+                "lowerAnnualRate": "-0.7806751884929402450382244912596794532333740378162023706811925605713140",
+                "upperAnnualRate": "-0.7806751884921423460220909718445548353287423441871385977167176604043056",
+                "npvResidualMinor": "4.826813796709169381771863269541172410134241863859508320118E-10",
+                "iterations": 44,
+                "rateAbsoluteTolerance": "1e-12",
+                "npvAbsoluteToleranceMinor": "1e-8",
+                "logOnePlusRateBounds": [
+                  "-32",
+                  "32"
+                ],
+                "method": "single_sign_change_ACT_365F"
+              },
+              "tvpiResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "trace": [
+              {
+                "eventId": "seed",
+                "date": "2026-01-01",
+                "closingUnits": "100",
+                "baseAmountMinor": "200"
+              },
+              {
+                "eventId": "follow",
+                "date": "2026-06-01",
+                "closingUnits": "150",
+                "baseAmountMinor": "150"
+              },
+              {
+                "eventId": "exit",
+                "date": "2026-12-01",
+                "closingUnits": "120",
+                "baseAmountMinor": "120"
+              },
+              {
+                "eventId": "loss",
+                "date": "2027-01-01",
+                "closingUnits": "0",
+                "baseAmountMinor": "0"
+              }
+            ]
+          }
+        ],
+        "holdingNavMinor": "0",
+        "fundCashMinor": "770",
+        "fundNavMinor": "770",
+        "fundMetrics": {
+          "dpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "77",
+            "denominator": "100"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "77",
+            "denominator": "100"
+          },
+          "irr": {
+            "status": "unique",
+            "annualRate": -0.23000000000020118,
+            "dayCount": "ACT/365F",
+            "lowerAnnualRate": "-0.2300000000002011890183938179430264691514350522587035800738527716157777",
+            "upperAnnualRate": "-0.2299999999995008780980285277156423402179416014394746811688423703765173",
+            "npvResidualMinor": "2.61284439472559104657621057843848301193976632268776092968E-10",
+            "iterations": 46,
+            "rateAbsoluteTolerance": "1e-12",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "method": "single_sign_change_ACT_365F"
+          },
+          "tvpiResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "cashPoints": [
+          {
+            "date": "2026-01-01",
+            "kind": "opening",
+            "cashMinor": "1000"
+          },
+          {
+            "date": "2026-01-01",
+            "kind": "posting",
+            "cashMinor": "800"
+          },
+          {
+            "date": "2026-06-01",
+            "kind": "posting",
+            "cashMinor": "650"
+          },
+          {
+            "date": "2026-12-01",
+            "kind": "posting",
+            "cashMinor": "770"
+          },
+          {
+            "date": "2027-01-01",
+            "kind": "posting",
+            "cashMinor": "770"
+          }
+        ],
+        "fundingStatus": "funded",
+        "cashResidualMinor": "0",
+        "navResidualMinor": "0",
+        "staleHoldingNavShare": null,
+        "sectorNavMinor": {
+          "tech": "0"
+        },
+        "fxQuoteIdsUsed": [],
+        "vintageNavMinor": {
+          "2026": "0"
+        },
+        "metricBasis": "gross_no_fund_fees_net_metrics_unavailable",
+        "benchmark": {
+          "status": "unavailable",
+          "reason": "no_approved_cohort"
+        }
+      },
+      "executionWallSeconds": 0.006000959001539741
+    }
+  ]
+}

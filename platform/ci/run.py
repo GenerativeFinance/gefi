@@ -199,11 +199,8 @@ def typescript():
             command = ["pnpm", "--filter", f"@gefi/{package}", "exec", "vitest", "run", "--reporter=json", f"--outputFile={output}"]
             if package == "api": command += ["--exclude", "src/zk-verifier.integration.test.ts"]
             if package == "db":
-                # Service-backed tests run through the persistence or native verifier runners.
-                command += ["--exclude", "tests/**"]
                 for suite in POSTGRES_SUITES.values():
-                    if suite.startswith("src/"):
-                        command += ["--exclude", suite]
+                    command += ["--exclude", suite]
             code, _ = execute(command)
             raw, value = vitest_report(output)
             checks.append({"name": f"typescript-{package}", "status": test_status(code, value), "exit_code": code, "counts": value})
@@ -216,6 +213,12 @@ def typescript():
     checks.append({"name": "web-fixture-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
                    "scope": "UI fixture consistency only; not financial model experiment evidence"})
     checks.extend(postgres_checks())
+    replay_suite = "financial-replay-consumer.test.mts"
+    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                            "../../ci/tests/" + replay_suite])
+    value = node_test_counts(output, replay_suite)
+    checks.append({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
+                   "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"})
     checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
                command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
                command_check("platform-build", ["pnpm", "build"])]
@@ -225,10 +228,12 @@ def typescript():
 def python_tests():
     sys.path.insert(0, str(ROOT / "ci"))
     sys.path.insert(0, str(ROOT / "services/contracts"))
+    sys.path.insert(0, str(ROOT / "evaluation"))
     groups = (
         ("python-ci-tests", ROOT / "ci/tests", "test_*.py"),
         ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
+        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py"),
     )
     checks = []
     for name, folder, pattern in groups:

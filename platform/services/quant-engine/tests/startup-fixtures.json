@@ -1,0 +1,191 @@
+{
+  "cases": [
+    {
+      "id": "cohorts-delays-hiring-equity",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "openingCashMinor": "1000",
+        "thresholdMinor": "100",
+        "openingInvoices": [],
+        "openingCustomers": 10,
+        "monthlyPriceMinor": "100",
+        "churnPpm": 100000,
+        "grossMarginPpm": 750000,
+        "collectionDelayDays": 15,
+        "periods": [
+          {
+            "leads": 4,
+            "conversionPpm": 500000,
+            "operatingExpenseMinor": "100"
+          },
+          {
+            "leads": 4,
+            "conversionPpm": 500000,
+            "operatingExpenseMinor": "100"
+          }
+        ],
+        "hires": [
+          {
+            "id": "engineer",
+            "startDate": "2026-01-16",
+            "endExclusive": null,
+            "monthlyCostMinor": "310"
+          }
+        ],
+        "funding": [
+          {
+            "id": "round",
+            "date": "2026-01-15",
+            "amountMinor": "500"
+          }
+        ],
+        "scenarioId": "base",
+        "sourceObservedOn": "2026-01-01",
+        "maxAgeDays": 0,
+        "stalePolicy": "block",
+        "contractPolicy": "monthly_postpaid_no_deferred_revenue",
+        "financingPolicy": "equity_only_no_debt"
+      },
+      "expected": {
+        "periods": [
+          {
+            "activeCustomers": 12,
+            "recognizedRevenueMinor": "1200",
+            "receiptsMinor": "0",
+            "hiringCostMinor": "160",
+            "netIncomeMinor": "640",
+            "closingCashMinor": "940",
+            "closingReceivablesMinor": "1200",
+            "closingEquityMinor": "2140"
+          },
+          {
+            "activeCustomers": 13,
+            "recognizedRevenueMinor": "1300",
+            "receiptsMinor": "1200",
+            "hiringCostMinor": "310",
+            "netIncomeMinor": "565",
+            "closingCashMinor": "1405",
+            "closingReceivablesMinor": "1300",
+            "closingEquityMinor": "2705"
+          }
+        ],
+        "additionalFundingToThresholdMinor": "0"
+      }
+    },
+    {
+      "id": "zero-revenue",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "openingCashMinor": "1000",
+        "thresholdMinor": "100",
+        "openingInvoices": [],
+        "openingCustomers": 0,
+        "monthlyPriceMinor": "100",
+        "churnPpm": 100000,
+        "grossMarginPpm": 750000,
+        "collectionDelayDays": 15,
+        "periods": [
+          {
+            "leads": 0,
+            "conversionPpm": 0,
+            "operatingExpenseMinor": "100"
+          },
+          {
+            "leads": 0,
+            "conversionPpm": 0,
+            "operatingExpenseMinor": "100"
+          }
+        ],
+        "hires": [],
+        "funding": [],
+        "scenarioId": "base",
+        "sourceObservedOn": "2026-01-01",
+        "maxAgeDays": 0,
+        "stalePolicy": "block",
+        "contractPolicy": "monthly_postpaid_no_deferred_revenue",
+        "financingPolicy": "equity_only_no_debt"
+      },
+      "expected": {
+        "periods": [
+          {
+            "recognizedRevenueMinor": "0",
+            "closingCashMinor": "900",
+            "closingEquityMinor": "900"
+          },
+          {
+            "recognizedRevenueMinor": "0",
+            "closingCashMinor": "800",
+            "closingEquityMinor": "800"
+          }
+        ],
+        "projection": {
+          "staticRunway": {
+            "status": "finite",
+            "numerator": "1000",
+            "denominator": "100"
+          }
+        }
+      }
+    },
+    {
+      "id": "equality-before-first-breach",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "openingCashMinor": "200",
+        "thresholdMinor": "100",
+        "openingInvoices": [],
+        "openingCustomers": 0,
+        "monthlyPriceMinor": "100",
+        "churnPpm": 100000,
+        "grossMarginPpm": 750000,
+        "collectionDelayDays": 15,
+        "periods": [
+          {
+            "leads": 0,
+            "conversionPpm": 0,
+            "operatingExpenseMinor": "100"
+          },
+          {
+            "leads": 0,
+            "conversionPpm": 0,
+            "operatingExpenseMinor": "100"
+          },
+          {
+            "leads": 0,
+            "conversionPpm": 0,
+            "operatingExpenseMinor": "100"
+          }
+        ],
+        "hires": [],
+        "funding": [],
+        "scenarioId": "base",
+        "sourceObservedOn": "2026-01-01",
+        "maxAgeDays": 0,
+        "stalePolicy": "block",
+        "contractPolicy": "monthly_postpaid_no_deferred_revenue",
+        "financingPolicy": "equity_only_no_debt"
+      },
+      "expected": {
+        "projection": {
+          "thresholdCrossing": {
+            "status": "observed",
+            "date": "2026-02-28",
+            "pointIndex": 2
+          },
+          "zeroCashCrossing": {
+            "status": "observed",
+            "date": "2026-02-28",
+            "pointIndex": 2
+          }
+        },
+        "additionalFundingToThresholdMinor": "200"
+      }
+    }
+  ]
+}

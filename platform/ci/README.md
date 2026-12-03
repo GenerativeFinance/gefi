@@ -60,3 +60,71 @@ branch-protection activation must wait for observed real check names and outcome
 The CI runner tests include a passing aggregate fixture and deliberate failures for
 nonzero exit, missing executable/report, stale revision/source, absent named suite,
 zero/skip-only collection and unavailable genuine-proof capability.
+
+## Reconciled continuation and genuine native gate
+
+Main 16a759a includes the web ES2020 target fix; the earlier ES2017 failure above
+is historical and must not be carried forward as a current failed result without
+rerunning it. #212 and #214 remain open; their dependency/runtime work is preserved.
+
+Manual tier `genuine` (also required by `release`) runs the actual Session 04
+builder/test/fixture when present in the selected candidate. It uses the separate
+upstream Python 3.11.14 / Rust 1.85.1 / uv 0.9.11 / maturin 1.8.3 CPU profile, not
+GeFi's newer Rust profile. Missing implementation/wheel, zero tests, skips or
+unavailable backend fail. No fixture bytes or keys are replaced by mocks. Only a
+normalized native summary is uploaded; private data/witness/key material is not.
+
+A local dependency validation against Session 04's exact PR216 candidate 8d95acb
+built a Linux wheel, passed its actual notice checker, 11 native adapter tests and
+a genuine public proof/tampering fixture. That result explicitly has
+sameCandidateCheckout=false. It cannot satisfy this application's release gate.
+The record is compliance/evidence/linux-native-2026-12-01.json; no production,
+private-round, DP, durable replay or financial approval follows. The initial
+read-only uv-cache installation failure is retained separately, not hidden.
+# Financial numerical conformance
+
+The manual `financial` tier runs the available Session 03 stack's counted
+TypeScript and Python suites, then writes all 17 owner fixture reports. To run
+the same adapter from `platform/` after a frozen install:
+
+```sh
+GEFI_PYTHON=python3 pnpm --filter @gefi/api exec tsx ../../ci/financial-conformance.mts
+```
+
+The runner requires a clean candidate and a fresh output directory. The default
+is `ci-results/financial-conformance`. Supply an absolute directory as an
+optional argument to retain multiple attempts. Missing model source or fixtures,
+zero tests, failures, skipped tests, wrong source/algorithm identities or
+inconsistent currency precision fail the lane. The TypeScript suite includes
+the owner's Python parity assertion. The published summary reports the two
+suite counts individually.
+
+The manifest records the original fixture digest, source tree, runtime and
+approved component ID. The existing #73 envelope records synthetic fixture
+evidence by receipt. Its metric counts fixture cases. The original reports
+preserve minor-unit strings, exact ratios and unavailable states and remain in
+the run directory. The financed startup and sparse dated IRR profiles have
+distinct algorithm IDs and declared nested currency/precision fields. Their
+reports retain accrued and paid liabilities, default-truncated horizons, all
+root alternatives, tagged IRR states and decimal-only rates. CI publishes only
+the manifests, evidence and receipt metadata in `summary.json`. Catalogue experiments and proof/privacy remain
+`not_run`. API migration and model-specific experiment acceptance have their
+own gates.
+
+The financial tier retains the 17 component receipts and adds a separate
+receipt for the complete Session 03 owner queue (39 components, 154 fresh
+full-observation replays). It checks the historical publication, execution SHA
+and retained fixture bytes and runs the current candidate's replay driver.
+Monetary units, missing values and unavailable outputs remain in their
+original observation bytes. The full GF-M experiments remain `not_run`.
+
+The financial tier verifies the delivered workbook and historical provenance.
+For a fresh independent spreadsheet run, use a clean checkout, the recorded
+LibreOffice executable, and a Node modules directory containing the spreadsheet
+builder. This optional command recalculates all ten input variants, checks the
+formula digest, and retains the recalculated files beside the JSON receipt.
+
+```sh
+python ci/financial_owner_evidence.py --out /tmp/owner-financial-run/receipt.json \
+  --soffice /path/to/soffice --node-modules /path/to/node_modules
+```

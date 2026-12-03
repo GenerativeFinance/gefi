@@ -1,0 +1,301 @@
+{
+  "cases": [
+    {
+      "id": "one-period-npv",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 100000,
+        "cashFlowBasis": "nominal_after_tax",
+        "paybackConvention": "first_nonnegative_observation_after_investment",
+        "capitalBudgetMinor": "100",
+        "projects": [
+          {
+            "id": "simple",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": null,
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-100"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "121"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "projects": [
+          {
+            "npvMinor": "10",
+            "npvExactMinor": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "payback": {
+              "status": "observed",
+              "periodIndex": 1
+            },
+            "irr": {
+              "status": "unique"
+            }
+          }
+        ],
+        "selectedProjectIds": [
+          "simple"
+        ],
+        "unusedCapitalMinor": "0"
+      }
+    },
+    {
+      "id": "multiple-irr",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 100000,
+        "cashFlowBasis": "nominal_after_tax",
+        "paybackConvention": "first_nonnegative_observation_after_investment",
+        "capitalBudgetMinor": "100",
+        "projects": [
+          {
+            "id": "two",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": null,
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-100"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "230"
+              },
+              {
+                "date": "2028-01-01",
+                "amountMinor": "-132"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "projects": [
+          {
+            "npvMinor": "0",
+            "irr": {
+              "status": "multiple"
+            }
+          }
+        ],
+        "selectedProjectIds": []
+      }
+    },
+    {
+      "id": "no-payback-undefined-irr",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 100000,
+        "cashFlowBasis": "nominal_after_tax",
+        "paybackConvention": "first_nonnegative_observation_after_investment",
+        "capitalBudgetMinor": "100",
+        "projects": [
+          {
+            "id": "loss",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": null,
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-100"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "0"
+              }
+            ]
+          },
+          {
+            "id": "zero",
+            "capitalCommitmentMinor": "0",
+            "requires": [],
+            "exclusionGroup": null,
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "0"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "projects": [
+          {
+            "payback": {
+              "status": "not_reached",
+              "periodIndex": null
+            },
+            "irr": {
+              "status": "none"
+            }
+          },
+          {
+            "payback": {
+              "status": "undefined",
+              "periodIndex": null
+            },
+            "irr": {
+              "status": "undefined"
+            }
+          }
+        ],
+        "selectedProjectIds": []
+      }
+    },
+    {
+      "id": "capital-dependency-exclusion",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 0,
+        "cashFlowBasis": "nominal_after_tax",
+        "paybackConvention": "first_nonnegative_observation_after_investment",
+        "capitalBudgetMinor": "100",
+        "projects": [
+          {
+            "id": "large",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": "machine",
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-100"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "140"
+              }
+            ]
+          },
+          {
+            "id": "small",
+            "capitalCommitmentMinor": "50",
+            "requires": [],
+            "exclusionGroup": "machine",
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-50"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "80"
+              }
+            ]
+          },
+          {
+            "id": "addon",
+            "capitalCommitmentMinor": "50",
+            "requires": [
+              "small"
+            ],
+            "exclusionGroup": null,
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-50"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "75"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "selectedProjectIds": [
+          "addon",
+          "small"
+        ],
+        "selectedNpvExactMinor": {
+          "numerator": "55",
+          "denominator": "1"
+        },
+        "unusedCapitalMinor": "0"
+      }
+    },
+    {
+      "id": "delayed-start",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 100000,
+        "cashFlowBasis": "nominal_after_tax",
+        "paybackConvention": "first_nonnegative_observation_after_investment",
+        "capitalBudgetMinor": "100",
+        "projects": [
+          {
+            "id": "delayed",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": null,
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "0"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "-100"
+              },
+              {
+                "date": "2028-01-01",
+                "amountMinor": "121"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "projects": [
+          {
+            "npvExactMinor": {
+              "numerator": "100",
+              "denominator": "11"
+            },
+            "payback": {
+              "status": "observed",
+              "periodIndex": 2
+            }
+          }
+        ],
+        "selectedProjectIds": [
+          "delayed"
+        ]
+      }
+    }
+  ]
+}
