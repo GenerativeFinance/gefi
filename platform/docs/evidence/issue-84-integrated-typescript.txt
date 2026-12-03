@@ -1,0 +1,32 @@
+Commands: pnpm --dir platform --filter @gefi/db --filter @gefi/api --filter @gefi/schemas typecheck and test, with TEST_ZK_VERIFIER_URL pointing to the local Rust v1 process
+
+Source: b48a911a27f9d38002bef968e5f5a48f91fe4f51
+Scope: 3 of 9 workspace projects
+packages/db typecheck$ tsc --noEmit
+packages/schemas typecheck$ tsc --noEmit
+packages/schemas typecheck: Done
+packages/db typecheck: Done
+apps/api typecheck$ tsc --noEmit
+apps/api typecheck: Done
+Scope: 3 of 9 workspace projects
+packages/db test$ vitest run --passWithNoTests
+packages/schemas test$ vitest run --passWithNoTests
+packages/schemas test:  RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/schemas
+packages/db test:  RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+packages/schemas test:  Test Files  11 passed (11)
+packages/schemas test:       Tests  219 passed (219)
+packages/schemas test:    Start at  12:11:35
+packages/schemas test:    Duration  6.36s (transform 2.64s, setup 0ms, import 7.09s, tests 1.98s, environment 2ms)
+packages/schemas test: Done
+packages/db test:  Test Files  2 passed | 12 skipped (14)
+packages/db test:       Tests  4 passed | 147 skipped (151)
+packages/db test:    Start at  12:11:35
+packages/db test:    Duration  13.64s (transform 4.23s, setup 0ms, import 30.83s, tests 43ms, environment 2ms)
+packages/db test: Done
+apps/api test$ vitest run
+apps/api test:  RUN  v4.1.12 /workspace/gefi-s01-84/platform/apps/api
+apps/api test:  Test Files  13 passed (13)
+apps/api test:       Tests  57 passed (57)
+apps/api test:    Start at  12:11:49
+apps/api test:    Duration  9.40s (transform 1.66s, setup 0ms, import 18.97s, tests 1.98s, environment 2ms)
+apps/api test: Done

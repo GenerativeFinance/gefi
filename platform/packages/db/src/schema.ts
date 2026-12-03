@@ -455,3 +455,49 @@ export const domainModelVersions = pgTable("domain_model_versions", {
   primaryKey({ columns: [table.organizationId, table.id] }),
   unique("domain_model_version_label").on(table.organizationId, table.projectId, table.definitionId, table.versionTag),
 ]);
+
+export const domainJobs = pgTable("domain_jobs", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  revision: integer("revision").notNull(),
+  currentAttemptId: text("current_attempt_id"),
+  workerSubject: text("worker_subject"),
+  completedReceiptId: text("completed_receipt_id"),
+  body: jsonb("body").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_job_idempotency").on(table.organizationId, table.projectId, table.idempotencyKey),
+  foreignKey({
+    name: "domain_job_manifest",
+    columns: [table.organizationId, table.projectId, table.manifestId],
+    foreignColumns: [domainRunManifests.organizationId, domainRunManifests.projectId, domainRunManifests.id],
+  }),
+]);
+
+export const domainJobEvents = pgTable("domain_job_events", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  jobId: text("job_id").notNull(),
+  revision: integer("revision").notNull(),
+  attemptId: text("attempt_id"),
+  event: jsonb("event").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_job_event_revision").on(table.organizationId, table.jobId, table.revision),
+  unique("domain_job_attempt_reservation").on(table.organizationId, table.attemptId),
+  foreignKey({
+    name: "domain_job_event_job",
+    columns: [table.organizationId, table.jobId],
+    foreignColumns: [domainJobs.organizationId, domainJobs.id],
+  }),
+  foreignKey({
+    name: "domain_job_event_attempt",
+    columns: [table.organizationId, table.attemptId],
+    foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.id],
+  }),
+]);
