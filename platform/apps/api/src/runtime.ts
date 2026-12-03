@@ -2,6 +2,7 @@ import { registerJobWorkerRoutes, type JobWorkerOptions } from "./job-worker-rou
 import { createMemoryStore, memoryRepository, postgresRepository } from "@gefi/db";
 import type { BillingOptions } from "./billing.js";
 import type { GovernanceAdapter } from "./governance.js";
+import { createDurableGovernanceAdapter, type GovernanceEvidenceServices } from "./governance-evidence.js";
 import type { AcceptanceOptions } from "./acceptance.js";
 import type { ApiSecurity } from "./authorization.js";
 import { createGenuineVerifier, registerVerifierAdmissionBroker, type NumericVerifierOptions } from "./genuine-verifier.js";
@@ -13,7 +14,7 @@ export function createRuntime(
   env: NodeJS.ProcessEnv = process.env,
   security?: ApiSecurity,
   acceptance?: AcceptanceOptions,
-  governance?: GovernanceAdapter,
+  governance?: GovernanceAdapter | GovernanceEvidenceServices,
   billing?: BillingOptions,
   numericVerifier?: NumericVerifierOptions,
   jobs?: JobWorkerOptions,
@@ -41,7 +42,10 @@ export function createRuntime(
     ? postgresRepository(config.databaseUrl)
     : memoryRepository(createMemoryStore());
   const readiness = createReadiness(config, repository.kind, security?.mode === "authenticated" ? security.checkAvailability : undefined);
-  const app = createApp(repository, tenantId, security, acceptance, governance, billing, readiness.check);
+  const governanceAdapter = governance && "currentPolicy" in governance
+    ? createDurableGovernanceAdapter(governance)
+    : governance;
+  const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check);
   if (jobs) {
     if (!tenantId) throw new Error("Job workers require authenticated PostgreSQL");
     if (numericVerifier && jobs.credentials.some(worker => worker.token === numericVerifier.serviceToken ||
