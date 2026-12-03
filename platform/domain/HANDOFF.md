@@ -84,3 +84,47 @@ Metadata/commitments/quality declarations never prove data truth or lawful right
 Session 01 must persist versioned metadata, authorize verified providers and enforce
 current rights at job admission and publication; participant agents keep raw data
 and witnesses local. No DB/schema/route composition changes are included here.
+
+## #84 bounded job domain
+
+jobs.ts supplies admission bounds, idempotency, capacity reservations, staged
+execution, fencing generations, acknowledged cancellation, lease-expiry recovery
+and cumulative measurements/exposure references. Unknown measurements stay null;
+retries never erase incurred measurements. Committed output must be verified by a
+trusted repository callback before completion. DurableJobStorage describes an
+atomic job/reservation/event transaction seam; the included coordinator is only
+an in-process reference. Session 01 supplies durable transactions and worker
+adapters; workers must enforce OS limits and stop on lease loss. No real scheduler,
+worker-crash recovery service or resource sandbox is claimed by these unit tests.
+
+The [v1 job fixture](examples/job-spec.v1.json) is a synthetic worker admission
+example. Parse it with `JobSpec` from `@gefi/schemas/domain/jobs`. Session 05
+can render the admitted `JobState.stage` and show the accepted output through
+`outputReceiptId` when present. Session 01 must commit lease fencing, status,
+reservations, events and the output receipt reference in one transaction. The
+reference tests recreate a coordinator over a retained process-local map.
+Production restart recovery requires persisted storage.
+
+## #86 separate evaluation harness
+
+evaluation/harness.py supplies replayable chronological split/protocol identities,
+future/revised-data and label-overlap/embargo rejection, training-only transform
+fit checks, historical-universe/delisting records, aligned preregistered baseline
+MSE, declared same-unit cost reconciliation and explicit holdout-version lineage.
+No calc/quant source was edited. Generic MSE and synthetic fixtures do not satisfy
+model-specific financial/calibration/tail/regime acceptance. Session 03 must supply
+those semantics and tasks; Session 01 persists protocols and holdout-use records.
+
+## #91 historical retrieval vs exact replay vs approximate rerun
+
+replay.ts pins original input/context/configuration, provider/version, engine,
+environment, feature snapshot and actual output receipt. Historical artifact bytes
+are digest-checked and never labeled execution. Exact replay requires an authorized
+deterministic runner with matching engine/source/environment, executes it and
+compares output bytes; mismatch fails. Missing/nondeterministic backends block.
+Approximate reruns create linked attempts and explicitly report inconclusive
+reproduction with no exact output-match flag. Blocked/failed request receipts stay
+visible. Trusted current source/use policy applies to retrieval and rerun alike.
+Session 01 must persist bindings at original execution and provide permitted bytes,
+durable lineage and runtime-enforced resource ceilings; no provider integration
+or durable API is claimed by the synthetic uppercase-runner tests.
