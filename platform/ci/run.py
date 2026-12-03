@@ -12,7 +12,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import unittest
 import socket
 import time
 import urllib.request
@@ -225,10 +224,34 @@ def typescript():
     return write_report("typescript", checks)
 
 
+def run_python_suite(folder, pattern):
+    # Federation and quant-engine expose different modules named gefi_quant.
+    # unittest discovery must give each suite its own Python import state.
+    worker = """import json, sys, unittest
+from pathlib import Path
+
+output, folder, pattern, *import_paths = sys.argv[1:]
+sys.path[:0] = import_paths
+suite = unittest.TestLoader().discover(folder, pattern=pattern, top_level_dir=folder)
+result = unittest.TextTestRunner(verbosity=2).run(suite)
+failed = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
+skipped = len(result.skipped) + len(result.expectedFailures)
+Path(output).write_text(json.dumps(dict(collected=result.testsRun, passed=result.testsRun - failed - skipped,
+                                       failed=failed, skipped=skipped)))
+sys.exit(0 if result.wasSuccessful() else 1)
+"""
+    with tempfile.TemporaryDirectory(prefix="gefi-python-suite-") as directory:
+        report = Path(directory) / "result.json"
+        code, _ = execute([sys.executable, "-c", worker, str(report), str(folder), pattern,
+                           str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
+        try:
+            value = json.loads(report.read_text())
+        except (OSError, ValueError):
+            value = counts(0, 0)
+    return code, value
+
+
 def python_tests():
-    sys.path.insert(0, str(ROOT / "ci"))
-    sys.path.insert(0, str(ROOT / "services/contracts"))
-    sys.path.insert(0, str(ROOT / "evaluation"))
     groups = (
         ("python-ci-tests", ROOT / "ci/tests", "test_*.py"),
         ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
@@ -240,12 +263,8 @@ def python_tests():
         if not folder.is_dir():
             checks.append({"name": name, "status": "blocked", "counts": counts(0, 0)})
             continue
-        suite = unittest.TestLoader().discover(str(folder), pattern=pattern, top_level_dir=str(folder))
-        result = unittest.TextTestRunner(verbosity=2).run(suite)
-        failures = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
-        skipped = len(result.skipped) + len(result.expectedFailures)
-        value = counts(result.testsRun, result.testsRun - failures - skipped, failures, skipped)
-        checks.append({"name": name, "status": test_status(0 if result.wasSuccessful() else 1, value), "counts": value})
+        code, value = run_python_suite(folder, pattern)
+        checks.append({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value})
     return write_report("python", checks)
 
 

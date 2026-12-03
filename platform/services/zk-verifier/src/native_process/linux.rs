@@ -280,7 +280,11 @@ fn supervisor_loop(
         drop(job._busy);
         let _ = job.result.send(result);
     }
-    actor.take();
+    if let Some(mut worker) = actor.take() {
+        let pid = worker.pid();
+        let exit = worker.cleanup();
+        shared.record(json!({"event":"supervisor_shutdown","pid":pid,"exit":exit}));
+    }
 }
 fn matches_probe(op: &Operation) -> bool {
     #[cfg(feature = "resource-conformance")]
@@ -476,6 +480,8 @@ impl Actor {
             match response["kind"].as_str() {
                 Some("native_started") => self.native_started = true,
                 Some("native_finished") => self.native_finished = true,
+                #[cfg(feature = "resource-conformance")]
+                Some("native_progress") => self.native_started = true,
                 Some("probe_started") => {}
                 Some("result") => {
                     return if let Some(code) = response["error"].as_str() {
@@ -488,7 +494,8 @@ impl Actor {
             }
             *self.shared.activity.lock().unwrap() = json!({"jobId":id,"pid":self.pid(),"nativeStarted":self.native_started,
                 "nativeFinished":self.native_finished,"event":response["kind"],"descendantPid":response["descendantPid"],
-                "nativeVerified":response["nativeVerified"],"probe":response["probe"]});
+                "nativeVerified":response["nativeVerified"],"probe":response["probe"],
+                "genuineProofsCompleted":response["genuineProofsCompleted"],"nativeCallInProgress":response["nativeCallInProgress"]});
         }
     }
     fn cleanup(&mut self) -> Value {
@@ -632,6 +639,19 @@ fn observed_limits() -> io::Result<Value> {
     )
 }
 
+fn verify_value(native: &NativeContext, statement: &Value, proof: &Value) -> Result<Value, Fault> {
+    let bytes = proof["bytes"]
+        .as_str()
+        .and_then(|s| STANDARD.decode(s).ok())
+        .ok_or(Fault::Artifact)?;
+    if bytes.len() != 128 || !validate("Proof", proof) {
+        return Err(Fault::Artifact);
+    }
+    native
+        .verify(statement, &bytes)
+        .map(|verified| json!({"verified":verified}))
+}
+
 /// Private stdin/stdout IPC carries the existing statement and Proof objects;
 /// it defines no alternate cryptographic statement serialization.
 pub fn run_worker(hold_verify: bool) -> Result<(), Box<dyn std::error::Error>> {
@@ -680,18 +700,31 @@ pub fn run_worker(hold_verify: bool) -> Result<(), Box<dyn std::error::Error>> {
         let is_verify = matches!(request.operation, Operation::Verify { .. });
         let result = match request.operation {
             Operation::Prove { statement } => native.prove(&statement),
-            Operation::Verify { statement, proof } => {
-                let bytes = proof["bytes"]
-                    .as_str()
-                    .and_then(|s| STANDARD.decode(s).ok())
-                    .ok_or(Fault::Artifact);
-                match bytes {
-                    Ok(bytes) if bytes.len() == 128 && validate("Proof", &proof) => native
-                        .verify(&statement, &bytes)
-                        .map(|verified| json!({"verified":verified})),
-                    _ => Err(Fault::Artifact),
+            Operation::Verify { statement, proof } => verify_value(&native, &statement, &proof),
+            #[cfg(feature = "resource-conformance")]
+            Operation::RepeatGenuine {
+                statement,
+                proof,
+                iterations,
+            } => (|| -> Result<Value, Fault> {
+                if !(2..=512).contains(&iterations) {
+                    return Err(Fault::Unsupported);
                 }
-            }
+                let first = verify_value(&native, &statement, &proof)?;
+                if first["verified"] != true {
+                    return Ok(first);
+                }
+                for completed in 0..iterations {
+                    write_frame(&mut output,&json!({"kind":"native_progress","id":id,
+                        "nativeVerified":true,"genuineProofsCompleted":completed,"nativeCallInProgress":true}))
+                        .map_err(|_|Fault::Backend)?;
+                    let actual = native.prove(&statement)?;
+                    if verify_value(&native, &statement, &actual)?["verified"] != true {
+                        return Err(Fault::Internal);
+                    }
+                }
+                Ok(json!({"verified":true,"genuineProofsCompleted":iterations}))
+            })(),
             #[cfg(feature = "resource-conformance")]
             Operation::Probe { .. } => unreachable!(),
         };

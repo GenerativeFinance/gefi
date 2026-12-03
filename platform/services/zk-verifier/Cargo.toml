@@ -58,3 +58,8 @@ version = "=0.2.189"
 [features]
 # Operator-only Linux fault schedules; never enabled by the normal service build.
 resource-conformance = []
+
+[[example]]
+name = "durable-job-worker"
+path = "job-conformance/worker.rs"
+required-features = ["resource-conformance"]
