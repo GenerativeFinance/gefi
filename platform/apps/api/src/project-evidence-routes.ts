@@ -1,0 +1,92 @@
+import type { Hono } from "hono";
+import type { Repository } from "@gefi/db";
+import { Digest, Id } from "@gefi/schemas/domain/common";
+import type { AppEnv } from "./index.js";
+import { createDomainAccess } from "./domain-access.js";
+import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
+import { createExperimentEvidenceRepository } from "./experiment-evidence.js";
+import { currentCashManifestPolicy, resolveProjectGrants } from "./project-admission.js";
+import { createRunManifestRepository, type RunManifestServices } from "./run-manifests.js";
+import { z } from "zod";
+
+export function projectEvidenceServices(repository: Repository): RunManifestServices {
+  return {
+    resolveGrants: resolveProjectGrants,
+    checkBindings: () => false,
+    async approveArtifactRead(state, actor, manifest) {
+      const { body } = manifest;
+      return await currentCashManifestPolicy(state, actor, manifest) &&
+        matchesCurrentDatasetBindings(state, body.scope, body.datasets, "derived_artifact", "derived_artifact", new Date());
+    },
+    readPermittedArtifact: (scope, reference, limitBytes) => repository.transaction(scope.tenantId, async state => {
+      const artifact = state.artifacts.find(item => item.id === reference.id && item.organizationId === scope.tenantId);
+      if (!artifact) throw new Error("artifact_bytes_unavailable");
+      if (artifact.sha256 !== reference.sha256 || artifact.mediaType !== reference.mediaType ||
+        Buffer.byteLength(artifact.content) !== reference.bytes || reference.bytes > limitBytes) {
+        throw new Error("artifact_digest_or_size_mismatch");
+      }
+      return Buffer.from(artifact.content);
+    }),
+  };
+}
+
+export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Repository) {
+  const services = projectEvidenceServices(repository);
+  app.get("/v1/projects", async c => {
+    const principal = c.get("principal");
+    if (!principal || repository.kind !== "postgres") return c.json({ error: "project_access_unavailable" }, 503);
+    const tx = createDomainAccess(repository, principal, resolveProjectGrants);
+    c.header("Cache-Control", "private, no-store");
+    try {
+      return c.json({ organizationId: principal.organizationId, projectIds: await tx(async (_state, access) => [...access.projectIds].sort()) });
+    } catch (error) {
+      if (error instanceof Error && error.message === "not_found") return c.json({ error: "not_found" }, 404);
+      throw error;
+    }
+  });
+
+  app.get("/v1/projects/:projectId/:resource/:resourceId/:view?", async c => {
+    const principal = c.get("principal");
+    if (!principal || repository.kind !== "postgres") return c.json({ error: "project_evidence_unavailable" }, 503);
+    c.header("Cache-Control", "private, no-store");
+    try {
+      const scope = { tenantId: principal.organizationId, projectId: Id.parse(c.req.param("projectId")) };
+      const { resource, resourceId, view } = c.req.param();
+      const id = Id.parse(resourceId);
+      const runs = createRunManifestRepository(repository, principal, services);
+      const evidence = createExperimentEvidenceRepository(repository, principal, services);
+      if (resource === "runs" && !view) {
+        const { runId, manifest, attempts } = await runs.run(scope, id);
+        const { modelDefinitionId, modelVersionId, sourceRevision, sourceDigest, environmentDigest, requestedAssurance } = manifest.body;
+        return c.json({ runId, manifestId: manifest.manifestId, modelDefinitionId, modelVersionId, sourceRevision,
+          sourceDigest, environmentDigest, requestedAssurance, attempts });
+      }
+      if (resource === "attempts" && !view) return c.json(await runs.attemptRecord(scope, id));
+      if (resource === "receipts" && !view) return c.json(await runs.receipt(scope, id));
+      if (resource === "receipts" && view === "artifact") {
+        const { receipt, bytes } = await runs.retrieve(scope, id);
+        return c.body(new Uint8Array(bytes), 200, {
+          "Content-Type": receipt.artifact.mediaType, "Content-Disposition": "attachment",
+          "X-Content-SHA256": Digest.parse(receipt.artifact.sha256),
+          ETag: `"sha256-${receipt.artifact.sha256}"`, "X-Content-Type-Options": "nosniff",
+        });
+      }
+      if (resource === "evidence" && !view) return c.json(await evidence.get(scope, id));
+      if (resource === "experiments" && !view) return c.json({ results: await evidence.history(scope, id) });
+      if (resource === "evidence" && view === "publication") {
+        return c.json(await evidence.publication(scope, id, async (state, actor, manifest) =>
+          await currentCashManifestPolicy(state, actor, manifest) &&
+          matchesCurrentDatasetBindings(state, scope, manifest.body.datasets, "marketplace_redistribution", "aggregate_metrics", new Date())));
+      }
+      return c.json({ error: "not_found" }, 404);
+    } catch (error) {
+      if (error instanceof z.ZodError &&
+        (!Id.safeParse(c.req.param("resourceId")).success || !Id.safeParse(c.req.param("projectId")).success)) return c.json({ error: "invalid_evidence_identity" }, 400);
+      const reason = error instanceof Error ? error.message : "";
+      if (reason === "not_found") return c.json({ error: "not_found" }, 404);
+      if (reason === "artifact_use_denied" || reason === "publication_use_denied") return c.json({ error: reason }, 403);
+      if (reason === "artifact_bytes_unavailable") return c.json({ error: reason }, 503);
+      return c.json({ error: "evidence_integrity_unavailable" }, 503);
+    }
+  });
+}

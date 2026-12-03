@@ -1,7 +1,7 @@
 import type { MemoryStore, Repository } from "@gefi/db";
 import { authorize, canonical, immutable, type Scope } from "@gefi/schemas/domain/common";
 import { ExperimentResult } from "@gefi/schemas/domain/evidence";
-import { RunManifest } from "@gefi/schemas/domain/manifests";
+import { verifyManifest } from "@gefi/schemas/domain/manifests";
 import { Capability, ModelDefinition, ModelVersion, capabilityResponse } from "@gefi/schemas/domain/models";
 import type { z } from "zod";
 import {
@@ -12,6 +12,7 @@ type CapabilityName = z.infer<typeof Capability>;
 export type RegistryServices = {
   resolveGrants: DomainGrants;
   resolveDefinition(id: string): unknown;
+  approveSource?(scope: Scope, version: Readonly<ModelVersion>, source: Readonly<ModelVersionSource>): boolean;
   approveImplementation(
     scope: Scope,
     version: Readonly<ModelVersion>,
@@ -20,23 +21,31 @@ export type RegistryServices = {
   ): boolean;
 };
 
-function boundEvidence(state: MemoryStore, scope: Scope, version: ModelVersion) {
-  if (new Set(version.acceptedEvidenceIds).size !== version.acceptedEvidenceIds.length) return [];
-  const observed: ExperimentResult[] = [];
+export type ModelVersionSource = { sourceRevision: string; sourceDigest: string; environmentDigest: string };
+type BoundEvidence = { results: ExperimentResult[]; source: ModelVersionSource };
+
+export async function boundModelEvidence(state: MemoryStore, scope: Scope, version: ModelVersion): Promise<BoundEvidence | undefined> {
+  if (new Set(version.acceptedEvidenceIds).size !== version.acceptedEvidenceIds.length) return;
+  const results: ExperimentResult[] = [];
+  let source: ModelVersionSource | undefined;
   for (const id of version.acceptedEvidenceIds) {
     const row = state.experimentResults.find(candidate => candidate.id === scopedDomainId(scope.projectId, id));
-    if (!row) return [];
+    if (!row) return;
     const evidence = ExperimentResult.parse(row.result);
-    if (evidence.wire.status !== "passed" || evidence.states.computation !== "passed") return [];
+    if (evidence.wire.status !== "passed" || evidence.states.computation !== "passed" ||
+      evidence.scope.tenantId !== scope.tenantId || evidence.scope.projectId !== scope.projectId) return;
     const manifestRow = state.runManifests.find(candidate => candidate.id === evidence.manifestId && candidate.projectId === scope.projectId);
-    if (!manifestRow) return [];
-    const manifest = RunManifest.parse(manifestRow.manifest).body;
-    if (manifest.modelDefinitionId !== version.definitionId || manifest.modelVersionId !== version.id
-      || manifest.environmentDigest !== version.environment.sha256
-      || canonical(manifest.engine) !== canonical(version.engine)) return [];
-    observed.push(evidence);
+    if (!manifestRow) return;
+    const { body } = await verifyManifest(manifestRow.manifest);
+    if (body.modelDefinitionId !== version.definitionId || body.modelVersionId !== version.id ||
+      body.environmentDigest !== version.environment.sha256 || evidence.environmentDigest !== body.environmentDigest ||
+      evidence.wire.sourceRevision !== body.sourceRevision || canonical(body.engine) !== canonical(version.engine)) return;
+    const current = { sourceRevision: body.sourceRevision, sourceDigest: body.sourceDigest, environmentDigest: body.environmentDigest };
+    if (source && canonical(source) !== canonical(current)) return;
+    source = current;
+    results.push(evidence);
   }
-  return observed;
+  if (source) return { results, source };
 }
 
 /** Model version admission and capability resolution use the accepted domain registry. */
@@ -67,7 +76,11 @@ export function createRegistryModelVersions(
       return transaction(async (state, access) => {
         authorize(access, scope, "models:write");
         definition(version.definitionId);
-        if (!boundEvidence(state, scope, version).length) throw new Error("model_version_evidence_unavailable");
+        const bound = await boundModelEvidence(state, scope, version);
+        if (!bound) throw new Error("model_version_evidence_unavailable");
+        if (services.approveSource && services.approveSource(scope, version, bound.source) !== true) {
+          throw new Error("model_version_source_not_approved");
+        }
         if (new Set(version.capabilities).size !== version.capabilities.length) throw new Error("duplicate_model_capability");
         if (storedVersion(state, scope, version.id) || state.registryModelVersions.some(row =>
           row.projectId === scope.projectId && row.definitionId === version.definitionId && row.versionTag === version.version)) {
@@ -78,7 +91,7 @@ export function createRegistryModelVersions(
           definitionId: version.definitionId, versionTag: version.version, body: version, createdAt: new Date(),
         });
         return version;
-      });
+      }, scope.projectId);
     },
     get(scope: Scope, versionId: string) {
       return transaction(async (state, access) => {
@@ -86,20 +99,42 @@ export function createRegistryModelVersions(
         const version = storedVersion(state, scope, versionId);
         if (!version) throw new Error("not_found");
         return immutable(version);
-      });
+      }, scope.projectId);
+    },
+    versions(scope: Scope, definitionId?: string) {
+      return transaction(async (state, access) => {
+        authorize(access, scope, "models:read");
+        if (definitionId !== undefined) definition(definitionId);
+        return state.registryModelVersions.filter(row => row.projectId === scope.projectId &&
+          (definitionId === undefined || row.definitionId === definitionId)).map(row => {
+          const version = ModelVersion.parse(row.body);
+          return { id: version.id, definitionId: version.definitionId, version: version.version };
+        });
+      }, scope.projectId);
+    },
+    inspect(scope: Scope, versionId: string) {
+      return transaction(async (state, access) => {
+        authorize(access, scope, "models:read");
+        const version = storedVersion(state, scope, versionId);
+        if (!version) throw new Error("not_found");
+        const bound = await boundModelEvidence(state, scope, version);
+        const eligible = bound && (!services.approveSource || services.approveSource(scope, version, bound.source) === true);
+        return immutable({
+          version, source: eligible ? bound.source : null, evidenceStatus: eligible ? "bound" as const : "unavailable" as const,
+        });
+      }, scope.projectId);
     },
     capability(scope: Scope, definitionId: string, versionId: string, input: unknown) {
       const capability = Capability.parse(input);
       return transaction(async (state, access) => {
         authorize(access, scope, "models:read");
         const version = storedVersion(state, scope, versionId);
-        return capabilityResponse(definition(definitionId), version, capability, current => {
-          const evidence = boundEvidence(state, scope, current);
-          // Accepted producer evidence cannot establish genuine proof assurance.
-          return capability !== "genuine_proof" && evidence.length > 0
-            && services.approveImplementation(scope, immutable(current), capability, evidence.map(immutable)) === true;
-        });
-      });
+        const bound = version && await boundModelEvidence(state, scope, version);
+        const eligible = bound && version && (!services.approveSource || services.approveSource(scope, version, bound.source) === true);
+        return capabilityResponse(definition(definitionId), version, capability, current =>
+          capability !== "genuine_proof" && !!eligible &&
+          services.approveImplementation(scope, immutable(current), capability, bound.results.map(immutable)) === true);
+      }, scope.projectId);
     },
   };
 }
