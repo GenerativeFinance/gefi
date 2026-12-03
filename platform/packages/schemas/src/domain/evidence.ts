@@ -109,7 +109,7 @@ export class EvidenceRepository {
   export(context: Admission, id: string, policy: (result: ExperimentResult) => boolean): unknown {
     const result = this.get(context, id);
     authorize(context, result.scope, "evidence:publish");
-    if (!policy(result)) throw new Error("publication_policy_denied");
+    if (policy(result) !== true) throw new Error("publication_policy_denied");
     // Explicit whitelist: no private bytes, raw logs, URIs, witnesses or credentials.
     return immutable({ schemaVersion: DOMAIN_VERSION, experimentId: result.experimentId, experimentVersion: result.experimentVersion,
       attemptId: result.attemptId, status: result.wire.status, sourceRevision: result.wire.sourceRevision, manifestId: result.manifestId,
