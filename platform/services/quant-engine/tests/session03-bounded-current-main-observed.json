@@ -1,0 +1,29 @@
+{
+  "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+  "baseRevision": "7cce9ca4623a04666ec08efd219158b71cadc297",
+  "freshReplaysPassed": {
+    "originalOutputs": 154,
+    "originalComponents": 39,
+    "extendedOutputs": 194,
+    "extendedComponents": 44,
+    "boundedCases": 41
+  },
+  "fullObservationEqualityWith0f": true,
+  "freshExtendedAndBoundedOutputSha256": "576d64b7aaedf1ae36ce5de2c7aeaf2275663f2e45a0f2b1dc68682234c5a284",
+  "freshFrozenOutputSha256": "1758ddf7e2e7c170f38ad94b436a8c17d0a8e3876ee3aa5690b4b3fd6b92a486",
+  "completeEqualOutputsReusedFrom": [
+    "tests/session03-bounded-main-refresh-evidence/frozen.json",
+    "tests/session03-bounded-main-refresh-evidence/replays.json"
+  ],
+  "unchangedOwnedPaths": [
+    "platform/services/quant-engine",
+    "platform/packages/calc",
+    "platform/packages/schemas",
+    "platform/ci",
+    "platform/apps/api",
+    "platform/services/zk-verifier"
+  ],
+  "previousGreenSource": "0f7938e0b914225b4e202ba741adea169ded5eba",
+  "hostedStatus": "pending",
+  "experimentStatus": "not_run"
+}

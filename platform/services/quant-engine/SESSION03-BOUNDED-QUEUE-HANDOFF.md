@@ -56,3 +56,7 @@ The maintainer merged#336/#346/#348 and correctly retargeted#342 into#311 before
 ## Current-main numerical checkpoint
 
 Published#3110f7938e0b914225b4e202ba741adea169ded5eba integrates main2aa08fc and all four models. Both component/compliance conflicts retained exact main files. Fresh217quant,10componenttests,schematypecheck,154/39,194/44 and41complete references pass. Full numerical receipts and transcript are session03-bounded-main-refresh-*. Hosted checks remain separately pending; the original failed928receipt is preserved.
+
+## Completed hosted checkpoint and latest main ancestry
+
+Actual0f7938e completed17successful hosted checks/4expected profile skips with no failures/pending. Downloaded native artifact15738520498 verifies the exact source and39native+10executable cases,zero skips; see session03-bounded-0f-hosted-checks.json. Main advanced to7cce9ca4; clean merge8977ab7a2bb3e4a20816f040410891d97b8bbfd0 preserves byte-identical quant/calc/schema/CI/API/native paths. Both historical profiles and41new cases ran fresh and equal the complete0f outputs; see session03-bounded-current-main-observed.json. Current8977 hosted results must be read separately.
