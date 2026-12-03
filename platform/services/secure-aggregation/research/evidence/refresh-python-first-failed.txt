@@ -1,0 +1,23 @@
+test_simulation_boundary (unittest.loader._FailedTest.test_simulation_boundary) ... ERROR
+
+======================================================================
+ERROR: test_simulation_boundary (unittest.loader._FailedTest.test_simulation_boundary)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_simulation_boundary
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/.local/share/uv/python/cpython-3.11.14-macos-aarch64-none/lib/python3.11/unittest/loader.py", line 419, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/.local/share/uv/python/cpython-3.11.14-macos-aarch64-none/lib/python3.11/unittest/loader.py", line 362, in _get_module_from_name
+    __import__(name)
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-78/platform/services/fl-coordinator/test_simulation_boundary.py", line 8, in <module>
+    import coordinator
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-78/platform/services/fl-coordinator/coordinator.py", line 15, in <module>
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

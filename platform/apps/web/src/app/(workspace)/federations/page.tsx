@@ -1,17 +1,22 @@
+import { DataWorkbench } from "@/components/m8/data-workbench";
+export const metadata = {"title": "SME default \u2014 4-bank pilot \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 
 // Design source: M8 canvas · D07-Federation
-export default function FederationRunPage() {
+export default async function FederationRunPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
+ const params=await searchParams;const selected=typeof params.dataset === "string" ? params.dataset : undefined;
   return (
-    <Shell active="fed" crumbs={["SME Credit Pilot", "Experiments", "FED-03", "FR-118"]} role="Federation operator" axes={[{"icon": "db", "label": "Data", "value": "Participant-held"}, {"icon": "cpu", "label": "Compute", "value": "Simulated"}, {"icon": "shield", "label": "Verification", "value": "Not integrated"}, {"icon": "flag", "label": "Environment", "value": "Research"}]}>
-<div className="ph">
+    <Shell project="SME Credit Pilot" active="fed" crumbs={["SME Credit Pilot", "Experiments", "FED-03", "FR-118"]} role="Federation operator" axes={[{"icon": "db", "label": "Data", "value": "Demo metadata"}, {"icon": "cpu", "label": "Compute", "value": "Simulated"}, {"icon": "shield", "label": "Verification", "value": "Not integrated"}, {"icon": "flag", "label": "Environment", "value": "Research"}]}>
+<div className="ph"><div><h1>Federation readiness</h1><p>Inspect exact version metadata and capability boundaries. This workspace is a labelled local demo.</p></div></div>
+<DataWorkbench key={selected??"default"} view="federations" selected={selected}/>
+<details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
 <div><div className="row"><span className="tag">FED-03</span><span className="chip sim"><Icon name="cpu" size={12} />Simulated federation</span><span className="chip">Verification not integrated</span></div>
-<h1 style={{marginTop: "8px"}}>SME default — 4-bank pilot</h1><p>Purpose: train MDL-0012 across four lenders without moving raw ledgers. Operator Kenji Mori · agreement AGR-FED-03 v2 · quorum 3 of 4.</p></div>
-<div className="acts"><a className="btn" href="#">Setup</a><a className="btn d" href="#">Cancel run</a></div>
+<h2 style={{marginTop: "8px"}}>SME default — 4-bank pilot</h2><p>Purpose: train MDL-0012 across four lenders without moving raw ledgers. Operator Kenji Mori · agreement AGR-FED-03 v2 · quorum 3 of 4.</p></div>
+<div className="acts"><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Setup</span><span className="btn d"  aria-disabled="true" title="Prototype only — this interaction is not connected">Cancel run</span></div>
 </div>
-<nav className="otabs" aria-label="Federation sections"><a href="#">Overview</a><a href="#">Participants 4</a><a href="#" className="on" aria-current="page">Run FR-118</a><a href="#">History 3</a><a href="#">Policy</a></nav>
+<nav className="otabs" aria-label="Federation sections"><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Overview</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Participants 4</span><span  className="on" aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Run FR-118</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">History 3</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Policy</span></nav>
 
 <div className="call wa"><Icon name="warn" size={14} /><span className="sm"><b>Meridian Lending went offline in round 5.</b> Quorum (3 of 4) held, so rounds 5–7 aggregated from 3 participants. Decide how to continue before round 8 starts. <a href="#recover">See options</a></span></div>
 
@@ -54,10 +59,10 @@ export default function FederationRunPage() {
 <div className="nar">
 <section className="card" id="recover" aria-labelledby="h-rec">
 <div className="ch"><h3 id="h-rec">Recovery options</h3></div>
-<label className="card" style={{background: "#181D33", borderColor: "#B3AAFF", display: "block"}}><div className="row"><input type="radio" name="r" defaultChecked /><b>Continue with 3 participants</b></div><p className="xs mu" style={{marginTop: "6px"}}>Same run FR-118. Rounds 8–10 use Harbor, Fjord, Lakeside. Result records that Meridian contributed rounds 1–4 only.</p></label>
-<label className="card" style={{background: "#0B0E1A", display: "block", marginTop: "8px"}}><div className="row"><input type="radio" name="r" /><b>Restart from round 5 without Meridian</b></div><p className="xs mu" style={{marginTop: "6px"}}>Creates <b>FR-119</b> from the round-4 checkpoint. FR-118 stays as an immutable, canceled record.</p></label>
-<label className="card" style={{background: "#0B0E1A", display: "block", marginTop: "8px"}}><div className="row"><input type="radio" name="r" /><b>Wait for Meridian (up to 24 h)</b></div><p className="xs mu" style={{marginTop: "6px"}}>Round 8 stays queued. DS-0115 has an open consent case (GOV-0019).</p></label>
-<button className="btn p" type="button" style={{width: "100%", marginTop: "12px"}}>Apply option (simulated)</button>
+<label className="card" style={{background: "#181D33", borderColor: "#B3AAFF", display: "block"}}><div className="row"><input disabled title="Prototype input — not connected" type="radio" name="r" defaultChecked /><b>Continue with 3 participants</b></div><p className="xs mu" style={{marginTop: "6px"}}>Same run FR-118. Rounds 8–10 use Harbor, Fjord, Lakeside. Result records that Meridian contributed rounds 1–4 only.</p></label>
+<label className="card" style={{background: "#0B0E1A", display: "block", marginTop: "8px"}}><div className="row"><input disabled title="Prototype input — not connected" type="radio" name="r" /><b>Restart from round 5 without Meridian</b></div><p className="xs mu" style={{marginTop: "6px"}}>Creates <b>FR-119</b> from the round-4 checkpoint. FR-118 stays as an immutable, canceled record.</p></label>
+<label className="card" style={{background: "#0B0E1A", display: "block", marginTop: "8px"}}><div className="row"><input disabled title="Prototype input — not connected" type="radio" name="r" /><b>Wait for Meridian (up to 24 h)</b></div><p className="xs mu" style={{marginTop: "6px"}}>Round 8 stays queued. DS-0115 has an open consent case (GOV-0019).</p></label>
+<button disabled title="Prototype only — this action is not connected" className="btn p" type="button" style={{width: "100%", marginTop: "12px"}}>Apply option (simulated)</button>
 </section>
 <section className="card" aria-labelledby="h-ev">
 <div className="ch"><h3 id="h-ev">Events</h3></div>
@@ -82,13 +87,14 @@ export default function FederationRunPage() {
 <div className="st err"><span className="chip bad">Incompatible schema</span><h4>Lakeside amounts are EUR</h4><p>Apply the currency mapping in DS-0111 before joining.</p></div>
 <div className="st"><span className="chip ol">Unsupported combination</span><h4>Generative model + secure aggregation</h4><p>Shown before start, not after a failed run.</p></div>
 <div className="st err"><span className="chip bad">Quorum failure</span><h4>Round 8 had 2 of 4</h4><p>Round discarded; no partial aggregate saved.</p></div>
-<div className="st warn"><span className="chip wa">Stalled</span><h4>No progress for 45 min</h4><p>Coordinator alive; participants silent.</p><a className="btn s" href="#"><Icon name="retry" size={12} />Retry round</a></div>
+<div className="st warn"><span className="chip wa">Stalled</span><h4>No progress for 45 min</h4><p>Coordinator alive; participants silent.</p><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected"><Icon name="retry" size={12} />Retry round</span></div>
 <div className="st err"><span className="chip bad">Aggregation failed</span><h4>Update shapes differ</h4><p>Fjord sent config C-11. Retry creates a new run.</p></div>
 <div className="st"><span className="chip ok">Completed</span><h4>FR-117 · 10/10 rounds</h4><p>Simulated · immutable record · <Link href="/evaluation">evaluate</Link></p></div>
 <div className="st warn"><span className="chip wa">Disconnected</span><h4>Status may be outdated</h4><p>Last update 12 min ago.</p></div>
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

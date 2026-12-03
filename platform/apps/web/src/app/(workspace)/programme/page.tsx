@@ -1,3 +1,4 @@
+export const metadata = {"title": "One workspace for building, evaluating and governing financial models \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
