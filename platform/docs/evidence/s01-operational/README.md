@@ -3,6 +3,27 @@
 Foundation head `e9fd08d32ce14f9acae44b7482af06768a5c0f67` integrates
 main `602281bc`. Authentication is already on main through PR #316.
 The foundation preserves the accepted SQL migrations `0000` through `0014`.
+The upstream implementation order is:
+
+| Foundation migration | Integration |
+| --- | --- |
+| `0000–0002` | Persistence, #284 |
+| `0003` | Authentication, #289 and main promotion #316 |
+| `0004` | Signed contributions, #294 |
+| `0005` | Validated tools and immutable artifact state, #295 |
+| `0006` | Durable round acceptance, #296 |
+| `0007–0008` | Governance and canonical billing foundations |
+| `0009` | Genuine verifier admission, #299 |
+| `0010` | Durable privacy ledger, #305 |
+| `0011` | Immutable manifests, #300 |
+| `0012` | Durable experiment evidence, #301 |
+| `0013` | Registry/model versions, #302 |
+| `0014` | Durable jobs, #307 |
+
+The implementation parents of the published #295, #301, and #302 merge
+wrappers are already ancestors of #322. Independently merging each wrapper
+into the tested foundation produces its exact tree `05bbe153`.
+
 The shared job contract resolution matches the reviewed Session 02 source
 adopted by #311. Run the foundation checks with:
 
