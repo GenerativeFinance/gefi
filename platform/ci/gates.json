@@ -2,7 +2,7 @@
   "authentication-and-tenant-isolation": {
     "issue": 58,
     "status": "blocked",
-    "reason": "The required postgres-persistence and postgres-run-manifests checks execute real PostgreSQL membership and receipt authorization. Release still requires the exact packaged authentication configuration and candidate-bound evidence."
+    "reason": "The required postgres-authorization, postgres-identity and postgres-run-manifests checks exercise current membership and receipt authorization. Release still requires the exact packaged authentication configuration and candidate-bound evidence."
   },
   "rejected-verifier-transport": {
     "issue": 75,
@@ -13,7 +13,7 @@
   "duplicate-participant-identity": {
     "issue": 63,
     "status": "blocked",
-    "reason": "The required postgres-domain check stages and rejects duplicate or conflicting contribution identities. Release still requires an approved contribution policy and exact deployed identity source."
+    "reason": "The required postgres-contribution check stages and rejects duplicate or conflicting contribution identities. Release still requires an approved contribution policy and exact deployed identity source."
   },
   "restart-safe-persistence": {
     "issue": 59,
