@@ -80,3 +80,12 @@ All runtime payloads are public synthetic vectors. #61's live OAuth/resource
 acceptance remains open despite its merged implementation. No remote R2/D1
 migration, private aggregation, production DP/attestation, live identity or networked
 federation pilot ran. Refs #68/#77; no issue closure or deployment is claimed.
+
+## Current-main integration
+
+Integration source `e27d03b2fef0c79e9df1095e535bdd611a3a71dd` joins main
+`602281bc` and the original `68bfe02` implementation. The workerd gate
+reproduced 33 artifact checks and 12 identity checks on disposable D1/R2.
+Vitest passed 422 cases with one existing live identity skip. Workspace
+typecheck passed all 30 tasks and Wrangler dry-run packaging passed.
+See [current-main observations](workers/api/evidence/eng-15/artifacts-main-integration.json).
