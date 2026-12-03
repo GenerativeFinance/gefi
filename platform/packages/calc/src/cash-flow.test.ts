@@ -47,7 +47,7 @@ describe("exact calendar cash numerical conventions", () => {
     });
     expect(result.status, result.stdout + result.stderr).toBe(0);
     expect(result.stderr + result.stdout).toMatch(/Ran [1-9][0-9]* tests/);
-  });
+  }, 35_000); // The collected Python suite also replays native workbook artifacts; its process remains bounded to 30s.
 
   it("rejects missing inputs, noncanonical/nonfinite amounts and invalid domains", () => {
     const base = cases[0].input;
