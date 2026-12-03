@@ -11,7 +11,7 @@ import {createInterface} from 'node:readline';
 const [ownerArg,driverArg,normalArg,fixtureArg,outArg,source]=process.argv.slice(2);
 const owner=resolve(ownerArg),driver=resolve(driverArg),normal=resolve(normalArg),fixture=resolve(fixtureArg),out=resolve(outArg);
 const ownerSource=execFileSync('git',['rev-parse','HEAD'],{cwd:owner,encoding:'utf8'}).trim();
-if(ownerSource!=='316b4cd6b93c0a2a349a26e3b7bbb1c77b8be095')throw new Error('owner bridge source mismatch');
+if(ownerSource!=='45a1bc39396675f400ac6063d3a1e5701a42f55c')throw new Error('owner bridge source mismatch');
 if(execFileSync('git',['status','--porcelain','--','platform/apps/api/src','platform/packages/db','platform/packages/schemas/src'],{cwd:owner,encoding:'utf8'}).trim())throw new Error('owner source modified');
 const load=(p:string)=>import(pathToFileURL(join(owner,p)).href);
 const {default:postgres}=await load('platform/packages/db/node_modules/postgres/src/index.js');
@@ -22,6 +22,9 @@ const {postgresRepository}=await load('platform/packages/db/src/repository.ts');
 const {createRunManifestRepository}=await load('platform/apps/api/src/run-manifests.ts');
 const {createDurableJobs}=await load('platform/apps/api/src/durable-jobs.ts');
 const {registerJobWorkerRoutes}=await load('platform/apps/api/src/job-worker-routes.ts');
+const {seedSupervisedLedger}=await load('platform/packages/db/tests/fixtures/supervised-ledger.ts');
+const {manifestJobExposureIds}=await load('platform/apps/api/src/job-privacy-exposures.ts');
+const {pythonReferenceAccountant}=await load('platform/apps/api/src/privacy-ledger.ts');
 const {buildManifest}=await load('platform/packages/schemas/src/domain/manifests.ts');
 const connection=process.env.GEFI_DURABLE_NATIVE_DATABASE;
 if(!connection||new URL(connection).hostname!=='127.0.0.1'||new URL(connection).pathname!=='/gefi_durable_native_test')throw new Error('isolated loopback native-job database required');
@@ -30,7 +33,8 @@ const org='11111111-1111-4111-8111-111111111111',user='33333333-3333-4333-8333-3
 const scope={tenantId:org,projectId:'public-native-jobs'},subject='github|1072',token='c'.repeat(64);
 const hash=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
 const sleep=(ms:number)=>new Promise(done=>setTimeout(done,ms));
-const artifacts=new Map<string,Buffer>(),stops=new Map<string,any>(),references=new Map<string,string[]>();
+const artifacts=new Map<string,Buffer>(),stops=new Map<string,any>();
+let ledger: Awaited<ReturnType<typeof seedSupervisedLedger>>;
 const key=(job:string,attempt:string,worker:string,fence:number)=>JSON.stringify([job,attempt,worker,fence]);
 const cases:any[]=[],executions:any[]=[];let allowLease=true,peak=0,server:any,activeChild:any;
 const grants=()=>({projectIds:[scope.projectId],permissions:['runs:read','runs:write','jobs:write','jobs:work','jobs:recover']});
@@ -42,7 +46,7 @@ const services={resolveGrants:grants,capacity:{cpuSlots:1,memoryBytes:536870912,
   executionStopped:(_state:any,spec:any,attempt:string,execution:any)=>{
     const report=stops.get(key(spec.id,attempt,execution.workerSubject,execution.fence));
     return !!report&&report.execution.attempt_id===execution.attemptId&&report.confirmedReaped===true;
-  },exposureReceiptIds:(_state:any,spec:any)=>references.get(spec.id)??[]};
+  },exposureReceiptIds:manifestJobExposureIds};
 const jobs=createDurableJobs(repo,{subject,organizationId:org},services);
 const runs=createRunManifestRepository(repo,{subject,organizationId:org},artifactServices);
 const app=new Hono();registerJobWorkerRoutes(app,repo,org,{credentials:[{subject,token},{subject:'github|3072',token:'d'.repeat(64)}],jobs:services,artifacts:artifactServices});
@@ -96,10 +100,10 @@ async function expireAndRecover(handle:any,record:any){
   stops.set(key('lease-job',record.execution.attempt_id,subject,record.execution.fence),record);
   allowLease=true;const recovered=await jobs.recover(scope,'lease-job');assert.equal(recovered.stage,'queued');assert.equal(recovered.leaseUntil,null);
   assert.equal(recovered.measurements.peakMemoryBytes,peak);assert.equal(recovered.measurements.cpuSeconds,null);assert.equal(recovered.measurements.costMicros,null);
-  assert.ok(recovered.exposureReceiptIds.includes('controlled-owner-exposure-reference'));
+  assert.ok(recovered.exposureReceiptIds.includes(ledger.releaseId));
   await expectedApi('lease-job',{command:'heartbeat',fence:handle.fence},409,'stale_worker_lease');
   await expectedApi('lease-job',{command:'advance',fence:handle.fence,stage:'completed',receiptId:receipts.get(record.execution.attempt_id).id},409,'stale_worker_lease');
-  add('durable_recovery_'+record.execution.attempt_id,{snapshot:recovered,staleAcknowledgementsRejected:true,previousMeasurementsRetained:true,controlledExposureReferenceRetained:true});
+  add('durable_recovery_'+record.execution.attempt_id,{snapshot:recovered,staleAcknowledgementsRejected:true,previousMeasurementsRetained:true,conditionalLedgerExposureRetained:true});
 }
 try{
   await migrate(drizzle(admin),{migrationsFolder:join(owner,'platform/packages/db/drizzle')});
@@ -108,7 +112,7 @@ try{
   await admin`insert into memberships(organization_id,user_id,role) values(${org},${user},'owner'),(${org},${other},'viewer')`;
   server=createServer(async(req,res)=>{const chunks:Buffer[]=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>8192){res.writeHead(413).end();return;}chunks.push(chunk);}const response=await app.request('http://fixture'+req.url,{method:'POST',headers:req.headers as any,body:Buffer.concat(chunks)});res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));});
   await new Promise<void>(done=>server.listen(0,'127.0.0.1',done));
-  const statement=JSON.parse(readFileSync(new URL('../../../contracts/v2/fixtures.json',import.meta.url),'utf8')).find((x:any)=>x.name==='structural-request-no-proof-claim').value.statement;
+  const statement=JSON.parse(readFileSync(process.env.GEFI_NATIVE_CONTRACT_FIXTURES!,'utf8')).find((x:any)=>x.name==='structural-request-no-proof-claim').value.statement;
   manifest=await buildManifest({schemaVersion:'gefi.domain.v1',scope,modelDefinitionId:'public-native',modelVersionId:'fzknum-1-0-0',sourceRevision:source,sourceDigest:hash(readFileSync(normal)),environmentDigest:'c'.repeat(64),
     engine:{id:'normal-worker',sha256:hash(readFileSync(normal)),bytes:readFileSync(normal).length,mediaType:'application/octet-stream'},datasets:[],transforms:[],numericalSemanticsId:'fzknum-1-0-0',parameters:{fixture:'public'},policies:['d'.repeat(64)],
     ceilings:{cpuSeconds:60,memoryBytes:536870912,wallSeconds:120,artifactBytes:16384,gpuCount:0,spendingMicros:'0'},requestedAssurance:'none'});await runs.admit(manifest);
@@ -124,9 +128,14 @@ try{
   const canceled=await finish(cancel);assert.equal(canceled.outcome.authorityFailure,'cancellation_requested');assert.equal(canceled.outcome.numericResult,null);
   const acceptedCancel=await expectedApi('cancel-job',{command:'acknowledge_cancel',fence:cancel.fence},200);assert.equal(acceptedCancel.stage,'canceled');
   add('genuine_cancellation_capacity_and_trusted_reap',{execution:canceled.execution,capacityRetainedUntilTrustedStop:true,nativeVerifiedBeforeCancellation:cancel.events.find((e:any)=>e.event==='native_observed').activity.nativeVerified});
-  references.set('lease-job',['controlled-owner-exposure-reference']);await attempt('lease-a','lease-run',null);await jobs.admit(spec('lease-job','lease-run'));
+  const accountant=pythonReferenceAccountant({python:process.env.TEST_ACCOUNTANT_PYTHON!,accountantRoot:resolve(process.env.TEST_ACCOUNTANT_ROOT!),expectedSourceRevision:process.env.TEST_ACCOUNTANT_SOURCE_REVISION!});
+  ledger=await seedSupervisedLedger(admin,repo,{organizationId:org,userId:user,subject,role:'owner',email:'worker@example.test'},accountant,'lease-job','lease-run');
+  manifest=await buildManifest({...manifest.body,parameters:{...manifest.body.parameters,...ledger.parameters}});await runs.admit(manifest);
+  await attempt('lease-a','lease-run',null);await jobs.admit(spec('lease-job','lease-run'));
+  assert.equal((await jobs.get(scope,'lease-job')).exposureReceiptIds.length,0);
+  const marker=await ledger.markPossible();assert.equal(marker.newlyMarked,true);
   const a=await launch('lease-job','lease-a',true,statement);await admitProof(a,'lease-job','lease-run');const leaseActivity=(await a.event('native_observed')).activity;assert.equal(leaseActivity.nativeFinished,false);assert.ok(leaseActivity.genuineProofsCompleted>=1);allowLease=false;
-  const lost=await finish(a,false);assert.equal(lost.outcome.numericResult,null);assert.ok(lost.outcome.authorityFailure);await expireAndRecover(a,lost);references.clear();
+  const lost=await finish(a,false);assert.equal(lost.outcome.numericResult,null);assert.ok(lost.outcome.authorityFailure);await expireAndRecover(a,lost);
   add('genuine_lease_authority_loss',{execution:lost.execution,authorityFailure:lost.outcome.authorityFailure});
   await attempt('lease-b','lease-run','lease-a');const b=await launch('lease-job','lease-b',true,statement);assert.notDeepEqual(b.prepared.key,a.prepared.key);await admitProof(b,'lease-job','lease-run');
   const active=await b.event('native_observed');assert.equal(active.activity.nativeFinished,false);assert.equal(active.activity.nativeCallInProgress,true);assert.ok(active.activity.genuineProofsCompleted>=1);process.kill(active.activity.pid,'SIGKILL');const dead=await finish(b,false);
@@ -143,16 +152,18 @@ try{
   await expectedApi('lease-job',{command:'advance',fence:d.fence,stage:'completed',receiptId:receipts.get('lease-a').id},409,'output_not_committed');
   await expectedApi('lease-job',{command:'advance',fence:d.fence,stage:'completed',receiptId:receipt.id},409,'worker_stop_unconfirmed');
   stops.set(key('lease-job','lease-d',subject,d.fence),success);
-  const complete=await expectedApi('lease-job',{command:'advance',fence:d.fence,stage:'completed',receiptId:receipt.id},200);assert.equal(complete.stage,'completed');assert.equal(complete.leaseUntil,null);assert.ok(complete.exposureReceiptIds.includes('controlled-owner-exposure-reference'));
+  const complete=await expectedApi('lease-job',{command:'advance',fence:d.fence,stage:'completed',receiptId:receipt.id},200);assert.equal(complete.stage,'completed');assert.equal(complete.leaseUntil,null);assert.ok(complete.exposureReceiptIds.includes(ledger.releaseId));
   const [storedCompletion]=await admin`select completed_receipt_id,current_attempt_id,worker_subject from domain_jobs where organization_id=${org} and id=${scope.projectId+':lease-job'}`;
   assert.equal(storedCompletion.completed_receipt_id,scope.projectId+':'+receipt.id);assert.equal(storedCompletion.current_attempt_id,scope.projectId+':lease-d');assert.equal(storedCompletion.worker_subject,null);
   add('newly_authorized_genuine_recovery_and_receipt_completion',{execution:success.execution,numericResult:success.outcome.numericResult,completedReceipt:receipt,persistedCompletion:storedCompletion,snapshot:complete});
+  const history=await ledger.history();assert.equal(history.reservations.length,0);assert.deepEqual(history.actual.map((row:any)=>row.exposure_id),[ledger.releaseId]);
+  const events=await admin`select kind from privacy_release_events where release_id=${ledger.releaseId} order by created_at`;assert.deepEqual(events.map((event:any)=>event.kind),['release.reserved','disclosure.possible']);
   const migrations=await admin`select id,hash from drizzle.__drizzle_migrations order by id`;assert.equal(migrations.length,15);
-  const report={status:'passed',sourceRevision:source,ownerSourceRevision:ownerSource,skipped:0,cases,executions,migrations,normalBinarySha256:hash(readFileSync(normal)),genuineWorkFixtureBinarySha256:hash(readFileSync(fixture)),driverSha256:hash(readFileSync(driver)),runtime:{node:process.versions.node,postgres:(await admin`show server_version`)[0].server_version},
+  const report={status:'passed',sourceRevision:source,ownerSourceRevision:ownerSource,skipped:0,cases,executions,migrations,conditionalLedger:{releaseId:ledger.releaseId,possibleExposures:history.actual.length,events},normalBinarySha256:hash(readFileSync(normal)),genuineWorkFixtureBinarySha256:hash(readFileSync(fixture)),driverSha256:hash(readFileSync(driver)),runtime:{node:process.versions.node,postgres:(await admin`show server_version`)[0].server_version},
     measurementScopes:{addressSpace:'Per-process virtual limit, not observed RSS',rss:'Actual resident-key process VmHWM, carried conservatively across attempts',cpu:'wait4 lifetime user/system observations include resident setup and prior operations; per-job CPU remains null',costMicros:null},
     limitations:['Controlled localhost deployment and configured public worker credentials/storage/grants; not production provisioning or remote attestation.',
       'Failure schedules repeat bounded genuine native prove/verify calls; progress requires a completed extra real proof and another native call in progress. This is a test workload, not a claim about natural single-proof latency.',
-      'The retained exposure reference comes from a controlled owner resolver. Actual privacy ledger binding/disclosure is not executed by this gate.',
+      'The real privacy ledger and pinned accountant retain one possible exposure across native retries. The fixture input is public and no private data is dispatched.',
       'Private Packet transport, validated privacy sampler, financial application approval and payment remain unavailable.'],verificationScope:'numeric_statement_only',applicationBinding:'not_proven'};
   writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({sourceRevision:source,status:'passed',cases:cases.length,attemptExecutions:executions.length,skipped:0}));
 }finally{
