@@ -93,9 +93,12 @@ See `docs/threat-model.md`. These are intended protocol boundaries, not guarante
 | Variable | Purpose |
 |----------|---------|
 | `GEFI_MODE` | Explicit `demo` or `production`; production API capabilities are currently blocked |
-| `DATABASE_URL` | PostgreSQL readiness probe in demo; mandatory in production configuration; the API still uses MemoryStore and this setting does not persist state (#59) |
+| `DATABASE_URL` | PostgreSQL readiness probe in demo, or durable storage when a provisioned `GEFI_ORGANIZATION_ID` is set |
+| `GEFI_ORGANIZATION_ID` | Provisioned organization UUID for the loopback-only PostgreSQL demo |
 | `PORT` | API port (default 8787) |
 | `API_INTERNAL_URL` | Runtime web-server → API origin; required in production, local default only in explicit demo |
 | `QUANT_ENGINE_URL` | API → quant readiness origin, e.g. `http://quant:8090` in Compose |
 | `ZK_VERIFIER_URL` | e.g. `http://localhost:8092` |
 | `SECAGG_BIND` / `ZK_VERIFIER_BIND` | Rust service binds |
+
+See [persistence](docs/persistence.md) for migration, tenant setup and recovery.

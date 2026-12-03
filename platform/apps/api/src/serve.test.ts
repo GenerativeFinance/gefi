@@ -1,3 +1,4 @@
+import { createMemoryStore } from "@gefi/db";
 import { describe, expect, it } from "vitest";
 import { serve } from "@hono/node-server";
 import type { AddressInfo } from "node:net";
@@ -5,7 +6,7 @@ import { createApp } from "./index.js";
 
 describe("Node HTTP adapter", () => {
   it("serves the application's JSON and CORS responses with the v2 adapter", async () => {
-    const app = createApp();
+    const app = createApp(createMemoryStore());
     const server = serve({ fetch: app.fetch, hostname: "127.0.0.1", port: 0 });
 
     try {

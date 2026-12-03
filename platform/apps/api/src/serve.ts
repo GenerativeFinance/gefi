@@ -1,18 +1,27 @@
 import { serve } from "@hono/node-server";
-import { createApp } from "./index.js";
-import { readRuntimeConfig, requireSupportedRuntime } from "./runtime-config.js";
-import { createReadiness } from "./readiness.js";
+import { createRuntime } from "./runtime.js";
 
-const config = readRuntimeConfig(process.env);
-requireSupportedRuntime(config);
-const readiness = createReadiness(config);
-const app = createApp(undefined, readiness.check);
-const server = serve({ fetch: app.fetch, hostname: "0.0.0.0", port: config.port }, () => {
-  console.log(`gefi-api listening on port ${config.port}; mode=demo storage=memory proofVerification=simulation`);
-});
-async function shutdown() {
-  server.close();
-  await readiness.close();
+const { app, config, readiness, repository, tenantId } = createRuntime();
+const closeResources = () => Promise.allSettled([readiness.close(), repository.close()]);
+
+if (repository.kind === "postgres") {
+  try {
+    await repository.transaction(tenantId, async () => {});
+  } catch {
+    await closeResources();
+    throw new Error("PostgreSQL, the migrated schema and the configured organization are required before startup");
+  }
 }
-process.once("SIGTERM", () => { void shutdown(); });
-process.once("SIGINT", () => { void shutdown(); });
+// Durable state stays on loopback until the authenticated runtime is integrated.
+const hostname = repository.kind === "postgres" ? "127.0.0.1" : "0.0.0.0";
+const server = serve({ fetch: app.fetch, hostname, port: config.port }, () => {
+  console.log(`gefi-api listening on port ${config.port}; mode=${config.mode} storage=${repository.kind}`);
+});
+let closing = false;
+function shutdown() {
+  if (closing) return;
+  closing = true;
+  server.close(() => { void closeResources(); });
+}
+process.once("SIGTERM", shutdown);
+process.once("SIGINT", shutdown);

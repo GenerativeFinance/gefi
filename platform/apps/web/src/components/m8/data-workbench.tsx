@@ -338,6 +338,7 @@ export function DataWorkbench({
           <button className="btn" type="button" disabled>
             Start federation · service integration unavailable
           </button>
+          <Link className="btn" href="/evidence/proof-profile?workload=classifier">Inspect classifier proof capability</Link>
           <p className="xs mu">
             Raw ledgers are not available to this page. Future clients
             contribute authorized updates; the coordinator receives only

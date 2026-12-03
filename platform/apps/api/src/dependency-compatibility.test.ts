@@ -1,3 +1,4 @@
+import { createMemoryStore } from "@gefi/db";
 import { afterEach, describe, expect, it } from "vitest";
 import { serve } from "@hono/node-server";
 import type { ServerType } from "@hono/node-server";
@@ -11,7 +12,7 @@ afterEach(async () => {
 
 describe("upgraded Hono adapter and Zod validation", () => {
   it("serves HTTP, retains CORS, and rejects invalid calculations", async () => {
-    const app = createApp();
+    const app = createApp(createMemoryStore());
     await new Promise<void>((resolve) => { server = serve({ fetch: app.fetch, hostname: "127.0.0.1", port: 0 }, () => resolve()); });
     const address = server!.address();
     if (!address || typeof address === "string") throw new Error("Missing HTTP listener");

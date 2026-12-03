@@ -8,7 +8,7 @@ export type PrivacyBudgetState = {
   epsilonSpent: number;
   delta: number;
   accountantVersion: string;
-  updatedAt: string;
+  updatedAt: Date;
 };
 
 export function createBudget(
@@ -22,12 +22,12 @@ export function createBudget(
     epsilonSpent: 0,
     delta,
     accountantVersion: "gefi-rdp-basic-v0",
-    updatedAt: new Date().toISOString(),
+    updatedAt: new Date(),
   };
 }
 
 export function canSpend(budget: PrivacyBudgetState, epsilon: number): boolean {
-  return budget.epsilonSpent + epsilon <= budget.epsilonTotal + 1e-12;
+  return Number.isFinite(epsilon) && epsilon > 0 && budget.epsilonSpent + epsilon <= budget.epsilonTotal + 1e-12;
 }
 
 export function spendEpsilon(budget: PrivacyBudgetState, epsilon: number): PrivacyBudgetState {
@@ -35,7 +35,7 @@ export function spendEpsilon(budget: PrivacyBudgetState, epsilon: number): Priva
     throw new Error("privacy_budget_exhausted");
   }
   budget.epsilonSpent += epsilon;
-  budget.updatedAt = new Date().toISOString();
+  budget.updatedAt = new Date();
   return budget;
 }
 

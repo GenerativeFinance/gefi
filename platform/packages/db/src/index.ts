@@ -1,4 +1,5 @@
 export * from "./schema";
+export * from "./repository";
 
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -106,7 +107,12 @@ export type MemoryStore = {
   calculations: MemoryCalculation[];
   trainingRounds: MemoryRound[];
   clientUpdates: MemoryClientUpdate[];
-  privacyBudgets: unknown[];
+  privacyBudgets: MemoryBudget[];
+  modelVersions: MemoryModelVersion[];
+  roundManifests: MemoryManifest[];
+  budgetReservations: MemoryReservation[];
+  updateCommitments: MemoryUpdateCommitment[];
+  aggregationCommitments: MemoryAggregationCommitment[];
   proofArtifacts: MemoryProof[];
   auditEvents: MemoryAudit[];
   participants: unknown[];
@@ -122,8 +128,38 @@ export function createMemoryStore(): MemoryStore {
     trainingRounds: [],
     clientUpdates: [],
     privacyBudgets: [],
+    modelVersions: [],
+    roundManifests: [],
+    budgetReservations: [],
+    updateCommitments: [],
+    aggregationCommitments: [],
     proofArtifacts: [],
     auditEvents: [],
     participants: [],
   };
 }
+
+export type MemoryBudget = {
+  id: string; modelId: string; epsilonTotal: number; epsilonSpent: number;
+  delta: number; accountantVersion: string; updatedAt: Date;
+};
+export type MemoryModelVersion = {
+  id: string; modelId: string; version: number; contentHash: string;
+  artifactUri: string | null; createdAt: Date;
+};
+export type MemoryManifest = {
+  id: string; roundId: string; manifest: Record<string, unknown>; createdAt: Date;
+};
+export type MemoryReservation = {
+  id: string; modelId: string; roundId: string; epsilon: number;
+  status: "reserved" | "spent" | "released"; createdAt: Date;
+};
+export type MemoryUpdateCommitment = {
+  id: string; roundId: string; participantId: string; modelVersionHash: string;
+  updateCommitment: string; datasetSnapshotCommitment: string;
+  protocolVersion: string; createdAt: Date;
+};
+export type MemoryAggregationCommitment = {
+  id: string; roundId: string; modelVersionHash: string; participantSetHash: string;
+  aggregateCommitment: string; cohortSize: number; minCohortSize: number; createdAt: Date;
+};

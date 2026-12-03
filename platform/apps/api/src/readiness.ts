@@ -5,13 +5,13 @@ export type Readiness = {
   ok: boolean;
   service: "gefi-api";
   mode: "demo";
-  storage: "memory";
+  storage: "memory" | "postgres";
   proofVerification: "simulation";
   productionReady: false;
   dependencies: Record<string, "ready" | "unavailable" | "not_configured_demo">;
 };
 
-export function createReadiness(config: RuntimeConfig) {
+export function createReadiness(config: RuntimeConfig, storage: Readiness["storage"] = "memory") {
   const db = config.databaseUrl ? createDb(config.databaseUrl) : undefined;
   const timeoutMs = 2_000;
   async function httpReady(base: string, service: string): Promise<"ready" | "unavailable"> {
@@ -45,7 +45,7 @@ export function createReadiness(config: RuntimeConfig) {
       const dependencies = { postgres, quant, verifier };
       return {
         ok: Object.values(dependencies).every((state) => state !== "unavailable"),
-        service: "gefi-api", mode: "demo", storage: "memory", proofVerification: "simulation",
+        service: "gefi-api", mode: "demo", storage, proofVerification: "simulation",
         productionReady: false, dependencies,
       };
     },
