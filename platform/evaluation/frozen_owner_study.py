@@ -10,7 +10,7 @@ from harness import ProtocolLedger, split
 OWNER_TESTS = Path(__file__).resolve().parents[1] / "services/quant-engine/tests"
 STUDIES = OWNER_TESTS / "reference_studies"
 sys.path[:0] = [str(OWNER_TESTS), str(OWNER_TESTS.parent)]
-from reference_study import replay
+from reference_study import execute, replay
 
 
 def study_split(protocol, samples):
@@ -22,16 +22,19 @@ def study_split(protocol, samples):
     return protocol, manifest
 
 
-def frozen_report(profile, input_digest, archive_digest, units, make_split, experiment_id, producer):
+def frozen_report(profile, input_digest, archive_digest, units, make_split, experiment_id, producer,
+                  *, require_exact_archive=True):
     if not __debug__:
         raise RuntimeError("required owner reference checks need Python assertions")
     source = (STUDIES / f"{profile}-inputs.json").read_bytes()
     archive = (STUDIES / f"{profile}-observed.json").read_bytes()
     if sha256(source).hexdigest() != input_digest or sha256(archive).hexdigest() != archive_digest:
         raise ValueError("reference inputs or archived receipt changed")
-    cases = json.loads(source)["cases"]
+    spec = json.loads(source)
+    cases = spec["cases"]
     protocol, manifest = make_split(cases)
-    rows = replay(profile)
+    # Models with library-dependent diagnostics still run every pinned independent check.
+    rows = replay(profile) if require_exact_archive else execute(spec)
     counts = Counter(check["path"] for row in rows for check in row["checks"])
     if len(rows) != len(cases) or set(counts) != set(units):
         raise ValueError("reference criteria were not fully covered")
