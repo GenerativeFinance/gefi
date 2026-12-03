@@ -68,6 +68,12 @@ def main():
     run('linux-resource-gate', cargo + ['test', '--release', '--locked', '--manifest-path', str(manifest),
                                        '--features', 'resource-conformance', '--test', 'linux_native_limits',
                                        '--', '--nocapture', '--test-threads=1'], timeout=180)
+    run('root-executable-conformance', [sys.executable, str(manifest.parent / 'recovery_conformance.py'),
+                                      '--binary', str(production), '--mode', 'research_linux_process',
+                                      '--out', str(out / 'executable')], timeout=180)
+    executable = json.loads((out / 'executable/report.json').read_text())
+    if executable['sourceRevision'] != source or executable['status'] != 'passed' or len(executable['cases']) != 10 or executable['skipped'] != 0:
+        raise SystemExit('source-bound root executable cases failed')
     report = json.loads((out / 'native/report.json').read_text())
     names = [case['name'] for case in report['cases']]
     required = {'production_build_genuine_positive', 'production_build_genuine_recovery',
@@ -90,7 +96,7 @@ def main():
                'upstreamRevision': '1a8192fb1552ae4e124ef305841e81f540079d43',
                'cargoLockSha256': hashlib.sha256((manifest.parent / 'Cargo.lock').read_bytes()).hexdigest(),
                'productionWorkerSha256': hashlib.sha256(production.read_bytes()).hexdigest(),
-               'actualLinuxCases': len(names), 'skipped': 0, 'python': platform.python_version(),
+               'actualLinuxCases': len(names), 'actualRootExecutableCases': len(executable['cases']), 'skipped': 0, 'python': platform.python_version(),
                'runtime': platform.platform(), 'artifacts': hashes,
                'scope': 'Actual Linux enforcement and public numeric proof recovery; no private pilot, DP or application acceptance.'}
     (out / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')

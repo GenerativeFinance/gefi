@@ -16,7 +16,7 @@ The trusted host supplies two distinct 32-byte lowercase hex bearer capabilities
 fresh process-local context ID. `POST /v2/prove/numeric-statement` receives the
 existing v1 public statement and returns exactly the contract proof object.
 These provider operations require the service capability. Actual key material
-stays in this process. Native restart generates a new context; historical
+stays resident in the selected native process. Native restart generates a new context; historical
 admissions cannot substitute a new key for an old proof.
 
 Session 01's API stores actual proof bytes and freezes an admission derived from
@@ -41,7 +41,8 @@ private round, DP release, financial result or payment.
 ## Configuration and limits
 
 V2 is unavailable by default. The implemented deployment profile must explicitly
-select `GEFI_GENUINE_VERIFIER_MODE=research_loopback` and a loopback
+select `GEFI_GENUINE_VERIFIER_MODE=research_loopback` or the64-bit Linux
+`research_linux_process` profile and a loopback
 `ZK_VERIFIER_BIND` (for example `127.0.0.1:18993`). Supply:
 
 - `GEFI_VERIFIER_SERVICE_TOKEN`: 64 lowercase hex characters; API uses the same.
@@ -59,8 +60,11 @@ unavailable. Credentials used by the test suite are public synthetic fixtures.
 JSON and broker responses are bounded to 16 KiB; eight concurrent HTTP requests,
 one native job, a two-second broker timeout and a 30-second request timeout are
 enforced. Native work retains its capacity permit even when an awaiting request
-times out. Saturation fails closed. These are admission/time limits, not process
-memory/CPU isolation. No host memory limit or production rate-limit is claimed.
+times out. Saturation fails closed. The in-process `research_loopback` profile has no OS memory/CPU isolation.
+The Linux process profile enforces kernel address-space/CPU bounds, cancellation,
+termination/reaping and ephemeral-key recovery; see
+[resource conformance](resource-conformance/README.md) for exact semantics.
+No aggregate host memory limit or production rate-limit is claimed.
 `verifierEnvironmentDigest` hashes the OS/architecture/package/native-profile
 descriptor; it is not a container digest or hardware attestation. Source revision
 is trusted host configuration, not remote attestation.
