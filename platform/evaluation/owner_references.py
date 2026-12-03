@@ -154,9 +154,10 @@ def main():
         raise ValueError("reference receipt needs a clean source checkout")
     revision = git("rev-parse", "HEAD").decode().strip()
     source_tree = git("ls-tree", "-r", "HEAD", "--", "evaluation", "services/quant-engine")
+    from liquidity_reference import run_liquidity_reference
     from portfolio_optimiser_reference import run_portfolio_reference
 
-    results = [run_profile(name) for name in PROFILES] + [run_portfolio_reference()]
+    results = [run_profile(name) for name in PROFILES] + [run_portfolio_reference(), run_liquidity_reference()]
     with args.output.open("x") as file:
         json.dump({"source_revision": revision, "source_tree_sha256": sha256(source_tree).hexdigest(),
                    "python_version": sys.version.split()[0], "profiles": results}, file, indent=2)
