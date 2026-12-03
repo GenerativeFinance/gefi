@@ -125,7 +125,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
           || exceedsManifest(spec.ceilings, RunManifest.parse(manifestRow.manifest).body.ceilings)) {
           throw new Error("capacity_or_input_limit");
         }
-        if (!services.approveRun(state, spec, principal)) throw new Error("job_policy_unavailable");
+        if (services.approveRun(state, spec, principal) !== true) throw new Error("job_policy_unavailable");
         const id = scopedDomainId(spec.scope.projectId, spec.id);
         if (state.durableJobs.some(row => row.id === id)) throw new Error("job_exists");
         const timestamp = now();
@@ -160,7 +160,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
           job.stage = "failed";
           return commit(state, row, job, time, "wall_limit_exceeded");
         }
-        if (!services.approveRun(state, spec, principal)) throw new Error("job_policy_unavailable");
+        if (services.approveRun(state, spec, principal) !== true) throw new Error("job_policy_unavailable");
         const attemptKey = scopedDomainId(scope.projectId, Id.parse(attemptId));
         const attempt = state.runAttempts.find(candidate => candidate.id === attemptKey);
         if (!attempt || attempt.manifestId !== spec.manifestId || attempt.runId !== spec.runId
@@ -190,7 +190,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         const time = now();
         lease(row, job, principal, fence, time);
         if (!nextStages[job.stage]?.includes(stage)) throw new Error("invalid_job_transition");
-        if (!services.approveRun(state, job.spec, principal)) throw new Error("job_policy_unavailable");
+        if (services.approveRun(state, job.spec, principal) !== true) throw new Error("job_policy_unavailable");
         if (stage === "completed") {
           const receipt = receiptId && state.runOutputs.find(candidate => candidate.id === scopedDomainId(scope.projectId, Id.parse(receiptId)));
           if (!receipt || receipt.manifestId !== job.spec.manifestId || receipt.runId !== job.spec.runId
@@ -246,7 +246,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         const time = now();
         if (!job.leaseUntil || time < Date.parse(job.leaseUntil)) throw new Error("lease_not_expired");
         const attemptId = state.runAttempts.find(attempt => attempt.id === row.currentAttemptId);
-        if (!attemptId || !services.executionStopped(state, job.spec, attemptId.id.slice(scope.projectId.length + 1))) {
+        if (!attemptId || services.executionStopped(state, job.spec, attemptId.id.slice(scope.projectId.length + 1)) !== true) {
           throw new Error("worker_stop_unconfirmed");
         }
         const wallExhausted = time >= Date.parse(job.startedAt!) + job.spec.ceilings.wallSeconds * 1000;
