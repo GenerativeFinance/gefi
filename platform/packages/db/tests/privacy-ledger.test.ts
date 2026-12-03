@@ -1,4 +1,8 @@
-import { createJobExposureResolver } from "../../../apps/api/src/job-privacy-exposures.js";
+import { seedSupervisedLedger } from "./fixtures/supervised-ledger.js";
+import { buildManifest } from "../../schemas/src/domain/manifests.js";
+import { createDurableJobs } from "../../../apps/api/src/durable-jobs.js";
+import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
+import { createJobExposureResolver, manifestJobExposureIds } from "../../../apps/api/src/job-privacy-exposures.js";
 import { JobSpec } from "../../schemas/src/domain/jobs.js";
 import {canonical} from '../../schemas/src/domain/common';
 import {beforeAll,afterAll,describe,it,expect} from 'vitest';
@@ -79,6 +83,50 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
    await ledger().markDisclosed(principal, selected.id);
    expect(await read()).toEqual([selected.id]);
    expect(await read({ ...spec, scope: { ...spec.scope, projectId: "other" } })).toEqual([]);
+ }, 30_000);
+
+ it("retains a manifest-bound accountant exposure across job cancellation and stale fences", async () => {
+   const scope = { tenantId: org, projectId: "research" };
+   const jobId = "supervised-ledger-job", runId = "supervised-ledger-run";
+   const fixture = await seedSupervisedLedger(db, repo, principal, account, jobId, runId);
+   const sourceDigest = hash("public fixture source");
+   const binding = await buildManifest({
+     schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: "ledger-fixture", modelVersionId: "fixture-v1",
+     sourceRevision: "a".repeat(40), sourceDigest, environmentDigest: hash("public fixture environment"),
+     engine: { id: "research-test", sha256: sourceDigest, bytes: 1, mediaType: "text/plain" },
+     datasets: [], transforms: [], numericalSemanticsId: "fzknum-1-0-0", parameters: fixture.parameters, policies: [sourceDigest],
+     ceilings: { cpuSeconds: 1, memoryBytes: 1048576, wallSeconds: 20, artifactBytes: 4096, gpuCount: 0, spendingMicros: "0" },
+     requestedAssurance: "none",
+   });
+   const resolveGrants = () => ({ projectIds: [scope.projectId], permissions: ["runs:read", "runs:write", "jobs:write", "jobs:work"] });
+   const runs = createRunManifestRepository(repo, principal, {
+     resolveGrants, checkBindings: (_state, _actor, manifest) => manifest.manifestId === binding.manifestId,
+     readPermittedArtifact: async () => { throw new Error("fixture_produces_no_artifact"); },
+   });
+   await runs.admit(binding);
+   const attemptId = "supervised-ledger-attempt";
+   await runs.attempt({ id: attemptId, runId, manifestId: binding.manifestId, parentAttemptId: null, createdAt: new Date().toISOString() });
+   let stopConfirmed = false;
+   const jobs = createDurableJobs(repo, principal, {
+     resolveGrants, capacity: { cpuSlots: 1, memoryBytes: 1048576, gpuCount: 0 },
+     approveRun: (_state, spec) => spec.manifestId === binding.manifestId,
+     executionStopped: (_state, spec, attempt) => stopConfirmed && spec.id === jobId && attempt === attemptId,
+     exposureReceiptIds: manifestJobExposureIds,
+   });
+   await jobs.admit(JobSpec.parse({ schemaVersion: "gefi.domain.v1", id: jobId, idempotencyKey: jobId, scope,
+     runId, manifestId: binding.manifestId, ceilings: binding.body.ceilings, inputBytes: 1, maxInputBytes: 1, cpuSlots: 1,
+     maxAttempts: 1, leaseSeconds: 15 }));
+   const reserved = await jobs.reserve(scope, jobId, attemptId);
+   expect(reserved.exposureReceiptIds).toEqual([]);
+   expect((await fixture.markPossible()).newlyMarked).toBe(true);
+   const wait = await jobs.cancel(scope, jobId);
+   expect(wait.exposureReceiptIds).toEqual([fixture.releaseId]);
+   await expect(jobs.acknowledgeCancel(scope, jobId, reserved.fence)).rejects.toThrow("worker_stop_unconfirmed");
+   stopConfirmed = true;
+   const canceled = await jobs.acknowledgeCancel(scope, jobId, reserved.fence);
+   expect(canceled.exposureReceiptIds).toEqual([fixture.releaseId]);
+   await expect(jobs.heartbeat(scope, jobId, reserved.fence)).rejects.toThrow("stale_worker_lease");
+   expect((await fixture.history()).actual.map(entry => entry.exposure_id)).toEqual([fixture.releaseId]);
  }, 30_000);
  it('returns original identical reservation and does not spend again on disclosure redelivery',async()=>{
   const f=await fixture(),second=postgresRepository(url!);let pair;try{pair=await Promise.all([reserve(f,0,'retry'),reserve(f,0,'retry',ledger(second))]);}finally{await second.close();}const [first,same]=pair;expect(same.id).toBe(first.id);expect((await ledger().markPossible(principal,first.id)).newlyMarked).toBe(true);expect((await ledger().markPossible(principal,first.id)).newlyMarked).toBe(false);await ledger().markDisclosed(principal,first.id);await ledger().markDisclosed(principal,first.id);expect((await ledger().accountCurrent(principal,f.scope)).actual.epsilon).toBeCloseTo(oneCost,10);
