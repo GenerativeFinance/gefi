@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 from transaction_partial_cases import reference_cases
+import json
+from pathlib import Path
 
 
 def reference_dated_cases():
@@ -23,3 +25,13 @@ def reference_dated_cases():
         if identity.startswith("negative_"): supplied["forecast"]["periods"][0]["buyerFullPeriodNetIncomeMinor"]="-10"
         cases.append({"id":identity,"input":supplied})
     return cases
+
+
+def reference_sensitivity_cases():
+    grids=json.loads(Path(__file__).with_name("accretion-sensitivity-fixtures.json").read_text())["cases"]
+    result=[]
+    for i,case in enumerate(grids):
+        sensitivity=deepcopy(case["input"])
+        sensitivity["splitEvents"]=[{"date":"2026-01-16","numerator":2,"denominator":1}]
+        result.append({"id":"dated-"+case["id"],"input":{"sensitivity":sensitivity,"shareTimingPolicy":"actual_days_prospective_split_units_no_retrospective_restatement","sourceIdentities":{"transaction":"synthetic-deal-1","standalone":"synthetic-earnings-1","financing":"synthetic-loan-1"}},"expected":{"cellCount":8,"computedCellCount":8 if i==0 else 4,"blockedCellCount":0 if i==0 else 4}})
+    return {"cases":result}
