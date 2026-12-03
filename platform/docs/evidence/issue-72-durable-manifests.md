@@ -21,7 +21,6 @@ checks and one restored-state check with a fresh repository. The two invocations
 select complementary sets of tests. They verified two independent repository
 connections, revocation between artifact read and commit, immutable database
 rows, restart and dump/restore. See [tested source and journal hashes](issue-72-durable-manifests.txt).
-Only evidence and the already tested verifier test were added after that source.
 
 Public runtime wiring depends on the project/dataset authorization and
 provisioned artifact services. This gate uses an internal synthetic artifact
