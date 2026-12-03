@@ -10,13 +10,14 @@ import { z } from "zod";
 import { AccessError, currentPrincipal, type Principal } from "./authorization.js";
 import type { CashProducer } from "./cash-producer.js";
 import { scopedDomainId, type DomainGrants } from "./domain-access.js";
+import { boundModelEvidence } from "./registry-model-versions.js";
 import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
 
 const Identity = z.object({
   modelId: z.uuid(), modelVersion: z.number().int().positive().safe(), scenarioId: z.uuid(), projectId: Id,
 });
 export const CashRunInput = Identity.extend({ input: CashInputV1, proofRequired: z.boolean() }).strict();
-type CashIdentity = z.infer<typeof Identity>;
+export type CashIdentity = z.infer<typeof Identity>;
 const Policy = z.object({
   currency: z.string().regex(/^[A-Z]{3}$/),
   minorDigits: z.number().int().min(0).max(6),
@@ -91,6 +92,10 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
       version.environment.sha256 !== producer.environmentDigest || canonical(version.engine) !== canonical(engine) ||
       version.configuration.sha256 !== snapshot.sha256 || version.configuration.id !== snapshot.id ||
       version.configuration.bytes !== Buffer.byteLength(snapshot.content) || version.configuration.mediaType !== snapshot.mediaType) {
+      throw new Error("cash_registry_version_unavailable");
+    }
+    const bound = await boundModelEvidence(state, { tenantId: tenant, projectId: ids.projectId }, version);
+    if (!bound || bound.source.sourceRevision !== producer.sourceRevision || bound.source.sourceDigest !== producer.engineDigest) {
       throw new Error("cash_registry_version_unavailable");
     }
     return { policy, version, snapshotDigest: snapshot.sha256 };

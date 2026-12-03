@@ -13,7 +13,7 @@ export function createDomainAccess(
   { organizationId, subject }: VerifiedDomainPrincipal,
   resolveGrants: DomainGrants,
 ) {
-  return <T>(work: (state: MemoryStore, access: Admission, principal: Principal) => Promise<T>, projectId?: string) =>
+  return <T>(work: (state: MemoryStore, access: Admission, principal: Principal) => Promise<T>, project?: string | ((state: MemoryStore) => string | undefined)) =>
     repository.transaction(organizationId, async state => {
       let principal: Principal;
       try {
@@ -22,6 +22,7 @@ export function createDomainAccess(
         if (error instanceof AccessError) throw new Error("not_found");
         throw error;
       }
+      const projectId = typeof project === "function" ? project(state) : project;
       const { projectIds, permissions } = resolveGrants(state, principal, projectId);
       return work(state, { subjectId: principal.userId, tenantId: organizationId, projectIds, permissions }, principal);
     });

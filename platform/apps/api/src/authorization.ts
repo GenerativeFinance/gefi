@@ -42,6 +42,11 @@ export function isCashRoute(method: string, path: string) {
       /^\/v1\/financial\/(cash-projects\/[^/]+\/contexts|cash-runs\/[^/]+(\/artifact)?)$/.test(path));
 }
 
+export function isProjectEvidenceRoute(method: string, path: string) {
+  return method === "GET" && (/^\/v1\/projects\/[^/]+\/model-registry(?:\/[^/]+)?$/.test(path) ||
+    /^\/v1\/projects(?:\/[^/]+\/(runs|attempts|receipts|experiments|evidence)\/[^/]+(?:\/(artifact|publication))?)?$/.test(path));
+}
+
 /** Complete allowlist for today's canonical routes. New feature modules must declare policy. */
 export function authorizeRoute(principal: Principal, method: string, path: string): void {
   const governanceRead=method==='GET'&&/^\/v1\/governance\/reviews\/[^/]+(?:\/artifacts\/[^/]+)?$/.test(path);
@@ -50,6 +55,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if(governanceRead||(principal.role==='reviewer'&&governanceReview))return;
     throw new AccessError(403,'permission_denied');
   }
+  if (isProjectEvidenceRoute(method, path)) return;
   if (isCashRoute(method, path)) {
     if (method === "GET" || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");

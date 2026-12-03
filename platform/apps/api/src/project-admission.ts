@@ -2,8 +2,9 @@ import type { MemoryStore, Repository } from "@gefi/db";
 import { digest } from "@gefi/schemas/domain/common";
 import { createDatasetRepository, currentDatasetUse, type DatasetServices } from "./dataset-rights.js";
 import type { DomainGrants, VerifiedDomainPrincipal } from "./domain-access.js";
+import type { RunManifest } from "@gefi/schemas/domain/manifests";
 import { pinnedCashProducer } from "./cash-producer.js";
-import type { CashRunOptions } from "./cash-runs.js";
+import type { CashIdentity, CashRunOptions } from "./cash-runs.js";
 import type { Principal } from "./authorization.js";
 
 function activeProject(state: MemoryStore, actor: Principal, projectId: string) {
@@ -39,28 +40,38 @@ export function createProvisionedDatasetRepository(repository: Repository, princ
   return createDatasetRepository(repository, principal, { ...datasetAuthority, now });
 }
 
+async function resolveCashPolicy(state: MemoryStore, actor: Principal, identity: CashIdentity) {
+  const scope = { tenantId: actor.organizationId, projectId: identity.projectId };
+  if (!activeProject(state, actor, scope.projectId)) return;
+  const policy = state.cashPolicies.find(row => row.organizationId === scope.tenantId && row.projectId === scope.projectId &&
+    row.modelId === identity.modelId && row.scenarioId === identity.scenarioId && row.modelVersion === identity.modelVersion &&
+    row.revokedAt === null);
+  if (!policy) return;
+  const now = new Date();
+  const datasets = [];
+  for (const snapshot of policy.snapshotIds) {
+    const decision = currentDatasetUse(state, scope, snapshot, "derived_artifact", "derived_artifact", now);
+    if (decision.status !== "permitted") return;
+    datasets.push(decision.binding);
+  }
+  const { id, currency, minorDigits } = policy;
+  return { currency, minorDigits, datasets, policyDigest: await digest("cash-project-policy", { id, identity, currency, minorDigits, datasets }) };
+}
+
+export async function currentCashManifestPolicy(state: MemoryStore, actor: Principal, manifest: RunManifest) {
+  const row = state.cashRuns.find(candidate => candidate.manifestId === manifest.manifestId &&
+    candidate.organizationId === actor.organizationId && candidate.projectId === manifest.body.scope.projectId);
+  if (!row) return true;
+  const { modelVersion, policyIdentity } = manifest.body.parameters;
+  if (typeof modelVersion !== "number") return false;
+  const policy = await resolveCashPolicy(state, actor, {
+    projectId: row.projectId, modelId: row.modelId, scenarioId: row.scenarioId, modelVersion,
+  });
+  return policy !== undefined && await digest("cash-policy-v1", policy) === policyIdentity;
+}
+
 export async function cashOptionsFromEnvironment(env: NodeJS.ProcessEnv): Promise<CashRunOptions | undefined> {
   if (env.GEFI_CASH_PYTHON === undefined) return;
-  const producer = await pinnedCashProducer(env.GEFI_CASH_PYTHON);
-  return {
-    producer,
-    resolveGrants: resolveProjectGrants,
-    async resolvePolicy(state, actor, identity) {
-      const scope = { tenantId: actor.organizationId, projectId: identity.projectId };
-      if (!activeProject(state, actor, scope.projectId)) return;
-      const policy = state.cashPolicies.find(row => row.organizationId === scope.tenantId && row.projectId === scope.projectId &&
-        row.modelId === identity.modelId && row.scenarioId === identity.scenarioId && row.modelVersion === identity.modelVersion &&
-        row.revokedAt === null);
-      if (!policy) return;
-      const now = new Date();
-      const datasets = [];
-      for (const snapshot of policy.snapshotIds) {
-        const decision = currentDatasetUse(state, scope, snapshot, "derived_artifact", "derived_artifact", now);
-        if (decision.status !== "permitted") return;
-        datasets.push(decision.binding);
-      }
-      const { id, currency, minorDigits } = policy;
-      return { currency, minorDigits, datasets, policyDigest: await digest("cash-project-policy", { id, identity, currency, minorDigits, datasets }) };
-    },
-  };
+  return { producer: await pinnedCashProducer(env.GEFI_CASH_PYTHON),
+    resolveGrants: resolveProjectGrants, resolvePolicy: resolveCashPolicy };
 }
