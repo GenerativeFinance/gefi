@@ -1,0 +1,56 @@
+{
+  "lane": "python",
+  "revision": "866cb67989be6372fad1e4aa9d09963f33a78c80",
+  "dirty": false,
+  "source_sha256": "5a7f278deb07fffab6041623521e2c824208b2450e830acc0d2b2be26f1f2f49",
+  "runtimes": {
+    "python": "3.12.16",
+    "node": "v24.22.3",
+    "pnpm": "10.33.3",
+    "rustc": "unavailable",
+    "cargo": "unavailable"
+  },
+  "checks": [
+    {
+      "name": "python-ci-tests",
+      "status": "passed",
+      "counts": {
+        "collected": 30,
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "python-service-contract-tests",
+      "status": "passed",
+      "counts": {
+        "collected": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "python-simulation-boundary-tests",
+      "status": "passed",
+      "counts": {
+        "collected": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "python-evaluation-tests",
+      "status": "passed",
+      "counts": {
+        "collected": 9,
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "status": "passed"
+}
