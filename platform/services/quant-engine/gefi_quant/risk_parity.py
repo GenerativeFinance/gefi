@@ -8,7 +8,7 @@ from .portfolio_optimiser import portfolio_optimiser
 
 def risk_parity(c):
     fields(c, 'market capitalMinor riskBudgets limits targetVolatility maxLeverage solver requestedAssurance', 'riskParity')
-    meta = metadata(c, 'GF-M70', 'risk-parity-1.0.0')
+    meta = metadata(c, 'GF-M70', 'risk-parity-1.0.1')
     if c['requestedAssurance'] == 'proof_required':
         return blocked(meta)
     ids, mu, original, effective = market(c['market'])
@@ -107,7 +107,8 @@ def risk_parity(c):
     borrowing = max(F(0), capital * (lev - 1)) if lev is not None else None
     cash = max(F(0), capital * (1 - lev)) if lev is not None else None
     candidate = {'composition': [{'assetId': i, 'weight': ratio(v)} for i, v in zip(ids, composition)],
-                 'effectiveRisk': achieved, 'originalRisk': original_risk, 'riskBudgetResiduals': budget_residual,
+                 'grossWeights': [{'assetId': i, 'weight': ratio(v * lev)} for i, v in zip(ids, composition)] if lev is not None else None,
+                 'grossExposure': ratio(lev) if lev is not None else None, 'effectiveRisk': achieved, 'originalRisk': original_risk, 'riskBudgetResiduals': budget_residual,
                  'requiredLeverage': required, 'maxLeverage': leverage_cap,
                  'leverageSlack': leverage_cap - required if required is not None else None,
                  'targetVolatility': target, 'achievedVolatility': original_risk['volatility'] * required if required is not None else None,
@@ -118,5 +119,5 @@ def risk_parity(c):
                  'oneWayTurnover': sum(abs(a-float(v)) for a,v in zip(w,current))/2 if current is not None else None}
     return {**common, 'computationStatus': state, 'solverStatus': 'converged', 'iterations': step,
             'stationarityResidual': residual, 'candidate': candidate,
-            'weights': candidate['composition'] if state == 'computed_provisional' else None,
+            'weights': candidate['grossWeights'] if state == 'computed_provisional' else None,
             'financingCost': 'unavailable_borrowing_terms_required'}

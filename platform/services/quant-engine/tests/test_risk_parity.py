@@ -45,6 +45,9 @@ class RiskParityTests(unittest.TestCase):
     def test_scaling_retains_borrowing_and_exact_funding_identity(self):
         c=config();c['targetVolatility']='0.2';r=risk_parity(c);p=r['candidate']
         self.assertGreater(p['requiredLeverage'],1)
+        gross = sum(F(int(v['weight']['numerator']),int(v['weight']['denominator'])) for v in r['weights'])
+        self.assertGreater(gross,1)
+        self.assertEqual(gross,F(int(p['grossExposure']['numerator']),int(p['grossExposure']['denominator'])))
         self.assertGreater(int(p['borrowingRequiredMinor']['numerator']),0)
         self.assertEqual(p['fundingIdentityResidualMinor'],dict(numerator='0',denominator='1'))
         self.assertAlmostEqual(p['achievedVolatility'],.2,places=12)
@@ -74,6 +77,6 @@ class RiskParityTests(unittest.TestCase):
         c['requestedAssurance']='proof_required';self.assertEqual(risk_parity(c)['code'],'UNSUPPORTED_CAPABILITY')
 
     def test_independent_versioned_reference_outputs(self):
-        spec=json.loads(Path(__file__).with_name('reference_studies').joinpath('risk-parity-2026-12-03-inputs.json').read_text())
+        spec=json.loads(Path(__file__).with_name('reference_studies').joinpath('risk-parity-scaled-2026-12-03-inputs.json').read_text())
         self.assertEqual(len(execute(spec)),10)
-        self.assertEqual(len(replay('risk-parity-2026-12-03')),10)
+        self.assertEqual(len(replay('risk-parity-scaled-2026-12-03')),10)
