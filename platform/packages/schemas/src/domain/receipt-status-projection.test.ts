@@ -52,6 +52,7 @@ it("preserves failed and inconclusive attempts with safe immutable metadata", as
   const definition = projection.models.find(model => model.experimentId === "GF-M38");
   expect(definition?.catalogueExperimentStatus).toBe("not_run");
   expect(definition?.execution.status).toBe("not_assessed");
+  expect(definition?.unavailableCapabilities).toContainEqual({ capability: "genuine_proof", reason: "model_not_implemented" });
   const json = JSON.stringify(projection);
   expect(json).not.toContain("tenant-a");
   expect(json).not.toContain("private-payload-fixture");

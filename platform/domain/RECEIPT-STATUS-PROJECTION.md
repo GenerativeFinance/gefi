@@ -9,7 +9,7 @@ URIs. Its source revision identifies the exact checkout that produced it.
 Use `models[].catalogueExperimentStatus` for the registered experiment state and
 `studies[].status` for the corresponding partial numerical study. A study may
 retain linked failed and inconclusive attempts alongside successful attempts.
-`catalogueAvailability` and `declaredCapabilities` describe the registry entry.
+`catalogueAvailability` and `declaredCapabilities` describe the registry entry. `unavailableCapabilities` identifies absent declared capabilities and their registry reason.
 Consume Session 01's current authorized capability and governance records for
 execution, approvals and access. This projection reports operational execution as
 `not_assessed` and preserves study proof/privacy status as recorded.

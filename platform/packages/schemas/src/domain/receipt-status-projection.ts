@@ -1,7 +1,7 @@
 import { DOMAIN_VERSION, Revision, immutable, type Admission } from "./common";
 import type { EvidenceRepository, ExperimentResult } from "./evidence";
 import type { ManifestRepository } from "./manifests";
-import { validateRegistry } from "./models";
+import { Capability, validateRegistry } from "./models";
 import { NUMERICAL_CONFORMANCE_SCOPE } from "./numerical-evidence";
 
 /** Public numerical evidence metadata for the catalogue display. Session 01
@@ -59,6 +59,9 @@ export function projectNumericalReceiptStatus(input: {
       catalogueAvailability: model.availability,
       catalogueExperimentStatus: model.initialExperimentStatus,
       declaredCapabilities: model.capabilities,
+      unavailableCapabilities: Capability.options.filter(capability => !model.capabilities.includes(capability)).map(capability => ({
+        capability, reason: model.availability === "planned" ? "model_not_implemented" as const : "capability_not_declared" as const,
+      })),
       execution: { status: "not_assessed" as const, reason: "requires_current_authorized_capability_evidence" as const },
     })),
     studies,
