@@ -1,0 +1,27 @@
+{
+  "testedIntegrationRevision": "b1907aea033c7d205727b24e6897b6320bebd42d",
+  "integrationBranch": "codex/s04/75-live-conformance",
+  "session01BaseRevision": "723550a273110506e00c70b92f3068c8a6ef48c3",
+  "verifierPatchRevision": "b24a897935cff21a226513b81a691eebcfc3b648",
+  "runtime": {
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "rust": "1.100.1",
+    "platform": "macOS 26.5.2 arm64",
+    "cpu": "Apple M3 Pro",
+    "installedMemoryBytes": 19327352832
+  },
+  "command": "TEST_ZK_VERIFIER_URL=http://127.0.0.1:18092 pnpm --filter @gefi/api exec vitest run src/zk-verify-client.test.ts src/zk-verifier.integration.test.ts",
+  "results": {
+    "testFiles": 2,
+    "tests": 19,
+    "status": "passed",
+    "genuineProductionVerification": "blocked"
+  },
+  "transcriptSha256": "e86d384001355b6cc98d808c9aa4c154929a653e8df8aaa0e3b753520cd56e66",
+  "scope": "Actual Rust loopback HTTP service plus Session01 verifier client. Fail-closed behavior only. No accepted-state publication or genuine production verification is claimed.",
+  "setupNotes": [
+    "Offline npm metadata was not cached; exact locked installation succeeded with network access in the isolated worktree.",
+    "Sandboxed loopback bind was denied; explicit loopback-only test server execution was approved."
+  ]
+}

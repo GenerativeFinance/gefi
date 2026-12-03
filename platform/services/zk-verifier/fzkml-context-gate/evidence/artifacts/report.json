@@ -1,0 +1,274 @@
+{
+  "acceptedStatePublication": "not_run",
+  "artifactSizes": {
+    "contextJsonBytes": 1608,
+    "networkBytes": null,
+    "privatePacketEncodedBytes": null,
+    "provingParametersBytes": null,
+    "rogueContributionJsonBytes": 1970,
+    "rogueProofBytes": 128,
+    "trustedContributionJsonBytes": 1949,
+    "trustedProofBytes": 128,
+    "verifyingKeyBytes": null
+  },
+  "caseCount": 32,
+  "cases": [
+    {
+      "boundary": "native_proof_and_authenticated_recipient",
+      "name": "genuine_private_transition",
+      "outcome": "verified",
+      "proofBytes": 128
+    },
+    {
+      "boundary": "native_proof",
+      "expectedContextId": "0e48409b01fd4ec6b2438ceb374fa0aa0d729942e38d43f7b53566a94867d2c7",
+      "name": "session",
+      "nativeVerifyAfterRebind": false,
+      "outcome": "rejected",
+      "recomputedContextAndChild": true,
+      "unchangedEnvelopeReason": "proof-context"
+    },
+    {
+      "boundary": "native_proof",
+      "expectedContextId": "a6a683393cba8232a66d5967b94611cb8c169a2413b65257b9749787e402d515",
+      "name": "round_and_required_parent_sequence",
+      "nativeVerifyAfterRebind": false,
+      "outcome": "rejected",
+      "recomputedContextAndChild": true,
+      "unchangedEnvelopeReason": "proof-context"
+    },
+    {
+      "boundary": "native_proof",
+      "expectedContextId": "9af615cca23c74b272636fef68208213fd9b2c7175eadc116b067a5bb1b3ab0b",
+      "name": "parent_model",
+      "nativeVerifyAfterRebind": false,
+      "outcome": "rejected",
+      "recomputedContextAndChild": true,
+      "unchangedEnvelopeReason": "proof-context"
+    },
+    {
+      "boundary": "native_proof",
+      "expectedContextId": "3c6db349b2b8c3bbb270842405614fbd9b7c8b9cfcc4301654965e43c55f0535",
+      "name": "policy",
+      "nativeVerifyAfterRebind": false,
+      "outcome": "rejected",
+      "recomputedContextAndChild": true,
+      "unchangedEnvelopeReason": "proof-context"
+    },
+    {
+      "boundary": "native_proof",
+      "expectedContextId": "630a8d4eb5ebd44cba575026270186e61a79292b717e2b4927809e4a7bd89dc1",
+      "name": "preprocessing",
+      "nativeVerifyAfterRebind": false,
+      "outcome": "rejected",
+      "recomputedContextAndChild": true,
+      "unchangedEnvelopeReason": "proof-context"
+    },
+    {
+      "boundary": "native_proof",
+      "expectedContextId": "90d1c1f8e4be979e9eac190fb92079582d5201cc62992ffac9e5cf167853fdc6",
+      "name": "initialization",
+      "nativeVerifyAfterRebind": false,
+      "outcome": "rejected",
+      "recomputedContextAndChild": true,
+      "unchangedEnvelopeReason": "proof-context"
+    },
+    {
+      "boundary": "native_proof",
+      "expectedContextId": "ce75408819df80a60e8440a615485f669c14821dd2cc420ae9b4e494d462d95a",
+      "name": "ordered_roster_member",
+      "nativeVerifyAfterRebind": false,
+      "outcome": "rejected",
+      "recomputedContextAndChild": true,
+      "unchangedEnvelopeReason": "proof-context"
+    },
+    {
+      "boundary": "native_proof",
+      "expectedContextId": "9691970a7920cf52c12a1724ee6f9eae4e55554f2c9b7dcd1d357d276cd9d803",
+      "name": "roster_weight",
+      "nativeVerifyAfterRebind": false,
+      "outcome": "rejected",
+      "recomputedContextAndChild": true,
+      "unchangedEnvelopeReason": "proof-context"
+    },
+    {
+      "boundary": "native_proof",
+      "expectedContextId": "660beae2a9098fd75ede8ae3cfd29f16c6b97ad88f667c70432ed66c62ed4f72",
+      "name": "recipient_key",
+      "nativeVerifyAfterRebind": false,
+      "outcome": "rejected",
+      "recomputedContextAndChild": true,
+      "unchangedEnvelopeReason": "proof-context"
+    },
+    {
+      "boundary": "native_proof",
+      "expectedContextId": "5068333f444629326f5fcacd9d210f41767ee1610aae7bb65e506025f98007bd",
+      "name": "issuer_key",
+      "nativeVerifyAfterRebind": false,
+      "outcome": "rejected",
+      "recomputedContextAndChild": true,
+      "unchangedEnvelopeReason": "proof-context"
+    },
+    {
+      "boundary": "native_proof",
+      "expectedContextId": "173b8b482b274725b3ec4ce9c067d60362d80259baff89c576e8b747eb9b4875",
+      "name": "authority_key",
+      "nativeVerifyAfterRebind": false,
+      "outcome": "rejected",
+      "recomputedContextAndChild": true,
+      "unchangedEnvelopeReason": "proof-context"
+    },
+    {
+      "boundary": "authenticated_recipient_native_proof",
+      "name": "resigned_policy_rebind",
+      "outcome": "rejected",
+      "reason": "invalid-private-transition-proof"
+    },
+    {
+      "boundary": "authenticated_contribution",
+      "name": "weight_metadata",
+      "numericProofAlone": true,
+      "outcome": "rejected",
+      "reason": "contribution-lineage-weight"
+    },
+    {
+      "boundary": "authenticated_contribution",
+      "name": "child_state_metadata",
+      "numericProofAlone": true,
+      "outcome": "rejected",
+      "reason": "contribution-lineage-weight"
+    },
+    {
+      "boundary": "authenticated_contribution",
+      "name": "client_signature",
+      "numericProofAlone": true,
+      "outcome": "rejected",
+      "reason": "authentication-failed"
+    },
+    {
+      "boundary": "authenticated_contribution",
+      "name": "credential_entity",
+      "numericProofAlone": true,
+      "outcome": "rejected",
+      "reason": "authentication-failed"
+    },
+    {
+      "boundary": "context_capability",
+      "name": "dimensions",
+      "outcome": "rejected",
+      "reason": "unsupported-aggregation-model"
+    },
+    {
+      "boundary": "context_capability",
+      "name": "encoding",
+      "outcome": "rejected",
+      "reason": "unsupported-aggregation-model"
+    },
+    {
+      "boundary": "context_capability",
+      "name": "optimizer",
+      "outcome": "rejected",
+      "reason": "unsupported-complete-state"
+    },
+    {
+      "boundary": "context_capability",
+      "name": "hidden_momentum",
+      "outcome": "rejected",
+      "reason": "unsupported-complete-state"
+    },
+    {
+      "boundary": "context_capability",
+      "name": "hidden_residual",
+      "outcome": "rejected",
+      "reason": "unsupported-complete-state"
+    },
+    {
+      "boundary": "context_capability",
+      "name": "noncanonical_roster",
+      "outcome": "rejected",
+      "reason": "canonical-roster"
+    },
+    {
+      "boundary": "native_validation",
+      "name": "zero_proof",
+      "outcome": "rejected",
+      "reason": "proof-canonical-encoding"
+    },
+    {
+      "boundary": "native_validation",
+      "name": "malformed_proof",
+      "outcome": "rejected",
+      "reason": "proof-canonical-encoding"
+    },
+    {
+      "boundary": "native_validation",
+      "name": "truncated_proof",
+      "outcome": "rejected",
+      "reason": "proof-length"
+    },
+    {
+      "boundary": "native_validation",
+      "name": "extra_proof_byte",
+      "outcome": "rejected",
+      "reason": "proof-length"
+    },
+    {
+      "boundary": "native_validation",
+      "name": "oversized_proof",
+      "outcome": "rejected",
+      "reason": "proof-length"
+    },
+    {
+      "boundary": "native_proof",
+      "name": "output_commitment_substitution",
+      "nativeVerify": false,
+      "outcome": "rejected"
+    },
+    {
+      "actualForeignKeyId": "373ca7dd5ced3b9c4e3e0a6e30ddfe4d31f7fb2bfbc7fb0d3563a4c302413068",
+      "boundary": "native_proof",
+      "name": "foreign_key_with_spoofed_key_id",
+      "nativeVerify": false,
+      "outcome": "rejected"
+    },
+    {
+      "boundary": "authenticated_recipient_native_proof",
+      "name": "fresh_rogue_key_proof_with_approved_id_metadata",
+      "outcome": "rejected",
+      "reason": "invalid-private-transition-proof",
+      "rogueKeyControlVerify": true,
+      "rogueProofSha256": "a6c9eea235ccc04fd8427a8e52e9119461e3f891999f866c99c53ec50dd1c9cf",
+      "trustedKeyVerify": false
+    },
+    {
+      "boundary": "in_memory_recipient_only",
+      "name": "identical_recipient_redelivery",
+      "outcome": "idempotent"
+    }
+  ],
+  "contextId": "2a36afbf86117e679f9c6db361cdfe35652a15c9e938c75b7fdc10792b16234a",
+  "keyId": "4c26d6edd841d25dcaccfddca603481656ea6fd0f686e1b0dcce9cc61cb36300",
+  "limits": [
+    "Fresh local randomized research keys; no exported key or ceremony",
+    "No GeFi wire extension, ledger, tenant authorization, transport or network pilot",
+    "Numeric proof verification alone is not authenticated contribution acceptance",
+    "Packet witnesses/openings and private signing/setup keys are not serialized",
+    "Round/parent sequence are a coupled mutation required by upstream context validation",
+    "No DP, personhood, full-workload financial quality or independent security review claim"
+  ],
+  "parametersId": "39005a1ccecbd92ccea77b756d5f8680fa77655726157ad9f6d847e0ba230de8",
+  "productionIntegration": "blocked",
+  "proofBytes": 128,
+  "proofSha256": "f308d8f8758cc624cc564232981176ea6a4d9def2bc50feccc15881cf3c4b30f",
+  "relationId": "94ef9d86671a50935b00a9d0462aa4d26e8a3f4de13fa1cf0e30bc83acb2afc6",
+  "scope": "pinned protected private scalar relation; all roles one process",
+  "status": "passed",
+  "timingsSeconds": {
+    "foreignSetupAndVerify": 0.545782167,
+    "positiveVerify": 0.001334792,
+    "prove": 0.251961459,
+    "setup": 0.311652542,
+    "total": 1.134607792
+  },
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43"
+}

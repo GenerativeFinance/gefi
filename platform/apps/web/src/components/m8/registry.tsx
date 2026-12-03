@@ -1,0 +1,187 @@
+"use client";
+import Link from "next/link";
+import Form from "next/form";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  readRegistry,
+  MODELS,
+  type RegistryQuery,
+} from "@/lib/m8/model-workspace";
+import { StatePanel } from "./state-panel";
+export function Registry({
+  query,
+  source,
+}: {
+  query: RegistryQuery;
+  source: string;
+}) {
+  const router=useRouter();
+  useEffect(()=>{if(document.activeElement!==input.current)setSearch(query.q??"");},[query.q]);
+  const result = readRegistry(source, query);
+  const [search, setSearch] = useState(query.q ?? "");
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <section className="col" aria-label="Model registry records">
+      <Form noValidate action="/models" className="row">
+        <label className="col sm">
+          Workspace source
+          <select className="btn" name="source" defaultValue={source}>
+            <option value="demo">Explicit demo fixtures</option>
+            <option value="persisted">
+              Persisted workspace · not connected
+            </option>
+          </select>
+        </label>
+        <label className="col sm">
+          Search models
+          <input
+            ref={input}
+            type="search"
+            className="btn"
+            name="q"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+        {search && (
+          <button
+            className="btn"
+            type="button"
+            onClick={() => {
+              setSearch("");
+              input.current?.focus();
+                router.push("/models?"+new URLSearchParams({source,class:query.class??"",project:query.project??"",sort:query.sort??"id"}).toString());
+            }}
+          >
+            Clear model search
+          </button>
+        )}
+        <label className="col sm">
+          Model class
+          <select className="btn" name="class" defaultValue={query.class ?? ""}>
+            <option value="">All classes</option>
+            {[
+              "deterministic",
+              "predictive",
+              "generative",
+              "grounded_narrative",
+            ].map((value) => (
+              <option key={value} value={value}>
+                {value.replaceAll("_", " ")}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="col sm">
+          Project
+          <select
+            className="btn"
+            name="project"
+            defaultValue={query.project ?? ""}
+          >
+            <option value="">All demo projects</option>
+            {["PRJ-014", "PRJ-011", "PRJ-016"].map((value) => (
+              <option key={value}>{value}</option>
+            ))}
+          </select>
+        </label>
+        <label className="col sm">
+          Sort
+          <select className="btn" name="sort" defaultValue={query.sort ?? "id"}>
+            <option value="id">Model ID</option>
+            <option value="name">Name</option>
+          </select>
+        </label>
+        <button className="btn p" type="submit">
+          Apply filters
+        </button>
+        <Link className="btn" href="/models">
+          Reset filters
+        </Link>
+      </Form>
+      <p className="sm mu">Applied search: {query.q || "all models"}. Choose Apply filters to commit typed changes; clearing applies immediately.</p>
+      {result.kind === "unavailable" ? (
+        <StatePanel
+          title="Persisted registry unavailable"
+          tone="warning"
+          action={{
+            href: "/models?source=demo",
+            label: "Choose demo fixtures explicitly",
+          }}
+        >
+          {result.reason}
+        </StatePanel>
+      ) : (
+        <>
+          <p role="status" className="sm mu">
+            {result.items.length} of {MODELS.length} demo models · across the
+            selected project scope
+          </p>
+          {!result.items.length ? (
+            <StatePanel
+              title="No matching demo models"
+              action={{ href: "/models", label: "Reset filters" }}
+            >
+              Try another name, owner, class or project. This is an empty filter
+              result, not a service failure.
+            </StatePanel>
+          ) : (
+            <div
+              className="tw"
+              tabIndex={0}
+              role="region"
+              aria-label="Model records; scroll horizontally for all columns"
+            >
+              <table className="tbl">
+                <caption>
+                  Typed demo registry · lifecycle, review and execution remain
+                  separate
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Model / owner</th>
+                    <th scope="col">Project / class</th>
+                    <th scope="col">Version</th>
+                    <th scope="col">Lifecycle</th>
+                    <th scope="col">Review</th>
+                    <th scope="col">Execution capability</th>
+                    <th scope="col">Next action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.items.map((model) => (
+                    <tr key={model.id}>
+                      <th scope="row">
+                        {model.name}
+                        <div className="mono xs mu">
+                          {model.id} · {model.owner}
+                        </div>
+                      </th>
+                      <td>
+                        {model.project}
+                        <div>{model.modelClass.replaceAll("_", " ")}</div>
+                      </td>
+                      <td>v{model.version}</td>
+                      <td>{model.lifecycle} · fixture</td>
+                      <td>{model.review.replaceAll("_", " ")} · fixture</td>
+                      <td>{model.reason}</td>
+                      <td>
+                        <Link
+                          className="btn s"
+                          href={`/models/builder?model=${model.id}&source=demo`}
+                        >
+                          Open model
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

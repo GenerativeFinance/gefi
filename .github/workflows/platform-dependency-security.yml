@@ -1,0 +1,80 @@
+name: Platform dependency security
+
+on:
+  pull_request:
+    paths: ["platform/**", ".github/workflows/platform-dependency-security.yml"]
+  push:
+    branches: [main]
+    paths: ["platform/**", ".github/workflows/platform-dependency-security.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: platform
+
+jobs:
+  advisory-inventory:
+    name: Production advisory gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.0.0
+        with:
+          version: 10.33.3
+      - uses: actions/setup-node@v4.0.4
+        with:
+          node-version-file: platform/.node-version
+      # Audit the candidate lockfile even if dependency installation would fail.
+      - name: Inventory and block unresolved high or critical advisories
+        run: pnpm audit:prod
+      - name: Include test and build tooling in the high/critical gate
+        if: ${{ !cancelled() }}
+        run: pnpm audit:all
+      - name: Preserve advisory JSON and source/lockfile provenance
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: platform-production-advisories-${{ github.sha }}
+          path: |
+            platform/security/reports/
+            platform/pnpm-lock.yaml
+          if-no-files-found: error
+          retention-days: 30
+
+  dependency-compatibility:
+    name: Dependency compatibility
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: gefi
+          POSTGRES_PASSWORD: gefi_test_only
+          POSTGRES_DB: gefi_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U gefi -d gefi_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://gefi:gefi_test_only@localhost:5432/gefi_test
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.0.0
+        with:
+          version: 10.33.3
+      - uses: actions/setup-node@v4.0.4
+        with:
+          node-version-file: platform/.node-version
+          cache: pnpm
+          cache-dependency-path: platform/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm test:security
+      - run: pnpm --filter @gefi/db test:integration
+      - run: pnpm build
+      - run: pnpm --filter @gefi/web test:production
