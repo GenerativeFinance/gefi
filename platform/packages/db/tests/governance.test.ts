@@ -8,6 +8,8 @@ import { postgresRepository } from '../src/repository';
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { digest } from "../../schemas/src/domain/common.js";
 import { createDurableGovernanceAdapter } from "../../../apps/api/src/governance-evidence.js";
+import { createRuntime } from "../../../apps/api/src/runtime.js";
+import { createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
 import { createApp } from '../../../apps/api/src/index';
 import type { GovernanceObservation, GovernanceAdapter } from '../../../apps/api/src/governance';
 import type { ApiSecurity } from '../../../apps/api/src/authorization';
@@ -221,8 +223,30 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
         const proofContent = '{"fixture":"independent proof receipt"}';
         const engine = { id: 'engine', sha256: sha('engine'), mediaType: 'application/octet-stream', bytes: 6 };
         const environment = { id: 'environment', sha256: sha('environment'), mediaType: 'application/json', bytes: 11 };
-        const datasets = [{ datasetId: 'dataset', snapshotId: 'snapshot', snapshotDigest: sha('snapshot'),
-            schemaDigest: sha('schema'), policyDigest: sha('rights') }];
+        await db`insert into domain_projects(organization_id,id) values (${org},${scope.projectId})`;
+        for (const id of users.slice(0, 3)) {
+            await db`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
+                values (${org},${scope.projectId},${id},ARRAY['models:read','evidence:read','datasets:read','datasets:write'])`;
+        }
+        await db`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id)
+            values (${org},${scope.projectId},${users[0]},'review-provider')`;
+        const data = createProvisionedDatasetRepository(repo, { organizationId: org, subject: 'github|101' });
+        const fields = [{ name: 'provenance', type: 'string', unit: 'commitment' }];
+        const schemaDigest = await digest('data-schema', fields);
+        await data.register({ schemaVersion: 'gefi.domain.v1', id: 'dataset', scope, providerId: 'review-provider',
+            name: 'Governance fixture metadata', storageBoundary: 'participant_local', fields });
+        const dataPolicy = { schemaVersion: 'gefi.domain.v1', id: 'review-rights', datasetId: 'dataset', scope, providerId: 'review-provider',
+            version: 1, validFrom: '2000-01-01T00:00:00Z', expiresAt: '2099-01-01T00:00:00Z', retentionUntil: '2099-01-01T00:00:00Z',
+            revoked: false, permittedUses: ['evaluation'], permittedOutputs: ['aggregate_metrics'], existingArtifactAction: 'quarantine' };
+        const policyDigest = await data.policy(dataPolicy);
+        const snapshot = await data.snapshot({ schemaVersion: 'gefi.domain.v1', id: 'snapshot', datasetId: 'dataset', scope,
+            providerId: 'review-provider', contentDigest: sha('fixture content'), schemaDigest, policyDigest, asOf: '2026-01-04T00:00:00Z',
+            interval: { start: '2026-01-01T00:00:00Z', end: '2026-01-03T00:00:00Z' },
+            records: [{ id: 'metadata', eventTime: '2026-01-01T00:00:00Z', availableAt: '2026-01-02T00:00:00Z', vintageId: 'v1' }],
+            parentSnapshotId: null, correctionReason: null,
+            quality: [{ checkId: 'timestamps', status: 'passed', limitation: 'Synthetic metadata only' }] });
+        const datasets = [{ datasetId: 'dataset', snapshotId: 'snapshot', snapshotDigest: snapshot.snapshotDigest,
+            schemaDigest, policyDigest }];
         const parameters = { modelId: model, modelVersion: 1 };
         const source = 'a'.repeat(40);
         const manifest = await buildManifest({ schemaVersion: 'gefi.domain.v1', scope, modelDefinitionId: 'runway',
@@ -315,6 +339,24 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
         datasetAccess = false;
         for (const suffix of ['', `/artifacts/${artifact}`]) {
             expect((await request(1, `/governance/reviews/${good.id}${suffix}`, 'GET', undefined, 'fixture', instance)).status).toBe(403);
+        }
+        const configured = createRuntime({ GEFI_MODE: 'demo', DATABASE_URL: url, GEFI_ORGANIZATION_ID: org,
+            GEFI_GOVERNANCE_POLICIES: JSON.stringify([{ scope, modelId: model, artifactId: artifact,
+                intendedUse: 'Policy-bound research', manifestId: manifest.manifestId, experimentId: 'evaluation',
+                experimentVersion: 'v1', monitoringPolicyDigest: sha('monitor'), environments: ['research'] }]) }, security);
+        try {
+            const response = await request(0, '/governance/reviews', 'POST', { modelId: model, artifactId: artifact,
+                intendedUse: 'Policy-bound research', reviewerIds: [users[1]], reason: 'Read real operator and dataset policy' }, 'fixture', configured.app);
+            expect(response.status).toBe(201);
+            const { review: durable } = await response.json();
+            const path = `/governance/reviews/${durable.id}`;
+            const view = await request(1, path, 'GET', undefined, 'fixture', configured.app);
+            expect(await view.json()).toMatchObject({ observation: { supported: true, proof: { status: 'blocked' }, evaluation: { status: 'passed' } } });
+            expect((await request(4, path, 'GET', undefined, 'fixture', configured.app)).status).toBe(403);
+            await data.policy({ ...dataPolicy, id: 'review-revoked', version: 2, revoked: true });
+            expect((await request(1, path, 'GET', undefined, 'fixture', configured.app)).status).toBe(403);
+        } finally {
+            await Promise.all([configured.repository.close(), configured.readiness.close()]);
         }
         const recorded = await db`select kind from governance_events where review_id=${good.id} and kind='decision.recorded'`;
         expect(recorded).toHaveLength(1);

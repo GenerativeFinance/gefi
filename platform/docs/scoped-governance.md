@@ -93,3 +93,20 @@ eligibility without changing the stored decision.
 
 The response records `executionState: "not_executed"`. Deployment remains a
 separate authorized operation requiring an executor and a durable outcome.
+
+### Runtime policy
+
+Set the operator-controlled `GEFI_GOVERNANCE_POLICIES` environment value to
+a JSON array of rules. Each rule contains `scope` (tenant and project IDs),
+`modelId`, `artifactId`, `intendedUse`, `manifestId`, `experimentId`,
+`experimentVersion`, `monitoringPolicyDigest` and allowed `environments`.
+The API loads this configuration at startup. Replace it and restart the
+runtime to change an operator rule. Project grants and PostgreSQL dataset
+rights are rechecked on each request.
+
+The stock runtime resolves evaluation observations from the admitted
+manifest, model version, evidence row and verified receipt. Full-workload
+proof requires an independent accepted-proof service through the existing
+governance service interface. The stock runtime reports blocked proof while
+that interface is unconfigured. Release execution requires a separately
+authorized executor and a durable outcome.
