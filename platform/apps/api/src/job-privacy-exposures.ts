@@ -1,3 +1,7 @@
+import { createHash } from "node:crypto";
+import { canonical, Digest, Id } from "@gefi/schemas/domain/common";
+import { RunManifest } from "@gefi/schemas/domain/manifests";
+import { z } from "zod";
 import type { MemoryStore } from "@gefi/db";
 import type { JobSpec } from "@gefi/schemas/domain/jobs";
 import type { JobServices } from "./durable-jobs.js";
@@ -28,3 +32,22 @@ export function createJobExposureResolver(
         event.releaseId === release.id && event.kind === "disclosure.possible")).map(release => release.id);
   };
 }
+
+/** This binding is frozen in a manifest admitted by the trusted job planner. */
+export const manifestJobExposureIds = createJobExposureResolver((state, spec) => {
+  const row = state.runManifests.find(candidate => candidate.id === spec.manifestId &&
+    candidate.organizationId === spec.scope.tenantId && candidate.projectId === spec.scope.projectId);
+  if (!row) throw new Error("job_exposure_manifest_unavailable");
+  const manifest = RunManifest.parse(row.manifest);
+  if (createHash("sha256").update("gefi/domain/v1/manifest\0" + canonical(manifest.body)).digest("hex") !== spec.manifestId ||
+      manifest.body.scope.tenantId !== spec.scope.tenantId || manifest.body.scope.projectId !== spec.scope.projectId) {
+    throw new Error("job_exposure_manifest_mismatch");
+  }
+  const raw = manifest.body.parameters.jobExposure;
+  if (raw === undefined) return;
+  const binding = z.object({
+    jobId: Id, runId: Id, scopeId: z.uuid(), modelId: z.uuid(), roundId: z.uuid(),
+    operationKey: z.string().regex(/^[A-Za-z0-9:_-]{1,128}$/), artifactDigest: Digest,
+  }).strict().parse(raw);
+  return binding.jobId === spec.id && binding.runId === spec.runId ? binding : undefined;
+});

@@ -109,3 +109,24 @@ operation key and artifact digest. It includes only the matching possible
 or disclosed release with durable possible-disclosure history. This
 records exposure attribution and leaves supplier admission, accounting and
 release authority with the existing owner ledger.
+
+## Worker privacy-exposure binding
+
+The worker service can use `manifestJobExposureIds` from
+`apps/api/src/job-privacy-exposures.ts` as its `JobServices.exposureReceiptIds`
+resolver. The trusted planner freezes `parameters.jobExposure` in the admitted
+manifest, with job and run IDs plus the protected scope, model, round, operation
+key and artifact digest. Use a dedicated admitted manifest for the bound job.
+The resolver enumerates tenant-owned receipts that have a recorded
+`disclosure.possible` event and remain possible or disclosed. Workers only
+observe the resolved receipt IDs. Privacy charging stays with the ledger.
+
+The hosted integration gate can pin this source and import
+`packages/db/tests/fixtures/supervised-ledger.ts`. Call
+`seedSupervisedLedger(sql, repository, principal, account, "lease-job", "lease-run")`,
+merge its returned `parameters` into the trusted lease-job manifest, and wire
+`manifestJobExposureIds` on the server. Use the existing pinned Python accountant
+and scoped membership. Call the fixture's `markPossible()` at the selected
+simulated dispatch boundary and compare `releaseId` and `history()` across
+termination and the retry. The fixture uses public synthetic bytes and real
+PostgreSQL/accountant state, with production release blocked.
