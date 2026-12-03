@@ -55,6 +55,14 @@ jobs:
           corepack prepare pnpm@10.33.3 --activate
           pnpm --dir _owner-worker/platform install --frozen-lockfile --ignore-scripts
           python -m pip install --require-hashes -r _owner-worker/platform/services/privacy-accountant/requirements.lock
+      - name: Wrap pinned accountant runtime for owner environment
+        env:
+          ACCOUNTANT_INTERPRETER: ${{ steps.accountant-python.outputs.python-path }}
+        run: |
+          accountant_prefix="$(dirname "$(dirname "$ACCOUNTANT_INTERPRETER")")"
+          printf '%s\n' '#!/bin/sh' "export LD_LIBRARY_PATH=\"$accountant_prefix/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}\"" "exec \"$ACCOUNTANT_INTERPRETER\" \"\$@\"" > "$RUNNER_TEMP/accountant-python"
+          chmod 755 "$RUNNER_TEMP/accountant-python"
+          "$RUNNER_TEMP/accountant-python" --version
       - name: Normal worker and bounded genuine-work fixture
         run: |
           cargo +1.91.1 build --release --locked --manifest-path platform/services/zk-verifier/Cargo.toml --bin gefi-zk-verifier
@@ -65,7 +73,7 @@ jobs:
         env:
           GEFI_DURABLE_NATIVE_DATABASE: postgres://gefi:public-fixture-only@127.0.0.1:5432/gefi_durable_native_test
           GEFI_NATIVE_CONTRACT_FIXTURES: _owner-worker/platform/contracts/v2/fixtures.json
-          TEST_ACCOUNTANT_PYTHON: ${{ steps.accountant-python.outputs.python-path }}
+          TEST_ACCOUNTANT_PYTHON: ${{ runner.temp }}/accountant-python
           TEST_ACCOUNTANT_ROOT: _pinned-accountant/platform/services/privacy-accountant
           TEST_ACCOUNTANT_SOURCE_REVISION: e780ab03b6529726d7cb94a582537706f6f9591e
         run: >-
