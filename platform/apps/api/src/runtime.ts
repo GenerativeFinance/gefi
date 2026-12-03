@@ -2,6 +2,7 @@ import type { CashRunOptions } from "./cash-runs.js";
 import { registerJobWorkerRoutes, type JobWorkerOptions } from "./job-worker-routes.js";
 import { createMemoryStore, memoryRepository, postgresRepository } from "@gefi/db";
 import type { BillingOptions } from "./billing.js";
+import { governanceOptionsFromEnvironment } from "./governance-authority.js";
 import type { GovernanceAdapter } from "./governance.js";
 import { createDurableGovernanceAdapter, type GovernanceEvidenceServices } from "./governance-evidence.js";
 import type { AcceptanceOptions } from "./acceptance.js";
@@ -45,9 +46,13 @@ export function createRuntime(
     : memoryRepository(createMemoryStore());
   const readiness = createReadiness(config, repository.kind, security?.mode === "authenticated" ? security.checkAvailability : undefined);
   if (cash && repository.kind !== "postgres") throw new Error("Exact cash requires authenticated PostgreSQL");
-  const governanceAdapter = governance && "currentPolicy" in governance
-    ? createDurableGovernanceAdapter(governance)
-    : governance;
+  const configuredGovernance = governance ?? governanceOptionsFromEnvironment(env);
+  if (configuredGovernance && !tenantId && env.GEFI_GOVERNANCE_POLICIES !== undefined) {
+    throw new Error("Configured governance requires authenticated PostgreSQL");
+  }
+  const governanceAdapter = configuredGovernance && "currentPolicy" in configuredGovernance
+    ? createDurableGovernanceAdapter(configuredGovernance)
+    : configuredGovernance;
   const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash);
   if (jobs) {
     if (!tenantId) throw new Error("Job workers require authenticated PostgreSQL");

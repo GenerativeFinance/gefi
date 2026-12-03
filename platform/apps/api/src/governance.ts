@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Hono, Context } from 'hono';
-import type { MemoryStore, Repository, GovernanceReview, GovernanceEvent } from '@gefi/db';
+import type { MemoryStore, Repository, GovernanceReview, GovernanceEvent, ReleaseAuthorization } from '@gefi/db';
 import type { AppEnv } from './index.js';
 import { AccessError, currentPrincipal, authorizeRoute, type Principal } from './authorization.js';
 import { canonical } from './contributions.js';
@@ -18,6 +18,7 @@ export type GovernanceSubject = {
 };
 export interface GovernanceAdapter {
     inspect(state: MemoryStore, subject: GovernanceSubject, actor: Principal): GovernanceObservation;
+    reviewerAuthorized?(state: MemoryStore, subject: GovernanceSubject, actor: Principal): boolean;
 }
 const unavailable: GovernanceAdapter = { inspect: () => ({ supported: false, manifestDigest: null, datasetDigests: [], policyDigest: hash('unconfigured'), proof: { status: 'blocked', artifactDigest: null }, evaluation: { status: 'blocked', artifactDigest: null }, monitoringPolicyDigest: hash('unconfigured'), allowedEnvironments: [] }) };
 const createSchema = z.object({ modelId: z.string().uuid(), artifactId: z.string().uuid(), intendedUse: z.string().trim().min(1).max(256), reviewerIds: z.array(z.string().uuid()).min(1).max(10), reason }).strict();
@@ -62,17 +63,46 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         }
         return { modelId: subject.modelId, artifactId: subject.artifactId, intendedUse: subject.intendedUse, modelVersion: model.version, artifactModelVersion: artifact.modelVersion, artifactDigest: artifact.sha256, observation };
     }
-    function assess(state: MemoryStore, review: GovernanceReview, actor: Principal) {
-        const current = scope(state, { modelId: review.modelId, artifactId: review.artifactId, intendedUse: String(review.scope.intendedUse) }, actor);
+    function assess(state: MemoryStore, review: GovernanceReview, actor: Principal, historical = false) {
+        const subject = { modelId: review.modelId, artifactId: review.artifactId, intendedUse: String(review.scope.intendedUse) };
+        const current = scope(state, subject, actor);
         const events = state.governanceEvents.filter(e => e.reviewId === review.id);
-        const stale = hash(current) !== review.scopeHash || current.artifactModelVersion !== current.modelVersion;
-        const blocked = !current.observation.supported || !current.observation.manifestDigest || [current.observation.proof, current.observation.evaluation].some(e => e.status !== 'passed' || !e.artifactDigest);
+        const reviewedVersion = historical ? current.artifactModelVersion : current.modelVersion;
+        const stale = hash({ ...current, modelVersion: reviewedVersion }) !== review.scopeHash || current.artifactModelVersion !== reviewedVersion;
+        const artifact = state.artifacts.find(row => row.id === review.artifactId);
+        const blocked = !artifact || createHash('sha256').update(artifact.content).digest('hex') !== current.artifactDigest ||
+            !current.observation.supported || !current.observation.manifestDigest || [current.observation.proof, current.observation.evaluation].some(e => e.status !== 'passed' || !e.artifactDigest);
         const unresolved = events.filter(e => e.kind === 'finding.opened' && e.payload.severity === 'blocking' && !events.some(r => r.kind === 'finding.resolved' && r.payload.findingId === e.id));
         const decisions = events.filter(e => e.kind === 'decision.recorded');
-        const reviewerCurrent = (id: string) => state.users.some(u => u.id === id && !u.disabledAt) && state.memberships.some(m => m.userId === id && m.organizationId === review.organizationId && canReview({ role: m.role } as Principal));
+        const reviewerCurrent = (id: string) => {
+            const user = state.users.find(candidate => candidate.id === id && !candidate.disabledAt);
+            const member = state.memberships.find(candidate => candidate.userId === id && candidate.organizationId === review.organizationId);
+            if (!user || !member || !canReview({ role: member.role } as Principal)) return false;
+            if (!adapter.reviewerAuthorized) return true;
+            return !!user.identitySubject && adapter.reviewerAuthorized(state, subject, {
+                userId: id, organizationId: review.organizationId, subject: user.identitySubject, email: user.email, role: member.role,
+            });
+        };
         const approved = review.reviewerIds.every(id => reviewerCurrent(id) && decisions.some(e => e.actorId === id && e.payload.decision === 'approve'));
         const rejected = decisions.some(e => e.payload.decision === 'reject');
         return { current, events, status: stale ? 'stale' : blocked ? 'blocked' : rejected ? 'rejected' : unresolved.length ? 'findings_open' : approved ? 'approved' : 'pending', unresolved: unresolved.map(e => e.id) };
+    }
+    function validReleaseTarget(state: MemoryStore, review: GovernanceReview, input: Pick<ReleaseAuthorization, 'action' | 'environment' | 'targetId'>) {
+        if (input.action === 'promote' && input.environment === 'research') return input.targetId === null;
+        const target = state.releaseAuthorizations.find(row => row.id === input.targetId &&
+            row.organizationId === review.organizationId && row.reviewId === review.id &&
+            row.status === 'authorized' && row.artifactDigest === review.scope.artifactDigest);
+        if (!target) return false;
+        if (input.action === 'promote') return input.environment === 'paper' && target.environment === 'research' && target.action === 'promote';
+        if (target.environment !== input.environment) return false;
+        if (input.action === 'retire') return target.action === 'promote' || target.action === 'rollback';
+        return target.action === 'promote' && !state.releaseAuthorizations.some(row => row.targetId === target.id &&
+            row.action === 'retire' && row.status === 'authorized');
+    }
+    function effectiveRelease(state: MemoryStore, review: GovernanceReview, actor: Principal, row: ReleaseAuthorization) {
+        if (row.status !== 'authorized' || row.environment === 'live' || !validReleaseTarget(state, review, row)) return false;
+        const assessment = assess(state, review, actor, row.action === 'rollback');
+        return assessment.status === 'approved' && assessment.current.observation.allowedEnvironments.some(environment => environment === row.environment);
     }
     const run = (c: Context<AppEnv>, work: (state: MemoryStore, actor: Principal) => Promise<{
         body: Record<string, unknown>;
@@ -100,7 +130,7 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
     }));
     app.get('/v1/governance/reviews/:id', c => run(c, async (state, actor) => {
         const review = find(state, c.req.param('id')!, actor), assessment = assess(state, review, actor);
-        return { body: { review, effectiveStatus: assessment.status, observation: assessment.current.observation, events: assessment.events, openFindings: assessment.unresolved, releases: state.releaseAuthorizations.filter(r => r.reviewId === review.id).map(r => ({ ...r, currentlyEffective: r.status === 'authorized' && assessment.status === 'approved', executionState: 'not_executed' })) }, status: 200 };
+        return { body: { review, effectiveStatus: assessment.status, observation: assessment.current.observation, events: assessment.events, openFindings: assessment.unresolved, releases: state.releaseAuthorizations.filter(r => r.reviewId === review.id).map(r => ({ ...r, currentlyEffective: effectiveRelease(state, review, actor, r), executionState: 'not_executed' })) }, status: 200 };
     }));
     app.get('/v1/governance/reviews/:id/artifacts/:artifactId', async (c) => {
         try {
@@ -161,16 +191,17 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
             return { body: { error: 'idempotency_key_required' }, status: 400 };
         if (actor.userId === review.requestedBy || review.reviewerIds.includes(actor.userId))
             throw new AccessError(403, 'independent_release_authorizer_required');
-        const identity = hash(input), assessment = assess(state, review, actor), previous = state.releaseAuthorizations.find(r => r.idempotencyKey === key);
+        const identity = hash(input), previous = state.releaseAuthorizations.find(r => r.idempotencyKey === key);
         if (previous) {
             if (previous.inputHash !== identity)
                 return { body: { error: 'idempotency_conflict' }, status: 409 };
-            return { body: { authorization: previous, currentlyEffective: previous.status === 'authorized' && assessment.status === 'approved', executionState: 'not_executed' }, status: previous.status === 'blocked' ? 503 : assessment.status === 'approved' ? 202 : 409 };
+            const currentlyEffective = effectiveRelease(state, review, actor, previous);
+            return { body: { authorization: previous, currentlyEffective, executionState: 'not_executed' }, status: previous.status === 'blocked' ? 503 : currentlyEffective ? 202 : 409 };
         }
-        const target = input.targetId && state.releaseAuthorizations.find(r => r.id === input.targetId && r.reviewId === review.id && r.status === 'authorized' && r.artifactDigest === assessment.current.artifactDigest);
-        const targetValid = input.action === 'promote' && input.environment === 'research' && !input.targetId || !!target && (input.action === 'promote' ? target.environment === 'research' && input.environment === 'paper' : target.environment === input.environment);
+        const assessment = assess(state, review, actor, input.action === 'rollback');
+        const targetValid = validReleaseTarget(state, review, input);
         const allowed = assessment.status === 'approved' && input.environment !== 'live' && assessment.current.observation.allowedEnvironments.includes(input.environment) && targetValid;
-        const row = { id: randomUUID(), organizationId: actor.organizationId, reviewId: review.id, idempotencyKey: key, inputHash: identity, action: input.action, environment: input.environment, status: allowed ? 'authorized' : 'blocked', reason: allowed ? input.reason : `release_gate:${assessment.status}:${input.environment}:${targetValid ? 'target_valid' : 'target_invalid'}`, artifactDigest: assessment.current.artifactDigest, monitoringPolicyDigest: assessment.current.observation.monitoringPolicyDigest, targetId: input.targetId, authorizedBy: actor.userId, createdAt: new Date() };
+        const row = { id: randomUUID(), organizationId: actor.organizationId, reviewId: review.id, idempotencyKey: key, inputHash: identity, action: input.action, environment: input.environment, status: allowed ? 'authorized' : 'blocked', reason: allowed ? input.reason : `release_gate:${assessment.status}:${input.environment}:${targetValid ? 'target_valid' : 'target_invalid'}`, artifactDigest: assessment.current.artifactDigest, monitoringPolicyDigest: assessment.current.observation.monitoringPolicyDigest, targetId: state.releaseAuthorizations.some(candidate => candidate.id === input.targetId && candidate.organizationId === actor.organizationId) ? input.targetId : null, authorizedBy: actor.userId, createdAt: new Date() };
         state.releaseAuthorizations.push(row);
         event(state, review, actor, allowed ? 'release.authorized' : 'release.blocked', row.reason, { authorizationId: row.id });
         return { body: { authorization: row, currentlyEffective: allowed, executionState: 'not_executed', deploymentGate: 'An authorized runtime deployment adapter and confirmed outcome are required.' }, status: allowed ? 202 : 503 };
