@@ -52,3 +52,24 @@ This is Node/source composition, not a new workerd or live OAuth result. #61
 retains its operator/live identity acceptance gate even though PR #210 merged.
 [Types](issue-58-merged-types.txt), [unit](issue-58-merged-unit.txt),
 [PostgreSQL](issue-58-merged-postgres.txt).
+
+## Authenticated Node runtime refresh
+
+Tested `ced4e25`, based on the #59 foundation at `2d97478`. The canonical
+`src/serve.ts` process connected to PostgreSQL 17.12 and the private `gefi-auth`
+Worker's HTTP contract through a temporary Unix socket. The test invoked the
+merged #210 Worker code through that relay and substituted only GitHub's remote
+token-check response. It observed anonymous 401, foreign-tenant 403, access to
+owned rows, ignored caller scope/role headers, identity-outage 503 and accurate
+storage and identity readiness. The separate two-tenant tests checked current
+membership, revoked tokens, wrong application, and nonenumerating object reads.
+
+API/DB typechecks, 54 API tests and 31 PostgreSQL-facing checks passed through
+`pnpm --dir platform --filter @gefi/api --filter @gefi/db typecheck`,
+`pnpm --dir platform --filter @gefi/api test`, and `bash platform/scripts/test-persistence.sh`.
+The latter includes prior-schema upgrade, process/database restart and restore.
+[Transcript](issue-58-canonical-runtime.txt).
+
+Unconfigured durable startup stays closed. Live OAuth credentials and deployment
+of a private relay are operator-owned gates. The authenticated entry runs locally
+with production readiness false, and numeric proofs remain a separate capability.
