@@ -1,3 +1,5 @@
+import { createJobExposureResolver } from "../../../apps/api/src/job-privacy-exposures.js";
+import { JobSpec } from "../../schemas/src/domain/jobs.js";
 import {canonical} from '../../schemas/src/domain/common';
 import {beforeAll,afterAll,describe,it,expect} from 'vitest';
 import {randomUUID,createHash} from 'node:crypto';
@@ -53,6 +55,31 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
  it('composes one complete protected scope across distinct models using the actual pinned accountant',async()=>{
   const f=await fixture(),first=await reserve(f,0,'model-a'),second=await reserve(f,1,'model-b');expect(first.reservedBound).toBeCloseTo(oneCost,10);expect(second.reservedBound).toBeCloseTo(twoCost,10);await ledger().markPossible(principal,first.id);await ledger().markDisclosed(principal,first.id);await ledger().markPossible(principal,second.id);const h=await ledger().readCompleteProtectedScope(principal,f.scope);expect(h.actual).toHaveLength(2);expect(new Set(h.actual.map(e=>e.model_id)).size).toBe(2);const result=await ledger().accountCurrent(principal,f.scope);expect(result.actual.epsilon).toBeCloseTo(twoCost,10);expect(result.actual.assurance).toBe('conditional_accounting_only');expect(result.productionRelease).toBe('blocked_sampler_unavailable');
  });
+
+ it("resolves only possible or disclosed receipts for the trusted job operation", async () => {
+   const f = await fixture();
+   const metadata = f.models[0];
+   const selected = await reserve(f, 0, "job-operation");
+   const unrelated = await reserve(f, 1, "job-unrelated");
+   const spec = JobSpec.parse({
+     schemaVersion: "gefi.domain.v1", id: "job", idempotencyKey: "job-key",
+     scope: { tenantId: org, projectId: "research" }, runId: "run", manifestId: hash("manifest"),
+     ceilings: { cpuSeconds: 1, memoryBytes: 2, wallSeconds: 3, artifactBytes: 4, gpuCount: 0, spendingMicros: "0" },
+     inputBytes: 1, maxInputBytes: 100, cpuSlots: 1, maxAttempts: 1, leaseSeconds: 1,
+   });
+   const resolve = createJobExposureResolver((_state, job) => job.manifestId === spec.manifestId && job.scope.projectId === "research" ? {
+     scopeId: f.scope, modelId: metadata.model, roundId: metadata.round, artifactDigest: metadata.digest, operationKey: "job-operation",
+   } : undefined);
+   const read = (job = spec) => repo.transaction(org, async state => resolve(state, job));
+   expect(await read()).toEqual([]);
+   await ledger().markPossible(principal, unrelated.id);
+   expect(await read()).toEqual([]);
+   await ledger().markPossible(principal, selected.id);
+   expect(await read()).toEqual([selected.id]);
+   await ledger().markDisclosed(principal, selected.id);
+   expect(await read()).toEqual([selected.id]);
+   expect(await read({ ...spec, scope: { ...spec.scope, projectId: "other" } })).toEqual([]);
+ }, 30_000);
  it('returns original identical reservation and does not spend again on disclosure redelivery',async()=>{
   const f=await fixture(),second=postgresRepository(url!);let pair;try{pair=await Promise.all([reserve(f,0,'retry'),reserve(f,0,'retry',ledger(second))]);}finally{await second.close();}const [first,same]=pair;expect(same.id).toBe(first.id);expect((await ledger().markPossible(principal,first.id)).newlyMarked).toBe(true);expect((await ledger().markPossible(principal,first.id)).newlyMarked).toBe(false);await ledger().markDisclosed(principal,first.id);await ledger().markDisclosed(principal,first.id);expect((await ledger().accountCurrent(principal,f.scope)).actual.epsilon).toBeCloseTo(oneCost,10);
  });
