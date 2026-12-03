@@ -29,7 +29,7 @@ def encoded(value):
 
 
 def command(argv, cwd=HERE):
-    return subprocess.check_output(argv, cwd=cwd, text=True).strip()
+    return subprocess.check_output(argv, cwd=cwd, text=True, timeout=120).strip()
 
 
 def scanner(checkout):
@@ -106,7 +106,9 @@ def main():
     actual=next(x for x in artifacts if x.get('executable') and x['target']['name']=='gefi-zk-verifier')
     if actual['features']: raise ValueError('normal_build_contains_unapproved_features')
     binary=Path(actual['executable']).read_bytes()
-    metadata=json.loads(command(cargo+['metadata','--locked','--format-version','1','--manifest-path',str(manifest)],root))
+    rustc=command(['rustc','+'+args.toolchain,'-Vv'])
+    host=next(line.split(': ',1)[1] for line in rustc.splitlines() if line.startswith('host: '))
+    metadata=json.loads(command(cargo+['metadata','--locked','--format-version','1','--filter-platform',host,'--manifest-path',str(manifest)],root))
     locked=tomllib.loads((manifest.parent/'Cargo.lock').read_text())['package']
     compiled={x['package_id'] for x in artifacts}; problems=[]; files={'bin/gefi-zk-verifier':binary}; owners={'bin/gefi-zk-verifier':[]}; components=[]
     old=json.loads((upstream/'compliance/rust-dependencies.json').read_text())['dependencies']
@@ -161,7 +163,7 @@ def main():
           source if local else UPSTREAM if package['name']=='fzkml-core' else None,checksum or source_hash,
           str(base.relative_to(root)) if local else package['name'],texts)
         provenance.append({'componentId':identity,'cargoPackageId':package['id'],'sourceChecksum':checksum,'sourceTreeRustSha256':source_hash,
-                           'observedCompilerArtifact':package['id'] in compiled,'coverage':'Conservative complete resolved lock; includes build, test and platform candidates, not a claim all are linked.'})
+                           'observedCompilerArtifact':package['id'] in compiled,'coverage':'Conservative target-resolved locked closure; includes build/test candidates, not a claim all are linked or other targets are covered.'})
     sysroot=Path(command(['rustc','+'+args.toolchain,'--print','sysroot']))
     docs=sysroot/'share/doc/rust'; texts=[(str(f.relative_to(docs)),f.read_bytes()) for f in sorted(docs.rglob('*')) if f.is_file() and ('licenses' in f.parts or 'COPYRIGHT' in f.name)]
     add_component('rust-toolchain-notices','Rust standard library/runtime notices','dependency',args.toolchain,'NOASSERTION',
@@ -176,7 +178,7 @@ def main():
     (out/'inspection-only.tar').write_bytes(archive)
     for name,value in [('inventory.json',inventory),('expected-build.json',expected),('scan.json',scan),('cargo-provenance.json',provenance)]:
         (out/name).write_text(json.dumps(value,indent=2)+'\n')
-    report={'sourceRevision':source,'buildCommand':argv,'rustc':command(['rustc','+'+args.toolchain,'-Vv']),
+    report={'sourceRevision':source,'buildCommand':argv,'rustc':rustc,'target':host,
       'cargoLockSha256':sha((manifest.parent/'Cargo.lock').read_bytes()),'normalBinarySha256':sha(binary),'normalBinaryBytes':len(binary),
       'artifactSha256':sha(archive),'artifactBytes':len(archive),'componentCount':len(components),'packagedFiles':len(files),
       'compilerArtifactPackageCount':len(compiled),'sharedScannerSource':CONTRACT_SOURCE,'upstreamSource':UPSTREAM,
