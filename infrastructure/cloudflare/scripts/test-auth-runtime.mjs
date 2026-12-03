@@ -12,7 +12,7 @@ let providerStatus = 200;
 // Miniflare 5 exposes the supported converter for the v4-style test fixture.
 const mf = new Miniflare(convertV4MiniflareOptions({ workers: [
   { name: "api", modules: true, script: await bundle("api"), compatibilityDate: "2026-04-01", compatibilityFlags: ["nodejs_compat"],
-    bindings: { WORKER_REGION: "us", ENVIRONMENT: "dev", API_PUBLIC_URL: "http://localhost:8787", SITE_PUBLIC_URL: "http://localhost:8788", AUTH_USER_AUDIENCE: "gefi-api:user:dev", FEDERATION_INTERNAL_TOKEN: "service-secret" },
+    bindings: { FEDERATION_PUBLIC_REFERENCE_MODE:"true", WORKER_REGION: "us", ENVIRONMENT: "dev", API_PUBLIC_URL: "http://localhost:8787", SITE_PUBLIC_URL: "http://localhost:8788", AUTH_USER_AUDIENCE: "gefi-api:user:dev", FEDERATION_INTERNAL_TOKEN: "service-secret" },
     serviceBindings: { AUTH: "auth" }, d1Databases: ["DB"], r2Buckets: ["ARTIFACTS"],
   },
   { name: "auth", modules: true, script: await bundle("auth"), compatibilityDate: "2026-12-01",
@@ -36,17 +36,17 @@ async function check(route, token, status, method = "GET", body, secret) {
 }
 try {
   const db = await mf.getD1Database("DB", "api");
-  for (const file of ["0001_init_auth.sql", "0002_init_marketplace.sql", "0003_init_federation.sql"]) {
+  for (const file of ["0001_init_auth.sql", "0002_init_marketplace.sql", "0003_init_federation.sql", "0004_immutable_contribution_artifacts.sql"]) {
     const sql = await readFile(`workers/api/migrations/${file}`, "utf8");
     // D1 exec expects statements on individual lines.
-    await db.exec(sql.replace(/--[^\n]*/g, "").replace(/\s+/g, " ").split(";").filter(s => s.trim()).map(s => s.trim() + ";").join("\n"));
+    for(const statement of sql.replace(/--[^\n]*/g, "").replace(/\s+/g, " ").split(/;(?=\s*(?:CREATE|INSERT|ALTER|DROP|PRAGMA|$))/i).filter(s=>s.trim()))await db.prepare(statement.trim()).run();
   }
   await db.exec([
     "INSERT INTO tenants (id,slug,display_name,jurisdiction,entity_type,status,created_at,updated_at) VALUES ('owner','owner','Owner','us','institutional','active',1,1),('a','a','A','us','data_provider','active',1,1),('b','b','B','us','data_provider','active',1,1);",
     "INSERT INTO users (id,auth0_sub,email,primary_tenant_id,jurisdiction,created_at) VALUES ('u1','github|123','a@example.test','a','us',1);",
     `INSERT INTO memberships (tenant_id,user_id,jurisdiction,roles_json,created_at) VALUES ('a','u1','us','["admin"]',1);`,
     "INSERT INTO models (id,slug,developer_tenant_id,jurisdiction,name,category,risk_class,created_at,updated_at) VALUES ('m1','m1','owner','us','M1','risk','low',1,1);",
-    "INSERT INTO federation_rounds (id,model_id,jurisdiction,round_number,status,secure_aggregation,created_at,updated_at) VALUES ('r1','m1','us',1,'collect',0,1,1);",
+    "INSERT INTO federation_rounds (id,model_id,jurisdiction,round_number,status,secure_aggregation,dp_noise_multiplier,created_at,updated_at) VALUES ('r1','m1','us',1,'collect',0,0,1,1);",
     `INSERT INTO federation_participants (id,round_id,tenant_id,jurisdiction,status,invited_at,node_token_hash) VALUES ('p1','r1','a','us','accepted',1,'${createHash("sha256").update("participant-secret").digest("hex")}');`,
   ].join("\n"));
   await check(path, "gho_valid", 200);
