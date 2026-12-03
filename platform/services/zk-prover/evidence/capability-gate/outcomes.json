@@ -1,0 +1,29 @@
+{
+  "nativeWheel": {
+    "version": "0.1.0",
+    "archive": {}
+  },
+  "nativeContractDependency": "4.25.1",
+  "checks": [
+    {
+      "name": "capabilities",
+      "command": [
+        "/private/tmp/gefi-s04-64-venv/bin/python",
+        "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-prover-cli/platform/services/zk-prover/prove.py",
+        "capabilities"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "missing_native",
+      "command": [
+        "/private/tmp/gefi-s04-64-venv/bin/python",
+        "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-prover-cli/platform/services/zk-prover/prove.py",
+        "fzknum-fixture",
+        "--out",
+        "/private/tmp/gefi-s04-cli-negative/must-not-exist"
+      ],
+      "exitCode": 2
+    }
+  ]
+}
