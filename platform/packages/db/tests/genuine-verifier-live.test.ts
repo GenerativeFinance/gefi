@@ -71,6 +71,7 @@ describe.skipIf(process.env.TEST_NATIVE_VERIFIER_REQUIRED !== '1')('native verif
     let native: ChildProcess | undefined;
     let options: NumericVerifierOptions;
     let service: ReturnType<typeof createGenuineVerifier>;
+    let providerCalls = 0;
     let roundId: string;
     let roundPolicyHash: string;
     let contributionSigner: { id: string; privateKey: KeyObject };
@@ -191,6 +192,10 @@ describe.skipIf(process.env.TEST_NATIVE_VERIFIER_REQUIRED !== '1')('native verif
             serviceToken,
             admissionToken: brokerToken,
             now: () => Date.now() + clockOffset,
+            fetch: (input, init) => {
+                providerCalls++;
+                return fetch(input, init);
+            },
             resolveModelContext: () => ({
                 projectId: 'native-fixture-project',
                 modelVersionId: 'a'.repeat(64),
@@ -251,6 +256,18 @@ describe.skipIf(process.env.TEST_NATIVE_VERIFIER_REQUIRED !== '1')('native verif
         await stopNative();
         if (broker?.listening) await closeListener(broker);
         await Promise.all([repository?.close(), db?.end()]);
+    });
+
+    it('rechecks revoked membership before requesting native key or proof work', async () => {
+        const before = providerCalls;
+        await db`delete from memberships where organization_id = ${organizationId} and user_id = ${principal.userId}`;
+        try {
+            await expect(issue()).rejects.toThrow('membership_required');
+            expect(providerCalls).toBe(before);
+        } finally {
+            await db`insert into memberships (organization_id, user_id, role)
+                values (${organizationId}, ${principal.userId}, 'admin')`;
+        }
     });
 
     it('proves and binds a real receipt, retains one pass across client reconnect, and leaves the round unaccepted', async () => {
