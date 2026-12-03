@@ -97,13 +97,13 @@ export function createDatasetRepository(repository: Repository, principal: Verif
         if (state.datasets.some(row => row.id === id)) throw new Error("dataset_exists");
         state.datasets.push({ ...common(dataset.scope), id, dataset });
         return dataset;
-      });
+      }, dataset.scope.projectId);
     },
     get(scope: Scope, id: string) {
       return transaction(async (state, access) => {
         authorize(access, scope, "datasets:read");
         return immutable(datasetFor(state, scope, id));
-      });
+      }, scope.projectId);
     },
     policy(input: unknown) {
       const policy = immutable(DataPolicy.parse(input));
@@ -121,7 +121,7 @@ export function createDatasetRepository(repository: Repository, principal: Verif
           ...common(scope), id: `${datasetId}:${policy.version}`, datasetId, version: policy.version, policyDigest, policy,
         });
         return policyDigest;
-      });
+      }, policy.scope.projectId);
     },
     resolvePolicy(scope: Scope, policyDigest: string) {
       return transaction(async (state, access) => {
@@ -132,7 +132,7 @@ export function createDatasetRepository(repository: Repository, principal: Verif
         const policy = DataPolicy.parse(row.policy);
         if (domainDigest("data-policy", policy) !== row.policyDigest) throw new Error("dataset_policy_integrity_failed");
         return immutable(policy);
-      });
+      }, scope.projectId);
     },
     snapshot(input: unknown) {
       const body = immutable(SnapshotBody.parse(input));
@@ -157,19 +157,19 @@ export function createDatasetRepository(repository: Repository, principal: Verif
           policyDigest: body.policyDigest, parentSnapshotId: body.parentSnapshotId && scopedDomainId(scope.projectId, body.parentSnapshotId),
           body, snapshotDigest });
         return immutable({ snapshotDigest, body });
-      });
+      }, body.scope.projectId);
     },
     resolve(scope: Scope, snapshotId: string) {
       return transaction(async (state, access) => {
         authorize(access, scope, "datasets:read");
         return immutable(snapshotFor(state, scope, snapshotId));
-      });
+      }, scope.projectId);
     },
     admitUse(scope: Scope, snapshotId: string, use: Use, output: Output) {
       return transaction(async (state, access) => {
         authorize(access, scope, "datasets:read");
         return immutable(currentDatasetUse(state, scope, snapshotId, use, output, now()));
-      });
+      }, scope.projectId);
     },
   };
 }

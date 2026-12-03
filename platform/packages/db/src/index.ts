@@ -114,6 +114,10 @@ export type MemoryStore = {
   runAttempts: RunAttemptRow[];
   runOutputs: RunOutputRow[];
   cashRuns: CashRunRow[];
+  domainProjects: DomainProjectRow[];
+  projectGrants: ProjectGrantRow[];
+  datasetProviderGrants: DatasetProviderGrantRow[];
+  cashPolicies: CashPolicyRow[];
   datasets: DatasetRow[];
   datasetPolicies: DatasetPolicyRow[];
   datasetSnapshots: DatasetSnapshotRow[];
@@ -170,6 +174,10 @@ export function createMemoryStore(): MemoryStore {
   runAttempts: [],
   runOutputs: [],
   cashRuns: [],
+  domainProjects: [],
+  projectGrants: [],
+  datasetProviderGrants: [],
+  cashPolicies: [],
   datasets: [],
   datasetPolicies: [],
   datasetSnapshots: [],
@@ -269,6 +277,14 @@ export type VerifierRevocation={id:string;organizationId:string;admissionId:stri
 export type RunManifestRow = { id: string; organizationId: string; projectId: string; manifest: unknown; createdAt: Date };
 export type RunAttemptRow = { id: string; organizationId: string; projectId: string; manifestId: string; runId: string; parentAttemptId: string | null; createdAt: Date; attempt: unknown };
 export type RunOutputRow = { id: string; organizationId: string; projectId: string; manifestId: string; runId: string; attemptId: string; createdAt: Date; receipt: unknown };
+
+export type DomainProjectRow = { id: string; organizationId: string; createdAt: Date; archivedAt: Date | null };
+type ProjectAuthorityRow = { id: string; organizationId: string; projectId: string; createdAt: Date; revokedAt: Date | null };
+export type ProjectGrantRow = ProjectAuthorityRow & { userId: string; permissions: string[]; expiresAt: Date | null };
+export type DatasetProviderGrantRow = ProjectAuthorityRow & { userId: string; providerId: string; expiresAt: Date | null };
+export type CashPolicyRow = ProjectAuthorityRow & {
+  modelId: string; scenarioId: string; modelVersion: number; currency: string; minorDigits: number; snapshotIds: string[];
+};
 
 type DatasetScopeRow = { id: string; organizationId: string; projectId: string; createdAt: Date };
 export type DatasetRow = DatasetScopeRow & { dataset: unknown };

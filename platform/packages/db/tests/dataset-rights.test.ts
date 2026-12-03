@@ -3,12 +3,14 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createDatasetRepository, matchesCurrentDatasetBindings, type DatasetServices } from "../../../apps/api/src/dataset-rights.js";
+import { matchesCurrentDatasetBindings } from "../../../apps/api/src/dataset-rights.js";
+import { createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
 import { digest } from "../../schemas/src/domain/common.js";
 import { postgresRepository } from "../src/repository.js";
 
 const url = process.env.TEST_DATASET_DATABASE_URL;
 const tenantId = "11111111-1111-4111-8111-111111111111";
+const tenantB = "33333333-3333-4333-8333-333333333333";
 const userId = "22222222-2222-4222-8222-222222222222";
 const scope = { tenantId, projectId: "portfolio" };
 const principal = { organizationId: tenantId, subject: "github|10558" };
@@ -32,14 +34,8 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
   const repository = postgresRepository(url!);
   const other = postgresRepository(url!);
   let now = new Date("2026-01-10T00:00:00Z");
-  let providerApproved = true;
-  const services: DatasetServices = {
-    resolveGrants: () => ({ projectIds: [scope.projectId, "other"], permissions: ["datasets:read", "datasets:write"] }),
-    approveProvider: (_state, actor, value) => providerApproved && actor.userId === userId && value.providerId === dataset.providerId,
-    now: () => now,
-  };
-  const left = createDatasetRepository(repository, principal, services);
-  const right = createDatasetRepository(other, principal, services);
+  const left = createProvisionedDatasetRepository(repository, principal, () => now);
+  const right = createProvisionedDatasetRepository(other, principal, () => now);
   const schemaDigest = digest("data-schema", dataset.fields);
 
   beforeAll(async () => {
@@ -47,6 +43,15 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
     await sql`insert into organizations(id,name,slug) values (${tenantId},'Dataset fixture','dataset-fixture')`;
     await sql`insert into users(id,email,display_name,identity_subject) values (${userId},'dataset@example.test','Provider',${principal.subject})`;
     await sql`insert into memberships(organization_id,user_id,role) values (${tenantId},${userId},'developer')`;
+    await sql`insert into organizations(id,name,slug) values (${tenantB},'Foreign dataset fixture','foreign-dataset-fixture')`;
+    await sql`insert into memberships(organization_id,user_id,role) values (${tenantB},${userId},'developer')`;
+    await sql`insert into domain_projects(organization_id,id) values (${tenantId},'portfolio'), (${tenantId},'other'), (${tenantB},'portfolio')`;
+    await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
+      values (${tenantId},'portfolio',${userId},ARRAY['datasets:read','datasets:write']),
+        (${tenantId},'other',${userId},ARRAY['datasets:read']), (${tenantB},'portfolio',${userId},ARRAY['datasets:read','datasets:write'])`;
+    await sql`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id)
+      values (${tenantId},'portfolio',${userId},'participant')`;
+
   });
   afterAll(async () => { await Promise.all([sql.end(), repository.close(), other.close()]); });
 
@@ -58,9 +63,11 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
     const policyDigest = await digest("data-policy", policy);
     await expect(right.resolvePolicy({ ...scope, projectId: "other" }, policyDigest)).rejects.toThrow("not_found");
     await expect(right.resolvePolicy(scope, policyDigest)).resolves.toEqual(policy);
-    providerApproved = false;
+    const foreign = createProvisionedDatasetRepository(other, { ...principal, organizationId: tenantB }, () => now);
+    await expect(foreign.register({ ...dataset, scope: { ...scope, tenantId: tenantB } })).rejects.toThrow("dataset_provider_permission_required");
+    await sql`update domain_dataset_provider_grants set revoked_at=now() where organization_id=${tenantId}`;
     try { await expect(right.policy({ ...policy, version: 2 })).rejects.toThrow("dataset_provider_permission_required"); }
-    finally { providerApproved = true; }
+    finally { await sql`update domain_dataset_provider_grants set revoked_at=null where organization_id=${tenantId}`; }
     await expect(sql`update domain_dataset_policies set version=99`).rejects.toMatchObject({ code: "23514" });
   });
 
@@ -75,7 +82,9 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
     expect(corrected.snapshotDigest).not.toBe(snapshot.snapshotDigest);
     await expect(right.resolve(scope, first.id)).resolves.toEqual(snapshot);
     await expect(right.admitUse(scope, first.id, "evaluation", "raw_records")).resolves.toMatchObject({ status: "blocked", reason: "raw_data_stays_local" });
-    await expect(right.admitUse(scope, first.id, "training", "aggregate_metrics")).resolves.toMatchObject({ status: "blocked" });
+    for (const use of ["training", "synthetic_release", "marketplace_redistribution"] as const) {
+      await expect(right.admitUse(scope, first.id, use, "aggregate_metrics")).resolves.toMatchObject({ status: "blocked" });
+    }
     const decision = await right.admitUse(scope, first.id, "derived_artifact", "derived_artifact");
     expect(decision.status).toBe("permitted");
     if (decision.status !== "permitted") throw new Error("expected fixture rights");

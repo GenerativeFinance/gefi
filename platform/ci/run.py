@@ -41,11 +41,18 @@ POSTGRES_FIXTURES = {
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",
     },
+    "test-cash-runs.sh": {
+        "postgres-cash": "tests/cash-runs.test.ts",
+    },
+    "test-dataset-rights.sh": {
+        "postgres-datasets": "tests/dataset-rights.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
     "postgres-tools", "postgres-acceptance", "postgres-governance",
     "postgres-billing", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
+    "postgres-cash",
 }
 
 
@@ -177,6 +184,7 @@ def postgres_counts(phases):
 def postgres_checks():
     with tempfile.TemporaryDirectory(prefix="gefi-postgres-") as directory:
         env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
+        env.setdefault("TEST_CASH_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
             code, _ = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
