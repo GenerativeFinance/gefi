@@ -141,8 +141,11 @@ def typescript():
             command = ["pnpm", "--filter", f"@gefi/{package}", "exec", "vitest", "run", "--reporter=json", f"--outputFile={output}"]
             if package == "api": command += ["--exclude", "src/zk-verifier.integration.test.ts"]
             if package == "db":
+                # Service-backed tests run through the persistence or native verifier runners.
+                command += ["--exclude", "tests/**"]
                 for suite in POSTGRES_SUITES.values():
-                    command += ["--exclude", suite]
+                    if suite.startswith("src/"):
+                        command += ["--exclude", suite]
             code, _ = execute(command)
             raw, value = vitest_report(output)
             checks.append({"name": f"typescript-{package}", "status": test_status(code, value), "exit_code": code, "counts": value})
