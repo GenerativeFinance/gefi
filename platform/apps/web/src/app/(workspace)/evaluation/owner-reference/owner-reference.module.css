@@ -1,0 +1,27 @@
+:global(.app) .coverage {
+  min-width: 0;
+}
+
+.coverage th,
+.coverage td {
+  white-space: normal;
+  padding: 8px;
+}
+
+.caseValues:focus-visible {
+  outline: 2px solid var(--prit);
+  outline-offset: 4px;
+}
+
+.caseValues details {
+  border-bottom: 1px solid var(--ln);
+  padding-block: 6px;
+}
+
+.values {
+  margin-top: 10px;
+}
+
+.values dt {
+  color: var(--mu);
+}

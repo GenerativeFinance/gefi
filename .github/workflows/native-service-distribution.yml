@@ -1,0 +1,65 @@
+name: Native service distribution inspection
+on:
+  pull_request:
+    paths:
+      - 'platform/services/zk-verifier/**'
+      - 'platform/packages/service-contracts/**'
+      - '.github/workflows/native-service-distribution.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-normal-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/checkout@v4.2.2
+        with:
+          repository: GenerativeFinance/gefi
+          ref: 4e29ade5200b4ac1ec609635ce3b775d53eca13f
+          path: _owner-contracts
+      - uses: actions/checkout@v4.2.2
+        with:
+          repository: FZKML/fzkml
+          ref: 1a8192fb1552ae4e124ef305841e81f540079d43
+          path: _upstream
+      - uses: dtolnay/rust-toolchain@1.91.1
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: 24.22.3
+      - name: Existing owner assessment dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.33.3 --activate
+          pnpm --dir _owner-contracts/platform install --frozen-lockfile --ignore-scripts
+      - name: Build and inventory the actual normal service
+        run: >-
+          python3 platform/services/zk-verifier/distribution/package.py
+          --contracts _owner-contracts --upstream _upstream --toolchain 1.91.1
+          --out "$RUNNER_TEMP/service-distribution"
+      - name: Accepted exact-artifact assessment
+        run: >-
+          pnpm --dir _owner-contracts/platform --filter @gefi/api exec node --import tsx
+          "$GITHUB_WORKSPACE/platform/services/zk-verifier/distribution/assess.mts"
+          "$GITHUB_WORKSPACE/_owner-contracts" "$RUNNER_TEMP/service-distribution" /usr/bin/python3
+      - name: Actual package tamper and blocked-release gates
+        env:
+          GEFI_SERVICE_DISTRIBUTION_EVIDENCE: ${{ runner.temp }}/service-distribution
+          GEFI_COMPONENTS_CHECKOUT: ${{ github.workspace }}/_owner-contracts
+        run: >-
+          python3 -m unittest discover -s platform/services/zk-verifier/distribution
+          -p test_package.py -v
+      - name: Retain inspection observations, not the blocked binary package
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: service-distribution-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            ${{ runner.temp }}/service-distribution/*.json
+            ${{ runner.temp }}/service-distribution/*.jsonl
+            ${{ runner.temp }}/service-distribution/*.txt
+          if-no-files-found: error
+          retention-days: 14
