@@ -63,6 +63,14 @@ try {
       await parameters.innerText(),
       /9007199254740993.*9007199254740994/s,
     );
+    await parameters.getByText("Recalculate", { exact: true }).waitFor();
+    await result
+      .getByText(/baseline results remain tied to its original inputs/)
+      .waitFor();
+    await table
+      .getByRole("row", { name: /Referenced evidence IDs/ })
+      .getByText("Check review", { exact: true })
+      .waitFor();
     assert.equal(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

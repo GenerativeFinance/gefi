@@ -76,50 +76,77 @@ export async function compareVersionFiles(
   const fields = [
     {
       label: "Engine artifact",
+      impact: "calculation",
       before: baseline.version.engine,
       after: comparison.version.engine,
     },
     {
       label: "Configuration artifact",
+      impact: "calculation",
       before: baseline.version.configuration,
       after: comparison.version.configuration,
     },
     {
       label: "Environment artifact",
+      impact: "calculation",
       before: baseline.version.environment,
       after: comparison.version.environment,
     },
     {
       label: "Source revision and digest",
+      impact: "calculation",
       before: [left.sourceRevision, left.sourceDigest],
       after: [right.sourceRevision, right.sourceDigest],
     },
     {
       label: "Dataset snapshots",
+      impact: "calculation",
       before: left.datasets,
       after: right.datasets,
     },
     {
       label: "Run parameters",
+      impact: "calculation",
       before: left.parameters,
       after: right.parameters,
     },
     {
       label: "Numerical semantics",
+      impact: "calculation",
       before: left.numericalSemanticsId,
       after: right.numericalSemanticsId,
     },
     {
+      label: "Data transforms",
+      impact: "calculation",
+      before: left.transforms,
+      after: right.transforms,
+    },
+    {
+      label: "Execution limits",
+      impact: "review",
+      before: left.ceilings,
+      after: right.ceilings,
+    },
+    {
+      label: "Policies and requested assurance",
+      impact: "review",
+      before: { policies: left.policies, assurance: left.requestedAssurance },
+      after: { policies: right.policies, assurance: right.requestedAssurance },
+    },
+    {
       label: "Declared capabilities",
+      impact: "review",
       before: baseline.version.capabilities,
       after: comparison.version.capabilities,
     },
     {
       label: "Referenced evidence IDs",
+      impact: "review",
       before: baseline.version.acceptedEvidenceIds,
       after: comparison.version.acceptedEvidenceIds,
     },
-  ];
+  ] as const;
   return {
     baseline,
     comparison,

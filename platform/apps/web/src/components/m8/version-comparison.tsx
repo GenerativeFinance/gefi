@@ -100,6 +100,22 @@ export function VersionComparison({ definitionId }: { definitionId: string }) {
             {result.rows.filter((row) => row.changed).length} fields changed.
           </p>
           <dl className="kvs">
+            <dt>Calculation</dt>
+            <dd>
+              {result.rows.some(
+                (row) => row.changed && row.impact === "calculation",
+              )
+                ? "Run the calculation or evaluation again for the comparison version. The baseline results remain tied to its original inputs."
+                : "The compared calculation inputs match. Check for a recorded result for the comparison version."}
+            </dd>
+            <dt>Review</dt>
+            <dd>
+              {result.rows.some((row) => row.changed && row.impact === "review")
+                ? "Check the changed policy, capability or evidence in the comparison version’s review."
+                : "Look up the comparison version’s review before release."}
+            </dd>
+          </dl>
+          <dl className="kvs">
             <dt>Tenant and project</dt>
             <dd>
               {result.baseline.manifest.body.scope.tenantId} /{" "}
@@ -148,7 +164,13 @@ export function VersionComparison({ definitionId }: { definitionId: string }) {
                         {JSON.stringify(row.after, null, 2)}
                       </pre>
                     </td>
-                    <td>{row.changed ? "Changed" : "Same"}</td>
+                    <td>
+                      {row.changed
+                        ? row.impact === "calculation"
+                          ? "Recalculate"
+                          : "Check review"
+                        : "Same"}
+                    </td>
                   </tr>
                 ))}
               </tbody>
