@@ -1,3 +1,4 @@
+import type { CashRunOptions } from "./cash-runs.js";
 import { createMemoryStore, memoryRepository, postgresRepository } from "@gefi/db";
 import type { BillingOptions } from "./billing.js";
 import type { GovernanceAdapter } from "./governance.js";
@@ -15,6 +16,7 @@ export function createRuntime(
   governance?: GovernanceAdapter,
   billing?: BillingOptions,
   numericVerifier?: NumericVerifierOptions,
+  cash?: CashRunOptions,
 ) {
   const config = readRuntimeConfig(env);
   requireSupportedRuntime(config);
@@ -39,7 +41,8 @@ export function createRuntime(
     ? postgresRepository(config.databaseUrl)
     : memoryRepository(createMemoryStore());
   const readiness = createReadiness(config, repository.kind, security?.mode === "authenticated" ? security.checkAvailability : undefined);
-  const app = createApp(repository, tenantId, security, acceptance, governance, billing, readiness.check);
+  if (cash && repository.kind !== "postgres") throw new Error("Exact cash requires authenticated PostgreSQL");
+  const app = createApp(repository, tenantId, security, acceptance, governance, billing, readiness.check, cash);
   const verifier = numericVerifier && tenantId ? createGenuineVerifier(repository, tenantId, numericVerifier) : undefined;
   if (verifier) registerVerifierAdmissionBroker(app, verifier);
   return { config, repository, tenantId, readiness, app, verifier };

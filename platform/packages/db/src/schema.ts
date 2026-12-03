@@ -501,3 +501,27 @@ export const domainJobEvents = pgTable("domain_job_events", {
     foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.id],
   }),
 ]);
+
+export const domainCashRuns = pgTable("domain_cash_runs", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  modelId: uuid("model_id").notNull().references(() => models.id),
+  scenarioId: uuid("scenario_id").notNull().references(() => scenarios.id),
+  registryVersionId: text("registry_version_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  attemptId: text("attempt_id").notNull(),
+  resultId: text("result_id").notNull(),
+  receiptId: text("receipt_id"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdBy: uuid("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_cash_idempotency").on(table.organizationId, table.createdBy, table.idempotencyKey),
+  foreignKey({ name: "domain_cash_manifest", columns: [table.organizationId, table.projectId, table.manifestId], foreignColumns: [domainRunManifests.organizationId, domainRunManifests.projectId, domainRunManifests.id] }),
+  foreignKey({ name: "domain_cash_attempt", columns: [table.organizationId, table.attemptId], foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.id] }),
+  foreignKey({ name: "domain_cash_result", columns: [table.organizationId, table.resultId], foreignColumns: [domainExperimentResults.organizationId, domainExperimentResults.id] }),
+  foreignKey({ name: "domain_cash_receipt", columns: [table.organizationId, table.receiptId], foreignColumns: [domainRunOutputs.organizationId, domainRunOutputs.id] }),
+  foreignKey({ name: "domain_cash_version", columns: [table.organizationId, table.registryVersionId], foreignColumns: [domainModelVersions.organizationId, domainModelVersions.id] }),
+]);
