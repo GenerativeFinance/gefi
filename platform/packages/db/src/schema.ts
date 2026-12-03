@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   uuid,
@@ -8,6 +9,9 @@ import {
   jsonb,
   doublePrecision,
   uniqueIndex,
+  primaryKey,
+  foreignKey,
+  unique,
 } from "drizzle-orm/pg-core";
 
 /** Tenancy */
@@ -342,3 +346,57 @@ export const privacyReleases=pgTable("privacy_releases",{
 export const privacyReleaseEvents=pgTable("privacy_release_events",{
  id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),scopeId:uuid("scope_id").notNull().references(()=>protectedPrivacyScopes.id),releaseId:uuid("release_id").notNull().references(()=>privacyReleases.id),kind:text("kind").notNull(),actorId:text("actor_id").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
 });
+
+export const domainRunManifests = pgTable("domain_run_manifests", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  manifest: jsonb("manifest").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_manifest_scope").on(table.organizationId, table.projectId, table.id),
+]);
+
+export const domainRunAttempts = pgTable("domain_run_attempts", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  runId: text("run_id").notNull(),
+  parentAttemptId: text("parent_attempt_id"),
+  attempt: jsonb("attempt").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_attempt_scope").on(table.organizationId, table.projectId, table.manifestId, table.runId, table.id),
+  uniqueIndex("domain_attempt_one_root").on(table.organizationId, table.projectId, table.runId).where(sql`${table.parentAttemptId} is null`),
+  foreignKey({
+    name: "domain_attempt_manifest",
+    columns: [table.organizationId, table.projectId, table.manifestId],
+    foreignColumns: [domainRunManifests.organizationId, domainRunManifests.projectId, domainRunManifests.id],
+  }),
+  foreignKey({
+    name: "domain_attempt_parent",
+    columns: [table.organizationId, table.projectId, table.manifestId, table.runId, table.parentAttemptId],
+    foreignColumns: [table.organizationId, table.projectId, table.manifestId, table.runId, table.id],
+  }),
+]);
+
+export const domainRunOutputs = pgTable("domain_run_outputs", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  runId: text("run_id").notNull(),
+  attemptId: text("attempt_id").notNull(),
+  receipt: jsonb("receipt").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  foreignKey({
+    name: "domain_output_attempt",
+    columns: [table.organizationId, table.projectId, table.manifestId, table.runId, table.attemptId],
+    foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.projectId, domainRunAttempts.manifestId, domainRunAttempts.runId, domainRunAttempts.id],
+  }),
+]);

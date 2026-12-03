@@ -110,6 +110,9 @@ export type MemoryStore = {
   assumptions: MemoryAssumption[];
   toolChanges: MemoryToolChange[];
   artifacts: MemoryArtifact[];
+  runManifests: RunManifestRow[];
+  runAttempts: RunAttemptRow[];
+  runOutputs: RunOutputRow[];
   protectedPrivacyScopes: ProtectedPrivacyScope[];
   modelPrivacyPolicies: ModelPrivacyPolicy[];
   privacyReleases: PrivacyRelease[];
@@ -154,7 +157,10 @@ export function createMemoryStore(): MemoryStore {
     assumptions: [],
     toolChanges: [],
     artifacts: [],
-    protectedPrivacyScopes: [],
+    runManifests: [],
+  runAttempts: [],
+  runOutputs: [],
+  protectedPrivacyScopes: [],
     modelPrivacyPolicies: [],
     privacyReleases: [],
     privacyReleaseEvents: [],
@@ -241,6 +247,10 @@ export type BillingLedger={id:string;organizationId:string;operationId:string;su
 export type VerifierAdmission={id:string;organizationId:string;roundId:string;modelId:string;subject:string;applicationHash:string;request:Record<string,unknown>;expiresAt:Date;createdAt:Date};
 export type NumericVerification={id:string;organizationId:string;admissionId:string;status:string;result:Record<string,unknown>;observation:Record<string,unknown>|null;createdAt:Date};
 export type VerifierRevocation={id:string;organizationId:string;admissionId:string;reason:string;createdAt:Date};
+
+export type RunManifestRow = { id: string; organizationId: string; projectId: string; manifest: unknown; createdAt: Date };
+export type RunAttemptRow = { id: string; organizationId: string; projectId: string; manifestId: string; runId: string; parentAttemptId: string | null; createdAt: Date; attempt: unknown };
+export type RunOutputRow = { id: string; organizationId: string; projectId: string; manifestId: string; runId: string; attemptId: string; createdAt: Date; receipt: unknown };
 
 export type ProtectedPrivacyScope={id:string;organizationId:string;unitIdentityHash:string;delta:number;maxEpsilon:number;accountantVersion:string;revision:number;createdAt:Date};
 export type ModelPrivacyPolicy={id:string;organizationId:string;scopeId:string;modelId:string;version:number;policy:Record<string,unknown>;policyHash:string;createdAt:Date};
