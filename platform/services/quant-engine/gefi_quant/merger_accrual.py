@@ -45,7 +45,7 @@ def _ledger(entries, roles, group):
     for entry in entries:
         _fields(entry, {"id", "role", "allocationItemId", "amountMinor", "sourceId"}, group)
         identity = _id(entry["id"])
-        if identity in result or entry["role"] not in roles:
+        if identity in result or not isinstance(entry["role"], str) or entry["role"] not in roles:
             raise NumericalError("ACCRUAL_ACCOUNT_ID_OR_ROLE", group)
         allocation = entry["allocationItemId"]
         if allocation is not None:
@@ -90,7 +90,8 @@ def merger_accrual_forecast(c):
             raise NumericalError("ACCRUAL_POLICY", "accrualPolicy")
         f = c["forecast"]
         if isinstance(f, dict) and isinstance(f.get("acquisitionDebt"), dict):
-            for p in f["acquisitionDebt"].get("periods", []):
+            raw_periods = f["acquisitionDebt"].get("periods")
+            for p in raw_periods if isinstance(raw_periods, list) else []:
                 if isinstance(p, dict) and isinstance(p.get("actions"), list):
                     _require(not any(isinstance(a, dict) and a.get("drawMinor") != "0" for a in p["actions"]), "unavailable_new_borrowing_contract_required", "acquisitionDebt.actions")
         forecast = merger_forecast(f)
@@ -159,7 +160,7 @@ def merger_accrual_forecast(c):
             _id(entry["sourceId"])
             value = _money(entry["amountMinor"], identity, True)
             if entry["role"] == "acquisition_facility":
-                facility = entry["facilityId"]
+                facility = _id(entry["facilityId"])
                 _require(facility in facilities and facility not in facility_accounts and value == int(facilities[facility]["openingPrincipalMinor"]), "unavailable_facility_opening_reconciliation", identity)
                 facility_accounts[facility] = identity
             else:
