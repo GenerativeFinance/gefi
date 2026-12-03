@@ -54,6 +54,7 @@ pub enum Cancellation {
     Deadline = 2,
     LeaseLost = 3,
     Shutdown = 4,
+    OwnerCanceled = 5,
 }
 #[derive(Clone, Default)]
 pub struct Control(Arc<AtomicU8>);
@@ -69,6 +70,7 @@ impl Control {
             2 => Some(Cancellation::Deadline),
             3 => Some(Cancellation::LeaseLost),
             4 => Some(Cancellation::Shutdown),
+            5 => Some(Cancellation::OwnerCanceled),
             _ => None,
         }
     }
