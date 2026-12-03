@@ -30,7 +30,7 @@ it("makes a fully bound policy fixture eligible only for review, never deploymen
   expect(result.status).toBe("eligible_for_review"); expect(result.deployment).toBe("not_run"); expect(result.financialUseApproval).toBe("not_run");
   await expect(assessRelease(f.plan, { ...f.actor, tenantId: "tenant-b" }, f.ports, f.now)).rejects.toThrow("not_found");
 });
-for (const mode of ["other_source", "other_artifact", "other_config", "missing_report", "zero_tests", "skipped_tests", "dependency_native_report", "stub_proof", "memory_smoke", "fixture_restore", "missing_notice", "unknown_rights", "wrong_rollback", "missing_migrations", "wrong_rollback_migrations"])
+for (const mode of ["other_source", "other_artifact", "other_config", "missing_report", "zero_tests", "skipped_tests", "dependency_native_report", "stub_proof", "memory_smoke", "fixture_restore", "missing_notice", "substituted_inventory", "substituted_package_identity", "unknown_rights", "wrong_rollback", "missing_migrations", "wrong_rollback_migrations"])
   it(`blocks ${mode}`, async () => {
     const f = await fixture();
     if (mode === "other_source") f.evidence[0].sourceRevision = "f".repeat(40);
@@ -44,6 +44,8 @@ for (const mode of ["other_source", "other_artifact", "other_config", "missing_r
     if (mode === "memory_smoke") f.evidence.find((e) => e.kind === "smoke")!.persistence = "memory";
     if (mode === "fixture_restore") f.evidence.find((e) => e.kind === "recovery")!.executionScope = "fixture_only";
     if (mode === "missing_notice") f.inventory.components[0].requiredTexts[0].path = "MISSING-NOTICE";
+    if (mode === "substituted_inventory") f.inventory.id = "other-inventory";
+    if (mode === "substituted_package_identity") f.inventory.candidate = { ...f.inventory.candidate, id: "other-package" };
     if (mode === "unknown_rights") f.ports.rights.decision = () => undefined;
     if (mode === "missing_migrations") f.evidence.find((e) => e.kind === "recovery")!.migrationManifestDigest = null;
     if (mode === "wrong_rollback_migrations") f.evidence.find((e) => e.kind === "rollback")!.migrationManifestDigest = f.policy.migrationManifestDigest;

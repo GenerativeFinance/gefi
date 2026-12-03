@@ -44,7 +44,7 @@ export async function assessRelease(input: unknown, admission: Admission, ports:
   const failures: { gate: string; reason: string }[] = [];
   const fail = (gate: string, reason: string) => failures.push({ gate, reason });
   const policy = ReleasePolicy.safeParse(ports.policy(plan.policyId));
-  if (!policy.success || await digest("release-policy", policy.data) !== plan.policyDigest || Date.parse(policy.data.expiresAt) <= Date.parse(now)
+  if (!policy.success || policy.data.id !== plan.policyId || await digest("release-policy", policy.data) !== plan.policyDigest || Date.parse(policy.data.expiresAt) <= Date.parse(now)
     || policy.data.scope.tenantId !== plan.scope.tenantId || policy.data.scope.projectId !== plan.scope.projectId
     || policy.data.approvedConfigurationDigest !== plan.configuration.sha256 || !policy.data.approvedStages.includes(plan.deploymentStage)) fail("policy", "current approved release/configuration policy unavailable or mismatched");
   for (const [kind, artifact] of [["artifact", plan.artifact], ["configuration", plan.configuration]] as const) {
@@ -53,7 +53,11 @@ export async function assessRelease(input: unknown, admission: Admission, ports:
     if (!bytes || bytes.length !== artifact.bytes || await bytesDigest(bytes) !== artifact.sha256) fail(kind, "actual immutable bytes absent or digest/length mismatch");
   }
   const inventory = ComponentInventory.safeParse(ports.inventory(plan.inventoryId));
-  if (!inventory.success || inventory.data.sourceRevision !== plan.sourceRevision || inventory.data.candidate.sha256 !== plan.artifact.sha256 || inventory.data.candidate.bytes !== plan.artifact.bytes) fail("inventory", "exact candidate inventory unavailable or stale");
+  if (!inventory.success || inventory.data.id !== plan.inventoryId || inventory.data.sourceRevision !== plan.sourceRevision
+    || inventory.data.candidate.id !== plan.artifact.id || inventory.data.candidate.mediaType !== plan.artifact.mediaType
+    || inventory.data.candidate.sha256 !== plan.artifact.sha256 || inventory.data.candidate.bytes !== plan.artifact.bytes) {
+    fail("inventory", "exact candidate inventory unavailable or stale");
+  }
   else {
     const decision = await assessDistribution(inventory.data, ports.packageReader, ports.rights, now, admission);
     if (decision.status !== "metadata_and_permissions_accepted") for (const f of decision.failures) fail("permissions", f.reason);
