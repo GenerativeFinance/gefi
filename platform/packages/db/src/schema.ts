@@ -329,3 +329,16 @@ export const numericVerifications=pgTable("numeric_verifications",{
 export const verifierRevocations=pgTable("verifier_revocations",{
  id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),admissionId:uuid("admission_id").notNull().unique().references(()=>verifierAdmissions.id),reason:text("reason").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
 });
+
+export const protectedPrivacyScopes=pgTable("protected_privacy_scopes",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),unitIdentityHash:text("unit_identity_hash").notNull().unique(),delta:doublePrecision("delta").notNull(),maxEpsilon:doublePrecision("max_epsilon").notNull(),accountantVersion:text("accountant_version").notNull(),revision:integer("revision").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
+export const modelPrivacyPolicies=pgTable("model_privacy_policies",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),scopeId:uuid("scope_id").notNull().references(()=>protectedPrivacyScopes.id),modelId:uuid("model_id").notNull().references(()=>models.id),version:integer("version").notNull(),policy:jsonb("policy").notNull(),policyHash:text("policy_hash").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+},t=>({version:uniqueIndex("privacy_policy_version").on(t.modelId,t.version)}));
+export const privacyReleases=pgTable("privacy_releases",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),scopeId:uuid("scope_id").notNull().references(()=>protectedPrivacyScopes.id),modelId:uuid("model_id").notNull().references(()=>models.id),roundId:uuid("round_id").notNull().references(()=>trainingRounds.id),operationKey:text("operation_key").notNull(),inputHash:text("input_hash").notNull(),contextHash:text("context_hash").notNull(),policyId:uuid("policy_id").notNull().references(()=>modelPrivacyPolicies.id),artifactDigest:text("artifact_digest").notNull(),state:text("state").notNull(),reservedBound:doublePrecision("reserved_bound").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull(),updatedAt:timestamp("updated_at",{withTimezone:true}).defaultNow().notNull()
+},t=>({key:uniqueIndex("privacy_release_key").on(t.scopeId,t.operationKey)}));
+export const privacyReleaseEvents=pgTable("privacy_release_events",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),scopeId:uuid("scope_id").notNull().references(()=>protectedPrivacyScopes.id),releaseId:uuid("release_id").notNull().references(()=>privacyReleases.id),kind:text("kind").notNull(),actorId:text("actor_id").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
