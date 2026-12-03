@@ -2,7 +2,7 @@
 
 ## Current owner handoff
 
-`SESSION03-OWNER-ADOPTION-HANDOFF.md` records the delivered/merged274 path, new focused PRs298/304/306/308/309 and the final malformed-input follow-up. The current candidate passes182 Python methods,43 calc tests/typecheck and194 complete outputs across44 components, plus19 controlled invalid-configuration cases. The26 new native variants add1465 comparisons with actual LibreOffice engine attribution; original workbook evidence remains preserved. Session02's now-published owner contract/storage work is acknowledged, with precise producer fixtures, nested unit mappings and frozen-old-versus-new replay profile requirements. The historical snapshots below retain their original provenance; full GF-M experiments remain not_run.
+`SESSION03-OWNER-ADOPTION-HANDOFF.md` records the delivered/merged274 path and focused PRs298/304/306/308/309/310. The current candidate passes183 Python methods,43 calc tests/typecheck and194 complete outputs across44 components, plus31 controlled invalid-configuration cases. The26 new native variants add1465 comparisons with actual LibreOffice engine attribution; original workbook evidence remains preserved. Session02's now-published owner contract/storage work is acknowledged, with precise producer fixtures, nested unit mappings and frozen-old-versus-new replay profile requirements. The historical snapshots below retain their original provenance; full GF-M experiments remain not_run.
 
 ## Existing stack delivery verification
 

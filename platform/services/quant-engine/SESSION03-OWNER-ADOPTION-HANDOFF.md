@@ -4,7 +4,7 @@
 
 PRs272/273/275/276 were already merged into their declared stack bases. Actual commit ancestry showed276's native workbook evidence was missing from274 because276 merged into135 after135's earlier merge into134. The existing274 branch received the preserved history plus fresh145 Python/43 calc/154-output conformance; it then merged into141 as `96b9b1f0e8e7dfed55ac9d589e8506b53bdd0bd3`. Its tree equals the verified `643d709` head. Original branches, numerical commits and the original workbook/records remain intact.
 
-The focused review chain now starts at that updated141 branch: **298 →304 →306 →308 →309 → the numerical-input-validation follow-up**.298 was retargeted after274 merged, preventing a repeat of the stranded-evidence path. Do not merge a child into an already-merged branch and assume it reached its former parent; verify/propagate actual containment. The frozen current heads/base SHAs are recorded in the GitHub publication receipts and the PRs. This is branch-stack delivery, not a claim that every model has reached canonical main or product availability.
+The focused review chain now starts at that updated141 branch: **298 →304 →306 →308 →309 →310**.298 was retargeted after274 merged, preventing a repeat of the stranded-evidence path. Do not merge a child into an already-merged branch and assume it reached its former parent; verify/propagate actual containment. The frozen current heads/base SHAs are recorded in the GitHub publication receipts and the PRs. This is branch-stack delivery, not a claim that every model has reached canonical main or product availability.
 
 | Slice | Branch | Published review | Current numerical/reference evidence |
 |---|---|---|---|
@@ -13,7 +13,7 @@ The focused review chain now starts at that updated141 branch: **298 →304 →3
 | Explicit accrual statements | `codex/s03/134-explicit-accrual-bridges` | #306 |7 full hand references;169 methods,171 replays/42 components |
 | Proposed policy/evidence journals | `codex/s03/141-policy-journals` | #308 |8 full hand references;176 methods,179 replays/43 components |
 | Exact cash artifact producer | `codex/s03/65-cash-artifact-producer` | #309 |15 owner-schema fixtures,150 negative checks;181 methods,194 replays/44 components |
-| Malformed-input fix | `codex/s03/numerical-input-validation` | Follow-up to309 |19 before/after error cases;182 methods,194 prior replays unchanged |
+| Malformed-input fix | `codex/s03/numerical-input-validation` | #310 |31 before/after error cases;183 methods,194 prior replays unchanged |
 
 Every candidate also passes43 calc tests and calc typecheck. The actual command logs/source/runtime/artifact digests are in each `tests/session03-*-observed.json` record. These are bounded numerical/reference executions, never full GF-M experiment or predictive/utility acceptance.
 
