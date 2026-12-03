@@ -137,10 +137,12 @@ def typescript():
 def python_tests():
     sys.path.insert(0, str(ROOT / "ci"))
     sys.path.insert(0, str(ROOT / "services/contracts"))
+    sys.path.insert(0, str(ROOT / "evaluation"))
     groups = (
         ("python-ci-tests", ROOT / "ci/tests", "test_*.py"),
         ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
+        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py"),
     )
     checks = []
     for name, folder, pattern in groups:

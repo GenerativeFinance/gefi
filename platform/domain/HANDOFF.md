@@ -104,3 +104,27 @@ can render the admitted `JobState.stage` and show the accepted output through
 reservations, events and the output receipt reference in one transaction. The
 reference tests recreate a coordinator over a retained process-local map.
 Production restart recovery requires persisted storage.
+
+## #86 separate evaluation harness
+
+evaluation/harness.py supplies replayable chronological split/protocol identities,
+future/revised-data and label-overlap/embargo rejection, training-only transform
+fit checks, historical-universe/delisting records, aligned preregistered baseline
+MSE, declared same-unit cost reconciliation and explicit holdout-version lineage.
+No calc/quant source was edited. Generic MSE and synthetic fixtures do not satisfy
+model-specific financial/calibration/tail/regime acceptance. Session 03 must supply
+those semantics and tasks; Session 01 persists protocols and holdout-use records.
+
+## #91 historical retrieval vs exact replay vs approximate rerun
+
+replay.ts pins original input/context/configuration, provider/version, engine,
+environment, feature snapshot and actual output receipt. Historical artifact bytes
+are digest-checked and never labeled execution. Exact replay requires an authorized
+deterministic runner with matching engine/source/environment, executes it and
+compares output bytes; mismatch fails. Missing/nondeterministic backends block.
+Approximate reruns create linked attempts and explicitly report inconclusive
+reproduction with no exact output-match flag. Blocked/failed request receipts stay
+visible. Trusted current source/use policy applies to retrieval and rerun alike.
+Session 01 must persist bindings at original execution and provide permitted bytes,
+durable lineage and runtime-enforced resource ceilings; no provider integration
+or durable API is claimed by the synthetic uppercase-runner tests.
