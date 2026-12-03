@@ -77,3 +77,19 @@ commit, PostgreSQL stores `context_mismatch` with the observed numeric pass
 in a separate field. API and DB typechecks passed. `test-persistence.sh`
 passed 113 checks across its primary and restore phases.
 [Persistence transcript](issue-76-v2-owner-persistence-classifications.txt).
+
+## Canonical runtime composition
+
+The locally built Session 04 Rust service at `fde18d3af6104908b679e84e83a5e03d26f21662`
+passed 11 required live checks with PostgreSQL 17.12 and the broker composed by
+the canonical TypeScript runtime. The owner source and binary SHA are in
+[the command transcript](issue-76-v2-canonical-runtime.txt). Current membership
+is checked before native key or proof calls, and the immutable expected
+application context is checked again before the admission commits. Revoked
+membership generated zero outbound calls in the live fixture. Valid native
+evidence retains `numeric_statement_only` and `applicationBinding:not_proven`.
+A bad contribution signature still produced no accepted contribution or proof artifact.
+
+The deployment runtime still requires an approved project/model context resolver,
+service transport and credential provisioning. The live fixture composes those
+interfaces explicitly. No public proof-admission endpoint is registered.
