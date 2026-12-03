@@ -19,6 +19,12 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "ci-results"
+POSTGRES_SUITES = {
+    "postgres-persistence": "src/repository.test.ts",
+    "postgres-authorization": "tests/authorization.test.ts",
+    "postgres-identity": "tests/identity-composition.test.ts",
+    "postgres-restore": "src/restore.test.ts",
+}
 
 
 def execute(command, cwd=ROOT, timeout=600):
@@ -103,6 +109,29 @@ def command_check(name, command, cwd=ROOT):
     return {"name": name, "status": "blocked" if code == 127 else ("passed" if code == 0 else "failed"), "exit_code": code, "counts": None}
 
 
+def vitest_report(path):
+    try:
+        raw = json.loads(path.read_text())
+        value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"],
+                       raw["numPendingTests"] + raw.get("numTodoTests", 0))
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}, counts(0, 0)
+    return raw, value
+
+
+def postgres_checks():
+    with tempfile.TemporaryDirectory(prefix="gefi-postgres-") as directory:
+        env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
+        code, _ = execute(["bash", "scripts/test-persistence.sh"], env=env, timeout=600)
+        checks = []
+        for name, suite in POSTGRES_SUITES.items():
+            raw, value = vitest_report(Path(directory) / f"{name}.json")
+            passed = test_status(code, value) == "passed" and named_gate_passed(raw, suite)
+            checks.append({"name": name, "status": "passed" if passed else "failed",
+                           "exit_code": code, "counts": value})
+    return checks
+
+
 def typescript():
     checks = []
     # Do not invoke workspace placeholder test scripts. Each suite must collect.
@@ -111,14 +140,11 @@ def typescript():
             output = Path(directory) / "result.json"
             command = ["pnpm", "--filter", f"@gefi/{package}", "exec", "vitest", "run", "--reporter=json", f"--outputFile={output}"]
             if package == "api": command += ["--exclude", "src/zk-verifier.integration.test.ts"]
+            if package == "db":
+                for suite in POSTGRES_SUITES.values():
+                    command += ["--exclude", suite]
             code, _ = execute(command)
-            value = counts(0, 0)
-            raw = {}
-            try:
-                raw = json.loads(output.read_text())
-                value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"], raw["numPendingTests"] + raw.get("numTodoTests", 0))
-            except (OSError, ValueError, KeyError):
-                pass
+            raw, value = vitest_report(output)
             checks.append({"name": f"typescript-{package}", "status": test_status(code, value), "exit_code": code, "counts": value})
             if package in ("api", "schemas"):
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
@@ -128,6 +154,7 @@ def typescript():
     value = node_test_counts(output, "fixtures.test.mjs")
     checks.append({"name": "web-fixture-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
                    "scope": "UI fixture consistency only; not financial model experiment evidence"})
+    checks.extend(postgres_checks())
     checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
                command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
                command_check("platform-build", ["pnpm", "build"])]
