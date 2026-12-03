@@ -1,0 +1,82 @@
+Command: GEFI_POSTGRES_REPORT_DIR=<fresh directory> bash platform/scripts/test-persistence.sh
+Rerun summary with migration hashes and generated report counts.
+
+Source: 7a95a49208a51e0b07ea1e690dcdaeeab32a1e90
+PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ ✓ src/repository.test.ts (3 tests) 8377ms
+     ✓ selects PostgreSQL, shares models, and atomically accepts one concurrent aggregation across processes  5401ms
+     ✓ reserves against a shared budget and rejects invalid epsilon without changing durable state  2422ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ ✓ tests/authorization.test.ts (21 tests) 1115ms
+     ✓ checks two-tenant list/detail/audit/export and forged body ownership  323ms
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ ✓ tests/contributions.test.ts (5 tests) 1780ms
+     ✓ returns an existing receipt on a completed simulated round and rejects late conflicting content  515ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ Test Files  1 passed (1)
+      Tests  11 passed | 1 skipped (12)
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ Test Files  1 passed (1)
+      Tests  15 passed | 1 skipped (16)
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ Test Files  1 passed (1)
+      Tests  15 passed | 1 skipped (16)
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ Test Files  1 passed (1)
+      Tests  19 passed | 1 skipped (20)
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ ✓ tests/identity-composition.test.ts (6 tests) 2805ms
+     ✓ serves authenticated PostgreSQL through the actual Node entry point and private socket  2046ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ Test Files  1 passed (1)
+      Tests  13 passed | 1 skipped (14)
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ ✓ src/restore.test.ts (1 test) 268ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+  1 | 3780998c901c214c79296392f931d09f9c31c346c9c05565a968b5c00468c2bd | 1796085668770
+  2 | 040449315422a7d0e6099c6677474f9407deff8d5164949e477d53b79aeb9938 | 1796085711244
+  3 | 19ca25e15dc386c34c170018d4a242b5167c4a861bc16ef74510159ba3bbfd19 | 1796085835705
+  4 | e7d2422b292f4bd0b744596a29352384a7dc0f57611db1f2006c31f00cc8fa09 | 1796088679641
+  5 | cffda2fb39d2d3c347d3777d6e1a64f8286a7032f452cd75f506d67919504727 | 1796089318557
+  6 | 8c3192a8986b2cd08974ba7c1ae04212dca772d4d9a2b4a68d9eace5c91d525c | 1796090733784
+  7 | 206b95d5c44de272d60db5c62a4451378aa995efe0282887ba963cadba9d8028 | 1796092690466
+  8 | 832c996630063f06a12c075beea42e3e9d242dbed6db717821ff12d7c2caec2f | 1796094157694
+  9 | 63edc50f2f2620bb6709825ac2059ff747ceb1f3aa8bee1d968ab07f38124eac | 1796095188080
+ 10 | b9374207224d0036122bf76d5f7ca090d0db184defbb9b7af6358028eb5795cd | 1796117357119
+ 11 | 31dc81feafc29f482e472ebefbb1072a1cf58e58e514a97fb8831ed38018a4aa | 1796118783429
+ 12 | a138c57e97e44edb35b7efa2ada3f8a74941c72d20a910e85d90affd821a1d73 | 1796298786660
+ 13 | 988e67b9e6cc1b1f3cb3fd722bb205726d97ed8e199cb7ba570ddc8f08d9140b | 1796299018383
+ 14 | db688c93c94731f789dca3213b813a83d08b1df6a40448f7c6de8e74c8999c6b | 1796299224618
+ 15 | 99fa8e8fa9d01a7e0ec573467b349adadf35b7332b712825e6beb5b570a2e1d0 | 1796299515959
+(15 rows)
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ Test Files  1 passed (1)
+      Tests  1 passed | 11 skipped (12)
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ Test Files  1 passed (1)
+      Tests  1 passed | 15 skipped (16)
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ Test Files  1 passed (1)
+      Tests  1 passed | 15 skipped (16)
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ Test Files  1 passed (1)
+      Tests  1 passed | 19 skipped (20)
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+ Test Files  1 passed (1)
+      Tests  1 passed | 13 skipped (14)
+PASS: migration, restart, concurrent acceptance, tenant invariants, and restore fixture
+postgres-authorization.json 21 passed 0 pending
+postgres-contribution.json 5 passed 0 pending
+postgres-identity.json 6 passed 0 pending
+postgres-persistence.json 3 passed 0 pending
+postgres-restore.json 1 passed 0 pending
