@@ -14,6 +14,10 @@ function envelope() {
     protocol: { protocol_digest: plan.protocolDigest, splits: { train: [], validation: [], test: [...plan.population] }, excluded: [] },
     archived_observations_sha256: plan.archivedObservationsSha256,
     experiment_id: plan.unitBinding?.experimentId,
+    ...(plan.comparisonPolicy ? {
+      archived_differences_sha256: plan.comparisonPolicy.archivedDifferencesSha256,
+      replay_runtime: { python: "3.12 test", implementation: "CPython", os: "test", libc: ["", ""] },
+    } : {}),
     observations: plan.unitBinding
       ? (JSON.parse(readFileSync(new URL(
           `../../services/quant-engine/tests/reference_studies/${plan.id}-observed.json`, import.meta.url,
@@ -48,7 +52,7 @@ test("rejects a duplicate population member, wrong units and contradictory count
 
 test("binds the allocation and reserving money contexts to the reviewed studies", () => {
   const report = envelope();
-  assert.equal(validateOwnerReferenceReport(report, source).length, 6);
+  assert.equal(validateOwnerReferenceReport(report, source).length, plans.length);
   const allocation = report.profiles.find(profile => profile.profile === "risk-parity-scaled-2026-12-03")!;
   const market = allocation.observations[0].input!.market as Record<string, unknown>;
   market.minorDigits = 3;
@@ -61,6 +65,43 @@ test("binds the allocation and reserving money contexts to the reviewed studies"
   reserving.observations[0].observed!.modelVersion = "reserving-1.0.1";
   reserving.archived_observations_sha256 = "b".repeat(64);
   assert.throws(() => validateOwnerReferenceReport(report, source), /model_binding_mismatch/);
+});
+
+test("allows declared quote tolerances and records the fresh numeric differences", () => {
+  const report = envelope();
+  const profile = report.profiles.find(row => row.profile === "quote-iv-2026-12-03")!;
+  const sample = profile.observations.find(row => row.id === "independent-atm-call")!;
+  const [quote] = sample.observed!.quotes as { mid: number; reconstructedPrice: number; priceResidual: number }[];
+  quote.reconstructedPrice += 1e-12;
+  quote.priceResidual = quote.reconstructedPrice - quote.mid;
+
+  const admitted = validateOwnerReferenceReport(report, source).find(row => row.profile === profile.profile)!;
+  assert.equal(admitted.numeric_differences?.length, 55);
+  const check = admitted.numeric_differences!.find(row => row.caseId === sample.id && row.path === "quotes.0.reconstructedPrice")!;
+  assert.equal(check.observed, quote.reconstructedPrice);
+  assert.equal(check.observedMinusExpected, check.observed - check.expected);
+  assert.equal(check.absoluteTolerance, 2e-9);
+
+  quote.reconstructedPrice += 3e-9;
+  quote.priceResidual = quote.reconstructedPrice - quote.mid;
+  assert.throws(() => validateOwnerReferenceReport(report, source), /quote_reference_numeric_tolerance/);
+});
+
+test("rejects substituted quote criteria, unit labels and solver conditioning", () => {
+  const report = envelope();
+  const profile = report.profiles.find(row => row.profile === "quote-iv-2026-12-03")!;
+  const first = profile.observations[0] as Case & { checks: { absoluteTolerance?: number }[] };
+  first.checks[1].absoluteTolerance = 1;
+  assert.throws(() => validateOwnerReferenceReport(report, source), /quote_reference_case_binding/);
+  first.checks[1].absoluteTolerance = 2e-9;
+  first.observed!.priceUnit = "posted_cash";
+  assert.throws(() => validateOwnerReferenceReport(report, source), /quote_reference_control_outcome/);
+  first.observed!.priceUnit = "currency_per_one_underlying_unit_unrounded";
+
+  const failed = profile.observations.find(row => row.id === "declared-conditioning-threshold")!;
+  const [quote] = failed.observed!.quotes as Record<string, unknown>[];
+  quote.illConditioned = false;
+  assert.throws(() => validateOwnerReferenceReport(report, source), /quote_reference_exact_observation|quote_reference_control_outcome/);
 });
 
 test("allows only the registered controlled outcome when result units are unavailable", () => {

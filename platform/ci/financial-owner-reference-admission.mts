@@ -8,6 +8,7 @@ import {
 } from "../packages/schemas/src/domain/numerical-evidence.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 import plans from "./financial-owner-reference-plans.json";
+import { validateQuoteReference } from "./quote-iv-reference-admission.mts";
 
 const role = "owner-reference-report";
 type Plan = typeof plans[number];
@@ -18,7 +19,8 @@ type Profile = {
   protocol: { protocol_digest: string; splits: { train: string[]; validation: string[]; test: string[] }; excluded: unknown[] };
   observations: { id: string; input?: unknown; observed?: Record<string, unknown> }[];
   metrics: Record<string, { unit: string; matched: number; denominator: number }>;
-};
+} & Pick<Parameters<typeof validateQuoteReference>[0], "archived_differences_sha256" | "replay_runtime">
+  & Partial<ReturnType<typeof validateQuoteReference>>;
 
 function validateFrozenStudyUnits(plan: Plan, profile: Profile) {
   const binding = plan.unitBinding;
@@ -52,7 +54,7 @@ export function validateOwnerReferenceReport(raw: unknown, sourceRevision: strin
     throw new Error("owner_reference_source_or_study_coverage");
   }
   return plans.map(plan => {
-    const profile = report.profiles!.find(row => row?.profile === plan.id);
+    let profile = report.profiles!.find(row => row?.profile === plan.id);
     if (!profile || profile.producer !== plan.producer || profile.fixture_sha256 !== plan.fixtureSha256
         || profile.scope !== "public_synthetic_reference" || profile.experiment_status !== "not_run"
         || profile.proof_status !== "not_run" || profile.privacy_status !== "not_run" || profile.status !== "passed"
@@ -65,6 +67,7 @@ export function validateOwnerReferenceReport(raw: unknown, sourceRevision: strin
       throw new Error("owner_reference_case_coverage");
     }
     validateFrozenStudyUnits(plan, profile);
+    if (plan.comparisonPolicy) profile = { ...profile, ...validateQuoteReference(profile, plan) };
     const checks = Object.entries(plan.metrics);
     if (!profile.metrics || Object.keys(profile.metrics).length !== checks.length || checks.some(([name, criterion]) => {
       const observed = profile.metrics[name];
@@ -89,6 +92,7 @@ export async function admitOwnerReferenceStudies(opts: {
   const admissions = [];
   for (const plan of plans) {
     const parameters = { scope: NUMERICAL_CONFORMANCE_SCOPE, producer: plan.producer,
+      ...(plan.comparisonPolicy ? { comparisonPolicy: plan.comparisonPolicy } : {}),
       profile: plan.id, fixtureSha256: plan.fixtureSha256, protocolDigest: plan.protocolDigest, population: plan.population,
       ...(plan.unitBinding ? { archivedObservationsSha256: plan.archivedObservationsSha256, unitBinding: plan.unitBinding } : {}),
       observationUnits: Object.fromEntries(Object.entries(plan.metrics).map(([name, metric]) => [name, metric.unit])) };
