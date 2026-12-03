@@ -1,0 +1,45 @@
+# Exact candidate assessment and recovery seam (#93)
+
+`@gefi/schemas/domain/releases` admits only a scoped, immutable release plan tied
+to source SHA, build ID, actual artifact/configuration bytes and digests, environment,
+inventory, current approved policy, and rollback target. It composes #92 exact-file
+and separate-rights checks. Every required report must match that same candidate,
+configuration, build and environment; missing/stale/ambiguous, failed, skipped,
+zero-test, fixture-only or dependency-only evidence blocks review eligibility.
+
+Genuine evidence requires fzkml_groth16, actual candidate identity, approved expected
+context digest, statement/proof/key/parameter identities and an appropriate scope.
+The public numeric v2 contract cannot satisfy application-round proof acceptance.
+Source-memory smoke checks, missing actual service artifact identity, and missing
+Postgres restore/audit/rollback evidence also block. Recovery and rollback each bind the applied migration manifest digest to the corresponding current or rollback policy pin. No URI or producer success
+flag establishes accepted release evidence. ReleasePorts must resolve authenticated
+immutable records through Session 01's real repositories; submitted JSON is not
+that broker.
+
+`ci/assess-release.mts` is an executable review gate. Run through the API's installed
+tsx with a plan file and an approved GEFI_RELEASE_BROKER_MODULE deployment setting.
+The broker exports loadReleaseContext(planId), returning the approved plan, verified
+Admission and ReleasePorts. The CLI compares the requested plan to that approved
+record and the actual checkout revision before reading artifacts/evidence. Missing
+broker/plan or any failed check exits 1. It never loads an arbitrary broker path
+from request JSON, invents records, deploys or grants financial-use approval.
+
+`exerciseRecovery` calls a supplied intended persistence driver against an explicitly
+isolated release-validation target. Backup, restore, state+audit reconciliation,
+rollback and post-rollback reconciliation are recorded separately. A failed rollout
+stays failed even if compensating rollback restores the fixture. A test-double
+driver returns fixture_only and cannot satisfy the release gate. No driver is
+blocked; no second database/schema/migration chain was created.
+
+Local validation is policy/control-flow testing, including malformed candidate
+bindings, stale branch/artifact/config reports, missing notices/rights, zero/skipped
+tests, stub/dependency-only native reports, memory smoke, fixture-only restore and
+failed-rollout recovery. It is **not** an actual Postgres restore, rollback, deployment
+or production readiness claim. Session 01's intended recovery/broker integration
+is not available on current main. The merged #212 dependency and #214 runtime workflows provide independent build and outage evidence for their actual runs. The workflow's release readiness remains closed until
+accepted prerequisites and actual owner integrations are available.
+
+The CLI's output always keeps publication, deployment and financial-use approval
+separate and not_run. Eligibility is only eligibility for review. Production transport,
+release signing/approval policy, repository protections and activation still require
+the approved owner-controlled configuration and actual post-change readback.

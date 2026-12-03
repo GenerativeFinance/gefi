@@ -2,6 +2,7 @@ import { DataWorkbench } from "@/components/m8/data-workbench";
 export const metadata = {"title": "Data \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
+import Link from "next/link";
 
 // Design source: M8 canvas · D06-Data
 export default async function DataPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
@@ -9,6 +10,7 @@ export default async function DataPage({searchParams}: {searchParams: Promise<Re
   return (
     <Shell project="SME Credit Pilot" active="data" crumbs={["Northwind Analytics", "Data", "Datasets"]} role="Data custodian">
 <div className="ph"><div><h1>Dataset metadata</h1><p>Inspect exact version metadata and capability boundaries. This workspace is a labelled local demo.</p></div></div>
+<p><Link className="btn" href="/data/rights">Check dataset rights</Link></p>
 <DataWorkbench key={selected??"default"} view="data" selected={selected}/>
 <details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
 <div><h2>Data</h2><p>Registered datasets, immutable versions, connections and the agreements that say where computation may run.</p></div>
