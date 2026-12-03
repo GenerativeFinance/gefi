@@ -15,9 +15,9 @@ import { checkContribution, signingBytes, type Contribution } from '../../../app
 import { listenForVerifierFixture } from '../../../apps/api/src/fixtures/verifier-broker-listener.js';
 import {
     createGenuineVerifier,
-    registerVerifierAdmissionBroker,
     type NumericVerifierOptions,
 } from '../../../apps/api/src/genuine-verifier.js';
+import { createRuntime } from '../../../apps/api/src/runtime.js';
 import { canonicalStatementDigest } from '../../schemas/src/service-contracts.js';
 import {
     expectedContextDigestV2,
@@ -163,14 +163,13 @@ describe.skipIf(process.env.TEST_NATIVE_VERIFIER_REQUIRED !== '1')('native verif
         }
         db = postgres(databaseUrl);
         await migrate(drizzle(db), { migrationsFolder: fileURLToPath(new URL('../drizzle', import.meta.url)) });
-        repository = postgresRepository(databaseUrl);
         await db`insert into organizations(id,name,slug) values (${organizationId},'Native fixtures','native-fixtures')`;
         await db`insert into users(id,email,display_name,identity_subject)
             values (${principal.userId},${principal.email},'Native fixture',${principal.subject})`;
         await db`insert into memberships(organization_id,user_id,role)
             values (${organizationId},${principal.userId},'admin')`;
 
-        brokerApp = createApp(repository, organizationId, {
+        const security = {
             mode: 'authenticated',
             audience: 'native-fixture',
             verifyIdentity: async () => ({
@@ -184,7 +183,7 @@ describe.skipIf(process.env.TEST_NATIVE_VERIFIER_REQUIRED !== '1')('native verif
                     exp: Math.floor(Date.now() / 1000) + 120,
                 },
             }),
-        });
+        } satisfies Parameters<typeof createApp>[2];
         nativePort = await ephemeralPort();
         options = {
             origin: `http://127.0.0.1:${nativePort}`,
@@ -198,8 +197,16 @@ describe.skipIf(process.env.TEST_NATIVE_VERIFIER_REQUIRED !== '1')('native verif
                 parent: { kind: 'root' },
             }),
         };
-        service = createGenuineVerifier(repository, organizationId, options);
-        registerVerifierAdmissionBroker(brokerApp, service);
+        const runtime = createRuntime({
+            ...process.env,
+            GEFI_MODE: 'demo',
+            DATABASE_URL: databaseUrl,
+            GEFI_ORGANIZATION_ID: organizationId,
+        }, security, undefined, undefined, undefined, options);
+        if (!runtime.verifier) throw new Error('canonical numeric verifier composition is unavailable');
+        repository = runtime.repository;
+        brokerApp = runtime.app;
+        service = runtime.verifier;
         broker = listenForVerifierFixture(brokerApp);
         await once(broker, 'listening');
         brokerPort = (broker.address() as AddressInfo).port;
