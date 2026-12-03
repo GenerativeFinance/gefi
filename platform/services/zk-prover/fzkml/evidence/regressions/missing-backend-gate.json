@@ -1,0 +1,32 @@
+{
+  "researchGate": "failed",
+  "exitCode": 1,
+  "productionIntegration": "blocked",
+  "testMethods": 4,
+  "python": "3.11.14",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "wallSeconds": 0.262382415999582,
+  "limits": {
+    "wallSeconds": 300,
+    "cpuSeconds": 300,
+    "logFileBytes": 16777216
+  },
+  "command": [
+    "/private/tmp/gefi-s04-64-venv/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-80/platform/services/zk-prover/fzkml",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "blockedCases": [
+    "approved production key/context",
+    "GeFi cross-tenant evidence access",
+    "GeFi durable atomic acceptance and replay",
+    "authenticated confidential transport",
+    "financial utility"
+  ]
+}

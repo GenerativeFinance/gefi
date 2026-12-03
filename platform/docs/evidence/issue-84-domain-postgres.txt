@@ -1,0 +1,62 @@
+Command: bash platform/scripts/test-run-manifests.sh
+
+Source: b48a911a27f9d38002bef968e5f5a48f91fe4f51
+127.0.0.1:5432 - no response
+127.0.0.1:5432 - no response
+127.0.0.1:5432 - no response
+127.0.0.1:5432 - accepting connections
+17.12 (Debian 17.12-1.pgdg13+1)
+
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+
+ ✓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > binds all execution inputs and admits identical concurrent manifests once 1230ms
+ ✓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > serializes competing roots and preserves same-run, same-project and chronological retry lineage 1401ms
+ ✓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > checks output bindings, exact bytes, ceilings and concurrent duplicate receipts 1094ms
+ ✓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > denies foreign or ungranted scopes and rechecks revocation after external reads 462ms
+ ✓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > enforces append-only manifests, attempts and receipts in PostgreSQL 46ms
+ ✓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > persists scoped experiment plans and accepts only receipt-bound measured outcomes 1801ms
+ ✓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > records one immutable model version and gates capabilities on durable evidence and current policy 989ms
+ ✓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > fences a killed worker, retains incurred measurements and retries only after confirmed stop 4228ms
+ ✓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > keeps active work reserved until the fence holder acknowledges cancellation 761ms
+ ↓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > reopens the restored manifest, full lineage and exact output through a fresh adapter
+
+ Test Files  1 passed (1)
+      Tests  9 passed | 1 skipped (10)
+   Start at  12:11:33
+   Duration  19.25s (transform 1.25s, setup 0ms, import 5.30s, tests 13.65s, environment 0ms)
+
+127.0.0.1:5432 - accepting connections
+
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+
+ ↓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > binds all execution inputs and admits identical concurrent manifests once
+ ↓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > serializes competing roots and preserves same-run, same-project and chronological retry lineage
+ ↓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > checks output bindings, exact bytes, ceilings and concurrent duplicate receipts
+ ↓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > denies foreign or ungranted scopes and rechecks revocation after external reads
+ ↓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > enforces append-only manifests, attempts and receipts in PostgreSQL
+ ↓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > persists scoped experiment plans and accepts only receipt-bound measured outcomes
+ ↓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > records one immutable model version and gates capabilities on durable evidence and current policy
+ ↓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > fences a killed worker, retains incurred measurements and retries only after confirmed stop
+ ↓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > keeps active work reserved until the fence holder acknowledges cancellation
+ ✓ tests/run-manifests.test.ts > PostgreSQL immutable run manifests > reopens the restored manifest, full lineage and exact output through a fresh adapter 653ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 9 skipped (10)
+   Start at  12:11:59
+   Duration  2.61s (transform 403ms, setup 0ms, import 1.71s, tests 669ms, environment 0ms)
+
+1|3780998c901c214c79296392f931d09f9c31c346c9c05565a968b5c00468c2bd
+2|040449315422a7d0e6099c6677474f9407deff8d5164949e477d53b79aeb9938
+3|19ca25e15dc386c34c170018d4a242b5167c4a861bc16ef74510159ba3bbfd19
+4|e7d2422b292f4bd0b744596a29352384a7dc0f57611db1f2006c31f00cc8fa09
+5|cffda2fb39d2d3c347d3777d6e1a64f8286a7032f452cd75f506d67919504727
+6|8c3192a8986b2cd08974ba7c1ae04212dca772d4d9a2b4a68d9eace5c91d525c
+7|206b95d5c44de272d60db5c62a4451378aa995efe0282887ba963cadba9d8028
+8|832c996630063f06a12c075beea42e3e9d242dbed6db717821ff12d7c2caec2f
+9|63edc50f2f2620bb6709825ac2059ff747ceb1f3aa8bee1d968ab07f38124eac
+10|b9374207224d0036122bf76d5f7ca090d0db184defbb9b7af6358028eb5795cd
+11|31dc81feafc29f482e472ebefbb1072a1cf58e58e514a97fb8831ed38018a4aa
+12|a138c57e97e44edb35b7efa2ada3f8a74941c72d20a910e85d90affd821a1d73
+13|988e67b9e6cc1b1f3cb3fd722bb205726d97ed8e199cb7ba570ddc8f08d9140b
+14|db688c93c94731f789dca3213b813a83d08b1df6a40448f7c6de8e74c8999c6b
+15|99fa8e8fa9d01a7e0ec573467b349adadf35b7332b712825e6beb5b570a2e1d0

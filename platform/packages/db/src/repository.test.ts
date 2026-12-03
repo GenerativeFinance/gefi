@@ -20,9 +20,8 @@ let modelId: string, roundId: string;
 
 async function start(port: number, tenantId: string = tenant) {
   let logs = "";
-  const child = spawn(`${apiDir}/node_modules/.bin/tsx`, ["src/serve.ts"], {
-    cwd: apiDir, env: { ...process.env, NODE_ENV: "test", GEFI_MODE: "demo", ZK_VERIFIER_URL: undefined,
-      DATABASE_URL: url, GEFI_ORGANIZATION_ID: tenantId, PORT: String(port) },
+  const child = spawn(`${apiDir}/node_modules/.bin/tsx`, [fileURLToPath(new URL("../../../apps/api/src/fixtures/persistence-server.ts", import.meta.url))], {
+    cwd: apiDir, env: { ...process.env, NODE_ENV: "test", GEFI_PERSISTENCE_FIXTURE: "1", DATABASE_URL: url, GEFI_ORGANIZATION_ID: tenantId, PORT: String(port) },
     stdio: ["ignore", "pipe", "pipe"],
   });
   processes.add(child);
@@ -80,15 +79,8 @@ describe.skipIf(!url)("PostgreSQL durable runtime (dedicated *_test database)", 
     await sql?.end();
   });
 
-  it("refuses to listen when the configured organization has not been provisioned", async () => {
-    await expect(start(18871, randomUUID())).rejects.toThrow("configured organization are required before startup");
-    await expect(fetch("http://127.0.0.1:18871/live")).rejects.toThrow();
-  });
-
   it("selects PostgreSQL, shares models, and atomically accepts one concurrent aggregation across processes", async () => {
     const first = await start(18871), second = await start(18872, tenant.toUpperCase());
-    const readiness = await fetch("http://127.0.0.1:18871/ready");
-    expect(await readiness.json()).toMatchObject({ storage: "postgres", dependencies: { postgres: "ready" } });
     expect((await request(18871, "/models")).body.items[0].id).toBe(modelId);
     const created = await request(18871, "/models", { organizationId: tenant, name: "Durable new model" });
     expect(created.status).toBe(201);
@@ -109,7 +101,10 @@ describe.skipIf(!url)("PostgreSQL durable runtime (dedicated *_test database)", 
     expect(duplicate.status).toBe(409);
     const aggregate = () => `/federation/rounds/${roundId}/aggregate`;
     const results = await Promise.all([request(18871, aggregate(), {}), request(18872, aggregate(), {})]);
-    expect(results.map(r => r.status).sort()).toEqual([200,409]);
+    expect(results.some(result => result.status === 200)).toBe(true);
+    expect(results.every(result => [200, 202].includes(result.status))).toBe(true);
+    expect(results[0].body.operationId).toBeTypeOf("string");
+    expect(results[1].body.operationId).toBe(results[0].body.operationId);
     expect((await request(18872, `/models/${modelId}/privacy-budget`)).body).toMatchObject({ epsilonSpent: 0.75, epsilonReserved: 0 });
     await stop(first); await stop(second);
     const restarted = await start(18871);

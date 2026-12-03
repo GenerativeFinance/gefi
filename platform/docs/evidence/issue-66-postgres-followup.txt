@@ -1,0 +1,68 @@
+127.0.0.1:5432 - accepting connections
+PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+ RUN  v4.1.12 /workspace/gefi-s01-66/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 1 skipped (4)
+   Start at  02:29:01
+   Duration  7.24s (transform 113ms, setup 0ms, import 965ms, tests 6.12s, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-66/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  02:29:13
+   Duration  1.59s (transform 229ms, setup 0ms, import 755ms, tests 626ms, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-66/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  02:29:15
+   Duration  1.60s (transform 298ms, setup 0ms, import 819ms, tests 649ms, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-66/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  11 passed | 1 skipped (12)
+   Start at  02:29:18
+   Duration  1.95s (transform 236ms, setup 0ms, import 917ms, tests 887ms, environment 0ms)
+
+127.0.0.1:5432 - accepting connections
+
+ RUN  v4.1.12 /workspace/gefi-s01-66/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  02:29:22
+   Duration  1.03s (transform 122ms, setup 0ms, import 751ms, tests 133ms, environment 0ms)
+
+ id |                               hash                               |  created_at
+----+------------------------------------------------------------------+---------------
+  1 | 3780998c901c214c79296392f931d09f9c31c346c9c05565a968b5c00468c2bd | 1796085668770
+  2 | 040449315422a7d0e6099c6677474f9407deff8d5164949e477d53b79aeb9938 | 1796085711244
+  3 | 19ca25e15dc386c34c170018d4a242b5167c4a861bc16ef74510159ba3bbfd19 | 1796085835705
+  4 | e7d2422b292f4bd0b744596a29352384a7dc0f57611db1f2006c31f00cc8fa09 | 1796088679641
+  5 | cffda2fb39d2d3c347d3777d6e1a64f8286a7032f452cd75f506d67919504727 | 1796089318557
+  6 | 8c3192a8986b2cd08974ba7c1ae04212dca772d4d9a2b4a68d9eace5c91d525c | 1796090733784
+(6 rows)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-66/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 11 skipped (12)
+   Start at  02:29:25
+   Duration  1.68s (transform 386ms, setup 0ms, import 1.30s, tests 236ms, environment 0ms)
+
+PASS: migration, restart, concurrent acceptance, tenant invariants, and restore fixture

@@ -1,0 +1,67 @@
+test_bad_statement_rejected_before_key_allocation (test_adapter.CapabilityTests.test_bad_statement_rejected_before_key_allocation) ... ok
+test_golden_canonical_bytes_and_independent_math (test_adapter.CapabilityTests.test_golden_canonical_bytes_and_independent_math) ... ok
+test_query_does_not_create_backend (test_adapter.CapabilityTests.test_query_does_not_create_backend) ... ok
+test_unsupported_configuration_rejected_before_setup (test_adapter.CapabilityTests.test_unsupported_configuration_rejected_before_setup) ... ok
+setUpClass (test_adapter.RequiredNativeProofTests) ... ERROR
+setUpClass (test_context_boundaries.ContextBoundaryTests) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_adapter.RequiredNativeProofTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-80/platform/services/zk-prover/fzkml/adapter.py", line 62, in native_backend
+    module = importlib.import_module("fzkml_native")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/.local/share/uv/python/cpython-3.11.14-macos-aarch64-none/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1140, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'fzkml_native'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-80/platform/services/zk-prover/fzkml/test_adapter.py", line 59, in setUpClass
+    cls.artifact = cls.adapter.prove(cls.statement)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-80/platform/services/zk-prover/fzkml/adapter.py", line 95, in prove
+    self._native = native_backend()
+                   ^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-80/platform/services/zk-prover/fzkml/adapter.py", line 64, in native_backend
+    raise CapabilityUnavailable("pinned FZKML native wheel unavailable") from exc
+adapter.CapabilityUnavailable: pinned FZKML native wheel unavailable
+
+======================================================================
+ERROR: setUpClass (test_context_boundaries.ContextBoundaryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-80/platform/services/zk-prover/fzkml/adapter.py", line 62, in native_backend
+    module = importlib.import_module("fzkml_native")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/.local/share/uv/python/cpython-3.11.14-macos-aarch64-none/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1140, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'fzkml_native'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-80/platform/services/zk-prover/fzkml/test_context_boundaries.py", line 15, in setUpClass
+    cls.artifact=cls.adapter.prove(cls.statement)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-80/platform/services/zk-prover/fzkml/adapter.py", line 95, in prove
+    self._native = native_backend()
+                   ^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-80/platform/services/zk-prover/fzkml/adapter.py", line 64, in native_backend
+    raise CapabilityUnavailable("pinned FZKML native wheel unavailable") from exc
+adapter.CapabilityUnavailable: pinned FZKML native wheel unavailable
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.012s
+
+FAILED (errors=2)
