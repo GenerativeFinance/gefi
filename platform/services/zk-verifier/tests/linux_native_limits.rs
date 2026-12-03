@@ -870,6 +870,19 @@ mod linux {
             json!({"servicePid":parent.0.id(),"workerPid":pid,
             "configuredMode":"research_linux_process","result":result,"v1Status":503,"actualProcLimits":limits}),
         );
+        // Keep the worker's input pipe open independently. Otherwise parent
+        // death can deliver stdin EOF before PDEATHSIG and the worker may exit
+        // cleanly, which proves cleanup but does not isolate the signal check.
+        let input_pipe = std::fs::read_link(format!("/proc/{pid}/fd/0")).unwrap();
+        let writer = std::fs::read_dir(format!("/proc/{}/fd", parent.0.id()))
+            .unwrap()
+            .flatten()
+            .find(|entry| std::fs::read_link(entry.path()).ok().as_ref() == Some(&input_pipe))
+            .expect("the production service owns the worker input writer");
+        let _held_worker_input = std::fs::OpenOptions::new()
+            .write(true)
+            .open(writer.path())
+            .unwrap();
         parent.0.kill().unwrap();
         let status = parent.0.wait().unwrap();
         assert!(!status.success());
@@ -895,7 +908,7 @@ mod linux {
         add(
             cases,
             "actual_parent_sigkill_terminates_and_reaps_worker",
-            json!({"pid":pid,"signal":libc::SIGKILL,"reaped":true,"actualProductionService":true}),
+            json!({"pid":pid,"signal":libc::SIGKILL,"reaped":true,"actualProductionService":true,"stdinEofPrevented":true}),
         );
     }
 }
