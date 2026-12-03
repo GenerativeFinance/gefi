@@ -8,6 +8,17 @@ container="gefi-persistence-test-$$"
 artifacts=$(mktemp -d)
 cleanup() { docker rm -f "$container" >/dev/null 2>&1 || true; rm -rf "$artifacts"; }
 trap cleanup EXIT
+# Report each real database phase independently when the canonical runner requests it.
+run_suite() {
+  local name=$1
+  local test_file=$2
+  shift 2
+  local -a reporters=()
+  if [[ -n "${GEFI_POSTGRES_REPORT_DIR:-}" ]]; then
+    reporters=(--reporter=default --reporter=json "--outputFile.json=$GEFI_POSTGRES_REPORT_DIR/$name.json")
+  fi
+  pnpm --filter @gefi/db exec vitest run "$test_file" "$@" "${reporters[@]}"
+}
 # Ephemeral local fixture credentials only; never use these for a deployed DB.
 docker run -d --name "$container" -e POSTGRES_USER=gefi -e POSTGRES_PASSWORD=fixture-only \
   -e POSTGRES_DB=gefi_test -p 127.0.0.1::5432 postgres:17 > /dev/null
@@ -19,18 +30,18 @@ docker exec "$container" pg_isready -h 127.0.0.1 -U gefi
 port=$(docker port "$container" 5432/tcp | sed 's/.*://')
 export TEST_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_test"
 docker exec "$container" psql -U gefi -d gefi_test -Atc 'select version();'
-pnpm --filter @gefi/db exec vitest run src/repository.test.ts -t 'PostgreSQL durable runtime'
+run_suite postgres-persistence src/repository.test.ts
 # Separate database for the canonical two-tenant authorization matrix.
 pnpm --filter @gefi/db exec tsc --noEmit -p tsconfig.integration.json
 docker exec "$container" createdb -U gefi gefi_auth_test
 TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_auth_test" \
-  pnpm --filter @gefi/db exec vitest run tests/authorization.test.ts
+  run_suite postgres-authorization tests/authorization.test.ts
 docker exec "$container" createdb -U gefi gefi_contribution_test
 TEST_CONTRIBUTION_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_contribution_test" \
-  pnpm --filter @gefi/db exec vitest run tests/contributions.test.ts
+  run_suite postgres-contribution tests/contributions.test.ts
 docker exec "$container" createdb -U gefi gefi_identity_test
 TEST_IDENTITY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_identity_test" \
-  pnpm --filter @gefi/db exec vitest run tests/identity-composition.test.ts
+  run_suite postgres-identity tests/identity-composition.test.ts
 # Verify durable rows survive a database restart, as well as API process restarts.
 docker restart "$container" >/dev/null
 for attempt in $(seq 1 60); do
@@ -46,7 +57,7 @@ docker exec "$container" pg_dump -U gefi -d gefi_test -Fc > "$artifacts/accepted
 docker exec "$container" createdb -U gefi gefi_restored_test
 docker exec -i "$container" pg_restore -U gefi -d gefi_restored_test --exit-on-error < "$artifacts/accepted-state.dump"
 export RESTORE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_restored_test"
-pnpm --filter @gefi/db exec vitest run src/repository.test.ts -t 'restored accepted-state snapshot'
+run_suite postgres-restore src/restore.test.ts
 docker exec "$container" psql -U gefi -d gefi_restored_test -c \
   'select id, hash, created_at from drizzle.__drizzle_migrations order by id;'
 printf 'PASS: migration, restart, concurrent acceptance, tenant invariants, and restore fixture\n'
