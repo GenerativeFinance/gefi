@@ -35,7 +35,7 @@ describe("dependency readiness", () => {
     const verifier = await dependency("gefi-zk-verifier");
     const readiness = createReadiness(readRuntimeConfig({ GEFI_MODE: "demo", QUANT_ENGINE_URL: quant.url, ZK_VERIFIER_URL: verifier.url }));
     cleanup.push(readiness.close);
-    const app = createApp(createMemoryStore(), null, undefined, readiness.check);
+    const app = createApp(createMemoryStore(), null, undefined, undefined, undefined, undefined, readiness.check);
     const ready = await app.request("/ready");
     expect(ready.status).toBe(200);
     expect(await ready.json()).toMatchObject({ mode: "demo", storage: "memory", proofVerification: "simulation", productionReady: false, dependencies: { postgres: "not_configured_demo", quant: "ready", verifier: "ready" } });

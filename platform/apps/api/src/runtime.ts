@@ -1,10 +1,23 @@
+import { registerJobWorkerRoutes, type JobWorkerOptions } from "./job-worker-routes.js";
 import { createMemoryStore, memoryRepository, postgresRepository } from "@gefi/db";
+import type { BillingOptions } from "./billing.js";
+import type { GovernanceAdapter } from "./governance.js";
+import type { AcceptanceOptions } from "./acceptance.js";
 import type { ApiSecurity } from "./authorization.js";
+import { createGenuineVerifier, registerVerifierAdmissionBroker, type NumericVerifierOptions } from "./genuine-verifier.js";
 import { createApp } from "./index.js";
 import { createReadiness } from "./readiness.js";
 import { readRuntimeConfig, requireSupportedRuntime } from "./runtime-config.js";
 
-export function createRuntime(env: NodeJS.ProcessEnv = process.env, security?: ApiSecurity) {
+export function createRuntime(
+  env: NodeJS.ProcessEnv = process.env,
+  security?: ApiSecurity,
+  acceptance?: AcceptanceOptions,
+  governance?: GovernanceAdapter,
+  billing?: BillingOptions,
+  numericVerifier?: NumericVerifierOptions,
+  jobs?: JobWorkerOptions,
+) {
   const config = readRuntimeConfig(env);
   requireSupportedRuntime(config);
   const tenantId = env.GEFI_ORGANIZATION_ID?.toLowerCase() ?? null;
@@ -20,10 +33,22 @@ export function createRuntime(env: NodeJS.ProcessEnv = process.env, security?: A
   if (tenantId === null && security?.mode === "authenticated") {
     throw new Error("GEFI_ORGANIZATION_ID and DATABASE_URL are required with a private identity verifier");
   }
+  if (numericVerifier && !tenantId) {
+    throw new Error("Numeric verification requires authenticated PostgreSQL and a trusted model context resolver");
+  }
   // In the existing container demo DATABASE_URL is a readiness probe.
   const repository = tenantId && config.databaseUrl
     ? postgresRepository(config.databaseUrl)
     : memoryRepository(createMemoryStore());
   const readiness = createReadiness(config, repository.kind, security?.mode === "authenticated" ? security.checkAvailability : undefined);
-  return { config, repository, tenantId, readiness, app: createApp(repository, tenantId, security, readiness.check) };
+  const app = createApp(repository, tenantId, security, acceptance, governance, billing, readiness.check);
+  if (jobs) {
+    if (!tenantId) throw new Error("Job workers require authenticated PostgreSQL");
+    if (numericVerifier && jobs.credentials.some(worker => worker.token === numericVerifier.serviceToken ||
+      worker.token === numericVerifier.admissionToken)) throw new Error("job_worker_verifier_credentials_must_be_distinct");
+    registerJobWorkerRoutes(app, repository, tenantId, jobs);
+  }
+  const verifier = numericVerifier && tenantId ? createGenuineVerifier(repository, tenantId, numericVerifier) : undefined;
+  if (verifier) registerVerifierAdmissionBroker(app, verifier);
+  return { config, repository, tenantId, readiness, app, verifier };
 }

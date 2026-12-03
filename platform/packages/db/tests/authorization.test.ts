@@ -1,5 +1,5 @@
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
-import { randomUUID } from "node:crypto";
+import { randomUUID, generateKeyPairSync } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -18,7 +18,7 @@ const security={mode:"authenticated" as const,audience:"canonical:test",verifyId
 }};
 const request=async(org:string,path:string,method="GET",body?:unknown,token:string|null="gho_A")=>{
  const app=createApp(repo,org,security);
- return app.request('/v1'+path,{method,headers:{...(token?{Authorization:`Bearer ${token}`} :{}),"Content-Type":"application/json","X-Role":"owner","X-Organization-ID":orgB},...(body!==undefined?{body:JSON.stringify(body)}:{})});
+ return app.request('/v1'+path,{method,headers:{...(token?{Authorization:`Bearer ${token}`} :{}),"Content-Type":"application/json","Idempotency-Key":`fixture-${path.split("/").at(-2)}`,"X-Role":"owner","X-Organization-ID":orgB},...(body!==undefined?{body:JSON.stringify(body)}:{})});
 };
 describe.skipIf(!url)("canonical authorization against PostgreSQL",()=>{
  beforeAll(async()=>{
@@ -73,16 +73,22 @@ describe.skipIf(!url)("canonical authorization against PostgreSQL",()=>{
    await admin`update memberships set role='developer' where user_id=${userA}`;
    const created=await request(orgA,'/models','POST',{organizationId:orgA,name:'Proof required'});
    expect(created.status).toBe(201); const model=await created.json();
-   const opened=await request(orgA,'/federation/rounds','POST',{modelId:model.id,modelVersionHash:'c'.repeat(64)});
+   const enrolled=[];
+   for(let i=0;i<3;i++) {
+     const id=randomUUID(),publicKey=generateKeyPairSync('ed25519').publicKey.export({format:'pem',type:'spki'}).toString();
+     await admin`insert into participants(id,organization_id,display_name,public_key) values(${id},${orgA},'fixture',${publicKey})`;
+     enrolled.push(id);
+   }
+   const opened=await request(orgA,'/federation/rounds','POST',{modelId:model.id,modelVersionHash:'c'.repeat(64),approvedParticipantIds:enrolled});
    expect(opened.status).toBe(201); const round=await opened.json();
-   for(let i=0;i<3;i++){
-     const participant=randomUUID();
-     await admin`insert into participants(id,organization_id,display_name,public_key) values(${participant},${orgA},'fixture','fixture-key')`;
+   for(const participant of enrolled){
      await admin`insert into client_updates(round_id,participant_id,update_commitment,dataset_snapshot_commitment,dp_applied,signature) values(${round.id},${participant},${'d'.repeat(64)},${'e'.repeat(64)},true,'fixture')`;
    }
    expect((await request(orgA,`/federation/rounds/${round.id}/aggregate`,'POST',{})).status).toBe(503);
    const retained=await (await request(orgA,`/federation/rounds/${round.id}`)).json();
-   expect(retained.round.status).toBe('enrolling'); expect(retained.proofs).toEqual([]);
+   expect(retained.round.status).toBe('aborted'); expect(retained.proofs).toEqual([]);
+   expect(retained.acceptance.stage).toBe('failed');
+   expect(retained.acceptance.failure).toBe('approved_context_unavailable');
    const budget=await (await request(orgA,`/models/${model.id}/privacy-budget`)).json();
    expect(budget.epsilonSpent).toBe(0); expect(budget.epsilonReserved).toBe(0.5);
  });

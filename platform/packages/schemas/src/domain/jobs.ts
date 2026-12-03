@@ -11,7 +11,8 @@ export type JobSpec = z.infer<typeof JobSpec>;
 export type Measurements = z.infer<typeof Measurements>;
 export type JobStage = "queued" | "preparing" | "training" | "proving" | "verifying" | "evaluating" | "publishing" | "completed" | "failed" | "cancel_requested" | "canceled";
 export type JobState = { spec: JobSpec; specDigest: string; stage: JobStage; attempt: number; fence: number; leaseUntil: string | null; startedAt: string | null;
-  outputReceiptId: string | null; measurements: Measurements; exposureReceiptIds: string[]; events: { stage: JobStage; at: string; reason: string | null; attempt: number }[] };
+  // The reference coordinator exposes this field. Durable workers use a separate authorized receipt lookup.
+  outputReceiptId?: string | null; measurements: Measurements; exposureReceiptIds: string[]; events: { stage: JobStage; at: string; reason: string | null; attempt: number }[] };
 export type Capacity = { cpuSlots: number; memoryBytes: number; gpuCount: number };
 /** Durable implementation must transactionally compare the fencing generation and
  * update job + reservations + events together. Never implement this as get/set.

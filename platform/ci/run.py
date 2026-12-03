@@ -19,11 +19,33 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "ci-results"
-POSTGRES_SUITES = {
-    "postgres-persistence": "src/repository.test.ts",
-    "postgres-authorization": "tests/authorization.test.ts",
-    "postgres-identity": "tests/identity-composition.test.ts",
-    "postgres-restore": "src/restore.test.ts",
+POSTGRES_FIXTURES = {
+    "test-persistence.sh": {
+        "postgres-persistence": "src/repository.test.ts",
+        "postgres-authorization": "tests/authorization.test.ts",
+        "postgres-identity": "tests/identity-composition.test.ts",
+        "postgres-contribution": "tests/contributions.test.ts",
+        "postgres-tools": "tests/tools.test.ts",
+        "postgres-acceptance": "tests/acceptance.test.ts",
+        "postgres-governance": "tests/governance.test.ts",
+        "postgres-billing": "tests/billing.test.ts",
+        "postgres-verifier": "tests/genuine-verifier.test.ts",
+        "postgres-restore": "src/restore.test.ts",
+    },
+    "test-genuine-verifier-live.sh": {
+        "postgres-native-verifier": "tests/genuine-verifier-live.test.ts",
+    },
+    "test-privacy-ledger.sh": {
+        "postgres-privacy": "tests/privacy-ledger.test.ts",
+    },
+    "test-run-manifests.sh": {
+        "postgres-run-manifests": "tests/run-manifests.test.ts",
+    },
+}
+POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
+POSTGRES_WITH_RESTORE = {
+    "postgres-tools", "postgres-acceptance", "postgres-governance",
+    "postgres-billing", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
 }
 
 
@@ -119,17 +141,53 @@ def vitest_report(path):
     return raw, value
 
 
+def postgres_phase(path, suite):
+    raw, totals = vitest_report(path)
+    reports = raw.get("testResults", [])
+    if len(reports) != 1 or not reports[0].get("name", "").endswith("/" + suite):
+        return None
+    assertions = reports[0].get("assertionResults", [])
+    outcomes = {test.get("fullName"): test.get("status") for test in assertions}
+    if (not outcomes or None in outcomes or len(outcomes) != len(assertions)
+            or len(outcomes) != totals["collected"]
+            or set(outcomes.values()) - {"passed", "failed", "skipped", "pending", "todo"}
+            or list(outcomes.values()).count("passed") != totals["passed"]):
+        return None
+    return outcomes
+
+
+def postgres_counts(phases):
+    if not phases or any(not phase or phase.keys() != phases[0].keys()
+                         or "passed" not in phase.values() for phase in phases):
+        return counts(0, 0)
+    passed = failed = skipped = 0
+    for test in phases[0]:
+        statuses = [phase[test] for phase in phases]
+        # A stateful and a restore invocation can discover the same tests. A
+        # filtered-out test is covered only when another phase actually runs it.
+        if "failed" in statuses or statuses.count("passed") > 1:
+            failed += 1
+        elif "passed" in statuses:
+            passed += 1
+        else:
+            skipped += 1
+    return counts(len(phases[0]), passed, failed, skipped)
+
+
 def postgres_checks():
     with tempfile.TemporaryDirectory(prefix="gefi-postgres-") as directory:
         env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
-        code, _ = execute(["bash", "scripts/test-persistence.sh"], env=env, timeout=600)
         checks = []
-        for name, suite in POSTGRES_SUITES.items():
-            raw, value = vitest_report(Path(directory) / f"{name}.json")
-            passed = test_status(code, value) == "passed" and named_gate_passed(raw, suite)
-            checks.append({"name": name, "status": "passed" if passed else "failed",
-                           "exit_code": code, "counts": value})
-    return checks
+        for script, suites in POSTGRES_FIXTURES.items():
+            code, _ = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
+            for name, suite in suites.items():
+                paths = [Path(directory) / f"{name}.json"]
+                if name in POSTGRES_WITH_RESTORE:
+                    paths.append(Path(directory) / f"{name}-restore.json")
+                value = postgres_counts([postgres_phase(path, suite) for path in paths])
+                checks.append({"name": name, "status": test_status(code, value),
+                               "exit_code": code, "counts": value})
+        return checks
 
 
 def typescript():
@@ -141,8 +199,11 @@ def typescript():
             command = ["pnpm", "--filter", f"@gefi/{package}", "exec", "vitest", "run", "--reporter=json", f"--outputFile={output}"]
             if package == "api": command += ["--exclude", "src/zk-verifier.integration.test.ts"]
             if package == "db":
+                # Service-backed tests run through the persistence or native verifier runners.
+                command += ["--exclude", "tests/**"]
                 for suite in POSTGRES_SUITES.values():
-                    command += ["--exclude", suite]
+                    if suite.startswith("src/"):
+                        command += ["--exclude", suite]
             code, _ = execute(command)
             raw, value = vitest_report(output)
             checks.append({"name": f"typescript-{package}", "status": test_status(code, value), "exit_code": code, "counts": value})

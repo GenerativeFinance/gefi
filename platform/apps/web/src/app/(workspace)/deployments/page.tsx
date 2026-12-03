@@ -9,6 +9,7 @@ export default function DeploymentPage() {
   return (
     <Shell project="SME Credit Pilot" active="deploy" crumbs={["SME Credit Pilot", "Operations", "DEP-009"]} role="Model builder" axes={[{"icon": "db", "label": "Data", "value": "Connected (demo) · 1 stale"}, {"icon": "cpu", "label": "Compute", "value": "Simulated service"}, {"icon": "shield", "label": "Verification", "value": "Not required"}, {"icon": "flag", "label": "Environment", "value": "Paper"}]}>
 <div className="ph"><div><h1>Deployment capability preview</h1><p>Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
+<p><Link className="btn" href="/deployments/jobs">Open job history preview</Link></p>
 <ModuleWorkbench key="deployments" view="deployments"/>
 <details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
 <div><div className="row"><span className="tag">DEP-009</span><span className="chip pri">Deployed</span><span className="chip ok">Approved w/ conditions · REV-0058</span><span className="chip wa"><Icon name="warn" size={11} />Degraded</span><span className="chip">Proof: not required by policy</span><span className="chip inf">Paper</span></div>

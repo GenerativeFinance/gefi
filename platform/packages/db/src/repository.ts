@@ -33,18 +33,22 @@ const tables = {
   organizations: "organizations", users: "users", memberships: "memberships", models: "models", modelVersions: "model_versions",
   scenarios: "scenarios", assumptions: "assumptions", calculations: "calculations",
   participants: "participants", trainingRounds: "training_rounds",
-  roundManifests: "round_manifests", clientUpdates: "client_updates",
+  roundManifests: "round_manifests", roundRoster: "round_roster", clientUpdates: "client_updates",
   updateCommitments: "update_commitments", aggregationCommitments: "aggregation_commitments",
   privacyBudgets: "privacy_budgets", budgetReservations: "budget_reservations",
-  proofArtifacts: "proof_artifacts", auditEvents: "audit_events",
+  proofArtifacts: "proof_artifacts", auditEvents: "audit_events", artifacts: "artifacts", toolChanges: "tool_changes", protectedPrivacyScopes:"protected_privacy_scopes", modelPrivacyPolicies:"model_privacy_policies", privacyReleases:"privacy_releases", privacyReleaseEvents:"privacy_release_events", verifierAdmissions:"verifier_admissions", numericVerifications:"numeric_verifications", verifierRevocations:"verifier_revocations", billingProducts:"billing_products", billingOperations:"billing_operations", billingSubscriptions:"billing_subscriptions", billingEvents:"billing_events", billingLedger:"billing_ledger", governanceReviews:"governance_reviews", governanceEvents:"governance_events", releaseAuthorizations:"release_authorizations", roundOperations:"round_operations", roundEffects:"round_effects", roundEvents:"round_events", exposureEvents:"exposure_events",
+  runManifests: "domain_run_manifests", runAttempts: "domain_run_attempts", runOutputs: "domain_run_outputs",
+  experimentPlans: "domain_experiment_plans", experimentResults: "domain_experiment_results",
+  registryModelVersions: "domain_model_versions",
+  durableJobs: "domain_jobs", durableJobEvents: "domain_job_events",
 } as const;
 type Key = keyof typeof tables;
 type Row = Record<string, unknown> & { id: string };
 const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
-const roundChildren = new Set<Key>(["roundManifests", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
+const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
 
 export function postgresRepository(connectionString: string): Repository {
-  const client = postgres(connectionString, { max: 10, transform: postgres.camel });
+  const client = postgres(connectionString, { max: 10, transform: { column: postgres.camel.column } });
   return {
     kind: "postgres",
     async transaction<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>) {
@@ -70,8 +74,8 @@ export function postgresRepository(connectionString: string): Repository {
         const before = structuredClone(state);
         const value = await work(state);
         for (const [key, table] of Object.entries(tables) as [Key, string][]) {
-          if ((key === "users" || key === "memberships") && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
-            throw new Error("identity_administration_requires_dedicated_repository");
+          if ((key === "users" || key === "memberships" || key === "billingProducts" || key === "modelPrivacyPolicies") && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
+            throw new Error(key === "billingProducts" ? "billing_catalog_requires_dedicated_repository" : "identity_administration_requires_dedicated_repository");
           }
           const old = new Map((before[key] as Row[]).map(row => [row.id, JSON.stringify(row)]));
           const retained = new Set((state[key] as Row[]).map(row => row.id));
@@ -80,7 +84,17 @@ export function postgresRepository(connectionString: string): Repository {
             if (old.get(row.id) === JSON.stringify(row)) continue;
             // No destructive snapshot replacement: only changed/new rows are written.
             if (old.has(row.id)) {
-              await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id}`;
+              if (key === "roundOperations" || key === "billingOperations" || key === "durableJobs" || key === "protectedPrivacyScopes") {
+                const previous = JSON.parse(old.get(row.id)!) as { revision: number };
+                const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and organization_id = ${tenantId} and revision = ${previous.revision} returning id`;
+                if (updated.length !== 1) throw new Error("operation_revision_conflict");
+              } else if (key === "roundEffects") {
+                const previous = JSON.parse(old.get(row.id)!) as { state: string; attempts: number; leaseToken: string | null };
+                const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and state = ${previous.state} and attempts = ${previous.attempts} and lease_token is not distinct from ${previous.leaseToken} returning id`;
+                if (updated.length !== 1) throw new Error("effect_lease_conflict");
+              } else {
+                await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id}`;
+              }
             } else {
               // An ID collision must fail, never overwrite a row outside this tenant.
               await sql`insert into ${sql(table)} ${sql(row)}`;

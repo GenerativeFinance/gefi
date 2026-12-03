@@ -1,0 +1,44 @@
+Command: TEST_NATIVE_VERIFIER_BIN=<pinned release binary> TEST_NATIVE_VERIFIER_SOURCE_REVISION=fde18d3af6104908b679e84e83a5e03d26f21662 bash platform/scripts/test-genuine-verifier-live.sh
+Build: cargo +1.100.1 build --locked --release --manifest-path platform/services/zk-verifier/Cargo.toml
+
+Owner source: 6c1e9fe99b99b507f5a9355dfea3a5131859947c
+Native source: fde18d3af6104908b679e84e83a5e03d26f21662
+7c63654778f1820a50b8c65fdef702fd6d5c4ea98dc703f1aeaf3caddad1e419  /workspace/.gefi-setup/rust/target-fde18d3/release/gefi-zk-verifier
+127.0.0.1:5432 - accepting connections
+
+ RUN  v4.1.12 /workspace/gefi-s01-v2/platform/packages/db
+
+stdout | tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker
+PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) native revision fde18d3af6104908b679e84e83a5e03d26f21662
+
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rechecks revoked membership before requesting native key or proof work 72ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > proves and binds a real receipt, retains one pass across client reconnect, and leaves the round unaccepted 593ms
+stderr | tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects a bad contribution signature even when the same round has a valid native numeric proof
+AccessError: invalid_contribution
+    at checkContribution (/workspace/gefi-s01-v2/platform/apps/api/src/contributions.ts:61:19)
+    at /workspace/gefi-s01-v2/platform/apps/api/src/index.ts:347:21
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at dispatch (file:///workspace/gefi-s01-v2/platform/node_modules/.pnpm/hono@4.13.23/node_modules/hono/dist/compose.js:35:11)
+    at /workspace/gefi-s01-v2/platform/apps/api/src/index.ts:88:9
+    at /workspace/gefi-s01-v2/platform/packages/db/src/repository.ts:71:23
+    at scope (file:///workspace/gefi-s01-v2/platform/node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/index.js:260:18)
+    at sql.begin (file:///workspace/gefi-s01-v2/platform/node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/index.js:243:14)
+    at Object.transaction (/workspace/gefi-s01-v2/platform/packages/db/src/repository.ts:52:22)
+    at /workspace/gefi-s01-v2/platform/apps/api/src/index.ts:80:7 {
+  status: 403
+}
+
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects a bad contribution signature even when the same round has a valid native numeric proof 421ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > separates service and broker credentials and detects altered proof bytes and claimed context 162ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists statement_mismatch and native proof_rejected separately for altered output 297ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists statement_mismatch and native proof_rejected separately for altered count 334ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists statement_mismatch and native proof_rejected separately for altered weight 463ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects revoked admissions at the real broker and native verifier 321ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > propagates broker deadline expiry through the native HTTP verifier 192ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists blocked status during a real broker outage and verifies after recovery 205ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > blocks old receipts after a native process restart and verifies only fresh admissions on the new key 750ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  11:55:35
+   Duration  6.40s (transform 639ms, setup 0ms, import 1.38s, tests 4.86s, environment 0ms)
