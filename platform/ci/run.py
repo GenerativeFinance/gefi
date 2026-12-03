@@ -25,10 +25,10 @@ POSTGRES_SUITES = {
 }
 
 
-def execute(command, cwd=ROOT, timeout=600):
+def execute(command, cwd=ROOT, timeout=600, env=None):
     try:
         result = subprocess.run(command, cwd=cwd, text=True, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, timeout=timeout)
+                                stderr=subprocess.STDOUT, timeout=timeout, env=env)
         print(result.stdout, end="", flush=True)
         return result.returncode, result.stdout
     except FileNotFoundError:
