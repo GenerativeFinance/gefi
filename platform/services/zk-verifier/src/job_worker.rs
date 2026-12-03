@@ -142,6 +142,9 @@ impl WorkerClient {
         Ok(bytes)
     }
     pub async fn claim(&self, attempt: &str) -> Result<(ExecutionIdentity, Value), WorkerError> {
+        if self.registered.lock().unwrap().is_some() {
+            return Err(WorkerError("worker_client_already_claimed".into()));
+        }
         if !id(attempt) {
             return Err(WorkerError("invalid_attempt".into()));
         }
@@ -192,6 +195,7 @@ impl WorkerClient {
         Ok(())
     }
     pub async fn heartbeat(&self, identity: &ExecutionIdentity) -> Result<Value, WorkerError> {
+        self.require_registered(identity)?;
         let value = self
             .command(json!({"command":"heartbeat","fence":identity.fence}))
             .await?;
@@ -204,6 +208,7 @@ impl WorkerClient {
         receipt: &str,
         digest: &str,
     ) -> Result<Vec<u8>, WorkerError> {
+        self.require_registered(identity)?;
         if !id(receipt) {
             return Err(WorkerError("invalid_receipt".into()));
         }
@@ -214,6 +219,12 @@ impl WorkerClient {
             return Err(WorkerError("admitted_proof_bytes_mismatch".into()));
         }
         Ok(bytes)
+    }
+    fn require_registered(&self, identity: &ExecutionIdentity) -> Result<(), WorkerError> {
+        if self.registered.lock().unwrap().as_ref() != Some(identity) {
+            return Err(WorkerError("worker_execution_binding_mismatch".into()));
+        }
+        Ok(())
     }
     /// The caller supplies independently authorized statement/key policy. Receipt
     /// bytes come only through the authenticated active-attempt owner resolver.
@@ -317,5 +328,45 @@ impl WorkerClient {
             "measurements":{"perJobCpuSeconds":Value::Null,"costMicros":Value::Null},
             "verificationScope":"numeric_statement_only","applicationBinding":"not_proven"}),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[tokio::test]
+    async fn binding_drift_and_reclaim_reject_before_authority_io() {
+        let client = WorkerClient::new(
+            "https://example.invalid/",
+            "a".repeat(64),
+            "tenant".into(),
+            "project".into(),
+            "job".into(),
+            "github|1072".into(),
+        )
+        .unwrap();
+        let identity = ExecutionIdentity {
+            tenant_id: "tenant".into(),
+            project_id: "project".into(),
+            job_id: "job".into(),
+            attempt_id: "attempt-a".into(),
+            worker_subject: "github|1072".into(),
+            fence: 1,
+        };
+        assert_eq!(
+            client.heartbeat(&identity).await.unwrap_err().0,
+            "worker_execution_binding_mismatch"
+        );
+        *client.registered.lock().unwrap() = Some(identity.clone());
+        let mut changed = identity;
+        changed.attempt_id = "attempt-b".into();
+        assert_eq!(
+            client.heartbeat(&changed).await.unwrap_err().0,
+            "worker_execution_binding_mismatch"
+        );
+        assert_eq!(
+            client.claim("attempt-b").await.unwrap_err().0,
+            "worker_client_already_claimed"
+        );
     }
 }

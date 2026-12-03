@@ -144,7 +144,9 @@ try{
   await expectedApi('lease-job',{command:'advance',fence:d.fence,stage:'completed',receiptId:receipt.id},409,'worker_stop_unconfirmed');
   stops.set(key('lease-job','lease-d',subject,d.fence),success);
   const complete=await expectedApi('lease-job',{command:'advance',fence:d.fence,stage:'completed',receiptId:receipt.id},200);assert.equal(complete.stage,'completed');assert.equal(complete.leaseUntil,null);assert.ok(complete.exposureReceiptIds.includes('controlled-owner-exposure-reference'));
-  add('newly_authorized_genuine_recovery_and_receipt_completion',{execution:success.execution,numericResult:success.outcome.numericResult,completedReceipt:receipt,snapshot:complete});
+  const [storedCompletion]=await admin`select completed_receipt_id,current_attempt_id,worker_subject from domain_jobs where organization_id=${org} and id=${scope.projectId+':lease-job'}`;
+  assert.equal(storedCompletion.completed_receipt_id,scope.projectId+':'+receipt.id);assert.equal(storedCompletion.current_attempt_id,scope.projectId+':lease-d');assert.equal(storedCompletion.worker_subject,null);
+  add('newly_authorized_genuine_recovery_and_receipt_completion',{execution:success.execution,numericResult:success.outcome.numericResult,completedReceipt:receipt,persistedCompletion:storedCompletion,snapshot:complete});
   const migrations=await admin`select id,hash from drizzle.__drizzle_migrations order by id`;assert.equal(migrations.length,15);
   const report={status:'passed',sourceRevision:source,ownerSourceRevision:ownerSource,skipped:0,cases,executions,migrations,normalBinarySha256:hash(readFileSync(normal)),heldFixtureBinarySha256:hash(readFileSync(held)),driverSha256:hash(readFileSync(driver)),runtime:{node:process.versions.node,postgres:(await admin`show server_version`)[0].server_version},
     measurementScopes:{addressSpace:'Per-process virtual limit, not observed RSS',rss:'Actual resident-key process VmHWM, carried conservatively across attempts',cpu:'wait4 lifetime user/system observations include resident setup and prior operations; per-job CPU remains null',costMicros:null},
