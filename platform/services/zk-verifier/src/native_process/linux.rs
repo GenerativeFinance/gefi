@@ -280,7 +280,11 @@ fn supervisor_loop(
         drop(job._busy);
         let _ = job.result.send(result);
     }
-    actor.take();
+    if let Some(mut worker) = actor.take() {
+        let pid = worker.pid();
+        let exit = worker.cleanup();
+        shared.record(json!({"event":"supervisor_shutdown","pid":pid,"exit":exit}));
+    }
 }
 fn matches_probe(op: &Operation) -> bool {
     #[cfg(feature = "resource-conformance")]
