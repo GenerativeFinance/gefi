@@ -159,10 +159,12 @@ def main():
     from quote_iv_reference import run_quote_iv_reference
     from reserving_reference import run_reserving_reference
     from risk_parity_reference import run_risk_parity_reference
+    from treasury_reference import run_treasury_reference
 
     results = [run_profile(name) for name in PROFILES] + [
         run_quote_iv_reference(),
         run_portfolio_reference(), run_liquidity_reference(), run_risk_parity_reference(), run_reserving_reference(),
+        run_treasury_reference(),
     ]
     with args.output.open("x") as file:
         json.dump({"source_revision": revision, "source_tree_sha256": sha256(source_tree).hexdigest(),
