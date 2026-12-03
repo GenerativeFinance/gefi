@@ -110,6 +110,10 @@ def _axis(values, field, parse):
 
 
 def accretion_dilution_sensitivity(c):
+    return _sensitivity(c, accretion_dilution_forecast)
+
+
+def _sensitivity(c, evaluate):
     _fields(
         c,
         {
@@ -137,7 +141,7 @@ def accretion_dilution_sensitivity(c):
         "synergyChangesMinor",
         lambda x: amount(x, "synergyChangeMinor"),
     )
-    base = accretion_dilution_forecast(
+    base = evaluate(
         {"forecast": c["baseForecast"], "splitEvents": c["splitEvents"]}
     )
     meta = {
@@ -197,7 +201,7 @@ def accretion_dilution_sensitivity(c):
             period["fullPeriodAfterTaxSynergyMinor"] = str(
                 checked(amount(period["fullPeriodAfterTaxSynergyMinor"]) + shock)
             )
-        outcome = accretion_dilution_forecast(
+        outcome = evaluate(
             {"forecast": candidate, "splitEvents": c["splitEvents"]}
         )
         status = outcome["computationStatus"]

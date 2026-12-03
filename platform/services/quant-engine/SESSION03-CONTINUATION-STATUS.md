@@ -1,4 +1,18 @@
-# Session 03 continuation status — 2 December 2026
+# Session 03 continuation status — 3 December 2026
+
+## Current owner handoff
+
+`SESSION03-OWNER-ADOPTION-HANDOFF.md` records the delivered/merged274 path and focused PRs298/304/306/308/309/310. The current candidate passes183 Python methods,43 calc tests/typecheck and194 complete outputs across44 components, plus31 controlled invalid-configuration cases. The26 new native variants add1465 comparisons with actual LibreOffice engine attribution; original workbook evidence remains preserved. Session02's now-published owner contract/storage work is acknowledged, with precise producer fixtures, nested unit mappings and frozen-old-versus-new replay profile requirements. The historical snapshots below retain their original provenance; full GF-M experiments remain not_run.
+
+## Existing stack delivery verification
+
+The next bounded reference candidate adds 18 freshly executed LibreOffice variants with 977 comparisons (891 numeric, 86 states); monetary postings match exactly and fractional differences are at most approximately 4.483e-13 against tolerance 1e-12. All native copies, full model outputs, input/formula/workbook digests and execution receipts are preserved in `tests/partial-period-spreadsheet-observed.json`. Current execution at `25f5305` passes 151 Python methods, 43 calc tests/typecheck and all 154 prior complete replays across 39 components; the new native study additionally replays its 18 complete model outputs. See `PARTIAL-PERIOD-REFERENCE-HANDOFF.md` for scope and remaining gates.
+
+The remote PR and ancestry review on 3 December found #272/#273/#275/#276 merged into their declared stack bases, with #274 still open into `codex/s03/141-stepup-amortization`. The #275 merge (`4ce1de9`) preceded the #276 merge (`1f44a6a`), so #274 did not contain the workbook evidence. The delivery candidate merges `1f44a6a` into the existing #274 head without rewriting or duplicating numerical commits. All original branches and workbook artifacts remain preserved. This is a stack integration, not evidence that the stack has landed in main.
+
+Current execution at `a68a2ee2d734f95bdb0310f8d0d655b25da4773b`: 145 Python methods, 43 TypeScript calc tests and calc typecheck pass; 154 complete outputs across 39 components replay exactly with input immutability. Commands, runtime identity, artifact digests and logs are in `tests/session03-delivery-observed.json` and `tests/session03-delivery-evidence/`. The workbook's historical native execution is preserved; this replay does not claim a fresh LibreOffice or Excel execution. Later partial-period evidence must be separately executed and attributed.
+
+The earlier LBO dependency audit failures were repaired in PR #262 (`0be6ae3`), with its 10 executed GitHub checks successful. The historical snapshots below retain their original provenance and do not describe current CI or merge status.
 
 The entire assigned queue was recovered before extending existing implementations. Original worktrees, branches and commits remain preserved. Current main was inspected at cc735f82daeb22eb16e7181bf07be351a0ebb198. Shared service/proof contracts from #62 are present, while a shared financial execution registry/#81 and experiment-result envelope/#73 are absent. All changes below remain inside calc/quant-engine.
 
