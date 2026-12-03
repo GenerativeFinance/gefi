@@ -6,7 +6,7 @@ from run import RESULTS, identity, valid_counts, write_report
 
 MEASURED = {
     "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools", "web-fixture-tests"},
-    "python": {"python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests"},
+    "python": {"python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests", "python-evaluation-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
 }

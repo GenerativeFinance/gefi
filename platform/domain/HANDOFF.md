@@ -104,3 +104,13 @@ can render the admitted `JobState.stage` and show the accepted output through
 reservations, events and the output receipt reference in one transaction. The
 reference tests recreate a coordinator over a retained process-local map.
 Production restart recovery requires persisted storage.
+
+## #86 separate evaluation harness
+
+evaluation/harness.py supplies replayable chronological split/protocol identities,
+future/revised-data and label-overlap/embargo rejection, training-only transform
+fit checks, historical-universe/delisting records, aligned preregistered baseline
+MSE, declared same-unit cost reconciliation and explicit holdout-version lineage.
+No calc/quant source was edited. Generic MSE and synthetic fixtures do not satisfy
+model-specific financial/calibration/tail/regime acceptance. Session 03 must supply
+those semantics and tasks; Session 01 persists protocols and holdout-use records.
