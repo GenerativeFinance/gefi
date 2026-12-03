@@ -4,6 +4,9 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { digest } from "../../schemas/src/domain/common.js";
+import { CONTRACT_VERSION } from "../../schemas/src/service-contracts.js";
+import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { postgresRepository } from "../src/repository.js";
 import { createRunManifestRepository, type RunManifestServices } from "../../../apps/api/src/run-manifests.js";
@@ -41,7 +44,8 @@ const output = {
 const grants: RunManifestServices = {
   resolveGrants: (_state, principal) => ({
     projectIds: principal.role === "viewer" ? [otherScope.projectId] : [scope.projectId, otherScope.projectId],
-    permissions: principal.role === "viewer" ? ["runs:read"] : ["runs:read", "runs:write"],
+    permissions: principal.role === "viewer" ? ["runs:read", "evidence:read"]
+      : ["runs:read", "runs:write", "evidence:read", "evidence:write"],
   }),
   checkBindings: vi.fn(),
   readPermittedArtifact: vi.fn(async (allowedScope, identity, limit) => {
@@ -153,9 +157,61 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
     await expect(admin`update domain_run_outputs set receipt = '{}' where organization_id = ${org}`).rejects.toMatchObject({ code: "23514" });
   });
 
+
+  it.runIf(!restoreUrl)("persists scoped experiment plans and accepts only receipt-bound measured outcomes", async () => {
+    const evidence = createExperimentEvidenceRepository(primary, { subject, organizationId: org }, grants);
+    const peer = createExperimentEvidenceRepository(otherInstance, { subject, organizationId: org }, grants);
+    const plan = {
+      schemaVersion: "gefi.domain.v1", id: "fixture-run", version: "v1", scope,
+      manifestId: manifest.manifestId, requiredArtifactRoles: ["metrics"], requiredSuite: true,
+      criteria: [{ id: "cash-min", metricId: "cash", unit: "USD", operator: "gte", threshold: 120, description: "Synthetic fixture target" }],
+    };
+    const criteriaDigest = await evidence.registerPlan(plan);
+    await expect(peer.registerPlan(plan)).rejects.toThrow("plan_version_exists");
+    const result = {
+      schemaVersion: "gefi.domain.v1", id: "measured", experimentId: plan.id, experimentVersion: plan.version, scope,
+      wire: { schemaVersion: CONTRACT_VERSION, runId: first.runId, status: "passed", sourceRevision: baseBody.sourceRevision },
+      attemptId: retry.id, parentAttemptId: first.id, manifestId: manifest.manifestId,
+      environmentDigest: baseBody.environmentDigest, dataVersions: [], criteriaDigest,
+      configurationDigest: await digest("configuration", baseBody.parameters),
+      metrics: [{ id: "cash", value: 123.45, unit: "USD", denominator: null, interval: null }],
+      artifacts: [{ role: "metrics", receiptId: output.id }],
+      suite: { collected: 1, passed: 1, failed: 0, skipped: 0 },
+      processExitCode: 0, startedAt: at, completedAt: retry.createdAt,
+      states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
+      limitations: ["Synthetic fixture."],
+    };
+    await expect(evidence.ingest({ ...result, criteriaDigest: "f".repeat(64) })).rejects.toThrow("stale_result_identity");
+    await expect(evidence.ingest({ ...result, attemptId: first.id, parentAttemptId: null })).rejects.toThrow("artifact_lineage_mismatch");
+    await expect(evidence.ingest({ ...result, suite: { collected: 1, passed: 0, failed: 0, skipped: 1 } })).rejects.toThrow("required_suite_not_passed");
+    await expect(evidence.ingest({ ...result, metrics: [{ ...result.metrics[0], unit: "EUR" }] })).rejects.toThrow("contradictory_outcome");
+    await expect(Promise.resolve().then(() => evidence.ingest({ ...result, states: { ...result.states, proof: "passed" } }))).rejects.toThrow();
+    const failed = {
+      ...result, id: "first-failure", attemptId: first.id, parentAttemptId: null, artifacts: [],
+      wire: { ...result.wire, status: "failed" }, metrics: [{ ...result.metrics[0], value: 80 }],
+      states: { ...result.states, computation: "failed" },
+    };
+    await expect(evidence.ingest(failed)).resolves.toMatchObject({ id: "first-failure" });
+    const race = await Promise.allSettled([evidence.ingest(result), peer.ingest({ ...result, id: "competing" })]);
+    expect(race.filter(item => item.status === "fulfilled")).toHaveLength(1);
+    expect(race.filter(item => item.status === "rejected")).toHaveLength(1);
+    const outcomes = await peer.history(scope, plan.id);
+    expect(outcomes.map(item => item.wire.status)).toEqual(["failed", "passed"]);
+    const passed = outcomes.find(item => item.wire.status === "passed")!;
+    await expect(evidence.retrieveArtifact(scope, passed.id, "metrics")).resolves.toEqual({ receipt: output, bytes: Uint8Array.from(bytes) });
+    const reader = createExperimentEvidenceRepository(primary, { subject: "github|3072", organizationId: org }, grants);
+    await expect(reader.retrieveArtifact(scope, passed.id, "metrics")).rejects.toThrow("not_found");
+    await expect(admin`delete from domain_experiment_plans where organization_id = ${org}`).rejects.toMatchObject({ code: "23514" });
+    await expect(admin`update domain_experiment_results set result = '{}' where organization_id = ${org}`).rejects.toMatchObject({ code: "23514" });
+  });
+
   it.runIf(Boolean(restoreUrl))("reopens the restored manifest, full lineage and exact output through a fresh adapter", async () => {
     await expect(run.get(manifest.manifestId)).resolves.toEqual(manifest);
     await expect(run.lineage(manifest.manifestId)).resolves.toEqual([first, retry]);
     await expect(run.retrieve(scope, output.id)).resolves.toEqual({ receipt: output, bytes: Uint8Array.from(bytes) });
+    const evidence = createExperimentEvidenceRepository(primary, { subject, organizationId: org }, grants);
+    const results = await evidence.history(scope, "fixture-run");
+    expect(results.map(result => result.wire.status)).toEqual(["failed", "passed"]);
+    await expect(evidence.retrieveArtifact(scope, results[1].id, "metrics")).resolves.toEqual({ receipt: output, bytes: Uint8Array.from(bytes) });
   });
 });

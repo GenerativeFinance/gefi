@@ -113,6 +113,8 @@ export type MemoryStore = {
   runManifests: RunManifestRow[];
   runAttempts: RunAttemptRow[];
   runOutputs: RunOutputRow[];
+  experimentPlans: ExperimentPlanRow[];
+  experimentResults: ExperimentResultRow[];
   protectedPrivacyScopes: ProtectedPrivacyScope[];
   modelPrivacyPolicies: ModelPrivacyPolicy[];
   privacyReleases: PrivacyRelease[];
@@ -160,6 +162,8 @@ export function createMemoryStore(): MemoryStore {
     runManifests: [],
   runAttempts: [],
   runOutputs: [],
+  experimentPlans: [],
+  experimentResults: [],
   protectedPrivacyScopes: [],
     modelPrivacyPolicies: [],
     privacyReleases: [],
@@ -251,6 +255,9 @@ export type VerifierRevocation={id:string;organizationId:string;admissionId:stri
 export type RunManifestRow = { id: string; organizationId: string; projectId: string; manifest: unknown; createdAt: Date };
 export type RunAttemptRow = { id: string; organizationId: string; projectId: string; manifestId: string; runId: string; parentAttemptId: string | null; createdAt: Date; attempt: unknown };
 export type RunOutputRow = { id: string; organizationId: string; projectId: string; manifestId: string; runId: string; attemptId: string; createdAt: Date; receipt: unknown };
+
+export type ExperimentPlanRow = { id: string; organizationId: string; projectId: string; manifestId: string; plan: unknown; createdAt: Date };
+export type ExperimentResultRow = { id: string; organizationId: string; projectId: string; manifestId: string; planId: string; runId: string | null; attemptId: string | null; result: unknown; createdAt: Date };
 
 export type ProtectedPrivacyScope={id:string;organizationId:string;unitIdentityHash:string;delta:number;maxEpsilon:number;accountantVersion:string;revision:number;createdAt:Date};
 export type ModelPrivacyPolicy={id:string;organizationId:string;scopeId:string;modelId:string;version:number;policy:Record<string,unknown>;policyHash:string;createdAt:Date};

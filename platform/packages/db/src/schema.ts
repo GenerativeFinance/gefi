@@ -400,3 +400,45 @@ export const domainRunOutputs = pgTable("domain_run_outputs", {
     foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.projectId, domainRunAttempts.manifestId, domainRunAttempts.runId, domainRunAttempts.id],
   }),
 ]);
+
+export const domainExperimentPlans = pgTable("domain_experiment_plans", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  plan: jsonb("plan").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_plan_scope").on(table.organizationId, table.projectId, table.manifestId, table.id),
+  foreignKey({
+    name: "domain_plan_manifest",
+    columns: [table.organizationId, table.projectId, table.manifestId],
+    foreignColumns: [domainRunManifests.organizationId, domainRunManifests.projectId, domainRunManifests.id],
+  }),
+]);
+
+export const domainExperimentResults = pgTable("domain_experiment_results", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  planId: text("plan_id").notNull(),
+  runId: text("run_id"),
+  attemptId: text("attempt_id"),
+  result: jsonb("result").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_result_once_per_attempt").on(table.organizationId, table.attemptId),
+  foreignKey({
+    name: "domain_result_plan",
+    columns: [table.organizationId, table.projectId, table.manifestId, table.planId],
+    foreignColumns: [domainExperimentPlans.organizationId, domainExperimentPlans.projectId, domainExperimentPlans.manifestId, domainExperimentPlans.id],
+  }),
+  foreignKey({
+    name: "domain_result_attempt",
+    columns: [table.organizationId, table.projectId, table.manifestId, table.runId, table.attemptId],
+    foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.projectId, domainRunAttempts.manifestId, domainRunAttempts.runId, domainRunAttempts.id],
+  }),
+]);
