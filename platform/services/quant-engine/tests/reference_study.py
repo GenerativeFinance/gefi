@@ -4,6 +4,7 @@ import hashlib
 import importlib
 import json
 import math
+import sys
 from pathlib import Path
 from gefi_quant.cash import NumericalError
 
@@ -11,6 +12,8 @@ ROOT = Path(__file__).parent
 
 
 def execute(spec):
+    if sys.flags.optimize:
+        raise RuntimeError("reference studies require Python assertions")
     module = importlib.import_module('gefi_quant.' + spec['module'])
     function = getattr(module, spec['entry'])
     rows = []
