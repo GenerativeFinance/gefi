@@ -37,19 +37,37 @@ jobs:
       - uses: actions/checkout@v4.2.2
         with:
           repository: GenerativeFinance/gefi
-          ref: 316b4cd6b93c0a2a349a26e3b7bbb1c77b8be095
+          ref: 45a1bc39396675f400ac6063d3a1e5701a42f55c
           path: _owner-worker
+      - uses: actions/checkout@v4.2.2
+        with:
+          repository: GenerativeFinance/gefi
+          ref: e780ab03b6529726d7cb94a582537706f6f9591e
+          path: _pinned-accountant
       - uses: dtolnay/rust-toolchain@1.91.1
         with:
           components: rustfmt, clippy
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: 24.22.3
+      - uses: actions/setup-python@v5.6.0
+        id: accountant-python
+        with:
+          python-version: 3.11.14
       - name: Existing owner dependencies
         run: |
           corepack enable
           corepack prepare pnpm@10.33.3 --activate
           pnpm --dir _owner-worker/platform install --frozen-lockfile --ignore-scripts
+          python -m pip install --require-hashes -r _owner-worker/platform/services/privacy-accountant/requirements.lock
+      - name: Wrap pinned accountant runtime for owner environment
+        env:
+          ACCOUNTANT_INTERPRETER: ${{ steps.accountant-python.outputs.python-path }}
+        run: |
+          accountant_prefix="$(dirname "$(dirname "$ACCOUNTANT_INTERPRETER")")"
+          printf '%s\n' '#!/bin/sh' "export LD_LIBRARY_PATH=\"$accountant_prefix/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}\"" "exec \"$ACCOUNTANT_INTERPRETER\" \"\$@\"" > "$RUNNER_TEMP/accountant-python"
+          chmod 755 "$RUNNER_TEMP/accountant-python"
+          "$RUNNER_TEMP/accountant-python" --version
       - name: Normal worker and bounded genuine-work fixture
         run: |
           cargo +1.91.1 build --release --locked --manifest-path platform/services/zk-verifier/Cargo.toml --bin gefi-zk-verifier
@@ -59,6 +77,10 @@ jobs:
       - name: Actual fenced native executions and durable recovery
         env:
           GEFI_DURABLE_NATIVE_DATABASE: postgres://gefi:public-fixture-only@127.0.0.1:5432/gefi_durable_native_test
+          GEFI_NATIVE_CONTRACT_FIXTURES: _owner-worker/platform/contracts/v2/fixtures.json
+          TEST_ACCOUNTANT_PYTHON: ${{ runner.temp }}/accountant-python
+          TEST_ACCOUNTANT_ROOT: _pinned-accountant/platform/services/privacy-accountant
+          TEST_ACCOUNTANT_SOURCE_REVISION: e780ab03b6529726d7cb94a582537706f6f9591e
         run: >-
           python3 platform/services/zk-verifier/job-conformance/run.py --owner _owner-worker
           --driver platform/services/zk-verifier/target/release/examples/durable-job-worker
