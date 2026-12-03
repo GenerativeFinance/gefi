@@ -76,7 +76,7 @@ def _quote(q, valuation):
         raise NumericalError("EXPIRY_BEFORE_VALUATION", "expiryDate")
     years = Fraction((expiry - valuation).days, 365)
     supplied_years = decimal(q["yearFraction"], "yearFraction")
-    if not 0 <= years <= 50 or abs(supplied_years - years) > Fraction(1, 10**12):
+    if not 0 <= years <= 50 or not 0 <= supplied_years <= 50 or abs(supplied_years - years) > Fraction(1, 10**12):
         raise NumericalError("DAY_COUNT_MISMATCH", "yearFraction")
     f, k, d, bid, ask = [decimal(q[key], key) for key in ("forward", "strike", "discountFactor", "bid", "ask")]
     if not f > 0 or not k > 0 or not 0 < d <= 10 or bid < 0 or ask < 0:

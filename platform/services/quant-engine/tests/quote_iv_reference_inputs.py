@@ -71,6 +71,8 @@ def cases():
     add("invalid-calendar",c,"February30 is not a calendar date.",[("quotes.0.code","INVALID_DATE",None)])
     c = base(); c["quotes"][0]["yearFraction"]="2"
     add("inconsistent-day-count",c,"2025-01-01 to2026-01-01 is365/365=1, not2 under ACT/365F.",[("quotes.0.code","DAY_COUNT_MISMATCH",None)])
+    c = base(); c["quotes"][0].update(expiryDate="2025-01-01",yearFraction="-0.000000000001",bid="0",ask="0")
+    add("negative-year-fraction-at-expiry",c,"A supplied year fraction must be nonnegative even when its absolute mismatch lies within the numerical comparison tolerance.",[("quotes.0.code","DAY_COUNT_MISMATCH",None)])
     inverse = json.loads((FOLDER/"atm-inverse-independent-2026-12-03.json").read_text())
     leap = next(row for row in inverse["cases"] if row["id"] == "leap-one-day")
     c = base(); c["valuationDate"]="2028-02-28"; c["quotes"][0].update(expiryDate="2028-02-29",yearFraction="0.002739726027",bid="0.4",ask="0.4")

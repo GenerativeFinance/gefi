@@ -1527,6 +1527,49 @@
       ]
     },
     {
+      "id": "negative-year-fraction-at-expiry",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "underlyingId": "synthetic-forward-A",
+        "valuationDate": "2025-01-01",
+        "pricingConvention": "european_black76_forward",
+        "volatilityUnit": "annualized_decimal",
+        "dayCount": "ACT/365F",
+        "solver": {
+          "maxVolatility": "5",
+          "priceTolerance": "0.0000000001",
+          "volatilityTolerance": "0.0000000001",
+          "minimumVega": "0.000000001",
+          "maxIterations": 128,
+          "parityTolerance": "0.0000000001"
+        },
+        "quotes": [
+          {
+            "id": "quote-a",
+            "sourceId": "synthetic-analytical-reference-v1",
+            "contractType": "european_forward_option",
+            "expiryDate": "2025-01-01",
+            "yearFraction": "-0.000000000001",
+            "strike": "100",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "0",
+            "ask": "0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "A supplied year fraction must be nonnegative even when its absolute mismatch lies within the numerical comparison tolerance.",
+      "checks": [
+        {
+          "path": "quotes.0.code",
+          "expected": "DAY_COUNT_MISMATCH"
+        }
+      ]
+    },
+    {
       "id": "leap-one-day-analytical-inverse",
       "input": {
         "currency": "USD",

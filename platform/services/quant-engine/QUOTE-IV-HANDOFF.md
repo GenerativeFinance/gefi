@@ -102,7 +102,7 @@ independently rounded half-even to12decimals. `build_atm_inverse_reference.py`
 uses the separate identity sigma=2*sqrt(2)*erfinv(P/(D*F))/sqrt(T), including a
 one-day leap-date reference; it does not use production bisection.
 
-The31-case quote study includes those independent prices and inverse references,
+The32-case quote study includes those independent prices and inverse references,
 matching/failed spread parity, crossed/unsupported contracts, bounds, expiry,
 zero/upper boundaries, a deliberately exhausted solver, conditioning policy,
 calendar mismatch and proof-required blocking. Eight test methods additionally

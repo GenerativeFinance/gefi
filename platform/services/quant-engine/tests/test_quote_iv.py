@@ -24,7 +24,7 @@ class QuoteIVTests(unittest.TestCase):
 
     def test_independent_high_precision_prices_vegas_and_closed_form_inverse(self):
         rows = execute({"module":"quote_iv","entry":"quote_iv","cases":cases()})
-        self.assertEqual(len(rows),31)
+        self.assertEqual(len(rows),32)
         for case in cases():
             self.evaluate(case["input"])
 
