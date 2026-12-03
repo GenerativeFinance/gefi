@@ -136,3 +136,13 @@ formula digest, and retains the recalculated files beside the JSON receipt.
 python ci/financial_owner_evidence.py --out /tmp/owner-financial-run/receipt.json \
   --soffice /path/to/soffice --node-modules /path/to/node_modules
 ```
+
+
+The financial tier registers separate evidence plans and receipts for the
+published 154-output, 39-component study and the extended 194-output,
+44-component study. The extended receipt retains complete input and result
+observations, including unavailable results and blocked sensitivity cells.
+Both runs use the candidate's actual replay implementation and check the
+versioned owner receipt. Retained workbook comparisons carry their original
+LibreOffice and source identity. The extended job does not run LibreOffice.
+The published study's optional fresh workbook command remains separate.
