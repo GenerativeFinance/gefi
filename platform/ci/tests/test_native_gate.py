@@ -20,3 +20,11 @@ class NativeGateTests(unittest.TestCase):
             self.assertEqual(checks[0]["status"], "blocked")
             self.assertEqual(checks[0]["counts"]["collected"], 0)
             self.assertFalse(all(c["status"] == "passed" for c in checks))
+
+
+    def test_public_proof_requires_all_named_negative_outcomes(self):
+        cases = dict.fromkeys(native_gate.PUBLIC_OUTCOMES, True)
+        self.assertTrue(native_gate.complete_public_outcomes(cases))
+        self.assertFalse(native_gate.complete_public_outcomes({"genuine_positive": True}))
+        self.assertFalse(native_gate.complete_public_outcomes({**cases, "wrong_output": "true"}))
+        self.assertFalse(native_gate.complete_public_outcomes({**cases, "wrong_output": False}))

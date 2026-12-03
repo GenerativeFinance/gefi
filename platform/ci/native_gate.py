@@ -16,6 +16,16 @@ import sys
 import tempfile
 
 RUNNER_ROOT = Path(__file__).resolve().parents[1]
+PUBLIC_OUTCOMES = {
+    "genuine_positive", "flipped_proof", "forged_zero_proof", "malformed_points",
+    "truncated_proof", "oversized_proof", "wrong_output", "wrong_key_policy",
+    "wrong_parameters_policy", "wrong_statement_with_recomputed_hash",
+}
+
+
+def complete_public_outcomes(outcomes):
+    return (isinstance(outcomes, dict) and outcomes.keys() == PUBLIC_OUTCOMES
+            and all(value is True for value in outcomes.values()))
 
 
 def command(argv, cwd, timeout=600):
@@ -100,8 +110,9 @@ def run(candidate, upstream, wheels, fixture_output):
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=candidate, text=True).strip()
         outcomes = observations.get("outcomes", {})
         successful = (observations.get("gefiRevision") == revision and observations.get("dirty") is False
-                      and observations.get("upstreamRevision") == pin["revision"] and outcomes.get("genuine_positive") is True
-                      and all(value is True for value in outcomes.values())
+                      and observations.get("upstreamRevision") == pin["revision"]
+                      and observations.get("relation") == "fzknum-1.0.0" and observations.get("output") == "9"
+                      and complete_public_outcomes(outcomes)
                       and proof.is_file() and proof.stat().st_size == 128 and sha(proof) == observations.get("proofSha256")
                       and statement.is_file() and statement.stat().st_size == 92 and sha(statement) == observations.get("statementBytesSha256"))
     else:
@@ -117,17 +128,22 @@ def main():
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--wheels", type=Path, required=True)
     parser.add_argument("--fixture-output", type=Path, required=True)
+    parser.add_argument("--require-same-candidate", action="store_true")
     parser.add_argument("--report", type=Path, default=RUNNER_ROOT / "ci-results/native.json")
     args = parser.parse_args()
     candidate = args.candidate.resolve()
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=candidate, text=True).strip()
+    runner_dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=RUNNER_ROOT))
+    same_candidate = candidate == RUNNER_ROOT.resolve()
     try:
+        if args.require_same_candidate and (runner_dirty or not same_candidate):
+            raise ValueError("required native gate needs the same clean candidate")
         checks, evidence = run(candidate, args.upstream.resolve(), args.wheels.resolve(), args.fixture_output.resolve())
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         checks, evidence = [{"name": "required-native-gate", "status": "failed", "counts": None, "reason": type(error).__name__}], {}
     report = {"lane": "genuine-native", "revision": revision, "runnerRevision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=RUNNER_ROOT, text=True).strip(),
-              "runnerSourceSha256": sha(Path(__file__)), "runnerDirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=RUNNER_ROOT)),
-              "sameCandidateCheckout": candidate == RUNNER_ROOT.resolve(), "python": platform.python_version(), "checks": checks, "evidence": evidence,
+              "runnerSourceSha256": sha(Path(__file__)), "runnerDirty": runner_dirty,
+              "sameCandidateCheckout": same_candidate, "python": platform.python_version(), "checks": checks, "evidence": evidence,
               "status": "passed" if checks and all(c["status"] == "passed" for c in checks) else "failed"}
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, indent=2) + "\n")
