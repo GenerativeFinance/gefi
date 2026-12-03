@@ -1,5 +1,7 @@
 # GF-M21 multi-period earnings and post-close cash adapter
 
+The separate `merger_accrual_forecast` adapter in `MERGER-ACCRUAL-HANDOFF.md` now supplies future balance sheets when a complete opening ledger and explicit working-capital/other-accrual bridges reconcile. This original API remains unavailable for future accrual balance sheets when those inputs are absent. New borrowing/refinancing and uncontracted equity/claim changes remain unavailable; no balancing plug is introduced.
+
 3 December reference extension: `PARTIAL-PERIOD-REFERENCE-HANDOFF.md` and `tests/partial-period-spreadsheet-observed.json` preserve 18 fresh LibreOffice variants and 977 exact/tolerance comparisons for calendar, close timing, earnings/cash/tax separation, fees and funding/truncation. The original full-month evidence remains preserved. This does not add an inferred accrual balance sheet or an approved accounting policy.
 
 `merger_forecast` version `merger-forecast-1.0.0` strictly composes the original closing bridge, `purchase_allocation_stepup` and actual-calendar debt schedule. It preserves the original APIs/observations. One currency/minor-digit context, canonical int64 minor money, exact fractional earnings/shares, half-even postings. Up to120 contiguous reporting periods of1–366 days. First reporting start/end match the closing transaction; the first debt period starts on closing day, later debt periods align with reports. PPA month-end schedules must cover the forecast horizon. Charges post at specified month-end, with no implicit prorating or tax policy.

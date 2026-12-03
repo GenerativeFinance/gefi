@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 TARGETS = {
+    "merger-accrual": ("merger_accrual", "merger_accrual_forecast"),
     "accretion-dated-sensitivity": ("accretion_dated", "accretion_dilution_dated_sensitivity"),
     "purchase-allocation-stepup": (
         "purchase_allocation_stepup",
@@ -129,5 +130,5 @@ def replay():
         supplied = copy.deepcopy(case["input"])
         assert function(supplied) == case["observed"] and supplied == case["input"]
         rows.append({"component":"accretion-dated-forecast","caseId":case["id"],"fullRecordedObservationMatched":True,"inputUnchanged":True})
-    assert rows and len(TARGETS) == 37
+    assert rows and len(TARGETS) == 38
     return rows
