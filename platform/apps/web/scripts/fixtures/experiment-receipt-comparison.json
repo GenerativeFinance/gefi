@@ -1,0 +1,488 @@
+{
+  "baseline": {
+    "manifest": {
+      "manifestId": "16847df4da8f5cf9f31d6e0aa10721b0d55627e9ada100a1c48dac54ee0c8c34",
+      "body": {
+        "schemaVersion": "gefi.domain.v1",
+        "scope": {
+          "tenantId": "tenant-a",
+          "projectId": "project-a"
+        },
+        "modelDefinitionId": "model-startup-runway",
+        "modelVersionId": "version-1",
+        "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sourceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "environmentDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "engine": {
+          "id": "engine-v1",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mediaType": "application/octet-stream",
+          "bytes": 5
+        },
+        "datasets": [
+          {
+            "datasetId": "synthetic-data",
+            "snapshotId": "data-v1",
+            "snapshotDigest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "schemaDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "policyDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        ],
+        "transforms": [],
+        "numericalSemanticsId": "semantics-1",
+        "parameters": {
+          "seed": 41,
+          "purpose": "synthetic evidence comparison"
+        },
+        "policies": [
+          "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        ],
+        "ceilings": {
+          "cpuSeconds": 1,
+          "memoryBytes": 1024,
+          "wallSeconds": 10,
+          "artifactBytes": 1024,
+          "gpuCount": 0,
+          "spendingMicros": "0"
+        },
+        "requestedAssurance": "none"
+      }
+    },
+    "plan": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "synthetic-domain-example",
+      "version": "v1",
+      "scope": {
+        "tenantId": "tenant-a",
+        "projectId": "project-a"
+      },
+      "manifestId": "16847df4da8f5cf9f31d6e0aa10721b0d55627e9ada100a1c48dac54ee0c8c34",
+      "criteria": [
+        {
+          "id": "demo-latency",
+          "metricId": "latency",
+          "unit": "ms",
+          "operator": "lte",
+          "threshold": 10,
+          "description": "Synthetic example criterion"
+        }
+      ],
+      "requiredArtifactRoles": [
+        "metrics"
+      ],
+      "requiredSuite": true
+    },
+    "attempt": {
+      "id": "baseline-attempt",
+      "runId": "baseline-run",
+      "manifestId": "16847df4da8f5cf9f31d6e0aa10721b0d55627e9ada100a1c48dac54ee0c8c34",
+      "parentAttemptId": null,
+      "createdAt": "2026-12-01T00:00:00Z"
+    },
+    "result": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "baseline-result",
+      "experimentId": "synthetic-domain-example",
+      "experimentVersion": "v1",
+      "scope": {
+        "tenantId": "tenant-a",
+        "projectId": "project-a"
+      },
+      "wire": {
+        "schemaVersion": "gefi.contracts.v1",
+        "runId": "baseline-run",
+        "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "passed"
+      },
+      "attemptId": "baseline-attempt",
+      "parentAttemptId": null,
+      "manifestId": "16847df4da8f5cf9f31d6e0aa10721b0d55627e9ada100a1c48dac54ee0c8c34",
+      "environmentDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "dataVersions": [
+        "data-v1"
+      ],
+      "configurationDigest": "809629112ee9e689bcf20e8c0763220816fef3bc973c2da7c489917fea04b321",
+      "criteriaDigest": "cdf4d3f6abe460e1119249c1b9060b3b81415c5ad3b41619ed9db8a015c0b719",
+      "metrics": [
+        {
+          "id": "latency",
+          "value": 5,
+          "interval": [
+            4,
+            6
+          ],
+          "unit": "ms",
+          "denominator": 10
+        }
+      ],
+      "artifacts": [
+        {
+          "role": "metrics",
+          "receiptId": "baseline-receipt"
+        }
+      ],
+      "suite": {
+        "collected": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "processExitCode": 0,
+      "startedAt": "2026-12-01T00:00:00Z",
+      "completedAt": "2026-12-01T00:01:00Z",
+      "states": {
+        "computation": "passed",
+        "proof": "not_run",
+        "privacy": "not_run",
+        "review": "unreviewed"
+      },
+      "limitations": [
+        "Synthetic contract example."
+      ]
+    },
+    "receipts": [
+      {
+        "id": "baseline-receipt",
+        "scope": {
+          "tenantId": "tenant-a",
+          "projectId": "project-a"
+        },
+        "runId": "baseline-run",
+        "attemptId": "baseline-attempt",
+        "manifestId": "16847df4da8f5cf9f31d6e0aa10721b0d55627e9ada100a1c48dac54ee0c8c34",
+        "modelVersionId": "version-1",
+        "createdAt": "2026-12-01T00:00:00Z",
+        "artifact": {
+          "id": "baseline-artifact",
+          "bytes": 29,
+          "sha256": "ddc106db130b524237527dd4dac43689ff145e2febb991c8b9ea1d0351c514d6",
+          "mediaType": "application/json"
+        }
+      }
+    ]
+  },
+  "comparison": {
+    "manifest": {
+      "manifestId": "8e3537a56e838b35b4e60edb3ab88154a457dd184bac0c7b8ddd3847f3e29583",
+      "body": {
+        "schemaVersion": "gefi.domain.v1",
+        "scope": {
+          "tenantId": "tenant-a",
+          "projectId": "project-a"
+        },
+        "modelDefinitionId": "model-startup-runway",
+        "modelVersionId": "version-1",
+        "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sourceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "environmentDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "engine": {
+          "id": "engine-v1",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mediaType": "application/octet-stream",
+          "bytes": 5
+        },
+        "datasets": [
+          {
+            "datasetId": "synthetic-data",
+            "snapshotId": "data-v2",
+            "snapshotDigest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "schemaDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "policyDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        ],
+        "transforms": [],
+        "numericalSemanticsId": "semantics-1",
+        "parameters": {
+          "seed": 42,
+          "purpose": "synthetic evidence comparison"
+        },
+        "policies": [
+          "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        ],
+        "ceilings": {
+          "cpuSeconds": 1,
+          "memoryBytes": 1024,
+          "wallSeconds": 10,
+          "artifactBytes": 1024,
+          "gpuCount": 0,
+          "spendingMicros": "0"
+        },
+        "requestedAssurance": "none"
+      }
+    },
+    "plan": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "synthetic-domain-example",
+      "version": "v1",
+      "scope": {
+        "tenantId": "tenant-a",
+        "projectId": "project-a"
+      },
+      "manifestId": "8e3537a56e838b35b4e60edb3ab88154a457dd184bac0c7b8ddd3847f3e29583",
+      "criteria": [
+        {
+          "id": "demo-latency",
+          "metricId": "latency",
+          "unit": "ms",
+          "operator": "lte",
+          "threshold": 10,
+          "description": "Synthetic example criterion"
+        }
+      ],
+      "requiredArtifactRoles": [
+        "metrics"
+      ],
+      "requiredSuite": true
+    },
+    "attempt": {
+      "id": "changed-attempt",
+      "runId": "changed-run",
+      "manifestId": "8e3537a56e838b35b4e60edb3ab88154a457dd184bac0c7b8ddd3847f3e29583",
+      "parentAttemptId": null,
+      "createdAt": "2026-12-01T00:00:00Z"
+    },
+    "result": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "changed-result",
+      "experimentId": "synthetic-domain-example",
+      "experimentVersion": "v1",
+      "scope": {
+        "tenantId": "tenant-a",
+        "projectId": "project-a"
+      },
+      "wire": {
+        "schemaVersion": "gefi.contracts.v1",
+        "runId": "changed-run",
+        "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "failed"
+      },
+      "attemptId": "changed-attempt",
+      "parentAttemptId": null,
+      "manifestId": "8e3537a56e838b35b4e60edb3ab88154a457dd184bac0c7b8ddd3847f3e29583",
+      "environmentDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "dataVersions": [
+        "data-v2"
+      ],
+      "configurationDigest": "1d658ca1ff0e320181e8e22fd1eb32ed5330a4f47d14538a8191225d421d174f",
+      "criteriaDigest": "cdf4d3f6abe460e1119249c1b9060b3b81415c5ad3b41619ed9db8a015c0b719",
+      "metrics": [
+        {
+          "id": "latency",
+          "value": 15,
+          "interval": [
+            13,
+            17
+          ],
+          "unit": "ms",
+          "denominator": 10
+        }
+      ],
+      "artifacts": [
+        {
+          "role": "metrics",
+          "receiptId": "changed-receipt"
+        }
+      ],
+      "suite": {
+        "collected": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "processExitCode": 0,
+      "startedAt": "2026-12-01T00:00:00Z",
+      "completedAt": "2026-12-01T00:01:00Z",
+      "states": {
+        "computation": "failed",
+        "proof": "not_run",
+        "privacy": "not_run",
+        "review": "unreviewed"
+      },
+      "limitations": [
+        "Synthetic contract example."
+      ]
+    },
+    "receipts": [
+      {
+        "id": "changed-receipt",
+        "scope": {
+          "tenantId": "tenant-a",
+          "projectId": "project-a"
+        },
+        "runId": "changed-run",
+        "attemptId": "changed-attempt",
+        "manifestId": "8e3537a56e838b35b4e60edb3ab88154a457dd184bac0c7b8ddd3847f3e29583",
+        "modelVersionId": "version-1",
+        "createdAt": "2026-12-01T00:00:00Z",
+        "artifact": {
+          "id": "changed-artifact",
+          "bytes": 30,
+          "sha256": "a5c174ddc8c68bb5fb997f11444b38b858f9db74858087a72c0b11642fc21433",
+          "mediaType": "application/json"
+        }
+      }
+    ]
+  },
+  "foreign": {
+    "manifest": {
+      "manifestId": "56f16bcd3ebaedf5b697465242d52d0cfb438353009952ae79bb3fe1256121af",
+      "body": {
+        "schemaVersion": "gefi.domain.v1",
+        "scope": {
+          "tenantId": "tenant-a",
+          "projectId": "different-project"
+        },
+        "modelDefinitionId": "model-startup-runway",
+        "modelVersionId": "version-1",
+        "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sourceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "environmentDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "engine": {
+          "id": "engine-v1",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mediaType": "application/octet-stream",
+          "bytes": 5
+        },
+        "datasets": [
+          {
+            "datasetId": "synthetic-data",
+            "snapshotId": "data-v2",
+            "snapshotDigest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "schemaDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "policyDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        ],
+        "transforms": [],
+        "numericalSemanticsId": "semantics-1",
+        "parameters": {
+          "seed": 43,
+          "purpose": "synthetic evidence comparison"
+        },
+        "policies": [
+          "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        ],
+        "ceilings": {
+          "cpuSeconds": 1,
+          "memoryBytes": 1024,
+          "wallSeconds": 10,
+          "artifactBytes": 1024,
+          "gpuCount": 0,
+          "spendingMicros": "0"
+        },
+        "requestedAssurance": "none"
+      }
+    },
+    "plan": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "synthetic-domain-example",
+      "version": "v1",
+      "scope": {
+        "tenantId": "tenant-a",
+        "projectId": "different-project"
+      },
+      "manifestId": "56f16bcd3ebaedf5b697465242d52d0cfb438353009952ae79bb3fe1256121af",
+      "criteria": [
+        {
+          "id": "demo-latency",
+          "metricId": "latency",
+          "unit": "ms",
+          "operator": "lte",
+          "threshold": 10,
+          "description": "Synthetic example criterion"
+        }
+      ],
+      "requiredArtifactRoles": [
+        "metrics"
+      ],
+      "requiredSuite": true
+    },
+    "attempt": {
+      "id": "foreign-attempt",
+      "runId": "foreign-run",
+      "manifestId": "56f16bcd3ebaedf5b697465242d52d0cfb438353009952ae79bb3fe1256121af",
+      "parentAttemptId": null,
+      "createdAt": "2026-12-01T00:00:00Z"
+    },
+    "result": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "foreign-result",
+      "experimentId": "synthetic-domain-example",
+      "experimentVersion": "v1",
+      "scope": {
+        "tenantId": "tenant-a",
+        "projectId": "different-project"
+      },
+      "wire": {
+        "schemaVersion": "gefi.contracts.v1",
+        "runId": "foreign-run",
+        "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "failed"
+      },
+      "attemptId": "foreign-attempt",
+      "parentAttemptId": null,
+      "manifestId": "56f16bcd3ebaedf5b697465242d52d0cfb438353009952ae79bb3fe1256121af",
+      "environmentDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "dataVersions": [
+        "data-v2"
+      ],
+      "configurationDigest": "6d18c6346794cd0f934902ff6bd2e6fdd942f819b2fe5f1816e9295228ea8e5b",
+      "criteriaDigest": "cdf4d3f6abe460e1119249c1b9060b3b81415c5ad3b41619ed9db8a015c0b719",
+      "metrics": [
+        {
+          "id": "latency",
+          "value": 15,
+          "interval": [
+            13,
+            17
+          ],
+          "unit": "ms",
+          "denominator": 10
+        }
+      ],
+      "artifacts": [
+        {
+          "role": "metrics",
+          "receiptId": "foreign-receipt"
+        }
+      ],
+      "suite": {
+        "collected": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "processExitCode": 0,
+      "startedAt": "2026-12-01T00:00:00Z",
+      "completedAt": "2026-12-01T00:01:00Z",
+      "states": {
+        "computation": "failed",
+        "proof": "not_run",
+        "privacy": "not_run",
+        "review": "unreviewed"
+      },
+      "limitations": [
+        "Synthetic contract example."
+      ]
+    },
+    "receipts": [
+      {
+        "id": "foreign-receipt",
+        "scope": {
+          "tenantId": "tenant-a",
+          "projectId": "different-project"
+        },
+        "runId": "foreign-run",
+        "attemptId": "foreign-attempt",
+        "manifestId": "56f16bcd3ebaedf5b697465242d52d0cfb438353009952ae79bb3fe1256121af",
+        "modelVersionId": "version-1",
+        "createdAt": "2026-12-01T00:00:00Z",
+        "artifact": {
+          "id": "foreign-artifact",
+          "bytes": 30,
+          "sha256": "a5c174ddc8c68bb5fb997f11444b38b858f9db74858087a72c0b11642fc21433",
+          "mediaType": "application/json"
+        }
+      }
+    ]
+  }
+}

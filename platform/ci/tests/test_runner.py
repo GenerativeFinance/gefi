@@ -98,6 +98,11 @@ class RunnerTests(unittest.TestCase):
                                {"name": name, "status": "passed", "counts": run.counts(1, 1) if name in MEASURED[lane] else None}
                                for name in sorted(MEASURED[lane] | COMMANDS[lane])]} for lane in jobs}
         self.assertTrue(all(c["status"] == "passed" for c in assess(reports(), jobs, "candidate", "same-source")))
+        omitted_replay = reports()
+        omitted_replay["typescript"]["checks"] = [
+            check for check in omitted_replay["typescript"]["checks"] if check["name"] != "postgres-financial-replay-consumer"
+        ]
+        self.assertEqual(assess(omitted_replay, jobs, "candidate", "same-source")[0]["status"], "failed")
         for mutate in [lambda r: r.pop("rust"),
                        lambda r: r["python"].update(revision="stale"),
                        lambda r: r["python"]["checks"][0].update(counts=run.counts(0, 0)),

@@ -1,0 +1,322 @@
+{
+  "cases": [
+    {
+      "id": "cash-deal",
+      "input": {
+        "transaction": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-01-01",
+          "periodEndExclusive": "2027-01-01",
+          "closingDate": "2026-01-01",
+          "transactionPolicy": "new_100pct_acquisition_all_fees_expensed_no_tax_inference",
+          "buyer": {
+            "cashMinor": "500",
+            "otherAssetsMinor": "500",
+            "debtMinor": "200",
+            "otherLiabilitiesMinor": "100",
+            "equityMinor": "700",
+            "units": "100",
+            "unitPriceNumerator": "10",
+            "unitPriceDenominator": "1",
+            "fullPeriodNetIncomeMinor": "100",
+            "fullPeriodOperatingCashFlowMinor": "120"
+          },
+          "target": {
+            "bookAssetsMinor": "200",
+            "bookLiabilitiesMinor": "50",
+            "bookEquityMinor": "150",
+            "fullPeriodNetIncomeMinor": "40",
+            "fullPeriodOperatingCashFlowMinor": "60"
+          },
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 12,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "300",
+            "stockFairValueMinor": "0",
+            "contingentFairValueMinor": "0",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "10",
+            "deferredTaxLiabilityMinor": "0",
+            "assets": [
+              {
+                "id": "cash",
+                "fairValueMinor": "40",
+                "taxBaseMinor": "40",
+                "amortizationPolicy": "none",
+                "usefulLifeMonths": null
+              },
+              {
+                "id": "plant",
+                "fairValueMinor": "160",
+                "taxBaseMinor": "160",
+                "amortizationPolicy": "none",
+                "usefulLifeMonths": null
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "50"
+              }
+            ]
+          },
+          "cashAssetIds": [
+            "cash"
+          ],
+          "debtLiabilityIds": [
+            "debt"
+          ],
+          "newDebtMinor": "100",
+          "existingCashUseMinor": "215",
+          "financingFeesMinor": "5",
+          "afterTaxInterestRatePpmPerPeriod": 100000,
+          "afterTaxCashYieldPpmPerPeriod": 20000,
+          "fullPeriodAfterTaxSynergyMinor": "20",
+          "fullPeriodAfterTaxStepupAmortizationMinor": "10"
+        }
+      },
+      "expected": {
+        "eps": {
+          "standalone": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "proForma": {
+            "numerator": "1207",
+            "denominator": "1000"
+          },
+          "relativeChange": {
+            "numerator": "207",
+            "denominator": "1000"
+          }
+        },
+        "breakEvenFullPeriodAfterTaxSynergyMinor": {
+          "numerator": "-7",
+          "denominator": "10"
+        },
+        "breakEvenEpsResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      }
+    },
+    {
+      "id": "stock-deal",
+      "input": {
+        "transaction": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-01-01",
+          "periodEndExclusive": "2027-01-01",
+          "closingDate": "2026-01-01",
+          "transactionPolicy": "new_100pct_acquisition_all_fees_expensed_no_tax_inference",
+          "buyer": {
+            "cashMinor": "500",
+            "otherAssetsMinor": "500",
+            "debtMinor": "200",
+            "otherLiabilitiesMinor": "100",
+            "equityMinor": "700",
+            "units": "100",
+            "unitPriceNumerator": "10",
+            "unitPriceDenominator": "1",
+            "fullPeriodNetIncomeMinor": "100",
+            "fullPeriodOperatingCashFlowMinor": "120"
+          },
+          "target": {
+            "bookAssetsMinor": "200",
+            "bookLiabilitiesMinor": "50",
+            "bookEquityMinor": "150",
+            "fullPeriodNetIncomeMinor": "40",
+            "fullPeriodOperatingCashFlowMinor": "60"
+          },
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 12,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "0",
+            "stockFairValueMinor": "300",
+            "contingentFairValueMinor": "0",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "10",
+            "deferredTaxLiabilityMinor": "0",
+            "assets": [
+              {
+                "id": "cash",
+                "fairValueMinor": "40",
+                "taxBaseMinor": "40",
+                "amortizationPolicy": "none",
+                "usefulLifeMonths": null
+              },
+              {
+                "id": "plant",
+                "fairValueMinor": "160",
+                "taxBaseMinor": "160",
+                "amortizationPolicy": "none",
+                "usefulLifeMonths": null
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "50"
+              }
+            ]
+          },
+          "cashAssetIds": [
+            "cash"
+          ],
+          "debtLiabilityIds": [
+            "debt"
+          ],
+          "newDebtMinor": "0",
+          "existingCashUseMinor": "15",
+          "financingFeesMinor": "5",
+          "afterTaxInterestRatePpmPerPeriod": 100000,
+          "afterTaxCashYieldPpmPerPeriod": 20000,
+          "fullPeriodAfterTaxSynergyMinor": "20",
+          "fullPeriodAfterTaxStepupAmortizationMinor": "10"
+        }
+      },
+      "expected": {
+        "eps": {
+          "standalone": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "proForma": {
+            "numerator": "1347",
+            "denominator": "1300"
+          },
+          "relativeChange": {
+            "numerator": "47",
+            "denominator": "1300"
+          }
+        },
+        "breakEvenFullPeriodAfterTaxSynergyMinor": {
+          "numerator": "153",
+          "denominator": "10"
+        },
+        "breakEvenEpsResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      }
+    },
+    {
+      "id": "mixed-deal",
+      "input": {
+        "transaction": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-01-01",
+          "periodEndExclusive": "2027-01-01",
+          "closingDate": "2026-01-01",
+          "transactionPolicy": "new_100pct_acquisition_all_fees_expensed_no_tax_inference",
+          "buyer": {
+            "cashMinor": "500",
+            "otherAssetsMinor": "500",
+            "debtMinor": "200",
+            "otherLiabilitiesMinor": "100",
+            "equityMinor": "700",
+            "units": "100",
+            "unitPriceNumerator": "10",
+            "unitPriceDenominator": "1",
+            "fullPeriodNetIncomeMinor": "100",
+            "fullPeriodOperatingCashFlowMinor": "120"
+          },
+          "target": {
+            "bookAssetsMinor": "200",
+            "bookLiabilitiesMinor": "50",
+            "bookEquityMinor": "150",
+            "fullPeriodNetIncomeMinor": "40",
+            "fullPeriodOperatingCashFlowMinor": "60"
+          },
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 12,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "150",
+            "stockFairValueMinor": "150",
+            "contingentFairValueMinor": "0",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "10",
+            "deferredTaxLiabilityMinor": "0",
+            "assets": [
+              {
+                "id": "cash",
+                "fairValueMinor": "40",
+                "taxBaseMinor": "40",
+                "amortizationPolicy": "none",
+                "usefulLifeMonths": null
+              },
+              {
+                "id": "plant",
+                "fairValueMinor": "160",
+                "taxBaseMinor": "160",
+                "amortizationPolicy": "none",
+                "usefulLifeMonths": null
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "50"
+              }
+            ]
+          },
+          "cashAssetIds": [
+            "cash"
+          ],
+          "debtLiabilityIds": [
+            "debt"
+          ],
+          "newDebtMinor": "100",
+          "existingCashUseMinor": "65",
+          "financingFeesMinor": "5",
+          "afterTaxInterestRatePpmPerPeriod": 100000,
+          "afterTaxCashYieldPpmPerPeriod": 20000,
+          "fullPeriodAfterTaxSynergyMinor": "20",
+          "fullPeriodAfterTaxStepupAmortizationMinor": "10"
+        }
+      },
+      "expected": {
+        "eps": {
+          "standalone": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "proForma": {
+            "numerator": "1237",
+            "denominator": "1150"
+          },
+          "relativeChange": {
+            "numerator": "87",
+            "denominator": "1150"
+          }
+        },
+        "breakEvenFullPeriodAfterTaxSynergyMinor": {
+          "numerator": "113",
+          "denominator": "10"
+        },
+        "breakEvenEpsResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      }
+    }
+  ]
+}

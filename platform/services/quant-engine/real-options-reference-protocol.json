@@ -1,0 +1,22 @@
+{
+  "scope": "partial_synthetic_numerical_reference_not_GF-M20_completion",
+  "declaredBeforeExecution": true,
+  "rng": "none_deterministic_lattice",
+  "analyticCall": {
+    "assetMinor": 100, "exerciseMinor": 100,
+    "annualRatePpm": 50000, "yieldPpm": 0, "volatilityPpm": 200000,
+    "actualDays": 365,
+    "independentClosedFormMinor": 10.450583572185565,
+    "stepAbsoluteErrorLimitsMinor": {"128": 0.03, "256": 0.015, "512": 0.008},
+    "requiresSuccessiveErrorReduction": true
+  },
+  "abandonBoundary": {
+    "assetMinor": 100, "salvageMinor": 100,
+    "annualRatePpm": 50000, "yieldPpm": 0, "volatilityPpm": 200000,
+    "steps": [128, 256, 512], "comparisonTimeFraction": 0.5,
+    "maximumPairwiseExerciseBoundaryDifferenceMinor": 5.0
+  },
+  "zeroVolatilityAbsoluteToleranceMinor": 1e-10,
+  "fixtureFloatAbsoluteToleranceMinor": 1e-10,
+  "resourceBounds": {"maximumSteps": 512, "maximumActualDays": 3650}
+}

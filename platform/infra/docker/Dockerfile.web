@@ -4,6 +4,7 @@ RUN npm install --global pnpm@10.33.3
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages ./packages
 COPY contracts ./contracts
+COPY domain/examples ./domain/examples
 COPY apps/web ./apps/web
 RUN pnpm install --frozen-lockfile --filter @gefi/web...
 ENV NEXT_TELEMETRY_DISABLED=1

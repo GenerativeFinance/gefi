@@ -1,0 +1,380 @@
+"use client";
+
+import { useRef, useState, type FormEvent } from "react";
+import { z } from "zod";
+import {
+  checkExperimentReceipt,
+  comparisonIssue,
+  experimentFileLimit,
+  type ExperimentReceipt,
+} from "@/lib/m8/experiment-receipt";
+import styles from "./experiment-receipt.module.css";
+
+function pretty(value: string) {
+  return value.replaceAll("_", " ");
+}
+
+async function read(file: File) {
+  if (file.size > experimentFileLimit)
+    throw new Error("Each evidence file must be 1 MiB or less.");
+  return checkExperimentReceipt(JSON.parse(await file.text()));
+}
+
+function ReceiptSummary({
+  receipt,
+  label,
+}: {
+  receipt: ExperimentReceipt;
+  label: string;
+}) {
+  const { result, manifest, plan, receipts } = receipt;
+  const metrics = result.metrics;
+  return (
+    <section className="card col" aria-label={label}>
+      <h2>
+        {label} · {pretty(result.wire.status)}
+      </h2>
+      {result.wire.reason && <p>{result.wire.reason}</p>}
+      <dl className="kvs">
+        <dt>Experiment and version</dt>
+        <dd>
+          {result.experimentId} / {result.experimentVersion}
+        </dd>
+        <dt>Model version</dt>
+        <dd>
+          <code>{manifest.body.modelVersionId}</code>
+        </dd>
+        <dt>Run and attempt</dt>
+        <dd>
+          <code>{result.wire.runId}</code> /{" "}
+          {result.attemptId ?? "No attempt recorded"}
+        </dd>
+        <dt>Parent attempt</dt>
+        <dd>{result.parentAttemptId ?? "None recorded"}</dd>
+        <dt>Computation</dt>
+        <dd>{pretty(result.states.computation)}</dd>
+        <dt>Proof</dt>
+        <dd>{pretty(result.states.proof)}</dd>
+        <dt>Privacy</dt>
+        <dd>{pretty(result.states.privacy)}</dd>
+        <dt>Review</dt>
+        <dd>{pretty(result.states.review)}</dd>
+        <dt>Data versions</dt>
+        <dd>{result.dataVersions.join(", ") || "None recorded"}</dd>
+        <dt>Test suite</dt>
+        <dd>
+          {result.suite
+            ? result.suite.passed +
+              " passed · " +
+              result.suite.failed +
+              " failed · " +
+              result.suite.skipped +
+              " skipped"
+            : "No suite reported"}
+        </dd>
+      </dl>
+      {metrics.length ? (
+        <div
+          className="tw"
+          role="region"
+          tabIndex={0}
+          aria-label={label + " metrics"}
+        >
+          <table className={"tbl " + styles.observations}>
+            <caption>Recorded observations and uncertainty</caption>
+            <thead>
+              <tr>
+                <th scope="col">Metric</th>
+                <th scope="col">Value</th>
+                <th scope="col">Unit</th>
+                <th scope="col">Denominator</th>
+                <th scope="col">Interval</th>
+              </tr>
+            </thead>
+            <tbody>
+              {metrics.map((metric) => (
+                <tr key={metric.id}>
+                  <th scope="row">{metric.id}</th>
+                  <td>{metric.value ?? "Unavailable"}</td>
+                  <td>{metric.unit}</td>
+                  <td>{metric.denominator ?? "Unavailable"}</td>
+                  <td>
+                    {metric.interval
+                      ? metric.interval.join(" to ")
+                      : "Unavailable"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p>No execution measurements are recorded.</p>
+      )}
+      <details>
+        <summary>Acceptance criteria, source and limitations</summary>
+        <dl className="kvs">
+          <dt>Manifest digest</dt>
+          <dd>
+            <code>{result.manifestId}</code>
+          </dd>
+          <dt>Source revision</dt>
+          <dd>
+            <code>{result.wire.sourceRevision}</code>
+          </dd>
+          <dt>Environment digest</dt>
+          <dd>
+            <code>{result.environmentDigest}</code>
+          </dd>
+          <dt>Configuration digest</dt>
+          <dd>
+            <code>{result.configurationDigest}</code>
+          </dd>
+        </dl>
+        <ul>
+          {plan.criteria.map((criterion) => (
+            <li key={criterion.id}>
+              {criterion.description} · {criterion.metricId}{" "}
+              {{ gte: "≥", lte: "≤", eq: "=" }[criterion.operator]}{" "}
+              {criterion.threshold} {criterion.unit}
+            </li>
+          ))}
+        </ul>
+        <ul>
+          {result.limitations.map((limitation, index) => (
+            <li key={index}>{limitation}</li>
+          ))}
+        </ul>
+        {receipts.length > 0 && (
+          <ul>
+            {receipts.map((output) => (
+              <li key={output.id}>
+                Receipt {output.id} · <code>{output.artifact.sha256}</code>
+              </li>
+            ))}
+          </ul>
+        )}
+      </details>
+    </section>
+  );
+}
+
+function Comparison({
+  left,
+  right,
+}: {
+  left: ExperimentReceipt;
+  right: ExperimentReceipt;
+}) {
+  const problem = comparisonIssue(left, right);
+  if (problem)
+    return (
+      <p className="call wa" role="status">
+        Comparison unavailable. {problem}
+      </p>
+    );
+  const metrics = [
+    ...new Set(
+      [...left.result.metrics, ...right.result.metrics].map(
+        (metric) => metric.id,
+      ),
+    ),
+  ];
+  return (
+    <section className="card col" aria-label="Experiment comparison">
+      <h2>Compare recorded evidence</h2>
+      <p>
+        Configuration{" "}
+        {left.result.configurationDigest === right.result.configurationDigest
+          ? "matches"
+          : "changed"}{" "}
+        · Data versions {left.result.dataVersions.join(", ") || "none"} →{" "}
+        {right.result.dataVersions.join(", ") || "none"}
+      </p>
+      <details>
+        <summary>Manifest parameters</summary>
+        <div className="g2">
+          <div>
+            <h3>Baseline</h3>
+            <pre className="wrap-json">
+              {JSON.stringify(left.manifest.body.parameters, null, 2)}
+            </pre>
+          </div>
+          <div>
+            <h3>Comparison</h3>
+            <pre className="wrap-json">
+              {JSON.stringify(right.manifest.body.parameters, null, 2)}
+            </pre>
+          </div>
+        </div>
+      </details>
+      {metrics.length ? (
+        <div
+          className="tw"
+          tabIndex={0}
+          role="region"
+          aria-label="Comparable recorded metrics"
+        >
+          <table className={"tbl " + styles.observations}>
+            <caption>Measurements supplied by both records</caption>
+            <thead>
+              <tr>
+                <th scope="col">Metric</th>
+                <th scope="col">Baseline</th>
+                <th scope="col">Comparison</th>
+              </tr>
+            </thead>
+            <tbody>
+              {metrics.map((id) => (
+                <tr key={id}>
+                  <th scope="row">{id}</th>
+                  {[left, right].map((receipt, index) => {
+                    const metric = receipt.result.metrics.find(
+                      (item) => item.id === id,
+                    );
+                    return (
+                      <td key={index}>
+                        {metric?.value == null
+                          ? "Unavailable"
+                          : metric.value + " " + metric.unit}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p>Neither record supplies measured observations.</p>
+      )}
+    </section>
+  );
+}
+
+type Ready = {
+  baseline: ExperimentReceipt;
+  comparison?: ExperimentReceipt;
+  example: boolean;
+};
+
+export function ExperimentReceiptReader({ example }: { example: unknown }) {
+  const [ready, setReady] = useState<Ready | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const generation = useRef(0);
+
+  function clear() {
+    generation.current++;
+    setReady(null);
+    setBusy(false);
+    setError("");
+  }
+
+  async function inspect(files?: [File, File | null]) {
+    clear();
+    const current = generation.current;
+    setBusy(true);
+    try {
+      const baseline = await (files
+        ? read(files[0])
+        : checkExperimentReceipt(example));
+      const comparison = files?.[1] ? await read(files[1]) : undefined;
+      if (generation.current === current)
+        setReady({ baseline, comparison, example: !files });
+    } catch (failure) {
+      if (generation.current === current)
+        setError(
+          failure instanceof z.ZodError || failure instanceof SyntaxError
+            ? "Choose a JSON bundle with the shared manifest, plan, result, attempt and receipts."
+            : failure instanceof Error
+              ? failure.message
+              : "The local evidence could not be read.",
+        );
+    } finally {
+      if (generation.current === current) setBusy(false);
+    }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const baseline = data.get("baseline");
+    const comparison = data.get("comparison");
+    if (baseline instanceof File && baseline.size)
+      await inspect([
+        baseline,
+        comparison instanceof File && comparison.size ? comparison : null,
+      ]);
+  }
+
+  return (
+    <div className="col">
+      <form
+        className="card col"
+        aria-busy={busy}
+        onChange={clear}
+        onSubmit={submit}
+      >
+        <label className="col">
+          Baseline evidence bundle
+          <input
+            className="btn"
+            name="baseline"
+            type="file"
+            accept=".json,application/json"
+            required
+          />
+        </label>
+        <label className="col">
+          Comparison evidence bundle (optional)
+          <input
+            className="btn"
+            name="comparison"
+            type="file"
+            accept=".json,application/json"
+          />
+        </label>
+        <div className="row">
+          <button className="btn p">Inspect evidence</button>
+          <button
+            className="btn"
+            type="button"
+            onClick={() => {
+              void inspect();
+            }}
+          >
+            Open the shared synthetic example
+          </button>
+        </div>
+      </form>
+      {busy && <p role="status">Checking manifest and evidence identities…</p>}
+      {error && (
+        <p className="call wa" role="alert">
+          {error}
+        </p>
+      )}
+      {ready && (
+        <>
+          <p role="status">
+            {ready.example
+              ? "Shared synthetic example"
+              : "Local file inspection"}{" "}
+            · Artifact receipt metadata matched. Current authorization and
+            artifact bytes require their source service.
+          </p>
+          <ReceiptSummary receipt={ready.baseline} label="Baseline receipt" />
+          {ready.comparison && (
+            <>
+              <ReceiptSummary
+                receipt={ready.comparison}
+                label="Comparison receipt"
+              />
+              <Comparison left={ready.baseline} right={ready.comparison} />
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

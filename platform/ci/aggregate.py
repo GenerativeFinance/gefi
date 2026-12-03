@@ -2,10 +2,12 @@
 import json
 import os
 
+from native_profiles import assess_native
 from run import POSTGRES_SUITES, RESULTS, identity, valid_counts, write_report
 
 MEASURED = {
-    "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools", "web-fixture-tests", *POSTGRES_SUITES},
+    "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools",
+                   "web-fixture-tests", "postgres-financial-replay-consumer", *POSTGRES_SUITES},
     "python": {"python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests", "python-evaluation-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
@@ -58,7 +60,9 @@ def main():
             reports[lane] = None
     candidate = identity()
     revision = os.environ["GITHUB_SHA"]
-    checks = assess(reports, json.loads(os.environ["CI_JOB_RESULTS"]), revision, candidate["source_sha256"])
+    jobs = json.loads(os.environ["CI_JOB_RESULTS"])
+    checks = assess(reports, jobs, revision, candidate["source_sha256"])
+    checks.extend(assess_native(RESULTS / "native-profiles", jobs, revision, os.environ.get("CI_VALIDATION_TIER", "pr")))
     checks.append({"name": "aggregate-checkout", "status": "passed" if candidate["revision"] == revision and not candidate["dirty"] else "failed", "counts": None})
     code = write_report("required", checks)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")

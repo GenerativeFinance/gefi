@@ -1,0 +1,188 @@
+{
+  "scope": "partial_numerical_fixture_evidence",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "133bec9cd44d6a4a7314bd8b883eb9ea19e9519e",
+  "pythonVersion": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "floatAbsoluteTolerance": 1e-10,
+  "moneyToleranceMinor": "0",
+  "cases": [
+    {
+      "id": "zero-vol-delay-known-exercise",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "120",
+        "exerciseCostMinor": "100",
+        "salvageMinor": "0",
+        "expansionMultiplierPpm": 1000000,
+        "annualRiskFreeRatePpm": 0,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 0,
+        "steps": 8,
+        "action": "delay",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "expected": {
+        "optionValueMinor": 20.0,
+        "restrictedPolicyValueMinor": 20.0,
+        "incrementalFlexibilityMinor": 0.0,
+        "rootAction": "delay"
+      },
+      "observed": {
+        "model": "GF-M20",
+        "modelVersion": "real-options-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "computationStatus": "computed",
+        "valuationUnit": "currency_minor_approximate_binary64",
+        "method": "deterministic_zero_volatility_limit",
+        "steps": 8,
+        "dayCount": "ACT/365F",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability",
+        "riskNeutralUpWeight": null,
+        "physicalProbability": null,
+        "underlyingStaticNpvMinor": 20.0,
+        "optionValueMinor": 20.0,
+        "flexiblePolicyValueMinor": 20.0,
+        "restrictedPolicyValueMinor": 20,
+        "incrementalFlexibilityMinor": 0.0,
+        "restrictedComparisonStatus": "comparable",
+        "rootAction": "delay",
+        "decisionBoundary": [
+          {
+            "step": 0,
+            "timeYears": 0.0,
+            "deterministicExerciseStateMinor": 120.0
+          }
+        ],
+        "roundingPolicy": "no_money_posting_approximate_values_only",
+        "calibrationStatus": "unavailable_volatility_and_spanning_assumed"
+      },
+      "executionWallSeconds": 9.32080001803115e-05
+    },
+    {
+      "id": "zero-vol-expand",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "100",
+        "exerciseCostMinor": "80",
+        "salvageMinor": "0",
+        "expansionMultiplierPpm": 2000000,
+        "annualRiskFreeRatePpm": 0,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 0,
+        "steps": 8,
+        "action": "expand",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "expected": {
+        "flexiblePolicyValueMinor": 120.0,
+        "restrictedPolicyValueMinor": 100.0,
+        "incrementalFlexibilityMinor": 20.0,
+        "rootAction": "expand"
+      },
+      "observed": {
+        "model": "GF-M20",
+        "modelVersion": "real-options-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "computationStatus": "computed",
+        "valuationUnit": "currency_minor_approximate_binary64",
+        "method": "deterministic_zero_volatility_limit",
+        "steps": 8,
+        "dayCount": "ACT/365F",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability",
+        "riskNeutralUpWeight": null,
+        "physicalProbability": null,
+        "underlyingStaticNpvMinor": 100.0,
+        "optionValueMinor": 20.0,
+        "flexiblePolicyValueMinor": 120.0,
+        "restrictedPolicyValueMinor": 100.0,
+        "incrementalFlexibilityMinor": 20.0,
+        "restrictedComparisonStatus": "comparable",
+        "rootAction": "expand",
+        "decisionBoundary": [
+          {
+            "step": 0,
+            "timeYears": 0.0,
+            "deterministicExerciseStateMinor": 100.0
+          }
+        ],
+        "roundingPolicy": "no_money_posting_approximate_values_only",
+        "calibrationStatus": "unavailable_volatility_and_spanning_assumed"
+      },
+      "executionWallSeconds": 1.7917001969181e-05
+    },
+    {
+      "id": "zero-vol-abandon",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "40",
+        "exerciseCostMinor": "0",
+        "salvageMinor": "50",
+        "expansionMultiplierPpm": 1000000,
+        "annualRiskFreeRatePpm": 0,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 0,
+        "steps": 8,
+        "action": "abandon",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "expected": {
+        "flexiblePolicyValueMinor": 50.0,
+        "restrictedPolicyValueMinor": 40.0,
+        "incrementalFlexibilityMinor": 10.0,
+        "rootAction": "abandon"
+      },
+      "observed": {
+        "model": "GF-M20",
+        "modelVersion": "real-options-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "computationStatus": "computed",
+        "valuationUnit": "currency_minor_approximate_binary64",
+        "method": "deterministic_zero_volatility_limit",
+        "steps": 8,
+        "dayCount": "ACT/365F",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability",
+        "riskNeutralUpWeight": null,
+        "physicalProbability": null,
+        "underlyingStaticNpvMinor": 40.0,
+        "optionValueMinor": 10.0,
+        "flexiblePolicyValueMinor": 50.0,
+        "restrictedPolicyValueMinor": 40.0,
+        "incrementalFlexibilityMinor": 10.0,
+        "restrictedComparisonStatus": "comparable",
+        "rootAction": "abandon",
+        "decisionBoundary": [
+          {
+            "step": 0,
+            "timeYears": 0.0,
+            "deterministicExerciseStateMinor": 40.0
+          }
+        ],
+        "roundingPolicy": "no_money_posting_approximate_values_only",
+        "calibrationStatus": "unavailable_volatility_and_spanning_assumed"
+      },
+      "executionWallSeconds": 1.2667005648836493e-05
+    }
+  ]
+}

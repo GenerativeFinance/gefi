@@ -5,10 +5,15 @@ on:
       - 'platform/services/zk-verifier/**'
       - '.github/workflows/durable-native-job.yml'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      tier:
+        type: string
+        required: true
 permissions:
   contents: read
 concurrency:
-  group: durable-native-job-${{ github.event.pull_request.number || github.ref }}
+  group: durable-native-job-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}:${{ inputs.tier || github.event_name }}
   cancel-in-progress: true
 jobs:
   composed-worker:

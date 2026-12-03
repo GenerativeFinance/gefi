@@ -1,0 +1,200 @@
+{
+  "cases": [
+    {
+      "id": "incremental-not-double-charge",
+      "input": {
+        "allocation": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "valuationDate": "2026-01-01",
+          "amortizationStartDate": "2026-01-01",
+          "horizonMonths": 3,
+          "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+          "cashConsiderationMinor": "100",
+          "stockFairValueMinor": "50",
+          "contingentFairValueMinor": "20",
+          "noncontrollingFairValueMinor": "0",
+          "previousInterestFairValueMinor": "0",
+          "transactionExpenseMinor": "5",
+          "deferredTaxLiabilityMinor": "10",
+          "assets": [
+            {
+              "id": "technology",
+              "fairValueMinor": "100",
+              "taxBaseMinor": "0",
+              "amortizationPolicy": "straight_line_month_end",
+              "usefulLifeMonths": 3
+            }
+          ],
+          "liabilities": [
+            {
+              "id": "debt",
+              "fairValueMinor": "20"
+            }
+          ]
+        },
+        "bookAssets": [
+          {
+            "id": "technology",
+            "bookValueMinor": "60",
+            "remainingLifeMonths": 3,
+            "amortizationPolicy": "straight_line_month_end"
+          }
+        ],
+        "bookLiabilities": [
+          {
+            "id": "debt",
+            "bookValueMinor": "15"
+          }
+        ],
+        "bookDeferredTaxLiabilityMinor": "5",
+        "bookEquityMinor": "40",
+        "comparisonPolicy": "supplied_remaining_book_schedule_vs_fair_value_schedule"
+      },
+      "expected": {
+        "bookNetIdentifiableMinor": "40",
+        "fairValueNetAdjustmentMinor": "30",
+        "goodwillBridgeResidualMinor": "0",
+        "chargeBridgeResidualMinor": "0",
+        "months": [
+          {
+            "fairValueChargeMinor": "33",
+            "standaloneBookChargeMinor": "20",
+            "incrementalChargeMinor": "13"
+          },
+          {
+            "incrementalChargeMinor": "14"
+          },
+          {
+            "incrementalChargeMinor": "13",
+            "cumulativeIncrementalChargeMinor": "40"
+          }
+        ]
+      }
+    },
+    {
+      "id": "different-book-life",
+      "input": {
+        "allocation": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "valuationDate": "2026-01-01",
+          "amortizationStartDate": "2026-01-01",
+          "horizonMonths": 3,
+          "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+          "cashConsiderationMinor": "100",
+          "stockFairValueMinor": "50",
+          "contingentFairValueMinor": "20",
+          "noncontrollingFairValueMinor": "0",
+          "previousInterestFairValueMinor": "0",
+          "transactionExpenseMinor": "5",
+          "deferredTaxLiabilityMinor": "10",
+          "assets": [
+            {
+              "id": "technology",
+              "fairValueMinor": "100",
+              "taxBaseMinor": "0",
+              "amortizationPolicy": "straight_line_month_end",
+              "usefulLifeMonths": 3
+            }
+          ],
+          "liabilities": [
+            {
+              "id": "debt",
+              "fairValueMinor": "20"
+            }
+          ]
+        },
+        "bookAssets": [
+          {
+            "id": "technology",
+            "bookValueMinor": "60",
+            "remainingLifeMonths": 2,
+            "amortizationPolicy": "straight_line_month_end"
+          }
+        ],
+        "bookLiabilities": [
+          {
+            "id": "debt",
+            "bookValueMinor": "15"
+          }
+        ],
+        "bookDeferredTaxLiabilityMinor": "5",
+        "bookEquityMinor": "40",
+        "comparisonPolicy": "supplied_remaining_book_schedule_vs_fair_value_schedule"
+      },
+      "expected": {
+        "months": [
+          {
+            "incrementalChargeMinor": "3"
+          },
+          {
+            "incrementalChargeMinor": "4"
+          },
+          {
+            "incrementalChargeMinor": "33"
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing-carrying-value",
+      "input": {
+        "allocation": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "valuationDate": "2026-01-01",
+          "amortizationStartDate": "2026-01-01",
+          "horizonMonths": 3,
+          "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+          "cashConsiderationMinor": "100",
+          "stockFairValueMinor": "50",
+          "contingentFairValueMinor": "20",
+          "noncontrollingFairValueMinor": "0",
+          "previousInterestFairValueMinor": "0",
+          "transactionExpenseMinor": "5",
+          "deferredTaxLiabilityMinor": "10",
+          "assets": [
+            {
+              "id": "technology",
+              "fairValueMinor": "100",
+              "taxBaseMinor": "0",
+              "amortizationPolicy": "straight_line_month_end",
+              "usefulLifeMonths": 3
+            }
+          ],
+          "liabilities": [
+            {
+              "id": "debt",
+              "fairValueMinor": "20"
+            }
+          ]
+        },
+        "bookAssets": [
+          {
+            "id": "technology",
+            "bookValueMinor": null,
+            "remainingLifeMonths": 3,
+            "amortizationPolicy": "straight_line_month_end"
+          }
+        ],
+        "bookLiabilities": [
+          {
+            "id": "debt",
+            "bookValueMinor": "15"
+          }
+        ],
+        "bookDeferredTaxLiabilityMinor": "5",
+        "bookEquityMinor": "40",
+        "comparisonPolicy": "supplied_remaining_book_schedule_vs_fair_value_schedule"
+      },
+      "expected": {
+        "computationStatus": "blocked_book_or_purchase_review",
+        "months": null,
+        "unresolvedBookIds": [
+          "technology"
+        ]
+      }
+    }
+  ]
+}
