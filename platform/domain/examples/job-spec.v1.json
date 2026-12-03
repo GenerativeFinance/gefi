@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "gefi.domain.v1",
+  "id": "job-1",
+  "idempotencyKey": "request-1",
+  "scope": {
+    "tenantId": "tenant-a",
+    "projectId": "project-a"
+  },
+  "runId": "run-1",
+  "manifestId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "ceilings": {
+    "cpuSeconds": 1,
+    "memoryBytes": 1024,
+    "wallSeconds": 60,
+    "artifactBytes": 1024,
+    "gpuCount": 0,
+    "spendingMicros": "0"
+  },
+  "inputBytes": 5,
+  "maxInputBytes": 10,
+  "cpuSlots": 1,
+  "maxAttempts": 2,
+  "leaseSeconds": 5
+}
