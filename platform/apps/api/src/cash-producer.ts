@@ -73,7 +73,7 @@ export async function pinnedCashProducer(python: string): Promise<CashProducer> 
   const source = Object.fromEntries(await Promise.all(Object.entries(moduleHashes).map(async ([name, expected]) => {
     const bytes = await readFile(new URL(modulePath + name, import.meta.url));
     if (await bytesDigest(bytes) !== expected) throw new Error("cash_producer_source_unapproved");
-    return [name, bytes.toString("utf8")];
+    return [name, bytes.toString("utf8")] as const;
   })));
   const engine = canonical(source);
   const binaryDigest = await bytesDigest(await readFile(python));
