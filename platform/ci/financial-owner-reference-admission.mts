@@ -46,8 +46,8 @@ export function validateOwnerReferenceReport(raw: unknown, sourceRevision: strin
 
 const metricId = (name: string) => name.replaceAll(".", "-");
 const criteriaFor = (plan: Plan): ExperimentPlan["criteria"] => Object.entries(plan.metrics).map(([name, item]) => ({
-  id: metricId(name), metricId: metricId(name), unit: item.unit, operator: "eq", threshold: item.denominator,
-  description: `Match every registered ${name} reference observation`,
+  id: metricId(name), metricId: metricId(name), unit: "comparisons", operator: "eq", threshold: item.denominator,
+  description: `Match every registered ${name} reference observation with declared unit ${item.unit}`,
 }));
 
 export async function admitOwnerReferenceStudies(opts: {
@@ -59,7 +59,8 @@ export async function admitOwnerReferenceStudies(opts: {
   const admissions = [];
   for (const plan of plans) {
     const parameters = { scope: NUMERICAL_CONFORMANCE_SCOPE, producer: plan.producer,
-      profile: plan.id, fixtureSha256: plan.fixtureSha256, protocolDigest: plan.protocolDigest, population: plan.population };
+      profile: plan.id, fixtureSha256: plan.fixtureSha256, protocolDigest: plan.protocolDigest, population: plan.population,
+      observationUnits: Object.fromEntries(Object.entries(plan.metrics).map(([name, metric]) => [name, metric.unit])) };
     const manifest = await runs.admit(context, await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
       modelDefinitionId: plan.modelDefinitionId, modelVersionId: plan.id, numericalSemanticsId: plan.id,
       sourceRevision, sourceDigest, environmentDigest, engine: opts.engine, datasets: [], transforms: [], parameters,
@@ -88,7 +89,7 @@ export async function admitOwnerReferenceStudies(opts: {
       attemptId: attempt.id, parentAttemptId: null, manifestId: manifest.manifestId, environmentDigest,
       dataVersions: [], configurationDigest, criteriaDigest, processExitCode: 0, startedAt, completedAt, suite: null,
       metrics: Object.entries(profile.metrics).map(([name, value]) => ({
-        id: metricId(name), value: value.matched, unit: value.unit, denominator: value.denominator, interval: null,
+        id: metricId(name), value: value.matched, unit: "comparisons", denominator: value.denominator, interval: null,
       })), artifacts: [{ role, receiptId: receipt.id }], states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
       limitations: ["Public synthetic model references. No full catalogue experiment, proof, privacy or financial-use decision."],
     });
