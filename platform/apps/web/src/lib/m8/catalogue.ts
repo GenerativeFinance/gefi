@@ -1,6 +1,10 @@
 import definitions from "./catalogue-definitions.json" with { type: "json" };
 
+import acceptedCatalogue from "../../../../../packages/schemas/src/domain/catalogue.v1.json" with { type: "json" };
+import { validateRegistry } from "@gefi/schemas/domain/models";
+
 export { definitions };
+export const acceptedDefinitions = validateRegistry(acceptedCatalogue);
 
 export type CatalogueDefinition = (typeof definitions)[number];
 
