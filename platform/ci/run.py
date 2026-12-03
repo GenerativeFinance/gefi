@@ -38,7 +38,7 @@ def counts(total, passed, failed=0, skipped=0):
 
 
 def valid_counts(value):
-    return (all(type(value.get(k)) is int and value[k] >= 0 for k in ("collected", "passed", "failed", "skipped"))
+    return (isinstance(value, dict) and all(type(value.get(k)) is int and value[k] >= 0 for k in ("collected", "passed", "failed", "skipped"))
             and value["collected"] == value["passed"] + value["failed"] + value["skipped"]
             and value["collected"] > 0 and value["passed"] > 0 and value["failed"] == 0
             and value["skipped"] == 0)
@@ -51,6 +51,22 @@ def test_status(code, value):
 def named_gate_passed(raw, suite):
     matches = [r for r in raw.get("testResults", []) if r.get("name", "").endswith("/" + suite)]
     return bool(matches) and all(r.get("assertionResults") and all(a.get("status") == "passed" for a in r["assertionResults"]) for r in matches)
+
+
+def node_test_counts(output, suite_path):
+    """Require one complete Node TAP summary; truncated output fails closed."""
+    # Node reports an empty test file itself as one passing test. Require a
+    # declared test as well, so an accidentally emptied fixture cannot go green.
+    declared = re.findall(r"^# Subtest: (.+)$", output, re.MULTILINE)
+    if not any(Path(name).name != Path(suite_path).name for name in declared):
+        return counts(0, 0)
+    values = {}
+    for key in ("tests", "pass", "fail", "cancelled", "skipped", "todo"):
+        matches = re.findall(r"^# " + key + r" (\d+)$", output, re.MULTILINE)
+        if len(matches) != 1:
+            return counts(0, 0)
+        values[key] = int(matches[0])
+    return counts(values["tests"], values["pass"], values["fail"] + values["cancelled"], values["skipped"] + values["todo"])
 
 
 def identity():
@@ -108,6 +124,10 @@ def typescript():
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
                     if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
                         checks.append({"name": name, "status": "passed" if named_gate_passed(raw, gate["suite"]) else "failed", "counts": None})
+    code, output = execute(["node", "--test", "--test-reporter=tap", "src/lib/m8/fixtures.test.mjs"], ROOT / "apps/web")
+    value = node_test_counts(output, "fixtures.test.mjs")
+    checks.append({"name": "web-fixture-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
+                   "scope": "UI fixture consistency only; not financial model experiment evidence"})
     checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
                command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
                command_check("platform-build", ["pnpm", "build"])]
@@ -117,18 +137,29 @@ def typescript():
 def python_tests():
     sys.path.insert(0, str(ROOT / "ci"))
     sys.path.insert(0, str(ROOT / "services/contracts"))
-    sys.path.insert(0, str(ROOT / "evaluation"))
-    suite = unittest.TestSuite([unittest.defaultTestLoader.discover(str(ROOT / "ci/tests")), unittest.defaultTestLoader.discover(str(ROOT / "services/contracts/tests"), top_level_dir=str(ROOT / "services/contracts/tests")), unittest.defaultTestLoader.discover(str(ROOT / "evaluation/tests"), top_level_dir=str(ROOT / "evaluation/tests"))])
-    result = unittest.TextTestRunner(verbosity=2).run(suite)
-    failures = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
-    skipped = len(result.skipped) + len(result.expectedFailures)
-    value = counts(result.testsRun, result.testsRun - failures - skipped, failures, skipped)
-    return write_report("python", [{"name": "python-contract-and-runner-tests", "status": test_status(0 if result.wasSuccessful() else 1, value), "counts": value}])
+    groups = (
+        ("python-ci-tests", ROOT / "ci/tests", "test_*.py"),
+        ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
+        ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
+    )
+    checks = []
+    for name, folder, pattern in groups:
+        if not folder.is_dir():
+            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0)})
+            continue
+        suite = unittest.TestLoader().discover(str(folder), pattern=pattern, top_level_dir=str(folder))
+        result = unittest.TextTestRunner(verbosity=2).run(suite)
+        failures = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
+        skipped = len(result.skipped) + len(result.expectedFailures)
+        value = counts(result.testsRun, result.testsRun - failures - skipped, failures, skipped)
+        checks.append({"name": name, "status": test_status(0 if result.wasSuccessful() else 1, value), "counts": value})
+    return write_report("python", checks)
 
 
 def rust():
     checks = []
     for service, manifest in [("secure-aggregation", "services/secure-aggregation/Cargo.toml"), ("zk-verifier", "services/zk-verifier/Cargo.toml"), ("service-contracts", "packages/service-contracts/Cargo.toml")]:
+        checks.append(command_check(f"{service}-format", ["cargo", "fmt", "--manifest-path", manifest, "--", "--check"]))
         checks += [command_check(f"{service}-clippy", ["cargo", "clippy", "--locked", "--manifest-path", manifest, "--all-targets", "--", "-D", "warnings"])]
         code, output = execute(["cargo", "test", "--locked", "--manifest-path", manifest, "--", "--format", "terse"])
         matches = re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;", output)
@@ -148,7 +179,7 @@ def contracts():
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    env = {**os.environ, "ZK_VERIFIER_BIND": f"127.0.0.1:{port}"}
+    env = {**os.environ, "GEFI_MODE": "demo", "ZK_VERIFIER_BIND": f"127.0.0.1:{port}"}
     with tempfile.TemporaryFile() as log:
         process = subprocess.Popen([str(ROOT / "services/zk-verifier/target/debug/gefi-zk-verifier")], env=env, stdout=log, stderr=log)
         try:
@@ -170,8 +201,8 @@ def contracts():
                     if old is None: os.environ.pop("TEST_ZK_VERIFIER_URL", None)
                     else: os.environ["TEST_ZK_VERIFIER_URL"] = old
                 raw = json.loads(output.read_text())
-                value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"], raw["numPendingTests"])
-                checks.append({"name": "live-typescript-rust", "status": test_status(code, value), "counts": value, "scope": "actual HTTP conformance; verifier remains a simulation"})
+                value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"], raw["numPendingTests"] + raw.get("numTodoTests", 0))
+                checks.append({"name": "live-typescript-rust", "status": test_status(code, value), "counts": value, "scope": "live v1 HTTP unavailable and invalid-request envelopes"})
         except (OSError, ValueError, RuntimeError) as error:
             checks.append({"name": "live-typescript-rust", "status": "failed", "counts": counts(0, 0), "reason": type(error).__name__})
         finally:
@@ -195,8 +226,11 @@ def release():
 def research():
     sys.path.insert(0, str(ROOT / "services/fl-coordinator"))
     from coordinator import run_round
-    results = [run_round(num_clients=3, seed=seed) for seed in range(10)]
-    passed = sum(0 <= row["accuracy"] <= 1 and len(row["update_commitments"]) == 3 for row in results)
+    results = [run_round(num_clients=3, seed=seed, simulation=True) for seed in range(10)]
+    passed = sum(0 <= row["accuracy"] <= 1 and len(row["update_commitments"]) == 3
+                 and row["simulation"] is True and row["proof_verified"] is False
+                 and row["private_aggregation"] is False and row["differential_privacy"] == "unavailable"
+                 for row in results)
     value = counts(len(results), passed, len(results) - passed)
     # Only synthetic aggregate metrics; never publish updates, datasets or witnesses.
     return write_report("research", [{"name": "synthetic-fedavg-seeds", "status": test_status(0, value), "counts": value,
