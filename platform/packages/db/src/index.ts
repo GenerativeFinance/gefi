@@ -110,6 +110,10 @@ export type MemoryStore = {
   assumptions: MemoryAssumption[];
   toolChanges: MemoryToolChange[];
   artifacts: MemoryArtifact[];
+  roundOperations: RoundOperation[];
+  roundEffects: RoundEffect[];
+  roundEvents: RoundEvent[];
+  exposureEvents: ExposureEvent[];
   calculations: MemoryCalculation[];
   trainingRounds: MemoryRound[];
   clientUpdates: MemoryClientUpdate[];
@@ -135,6 +139,10 @@ export function createMemoryStore(): MemoryStore {
     assumptions: [],
     toolChanges: [],
     artifacts: [],
+    roundOperations: [],
+    roundEffects: [],
+    roundEvents: [],
+    exposureEvents: [],
     calculations: [],
     trainingRounds: [],
     clientUpdates: [],
@@ -184,3 +192,8 @@ export type MemoryRosterEntry = { id:string; roundId:string; participantId:strin
 export type MemoryAssumption = {id:string;modelId:string;scenarioId:string;key:string;value:number|string|boolean;unit:string;source:string|null;confidence:number|null;effectiveFrom:Date};
 export type MemoryToolChange = {id:string;organizationId:string;modelId:string|null;tool:string;args:Record<string,unknown>;inputHash:string;idempotencyKey:string;state:string;proposedBy:string;reviewedBy:string|null;reason:string|null;source:string|null;expectedVersion:number|null;result:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
 export type MemoryArtifact = {id:string;organizationId:string;modelId:string;kind:string;modelVersion:number;content:string;sha256:string;mediaType:string;createdBy:string;createdAt:Date};
+
+export type RoundOperation = {id:string;organizationId:string;roundId:string;idempotencyKey:string;inputHash:string;contextHash:string;stage:string;revision:number;result:Record<string,unknown>|null;failure:string|null;httpStatus:number;createdAt:Date;updatedAt:Date};
+export type RoundEffect = {id:string;organizationId:string;operationId:string;roundId:string;effectKey:string;kind:string;state:string;attempts:number;leaseToken:string|null;leaseUntil:Date|null;input:Record<string,unknown>;output:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
+export type RoundEvent = {id:string;organizationId:string;operationId:string;roundId:string;kind:string;stage:string;revision:number;payload:Record<string,unknown>;createdAt:Date};
+export type ExposureEvent = {id:string;organizationId:string;modelId:string;roundId:string;operationId:string;effectKey:string;epsilon:number;accountantVersion:string;mode:string;state:string;artifactReferences:Record<string,unknown>;createdAt:Date};

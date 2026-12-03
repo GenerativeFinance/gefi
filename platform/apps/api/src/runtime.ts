@@ -1,10 +1,11 @@
 import { createMemoryStore, memoryRepository, postgresRepository } from "@gefi/db";
+import type { AcceptanceOptions } from "./acceptance.js";
 import type { ApiSecurity } from "./authorization.js";
 import { createApp } from "./index.js";
 import { createReadiness } from "./readiness.js";
 import { readRuntimeConfig, requireSupportedRuntime } from "./runtime-config.js";
 
-export function createRuntime(env: NodeJS.ProcessEnv = process.env, security?: ApiSecurity) {
+export function createRuntime(env: NodeJS.ProcessEnv = process.env, security?: ApiSecurity, acceptance?: AcceptanceOptions) {
   const config = readRuntimeConfig(env);
   requireSupportedRuntime(config);
   const tenantId = env.GEFI_ORGANIZATION_ID?.toLowerCase() ?? null;
@@ -25,5 +26,5 @@ export function createRuntime(env: NodeJS.ProcessEnv = process.env, security?: A
     ? postgresRepository(config.databaseUrl)
     : memoryRepository(createMemoryStore());
   const readiness = createReadiness(config, repository.kind, security?.mode === "authenticated" ? security.checkAvailability : undefined);
-  return { config, repository, tenantId, readiness, app: createApp(repository, tenantId, security, readiness.check) };
+  return { config, repository, tenantId, readiness, app: createApp(repository, tenantId, security, acceptance, readiness.check) };
 }

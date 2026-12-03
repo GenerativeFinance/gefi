@@ -1,17 +1,17 @@
+import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
 import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, type ApiSecurity, type Principal } from "./authorization.js";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { randomUUID, createHash } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { CalculationRequestSchema, PUBLIC_PRIVACY_CLAIM, ClientVerifyRequestSchema, CONTRACT_VERSION } from "@gefi/schemas";
 import { z } from "zod";
 import { runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
 import { memoryRepository, type Repository, type MemoryStore } from "@gefi/db";
 import {
   canSpend,
-  spendEpsilon,
   createBudget,
 } from "./privacy-budget.js";
 import { verifyClientUpdateProof, verifyAggregationProof } from "./zk-verify-client.js";
@@ -27,7 +27,13 @@ export type AppEnv = {
   };
 };
 
-export function createApp(source: Repository | MemoryStore, tenantId: string | null = null, security?: ApiSecurity, checkReadiness?: () => Promise<Readiness>) {
+export function createApp(
+  source: Repository | MemoryStore,
+  tenantId: string | null = null,
+  security?: ApiSecurity,
+  acceptance?: AcceptanceOptions,
+  checkReadiness?: () => Promise<Readiness>,
+) {
   const repository = "transaction" in source ? source : memoryRepository(source);
   tenantId = tenantId?.toLowerCase() ?? null;
   if (repository.kind === "postgres" && !tenantId) throw new Error("tenant_required");
@@ -56,6 +62,8 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
   });
   app.use("/v1/*", async (c, next) => {
     try {
+      let delegated=false;
+      const managedAcceptance=c.req.method==='POST'&&/^\/v1\/federation\/rounds\/[^/]+\/aggregate$/.test(c.req.path);
       let subject: string | null = null;
       const participantRequest = !demo && c.req.method === "POST" && /^\/v1\/federation\/rounds\/[^/]+\/updates$/.test(c.req.path) && (c.req.header("authorization") ?? "").startsWith("Participant ");
       if (!demo && !participantRequest) {
@@ -69,11 +77,14 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("store", store);
         c.set("tenantId", tenantId);
+        if(managedAcceptance){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
         if (c.res.status >= 400) throw new RequestRollback();
       });
+      // This route owns its phase transactions, including durable failure history.
+      if(delegated)await next();
     } catch (error) {
       if (error instanceof RequestRollback) return;
       if (error instanceof AccessError) { c.res = c.json({ error: error.message }, error.status); return; }
@@ -302,7 +313,8 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     if (!round) return c.json({ error: "not_found" }, 404);
     const updates = store.clientUpdates.filter((u) => u.roundId === round.id);
     const proofs = store.proofArtifacts.filter((p) => p.roundId === round.id);
-    return c.json({ round, updates, proofs, privacyClaim: PUBLIC_PRIVACY_CLAIM });
+    const operation=store.roundOperations.find(o=>o.roundId===round.id);
+    return c.json({ round, updates, proofs, ...(operation?{acceptance:{operationId:operation.id,stage:operation.stage,revision:operation.revision,failure:operation.failure},history:store.roundEvents.filter(e=>e.operationId===operation.id)}:{}), privacyClaim: PUBLIC_PRIVACY_CLAIM });
   });
 
   app.post("/v1/federation/rounds/:roundId/updates", async (c) => {
@@ -363,107 +375,14 @@ export function createApp(source: Repository | MemoryStore, tenantId: string | n
     return c.json(update, 201);
   });
 
-  app.post("/v1/federation/rounds/:roundId/aggregate", async (c) => {
-    const store = c.get("store");
-    const roundId = c.req.param("roundId");
-    const round = store.trainingRounds.find((r) => r.id === roundId);
-    if (!round) return c.json({ error: "not_found" }, 404);
-    if (round.status !== "enrolling") return c.json({ error: "round_closed" }, 409);
-    const updates = store.clientUpdates.filter((u) => u.roundId === roundId);
-    if(!demo) {
-      const roster=store.roundRoster.filter(r=>r.roundId===roundId);
-      if(roster.length!==round.minCohortSize || roster.some(r=>!store.participants.some(p=>p.id===r.participantId&&p.publicKey===r.publicKey&&["active","enrolled"].includes(p.status))) || updates.some(u=>!roster.some(r=>r.participantId===u.participantId))) return c.json({error:"frozen_roster_requires_review"},409);
-    }
-    if (updates.length < round.minCohortSize) {
-      return c.json(
-        {
-          error: "cohort_too_small",
-          cohortSize: updates.length,
-          minCohortSize: round.minCohortSize,
-        },
-        409,
-      );
-    }
-
-    const budget = store.privacyBudgets.find(b => b.modelId === round.modelId);
-    if (!budget) return c.json({ error: "budget_missing" }, 500);
-    const reservation = store.budgetReservations.find(r => r.roundId === roundId && r.status === "reserved");
-    if (!reservation) return c.json({ error: "reservation_missing" }, 409);
-    const eps = reservation.epsilon;
-    if (!canSpend(budget, eps)) {
-      return c.json({ error: "privacy_budget_exhausted" }, 403);
-    }
-    const participantSetHash = createHash("sha256")
-      .update(updates.map((u) => u.participantId).sort().join("|"))
-      .digest("hex");
-    const aggregateCommitment = createHash("sha256")
-      .update(updates.map((u) => u.updateCommitment).sort().join("|"))
-      .digest("hex");
-
-    const aggProof = await verifyAggregationProof({
-      roundId,
-      aggregateCommitment,
-      cohortSize: updates.length,
-      minCohortSize: round.minCohortSize,
-      modelVersionHash: round.modelVersionHash,
-    }, verificationPolicy);
-    if (!aggProof.verified) {
-      if (aggProof.detail.startsWith("verifier_")) {
-        return c.json({ error: "verification_unavailable" }, 503);
-      }
-      return c.json({ error: "proof_not_verified" }, 422);
-    }
-    if (round.status !== "enrolling") return c.json({ error: "round_closed" }, 409);
-    if (!canSpend(budget, eps)) return c.json({ error: "privacy_budget_exhausted" }, 403);
-    spendEpsilon(budget, eps);
-
-    reservation.status = "spent";
-    store.aggregationCommitments.push({ id: randomUUID(), roundId,
-      modelVersionHash: round.modelVersionHash, participantSetHash, aggregateCommitment,
-      cohortSize: updates.length, minCohortSize: round.minCohortSize, createdAt: new Date() });
-    const proof = {
-      id: randomUUID(),
-      roundId,
-      kind: "aggregation",
-      prover: aggProof.prover,
-      proofUri: aggProof.proofUri,
-      publicInputsHash: aggregateCommitment,
-      verified: aggProof.verified,
-      verifiedAt: new Date(),
-      createdAt: new Date(),
-    };
-    store.proofArtifacts.push(proof);
-
-    round.status = "completed";
-    round.completedAt = new Date();
-    round.privacy = {
-      ...round.privacy,
-      epsilonSpent: budget.epsilonSpent,
-    };
-
-    store.auditEvents.push({
-      id: randomUUID(),
-      organizationId: store.models.find(m => m.id === round.modelId)!.organizationId,
-      actorId: "coordinator",
-      kind: "federation.round.aggregated",
-      subjectType: "training_round",
-      subjectId: roundId,
-      payload: {
-        cohortSize: updates.length,
-        aggregateCommitment,
-        participantSetHash,
-        epsilonSpent: budget.epsilonSpent,
-      },
-      createdAt: new Date(),
-    });
-
-    return c.json({
-      round,
-      aggregateCommitment,
-      participantSetHash,
-      proof,
-      privacyClaim: PUBLIC_PRIVACY_CLAIM,
-    });
+  app.post("/v1/federation/rounds/:roundId/aggregate", async c=>{
+    try{
+      const result=await acceptanceCoordinator(repository,tenantId,demo,c.get('principal'),{
+        ...acceptance,
+        allowSimulation: verificationPolicy.allowSimulation,
+      }).accept(c.req.param('roundId'),c.req.header('Idempotency-Key'));
+      return c.json(result.body,result.status);
+    }catch(error){if(error instanceof AccessError)return c.json({error:error.message},error.status);throw error;}
   });
 
   app.post("/v1/federation/rounds/:roundId/proofs/verify", async (c) => {
