@@ -2,8 +2,8 @@
 #[cfg(target_os = "linux")]
 mod linux {
     use gefi_zk_verifier::{
-        job_worker::WorkerClient,
-        native_process::{Control, Limits, Operation, Supervisor},
+        job_worker::{limits_for_claim, WorkerClient},
+        native_process::{Control, Operation, Supervisor},
     };
     use serde_json::{json, Value};
     use std::{
@@ -39,7 +39,7 @@ mod linux {
             .await?;
         let backend = Path::new(text("backend")?);
         let supervisor = Arc::new(
-            Supervisor::start(backend, Limits::default())
+            Supervisor::start(backend, limits_for_claim(&claim)?)
                 .map_err(|_| "required native supervisor unavailable")?,
         );
         let key = supervisor.key().map_err(|_| "native key unavailable")?;

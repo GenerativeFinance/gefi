@@ -1,6 +1,6 @@
 //! Narrow client for Session01 PR335's authenticated worker commands. This does
 //! not authorize a job, create a ledger, or accept worker-supplied stop flags.
-use crate::native_process::{Cancellation, Control, Operation, Supervisor};
+use crate::native_process::{Cancellation, Control, Limits, Operation, Supervisor};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use chrono::{DateTime, Utc};
 use serde::Serialize;
@@ -54,6 +54,50 @@ fn id(s: &str) -> bool {
         && s.len() <= 128
         && s.bytes()
             .all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-')
+}
+/// Supported host profile: one dedicated resident key plus at most one recovery
+/// context per attempt. Allocate a conservative static share of the approved CPU
+/// ceiling, not a second mutable accounting ledger. Linux hard CPU granularity
+/// and the supervisor's minimum address/setup bounds can make a job unsupported.
+pub fn limits_for_claim(snapshot: &Value) -> Result<Limits, WorkerError> {
+    let spec = &snapshot["spec"];
+    let error = || WorkerError("unsupported_native_job_resource_profile".into());
+    let cpu = spec["ceilings"]["cpuSeconds"]
+        .as_f64()
+        .filter(|n| n.is_finite() && *n > 0.)
+        .ok_or_else(error)?;
+    let attempts = spec["maxAttempts"]
+        .as_u64()
+        .filter(|n| (1..=10).contains(n))
+        .ok_or_else(error)?;
+    let hard = (cpu / (2. * attempts as f64)).floor().min(11.);
+    if hard < 2. {
+        return Err(error());
+    }
+    let memory = spec["ceilings"]["memoryBytes"].as_u64().ok_or_else(error)?;
+    let wall = spec["ceilings"]["wallSeconds"]
+        .as_f64()
+        .filter(|n| n.is_finite() && *n > 0. && *n <= 86400.)
+        .ok_or_else(error)?;
+    let duration =
+        chrono::Duration::from_std(Duration::try_from_secs_f64(wall).map_err(|_| error())?)
+            .map_err(|_| error())?;
+    let started = snapshot["startedAt"]
+        .as_str()
+        .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
+        .ok_or_else(error)?;
+    let remaining = (started.with_timezone(&Utc) + duration - Utc::now())
+        .to_std()
+        .map_err(|_| error())?;
+    let milliseconds = remaining.as_millis().min(10000) as u64;
+    let limits = Limits {
+        address_space_bytes: memory.min(512 * 1024 * 1024) / 4096 * 4096,
+        lifetime_cpu_seconds: hard as u64 - 1,
+        setup_wall_ms: milliseconds,
+        job_wall_ms: milliseconds,
+    };
+    limits.validate().map_err(|_| error())?;
+    Ok(limits)
 }
 impl WorkerClient {
     /// All configuration comes from the trusted host, not a job/proof body.
@@ -248,6 +292,15 @@ impl WorkerClient {
     ) -> Result<Value, WorkerError> {
         let _stop = StopOnDrop(supervisor.clone());
         let heartbeat = self.heartbeat(&identity).await?;
+        let policy_limits = limits_for_claim(&heartbeat)?;
+        let actual = supervisor.descriptor();
+        let configured: Limits = serde_json::from_value(actual["limits"].clone())
+            .map_err(|_| WorkerError("native_limits_unavailable".into()))?;
+        if configured.address_space_bytes > policy_limits.address_space_bytes
+            || configured.lifetime_cpu_seconds > policy_limits.lifetime_cpu_seconds
+        {
+            return Err(WorkerError("native_limits_exceed_approved_job".into()));
+        }
         if supervisor
             .key()
             .map_err(|_| WorkerError("native_key_unavailable".into()))?
@@ -265,17 +318,21 @@ impl WorkerClient {
             .map_err(|_| WorkerError("expired_worker_lease".into()))?;
         let mut lease_end = tokio::time::Instant::now() + remaining;
         let wall = heartbeat["spec"]["ceilings"]["wallSeconds"]
-            .as_u64()
-            .filter(|s| *s > 0 && *s <= 86400)
+            .as_f64()
+            .filter(|s| s.is_finite() && *s > 0. && *s <= 86400.)
             .ok_or_else(|| WorkerError("invalid_job_wall_bound".into()))?;
         let started = heartbeat["startedAt"]
             .as_str()
             .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
             .ok_or_else(|| WorkerError("invalid_job_start".into()))?;
-        let wall_remaining = (started.with_timezone(&Utc) + chrono::Duration::seconds(wall as i64)
-            - Utc::now())
-        .to_std()
-        .map_err(|_| WorkerError("job_wall_expired".into()))?;
+        let wall_duration = chrono::Duration::from_std(
+            Duration::try_from_secs_f64(wall)
+                .map_err(|_| WorkerError("invalid_job_wall_bound".into()))?,
+        )
+        .map_err(|_| WorkerError("invalid_job_wall_bound".into()))?;
+        let wall_remaining = (started.with_timezone(&Utc) + wall_duration - Utc::now())
+            .to_std()
+            .map_err(|_| WorkerError("job_wall_expired".into()))?;
         let control = Control::default();
         let _cancel = control.guard();
         let permit = Arc::new(Semaphore::new(1))
@@ -387,5 +444,18 @@ mod tests {
             client.claim("attempt-b").await.unwrap_err().0,
             "worker_client_already_claimed"
         );
+    }
+    #[test]
+    fn approved_fractional_budgets_do_not_expand_to_default_limits() {
+        let mut snapshot = json!({"spec":{"ceilings":{"cpuSeconds":60.5,"memoryBytes":134217729,"wallSeconds":0.8},"maxAttempts":4},"startedAt":Utc::now().to_rfc3339()});
+        let limits = limits_for_claim(&snapshot).unwrap();
+        assert!(limits.address_space_bytes <= 134217729);
+        assert!((limits.lifetime_cpu_seconds + 1) * 2 * 4 <= 60);
+        assert!(limits.job_wall_ms <= 800 && limits.setup_wall_ms <= 800);
+        snapshot["spec"]["ceilings"]["cpuSeconds"] = json!(0.1);
+        assert!(limits_for_claim(&snapshot).is_err());
+        snapshot["spec"]["ceilings"]["cpuSeconds"] = json!(60);
+        snapshot["spec"]["ceilings"]["memoryBytes"] = json!(1024);
+        assert!(limits_for_claim(&snapshot).is_err());
     }
 }

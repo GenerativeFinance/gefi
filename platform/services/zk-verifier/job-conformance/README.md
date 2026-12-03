@@ -7,6 +7,13 @@ claim registers the exact attempt and fence. The adapter rejects binding drift,
 obtains128proof bytes through the active-attempt owner route, compares an
 independently supplied approved key, and invokes the existing native supervisor.
 No accepted statement encoding, policy resolver, database or ledger is replaced.
+Before native startup, the supported host profile derives page-rounded address
+limits and wall bounds from the approved claim. It conservatively divides the
+approved CPU ceiling over at most two resident contexts per allowed attempt;
+the kernel hard limit fits that share. Unsupported small budgets fail before
+startup. This static allocation is not a second cost/exposure ledger. Fractional
+wall budgets retain their bound. The verifier rechecks that configured native
+limits fit the current approved claim.
 
 Heartbeats renew the lease within its owner wall bound. Authority rejection or
 expired response cancels native execution. Results are checked against authority
