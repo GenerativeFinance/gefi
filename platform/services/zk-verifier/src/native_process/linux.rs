@@ -171,6 +171,9 @@ impl Supervisor {
             .cloned()
             .collect()
     }
+    pub fn is_busy(&self) -> bool {
+        self.shared.busy.load(Ordering::SeqCst)
+    }
     pub fn activity(&self) -> Value {
         self.shared.activity.lock().unwrap().clone()
     }
@@ -271,6 +274,10 @@ fn supervisor_loop(
         if failed && !shared.stop.load(Ordering::SeqCst) {
             *actor = Actor::spawn(binary, limits, shared.clone(), false).ok();
         }
+        // Cleanup/rekey has finished. Release admission before waking a caller
+        // that may immediately submit a recovery proof.
+        drop(job._native_permit);
+        drop(job._busy);
         let _ = job.result.send(result);
     }
     actor.take();
@@ -509,6 +516,7 @@ impl Actor {
             break false;
         };
         let mut descendants = Vec::new();
+        let mut group_reaped = false;
         // Group-scoped wait reaps adopted descendants. No unrelated child is
         // consumed. Admission is retained until cleanup completes.
         loop {
@@ -519,6 +527,7 @@ impl Actor {
                 continue;
             }
             if r < 0 && io::Error::last_os_error().raw_os_error() == Some(libc::ECHILD) {
+                group_reaped = true;
                 break;
             }
             if r < 0 && io::Error::last_os_error().kind() != io::ErrorKind::Interrupted {
@@ -526,7 +535,10 @@ impl Actor {
             }
             thread::sleep(Duration::from_millis(2));
         }
-        json!({"reaped":reaped,"pid":pid,"signal":if libc::WIFSIGNALED(status){Some(libc::WTERMSIG(status))}else{None},
+        if !reaped || !group_reaped {
+            self.shared.stop.store(true, Ordering::SeqCst);
+        }
+        json!({"reaped":reaped,"cleanupComplete":reaped&&group_reaped,"pid":pid,"signal":if libc::WIFSIGNALED(status){Some(libc::WTERMSIG(status))}else{None},
             "exitCode":if libc::WIFEXITED(status){Some(libc::WEXITSTATUS(status))}else{None},
             "userCpuSeconds":usage.ru_utime.tv_sec as f64+usage.ru_utime.tv_usec as f64/1e6,
             "systemCpuSeconds":usage.ru_stime.tv_sec as f64+usage.ru_stime.tv_usec as f64/1e6,

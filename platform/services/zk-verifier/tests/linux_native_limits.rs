@@ -57,6 +57,12 @@ mod linux {
     fn add(cases: &mut Vec<Value>, name: &str, observed: Value) {
         println!("LINUX_NATIVE_CASE {name} {}", observed);
         cases.push(json!({"name":name,"expectedOutcomeSatisfied":true,"observation":observed}));
+        if let Some(out) = std::env::var_os("GEFI_NATIVE_RESOURCE_EVIDENCE_DIR") {
+            let out = PathBuf::from(out);
+            std::fs::create_dir_all(&out).unwrap();
+            std::fs::write(out.join("progress.json"),serde_json::to_vec_pretty(&json!({
+                "sourceRevision":source(),"checkpointOnly":true,"requiredGateSatisfied":false,"completedCases":cases})).unwrap()).unwrap();
+        }
     }
     async fn wait_activity(native: &Supervisor, field: &str) -> Value {
         let end = Instant::now() + Duration::from_secs(3);
@@ -76,7 +82,7 @@ mod linux {
         let end = Instant::now() + Duration::from_secs(12);
         loop {
             if let Ok(key) = native.key() {
-                if &key != old {
+                if &key != old && !native.is_busy() {
                     return key;
                 }
             }
@@ -185,7 +191,8 @@ mod linux {
             let authority = Arc::new(Mutex::new(TrustedAdmission {
                 request_id: request["requestId"].as_str().unwrap().into(),
                 expected: request["expected"].clone(),
-                admission_expires_at: (Utc::now() + ChronoDuration::minutes(3)).to_rfc3339(),
+                admission_expires_at: (Utc::now() + ChronoDuration::minutes(3))
+                    .to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
                 active_key: Some(native.key().unwrap()),
             }));
             let broker_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -235,11 +242,12 @@ mod linux {
                     .unwrap()
             ));
             request["expected"]["key"] = self.native.key().unwrap();
-            request["deadlineAt"] =
-                json!((Utc::now() + ChronoDuration::milliseconds(deadline_ms)).to_rfc3339());
+            request["deadlineAt"] = json!((Utc::now() + ChronoDuration::milliseconds(deadline_ms))
+                .to_rfc3339_opts(chrono::SecondsFormat::Millis, true));
             let mut record = self.authority.lock().unwrap();
             record.expected = request["expected"].clone();
             record.active_key = Some(self.native.key().unwrap());
+            assert!(genuine::validate("Request",&request),"HTTP fixture must satisfy the accepted contract before native activity is expected");
             request
         }
         fn verify_task(&self, request: &Value) -> tokio::task::JoinHandle<(u16, Value)> {
@@ -355,6 +363,20 @@ mod linux {
                 .expect("Linux enforcement/native backend required"),
         );
         let proof = genuine(&native, &statement).await;
+        if let Some(out) = std::env::var_os("GEFI_NATIVE_RESOURCE_EVIDENCE_DIR") {
+            let out = PathBuf::from(out);
+            std::fs::create_dir_all(&out).unwrap();
+            std::fs::write(
+                out.join("proof.bin"),
+                STANDARD.decode(proof["bytes"].as_str().unwrap()).unwrap(),
+            )
+            .unwrap();
+            std::fs::write(
+                out.join("statement.bin"),
+                canonical_statement_bytes(&statement).unwrap(),
+            )
+            .unwrap();
+        }
         add(
             &mut cases,
             "genuine_native_positive_under_enforced_limits",

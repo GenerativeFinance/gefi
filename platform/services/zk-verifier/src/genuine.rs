@@ -511,11 +511,12 @@ impl Service {
         renewal.tick().await;
         let verified = loop {
             tokio::select! {
-                result=&mut work=>break result?,
+                biased;
                 _=&mut deadline=>{control.cancel(Cancellation::Deadline);return Err(Fault::Deadline);},
+                result=&mut work=>break result?,
                 _=renewal.tick()=>{
                     if let Err(error)=self.admit(request).await {
-                        control.cancel(Cancellation::LeaseLost);return Err(error);
+                        control.cancel(if error==Fault::Deadline {Cancellation::Deadline}else{Cancellation::LeaseLost});return Err(error);
                     }
                 }
             }
