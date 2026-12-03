@@ -40,6 +40,8 @@ pub struct WorkerClient {
     job: String,
     subject: String,
     registered: std::sync::Mutex<Option<ExecutionIdentity>>,
+    #[cfg(feature = "resource-conformance")]
+    genuine_work_fixture: bool,
 }
 struct StopOnDrop(Arc<Supervisor>);
 impl Drop for StopOnDrop {
@@ -100,6 +102,8 @@ impl WorkerClient {
             job,
             subject,
             registered: std::sync::Mutex::new(None),
+            #[cfg(feature = "resource-conformance")]
+            genuine_work_fixture: false,
         })
     }
     pub async fn command(&self, value: Value) -> Result<Value, WorkerError> {
@@ -166,6 +170,11 @@ impl WorkerClient {
         self.check(&identity, &snapshot)?;
         *self.registered.lock().unwrap() = Some(identity.clone());
         Ok((identity, snapshot))
+    }
+    /// Host-only bounded schedule, absent from the normal client build.
+    #[cfg(feature = "resource-conformance")]
+    pub fn enable_genuine_work_fixture(&mut self) {
+        self.genuine_work_fixture = true;
     }
     fn check(&self, identity: &ExecutionIdentity, snapshot: &Value) -> Result<(), WorkerError> {
         if self
@@ -273,11 +282,21 @@ impl WorkerClient {
             .acquire_owned()
             .await
             .map_err(|_| WorkerError("native_capacity_unavailable".into()))?;
-        let execution = supervisor.execute(
-            Operation::Verify {
+        let proof = json!({"encoding":"base64","bytes":STANDARD.encode(proof)});
+        #[cfg(feature = "resource-conformance")]
+        let operation = if self.genuine_work_fixture {
+            Operation::RepeatGenuine {
                 statement,
-                proof: json!({"encoding":"base64","bytes":STANDARD.encode(proof)}),
-            },
+                proof,
+                iterations: 512,
+            }
+        } else {
+            Operation::Verify { statement, proof }
+        };
+        #[cfg(not(feature = "resource-conformance"))]
+        let operation = Operation::Verify { statement, proof };
+        let execution = supervisor.execute(
+            operation,
             Instant::now() + wall_remaining,
             control.clone(),
             Some(permit),

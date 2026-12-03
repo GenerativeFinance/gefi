@@ -21,7 +21,7 @@ mod linux {
             .ok_or("private host config required")?;
         let config: Value = serde_json::from_slice(&std::fs::read(path)?)?;
         let text = |name: &str| config[name].as_str().ok_or("invalid host config");
-        let client = WorkerClient::new(
+        let mut client = WorkerClient::new(
             text("origin")?,
             text("token")?.into(),
             text("tenant")?.into(),
@@ -29,18 +29,18 @@ mod linux {
             text("job")?.into(),
             text("subject")?.into(),
         )?;
+        let repeat_work = config["repeatWork"] == true;
+        if repeat_work {
+            client.enable_genuine_work_fixture();
+        }
         let (identity, claim) = client.claim(text("attempt")?).await?;
         client
             .command(json!({"command":"advance","fence":identity.fence,"stage":"proving"}))
             .await?;
         let backend = Path::new(text("backend")?);
         let supervisor = Arc::new(
-            if config["held"] == true {
-                Supervisor::start_with_held_verify_response(backend, Limits::default())
-            } else {
-                Supervisor::start(backend, Limits::default())
-            }
-            .map_err(|_| "required native supervisor unavailable")?,
+            Supervisor::start(backend, Limits::default())
+                .map_err(|_| "required native supervisor unavailable")?,
         );
         let key = supervisor.key().map_err(|_| "native key unavailable")?;
         let statement = config["statement"].clone();
@@ -69,7 +69,13 @@ mod linux {
         let monitor = tokio::spawn(async move {
             loop {
                 let value = observed.activity();
-                if value["nativeFinished"] == true {
+                if (repeat_work
+                    && value["nativeCallInProgress"] == true
+                    && value["genuineProofsCompleted"]
+                        .as_u64()
+                        .is_some_and(|n| n >= 1))
+                    || (!repeat_work && value["nativeFinished"] == true)
+                {
                     emit(json!({"event":"native_observed","execution":binding,"activity":value}));
                     break;
                 }

@@ -99,6 +99,12 @@ pub enum Operation {
     Probe {
         name: String,
     },
+    #[cfg(feature = "resource-conformance")]
+    RepeatGenuine {
+        statement: Value,
+        proof: Value,
+        iterations: u16,
+    },
 }
 
 #[cfg(target_os = "linux")]

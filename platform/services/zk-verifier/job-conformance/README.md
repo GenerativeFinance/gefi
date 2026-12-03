@@ -33,9 +33,14 @@ exposure reference survive recovery. The reference tests opaque retention, not
 actual private-ledger disclosure; production job-to-ledger binding remains an
 owner activation requirement.
 
-Negative schedules use a feature-only worker that holds an **actual genuine
-native verification result**. Reports retain nativeStarted/nativeFinished and
-nativeVerified; they do not claim the relation naturally exhausts a lease.
+Negative schedules use a feature-only bounded workload: verify the admitted
+proof, then repeatedly generate and verify actual native proofs under the same
+approved statement/key, at most512iterations and the existing OS/wall bounds.
+The controller waits for a completed extra real proof and another call in
+progress before cancellation, authority loss or SIGKILL. Reports retain real
+progress counts and nativeStarted:true/nativeFinished:false. This is an explicit
+test workload, not natural single-proof latency. Existing held-result HTTP gates
+remain unchanged and separately cover late verdict rejection.
 Fresh successful recovery uses a separately built normal executable. The fixture
 example and held binary are excluded from the normal distribution profile.
 
