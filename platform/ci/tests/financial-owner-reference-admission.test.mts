@@ -154,3 +154,23 @@ test("allows only the registered controlled outcome when result units are unavai
   duplicate.observed!.errorCode = "REPLACED";
   assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/);
 });
+
+test("binds treasury to root money units and complete archived observations", () => {
+  const report = envelope();
+  const treasury = validateOwnerReferenceReport(report, source).find(profile => profile.profile === "treasury-2026-12-03")!;
+  assert.equal(treasury.observations.length, 19);
+  assert.equal(Object.values(treasury.metrics).reduce((sum, metric) => sum + metric.matched, 0), 54);
+
+  const feasible = treasury.observations.find(row => row.id === "feasible-leap-sweep")!;
+  feasible.observed!.minorDigits = 3;
+  assert.throws(() => validateOwnerReferenceReport(report, source), /numerical_unit_mismatch/);
+  feasible.observed!.minorDigits = 2;
+  const [scenario] = feasible.observed!.scenarios as Record<string, unknown>[];
+  scenario.closingAssetsMinor = 42;
+  assert.throws(() => validateOwnerReferenceReport(report, source), /complete_observations_mismatch/);
+  scenario.closingAssetsMinor = "42";
+
+  const blocked = treasury.observations.find(row => row.id === "proof-required-blocked")!;
+  blocked.observed!.computationStatus = "passed";
+  assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/);
+});

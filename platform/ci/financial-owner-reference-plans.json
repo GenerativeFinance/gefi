@@ -648,5 +648,159 @@
       "algorithmVersion": "reserving-1.0.1",
       "unitlessOutcomes": {}
     }
+  },
+  {
+    "id": "treasury-2026-12-03",
+    "modelDefinitionId": "model-lp-treasury-cash-management",
+    "producer": "gefi_quant.lp_treasury.lp_treasury",
+    "fixtureSha256": "73d81992a3c160c95f8974b4fa9ba78e3b0367952b7f6c8c1a067e727a0b7554",
+    "protocolDigest": "d547cf140e1ce1157d9982d269c71592fed06ee375f1bd04f3827c5053ecd234",
+    "population": [
+      "aggregate-money-overflow",
+      "bank-outage-preserves-liability",
+      "counterparty-cap-rejects",
+      "delayed-distribution",
+      "feasible-leap-sweep",
+      "floor-rejects-sweep",
+      "ineligible-instrument",
+      "invalid-calendar-date",
+      "invalid-overcalled-commitment",
+      "locked-before-maturity",
+      "no-double-allocation",
+      "proof-required-blocked",
+      "proposal-forecast-truncated",
+      "reserve-unscheduled-commitment",
+      "reserved-before-settlement",
+      "restricted-is-not-cash",
+      "same-day-calls-first",
+      "same-day-receipts-first",
+      "zero-cash-no-obligation"
+    ],
+    "metrics": {
+      "acceptedProposalIds": {
+        "unit": "ordered feasible proposal IDs",
+        "denominator": 6
+      },
+      "proposalDecisions.0.accepted": {
+        "unit": "proposal feasibility flag",
+        "denominator": 1
+      },
+      "proposalDecisions.1.accepted": {
+        "unit": "proposal feasibility flag",
+        "denominator": 1
+      },
+      "proposalDecisions.0.reasons.0.code": {
+        "unit": "proposal rejection code",
+        "denominator": 2
+      },
+      "proposalDecisions.0.reasons.0.codes": {
+        "unit": "scenario constraint codes",
+        "denominator": 1
+      },
+      "scenarios.0.closingAssetsMinor": {
+        "unit": "USD minor units",
+        "denominator": 14
+      },
+      "scenarios.0.periods.0.accounts.cash.reservedMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "scenarios.0.periods.1.accounts.cash.freeMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "scenarios.0.periods.1.accounts.cash.reservedMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "scenarios.0.periods.1.counterpartyExposureMinor.bank": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "scenarios.0.commitments.0.paidMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "scenarios.0.commitments.0.payableMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "scenarios.0.commitments.0.remainingUncalledMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "scenarios.0.forecastCoverage.reservedForUnforecastCallsMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "scenarios.0.maximumCallFundingGapMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "scenarios.0.firstUnmetObligation.gapMinor": {
+        "unit": "USD minor units",
+        "denominator": 5
+      },
+      "scenarios.0.firstUnmetObligation": {
+        "unit": "missed obligation or null",
+        "denominator": 1
+      },
+      "scenarios.0.feasible": {
+        "unit": "scenario feasibility flag",
+        "denominator": 5
+      },
+      "weightedScenarioShortfallShare": {
+        "unit": "supplied-scenario rational weight share",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 3
+      },
+      "computationStatus": {
+        "unit": "tagged treasury outcome",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "5aef585ffb6237441683696c2e710cda01db4397e5b310c2f680c5efb586f9e0",
+    "completeObservationsSha256": "c8ab6839c3100197b3751c0db7f3b54deb33a782f8205705656df8ed9d87a43c",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M90",
+      "algorithmVersion": "lp-treasury-1.0.0",
+      "unitlessOutcomes": {
+        "invalid-overcalled-commitment": {
+          "errorCode": "CALLS_EXCEED_COMMITMENT",
+          "field": "calls"
+        },
+        "invalid-calendar-date": {
+          "errorCode": "INVALID_DATE",
+          "field": "dueDate"
+        },
+        "aggregate-money-overflow": {
+          "errorCode": "AMOUNT_RANGE",
+          "field": "amountMinor"
+        },
+        "proof-required-blocked": {
+          "model": "GF-M90",
+          "modelVersion": "lp-treasury-1.0.0",
+          "configurationSha256": "a21c30b4b8962773ffe2b9e867181b95f4f0a7eec3b8d740350a3b621fe28551",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
   }
 ]
