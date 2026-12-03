@@ -65,6 +65,17 @@ class DatedAccretionTests(unittest.TestCase):
         self.assertEqual(fraction(p["proFormaEps"]),Fraction(59,1505))
         self.assertEqual([s["days"] for s in p["segments"]],[28,1])
 
+    def test_two_intraperiod_splits_compose_without_losing_the_acquired_cohort(self):
+        c=config()
+        c["splitEvents"]=[{"date":"2026-01-10","numerator":2,"denominator":1},{"date":"2026-01-20","numerator":1,"denominator":2}]
+        r=accretion_dilution_dated_forecast(c)
+        p=r["periods"][0]
+        self.assertEqual(fraction(p["weightedStandaloneBuyerUnits"]),Fraction(4100,31))
+        self.assertEqual(fraction(p["weightedAverageUnits"]),Fraction(4200,31))
+        self.assertEqual(fraction(p["proFormaEps"]),Fraction(5,168))
+        self.assertEqual(fraction(p["closingSplitFactor"]),1)
+        self.assertEqual(fraction(r["periods"][1]["weightedAverageUnits"]),105)
+
     def test_boundary_splits_match_existing_contract_and_do_not_apply_twice(self):
         for events in ([],[{"date":"2026-01-01","numerator":2,"denominator":1}],[{"date":"2026-02-01","numerator":2,"denominator":3}]):
             c = config()
