@@ -8,6 +8,7 @@ import { postgresRepository } from '../src/repository';
 import { createApp } from '../../../apps/api/src/index';
 import type { ApiSecurity } from '../../../apps/api/src/authorization';
 import type { BillingProvider, BillingOptions, BillingReceipt, VerifiedBillingEvent } from '../../../apps/api/src/billing';
+import { createStripeCheckoutAdapter } from '../../../apps/api/src/stripe-checkout.js';
 import { verifyBillingSignature } from '../../../apps/api/src/billing-signature';
 const url = process.env.TEST_BILLING_DATABASE_URL, restore = process.env.RESTORE_BILLING_DATABASE_URL;
 const org = randomUUID(), other = randomUUID(), adminId = randomUUID(), viewerId = randomUUID();
@@ -142,6 +143,63 @@ describe.skipIf(!url || !!restore)('durable billing and entitlement reconciliati
             expect((await checkout(f, point)).sessionId).toBeTruthy();
             expect([...f.provider.calls.values()]).toEqual([1]);
         });
+    it('reconciles a lost Stripe HTTP acknowledgement through the canonical PostgreSQL operation', async () => {
+        const f = await fixture();
+        const price = { id: 'price_pro', product: 'prod_model', currency: 'usd', unit_amount: 2900, livemode: false,
+            type: 'recurring', billing_scheme: 'per_unit', active: true };
+        let external: Record<string, unknown> | undefined;
+        let creates = 0;
+        const http: typeof fetch = async (input, options) => {
+            const url = new URL(String(input));
+            expect(url.origin).toBe('https://api.stripe.com');
+            expect(new Headers(options?.headers).get('Stripe-Account')).toBe('acct_fixture');
+            if (url.pathname === '/v1/prices/price_pro') return Response.json(price);
+            if (options?.method === 'POST') {
+                creates++;
+                const body = options.body as URLSearchParams;
+                const operationId = body.get('metadata[gefi_operation_id]');
+                external = { id: 'cs_test_durable', customer: 'cus_tenant', livemode: false, mode: 'subscription',
+                    url: 'https://checkout.stripe.com/c/pay/cs_test_durable', client_reference_id: `billing:${operationId}`,
+                    metadata: { gefi_operation_id: operationId, gefi_organization_id: org } };
+                throw new Error('fixture: acknowledgement lost after provider accepted the session');
+            }
+            if (url.pathname === '/v1/checkout/sessions') {
+                expect(url.searchParams.get('customer')).toBe('cus_tenant');
+                return Response.json({ has_more: false, data: [external] });
+            }
+            expect(url.pathname).toBe('/v1/checkout/sessions/cs_test_durable/line_items');
+            return Response.json({ has_more: false, data: [{ quantity: 1, price }] });
+        };
+        const over = (repository: typeof repo) => {
+            const checkout = createStripeCheckoutAdapter({
+                testKey: 'sk_test_fixture', successUrl: 'https://example.test/done', cancelUrl: 'https://example.test/cancel', fetch: http,
+                resolveBinding: key => repository.transaction(org, async state => {
+                    const op = state.billingOperations.find(row => key === `billing:${row.id}`);
+                    if (!op || op.snapshot.mode !== 'test') return;
+                    return { operationId: op.id, organizationId: op.organizationId, customerId: 'cus_tenant',
+                        accountId: String(op.snapshot.accountId), priceId: String(op.snapshot.priceId),
+                        providerProductId: String(op.snapshot.providerProductId), currency: String(op.snapshot.currency),
+                        unitAmount: Number(op.snapshot.unitAmount), createdAt: Math.floor(op.createdAt.getTime() / 1000) };
+                }),
+            });
+            return f.instance(repository, { provider: { ...checkout, observe: event => f.provider.observe(event) } });
+        };
+        const key = 'stripe-lost-fixture';
+        const first = await request(over(repo), '/billing/checkout', 'POST', { productId: f.product }, key);
+        expect(first.status).toBe(202);
+        const pending = await first.json();
+        expect(pending.state).toBe('uncertain');
+        const otherRepository = postgresRepository(url!);
+        try {
+            const second = await request(over(otherRepository), '/billing/checkout', 'POST', { productId: f.product }, key);
+            expect(second.status).toBe(200);
+            expect(await second.json()).toMatchObject({ operationId: pending.operationId, sessionId: 'cs_test_durable' });
+            expect(creates).toBe(1);
+            expect(await licenses(f)).toEqual([]);
+        } finally {
+            await otherRepository.close();
+        }
+    });
     it('rejects invalid, expired and mutated webhook signatures before any accepted state', async () => {
         const f = await fixture(), op = await checkout(f), body = eventBody(f, 'evt_invalid', op.operationId), now = Math.floor(f.clock() / 1000);
         expect((await signed(f.instance(), body, now, 't=1,v1=bad')).status).toBe(403);
