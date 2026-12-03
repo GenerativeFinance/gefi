@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FinancialJourney } from "@/components/m8/financial-journey";
 export const metadata = {"title": "Reports \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
@@ -14,6 +15,7 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
 <div className="acts"><button disabled title="Prototype only — this action is not connected" className="btn p" type="button"><Icon name="plus" size={14} />New report</button></div>
 </div>
 
+<p><Link className="btn" href="/reports/cash-receipt">Inspect a local cash receipt</Link></p>
 <FinancialJourney view="reports" runId={value("run")} modelId={value("model")} source={value("source")} />
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <div className="tw"><table className="tbl">
