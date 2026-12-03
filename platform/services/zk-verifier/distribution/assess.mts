@@ -8,6 +8,7 @@ if(!contractsArg||!outArg||!python)throw new Error('contracts checkout, evidence
 const contracts=resolve(contractsArg),out=resolve(outArg);
 const source=execFileSync('git',['rev-parse','HEAD'],{cwd:contracts,encoding:'utf8'}).trim();
 if(source!=='4e29ade5200b4ac1ec609635ce3b775d53eca13f')throw new Error('owner contract source mismatch');
+if(execFileSync('git',['status','--porcelain','--','platform/packages/schemas/src/domain'],{cwd:contracts,encoding:'utf8'}).trim())throw new Error('owner contract source modified');
 const {ComponentInventory,assessDistribution}=await import(pathToFileURL(join(contracts,'platform/packages/schemas/src/domain/components.ts')).href);
 const inventory=ComponentInventory.parse(JSON.parse(readFileSync(join(out,'inventory.json'),'utf8')));
 const reader={async scan(){
