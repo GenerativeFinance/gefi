@@ -38,7 +38,7 @@ def counts(total, passed, failed=0, skipped=0):
 
 
 def valid_counts(value):
-    return (all(type(value.get(k)) is int and value[k] >= 0 for k in ("collected", "passed", "failed", "skipped"))
+    return (isinstance(value, dict) and all(type(value.get(k)) is int and value[k] >= 0 for k in ("collected", "passed", "failed", "skipped"))
             and value["collected"] == value["passed"] + value["failed"] + value["skipped"]
             and value["collected"] > 0 and value["passed"] > 0 and value["failed"] == 0
             and value["skipped"] == 0)
@@ -137,14 +137,23 @@ def typescript():
 def python_tests():
     sys.path.insert(0, str(ROOT / "ci"))
     sys.path.insert(0, str(ROOT / "services/contracts"))
-    suite = unittest.TestSuite([unittest.defaultTestLoader.discover(str(ROOT / "ci/tests")), unittest.defaultTestLoader.discover(str(ROOT / "services/contracts/tests"), top_level_dir=str(ROOT / "services/contracts/tests"))])
-    federation = ROOT / "services/fl-coordinator"
-    suite.addTests(unittest.defaultTestLoader.discover(str(federation), pattern="test_simulation_boundary.py", top_level_dir=str(federation)))
-    result = unittest.TextTestRunner(verbosity=2).run(suite)
-    failures = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
-    skipped = len(result.skipped) + len(result.expectedFailures)
-    value = counts(result.testsRun, result.testsRun - failures - skipped, failures, skipped)
-    return write_report("python", [{"name": "python-contract-and-runner-tests", "status": test_status(0 if result.wasSuccessful() else 1, value), "counts": value}])
+    groups = (
+        ("python-ci-tests", ROOT / "ci/tests", "test_*.py"),
+        ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
+        ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
+    )
+    checks = []
+    for name, folder, pattern in groups:
+        if not folder.is_dir():
+            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0)})
+            continue
+        suite = unittest.TestLoader().discover(str(folder), pattern=pattern, top_level_dir=str(folder))
+        result = unittest.TextTestRunner(verbosity=2).run(suite)
+        failures = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
+        skipped = len(result.skipped) + len(result.expectedFailures)
+        value = counts(result.testsRun, result.testsRun - failures - skipped, failures, skipped)
+        checks.append({"name": name, "status": test_status(0 if result.wasSuccessful() else 1, value), "counts": value})
+    return write_report("python", checks)
 
 
 def rust():
