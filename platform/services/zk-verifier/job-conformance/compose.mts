@@ -8,8 +8,8 @@ import {readFileSync,writeFileSync,existsSync,unlinkSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createInterface} from 'node:readline';
-const [ownerArg,driverArg,normalArg,heldArg,outArg,source]=process.argv.slice(2);
-const owner=resolve(ownerArg),driver=resolve(driverArg),normal=resolve(normalArg),held=resolve(heldArg),out=resolve(outArg);
+const [ownerArg,driverArg,normalArg,fixtureArg,outArg,source]=process.argv.slice(2);
+const owner=resolve(ownerArg),driver=resolve(driverArg),normal=resolve(normalArg),fixture=resolve(fixtureArg),out=resolve(outArg);
 const ownerSource=execFileSync('git',['rev-parse','HEAD'],{cwd:owner,encoding:'utf8'}).trim();
 if(ownerSource!=='316b4cd6b93c0a2a349a26e3b7bbb1c77b8be095')throw new Error('owner bridge source mismatch');
 if(execFileSync('git',['status','--porcelain','--','platform/apps/api/src','platform/packages/db','platform/packages/schemas/src'],{cwd:owner,encoding:'utf8'}).trim())throw new Error('owner source modified');
@@ -52,8 +52,8 @@ async function api(job:string,command:any,credential=token){
   return{status:response.status,body:await response.json()};
 }
 async function expectedApi(job:string,command:any,status:number,error?:string,credential=token){const response=await api(job,command,credential);assert.equal(response.status,status,JSON.stringify(response));if(error)assert.equal(response.body.error,error);return response.body;}
-async function launch(job:string,attempt:string,useHeld:boolean,statement:any){
-  const config={origin:`http://127.0.0.1:${server.address().port}/`,token,tenant:org,project:scope.projectId,job,attempt,subject,backend:useHeld?held:normal,held:useHeld,statement};
+async function launch(job:string,attempt:string,useGenuineWork:boolean,statement:any){
+  const config={origin:`http://127.0.0.1:${server.address().port}/`,token,tenant:org,project:scope.projectId,job,attempt,subject,backend:useGenuineWork?fixture:normal,repeatWork:useGenuineWork,statement};
   const path=join(out,attempt+'.host-config.json');writeFileSync(path,JSON.stringify(config),{mode:0o600});
   const child=spawn(driver,[path],{stdio:['pipe','pipe','pipe']});activeChild=child;
   const exit=once(child,'exit');const events:any[]=[];let stderr='';let closed=false;child.on('close',()=>{closed=true;});
@@ -117,7 +117,7 @@ try{
   await attempt('probe-attempt','probe-run',null);await jobs.admit(spec('capacity-probe','probe-run'));
   await expectedApi('cancel-job',{command:'claim',attemptId:'cancel-attempt'},401,'worker_unauthorized','wrong');add('worker_credential_rejected',{status:401});
   const cancel=await launch('cancel-job','cancel-attempt',true,statement);await admitProof(cancel,'cancel-job','cancel-run');
-  await cancel.event('native_observed');await expectedApi('cancel-job',{command:'heartbeat',fence:cancel.fence},409,'stale_worker_lease','d'.repeat(64));
+  const cancelActivity=(await cancel.event('native_observed')).activity;assert.equal(cancelActivity.nativeFinished,false);assert.equal(cancelActivity.nativeCallInProgress,true);assert.ok(cancelActivity.genuineProofsCompleted>=1);await expectedApi('cancel-job',{command:'heartbeat',fence:cancel.fence},409,'stale_worker_lease','d'.repeat(64));
   await jobs.cancel(scope,'cancel-job');await expectedApi('cancel-job',{command:'acknowledge_cancel',fence:cancel.fence,stopped:true},422,'invalid_worker_command');
   await expectedApi('cancel-job',{command:'acknowledge_cancel',fence:cancel.fence},409,'worker_stop_unconfirmed');
   await expectedApi('capacity-probe',{command:'claim',attemptId:'probe-attempt'},409,'capacity_reserved');
@@ -125,11 +125,11 @@ try{
   const acceptedCancel=await expectedApi('cancel-job',{command:'acknowledge_cancel',fence:cancel.fence},200);assert.equal(acceptedCancel.stage,'canceled');
   add('genuine_cancellation_capacity_and_trusted_reap',{execution:canceled.execution,capacityRetainedUntilTrustedStop:true,nativeVerifiedBeforeCancellation:cancel.events.find((e:any)=>e.event==='native_observed').activity.nativeVerified});
   references.set('lease-job',['controlled-owner-exposure-reference']);await attempt('lease-a','lease-run',null);await jobs.admit(spec('lease-job','lease-run'));
-  const a=await launch('lease-job','lease-a',true,statement);await admitProof(a,'lease-job','lease-run');await a.event('native_observed');allowLease=false;
+  const a=await launch('lease-job','lease-a',true,statement);await admitProof(a,'lease-job','lease-run');const leaseActivity=(await a.event('native_observed')).activity;assert.equal(leaseActivity.nativeFinished,false);assert.ok(leaseActivity.genuineProofsCompleted>=1);allowLease=false;
   const lost=await finish(a,false);assert.equal(lost.outcome.numericResult,null);assert.ok(lost.outcome.authorityFailure);await expireAndRecover(a,lost);references.clear();
   add('genuine_lease_authority_loss',{execution:lost.execution,authorityFailure:lost.outcome.authorityFailure});
   await attempt('lease-b','lease-run','lease-a');const b=await launch('lease-job','lease-b',true,statement);assert.notDeepEqual(b.prepared.key,a.prepared.key);await admitProof(b,'lease-job','lease-run');
-  const active=await b.event('native_observed');process.kill(active.activity.pid,'SIGKILL');const dead=await finish(b,false);
+  const active=await b.event('native_observed');assert.equal(active.activity.nativeFinished,false);assert.equal(active.activity.nativeCallInProgress,true);assert.ok(active.activity.genuineProofsCompleted>=1);process.kill(active.activity.pid,'SIGKILL');const dead=await finish(b,false);
   assert.equal(dead.outcome.numericResult,null);assert.ok(dead.outcome.observations.some((x:any)=>x.exit?.signal===9&&x.exit?.reaped));
   await expireAndRecover(b,dead);add('actual_native_child_sigkill',{execution:dead.execution,pid:active.activity.pid,reaped:true,freshReplacementKey:dead.outcome.observations.filter((x:any)=>x.event==='worker_ready').at(-1)?.key});
   await attempt('lease-c','lease-run','lease-b');const c=await launch('lease-job','lease-c',false,statement);assert.notDeepEqual(c.prepared.key,b.prepared.key);
@@ -148,10 +148,10 @@ try{
   assert.equal(storedCompletion.completed_receipt_id,scope.projectId+':'+receipt.id);assert.equal(storedCompletion.current_attempt_id,scope.projectId+':lease-d');assert.equal(storedCompletion.worker_subject,null);
   add('newly_authorized_genuine_recovery_and_receipt_completion',{execution:success.execution,numericResult:success.outcome.numericResult,completedReceipt:receipt,persistedCompletion:storedCompletion,snapshot:complete});
   const migrations=await admin`select id,hash from drizzle.__drizzle_migrations order by id`;assert.equal(migrations.length,15);
-  const report={status:'passed',sourceRevision:source,ownerSourceRevision:ownerSource,skipped:0,cases,executions,migrations,normalBinarySha256:hash(readFileSync(normal)),heldFixtureBinarySha256:hash(readFileSync(held)),driverSha256:hash(readFileSync(driver)),runtime:{node:process.versions.node,postgres:(await admin`show server_version`)[0].server_version},
+  const report={status:'passed',sourceRevision:source,ownerSourceRevision:ownerSource,skipped:0,cases,executions,migrations,normalBinarySha256:hash(readFileSync(normal)),genuineWorkFixtureBinarySha256:hash(readFileSync(fixture)),driverSha256:hash(readFileSync(driver)),runtime:{node:process.versions.node,postgres:(await admin`show server_version`)[0].server_version},
     measurementScopes:{addressSpace:'Per-process virtual limit, not observed RSS',rss:'Actual resident-key process VmHWM, carried conservatively across attempts',cpu:'wait4 lifetime user/system observations include resident setup and prior operations; per-job CPU remains null',costMicros:null},
     limitations:['Controlled localhost deployment and configured public worker credentials/storage/grants; not production provisioning or remote attestation.',
-      'Failure schedules hold an actual genuine native verification result; they do not assert the proof circuit naturally consumes the entire lease.',
+      'Failure schedules repeat bounded genuine native prove/verify calls; progress requires a completed extra real proof and another native call in progress. This is a test workload, not a claim about natural single-proof latency.',
       'The retained exposure reference comes from a controlled owner resolver. Actual privacy ledger binding/disclosure is not executed by this gate.',
       'Private Packet transport, validated privacy sampler, financial application approval and payment remain unavailable.'],verificationScope:'numeric_statement_only',applicationBinding:'not_proven'};
   writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({sourceRevision:source,status:'passed',cases:cases.length,attemptExecutions:executions.length,skipped:0}));

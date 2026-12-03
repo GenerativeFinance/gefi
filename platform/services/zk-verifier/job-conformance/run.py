@@ -12,14 +12,14 @@ HERE=Path(__file__).resolve().parent
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    for name in ['owner','driver','normal','held','node','tsx','out']:p.add_argument('--'+name,type=Path,required=True)
+    for name in ['owner','driver','normal','fixture','node','tsx','out']:p.add_argument('--'+name,type=Path,required=True)
     args=p.parse_args();args.out.mkdir(parents=True,exist_ok=False)
     if platform.system()!='Linux' or sys.maxsize<=2**32:
         (args.out/'capability.json').write_text(json.dumps({'status':'blocked','requiredGateSatisfied':False,'reason':'64-bit Linux native enforcement unavailable'})+'\n');return 2
     root=Path(subprocess.check_output(['git','rev-parse','--show-toplevel'],cwd=HERE,text=True).strip())
     source=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
     if subprocess.check_output(['git','status','--porcelain','--','platform/services/zk-verifier'],cwd=root,text=True).strip():raise RuntimeError('commit service source before retaining evidence')
-    command=[str(args.node.resolve()),'--import',str(args.tsx.resolve()),str(HERE/'compose.mts'),str(args.owner.resolve()),str(args.driver.resolve()),str(args.normal.resolve()),str(args.held.resolve()),str(args.out.resolve()),source]
+    command=[str(args.node.resolve()),'--import',str(args.tsx.resolve()),str(HERE/'compose.mts'),str(args.owner.resolve()),str(args.driver.resolve()),str(args.normal.resolve()),str(args.fixture.resolve()),str(args.out.resolve()),source]
     result=subprocess.run(command,cwd=root,env=os.environ.copy(),capture_output=True,text=True,timeout=180)
     (args.out/'execution.stdout.txt').write_text(result.stdout);(args.out/'execution.stderr.txt').write_text(result.stderr)
     if result.returncode:print(result.stderr[-10000:],file=sys.stderr);return 1

@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: durable-native-job-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   composed-worker:
     runs-on: ubuntu-24.04
@@ -42,19 +45,19 @@ jobs:
           corepack enable
           corepack prepare pnpm@10.33.3 --activate
           pnpm --dir _owner-worker/platform install --frozen-lockfile --ignore-scripts
-      - name: Normal worker and explicit held-result fixture
+      - name: Normal worker and bounded genuine-work fixture
         run: |
           cargo +1.91.1 build --release --locked --manifest-path platform/services/zk-verifier/Cargo.toml --bin gefi-zk-verifier
           cp platform/services/zk-verifier/target/release/gefi-zk-verifier "$RUNNER_TEMP/normal-worker"
           cargo +1.91.1 build --release --locked --manifest-path platform/services/zk-verifier/Cargo.toml --features resource-conformance --bin gefi-zk-verifier --example durable-job-worker
-          cp platform/services/zk-verifier/target/release/gefi-zk-verifier "$RUNNER_TEMP/held-worker"
+          cp platform/services/zk-verifier/target/release/gefi-zk-verifier "$RUNNER_TEMP/genuine-work-worker"
       - name: Actual fenced native executions and durable recovery
         env:
           GEFI_DURABLE_NATIVE_DATABASE: postgres://gefi:public-fixture-only@127.0.0.1:5432/gefi_durable_native_test
         run: >-
           python3 platform/services/zk-verifier/job-conformance/run.py --owner _owner-worker
           --driver platform/services/zk-verifier/target/release/examples/durable-job-worker
-          --normal "$RUNNER_TEMP/normal-worker" --held "$RUNNER_TEMP/held-worker"
+          --normal "$RUNNER_TEMP/normal-worker" --fixture "$RUNNER_TEMP/genuine-work-worker"
           --node "$(command -v node)" --tsx _owner-worker/platform/apps/api/node_modules/tsx/dist/loader.mjs
           --out "$RUNNER_TEMP/durable-native-evidence"
       - name: Preserve actual public observations and earlier attempts
