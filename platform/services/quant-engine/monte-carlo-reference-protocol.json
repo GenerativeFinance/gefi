@@ -1,0 +1,26 @@
+{
+  "scope": "partial_analytic_reference_not_full_GF_M88",
+  "protocolVersion": "mc-reference-1.0.0",
+  "frozenBeforeSampling": true,
+  "seed": "42",
+  "stream": "54",
+  "paths": 8192,
+  "stepDays": 365,
+  "steps": 1,
+  "initialLevel": 100,
+  "annualArithmeticDriftPpm": 50000,
+  "annualVolatilityPpm": 200000,
+  "criteria": {
+    "meanAbsoluteError": "<= 5 * analytic_mean_standard_error + 1e-10",
+    "secondMomentAbsoluteError": "<= 5 * analytic_second_moment_standard_error + 1e-8",
+    "replay": "exact same-environment outputs",
+    "pcg32Golden": "official seed42 stream54 first six uint32",
+    "covarianceInvalid": "reject non-PSD, nonsymmetric or nonunit diagonal"
+  },
+  "limits": [
+    "synthetic_index_process_only",
+    "not_learned_generative_training",
+    "not_calibrated_market_forecast",
+    "full_GF_M88_not_run"
+  ]
+}

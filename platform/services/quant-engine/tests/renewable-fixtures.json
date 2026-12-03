@@ -1,0 +1,300 @@
+{
+  "cases": [
+    {
+      "id": "leap-outage-curtailment-mixed-price",
+      "input": {
+        "project": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "100000",
+          "reserveCashMinor": "0",
+          "periodDays": 366,
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "0",
+              "openingPrincipalMinor": "0",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "up_to_commitment",
+              "prepayAllowed": false,
+              "maturityDate": "2025-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/360",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 0
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2024-01-01",
+              "endExclusive": "2025-01-01",
+              "phase": "construction",
+              "revenueMinor": "0",
+              "cashOperatingCostMinor": "0",
+              "taxPaidMinor": "0",
+              "workingCapitalIncreaseMinor": "0",
+              "maintenanceCapexMinor": "0",
+              "constructionCapexMinor": "0",
+              "equityContributionMinor": "0",
+              "permittedDistributionMinorMax": "0",
+              "debtActions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "0",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ],
+          "cfadsDefinition": "revenue_minus_cash_opex_tax_wc_maintenance_capex",
+          "dscrDefinition": "cfads_over_due_interest_and_mandatory_principal_excludes_fees_sweep",
+          "llcrDefinition": "portfolio_operation_cfads_to_latest_current_loan_maturity_over_drawn_principal",
+          "reservePolicy": "available_for_mandatory_service_refill_before_distributions",
+          "dscrMinimumPpm": 1200000,
+          "llcrMinimumPpm": 1200000,
+          "loanDiscountRatePpmPerPeriod": 0
+        },
+        "capacityMilliMw": 1000,
+        "commercialOperationDate": "2024-01-01",
+        "annualDegradationPpm": 100000,
+        "intervals": [
+          {
+            "capacityFactorPpm": 500000,
+            "outageHours": 24,
+            "curtailmentPpm": 100000,
+            "contractSharePpm": 500000,
+            "contractPriceMinorPerMwh": "10",
+            "merchantPriceMinorPerMwh": "-2",
+            "realizedCreditCashMinor": "100"
+          }
+        ],
+        "resourcePolicy": "supplied_capacity_factor_scenario_no_exceedance_probability"
+      },
+      "expected": {
+        "generation": [
+          {
+            "activeHours": 8784,
+            "generationMwh": {
+              "numerator": "3942",
+              "denominator": "1"
+            },
+            "electricitySettlementMinor": "15768",
+            "realizedCreditCashMinor": "100",
+            "generationEnvelopeExcessMwh": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative-merchant-price",
+      "input": {
+        "project": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "100000",
+          "reserveCashMinor": "0",
+          "periodDays": 366,
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "0",
+              "openingPrincipalMinor": "0",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "up_to_commitment",
+              "prepayAllowed": false,
+              "maturityDate": "2025-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/360",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 0
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2024-01-01",
+              "endExclusive": "2025-01-01",
+              "phase": "construction",
+              "revenueMinor": "0",
+              "cashOperatingCostMinor": "0",
+              "taxPaidMinor": "0",
+              "workingCapitalIncreaseMinor": "0",
+              "maintenanceCapexMinor": "0",
+              "constructionCapexMinor": "0",
+              "equityContributionMinor": "0",
+              "permittedDistributionMinorMax": "0",
+              "debtActions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "0",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ],
+          "cfadsDefinition": "revenue_minus_cash_opex_tax_wc_maintenance_capex",
+          "dscrDefinition": "cfads_over_due_interest_and_mandatory_principal_excludes_fees_sweep",
+          "llcrDefinition": "portfolio_operation_cfads_to_latest_current_loan_maturity_over_drawn_principal",
+          "reservePolicy": "available_for_mandatory_service_refill_before_distributions",
+          "dscrMinimumPpm": 1200000,
+          "llcrMinimumPpm": 1200000,
+          "loanDiscountRatePpmPerPeriod": 0
+        },
+        "capacityMilliMw": 1000,
+        "commercialOperationDate": "2024-01-01",
+        "annualDegradationPpm": 100000,
+        "intervals": [
+          {
+            "capacityFactorPpm": 500000,
+            "outageHours": 24,
+            "curtailmentPpm": 100000,
+            "contractSharePpm": 0,
+            "contractPriceMinorPerMwh": "10",
+            "merchantPriceMinorPerMwh": "-2",
+            "realizedCreditCashMinor": "0"
+          }
+        ],
+        "resourcePolicy": "supplied_capacity_factor_scenario_no_exceedance_probability"
+      },
+      "expected": {
+        "generation": [
+          {
+            "electricitySettlementMinor": "-7884",
+            "negativeSettlementPaymentMinor": "7884"
+          }
+        ],
+        "projectFinance": {
+          "periods": [
+            {
+              "cfadsMinor": "-7884"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "one-year-degradation",
+      "input": {
+        "project": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "100000",
+          "reserveCashMinor": "0",
+          "periodDays": 366,
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "0",
+              "openingPrincipalMinor": "0",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "up_to_commitment",
+              "prepayAllowed": false,
+              "maturityDate": "2025-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/360",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 0
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2024-01-01",
+              "endExclusive": "2025-01-01",
+              "phase": "construction",
+              "revenueMinor": "0",
+              "cashOperatingCostMinor": "0",
+              "taxPaidMinor": "0",
+              "workingCapitalIncreaseMinor": "0",
+              "maintenanceCapexMinor": "0",
+              "constructionCapexMinor": "0",
+              "equityContributionMinor": "0",
+              "permittedDistributionMinorMax": "0",
+              "debtActions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "0",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ],
+          "cfadsDefinition": "revenue_minus_cash_opex_tax_wc_maintenance_capex",
+          "dscrDefinition": "cfads_over_due_interest_and_mandatory_principal_excludes_fees_sweep",
+          "llcrDefinition": "portfolio_operation_cfads_to_latest_current_loan_maturity_over_drawn_principal",
+          "reservePolicy": "available_for_mandatory_service_refill_before_distributions",
+          "dscrMinimumPpm": 1200000,
+          "llcrMinimumPpm": 1200000,
+          "loanDiscountRatePpmPerPeriod": 0
+        },
+        "capacityMilliMw": 1000,
+        "commercialOperationDate": "2023-01-01",
+        "annualDegradationPpm": 100000,
+        "intervals": [
+          {
+            "capacityFactorPpm": 500000,
+            "outageHours": 24,
+            "curtailmentPpm": 100000,
+            "contractSharePpm": 500000,
+            "contractPriceMinorPerMwh": "10",
+            "merchantPriceMinorPerMwh": "-2",
+            "realizedCreditCashMinor": "100"
+          }
+        ],
+        "resourcePolicy": "supplied_capacity_factor_scenario_no_exceedance_probability"
+      },
+      "expected": {
+        "generation": [
+          {
+            "completedDegradationYears": 1,
+            "generationMwh": {
+              "numerator": "17739",
+              "denominator": "5"
+            },
+            "electricitySettlementMinor": "14191"
+          }
+        ]
+      }
+    }
+  ]
+}

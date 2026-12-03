@@ -1,0 +1,38 @@
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-prover-cli/platform/services/zk-prover/fzkml/adapter.py", line 62, in native_backend
+    module = importlib.import_module("fzkml_native")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/.local/share/uv/python/cpython-3.11.14-macos-aarch64-none/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1140, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'fzkml_native'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-prover-cli/platform/services/zk-prover/fzkml/run_fixture.py", line 96, in <module>
+    main()
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-prover-cli/platform/services/zk-prover/fzkml/run_fixture.py", line 89, in main
+    worker(args.output.resolve())
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-prover-cli/platform/services/zk-prover/fzkml/run_fixture.py", line 31, in worker
+    proof = adapter.prove(expected)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-prover-cli/platform/services/zk-prover/fzkml/adapter.py", line 95, in prove
+    self._native = native_backend()
+                   ^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-prover-cli/platform/services/zk-prover/fzkml/adapter.py", line 64, in native_backend
+    raise CapabilityUnavailable("pinned FZKML native wheel unavailable") from exc
+adapter.CapabilityUnavailable: pinned FZKML native wheel unavailable
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-prover-cli/platform/services/zk-prover/fzkml/run_fixture.py", line 96, in <module>
+    main()
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-prover-cli/platform/services/zk-prover/fzkml/run_fixture.py", line 91, in main
+    subprocess.run([sys.executable, str(Path(__file__).resolve()), "--output", str(args.output.resolve()), "--worker"],
+  File "/Users/guillaumelauzier/.local/share/uv/python/cpython-3.11.14-macos-aarch64-none/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/private/tmp/gefi-s04-64-venv/bin/python', '/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-prover-cli/platform/services/zk-prover/fzkml/run_fixture.py', '--output', '/private/tmp/gefi-s04-cli-negative/must-not-exist', '--worker']' returned non-zero exit status 1.
+usage: prove.py [-h] {client-update,aggregate,capabilities,fzknum-fixture} ...
+prove.py: error: genuine_research_fixture_unavailable: Command '['/private/tmp/gefi-s04-64-venv/bin/python', '/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-prover-cli/platform/services/zk-prover/fzkml/run_fixture.py', '--output', '/private/tmp/gefi-s04-cli-negative/must-not-exist']' returned non-zero exit status 1.

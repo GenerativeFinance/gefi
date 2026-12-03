@@ -1,0 +1,9 @@
+# GF-M22 exact EPS comparison
+
+`accretion_dilution({transaction: mergerInput})`, version `accretion-dilution-1.0.0`, validates through the GF-M21 strict schema. It inherits currency, integer minor money, 1–366 actual-day period, closing-day ownership, rational weighted shares, supplied after-tax rates and provisional purchase accounting. EPS is exact currency minor units per weighted share, with no display rounding. The sole wrapper field is required; missing or invalid inputs fail. Funding/accounting blocks propagate with EPS null.
+
+Positive baseline EPS permits an exact fractional relative change (multiply by 100 only for percentage display). Zero and negative baselines return explicit undefined reasons and retain absolute EPS change. Break-even full-period after-tax synergy solves equality of pro forma EPS and standalone EPS using the same owned-period fraction; negative requirements are retained. It is arithmetic, not economic value or a forecast of delivered synergies.
+
+Independent full-year hand calculations: cash income = 100+40+20−10−10−4.3−15 = 120.7 over 100 shares; stock = 100+40+20−10−0−0.3−15 = 134.7 over 130; mixed = 123.7 over 115. Break-even synergy is −0.7, 15.3, 11.3 respectively. Each solved EPS residual is exactly zero. A leap-year half-period stock deal has income 100+20+10−5−0.15−15 = 109.85 over 115 shares. Doubling buyer shares and halving its price doubles new shares and halves EPS, leaving relative accretion unchanged. Tests cover zero/negative earnings and blocked funding. Combined suite: 95 methods, exact fixture tolerance zero.
+
+Remaining: multi-year sensitivity grids/consensus data, independent spreadsheet artifact and registered GF-M22 experiment; shared #81 contracts/#73 result envelope/#67 tiers and API/UI integration. Evidence is partial numerical fixture evidence; experiment not_run and full-workload proof unsupported.

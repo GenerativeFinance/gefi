@@ -1,0 +1,395 @@
+{
+  "scope": "synthetic_cash_artifact_producer_contract_evidence",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+  "ownerContractRevision": "7ed6f2bd44525042620777f2cd51a4810c85088c",
+  "ownerContractFilesSha256": {
+    "platform/packages/schemas/package.json": "3449fcdc11c2efc37baa4d31838a93c86889382c678432447eababb9f8f2b2ab",
+    "platform/packages/schemas/src/financial-cash-v1.ts": "deec81e11e566d16da23455236950090e1396b81ba207572ec38e7d248e97eb3",
+    "platform/packages/schemas/src/service-contracts.ts": "bd0cb676843f583c99871513d8d229716ea2f73e9e98af03fa235cebcde1fef7",
+    "platform/packages/schemas/src/domain/common.ts": "0912d355dd6f494d808f72ee25c78f4177169b715b82ab7aa8c0b253f3245e27",
+    "platform/contracts/v1/service.schema.json": "b5ac4434459ffb9c02838e8b6b1a47c008e32dd8852047dc912fdacaef3c0dec"
+  },
+  "sourceFixturesSha256": "4faef9b2b8156132b42ee74a080c6c42882d99065194fee00321bef85ae4adb4",
+  "producerSha256": "433f525ba0d276d6c114e8d468b6ff119ccffb20bd1bafc6401a92cee488c9d4",
+  "engineSha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+  "environment": {
+    "pythonVersion": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+    "os": "macOS-26.5.2-arm64-arm-64bit",
+    "nodeVersion": "v24.22.3"
+  },
+  "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+  "fixtureArtifactSha256": "9f4048965ca6bb3b7b2f5dd323de90cb5390f499937c371f6e6d2df9177a861f",
+  "command": [
+    "/Users/guillaumelauzier/.npm/_npx/c14248b9e8a95ad3/node_modules/node/bin/node",
+    "--experimental-transform-types",
+    "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-cash-artifact-producer/platform/services/quant-engine/tests/validate_cash_artifact_contract.mjs",
+    "/private/tmp/s03-cash-producer-contract/owner",
+    "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-cash-artifact-producer/platform/services/quant-engine/tests/cash-artifact-producer-fixtures.json"
+  ],
+  "processExitCode": 0,
+  "stdout": {
+    "scope": "synthetic_cash_artifact_contract_validation",
+    "status": "passed",
+    "realRunAdmitted": false,
+    "realReceiptCreated": false,
+    "catalogueAvailabilityChanged": false,
+    "zodVersion": "4.6.7",
+    "cases": [
+      {
+        "id": "constant-burn",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "f0d7ce8ca425d6d9a627756be40bcbf8c4ffc28637f6895d54683ada218267a7",
+        "staticRunway": {
+          "status": "finite",
+          "numerator": "10000",
+          "denominator": "3000",
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "observed",
+          "date": "2026-04-30",
+          "pointIndex": 4
+        },
+        "zeroCashCrossing": {
+          "status": "observed",
+          "date": "2026-04-30",
+          "pointIndex": 4
+        }
+      },
+      {
+        "id": "threshold-equality-not-breach",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "1cd373e915b7c2aef36bd50fbd5f20e048796c3528d4bc0d81b99b249a1c1588",
+        "staticRunway": {
+          "status": "finite",
+          "numerator": "10000",
+          "denominator": "3000",
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "observed",
+          "date": "2026-03-31",
+          "pointIndex": 3
+        },
+        "zeroCashCrossing": {
+          "status": "observed",
+          "date": "2026-04-30",
+          "pointIndex": 4
+        }
+      },
+      {
+        "id": "growth-differs-from-static",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "fa951e89930ae3defbbfee197332e0e2aa68bb29d291fc67fd737c9a6257b1e3",
+        "staticRunway": {
+          "status": "finite",
+          "numerator": "5000",
+          "denominator": "2000",
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        },
+        "zeroCashCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        }
+      },
+      {
+        "id": "delayed-collection",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "38741211e1a1fcff205b08e58eebfd1fffab2ba7f146a5339aa59c94aa2511da",
+        "staticRunway": {
+          "status": "unbounded",
+          "numerator": null,
+          "denominator": null,
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "observed",
+          "date": "2026-01-31",
+          "pointIndex": 1
+        },
+        "zeroCashCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        }
+      },
+      {
+        "id": "cash-generating",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "5da457316c365b71988c969972f0ff001397f3a73a3ceb5651a23b9d15ff893c",
+        "staticRunway": {
+          "status": "unbounded",
+          "numerator": null,
+          "denominator": null,
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        },
+        "zeroCashCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        }
+      },
+      {
+        "id": "zero-burn-zero-cash",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "149ca1f5e335988376e3c75343311286fa3942fb9e3e7519d1626d2d58b921a6",
+        "staticRunway": {
+          "status": "unbounded",
+          "numerator": null,
+          "denominator": null,
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        },
+        "zeroCashCrossing": {
+          "status": "observed",
+          "date": "2026-01-01",
+          "pointIndex": 0
+        }
+      },
+      {
+        "id": "half-even-upper",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "e538b89877030132a3b121db141ce99b18925484a7e834104fa1858a784d767a",
+        "staticRunway": {
+          "status": "unbounded",
+          "numerator": null,
+          "denominator": null,
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        },
+        "zeroCashCrossing": {
+          "status": "observed",
+          "date": "2026-01-01",
+          "pointIndex": 0
+        }
+      },
+      {
+        "id": "half-even-lower",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "11f4eda3e51469f13ab80ccace005f9ab3bc215928913fb7153f77b27bb8ff2e",
+        "staticRunway": {
+          "status": "unbounded",
+          "numerator": null,
+          "denominator": null,
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        },
+        "zeroCashCrossing": {
+          "status": "observed",
+          "date": "2026-01-01",
+          "pointIndex": 0
+        }
+      },
+      {
+        "id": "minus-one-hundred-percent-growth",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "aed8ddc9cfe5ae55c0de2e459ffd188dd40c55f5c0d2f45d295f9871ededd6bb",
+        "staticRunway": {
+          "status": "finite",
+          "numerator": "500",
+          "denominator": "100",
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        },
+        "zeroCashCrossing": {
+          "status": "observed",
+          "date": "2026-03-31",
+          "pointIndex": 3
+        }
+      },
+      {
+        "id": "leap-year",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "2f557880d2e957d4ed7c2cbfeb9d9b46dec0ab6d5293fb00dd1dd93d5415a569",
+        "staticRunway": {
+          "status": "finite",
+          "numerator": "300",
+          "denominator": "100",
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        },
+        "zeroCashCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        }
+      },
+      {
+        "id": "funding-scenario",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "9843b527d19983d43b56ce3b1573d90c8df217616a6a4eceaf4bec72db5c5dc8",
+        "staticRunway": {
+          "status": "finite",
+          "numerator": "1000",
+          "denominator": "3000",
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        },
+        "zeroCashCrossing": {
+          "status": "observed",
+          "date": "2026-02-28",
+          "pointIndex": 3
+        }
+      },
+      {
+        "id": "intra-month-breach-recovery",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "940749b456391c1a402c6d124c7a83b18155a00752161b0d289da2fd1815b668",
+        "staticRunway": {
+          "status": "unbounded",
+          "numerator": null,
+          "denominator": null,
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "observed",
+          "date": "2026-01-10",
+          "pointIndex": 1
+        },
+        "zeroCashCrossing": {
+          "status": "observed",
+          "date": "2026-01-10",
+          "pointIndex": 1
+        }
+      },
+      {
+        "id": "same-day-netting",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "cb87b0be2f4591f141d489f1ff9c9c1a8423421209f8918b45c1775a64f2f8e9",
+        "staticRunway": {
+          "status": "unbounded",
+          "numerator": null,
+          "denominator": null,
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        },
+        "zeroCashCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        }
+      },
+      {
+        "id": "large-exact-money",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "3272d160682fb25313d5d9a8e29c21caa5370650edd1b5a223dd3387823d696a",
+        "staticRunway": {
+          "status": "finite",
+          "numerator": "9007199254740993",
+          "denominator": "1",
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        },
+        "zeroCashCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        }
+      },
+      {
+        "id": "plus-one-hundred-percent-growth",
+        "ownerSchemaAccepted": true,
+        "syntheticStatelessAdmissionAccepted": true,
+        "negativeBindingsRejected": 10,
+        "inputDigest": "8a934a86aed58543d66899e66723bdca61a18cdf111bc6e29da722a788800ac7",
+        "staticRunway": {
+          "status": "unbounded",
+          "numerator": null,
+          "denominator": null,
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        },
+        "zeroCashCrossing": {
+          "status": "observed",
+          "date": "2026-01-01",
+          "pointIndex": 0
+        }
+      }
+    ]
+  },
+  "stderr": "(node:97058) ExperimentalWarning: Transform Types is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+  "limitations": [
+    "Synthetic stateless admission fixture only; no real manifest/run/receipt/upload or model availability change",
+    "Trusted scope, immutable input digest and manifest/engine/environment identities must be supplied by Session01/02",
+    "Actual-byte OutputReceipt and attempt/run binding remain the owning admission layer's responsibility",
+    "Full GF-M experiments remain not_run; complete-workload proof unsupported",
+    "Node loader handles original extensionless TS/JSON imports without editing owner source"
+  ]
+}

@@ -1,0 +1,526 @@
+{
+  "scope": "partial_numerical_stack_replay",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "e463549f6595dd6b52eba5aea627077317aa36f7",
+  "pythonVersion": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "os": "macOS-26.5.2-arm64-arm-64bit",
+  "nodeVersion": "v24.22.3",
+  "pnpmVersion": "10.33.3",
+  "pythonMethodsCollected": 62,
+  "pythonSkipped": 0,
+  "typeScriptTestsPassed": 43,
+  "calcTypecheckExitCode": 0,
+  "calcLogSha256": "a3cdceb4252146aeb5f284f78c790e2f50185e618bc0e7ab76d2306e57b8b550",
+  "fixtureCasesReplayed": 83,
+  "modelsOrComponentsReplayed": 15,
+  "fullObservationEquality": true,
+  "cases": [
+    {
+      "module": "cash",
+      "caseId": "constant-burn",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cash",
+      "caseId": "threshold-equality-not-breach",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cash",
+      "caseId": "growth-differs-from-static",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cash",
+      "caseId": "delayed-collection",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cash",
+      "caseId": "cash-generating",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cash",
+      "caseId": "zero-burn-zero-cash",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cash",
+      "caseId": "half-even-upper",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cash",
+      "caseId": "half-even-lower",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cash",
+      "caseId": "minus-one-hundred-percent-growth",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cash",
+      "caseId": "leap-year",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cash",
+      "caseId": "funding-scenario",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cash",
+      "caseId": "intra-month-breach-recovery",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cash",
+      "caseId": "same-day-netting",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cash",
+      "caseId": "large-exact-money",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cash",
+      "caseId": "plus-one-hundred-percent-growth",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "runway",
+      "caseId": "base-recurring",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "runway",
+      "caseId": "prorated-hire-start-and-end",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "runway",
+      "caseId": "unfunded",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "runway",
+      "caseId": "funding-scenario",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "runway",
+      "caseId": "stale-explicitly-allowed",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "runway",
+      "caseId": "leap-month-hire",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "runway",
+      "caseId": "delayed-collections",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "runway",
+      "caseId": "threshold-equality",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "runway",
+      "caseId": "cash-generating-no-crossing",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "runway",
+      "caseId": "zero-burn-no-crossing",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "working_capital",
+      "caseId": "reconciled-30-day-period",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "working_capital",
+      "caseId": "leap-february-29-days",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "working_capital",
+      "caseId": "undefined-zero-denominators",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "working_capital",
+      "caseId": "negative-cycle-supported",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "debt",
+      "caseId": "fixed-amortization",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "debt",
+      "caseId": "intra-period-rate-reset",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "debt",
+      "caseId": "negative-reference-floor",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "debt",
+      "caseId": "actual-actual-year-split",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "debt",
+      "caseId": "priority-sweep-reserve",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "debt",
+      "caseId": "capacity-exhaustion",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "debt",
+      "caseId": "mandatory-priority-shortfall",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "debt",
+      "caseId": "maturity-balloon",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "debt",
+      "caseId": "undrawn-and-fixed-fees",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "debt",
+      "caseId": "half-even-interest-1",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "debt",
+      "caseId": "half-even-interest-3",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "startup",
+      "caseId": "cohorts-delays-hiring-equity",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "startup",
+      "caseId": "zero-revenue",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "startup",
+      "caseId": "equality-before-first-breach",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "capital_budgeting",
+      "caseId": "one-period-npv",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "capital_budgeting",
+      "caseId": "multiple-irr",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "capital_budgeting",
+      "caseId": "no-payback-undefined-irr",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "capital_budgeting",
+      "caseId": "capital-dependency-exclusion",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "capital_budgeting",
+      "caseId": "delayed-start",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "vc_valuation",
+      "caseId": "no-dilution",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "vc_valuation",
+      "caseId": "two-round-dilution",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "vc_valuation",
+      "caseId": "annual-versus-moic-two-years",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "vc_valuation",
+      "caseId": "infeasible-ownership",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cap_table",
+      "caseId": "pre_money-pool",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cap_table",
+      "caseId": "post_money-pool",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "cap_table",
+      "caseId": "grant-transfer-exercise-cancel-split",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "conversion",
+      "caseId": "cap-binds",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "conversion",
+      "caseId": "discount-binds",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "conversion",
+      "caseId": "simultaneous-pre_money_safe",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "conversion",
+      "caseId": "simultaneous-post_money_safe",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "conversion",
+      "caseId": "note-simple-interest",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "waterfall",
+      "caseId": "nonparticipating-preference",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "waterfall",
+      "caseId": "conversion-after-breakpoint",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "waterfall",
+      "caseId": "participation-cap",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "waterfall",
+      "caseId": "insufficient-seniority",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "waterfall",
+      "caseId": "equal-rank-rounding-tie",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "fund_cash",
+      "caseId": "calls-retention-recall",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "fund_cash",
+      "caseId": "defaulting-participant",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "fund_cash",
+      "caseId": "accelerated-deployment-no-exits",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "fund_performance",
+      "caseId": "gross-net-and-nav",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "fund_performance",
+      "caseId": "irregular-interim-zero-irr",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "fund_performance",
+      "caseId": "zero-paid-in",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "fund_performance",
+      "caseId": "multiple-sign-changes",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "lease_buy",
+      "caseId": "equivalent-pv",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "lease_buy",
+      "caseId": "residual-stress",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "lease_buy",
+      "caseId": "early-termination-with-replacement",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "project_finance",
+      "caseId": "construction-operation-linked-debt",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "project_finance",
+      "caseId": "rampup-breach-reserve-draw",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "project_finance",
+      "caseId": "construction-delay-default-block",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "project_finance",
+      "caseId": "declared-sculpted-repayments",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "real_estate",
+      "caseId": "financed-property-vs-investor",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "real_estate",
+      "caseId": "vacancy-concession-expense-inflation",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "real_estate",
+      "caseId": "unlevered-zero-service",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    },
+    {
+      "module": "real_estate",
+      "caseId": "explicit-refinancing-actions",
+      "status": "passed",
+      "fullRecordedObservationMatched": true
+    }
+  ],
+  "elapsedPythonReplayAndSuiteSeconds": 0.31195487499644514,
+  "limits": [
+    "full_GF_M_experiments_not_run",
+    "unsupported_complete_workload",
+    "integration_81_73_67_open",
+    "legacy_ordinary_API_demo_default_migration_open",
+    "generative_87_dependency_blocked"
+  ]
+}

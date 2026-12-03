@@ -1,0 +1,355 @@
+{
+  "scope": "partial_numerical_fixture_evidence",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "62e87b2c67ff6a1b7be06f0c550fe1a9740f91e8",
+  "pythonVersion": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "floatAbsoluteTolerance": 0,
+  "moneyToleranceMinor": "0",
+  "cases": [
+    {
+      "id": "no-dilution",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "exitDate": "2030-12-31",
+        "investmentMinor": "100",
+        "exitMetricMinor": "1000",
+        "metricBasis": "revenue",
+        "exitMultiplePpm": 10000000,
+        "exitNetDebtMinor": "0",
+        "equityPolicy": "enterprise_less_net_debt_floor_zero",
+        "target": {
+          "kind": "moic",
+          "valuePpm": 10000000,
+          "dayCount": "not_applicable"
+        },
+        "dilutionRounds": []
+      },
+      "expected": {
+        "impliedPostMoneyMinor": "1000",
+        "impliedPreMoneyMinor": "900",
+        "requiredCurrentOwnership": {
+          "numerator": "1",
+          "denominator": "10"
+        }
+      },
+      "observed": {
+        "model": "GF-M32",
+        "modelVersion": "vc-valuation-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "exitEnterpriseValueExactMinor": {
+          "numerator": "10000",
+          "denominator": "1"
+        },
+        "exitEquityValueExactMinor": {
+          "numerator": "10000",
+          "denominator": "1"
+        },
+        "targetMoic": {
+          "numerator": "10",
+          "denominator": "1"
+        },
+        "retention": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "dilutionPath": [],
+        "computationStatus": "computed",
+        "feasibility": "feasible",
+        "impliedPostMoneyExactMinor": {
+          "numerator": "1000",
+          "denominator": "1"
+        },
+        "impliedPreMoneyExactMinor": {
+          "numerator": "900",
+          "denominator": "1"
+        },
+        "impliedPostMoneyMinor": "1000",
+        "impliedPreMoneyMinor": "900",
+        "requiredCurrentOwnership": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "requiredExitOwnership": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "prePlusInvestmentResidualMinor": "0",
+        "targetProceedsResidualExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      }
+    },
+    {
+      "id": "two-round-dilution",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "exitDate": "2030-12-31",
+        "investmentMinor": "100",
+        "exitMetricMinor": "1000",
+        "metricBasis": "revenue",
+        "exitMultiplePpm": 10000000,
+        "exitNetDebtMinor": "0",
+        "equityPolicy": "enterprise_less_net_debt_floor_zero",
+        "target": {
+          "kind": "moic",
+          "valuePpm": 10000000,
+          "dayCount": "not_applicable"
+        },
+        "dilutionRounds": [
+          {
+            "date": "2027-01-01",
+            "dilutionPpm": 200000
+          },
+          {
+            "date": "2028-01-01",
+            "dilutionPpm": 250000
+          }
+        ]
+      },
+      "expected": {
+        "impliedPostMoneyMinor": "600",
+        "impliedPreMoneyMinor": "500",
+        "retention": {
+          "numerator": "3",
+          "denominator": "5"
+        },
+        "requiredCurrentOwnership": {
+          "numerator": "1",
+          "denominator": "6"
+        },
+        "requiredExitOwnership": {
+          "numerator": "1",
+          "denominator": "10"
+        }
+      },
+      "observed": {
+        "model": "GF-M32",
+        "modelVersion": "vc-valuation-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "exitEnterpriseValueExactMinor": {
+          "numerator": "10000",
+          "denominator": "1"
+        },
+        "exitEquityValueExactMinor": {
+          "numerator": "10000",
+          "denominator": "1"
+        },
+        "targetMoic": {
+          "numerator": "10",
+          "denominator": "1"
+        },
+        "retention": {
+          "numerator": "3",
+          "denominator": "5"
+        },
+        "dilutionPath": [
+          {
+            "date": "2027-01-01",
+            "retention": {
+              "numerator": "4",
+              "denominator": "5"
+            }
+          },
+          {
+            "date": "2028-01-01",
+            "retention": {
+              "numerator": "3",
+              "denominator": "5"
+            }
+          }
+        ],
+        "computationStatus": "computed",
+        "feasibility": "feasible",
+        "impliedPostMoneyExactMinor": {
+          "numerator": "600",
+          "denominator": "1"
+        },
+        "impliedPreMoneyExactMinor": {
+          "numerator": "500",
+          "denominator": "1"
+        },
+        "impliedPostMoneyMinor": "600",
+        "impliedPreMoneyMinor": "500",
+        "requiredCurrentOwnership": {
+          "numerator": "1",
+          "denominator": "6"
+        },
+        "requiredExitOwnership": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "prePlusInvestmentResidualMinor": "0",
+        "targetProceedsResidualExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      }
+    },
+    {
+      "id": "annual-versus-moic-two-years",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "exitDate": "2028-01-01",
+        "investmentMinor": "100",
+        "exitMetricMinor": "144",
+        "metricBasis": "revenue",
+        "exitMultiplePpm": 1000000,
+        "exitNetDebtMinor": "0",
+        "equityPolicy": "enterprise_less_net_debt_floor_zero",
+        "target": {
+          "kind": "annual_rate",
+          "valuePpm": 200000,
+          "dayCount": "ACT/365F_whole_years"
+        },
+        "dilutionRounds": []
+      },
+      "expected": {
+        "targetMoic": {
+          "numerator": "36",
+          "denominator": "25"
+        },
+        "impliedPostMoneyMinor": "100",
+        "impliedPreMoneyMinor": "0"
+      },
+      "observed": {
+        "model": "GF-M32",
+        "modelVersion": "vc-valuation-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "exitEnterpriseValueExactMinor": {
+          "numerator": "144",
+          "denominator": "1"
+        },
+        "exitEquityValueExactMinor": {
+          "numerator": "144",
+          "denominator": "1"
+        },
+        "targetMoic": {
+          "numerator": "36",
+          "denominator": "25"
+        },
+        "retention": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "dilutionPath": [],
+        "computationStatus": "computed",
+        "feasibility": "feasible",
+        "impliedPostMoneyExactMinor": {
+          "numerator": "100",
+          "denominator": "1"
+        },
+        "impliedPreMoneyExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "impliedPostMoneyMinor": "100",
+        "impliedPreMoneyMinor": "0",
+        "requiredCurrentOwnership": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "requiredExitOwnership": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "prePlusInvestmentResidualMinor": "0",
+        "targetProceedsResidualExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      }
+    },
+    {
+      "id": "infeasible-ownership",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "exitDate": "2030-12-31",
+        "investmentMinor": "2000",
+        "exitMetricMinor": "1000",
+        "metricBasis": "revenue",
+        "exitMultiplePpm": 10000000,
+        "exitNetDebtMinor": "0",
+        "equityPolicy": "enterprise_less_net_debt_floor_zero",
+        "target": {
+          "kind": "moic",
+          "valuePpm": 10000000,
+          "dayCount": "not_applicable"
+        },
+        "dilutionRounds": []
+      },
+      "expected": {
+        "impliedPreMoneyMinor": "-1000",
+        "feasibility": "infeasible_ownership_above_one"
+      },
+      "observed": {
+        "model": "GF-M32",
+        "modelVersion": "vc-valuation-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "exitEnterpriseValueExactMinor": {
+          "numerator": "10000",
+          "denominator": "1"
+        },
+        "exitEquityValueExactMinor": {
+          "numerator": "10000",
+          "denominator": "1"
+        },
+        "targetMoic": {
+          "numerator": "10",
+          "denominator": "1"
+        },
+        "retention": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "dilutionPath": [],
+        "computationStatus": "computed",
+        "feasibility": "infeasible_ownership_above_one",
+        "impliedPostMoneyExactMinor": {
+          "numerator": "1000",
+          "denominator": "1"
+        },
+        "impliedPreMoneyExactMinor": {
+          "numerator": "-1000",
+          "denominator": "1"
+        },
+        "impliedPostMoneyMinor": "1000",
+        "impliedPreMoneyMinor": "-1000",
+        "requiredCurrentOwnership": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "requiredExitOwnership": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "prePlusInvestmentResidualMinor": "0",
+        "targetProceedsResidualExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      }
+    }
+  ]
+}

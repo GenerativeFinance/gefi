@@ -1,0 +1,82 @@
+{
+  "cases": [
+    {
+      "id": "zero-vol-delay-known-exercise",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "120",
+        "exerciseCostMinor": "100",
+        "salvageMinor": "0",
+        "expansionMultiplierPpm": 1000000,
+        "annualRiskFreeRatePpm": 0,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 0,
+        "steps": 8,
+        "action": "delay",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "expected": {
+        "optionValueMinor": 20.0,
+        "restrictedPolicyValueMinor": 20.0,
+        "incrementalFlexibilityMinor": 0.0,
+        "rootAction": "delay"
+      }
+    },
+    {
+      "id": "zero-vol-expand",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "100",
+        "exerciseCostMinor": "80",
+        "salvageMinor": "0",
+        "expansionMultiplierPpm": 2000000,
+        "annualRiskFreeRatePpm": 0,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 0,
+        "steps": 8,
+        "action": "expand",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "expected": {
+        "flexiblePolicyValueMinor": 120.0,
+        "restrictedPolicyValueMinor": 100.0,
+        "incrementalFlexibilityMinor": 20.0,
+        "rootAction": "expand"
+      }
+    },
+    {
+      "id": "zero-vol-abandon",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "40",
+        "exerciseCostMinor": "0",
+        "salvageMinor": "50",
+        "expansionMultiplierPpm": 1000000,
+        "annualRiskFreeRatePpm": 0,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 0,
+        "steps": 8,
+        "action": "abandon",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "expected": {
+        "flexiblePolicyValueMinor": 50.0,
+        "restrictedPolicyValueMinor": 40.0,
+        "incrementalFlexibilityMinor": 10.0,
+        "rootAction": "abandon"
+      }
+    }
+  ]
+}
