@@ -18,6 +18,7 @@ export type GovernanceSubject = {
 };
 export interface GovernanceAdapter {
     inspect(state: MemoryStore, subject: GovernanceSubject, actor: Principal): GovernanceObservation;
+    reviewerAuthorized?(state: MemoryStore, subject: GovernanceSubject, actor: Principal): boolean;
 }
 const unavailable: GovernanceAdapter = { inspect: () => ({ supported: false, manifestDigest: null, datasetDigests: [], policyDigest: hash('unconfigured'), proof: { status: 'blocked', artifactDigest: null }, evaluation: { status: 'blocked', artifactDigest: null }, monitoringPolicyDigest: hash('unconfigured'), allowedEnvironments: [] }) };
 const createSchema = z.object({ modelId: z.string().uuid(), artifactId: z.string().uuid(), intendedUse: z.string().trim().min(1).max(256), reviewerIds: z.array(z.string().uuid()).min(1).max(10), reason }).strict();
@@ -63,7 +64,8 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         return { modelId: subject.modelId, artifactId: subject.artifactId, intendedUse: subject.intendedUse, modelVersion: model.version, artifactModelVersion: artifact.modelVersion, artifactDigest: artifact.sha256, observation };
     }
     function assess(state: MemoryStore, review: GovernanceReview, actor: Principal, historical = false) {
-        const current = scope(state, { modelId: review.modelId, artifactId: review.artifactId, intendedUse: String(review.scope.intendedUse) }, actor);
+        const subject = { modelId: review.modelId, artifactId: review.artifactId, intendedUse: String(review.scope.intendedUse) };
+        const current = scope(state, subject, actor);
         const events = state.governanceEvents.filter(e => e.reviewId === review.id);
         const reviewedVersion = historical ? current.artifactModelVersion : current.modelVersion;
         const stale = hash({ ...current, modelVersion: reviewedVersion }) !== review.scopeHash || current.artifactModelVersion !== reviewedVersion;
@@ -72,7 +74,15 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
             !current.observation.supported || !current.observation.manifestDigest || [current.observation.proof, current.observation.evaluation].some(e => e.status !== 'passed' || !e.artifactDigest);
         const unresolved = events.filter(e => e.kind === 'finding.opened' && e.payload.severity === 'blocking' && !events.some(r => r.kind === 'finding.resolved' && r.payload.findingId === e.id));
         const decisions = events.filter(e => e.kind === 'decision.recorded');
-        const reviewerCurrent = (id: string) => state.users.some(u => u.id === id && !u.disabledAt) && state.memberships.some(m => m.userId === id && m.organizationId === review.organizationId && canReview({ role: m.role } as Principal));
+        const reviewerCurrent = (id: string) => {
+            const user = state.users.find(candidate => candidate.id === id && !candidate.disabledAt);
+            const member = state.memberships.find(candidate => candidate.userId === id && candidate.organizationId === review.organizationId);
+            if (!user || !member || !canReview({ role: member.role } as Principal)) return false;
+            if (!adapter.reviewerAuthorized) return true;
+            return !!user.identitySubject && adapter.reviewerAuthorized(state, subject, {
+                userId: id, organizationId: review.organizationId, subject: user.identitySubject, email: user.email, role: member.role,
+            });
+        };
         const approved = review.reviewerIds.every(id => reviewerCurrent(id) && decisions.some(e => e.actorId === id && e.payload.decision === 'approve'));
         const rejected = decisions.some(e => e.payload.decision === 'reject');
         return { current, events, status: stale ? 'stale' : blocked ? 'blocked' : rejected ? 'rejected' : unresolved.length ? 'findings_open' : approved ? 'approved' : 'pending', unresolved: unresolved.map(e => e.id) };
