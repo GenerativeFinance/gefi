@@ -57,3 +57,55 @@ The web tsconfig targets ES2017 while #211 exports BigInt literal code from shar
 schemas. Full `pnpm typecheck` fails there. The API and all API dependency type
 checks pass; frontend ownership belongs to Session 05. The exact full-check output
 is retained with ENG-02 evidence. No frontend files were modified here.
+
+## Follow-up authorization branch
+
+`codex/s01/58-canonical-authorization` is explicitly dependent on this persistence
+branch. It adds migration 0003 (verified provider subject/account suspension), fresh
+membership lookup, protected route policy and a private-binding adapter interface.
+The ordinary runtime now refuses to start without that injected trusted verifier.
+The #69 owner must reconcile its runtime composition with this requirement; a demo
+or public-service fallback is not an integration strategy.
+
+Session 04 subsequently requested immediate API fallback guarding. On the #58
+branch, local simulation requires explicit non-production permission and ordinary
+remote verified-success remains blocked until the expected statement/key/backend
+contract is approved. No crypto-service files were edited. See
+`docs/canonical-authorization.md` and `docs/evidence/issue-58.md` on that branch.
+
+## Private job worker control (#84)
+
+Attach `JobWorkerOptions` to the owner runtime to install
+`POST /internal/v1/jobs/:projectId/:jobId`. Place the internal endpoint on an
+operator-controlled authenticated network. Worker bearer tokens map to
+provisioned service principals with current tenant membership and scoped
+`jobs:work` grants. Worker tokens are distinct from the verifier service
+and admission-broker tokens. The API rechecks membership and grants on each
+command.
+
+Use `{"command":"claim","attemptId":"…"}` to reserve the exact admitted run
+attempt. Carry the returned fence on `heartbeat`, `observe`, `advance`,
+`read_artifact` and `acknowledge_cancel`. The scoped receipt must belong to
+the active attempt. Reads revalidate the entire binding after the permitted
+artifact reader returns and verify the bytes against the receipt. Lease
+renewal is capped by the original wall budget. Leave the fence unchanged
+when sending a normal heartbeat.
+
+The operator injects `JobServices.executionStopped(state, spec, attemptId,
+execution)`, with `execution` containing `attemptId`, `workerSubject`
+and the fence of the process that actually held the reservation. Match that
+tuple and the immutable job scope/ID to independently observed cleanup for
+the dispatched invocation. Cancellation acknowledgement, completion and
+expired recovery each require confirmation. A client command cannot supply a
+stop boolean. For Session04's resident Linux supervisor, a normal native
+return releases a native invocation, while cancellation can require worker
+group reaping and rekeying. The host must correlate the actual invocation
+termination or cleanup event to the exact fenced job before returning true.
+Until that host binding exists the scheduler retains capacity.
+
+`createJobExposureResolver` maps an operator-supplied immutable job
+operation to the owner ledger by protected scope, round, model,
+operation key and artifact digest. It includes only the matching possible
+or disclosed release with durable possible-disclosure history. This
+records exposure attribution and leaves supplier admission, accounting and
+release authority with the existing owner ledger.

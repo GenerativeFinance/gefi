@@ -1,3 +1,5 @@
+import {ArtifactIntegrityError,CONTRIBUTION_LIMITS,limitedContributionJson,encodeContribution,storeImmutableContribution,readVerifiedContribution} from './contribution-artifacts.js';
+import {REFERENCE_ASSURANCE,requireReferenceAssurance,SecurityCapabilityUnavailable} from '@gefi/federation';
 /**
  * Federation round lifecycle handlers.
  *
@@ -71,6 +73,12 @@ function contributionLedger(env: ApiEnv): ContributionLedgerClient {
   return new StubContributionLedger();
 }
 
+function capabilityPreflight(env:{ENVIRONMENT:string;FEDERATION_PUBLIC_REFERENCE_MODE?:string},requirements:{privateAggregation:boolean;differentialPrivacy:boolean;hardwareAttestation?:boolean}):Response|null {
+ try{requireReferenceAssurance(requirements);}catch(error){if(error instanceof SecurityCapabilityUnavailable)return Response.json({ok:false,error:error.code,assurance:REFERENCE_ASSURANCE},{status:503});return Response.json({ok:false,error:'invalid_security_requirements'},{status:400});}
+ if(env.ENVIRONMENT!=='dev'||env.FEDERATION_PUBLIC_REFERENCE_MODE!=='true')return Response.json({ok:false,error:'public_reference_mode_required',assurance:REFERENCE_ASSURANCE},{status:503});
+ return null;
+}
+
 interface CreateRoundBody {
   model_id?: string;
   jurisdiction?: Region;
@@ -95,6 +103,7 @@ export const createRoundHandler: Handler = async (rc) => {
   if (!body.model_id || !body.jurisdiction || body.round_number === undefined) {
     return Response.json({ ok: false, error: "missing_required" }, { status: 400 });
   }
+  if(body.secure_aggregation!==undefined&&typeof body.secure_aggregation!=='boolean'||body.dp_noise_multiplier!==undefined&&(typeof body.dp_noise_multiplier!=='number'||!Number.isFinite(body.dp_noise_multiplier)||body.dp_noise_multiplier<0)||body.dp_l2_clip!==undefined&&(typeof body.dp_l2_clip!=='number'||!Number.isFinite(body.dp_l2_clip)||body.dp_l2_clip<=0))return Response.json({ok:false,error:'invalid_security_parameters'},{status:400});
   // Per-jurisdiction enforcement: the round's jurisdiction MUST match the
   // worker region — federation rounds never leave the data plane that
   // hosts the participants.
@@ -105,6 +114,8 @@ export const createRoundHandler: Handler = async (rc) => {
     return Response.json({ ok: false, error: "round_access_denied" }, { status: 403 });
   }
   const store = new FederationStore(rc.env.DB);
+  const unavailable=capabilityPreflight(rc.env,{privateAggregation:body.secure_aggregation??true,differentialPrivacy:(body.dp_noise_multiplier??1)>0});
+  if(unavailable)return unavailable;
   const round = await store.createRound({
     modelId: body.model_id,
     jurisdiction: body.jurisdiction,
@@ -208,7 +219,7 @@ export const submitUpdateHandler: Handler = async (rc) => {
     return Response.json({ ok: false, error: "participant_token_required" }, { status: 401 });
   }
   let body: SubmitUpdateBody;
-  try { body = (await rc.request.json()) as SubmitUpdateBody; } catch { return Response.json({ ok: false, error: "invalid_body" }, { status: 400 }); }
+  try { body = await limitedContributionJson(rc.request) as SubmitUpdateBody; } catch(error) { return Response.json({ ok:false,error:error instanceof ArtifactIntegrityError?error.code:'invalid_body' },{status:error instanceof ArtifactIntegrityError?error.status:400}); }
   if (!body.participant_id || !body.tenant_id || !Array.isArray(body.vector) || body.sample_count === undefined) {
     return Response.json({ ok: false, error: "missing_required" }, { status: 400 });
   }
@@ -247,56 +258,16 @@ export const submitUpdateHandler: Handler = async (rc) => {
     return Response.json({ ok: false, error: "mask_sum_required" }, { status: 400 });
   }
 
-  // Mark accept on first submission so the lifecycle reflects reality
-  // even when an external orchestrator skipped /accept.
-  if (participant.status === "invited") {
-    await store.accept({
-      participantId: participant.id,
-      attestationKind: body.attestation_kind ?? "stub",
-      attestationQuote: body.attestation_quote ?? "",
-      attestationMrenclave: body.attestation_mrenclave ?? null,
-    });
-  }
+  const unavailable=capabilityPreflight(rc.env,{privateAggregation:round.secureAggregation,differentialPrivacy:(round.dpNoiseMultiplier??0)>0||(body.dp_noise_applied??0)>0,hardwareAttestation:body.attestation_kind!==undefined&&body.attestation_kind!=='stub'});
+  if(unavailable)return unavailable;
+  if(body.mask_sum_sha256)return Response.json({ok:false,error:'unexpected_masked_payload'},{status:400});
+  if(!Number.isSafeInteger(body.sample_count)||body.sample_count<1||body.sample_count>1e9)return Response.json({ok:false,error:'invalid_sample_count'},{status:400});
+  try{
+   const bytes=encodeContribution(body.vector);
+   const result=await storeImmutableContribution(rc.env.DB,rc.env.ARTIFACTS,{roundId:id,participantId:participant.id,tenantId:participant.tenantId,nodeTokenHash:participant.nodeTokenHash!,bytes,sampleCount:body.sample_count,maskSumSha256:null,dpNoiseApplied:0});
+   return Response.json({ok:result.status===200||result.status===201,...result,assurance:REFERENCE_ASSURANCE}, {status:result.status});
+  }catch(error){if(error instanceof ArtifactIntegrityError)return Response.json({ok:false,error:error.code},{status:error.status});throw error;}
 
-  // Upload the float64 vector to R2.
-  const vec = new Float64Array(body.vector);
-  const u8 = new Uint8Array(vec.buffer, vec.byteOffset, vec.byteLength);
-  const r2Key = `federation/rounds/${id}/updates/${participant.id}.f64`;
-  await rc.env.ARTIFACTS.put(r2Key, u8);
-  const shaBuf = await crypto.subtle.digest("SHA-256", u8);
-  const shaBytes = new Uint8Array(shaBuf);
-  let sha = "";
-  for (let i = 0; i < shaBytes.length; i++) sha += shaBytes[i]!.toString(16).padStart(2, "0");
-
-  let update;
-  try {
-    update = await store.recordUpdate({
-      roundId: id,
-      participantId: participant.id,
-      tenantId: participant.tenantId,
-      r2Key,
-      payloadSha256: sha,
-      payloadSize: u8.byteLength,
-      maskSumSha256: body.mask_sum_sha256 ?? null,
-      dpNoiseApplied: body.dp_noise_applied ?? 0,
-      sampleCount: body.sample_count,
-    });
-  } catch (err) {
-    // The (round_id, participant_id) unique constraint on
-    // `federation_updates` means a second submission from the same
-    // participant lands here. Surface it as 409 instead of leaking a
-    // 500 with a SQLite error string.
-    const msg = err instanceof Error ? err.message : String(err);
-    if (/UNIQUE|constraint/i.test(msg)) {
-      return Response.json({ ok: false, error: "duplicate_submission" }, { status: 409 });
-    }
-    throw err;
-  }
-
-  // Promote round to `collect` on first update.
-  if (round.status === "invite") await store.setRoundStatus(id, "collect");
-
-  return Response.json({ ok: true, update }, { status: 201 });
 };
 
 /**
@@ -323,6 +294,8 @@ export const aggregateRoundHandler: Handler = async (rc) => {
   if (round.status !== "collect" && round.status !== "invite") {
     return Response.json({ ok: false, error: "round_not_collecting", status: round.status }, { status: 409 });
   }
+  const unavailable=capabilityPreflight(rc.env,{privateAggregation:round.secureAggregation,differentialPrivacy:(round.dpNoiseMultiplier??0)>0});
+  if(unavailable)return unavailable;
   const updates = await store.listUpdates(id);
   if (updates.length < round.minParticipants) {
     return Response.json({
@@ -353,37 +326,12 @@ export const aggregateRoundHandler: Handler = async (rc) => {
     }
   }
 
-  // Pull each participant's vector from R2, FedAvg-weight by samples.
-  // We accumulate in-place to keep memory bounded — we never hold all
-  // N participant vectors simultaneously.
-  let dim: number | null = null;
-  const plaintext: PlaintextUpdate[] = [];
-  const masked: MaskedUpdate[] = [];
-  for (const u of updates) {
-    const obj = await rc.env.ARTIFACTS.get(u.r2Key);
-    if (!obj) return Response.json({ ok: false, error: "missing_payload", r2_key: u.r2Key }, { status: 500 });
-    const buf = await obj.arrayBuffer();
-    if (buf.byteLength % 8 !== 0) return Response.json({ ok: false, error: "payload_not_aligned" }, { status: 500 });
-    const vec = new Float64Array(buf);
-    if (dim === null) dim = vec.length;
-    else if (vec.length !== dim) return Response.json({ ok: false, error: "dim_mismatch" }, { status: 500 });
-    if (round.secureAggregation && u.maskSumSha256) {
-      masked.push({
-        participantId: u.participantId,
-        tenantId: u.tenantId,
-        masked: vec,
-        maskSumSha256: u.maskSumSha256,
-        sampleCount: u.sampleCount,
-      });
-    } else {
-      plaintext.push({
-        participantId: u.participantId,
-        tenantId: u.tenantId,
-        vector: vec,
-        sampleCount: u.sampleCount,
-      });
-    }
-  }
+  if(updates.length>CONTRIBUTION_LIMITS.cohort||updates.some(u=>!Number.isSafeInteger(u.payloadSize)||u.payloadSize<8||u.payloadSize>CONTRIBUTION_LIMITS.dimensions*8)||updates.reduce((n,u)=>n+u.payloadSize,0)>CONTRIBUTION_LIMITS.totalBytes)return Response.json({ok:false,error:'aggregate_resources_exceeded'},{status:413});
+  if(updates.some(u=>u.maskSumSha256!==null))return Response.json({ok:false,error:'unexpected_masked_payload'},{status:409});
+  let dim:number|undefined;
+  const plaintext:PlaintextUpdate[]=[],masked:MaskedUpdate[]=[];
+  try{for(const u of updates){const vector=await readVerifiedContribution(rc.env.ARTIFACTS,u,dim);dim=vector.length;plaintext.push({participantId:u.participantId,tenantId:u.tenantId,vector,sampleCount:u.sampleCount});}}
+  catch(error){if(error instanceof ArtifactIntegrityError)return Response.json({ok:false,error:error.code},{status:error.status});throw error;}
 
   let aggregate: Float64Array;
   if (round.secureAggregation) {
@@ -503,6 +451,8 @@ export const aggregateRoundHandler: Handler = async (rc) => {
     chain_tx_hash: chainTxHash,
     participants: updates.length,
     contributions_persisted: scoreRows.length,
+    assurance:REFERENCE_ASSURANCE,
+    artifact_mode:"public_synthetic_only",
   });
 };
 
@@ -528,6 +478,7 @@ export const getRoundHandler: Handler = async (rc) => {
   return Response.json({
     ok: true,
     round,
+    assurance:REFERENCE_ASSURANCE,
     participants: participants.map(({ nodeTokenHash: _hash, attestationQuote: _quote, ...p }) => p),
     update_count: updates.length,
   });

@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { checkCashReceipt } from "@/lib/m8/cash-receipt";
+import { CashReportBuilder } from "./cash-report-builder";
 
 type Check = Awaited<ReturnType<typeof checkCashReceipt>>;
 
@@ -208,6 +209,7 @@ export function CashReceiptReader() {
               same bytes.
             </p>
           )}
+          {run && <CashReportBuilder record={run} receipt={result} />}
         </>
       )}
     </section>

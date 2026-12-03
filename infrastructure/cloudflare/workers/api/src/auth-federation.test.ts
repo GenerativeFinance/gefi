@@ -1,3 +1,4 @@
+import * as artifactStorage from './handlers/federation/contribution-artifacts.js';
 import type { Mock } from "vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "./index.js";
@@ -25,6 +26,10 @@ beforeEach(async () => {
   round = { id: "r1", modelId: "m1", jurisdiction: "us", status: "collect", secureAggregation: false } as FederationRound;
   participant = { id: "p1", roundId: "r1", tenantId: "tenant-a", jurisdiction: "us", status: "accepted", nodeTokenHash: await sha256Hex("participant-secret") } as FederationParticipant;
   put = vi.fn(async () => undefined);
+  // Identity tests mock storage; the artifact suite exercises real D1/R2.
+  vi.spyOn(artifactStorage,'storeImmutableContribution').mockImplementation(async(_db,_bucket,input)=>{
+    await put();return {status:201,update:{id:'u1',roundId:input.roundId,participantId:input.participantId,tenantId:input.tenantId,r2Key:'auth-fixture',payloadSha256:'a'.repeat(64),payloadSize:input.bytes.byteLength,maskSumSha256:null,dpNoiseApplied:0,sampleCount:input.sampleCount,createdAt:1}};
+  });
   provider = vi.fn(async () => Response.json({ app: { client_id: "our-app" }, user: { id: 123, type: "User" } }));
   vi.stubGlobal("fetch", provider);
   vi.spyOn(FederationStore.prototype, "getRound").mockImplementation(async id => id === round.id ? round : null);
@@ -34,7 +39,7 @@ beforeEach(async () => {
   vi.spyOn(FederationStore.prototype, "listUpdates").mockResolvedValue([]);
   vi.spyOn(FederationStore.prototype, "recordUpdate").mockImplementation(async input => ({ id: "u1", ...input, createdAt: 1 }));
   env = {
-    WORKER_REGION: "us", ENVIRONMENT: "dev", API_PUBLIC_URL: "http://localhost:8787", SITE_PUBLIC_URL: "http://localhost:8788",
+    FEDERATION_PUBLIC_REFERENCE_MODE:"true", WORKER_REGION: "us", ENVIRONMENT: "dev", API_PUBLIC_URL: "http://localhost:8787", SITE_PUBLIC_URL: "http://localhost:8788",
     AUTH_USER_AUDIENCE: authEnv.AUTH_USER_AUDIENCE, FEDERATION_INTERNAL_TOKEN: "service-secret",
     AUTH: { fetch: (req: Request) => identity.fetch(req, authEnv) },
     DB: { prepare: (sql: string) => ({ bind: () => ({ first: async () => {

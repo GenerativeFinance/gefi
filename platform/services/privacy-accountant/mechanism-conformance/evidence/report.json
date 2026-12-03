@@ -1,0 +1,89 @@
+{
+  "sourceRevision": "0c303e9e5cf7f4192d5eefb9167d910295ba4c12",
+  "status": "passed",
+  "cases": [
+    "clip_zero",
+    "clip_below_bound",
+    "clip_above_bound",
+    "clip_negative",
+    "clip_minimum_accountant_bound",
+    "clip_maximum_accountant_bound",
+    "clip_maximum_dimension",
+    "reject_empty_vector",
+    "reject_nonfinite_vector",
+    "reject_oversized_vector",
+    "reject_zero_clip",
+    "reject_negative_sigma",
+    "reject_invalid_seed",
+    "reject_production_sampler",
+    "unavailable_production_sampler",
+    "reject_production_training",
+    "unavailable_production_training",
+    "reject_legacy_accountant",
+    "unavailable_legacy_accountant",
+    "known_seed_repeat_is_identical",
+    "noise_scale_is_linear",
+    "zero_sigma_is_unperturbed_public_input",
+    "public_seed_recovers_clipped_input",
+    "privacy_capability_stays_unavailable",
+    "fixed_denominator_scales_sensitivity_and_noise",
+    "accountant_does_not_authorize_release"
+  ],
+  "skipped": 0,
+  "runtime": {
+    "python": "3.11.14",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "node": "24.22.3",
+    "dp-accounting": "0.6.0",
+    "tsxPackage": "4.23.15"
+  },
+  "command": [
+    "/private/tmp/gefi-s04-npm-cache/_npx/c14248b9e8a95ad3/node_modules/node/bin/node",
+    "--import",
+    "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-service-recovery/platform/node_modules/.pnpm/tsx@4.23.15/node_modules/tsx/dist/loader.mjs",
+    "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-mechanism-validation/platform/services/privacy-accountant/mechanism-conformance/probe.mts"
+  ],
+  "sourceSha256": {
+    "platform/services/privacy-accountant/mechanism-conformance/probe.mts": "04cefac4f8f85b50fcb6e4ba371f0eb4a9bdc960df30f6316fb83affe2db2351",
+    "platform/services/privacy-accountant/mechanism-conformance/run.py": "62402fead04ba2a82190513a7646f23f25baf258685a654bc93d08626f3690ee",
+    "platform/services/privacy-accountant/gefi_privacy_accountant/__init__.py": "08c8b3e659558924e7f0655ae790a5e6b5f122a8f5b6122986972dde8fd8db54",
+    "infrastructure/cloudflare/packages/federation/src/dp.ts": "5aef043f7a855c41aa7029d994f1a2b8e795891fa2293ccc26466475da2413dd",
+    "infrastructure/cloudflare/packages/federation/src/prng.ts": "8b02ebbc5a0c48d3b14192822002efacf00b082e8756fc021472def148045400",
+    "infrastructure/cloudflare/packages/federation/src/reference-assurance.ts": "2d7cbcb6c593962f0a900e904be1516fed2d43e69d5ba7d4cabde06db6e77f20"
+  },
+  "mechanism": "gefi.mulberry32-gaussian.fixture.v1",
+  "fixtureObservations": {
+    "coordinates": 4096,
+    "empiricalMean": -0.02981345967227645,
+    "empiricalVariance": 1.2554159086480365,
+    "declaredScaleSquared": 1.2100000000000002,
+    "knownPublicSeedRecoveryMaxAbsoluteError": 2.220446049250313e-16
+  },
+  "conditionalAccounting": {
+    "profile": "gefi.central-gaussian.zero-out.v1",
+    "adjacency": "zero_out_one_participant_slot",
+    "samplingRate": 1,
+    "fixedRosterSize": 4,
+    "dimensions": 2,
+    "clipNorm": 1,
+    "noiseMultiplier": 1.1,
+    "meanSensitivity": 0.25,
+    "meanNoiseStandardDeviation": 0.275,
+    "epsilon": 4.848835019383053,
+    "delta": 1e-06,
+    "assurance": "conditional_accounting_only"
+  },
+  "capabilities": {
+    "numericalAccountant": "conditional_accounting_only",
+    "actualRandomizedMechanism": "unvalidated_seeded_simulation",
+    "durableReleaseEnforcement": "owned_by_session01_not_executed_here",
+    "productionRelease": "blocked_sampler_unavailable"
+  },
+  "limitations": [
+    "Public vectors only; fixed public seed deterministically reveals the perturbation.",
+    "Empirical moments and clipping checks do not prove a Gaussian distribution or differential privacy.",
+    "The reference perturbation is not an enforced central release/roster boundary. No private exposure or ledger write occurred.",
+    "Conditional accounting assumes zeroing one entire participant slot, fixed public n, q=1, L2 bound C and independent Gaussian noise sigma*C before fixed-n scaling.",
+    "A validated sampler, protected enrollment/observer boundary and owner durable release integration remain required."
+  ]
+}

@@ -64,6 +64,8 @@ export type MemoryRound = {
 };
 
 export type MemoryClientUpdate = {
+  contributionDigest?: string | null;
+  signedContextDigest?: string | null;
   id: string;
   roundId: string;
   participantId: string;
@@ -101,9 +103,40 @@ export type MemoryAudit = {
 
 export type MemoryStore = {
   organizations: MemoryOrg[];
+  users: MemoryUser[];
+  memberships: MemoryMembership[];
   models: MemoryModel[];
   scenarios: MemoryScenario[];
-  assumptions: unknown[];
+  assumptions: MemoryAssumption[];
+  toolChanges: MemoryToolChange[];
+  artifacts: MemoryArtifact[];
+  runManifests: RunManifestRow[];
+  runAttempts: RunAttemptRow[];
+  runOutputs: RunOutputRow[];
+  experimentPlans: ExperimentPlanRow[];
+  experimentResults: ExperimentResultRow[];
+  registryModelVersions: RegistryModelVersionRow[];
+  durableJobs: DurableJobRow[];
+  durableJobEvents: DurableJobEventRow[];
+  protectedPrivacyScopes: ProtectedPrivacyScope[];
+  modelPrivacyPolicies: ModelPrivacyPolicy[];
+  privacyReleases: PrivacyRelease[];
+  privacyReleaseEvents: PrivacyReleaseEvent[];
+  verifierAdmissions: VerifierAdmission[];
+  numericVerifications: NumericVerification[];
+  verifierRevocations: VerifierRevocation[];
+  billingProducts: BillingProduct[];
+  billingOperations: BillingOperation[];
+  billingSubscriptions: BillingSubscription[];
+  billingEvents: BillingEvent[];
+  billingLedger: BillingLedger[];
+  governanceReviews: GovernanceReview[];
+  governanceEvents: GovernanceEvent[];
+  releaseAuthorizations: ReleaseAuthorization[];
+  roundOperations: RoundOperation[];
+  roundEffects: RoundEffect[];
+  roundEvents: RoundEvent[];
+  exposureEvents: ExposureEvent[];
   calculations: MemoryCalculation[];
   trainingRounds: MemoryRound[];
   clientUpdates: MemoryClientUpdate[];
@@ -115,15 +148,47 @@ export type MemoryStore = {
   aggregationCommitments: MemoryAggregationCommitment[];
   proofArtifacts: MemoryProof[];
   auditEvents: MemoryAudit[];
-  participants: unknown[];
+  participants: MemoryParticipant[];
+  roundRoster: MemoryRosterEntry[];
 };
 
 export function createMemoryStore(): MemoryStore {
   return {
     organizations: [],
+    users: [],
+    memberships: [],
     models: [],
     scenarios: [],
     assumptions: [],
+    toolChanges: [],
+    artifacts: [],
+    runManifests: [],
+  runAttempts: [],
+  runOutputs: [],
+  experimentPlans: [],
+  experimentResults: [],
+  registryModelVersions: [],
+  durableJobs: [],
+  durableJobEvents: [],
+  protectedPrivacyScopes: [],
+    modelPrivacyPolicies: [],
+    privacyReleases: [],
+    privacyReleaseEvents: [],
+    verifierAdmissions: [],
+    numericVerifications: [],
+    verifierRevocations: [],
+    billingProducts: [],
+    billingOperations: [],
+    billingSubscriptions: [],
+    billingEvents: [],
+    billingLedger: [],
+    governanceReviews: [],
+    governanceEvents: [],
+    releaseAuthorizations: [],
+    roundOperations: [],
+    roundEffects: [],
+    roundEvents: [],
+    exposureEvents: [],
     calculations: [],
     trainingRounds: [],
     clientUpdates: [],
@@ -136,6 +201,7 @@ export function createMemoryStore(): MemoryStore {
     proofArtifacts: [],
     auditEvents: [],
     participants: [],
+    roundRoster: [],
   };
 }
 
@@ -163,3 +229,48 @@ export type MemoryAggregationCommitment = {
   id: string; roundId: string; modelVersionHash: string; participantSetHash: string;
   aggregateCommitment: string; cohortSize: number; minCohortSize: number; createdAt: Date;
 };
+
+export type MemoryUser = { id: string; email: string; displayName: string; identitySubject: string | null; disabledAt: Date | null; createdAt: Date };
+export type MemoryMembership = { id: string; organizationId: string; userId: string; role: string; createdAt: Date };
+
+export type MemoryParticipant = { id:string; organizationId:string; displayName:string; publicKey:string; status:string; createdAt:Date };
+export type MemoryRosterEntry = { id:string; roundId:string; participantId:string; publicKey:string; policyHash:string; createdAt:Date };
+export type MemoryAssumption = {id:string;modelId:string;scenarioId:string;key:string;value:number|string|boolean;unit:string;source:string|null;confidence:number|null;effectiveFrom:Date};
+export type MemoryToolChange = {id:string;organizationId:string;modelId:string|null;tool:string;args:Record<string,unknown>;inputHash:string;idempotencyKey:string;state:string;proposedBy:string;reviewedBy:string|null;reason:string|null;source:string|null;expectedVersion:number|null;result:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
+export type MemoryArtifact = {id:string;organizationId:string;modelId:string;kind:string;modelVersion:number;content:string;sha256:string;mediaType:string;createdBy:string;createdAt:Date};
+
+export type RoundOperation = {id:string;organizationId:string;roundId:string;idempotencyKey:string;inputHash:string;contextHash:string;stage:string;revision:number;result:Record<string,unknown>|null;failure:string|null;httpStatus:number;createdAt:Date;updatedAt:Date};
+export type RoundEffect = {id:string;organizationId:string;operationId:string;roundId:string;effectKey:string;kind:string;state:string;attempts:number;leaseToken:string|null;leaseUntil:Date|null;input:Record<string,unknown>;output:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
+export type RoundEvent = {id:string;organizationId:string;operationId:string;roundId:string;kind:string;stage:string;revision:number;payload:Record<string,unknown>;createdAt:Date};
+export type ExposureEvent = {id:string;organizationId:string;modelId:string;roundId:string;operationId:string;effectKey:string;epsilon:number;accountantVersion:string;mode:string;state:string;artifactReferences:Record<string,unknown>;createdAt:Date};
+
+export type GovernanceReview={id:string;organizationId:string;modelId:string;artifactId:string;scopeHash:string;scope:Record<string,unknown>;requestedBy:string;reviewerIds:string[];reason:string;createdAt:Date};
+export type GovernanceEvent={id:string;organizationId:string;reviewId:string;actorId:string;kind:string;reason:string;payload:Record<string,unknown>;createdAt:Date};
+export type ReleaseAuthorization={id:string;organizationId:string;reviewId:string;idempotencyKey:string;inputHash:string;action:string;environment:string;status:string;reason:string;artifactDigest:string;monitoringPolicyDigest:string;targetId:string|null;authorizedBy:string;createdAt:Date};
+
+export type BillingProduct={id:string;organizationId:string;modelId:string|null;kind:string;tier:string;priceId:string;providerProductId:string;currency:string;unitAmount:number;active:boolean;createdAt:Date};
+export type BillingOperation={id:string;organizationId:string;productId:string;idempotencyKey:string;inputHash:string;snapshot:Record<string,unknown>;state:string;revision:number;leaseToken:string|null;leaseUntil:Date|null;sessionId:string|null;result:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
+export type BillingSubscription={id:string;organizationId:string;operationId:string;providerId:string;state:string;sequence:number;paid:boolean;held:boolean;validUntil:Date;createdAt:Date;updatedAt:Date};
+export type BillingEvent={id:string;organizationId:string;operationId:string;providerEventId:string;bodyHash:string;state:string;reason:string;receipt:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
+export type BillingLedger={id:string;organizationId:string;operationId:string;subscriptionId:string;kind:string;providerReference:string;invoiceReference:string|null;amount:number;currency:string;units:number;createdAt:Date};
+
+export type VerifierAdmission={id:string;organizationId:string;roundId:string;modelId:string;subject:string;applicationHash:string;request:Record<string,unknown>;expiresAt:Date;createdAt:Date};
+export type NumericVerification={id:string;organizationId:string;admissionId:string;status:string;result:Record<string,unknown>;observation:Record<string,unknown>|null;createdAt:Date};
+export type VerifierRevocation={id:string;organizationId:string;admissionId:string;reason:string;createdAt:Date};
+
+export type RunManifestRow = { id: string; organizationId: string; projectId: string; manifest: unknown; createdAt: Date };
+export type RunAttemptRow = { id: string; organizationId: string; projectId: string; manifestId: string; runId: string; parentAttemptId: string | null; createdAt: Date; attempt: unknown };
+export type RunOutputRow = { id: string; organizationId: string; projectId: string; manifestId: string; runId: string; attemptId: string; createdAt: Date; receipt: unknown };
+
+export type ExperimentPlanRow = { id: string; organizationId: string; projectId: string; manifestId: string; plan: unknown; createdAt: Date };
+export type ExperimentResultRow = { id: string; organizationId: string; projectId: string; manifestId: string; planId: string; runId: string | null; attemptId: string | null; result: unknown; createdAt: Date };
+
+export type RegistryModelVersionRow = { id: string; organizationId: string; projectId: string; definitionId: string; versionTag: string; body: unknown; createdAt: Date };
+
+export type DurableJobRow = { id: string; organizationId: string; projectId: string; manifestId: string; idempotencyKey: string; revision: number; currentAttemptId: string | null; workerSubject: string | null; completedReceiptId: string | null; body: unknown; createdAt: Date };
+export type DurableJobEventRow = { id: string; organizationId: string; jobId: string; revision: number; attemptId: string | null; event: unknown; createdAt: Date };
+
+export type ProtectedPrivacyScope={id:string;organizationId:string;unitIdentityHash:string;delta:number;maxEpsilon:number;accountantVersion:string;revision:number;createdAt:Date};
+export type ModelPrivacyPolicy={id:string;organizationId:string;scopeId:string;modelId:string;version:number;policy:Record<string,unknown>;policyHash:string;createdAt:Date};
+export type PrivacyRelease={id:string;organizationId:string;scopeId:string;modelId:string;roundId:string;operationKey:string;inputHash:string;contextHash:string;policyId:string;artifactDigest:string;state:string;reservedBound:number;createdAt:Date;updatedAt:Date};
+export type PrivacyReleaseEvent={id:string;organizationId:string;scopeId:string;releaseId:string;kind:string;actorId:string;createdAt:Date};
