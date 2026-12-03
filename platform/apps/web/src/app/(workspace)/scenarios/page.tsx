@@ -15,6 +15,7 @@ export default async function ScenarioStudioPage({searchParams}: {searchParams: 
 <div className="acts"><span className="chip sim">Saved for this session only</span><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">New scenario</button></div>
 </div>
 
+<p><Link className="btn" href="/scenarios/observed">Compare recorded cash scenarios</Link></p>
 <FinancialJourney view="scenarios" runId={value("run")} modelId={value("model")} source={value("source")} />
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary>
 <nav className="seg" aria-label="Scenario reference examples"><a href="#calc">Calculated · MDL-0007</a><a href="#gen">Generated · MDL-0015</a><a href="#syn">Synthetic data</a></nav>
