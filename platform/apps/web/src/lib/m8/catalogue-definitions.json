@@ -1,0 +1,738 @@
+[
+  {
+    "id": "model-macro-nowcast",
+    "experimentId": "GF-M01",
+    "slug": "macro-nowcast",
+    "name": "Macro Nowcast",
+    "category": "Macro / Investing",
+    "wing": "Investing & Macro"
+  },
+  {
+    "id": "model-portfolio-optimiser",
+    "experimentId": "GF-M02",
+    "slug": "portfolio-optimiser",
+    "name": "Portfolio Optimiser",
+    "category": "Optimisation / Investing",
+    "wing": "Investing & Macro"
+  },
+  {
+    "id": "model-sentiment-from-filings",
+    "experimentId": "GF-M03",
+    "slug": "sentiment-from-filings",
+    "name": "Sentiment from Filings",
+    "category": "NLP / Investing",
+    "wing": "Investing & Macro"
+  },
+  {
+    "id": "model-yield-curve-forecaster",
+    "experimentId": "GF-M04",
+    "slug": "yield-curve-forecaster",
+    "name": "Yield-Curve Forecaster",
+    "category": "Investing",
+    "wing": "Investing & Macro"
+  },
+  {
+    "id": "model-commodities-flow-nowcast",
+    "experimentId": "GF-M05",
+    "slug": "commodities-flow-nowcast",
+    "name": "Commodities Flow Nowcast",
+    "category": "Macro",
+    "wing": "Investing & Macro"
+  },
+  {
+    "id": "model-credit-oracle",
+    "experimentId": "GF-M06",
+    "slug": "credit-oracle",
+    "name": "Credit Oracle",
+    "category": "Credit / Risk",
+    "wing": "Credit & Risk"
+  },
+  {
+    "id": "model-liquidity-stress-engine",
+    "experimentId": "GF-M07",
+    "slug": "liquidity-stress-engine",
+    "name": "Liquidity Stress Engine",
+    "category": "Risk",
+    "wing": "Credit & Risk"
+  },
+  {
+    "id": "model-mortgage-default-prepay",
+    "experimentId": "GF-M08",
+    "slug": "mortgage-default-prepay",
+    "name": "Mortgage Default & Prepay",
+    "category": "Credit",
+    "wing": "Credit & Risk"
+  },
+  {
+    "id": "model-vendor-risk-aiops",
+    "experimentId": "GF-M09",
+    "slug": "vendor-risk-aiops",
+    "name": "Vendor Risk AIOps",
+    "category": "Ops / Risk",
+    "wing": "Credit & Risk"
+  },
+  {
+    "id": "model-fraud-graph",
+    "experimentId": "GF-M10",
+    "slug": "fraud-graph",
+    "name": "Fraud Graph",
+    "category": "Fraud / AML",
+    "wing": "Fraud & AML"
+  },
+  {
+    "id": "model-transaction-monitoring-explainer",
+    "experimentId": "GF-M11",
+    "slug": "transaction-monitoring-explainer",
+    "name": "Transaction Monitoring Explainer",
+    "category": "AML",
+    "wing": "Fraud & AML"
+  },
+  {
+    "id": "model-claim-fraud-vision",
+    "experimentId": "GF-M12",
+    "slug": "claim-fraud-vision",
+    "name": "Claim Fraud Vision",
+    "category": "Insurance",
+    "wing": "Fraud & AML"
+  },
+  {
+    "id": "model-trade-finance-doc-ai",
+    "experimentId": "GF-M13",
+    "slug": "trade-finance-doc-ai",
+    "name": "Trade Finance Doc AI",
+    "category": "Trade Finance / Compliance",
+    "wing": "Trade, Payments & KYB"
+  },
+  {
+    "id": "model-cross-border-payment-router",
+    "experimentId": "GF-M14",
+    "slug": "cross-border-payment-router",
+    "name": "Cross-Border Payment Router",
+    "category": "Payments",
+    "wing": "Trade, Payments & KYB"
+  },
+  {
+    "id": "model-kyb-graph",
+    "experimentId": "GF-M15",
+    "slug": "kyb-graph",
+    "name": "KYB Graph",
+    "category": "Compliance",
+    "wing": "Trade, Payments & KYB"
+  },
+  {
+    "id": "model-tax-residency-classifier",
+    "experimentId": "GF-M16",
+    "slug": "tax-residency-classifier",
+    "name": "Tax Residency Classifier",
+    "category": "Compliance",
+    "wing": "Compliance & Regulatory"
+  },
+  {
+    "id": "model-regulatory-change-summariser",
+    "experimentId": "GF-M17",
+    "slug": "regulatory-change-summariser",
+    "name": "Regulatory Change Summariser",
+    "category": "Compliance / NLP",
+    "wing": "Compliance & Regulatory"
+  },
+  {
+    "id": "model-esg-materiality-scorer",
+    "experimentId": "GF-M18",
+    "slug": "esg-materiality-scorer",
+    "name": "ESG Materiality Scorer",
+    "category": "ESG",
+    "wing": "ESG"
+  },
+  {
+    "id": "model-liquidation-valuation",
+    "experimentId": "GF-M19",
+    "slug": "liquidation-valuation",
+    "name": "Liquidation Valuation",
+    "category": "Valuation",
+    "wing": "Valuation (advanced)"
+  },
+  {
+    "id": "model-real-options-valuation",
+    "experimentId": "GF-M20",
+    "slug": "real-options-valuation",
+    "name": "Real Options Valuation",
+    "category": "Valuation",
+    "wing": "Valuation (advanced)"
+  },
+  {
+    "id": "model-merger-model",
+    "experimentId": "GF-M21",
+    "slug": "merger-model",
+    "name": "Merger Model",
+    "category": "M&A",
+    "wing": "M&A & Corporate Transactions"
+  },
+  {
+    "id": "model-accretion-dilution",
+    "experimentId": "GF-M22",
+    "slug": "accretion-dilution",
+    "name": "Accretion / Dilution",
+    "category": "M&A",
+    "wing": "M&A & Corporate Transactions"
+  },
+  {
+    "id": "model-lbo-model",
+    "experimentId": "GF-M23",
+    "slug": "lbo-model",
+    "name": "LBO Model",
+    "category": "M&A",
+    "wing": "M&A & Corporate Transactions"
+  },
+  {
+    "id": "model-mbo-model",
+    "experimentId": "GF-M24",
+    "slug": "mbo-model",
+    "name": "MBO Model",
+    "category": "M&A",
+    "wing": "M&A & Corporate Transactions"
+  },
+  {
+    "id": "model-spin-off-model",
+    "experimentId": "GF-M25",
+    "slug": "spin-off-model",
+    "name": "Spin-Off Model",
+    "category": "M&A",
+    "wing": "M&A & Corporate Transactions"
+  },
+  {
+    "id": "model-carve-out-model",
+    "experimentId": "GF-M26",
+    "slug": "carve-out-model",
+    "name": "Carve-Out Model",
+    "category": "M&A",
+    "wing": "M&A & Corporate Transactions"
+  },
+  {
+    "id": "model-recapitalization-model",
+    "experimentId": "GF-M27",
+    "slug": "recapitalization-model",
+    "name": "Recapitalization",
+    "category": "M&A",
+    "wing": "M&A & Corporate Transactions"
+  },
+  {
+    "id": "model-purchase-price-allocation",
+    "experimentId": "GF-M28",
+    "slug": "purchase-price-allocation",
+    "name": "Purchase Price Allocation",
+    "category": "M&A",
+    "wing": "M&A & Corporate Transactions"
+  },
+  {
+    "id": "model-growth-equity-model",
+    "experimentId": "GF-M29",
+    "slug": "growth-equity-model",
+    "name": "Growth Equity Model",
+    "category": "Venture / Growth",
+    "wing": "Venture & Growth Capital"
+  },
+  {
+    "id": "model-ipo-model",
+    "experimentId": "GF-M30",
+    "slug": "ipo-model",
+    "name": "IPO Model",
+    "category": "Venture / Growth",
+    "wing": "Venture & Growth Capital"
+  },
+  {
+    "id": "model-startup-financial-model",
+    "experimentId": "GF-M31",
+    "slug": "startup-financial-model",
+    "name": "Startup Financial Model",
+    "category": "Venture / Growth",
+    "wing": "Venture & Growth Capital"
+  },
+  {
+    "id": "model-vc-method-valuation",
+    "experimentId": "GF-M32",
+    "slug": "vc-method-valuation",
+    "name": "VC Method Valuation",
+    "category": "Venture / Growth",
+    "wing": "Venture & Growth Capital"
+  },
+  {
+    "id": "model-vc-portfolio-tracker",
+    "experimentId": "GF-M33",
+    "slug": "vc-portfolio-tracker",
+    "name": "VC Portfolio Tracker",
+    "category": "Venture / Growth",
+    "wing": "Venture & Growth Capital"
+  },
+  {
+    "id": "model-cap-table-manager",
+    "experimentId": "GF-M34",
+    "slug": "cap-table-manager",
+    "name": "Cap Table Manager",
+    "category": "Venture / Growth",
+    "wing": "Venture & Growth Capital"
+  },
+  {
+    "id": "model-waterfall-distribution",
+    "experimentId": "GF-M35",
+    "slug": "waterfall-distribution",
+    "name": "Waterfall Distribution Engine",
+    "category": "Venture / Growth",
+    "wing": "Venture & Growth Capital"
+  },
+  {
+    "id": "model-safe-note-conversion",
+    "experimentId": "GF-M36",
+    "slug": "safe-note-conversion",
+    "name": "SAFE & Note Conversion",
+    "category": "Venture / Growth",
+    "wing": "Venture & Growth Capital"
+  },
+  {
+    "id": "model-follow-on-advisor",
+    "experimentId": "GF-M37",
+    "slug": "follow-on-advisor",
+    "name": "Follow-On Advisor",
+    "category": "Venture / Growth",
+    "wing": "Venture & Growth Capital"
+  },
+  {
+    "id": "model-startup-runway-tracker",
+    "experimentId": "GF-M38",
+    "slug": "startup-runway-tracker",
+    "name": "Startup Runway Tracker",
+    "category": "Venture / Growth",
+    "wing": "Venture & Growth Capital"
+  },
+  {
+    "id": "model-fund-cash-flow-modeler",
+    "experimentId": "GF-M39",
+    "slug": "fund-cash-flow-modeler",
+    "name": "Fund Cash-Flow Modeler",
+    "category": "Private Funds",
+    "wing": "Private Funds"
+  },
+  {
+    "id": "model-fund-performance-engine",
+    "experimentId": "GF-M40",
+    "slug": "fund-performance-engine",
+    "name": "Fund Performance Engine",
+    "category": "Private Funds",
+    "wing": "Private Funds"
+  },
+  {
+    "id": "model-capital-budgeting-engine",
+    "experimentId": "GF-M41",
+    "slug": "capital-budgeting-engine",
+    "name": "Capital Budgeting Engine",
+    "category": "Capital Budgeting",
+    "wing": "Capital Budgeting & Project Finance"
+  },
+  {
+    "id": "model-project-finance-modeler",
+    "experimentId": "GF-M42",
+    "slug": "project-finance-modeler",
+    "name": "Project Finance Modeler",
+    "category": "Project Finance",
+    "wing": "Capital Budgeting & Project Finance"
+  },
+  {
+    "id": "model-infrastructure-investment-modeler",
+    "experimentId": "GF-M43",
+    "slug": "infrastructure-investment-modeler",
+    "name": "Infrastructure Investment Modeler",
+    "category": "Project Finance",
+    "wing": "Capital Budgeting & Project Finance"
+  },
+  {
+    "id": "model-renewable-project-modeler",
+    "experimentId": "GF-M44",
+    "slug": "renewable-project-modeler",
+    "name": "Renewable Project Modeler",
+    "category": "Project Finance",
+    "wing": "Capital Budgeting & Project Finance"
+  },
+  {
+    "id": "model-re-development-modeler",
+    "experimentId": "GF-M45",
+    "slug": "re-development-modeler",
+    "name": "RE Development Modeler",
+    "category": "Real Estate",
+    "wing": "Real Estate"
+  },
+  {
+    "id": "model-re-acquisition-underwriter",
+    "experimentId": "GF-M46",
+    "slug": "re-acquisition-underwriter",
+    "name": "RE Acquisition Underwriter",
+    "category": "Real Estate",
+    "wing": "Real Estate"
+  },
+  {
+    "id": "model-lease-vs-buy-analyzer",
+    "experimentId": "GF-M47",
+    "slug": "lease-vs-buy-analyzer",
+    "name": "Lease vs. Buy Analyzer",
+    "category": "Real Estate",
+    "wing": "Real Estate"
+  },
+  {
+    "id": "model-debt-schedule-engine",
+    "experimentId": "GF-M48",
+    "slug": "debt-schedule-engine",
+    "name": "Debt Schedule Engine",
+    "category": "Treasury",
+    "wing": "Corporate Treasury & Structured Finance"
+  },
+  {
+    "id": "model-working-capital-forecaster",
+    "experimentId": "GF-M49",
+    "slug": "working-capital-forecaster",
+    "name": "Working Capital Forecaster",
+    "category": "Treasury",
+    "wing": "Corporate Treasury & Structured Finance"
+  },
+  {
+    "id": "model-securitization-modeler",
+    "experimentId": "GF-M50",
+    "slug": "securitization-modeler",
+    "name": "Securitization Modeler",
+    "category": "Structured Finance",
+    "wing": "Corporate Treasury & Structured Finance"
+  },
+  {
+    "id": "model-trend-following-engine",
+    "experimentId": "GF-M51",
+    "slug": "trend-following-engine",
+    "name": "Trend Following Engine",
+    "category": "Trading / Directional",
+    "wing": "Directional Strategies"
+  },
+  {
+    "id": "model-cross-sectional-mean-reversion",
+    "experimentId": "GF-M52",
+    "slug": "cross-sectional-mean-reversion",
+    "name": "Cross-Sectional Mean Reversion",
+    "category": "Trading / Directional",
+    "wing": "Directional Strategies"
+  },
+  {
+    "id": "model-breakout-signal-engine",
+    "experimentId": "GF-M53",
+    "slug": "breakout-signal-engine",
+    "name": "Breakout Signal Engine",
+    "category": "Trading / Directional",
+    "wing": "Directional Strategies"
+  },
+  {
+    "id": "model-reversal-detector",
+    "experimentId": "GF-M54",
+    "slug": "reversal-detector",
+    "name": "Reversal Detector",
+    "category": "Trading / Directional",
+    "wing": "Directional Strategies"
+  },
+  {
+    "id": "model-global-macro-signal-engine",
+    "experimentId": "GF-M55",
+    "slug": "global-macro-signal-engine",
+    "name": "Global Macro Signal Engine",
+    "category": "Trading / Directional",
+    "wing": "Directional Strategies"
+  },
+  {
+    "id": "model-carry-trade-optimizer",
+    "experimentId": "GF-M56",
+    "slug": "carry-trade-optimizer",
+    "name": "Carry Trade Optimizer",
+    "category": "Trading / Directional",
+    "wing": "Directional Strategies"
+  },
+  {
+    "id": "model-statistical-arbitrage-engine",
+    "experimentId": "GF-M57",
+    "slug": "statistical-arbitrage-engine",
+    "name": "Statistical Arbitrage Engine",
+    "category": "Trading / Arbitrage",
+    "wing": "Relative-Value & Arbitrage"
+  },
+  {
+    "id": "model-pairs-trading-engine",
+    "experimentId": "GF-M58",
+    "slug": "pairs-trading-engine",
+    "name": "Pairs Trading Engine",
+    "category": "Trading / Arbitrage",
+    "wing": "Relative-Value & Arbitrage"
+  },
+  {
+    "id": "model-convertible-arbitrage-modeler",
+    "experimentId": "GF-M59",
+    "slug": "convertible-arbitrage-modeler",
+    "name": "Convertible Arbitrage Modeler",
+    "category": "Trading / Arbitrage",
+    "wing": "Relative-Value & Arbitrage"
+  },
+  {
+    "id": "model-fixed-income-arbitrage-engine",
+    "experimentId": "GF-M60",
+    "slug": "fixed-income-arbitrage-engine",
+    "name": "Fixed Income Arbitrage Engine",
+    "category": "Trading / Arbitrage",
+    "wing": "Relative-Value & Arbitrage"
+  },
+  {
+    "id": "model-merger-arbitrage-tracker",
+    "experimentId": "GF-M61",
+    "slug": "merger-arbitrage-tracker",
+    "name": "Merger Arbitrage Tracker",
+    "category": "Trading / Arbitrage",
+    "wing": "Relative-Value & Arbitrage"
+  },
+  {
+    "id": "model-fx-triangular-arbitrage-scanner",
+    "experimentId": "GF-M62",
+    "slug": "fx-triangular-arbitrage-scanner",
+    "name": "FX Triangular Arbitrage Scanner",
+    "category": "Trading / Arbitrage",
+    "wing": "Relative-Value & Arbitrage"
+  },
+  {
+    "id": "model-calendar-spread-optimizer",
+    "experimentId": "GF-M63",
+    "slug": "calendar-spread-optimizer",
+    "name": "Calendar Spread Optimizer",
+    "category": "Trading / Arbitrage",
+    "wing": "Relative-Value & Arbitrage"
+  },
+  {
+    "id": "model-options-vol-arb-engine",
+    "experimentId": "GF-M64",
+    "slug": "options-vol-arb-engine",
+    "name": "Options Volatility Arbitrage Engine",
+    "category": "Trading / Arbitrage",
+    "wing": "Relative-Value & Arbitrage"
+  },
+  {
+    "id": "model-market-making-engine",
+    "experimentId": "GF-M65",
+    "slug": "market-making-engine",
+    "name": "Market Making Engine",
+    "category": "Trading / Microstructure",
+    "wing": "Market Microstructure"
+  },
+  {
+    "id": "model-hft-signal-research-engine",
+    "experimentId": "GF-M66",
+    "slug": "hft-signal-research-engine",
+    "name": "HFT Signal Research Engine",
+    "category": "Trading / Microstructure",
+    "wing": "Market Microstructure"
+  },
+  {
+    "id": "model-multifactor-ranking-engine",
+    "experimentId": "GF-M67",
+    "slug": "multifactor-ranking-engine",
+    "name": "Multifactor Ranking Engine",
+    "category": "Trading / Factor",
+    "wing": "Factor & Systematic"
+  },
+  {
+    "id": "model-momentum-factor-screener",
+    "experimentId": "GF-M68",
+    "slug": "momentum-factor-screener",
+    "name": "Momentum Factor Screener",
+    "category": "Trading / Factor",
+    "wing": "Factor & Systematic"
+  },
+  {
+    "id": "model-value-low-vol-screener",
+    "experimentId": "GF-M69",
+    "slug": "value-low-vol-screener",
+    "name": "Value & Low-Volatility Screener",
+    "category": "Trading / Factor",
+    "wing": "Factor & Systematic"
+  },
+  {
+    "id": "model-risk-parity-allocator",
+    "experimentId": "GF-M70",
+    "slug": "risk-parity-allocator",
+    "name": "Risk Parity Allocator",
+    "category": "Trading / Factor",
+    "wing": "Factor & Systematic"
+  },
+  {
+    "id": "model-gradient-boosted-alpha-engine",
+    "experimentId": "GF-M71",
+    "slug": "gradient-boosted-alpha-engine",
+    "name": "Gradient-Boosted Alpha Engine",
+    "category": "Trading / ML & Alt-Data",
+    "wing": "ML & Alternative Data"
+  },
+  {
+    "id": "model-transformer-sentiment-alpha",
+    "experimentId": "GF-M72",
+    "slug": "transformer-sentiment-alpha",
+    "name": "Transformer Sentiment Alpha",
+    "category": "Trading / ML & Alt-Data",
+    "wing": "ML & Alternative Data"
+  },
+  {
+    "id": "model-rl-execution-agent",
+    "experimentId": "GF-M73",
+    "slug": "rl-execution-agent",
+    "name": "RL Execution Agent",
+    "category": "Trading / ML & Alt-Data",
+    "wing": "ML & Alternative Data"
+  },
+  {
+    "id": "model-alt-data-alpha-scanner",
+    "experimentId": "GF-M74",
+    "slug": "alt-data-alpha-scanner",
+    "name": "Alternative Data Alpha Scanner",
+    "category": "Trading / ML & Alt-Data",
+    "wing": "ML & Alternative Data"
+  },
+  {
+    "id": "model-strategy-construction-engine",
+    "experimentId": "GF-M75",
+    "slug": "strategy-construction-engine",
+    "name": "Strategy Construction Engine",
+    "category": "Trading / Infrastructure",
+    "wing": "Strategy Infrastructure"
+  },
+  {
+    "id": "model-gefi-copilot",
+    "experimentId": "GF-M76",
+    "slug": "gefi-copilot",
+    "name": "GeFi Copilot",
+    "category": "Generative / Copilot",
+    "wing": "Generative AI"
+  },
+  {
+    "id": "model-ic-credit-memo-generator",
+    "experimentId": "GF-M77",
+    "slug": "ic-credit-memo-generator",
+    "name": "IC & Credit Memo Generator",
+    "category": "Generative / Documents",
+    "wing": "Generative AI"
+  },
+  {
+    "id": "model-board-lp-report-generator",
+    "experimentId": "GF-M78",
+    "slug": "board-lp-report-generator",
+    "name": "Board & LP Report Generator",
+    "category": "Generative / Documents",
+    "wing": "Generative AI"
+  },
+  {
+    "id": "model-scenario-narrative-engine",
+    "experimentId": "GF-M79",
+    "slug": "scenario-narrative-engine",
+    "name": "Scenario Narrative Engine",
+    "category": "Generative / Narrative",
+    "wing": "Generative AI"
+  },
+  {
+    "id": "model-disclosure-drafter",
+    "experimentId": "GF-M80",
+    "slug": "disclosure-drafter",
+    "name": "Disclosure Drafter",
+    "category": "Generative / Documents",
+    "wing": "Generative AI"
+  },
+  {
+    "id": "model-cecl-ifrs9-ecl-engine",
+    "experimentId": "GF-M81",
+    "slug": "cecl-ifrs9-ecl-engine",
+    "name": "CECL / IFRS 9 ECL Engine",
+    "category": "Banking / Provisioning",
+    "wing": "Banking Book & Provisioning"
+  },
+  {
+    "id": "model-irrbb-alm-modeler",
+    "experimentId": "GF-M82",
+    "slug": "irrbb-alm-modeler",
+    "name": "IRRBB / ALM Modeler",
+    "category": "Banking / ALM",
+    "wing": "Banking Book & Provisioning"
+  },
+  {
+    "id": "model-deposit-behavior-model",
+    "experimentId": "GF-M83",
+    "slug": "deposit-behavior-model",
+    "name": "Deposit Behavior Model",
+    "category": "Banking / ALM",
+    "wing": "Banking Book & Provisioning"
+  },
+  {
+    "id": "model-basel-rwa-capital-calculator",
+    "experimentId": "GF-M84",
+    "slug": "basel-rwa-capital-calculator",
+    "name": "Basel RWA & Capital Calculator",
+    "category": "Banking / Capital",
+    "wing": "Banking Book & Provisioning"
+  },
+  {
+    "id": "model-wallet-risk-scorer",
+    "experimentId": "GF-M85",
+    "slug": "wallet-risk-scorer",
+    "name": "Wallet Risk Scorer",
+    "category": "Crypto / Compliance",
+    "wing": "Crypto & DeFi"
+  },
+  {
+    "id": "model-stablecoin-depeg-monitor",
+    "experimentId": "GF-M86",
+    "slug": "stablecoin-depeg-monitor",
+    "name": "Stablecoin Depeg Monitor",
+    "category": "Crypto / Risk",
+    "wing": "Crypto & DeFi"
+  },
+  {
+    "id": "model-defi-protocol-risk-scorer",
+    "experimentId": "GF-M87",
+    "slug": "defi-protocol-risk-scorer",
+    "name": "DeFi Protocol Risk Scorer",
+    "category": "Crypto / Risk",
+    "wing": "Crypto & DeFi"
+  },
+  {
+    "id": "model-monte-carlo-simulation-service",
+    "experimentId": "GF-M88",
+    "slug": "monte-carlo-simulation-service",
+    "name": "Monte Carlo Simulation Service",
+    "category": "Primitives / Simulation",
+    "wing": "Simulation & Market Primitives"
+  },
+  {
+    "id": "model-volatility-surface-service",
+    "experimentId": "GF-M89",
+    "slug": "volatility-surface-service",
+    "name": "Volatility Surface Service",
+    "category": "Primitives / Volatility",
+    "wing": "Simulation & Market Primitives"
+  },
+  {
+    "id": "model-lp-treasury-cash-management",
+    "experimentId": "GF-M90",
+    "slug": "lp-treasury-cash-management",
+    "name": "LP Treasury & Cash Management",
+    "category": "Primitives / Treasury",
+    "wing": "Simulation & Market Primitives"
+  },
+  {
+    "id": "model-underwriting-pricing-engine",
+    "experimentId": "GF-M91",
+    "slug": "underwriting-pricing-engine",
+    "name": "Underwriting Pricing Engine",
+    "category": "Insurance / Pricing",
+    "wing": "Insurance & Actuarial"
+  },
+  {
+    "id": "model-reserving-engine",
+    "experimentId": "GF-M92",
+    "slug": "reserving-engine",
+    "name": "Reserving Engine",
+    "category": "Insurance / Reserving",
+    "wing": "Insurance & Actuarial"
+  }
+]

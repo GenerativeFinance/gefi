@@ -16,7 +16,7 @@ page.on("dialog", (dialog) => dialog.accept());
 try {
   for (const width of [1440, 1024, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(base + "/models");
+    await page.goto(base + "/models?source=demo");
     await page
       .getByRole("searchbox", { name: "Search models", exact: true })
       .fill("not-a-model");
