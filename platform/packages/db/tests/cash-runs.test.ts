@@ -5,9 +5,10 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../../../apps/api/src/index.js";
-import { pinnedCashProducer, type CashProducer } from "../../../apps/api/src/cash-producer.js";
+import type { CashProducer } from "../../../apps/api/src/cash-producer.js";
 import type { CashRunOptions } from "../../../apps/api/src/cash-runs.js";
-import { createDatasetRepository, currentDatasetUse } from "../../../apps/api/src/dataset-rights.js";
+import { cashOptionsFromEnvironment, createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
+import { createRuntime } from "../../../apps/api/src/runtime.js";
 import { digest } from "../../schemas/src/domain/common.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { postgresRepository } from "../src/repository.js";
@@ -49,7 +50,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
   const second = postgresRepository(url!);
   let producer: CashProducer;
   let options: CashRunOptions;
-  let revoked = false;
+  let runtime: ReturnType<typeof createRuntime>;
   let app: ReturnType<typeof createApp>;
   let another: ReturnType<typeof createApp>;
   const open = (repository: typeof first, cash?: CashRunOptions) =>
@@ -58,18 +59,13 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     target.request(path, { method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify(payload) });
 
   beforeAll(async () => {
-    producer = await pinnedCashProducer(process.env.TEST_CASH_PYTHON!);
-    options = {
-      producer,
-      resolveGrants: () => ({ projectIds: [project], permissions: ["runs:read", "runs:write", "models:read", "evidence:read", "evidence:write"] }),
-      resolvePolicy: (state, _actor, ids) => {
-        if (revoked || ids.projectId !== project || ids.modelId !== model || ids.scenarioId !== scenario) return;
-        const allowed = currentDatasetUse(state, { tenantId: org, projectId: project }, "snapshot-1", "derived_artifact", "derived_artifact", new Date());
-        if (allowed.status !== "permitted") return;
-        return { currency: "USD", minorDigits: 2, datasets: [allowed.binding], policyDigest: "d".repeat(64) };
-      },
-    };
-    app = open(first, options);
+    const env = { GEFI_MODE: "demo", GEFI_ORGANIZATION_ID: org, DATABASE_URL: url, GEFI_CASH_PYTHON: process.env.TEST_CASH_PYTHON };
+    const configured = await cashOptionsFromEnvironment(env);
+    if (!configured) throw new Error("cash_fixture_python_required");
+    options = configured;
+    producer = options.producer;
+    runtime = createRuntime(env, security, undefined, undefined, undefined, undefined, options);
+    app = runtime.app;
     another = open(second, options);
     if (restored) return;
     await migrate(drizzle(sql), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
@@ -79,6 +75,12 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     await sql`insert into organizations(id,name,slug) values (${org},'Cash fixture','cash-fixture')`;
     await sql`insert into users(id,email,display_name,identity_subject) values (${user},'cash@example.test','Cash fixture',${subject})`;
     await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner')`;
+    await sql`insert into domain_projects(organization_id,id) values (${org},${project}), (${org},'limited')`;
+    await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
+      values (${org},${project},${user},ARRAY['runs:read','runs:write','models:read','evidence:read','evidence:write','datasets:read','datasets:write']),
+        (${org},'limited',${user},ARRAY['runs:read'])`;
+    await sql`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id)
+      values (${org},${project},${user},'fixture')`;
     await first.transaction(org, async state => {
       const primary = { id: model, organizationId: org, name: "Runway", version: 1, status: "draft", contentHash: snapshotDigest, createdAt, updatedAt: createdAt };
       state.models.push(primary, { ...primary, id: otherModel });
@@ -101,15 +103,12 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       });
     });
     const scope = { tenantId: org, projectId: project };
-    const datasets = createDatasetRepository(first, { organizationId: org, subject }, {
-      resolveGrants: () => ({ projectIds: [project], permissions: ["datasets:read", "datasets:write"] }),
-      approveProvider: (_state, actor) => actor.userId === user,
-    });
+    const datasets = createProvisionedDatasetRepository(first, { organizationId: org, subject });
     const fields = [{ name: "provenance", type: "string", unit: "commitment" }];
     await datasets.register({ schemaVersion: "gefi.domain.v1", id: "fixture-data", scope, providerId: "fixture",
       name: "Dataset rights fixture", storageBoundary: "participant_local", fields });
     const policyDigest = await datasets.policy({ schemaVersion: "gefi.domain.v1", id: "fixture-policy", datasetId: "fixture-data", scope, providerId: "fixture",
-      version: 1, validFrom: "2026-01-01T00:00:00Z", expiresAt: "2099-01-01T00:00:00Z", retentionUntil: "2099-01-01T00:00:00Z",
+      version: 1, validFrom: "2000-01-01T00:00:00Z", expiresAt: "2099-01-01T00:00:00Z", retentionUntil: "2099-01-01T00:00:00Z",
       revoked: false, permittedUses: ["derived_artifact"], permittedOutputs: ["derived_artifact"], existingArtifactAction: "quarantine" });
     await datasets.snapshot({ schemaVersion: "gefi.domain.v1", id: "snapshot-1", datasetId: "fixture-data", scope, providerId: "fixture",
       contentDigest: "b".repeat(64), schemaDigest: await digest("data-schema", fields), policyDigest, asOf: "2026-01-05T00:00:00Z",
@@ -117,12 +116,21 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       records: [{ id: "commitment-1", eventTime: "2026-01-02T00:00:00Z", availableAt: "2026-01-03T00:00:00Z", vintageId: "v1" }],
       parentSnapshotId: null, correctionReason: null, quality: [{ checkId: "timestamps", status: "passed", limitation: "Fixture metadata only" }],
     });
+    await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
+      values (${org},${project},${model},${scenario},1,'USD',2,ARRAY['snapshot-1'])`;
   }, 30_000);
-  afterAll(async () => { await Promise.all([sql.end(), first.close(), second.close()]); });
+  afterAll(async () => { await Promise.all([sql.end(), first.close(), second.close(), runtime?.repository.close(), runtime?.readiness.close()]); });
 
   it.runIf(!restored)("discovers only currently admitted identities and rejects untrusted requests", async () => {
     expect((await app.request("/v1/financial/cash-projects")).status).toBe(401);
     expect(await (await app.request("/v1/financial/cash-projects", { headers })).json()).toEqual({ projectIds: [project] });
+    expect((await app.request("/v1/financial/cash-projects/limited/contexts", { headers })).status).toBe(403);
+    const datasets = createProvisionedDatasetRepository(first, { organizationId: org, subject });
+    await expect(datasets.register({ schemaVersion: "gefi.domain.v1", id: "untrusted", scope: {tenantId: org, projectId: project},
+      providerId: "different", name: "Unknown provider", storageBoundary: "participant_local",
+      fields: [{ name: "value", type: "string", unit: "commitment" }] })).rejects.toThrow("dataset_provider_permission_required");
+    await expect(sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
+      values (${org},'limited',${model},${otherScenario},1,'USD',2,ARRAY['snapshot-1'])`).rejects.toMatchObject({ code: "23514" });
     const contexts = await app.request(`/v1/financial/cash-projects/${project}/contexts`, { headers });
     expect(await contexts.json()).toMatchObject({ contexts: [{ modelId: model, scenarioId: scenario, modelVersion: 1, currency: "USD", minorDigits: 2 }] });
     expect((await execute("bad-project", { ...input, projectId: "unauthorized" })).status).toBe(403);
@@ -157,11 +165,14 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect((await another.request(`/v1/artifacts/${result.artifact.id}`, { headers })).status).toBe(404);
     const list = await app.request(`${base}?projectId=${project}`, { headers });
     expect(await list.json()).toMatchObject({ runs: [{ runId: result.runId }] });
-    revoked = true;
+    await sql`update domain_cash_policies set revoked_at=now() where project_id=${project}`;
     try {
       expect((await app.request(result.artifact.uri, { headers })).status).toBe(403);
       expect((await execute("durable-main")).status).toBe(403);
-    } finally { revoked = false; }
+    } finally { await sql`update domain_cash_policies set revoked_at=null where project_id=${project}`; }
+    await sql`update domain_project_grants set expires_at=now() where project_id=${project}`;
+    try { expect((await another.request(result.artifact.uri, { headers })).status).toBe(403); }
+    finally { await sql`update domain_project_grants set expires_at=null where project_id=${project}`; }
     await sql`update users set disabled_at=now() where id=${user}`;
     try { expect((await another.request(result.artifact.uri, { headers })).status).toBe(403); }
     finally { await sql`update users set disabled_at=null where id=${user}`; }

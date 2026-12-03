@@ -570,3 +570,58 @@ export const domainDatasetSnapshots = pgTable("domain_dataset_snapshots", {
   foreignKey({ name: "domain_dataset_snapshot_parent", columns: [table.organizationId, table.projectId, table.datasetId, table.parentSnapshotId],
     foreignColumns: [table.organizationId, table.projectId, table.datasetId, table.id] }),
 ]);
+
+export const domainProjects = pgTable("domain_projects", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
+}, table => [primaryKey({ columns: [table.organizationId, table.id] })]);
+
+const authorityColumns = () => ({
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+});
+
+export const domainProjectGrants = pgTable("domain_project_grants", {
+  ...authorityColumns(),
+  userId: uuid("user_id").notNull(),
+  permissions: text("permissions").array().notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+}, table => [
+  unique("domain_project_grant_identity").on(table.organizationId, table.projectId, table.userId),
+  foreignKey({ name: "domain_project_grant_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+  foreignKey({ name: "domain_project_grant_member", columns: [table.organizationId, table.userId],
+    foreignColumns: [memberships.organizationId, memberships.userId] }).onDelete("cascade"),
+]);
+
+export const domainDatasetProviderGrants = pgTable("domain_dataset_provider_grants", {
+  ...authorityColumns(),
+  userId: uuid("user_id").notNull(),
+  providerId: text("provider_id").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+}, table => [
+  unique("domain_dataset_provider_grant_identity").on(table.organizationId, table.projectId, table.providerId, table.userId),
+  foreignKey({ name: "domain_dataset_provider_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+  foreignKey({ name: "domain_dataset_provider_member", columns: [table.organizationId, table.userId],
+    foreignColumns: [memberships.organizationId, memberships.userId] }).onDelete("cascade"),
+]);
+
+export const domainCashPolicies = pgTable("domain_cash_policies", {
+  ...authorityColumns(),
+  modelId: uuid("model_id").notNull().references(() => models.id),
+  scenarioId: uuid("scenario_id").notNull().references(() => scenarios.id),
+  modelVersion: integer("model_version").notNull(),
+  currency: text("currency").notNull(),
+  minorDigits: integer("minor_digits").notNull(),
+  snapshotIds: text("snapshot_ids").array().notNull(),
+}, table => [
+  unique("domain_cash_policy_identity").on(table.organizationId, table.projectId, table.modelId, table.scenarioId, table.modelVersion),
+  foreignKey({ name: "domain_cash_policy_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);

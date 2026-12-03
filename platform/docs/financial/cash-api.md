@@ -93,12 +93,13 @@ prototype results remain readable through their authorized paths.
 
 ## Operator composition and verification
 
-Pass `CashRunOptions` as the seventh `createRuntime` argument. Its
-`resolveGrants` uses current project permissions. Its `resolvePolicy` resolves
-the current permitted scenario/use and authoritative currency, minor digits,
-dataset snapshot bindings and policy digest. Supply those callbacks from the
-trusted host and never from request JSON. The route fails closed with
-`cash_context_adapter_unavailable` while these bindings are absent. The
+Set `GEFI_CASH_PYTHON` to the approved absolute Python executable in the
+authenticated Node server. The runtime reads current project permissions,
+approved model/scenario policies, authoritative currency and minor digits,
+and current durable dataset rights. See [operator provisioning](dataset-rights.md).
+Programmatic test hosts can supply `CashRunOptions` as the seventh
+`createRuntime` argument. The route returns
+`cash_context_adapter_unavailable` without a configured producer. The
 registry version `<modelId>-v<modelVersion>` must contain the accepted engine,
 environment and current model snapshot identities. Source digests pin the
 packaged Python modules at `a687d66323f07ba9e59d6438e4484e125f516ac2` independently

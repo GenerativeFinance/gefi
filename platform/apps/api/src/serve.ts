@@ -1,9 +1,13 @@
 import { serve } from "@hono/node-server";
 import { createNodeIdentity } from "./node-identity.js";
+import { cashOptionsFromEnvironment } from "./project-admission.js";
 import { createRuntime } from "./runtime.js";
 
 const identity = createNodeIdentity(process.env);
-const { app, config, readiness, repository, tenantId } = createRuntime(process.env, identity);
+const cash = await cashOptionsFromEnvironment(process.env);
+const { app, config, readiness, repository, tenantId } = createRuntime(
+  process.env, identity, undefined, undefined, undefined, undefined, cash,
+);
 const closeResources = () => Promise.allSettled([readiness.close(), repository.close()]);
 
 try {

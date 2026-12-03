@@ -28,7 +28,7 @@ export type CashRunOptions = {
   producer: CashProducer;
   resolveGrants: DomainGrants;
   /** Resolve the current authorized scenario/use, governing currency and exact allowed dataset snapshots. */
-  resolvePolicy(state: MemoryStore, actor: Principal, identity: CashIdentity): z.infer<typeof Policy> | undefined;
+  resolvePolicy(state: MemoryStore, actor: Principal, identity: CashIdentity): z.infer<typeof Policy> | undefined | Promise<z.infer<typeof Policy> | undefined>;
 };
 
 const artifactBytes = 4 * 1024 * 1024;
@@ -41,12 +41,13 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
   const { producer } = options;
   const engine = { id: "cashflow-1-0-0", sha256: producer.engineDigest, bytes: producer.engineBytes, mediaType: "application/x-python" };
 
-  function tx<T>(principal: Principal, work: (state: MemoryStore, actor: Principal, access: Admission) => Promise<T>) {
+  function tx<T>(principal: Principal, work: (state: MemoryStore, actor: Principal, accessFor: (projectId?: string) => Admission) => Promise<T>) {
     return repo.transaction(tenant, state => {
       const actor = currentPrincipal(state, principal.subject, tenant);
       if (actor.userId !== principal.userId || principal.organizationId !== tenant) throw new AccessError(403, "cash_identity_revoked");
-      const { projectIds, permissions } = options.resolveGrants(state, actor);
-      return work(state, actor, { tenantId: tenant, subjectId: actor.userId, projectIds, permissions });
+      return work(state, actor, projectId => ({
+        tenantId: tenant, subjectId: actor.userId, ...options.resolveGrants(state, actor, projectId),
+      }));
     });
   }
 
@@ -68,11 +69,11 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     if (!current) throw new AccessError(403, "cash_dataset_rights_unavailable");
   }
 
-  function context(state: MemoryStore, actor: Principal, ids: CashIdentity) {
+  async function context(state: MemoryStore, actor: Principal, ids: CashIdentity) {
     const model = state.models.find(row => row.id === ids.modelId && row.organizationId === tenant);
     const scenario = state.scenarios.find(row => row.id === ids.scenarioId && row.modelId === ids.modelId);
     if (!model || !scenario) throw new AccessError(403, "cash_model_or_scenario_unavailable");
-    const rawPolicy = options.resolvePolicy(state, actor, ids);
+    const rawPolicy = await options.resolvePolicy(state, actor, ids);
     if (!rawPolicy) throw new AccessError(403, "cash_use_not_authorized");
     const policy = Policy.parse(rawPolicy);
     requireDatasetRights(state, { tenantId: tenant, projectId: ids.projectId }, policy);
@@ -104,7 +105,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
       modelId: row.modelId, scenarioId: row.scenarioId, projectId: row.projectId,
       modelVersion: parameters.modelVersion, input: parameters.input, proofRequired: manifest.body.requestedAssurance === "genuine_proof",
     });
-    const policy = options.resolvePolicy(state, actor, Identity.parse(input));
+    const policy = await options.resolvePolicy(state, actor, Identity.parse(input));
     if (!policy) throw new AccessError(403, "cash_use_not_authorized");
     const current = Policy.parse(policy);
     requireDatasetRights(state, scope, current);
@@ -141,11 +142,12 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
       const inputHash = await digest("cash-run-request-v1", input);
       const scope = { tenantId: tenant, projectId: ids.projectId };
       const checkWrite = (access: Admission) => allowed(access, scope, "runs:write", "runs:read", "evidence:write", "evidence:read", "models:read");
-      const admission = await tx(principal, async (state, actor, access) => {
+      const admission = await tx(principal, async (state, actor, accessFor) => {
+        const access = accessFor(ids.projectId);
         checkWrite(access);
         const prior = previous(state, actor, key, inputHash);
         if (prior) return { prior: await readRecord(state, actor, access, prior) };
-        const binding = context(state, actor, ids);
+        const binding = await context(state, actor, ids);
         if (binding.policy.currency !== input.input.currency || binding.policy.minorDigits !== input.input.minorDigits) {
           throw new Error("cash_currency_metadata_mismatch");
         }
@@ -218,11 +220,12 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
           "CPU and memory ceilings are declared context. The producer enforces a subprocess deadline and output bound."],
       });
 
-      return tx(principal, async (state, actor, access) => {
+      return tx(principal, async (state, actor, accessFor) => {
+        const access = accessFor(ids.projectId);
         checkWrite(access);
         const prior = previous(state, actor, key, inputHash);
         if (prior) return readRecord(state, actor, access, prior);
-        if (canonical(context(state, actor, ids)) !== canonical(admission.binding)) throw new Error("stale_model_context");
+        if (canonical(await context(state, actor, ids)) !== canonical(admission.binding)) throw new Error("stale_model_context");
         const createdAt = new Date(attempt.createdAt);
         const common = { organizationId: tenant, projectId: ids.projectId, manifestId: manifest.manifestId };
         const attemptId = scopedDomainId(ids.projectId, attempt.id);
@@ -251,12 +254,15 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
       });
     },
     read(principal: Principal, id: string) {
-      return tx(principal, (state, actor, access) => readRecord(state, actor, access, find(state, id)));
+      return tx(principal, (state, actor, accessFor) => {
+        const row = find(state, id);
+        return readRecord(state, actor, accessFor(row.projectId), row);
+      });
     },
     readArtifact(principal: Principal, id: string) {
-      return tx(principal, async (state, actor, access) => {
+      return tx(principal, async (state, actor, accessFor) => {
         const row = find(state, id);
-        const { receipt } = await readRecord(state, actor, access, row);
+        const { receipt } = await readRecord(state, actor, accessFor(row.projectId), row);
         if (!receipt) throw new AccessError(404, "cash_output_unavailable");
         const artifact = state.artifacts.find(candidate => candidate.id === receipt.artifact.id);
         if (!artifact || artifact.kind !== "cash_flow_v1" || artifact.modelId !== row.modelId ||
@@ -268,31 +274,36 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
       });
     },
     discover(principal: Principal, projectId: string) {
-      return tx(principal, async (state, actor, access) => {
-        allowed(access, { tenantId: tenant, projectId: Id.parse(projectId) }, "models:read", "runs:read");
-        const contexts = state.scenarios.flatMap(scenario => {
+      return tx(principal, async (state, actor, accessFor) => {
+        allowed(accessFor(projectId), { tenantId: tenant, projectId: Id.parse(projectId) }, "models:read", "runs:read");
+        const contexts = [];
+        for (const scenario of state.scenarios) {
           const model = state.models.find(candidate => candidate.id === scenario.modelId);
-          if (!model) return [];
+          if (!model) continue;
           const ids = { projectId, modelId: model.id, modelVersion: model.version, scenarioId: scenario.id };
           try {
-            const { policy, version } = context(state, actor, ids);
-            return [{ ...ids, modelName: model.name, scenarioName: scenario.name, registryVersionId: version.id,
-              currency: policy.currency, minorDigits: policy.minorDigits }];
-          } catch {
-            return [];
+            const { policy, version } = await context(state, actor, ids);
+            contexts.push({ ...ids, modelName: model.name, scenarioName: scenario.name, registryVersionId: version.id,
+              currency: policy.currency, minorDigits: policy.minorDigits });
+          } catch (error) {
+            if (!(error instanceof AccessError) && !(error instanceof Error &&
+              ["cash_registry_version_unavailable", "current_model_snapshot_required"].includes(error.message))) throw error;
           }
-        });
+        }
         return { projectId, contexts };
       });
     },
     projects(principal: Principal) {
-      return tx(principal, async (_state, _actor, access) => ({
-        projectIds: access.permissions.includes("models:read") && access.permissions.includes("runs:read")
-          ? Array.from(new Set(access.projectIds)).filter(id => Id.safeParse(id).success) : [],
+      return tx(principal, async (_state, _actor, accessFor) => ({
+        projectIds: Array.from(new Set(accessFor().projectIds)).filter(id => {
+          const access = accessFor(id);
+          return Id.safeParse(id).success && access.permissions.includes("models:read") && access.permissions.includes("runs:read");
+        }),
       }));
     },
     list(principal: Principal, projectId: string) {
-      return tx(principal, async (state, actor, access) => {
+      return tx(principal, async (state, actor, accessFor) => {
+        const access = accessFor(projectId);
         allowed(access, { tenantId: tenant, projectId: Id.parse(projectId) }, "models:read", "runs:read", "evidence:read");
         const runs = [];
         for (const row of state.cashRuns.filter(candidate => candidate.projectId === projectId).slice(-100).reverse()) {
