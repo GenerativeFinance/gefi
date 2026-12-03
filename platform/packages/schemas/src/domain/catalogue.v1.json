@@ -1,0 +1,2026 @@
+[
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-macro-nowcast",
+    "experimentId": "GF-M01",
+    "sourceId": "model-macro-nowcast",
+    "slug": "macro-nowcast",
+    "name": "Macro Nowcast",
+    "family": "Macro / Investing",
+    "purpose": "Planned catalogue definition: Macro Nowcast. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M01 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-portfolio-optimiser",
+    "experimentId": "GF-M02",
+    "sourceId": "model-portfolio-optimiser",
+    "slug": "portfolio-optimiser",
+    "name": "Portfolio Optimiser",
+    "family": "Optimisation / Investing",
+    "purpose": "Planned catalogue definition: Portfolio Optimiser. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M02 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-sentiment-from-filings",
+    "experimentId": "GF-M03",
+    "sourceId": "model-sentiment-from-filings",
+    "slug": "sentiment-from-filings",
+    "name": "Sentiment from Filings",
+    "family": "NLP / Investing",
+    "purpose": "Planned catalogue definition: Sentiment from Filings. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M03 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-yield-curve-forecaster",
+    "experimentId": "GF-M04",
+    "sourceId": "model-yield-curve-forecaster",
+    "slug": "yield-curve-forecaster",
+    "name": "Yield-Curve Forecaster",
+    "family": "Investing",
+    "purpose": "Planned catalogue definition: Yield-Curve Forecaster. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M04 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-commodities-flow-nowcast",
+    "experimentId": "GF-M05",
+    "sourceId": "model-commodities-flow-nowcast",
+    "slug": "commodities-flow-nowcast",
+    "name": "Commodities Flow Nowcast",
+    "family": "Macro",
+    "purpose": "Planned catalogue definition: Commodities Flow Nowcast. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M05 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-credit-oracle",
+    "experimentId": "GF-M06",
+    "sourceId": "model-credit-oracle",
+    "slug": "credit-oracle",
+    "name": "Credit Oracle",
+    "family": "Credit / Risk",
+    "purpose": "Planned catalogue definition: Credit Oracle. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M06 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-liquidity-stress-engine",
+    "experimentId": "GF-M07",
+    "sourceId": "model-liquidity-stress-engine",
+    "slug": "liquidity-stress-engine",
+    "name": "Liquidity Stress Engine",
+    "family": "Risk",
+    "purpose": "Planned catalogue definition: Liquidity Stress Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M07 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-mortgage-default-prepay",
+    "experimentId": "GF-M08",
+    "sourceId": "model-mortgage-default-prepay",
+    "slug": "mortgage-default-prepay",
+    "name": "Mortgage Default & Prepay",
+    "family": "Credit",
+    "purpose": "Planned catalogue definition: Mortgage Default & Prepay. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M08 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-vendor-risk-aiops",
+    "experimentId": "GF-M09",
+    "sourceId": "model-vendor-risk-aiops",
+    "slug": "vendor-risk-aiops",
+    "name": "Vendor Risk AIOps",
+    "family": "Ops / Risk",
+    "purpose": "Planned catalogue definition: Vendor Risk AIOps. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M09 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-fraud-graph",
+    "experimentId": "GF-M10",
+    "sourceId": "model-fraud-graph",
+    "slug": "fraud-graph",
+    "name": "Fraud Graph",
+    "family": "Fraud / AML",
+    "purpose": "Planned catalogue definition: Fraud Graph. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M10 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-transaction-monitoring-explainer",
+    "experimentId": "GF-M11",
+    "sourceId": "model-transaction-monitoring-explainer",
+    "slug": "transaction-monitoring-explainer",
+    "name": "Transaction Monitoring Explainer",
+    "family": "AML",
+    "purpose": "Planned catalogue definition: Transaction Monitoring Explainer. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M11 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-claim-fraud-vision",
+    "experimentId": "GF-M12",
+    "sourceId": "model-claim-fraud-vision",
+    "slug": "claim-fraud-vision",
+    "name": "Claim Fraud Vision",
+    "family": "Insurance",
+    "purpose": "Planned catalogue definition: Claim Fraud Vision. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M12 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-trade-finance-doc-ai",
+    "experimentId": "GF-M13",
+    "sourceId": "model-trade-finance-doc-ai",
+    "slug": "trade-finance-doc-ai",
+    "name": "Trade Finance Doc AI",
+    "family": "Trade Finance / Compliance",
+    "purpose": "Planned catalogue definition: Trade Finance Doc AI. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M13 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-cross-border-payment-router",
+    "experimentId": "GF-M14",
+    "sourceId": "model-cross-border-payment-router",
+    "slug": "cross-border-payment-router",
+    "name": "Cross-Border Payment Router",
+    "family": "Payments",
+    "purpose": "Planned catalogue definition: Cross-Border Payment Router. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M14 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-kyb-graph",
+    "experimentId": "GF-M15",
+    "sourceId": "model-kyb-graph",
+    "slug": "kyb-graph",
+    "name": "KYB Graph",
+    "family": "Compliance",
+    "purpose": "Planned catalogue definition: KYB Graph. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M15 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-tax-residency-classifier",
+    "experimentId": "GF-M16",
+    "sourceId": "model-tax-residency-classifier",
+    "slug": "tax-residency-classifier",
+    "name": "Tax Residency Classifier",
+    "family": "Compliance",
+    "purpose": "Planned catalogue definition: Tax Residency Classifier. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M16 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-regulatory-change-summariser",
+    "experimentId": "GF-M17",
+    "sourceId": "model-regulatory-change-summariser",
+    "slug": "regulatory-change-summariser",
+    "name": "Regulatory Change Summariser",
+    "family": "Compliance / NLP",
+    "purpose": "Planned catalogue definition: Regulatory Change Summariser. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M17 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-esg-materiality-scorer",
+    "experimentId": "GF-M18",
+    "sourceId": "model-esg-materiality-scorer",
+    "slug": "esg-materiality-scorer",
+    "name": "ESG Materiality Scorer",
+    "family": "ESG",
+    "purpose": "Planned catalogue definition: ESG Materiality Scorer. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M18 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-liquidation-valuation",
+    "experimentId": "GF-M19",
+    "sourceId": "model-liquidation-valuation",
+    "slug": "liquidation-valuation",
+    "name": "Liquidation Valuation",
+    "family": "Valuation",
+    "purpose": "Planned catalogue definition: Liquidation Valuation. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M19 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-real-options-valuation",
+    "experimentId": "GF-M20",
+    "sourceId": "model-real-options-valuation",
+    "slug": "real-options-valuation",
+    "name": "Real Options Valuation",
+    "family": "Valuation",
+    "purpose": "Planned catalogue definition: Real Options Valuation. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M20 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-merger-model",
+    "experimentId": "GF-M21",
+    "sourceId": "model-merger-model",
+    "slug": "merger-model",
+    "name": "Merger Model",
+    "family": "M&A",
+    "purpose": "Planned catalogue definition: Merger Model. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M21 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-accretion-dilution",
+    "experimentId": "GF-M22",
+    "sourceId": "model-accretion-dilution",
+    "slug": "accretion-dilution",
+    "name": "Accretion / Dilution",
+    "family": "M&A",
+    "purpose": "Planned catalogue definition: Accretion / Dilution. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M22 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-lbo-model",
+    "experimentId": "GF-M23",
+    "sourceId": "model-lbo-model",
+    "slug": "lbo-model",
+    "name": "LBO Model",
+    "family": "M&A",
+    "purpose": "Planned catalogue definition: LBO Model. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M23 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-mbo-model",
+    "experimentId": "GF-M24",
+    "sourceId": "model-mbo-model",
+    "slug": "mbo-model",
+    "name": "MBO Model",
+    "family": "M&A",
+    "purpose": "Planned catalogue definition: MBO Model. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M24 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-spin-off-model",
+    "experimentId": "GF-M25",
+    "sourceId": "model-spin-off-model",
+    "slug": "spin-off-model",
+    "name": "Spin-Off Model",
+    "family": "M&A",
+    "purpose": "Planned catalogue definition: Spin-Off Model. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M25 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-carve-out-model",
+    "experimentId": "GF-M26",
+    "sourceId": "model-carve-out-model",
+    "slug": "carve-out-model",
+    "name": "Carve-Out Model",
+    "family": "M&A",
+    "purpose": "Planned catalogue definition: Carve-Out Model. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M26 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-recapitalization-model",
+    "experimentId": "GF-M27",
+    "sourceId": "model-recapitalization-model",
+    "slug": "recapitalization-model",
+    "name": "Recapitalization",
+    "family": "M&A",
+    "purpose": "Planned catalogue definition: Recapitalization. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M27 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-purchase-price-allocation",
+    "experimentId": "GF-M28",
+    "sourceId": "model-purchase-price-allocation",
+    "slug": "purchase-price-allocation",
+    "name": "Purchase Price Allocation",
+    "family": "M&A",
+    "purpose": "Planned catalogue definition: Purchase Price Allocation. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M28 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-growth-equity-model",
+    "experimentId": "GF-M29",
+    "sourceId": "model-growth-equity-model",
+    "slug": "growth-equity-model",
+    "name": "Growth Equity Model",
+    "family": "Venture / Growth",
+    "purpose": "Planned catalogue definition: Growth Equity Model. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M29 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-ipo-model",
+    "experimentId": "GF-M30",
+    "sourceId": "model-ipo-model",
+    "slug": "ipo-model",
+    "name": "IPO Model",
+    "family": "Venture / Growth",
+    "purpose": "Planned catalogue definition: IPO Model. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M30 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-startup-financial-model",
+    "experimentId": "GF-M31",
+    "sourceId": "model-startup-financial-model",
+    "slug": "startup-financial-model",
+    "name": "Startup Financial Model",
+    "family": "Venture / Growth",
+    "purpose": "Planned catalogue definition: Startup Financial Model. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M31 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-vc-method-valuation",
+    "experimentId": "GF-M32",
+    "sourceId": "model-vc-method-valuation",
+    "slug": "vc-method-valuation",
+    "name": "VC Method Valuation",
+    "family": "Venture / Growth",
+    "purpose": "Planned catalogue definition: VC Method Valuation. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M32 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-vc-portfolio-tracker",
+    "experimentId": "GF-M33",
+    "sourceId": "model-vc-portfolio-tracker",
+    "slug": "vc-portfolio-tracker",
+    "name": "VC Portfolio Tracker",
+    "family": "Venture / Growth",
+    "purpose": "Planned catalogue definition: VC Portfolio Tracker. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M33 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-cap-table-manager",
+    "experimentId": "GF-M34",
+    "sourceId": "model-cap-table-manager",
+    "slug": "cap-table-manager",
+    "name": "Cap Table Manager",
+    "family": "Venture / Growth",
+    "purpose": "Planned catalogue definition: Cap Table Manager. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M34 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-waterfall-distribution",
+    "experimentId": "GF-M35",
+    "sourceId": "model-waterfall-distribution",
+    "slug": "waterfall-distribution",
+    "name": "Waterfall Distribution Engine",
+    "family": "Venture / Growth",
+    "purpose": "Planned catalogue definition: Waterfall Distribution Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M35 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-safe-note-conversion",
+    "experimentId": "GF-M36",
+    "sourceId": "model-safe-note-conversion",
+    "slug": "safe-note-conversion",
+    "name": "SAFE & Note Conversion",
+    "family": "Venture / Growth",
+    "purpose": "Planned catalogue definition: SAFE & Note Conversion. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M36 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-follow-on-advisor",
+    "experimentId": "GF-M37",
+    "sourceId": "model-follow-on-advisor",
+    "slug": "follow-on-advisor",
+    "name": "Follow-On Advisor",
+    "family": "Venture / Growth",
+    "purpose": "Planned catalogue definition: Follow-On Advisor. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M37 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-startup-runway-tracker",
+    "experimentId": "GF-M38",
+    "sourceId": "model-startup-runway-tracker",
+    "slug": "startup-runway-tracker",
+    "name": "Startup Runway Tracker",
+    "family": "Venture / Growth",
+    "purpose": "Planned catalogue definition: Startup Runway Tracker. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M38 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-fund-cash-flow-modeler",
+    "experimentId": "GF-M39",
+    "sourceId": "model-fund-cash-flow-modeler",
+    "slug": "fund-cash-flow-modeler",
+    "name": "Fund Cash-Flow Modeler",
+    "family": "Private Funds",
+    "purpose": "Planned catalogue definition: Fund Cash-Flow Modeler. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M39 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-fund-performance-engine",
+    "experimentId": "GF-M40",
+    "sourceId": "model-fund-performance-engine",
+    "slug": "fund-performance-engine",
+    "name": "Fund Performance Engine",
+    "family": "Private Funds",
+    "purpose": "Planned catalogue definition: Fund Performance Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M40 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-capital-budgeting-engine",
+    "experimentId": "GF-M41",
+    "sourceId": "model-capital-budgeting-engine",
+    "slug": "capital-budgeting-engine",
+    "name": "Capital Budgeting Engine",
+    "family": "Capital Budgeting",
+    "purpose": "Planned catalogue definition: Capital Budgeting Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M41 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-project-finance-modeler",
+    "experimentId": "GF-M42",
+    "sourceId": "model-project-finance-modeler",
+    "slug": "project-finance-modeler",
+    "name": "Project Finance Modeler",
+    "family": "Project Finance",
+    "purpose": "Planned catalogue definition: Project Finance Modeler. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M42 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-infrastructure-investment-modeler",
+    "experimentId": "GF-M43",
+    "sourceId": "model-infrastructure-investment-modeler",
+    "slug": "infrastructure-investment-modeler",
+    "name": "Infrastructure Investment Modeler",
+    "family": "Project Finance",
+    "purpose": "Planned catalogue definition: Infrastructure Investment Modeler. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M43 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-renewable-project-modeler",
+    "experimentId": "GF-M44",
+    "sourceId": "model-renewable-project-modeler",
+    "slug": "renewable-project-modeler",
+    "name": "Renewable Project Modeler",
+    "family": "Project Finance",
+    "purpose": "Planned catalogue definition: Renewable Project Modeler. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M44 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-re-development-modeler",
+    "experimentId": "GF-M45",
+    "sourceId": "model-re-development-modeler",
+    "slug": "re-development-modeler",
+    "name": "RE Development Modeler",
+    "family": "Real Estate",
+    "purpose": "Planned catalogue definition: RE Development Modeler. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M45 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-re-acquisition-underwriter",
+    "experimentId": "GF-M46",
+    "sourceId": "model-re-acquisition-underwriter",
+    "slug": "re-acquisition-underwriter",
+    "name": "RE Acquisition Underwriter",
+    "family": "Real Estate",
+    "purpose": "Planned catalogue definition: RE Acquisition Underwriter. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M46 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-lease-vs-buy-analyzer",
+    "experimentId": "GF-M47",
+    "sourceId": "model-lease-vs-buy-analyzer",
+    "slug": "lease-vs-buy-analyzer",
+    "name": "Lease vs. Buy Analyzer",
+    "family": "Real Estate",
+    "purpose": "Planned catalogue definition: Lease vs. Buy Analyzer. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M47 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-debt-schedule-engine",
+    "experimentId": "GF-M48",
+    "sourceId": "model-debt-schedule-engine",
+    "slug": "debt-schedule-engine",
+    "name": "Debt Schedule Engine",
+    "family": "Treasury",
+    "purpose": "Planned catalogue definition: Debt Schedule Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M48 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-working-capital-forecaster",
+    "experimentId": "GF-M49",
+    "sourceId": "model-working-capital-forecaster",
+    "slug": "working-capital-forecaster",
+    "name": "Working Capital Forecaster",
+    "family": "Treasury",
+    "purpose": "Planned catalogue definition: Working Capital Forecaster. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M49 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-securitization-modeler",
+    "experimentId": "GF-M50",
+    "sourceId": "model-securitization-modeler",
+    "slug": "securitization-modeler",
+    "name": "Securitization Modeler",
+    "family": "Structured Finance",
+    "purpose": "Planned catalogue definition: Securitization Modeler. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M50 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-trend-following-engine",
+    "experimentId": "GF-M51",
+    "sourceId": "model-trend-following-engine",
+    "slug": "trend-following-engine",
+    "name": "Trend Following Engine",
+    "family": "Trading / Directional",
+    "purpose": "Planned catalogue definition: Trend Following Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M51 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-cross-sectional-mean-reversion",
+    "experimentId": "GF-M52",
+    "sourceId": "model-cross-sectional-mean-reversion",
+    "slug": "cross-sectional-mean-reversion",
+    "name": "Cross-Sectional Mean Reversion",
+    "family": "Trading / Directional",
+    "purpose": "Planned catalogue definition: Cross-Sectional Mean Reversion. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M52 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-breakout-signal-engine",
+    "experimentId": "GF-M53",
+    "sourceId": "model-breakout-signal-engine",
+    "slug": "breakout-signal-engine",
+    "name": "Breakout Signal Engine",
+    "family": "Trading / Directional",
+    "purpose": "Planned catalogue definition: Breakout Signal Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M53 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-reversal-detector",
+    "experimentId": "GF-M54",
+    "sourceId": "model-reversal-detector",
+    "slug": "reversal-detector",
+    "name": "Reversal Detector",
+    "family": "Trading / Directional",
+    "purpose": "Planned catalogue definition: Reversal Detector. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M54 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-global-macro-signal-engine",
+    "experimentId": "GF-M55",
+    "sourceId": "model-global-macro-signal-engine",
+    "slug": "global-macro-signal-engine",
+    "name": "Global Macro Signal Engine",
+    "family": "Trading / Directional",
+    "purpose": "Planned catalogue definition: Global Macro Signal Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M55 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-carry-trade-optimizer",
+    "experimentId": "GF-M56",
+    "sourceId": "model-carry-trade-optimizer",
+    "slug": "carry-trade-optimizer",
+    "name": "Carry Trade Optimizer",
+    "family": "Trading / Directional",
+    "purpose": "Planned catalogue definition: Carry Trade Optimizer. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M56 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-statistical-arbitrage-engine",
+    "experimentId": "GF-M57",
+    "sourceId": "model-statistical-arbitrage-engine",
+    "slug": "statistical-arbitrage-engine",
+    "name": "Statistical Arbitrage Engine",
+    "family": "Trading / Arbitrage",
+    "purpose": "Planned catalogue definition: Statistical Arbitrage Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M57 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-pairs-trading-engine",
+    "experimentId": "GF-M58",
+    "sourceId": "model-pairs-trading-engine",
+    "slug": "pairs-trading-engine",
+    "name": "Pairs Trading Engine",
+    "family": "Trading / Arbitrage",
+    "purpose": "Planned catalogue definition: Pairs Trading Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M58 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-convertible-arbitrage-modeler",
+    "experimentId": "GF-M59",
+    "sourceId": "model-convertible-arbitrage-modeler",
+    "slug": "convertible-arbitrage-modeler",
+    "name": "Convertible Arbitrage Modeler",
+    "family": "Trading / Arbitrage",
+    "purpose": "Planned catalogue definition: Convertible Arbitrage Modeler. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M59 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-fixed-income-arbitrage-engine",
+    "experimentId": "GF-M60",
+    "sourceId": "model-fixed-income-arbitrage-engine",
+    "slug": "fixed-income-arbitrage-engine",
+    "name": "Fixed Income Arbitrage Engine",
+    "family": "Trading / Arbitrage",
+    "purpose": "Planned catalogue definition: Fixed Income Arbitrage Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M60 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-merger-arbitrage-tracker",
+    "experimentId": "GF-M61",
+    "sourceId": "model-merger-arbitrage-tracker",
+    "slug": "merger-arbitrage-tracker",
+    "name": "Merger Arbitrage Tracker",
+    "family": "Trading / Arbitrage",
+    "purpose": "Planned catalogue definition: Merger Arbitrage Tracker. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M61 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-fx-triangular-arbitrage-scanner",
+    "experimentId": "GF-M62",
+    "sourceId": "model-fx-triangular-arbitrage-scanner",
+    "slug": "fx-triangular-arbitrage-scanner",
+    "name": "FX Triangular Arbitrage Scanner",
+    "family": "Trading / Arbitrage",
+    "purpose": "Planned catalogue definition: FX Triangular Arbitrage Scanner. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M62 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-calendar-spread-optimizer",
+    "experimentId": "GF-M63",
+    "sourceId": "model-calendar-spread-optimizer",
+    "slug": "calendar-spread-optimizer",
+    "name": "Calendar Spread Optimizer",
+    "family": "Trading / Arbitrage",
+    "purpose": "Planned catalogue definition: Calendar Spread Optimizer. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M63 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-options-vol-arb-engine",
+    "experimentId": "GF-M64",
+    "sourceId": "model-options-vol-arb-engine",
+    "slug": "options-vol-arb-engine",
+    "name": "Options Volatility Arbitrage Engine",
+    "family": "Trading / Arbitrage",
+    "purpose": "Planned catalogue definition: Options Volatility Arbitrage Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M64 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-market-making-engine",
+    "experimentId": "GF-M65",
+    "sourceId": "model-market-making-engine",
+    "slug": "market-making-engine",
+    "name": "Market Making Engine",
+    "family": "Trading / Microstructure",
+    "purpose": "Planned catalogue definition: Market Making Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M65 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-hft-signal-research-engine",
+    "experimentId": "GF-M66",
+    "sourceId": "model-hft-signal-research-engine",
+    "slug": "hft-signal-research-engine",
+    "name": "HFT Signal Research Engine",
+    "family": "Trading / Microstructure",
+    "purpose": "Planned catalogue definition: HFT Signal Research Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M66 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-multifactor-ranking-engine",
+    "experimentId": "GF-M67",
+    "sourceId": "model-multifactor-ranking-engine",
+    "slug": "multifactor-ranking-engine",
+    "name": "Multifactor Ranking Engine",
+    "family": "Trading / Factor",
+    "purpose": "Planned catalogue definition: Multifactor Ranking Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M67 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-momentum-factor-screener",
+    "experimentId": "GF-M68",
+    "sourceId": "model-momentum-factor-screener",
+    "slug": "momentum-factor-screener",
+    "name": "Momentum Factor Screener",
+    "family": "Trading / Factor",
+    "purpose": "Planned catalogue definition: Momentum Factor Screener. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M68 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-value-low-vol-screener",
+    "experimentId": "GF-M69",
+    "sourceId": "model-value-low-vol-screener",
+    "slug": "value-low-vol-screener",
+    "name": "Value & Low-Volatility Screener",
+    "family": "Trading / Factor",
+    "purpose": "Planned catalogue definition: Value & Low-Volatility Screener. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M69 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-risk-parity-allocator",
+    "experimentId": "GF-M70",
+    "sourceId": "model-risk-parity-allocator",
+    "slug": "risk-parity-allocator",
+    "name": "Risk Parity Allocator",
+    "family": "Trading / Factor",
+    "purpose": "Planned catalogue definition: Risk Parity Allocator. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M70 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-gradient-boosted-alpha-engine",
+    "experimentId": "GF-M71",
+    "sourceId": "model-gradient-boosted-alpha-engine",
+    "slug": "gradient-boosted-alpha-engine",
+    "name": "Gradient-Boosted Alpha Engine",
+    "family": "Trading / ML & Alt-Data",
+    "purpose": "Planned catalogue definition: Gradient-Boosted Alpha Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M71 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-transformer-sentiment-alpha",
+    "experimentId": "GF-M72",
+    "sourceId": "model-transformer-sentiment-alpha",
+    "slug": "transformer-sentiment-alpha",
+    "name": "Transformer Sentiment Alpha",
+    "family": "Trading / ML & Alt-Data",
+    "purpose": "Planned catalogue definition: Transformer Sentiment Alpha. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M72 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-rl-execution-agent",
+    "experimentId": "GF-M73",
+    "sourceId": "model-rl-execution-agent",
+    "slug": "rl-execution-agent",
+    "name": "RL Execution Agent",
+    "family": "Trading / ML & Alt-Data",
+    "purpose": "Planned catalogue definition: RL Execution Agent. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M73 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-alt-data-alpha-scanner",
+    "experimentId": "GF-M74",
+    "sourceId": "model-alt-data-alpha-scanner",
+    "slug": "alt-data-alpha-scanner",
+    "name": "Alternative Data Alpha Scanner",
+    "family": "Trading / ML & Alt-Data",
+    "purpose": "Planned catalogue definition: Alternative Data Alpha Scanner. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M74 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-strategy-construction-engine",
+    "experimentId": "GF-M75",
+    "sourceId": "model-strategy-construction-engine",
+    "slug": "strategy-construction-engine",
+    "name": "Strategy Construction Engine",
+    "family": "Trading / Infrastructure",
+    "purpose": "Planned catalogue definition: Strategy Construction Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M75 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-gefi-copilot",
+    "experimentId": "GF-M76",
+    "sourceId": "model-gefi-copilot",
+    "slug": "gefi-copilot",
+    "name": "GeFi Copilot",
+    "family": "Generative / Copilot",
+    "purpose": "Planned catalogue definition: GeFi Copilot. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M76 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-ic-credit-memo-generator",
+    "experimentId": "GF-M77",
+    "sourceId": "model-ic-credit-memo-generator",
+    "slug": "ic-credit-memo-generator",
+    "name": "IC & Credit Memo Generator",
+    "family": "Generative / Documents",
+    "purpose": "Planned catalogue definition: IC & Credit Memo Generator. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M77 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-board-lp-report-generator",
+    "experimentId": "GF-M78",
+    "sourceId": "model-board-lp-report-generator",
+    "slug": "board-lp-report-generator",
+    "name": "Board & LP Report Generator",
+    "family": "Generative / Documents",
+    "purpose": "Planned catalogue definition: Board & LP Report Generator. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M78 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-scenario-narrative-engine",
+    "experimentId": "GF-M79",
+    "sourceId": "model-scenario-narrative-engine",
+    "slug": "scenario-narrative-engine",
+    "name": "Scenario Narrative Engine",
+    "family": "Generative / Narrative",
+    "purpose": "Planned catalogue definition: Scenario Narrative Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M79 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-disclosure-drafter",
+    "experimentId": "GF-M80",
+    "sourceId": "model-disclosure-drafter",
+    "slug": "disclosure-drafter",
+    "name": "Disclosure Drafter",
+    "family": "Generative / Documents",
+    "purpose": "Planned catalogue definition: Disclosure Drafter. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M80 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-cecl-ifrs9-ecl-engine",
+    "experimentId": "GF-M81",
+    "sourceId": "model-cecl-ifrs9-ecl-engine",
+    "slug": "cecl-ifrs9-ecl-engine",
+    "name": "CECL / IFRS 9 ECL Engine",
+    "family": "Banking / Provisioning",
+    "purpose": "Planned catalogue definition: CECL / IFRS 9 ECL Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M81 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-irrbb-alm-modeler",
+    "experimentId": "GF-M82",
+    "sourceId": "model-irrbb-alm-modeler",
+    "slug": "irrbb-alm-modeler",
+    "name": "IRRBB / ALM Modeler",
+    "family": "Banking / ALM",
+    "purpose": "Planned catalogue definition: IRRBB / ALM Modeler. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M82 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-deposit-behavior-model",
+    "experimentId": "GF-M83",
+    "sourceId": "model-deposit-behavior-model",
+    "slug": "deposit-behavior-model",
+    "name": "Deposit Behavior Model",
+    "family": "Banking / ALM",
+    "purpose": "Planned catalogue definition: Deposit Behavior Model. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M83 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-basel-rwa-capital-calculator",
+    "experimentId": "GF-M84",
+    "sourceId": "model-basel-rwa-capital-calculator",
+    "slug": "basel-rwa-capital-calculator",
+    "name": "Basel RWA & Capital Calculator",
+    "family": "Banking / Capital",
+    "purpose": "Planned catalogue definition: Basel RWA & Capital Calculator. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M84 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-wallet-risk-scorer",
+    "experimentId": "GF-M85",
+    "sourceId": "model-wallet-risk-scorer",
+    "slug": "wallet-risk-scorer",
+    "name": "Wallet Risk Scorer",
+    "family": "Crypto / Compliance",
+    "purpose": "Planned catalogue definition: Wallet Risk Scorer. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M85 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-stablecoin-depeg-monitor",
+    "experimentId": "GF-M86",
+    "sourceId": "model-stablecoin-depeg-monitor",
+    "slug": "stablecoin-depeg-monitor",
+    "name": "Stablecoin Depeg Monitor",
+    "family": "Crypto / Risk",
+    "purpose": "Planned catalogue definition: Stablecoin Depeg Monitor. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M86 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-defi-protocol-risk-scorer",
+    "experimentId": "GF-M87",
+    "sourceId": "model-defi-protocol-risk-scorer",
+    "slug": "defi-protocol-risk-scorer",
+    "name": "DeFi Protocol Risk Scorer",
+    "family": "Crypto / Risk",
+    "purpose": "Planned catalogue definition: DeFi Protocol Risk Scorer. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M87 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-monte-carlo-simulation-service",
+    "experimentId": "GF-M88",
+    "sourceId": "model-monte-carlo-simulation-service",
+    "slug": "monte-carlo-simulation-service",
+    "name": "Monte Carlo Simulation Service",
+    "family": "Primitives / Simulation",
+    "purpose": "Planned catalogue definition: Monte Carlo Simulation Service. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M88 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-volatility-surface-service",
+    "experimentId": "GF-M89",
+    "sourceId": "model-volatility-surface-service",
+    "slug": "volatility-surface-service",
+    "name": "Volatility Surface Service",
+    "family": "Primitives / Volatility",
+    "purpose": "Planned catalogue definition: Volatility Surface Service. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M89 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-lp-treasury-cash-management",
+    "experimentId": "GF-M90",
+    "sourceId": "model-lp-treasury-cash-management",
+    "slug": "lp-treasury-cash-management",
+    "name": "LP Treasury & Cash Management",
+    "family": "Primitives / Treasury",
+    "purpose": "Planned catalogue definition: LP Treasury & Cash Management. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M90 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-underwriting-pricing-engine",
+    "experimentId": "GF-M91",
+    "sourceId": "model-underwriting-pricing-engine",
+    "slug": "underwriting-pricing-engine",
+    "name": "Underwriting Pricing Engine",
+    "family": "Insurance / Pricing",
+    "purpose": "Planned catalogue definition: Underwriting Pricing Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M91 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  },
+  {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "model-reserving-engine",
+    "experimentId": "GF-M92",
+    "sourceId": "model-reserving-engine",
+    "slug": "reserving-engine",
+    "name": "Reserving Engine",
+    "family": "Insurance / Reserving",
+    "purpose": "Planned catalogue definition: Reserving Engine. Detailed financial methods and units require the owning model implementation.",
+    "permittedUse": [
+      "research specification only; no financial-use authorization"
+    ],
+    "availability": "planned",
+    "capabilities": [],
+    "inputSchema": {},
+    "outputSchema": {},
+    "evaluationRequirements": [
+      "Execute the model-specific preregistered GF-M92 experiment",
+      "Declare actual input/output units and implemented engine artifacts"
+    ],
+    "initialExperimentStatus": "not_run"
+  }
+]
