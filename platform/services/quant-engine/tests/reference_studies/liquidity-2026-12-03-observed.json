@@ -1,0 +1,1663 @@
+{
+  "profile": "liquidity-2026-12-03",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "b7b8385545f3b6f13ee9fe84387273acd0eb5cc6",
+  "sourceTreeSha256": "aa4d81923e2aa9c48e0349bb9409065143d0657f3ea0a34a0af554b41e3d056d",
+  "experimentStatus": "not_run",
+  "python": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "os": "macOS-26.5.2-arm64-arm-64bit",
+  "inputSha256": "b2daa9f46f41f34eb7f7e4a2d3dab6b31a85b7ff7dcea76535454d7c3f10805e",
+  "moduleSha256": "875cc18907b8bbf16675e5d6d36856b860f54daa5a676d47a4bf14da8ddfc208",
+  "command": [
+    "/Users/guillaumelauzier/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-120/platform/services/quant-engine/tests",
+    "-p",
+    "test_liquidity_stress.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 7,
+  "logSha256": "499f6b53f299b6b4430938992b0a3f7e4ab80c894e756314011bd74ba38ebd86",
+  "cases": [
+    {
+      "id": "leap_ladder",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "100",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "receipt",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "inflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-receipt",
+            "collateralId": null
+          },
+          {
+            "id": "bill",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "80",
+            "sourceId": "source-bill",
+            "collateralId": null
+          },
+          {
+            "id": "later",
+            "currency": "USD",
+            "settlementDate": "2024-03-01",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "60",
+            "sourceId": "source-later",
+            "collateralId": null
+          }
+        ],
+        "collateral": [],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "reference": "100+50-80=70 at leap day;70-60=10 next day; restricted40 never funds free obligations.",
+      "checks": [
+        {
+          "path": "closingFreeMinor",
+          "expected": "10"
+        },
+        {
+          "path": "closingRestrictedMinor",
+          "expected": "40"
+        },
+        {
+          "path": "periods.1.free.closingMinor",
+          "expected": "70"
+        }
+      ],
+      "observed": {
+        "model": "GF-M07",
+        "modelVersion": "liquidity-stress-1.0.0",
+        "configurationSha256": "6a235ec5d8bdd147e00915d0443a1a4edd7a988476354aab4bec1e743cc0a54f",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "computationStatus": "computed_provisional",
+        "settlementOrder": "inflows_before_outflows",
+        "tiePolicy": "lexicographic_id_within_event_priority",
+        "defaultPolicy": "stop_before_unfunded_indivisible_obligation_no_implicit_borrowing",
+        "roundingPolicy": "half_even_stressed_contracts_floor_collateral_proceeds",
+        "daysCovered": 4,
+        "firstUnmetObligation": null,
+        "periods": [
+          {
+            "date": "2024-02-28",
+            "free": {
+              "openingMinor": "100",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "100"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          },
+          {
+            "date": "2024-02-29",
+            "free": {
+              "openingMinor": "100",
+              "availableInflowsMinor": "50",
+              "paidOutflowsMinor": "80",
+              "closingMinor": "70"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [
+              "receipt",
+              "bill"
+            ],
+            "scheduledFreeOutflowsMinor": "80",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": {
+              "numerator": "15",
+              "denominator": "8"
+            }
+          },
+          {
+            "date": "2024-03-01",
+            "free": {
+              "openingMinor": "70",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "60",
+              "closingMinor": "10"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [
+              "later"
+            ],
+            "scheduledFreeOutflowsMinor": "60",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": {
+              "numerator": "7",
+              "denominator": "6"
+            }
+          },
+          {
+            "date": "2024-03-02",
+            "free": {
+              "openingMinor": "10",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "10"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          }
+        ],
+        "unprocessedEvents": [],
+        "collateral": [],
+        "closingFreeMinor": "10",
+        "closingRestrictedMinor": "40",
+        "regulatory": {
+          "LCR": null,
+          "NSFR": null,
+          "reason": "approved_jurisdiction_rule_pack_required"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "clustered",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "100",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "a",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "80",
+            "sourceId": "source-a",
+            "collateralId": null
+          },
+          {
+            "id": "b",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "40",
+            "sourceId": "source-b",
+            "collateralId": null
+          }
+        ],
+        "collateral": [],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "reference": "Pay80 from100; remaining20 cannot settle indivisible40, so stop before payment.",
+      "checks": [
+        {
+          "path": "closingFreeMinor",
+          "expected": "20"
+        },
+        {
+          "path": "firstUnmetObligation.gapMinor",
+          "expected": "20"
+        }
+      ],
+      "observed": {
+        "model": "GF-M07",
+        "modelVersion": "liquidity-stress-1.0.0",
+        "configurationSha256": "b1063f4895a882c63f2e879a5f5547ca1e673104bc35efdab21cd16aaf7343b0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "computationStatus": "truncated_first_unmet_obligation",
+        "settlementOrder": "inflows_before_outflows",
+        "tiePolicy": "lexicographic_id_within_event_priority",
+        "defaultPolicy": "stop_before_unfunded_indivisible_obligation_no_implicit_borrowing",
+        "roundingPolicy": "half_even_stressed_contracts_floor_collateral_proceeds",
+        "daysCovered": 1,
+        "firstUnmetObligation": {
+          "id": "b",
+          "date": "2024-02-29",
+          "account": "free",
+          "requiredMinor": "40",
+          "availableMinor": "20",
+          "gapMinor": "20",
+          "sourceId": "source-b"
+        },
+        "periods": [
+          {
+            "date": "2024-02-28",
+            "free": {
+              "openingMinor": "100",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "100"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          },
+          {
+            "date": "2024-02-29",
+            "free": {
+              "openingMinor": "100",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "80",
+              "closingMinor": "20"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [
+              "a"
+            ],
+            "scheduledFreeOutflowsMinor": "120",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": {
+              "numerator": "5",
+              "denominator": "6"
+            }
+          }
+        ],
+        "unprocessedEvents": [
+          {
+            "id": "b",
+            "kind": "outflow",
+            "account": "free",
+            "sourceId": "source-b",
+            "sourceKind": "contract",
+            "date": "2024-02-29",
+            "amountMinor": "40"
+          }
+        ],
+        "collateral": [],
+        "closingFreeMinor": "20",
+        "closingRestrictedMinor": "40",
+        "regulatory": {
+          "LCR": null,
+          "NSFR": null,
+          "reason": "approved_jurisdiction_rule_pack_required"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "delay",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "100",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "i",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "inflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-i",
+            "collateralId": null
+          },
+          {
+            "id": "o",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "120",
+            "sourceId": "source-o",
+            "collateralId": null
+          }
+        ],
+        "collateral": [],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 1,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "reference": "Delayed50 is not available at the120 obligation;100 remains cash,20gap.",
+      "checks": [
+        {
+          "path": "firstUnmetObligation.gapMinor",
+          "expected": "20"
+        },
+        {
+          "path": "closingFreeMinor",
+          "expected": "100"
+        }
+      ],
+      "observed": {
+        "model": "GF-M07",
+        "modelVersion": "liquidity-stress-1.0.0",
+        "configurationSha256": "6e412e61a0bde1ed4ae19d564db24433a0922957be8ab952437674e334318fc3",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 1,
+          "collateralHaircut": "0"
+        },
+        "computationStatus": "truncated_first_unmet_obligation",
+        "settlementOrder": "inflows_before_outflows",
+        "tiePolicy": "lexicographic_id_within_event_priority",
+        "defaultPolicy": "stop_before_unfunded_indivisible_obligation_no_implicit_borrowing",
+        "roundingPolicy": "half_even_stressed_contracts_floor_collateral_proceeds",
+        "daysCovered": 1,
+        "firstUnmetObligation": {
+          "id": "o",
+          "date": "2024-02-29",
+          "account": "free",
+          "requiredMinor": "120",
+          "availableMinor": "100",
+          "gapMinor": "20",
+          "sourceId": "source-o"
+        },
+        "periods": [
+          {
+            "date": "2024-02-28",
+            "free": {
+              "openingMinor": "100",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "100"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          },
+          {
+            "date": "2024-02-29",
+            "free": {
+              "openingMinor": "100",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "100"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "120",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": {
+              "numerator": "5",
+              "denominator": "6"
+            }
+          }
+        ],
+        "unprocessedEvents": [
+          {
+            "id": "o",
+            "kind": "outflow",
+            "account": "free",
+            "sourceId": "source-o",
+            "sourceKind": "contract",
+            "date": "2024-02-29",
+            "amountMinor": "120"
+          },
+          {
+            "id": "i",
+            "kind": "inflow",
+            "account": "free",
+            "sourceId": "source-i",
+            "sourceKind": "contract",
+            "date": "2024-03-01",
+            "amountMinor": "50"
+          }
+        ],
+        "collateral": [],
+        "closingFreeMinor": "100",
+        "closingRestrictedMinor": "40",
+        "regulatory": {
+          "LCR": null,
+          "NSFR": null,
+          "reason": "approved_jurisdiction_rule_pack_required"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "pledged",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "0",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "o",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-o",
+            "collateralId": null
+          }
+        ],
+        "collateral": [
+          {
+            "id": "bond",
+            "currency": "USD",
+            "faceMinor": "100",
+            "pledged": true,
+            "maturityDate": "2024-02-29",
+            "monetizationDate": "2024-02-29",
+            "fundingSourceId": "bond-principal"
+          }
+        ],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "reference": "Pledged collateral cannot supply free cash.",
+      "checks": [
+        {
+          "path": "firstUnmetObligation.gapMinor",
+          "expected": "50"
+        }
+      ],
+      "observed": {
+        "model": "GF-M07",
+        "modelVersion": "liquidity-stress-1.0.0",
+        "configurationSha256": "561a34f35758f557cea57d46ace36e3cc6f381272855e22fa96c42c4686df67a",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "computationStatus": "truncated_first_unmet_obligation",
+        "settlementOrder": "inflows_before_outflows",
+        "tiePolicy": "lexicographic_id_within_event_priority",
+        "defaultPolicy": "stop_before_unfunded_indivisible_obligation_no_implicit_borrowing",
+        "roundingPolicy": "half_even_stressed_contracts_floor_collateral_proceeds",
+        "daysCovered": 1,
+        "firstUnmetObligation": {
+          "id": "o",
+          "date": "2024-02-29",
+          "account": "free",
+          "requiredMinor": "50",
+          "availableMinor": "0",
+          "gapMinor": "50",
+          "sourceId": "source-o"
+        },
+        "periods": [
+          {
+            "date": "2024-02-28",
+            "free": {
+              "openingMinor": "0",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "0"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          },
+          {
+            "date": "2024-02-29",
+            "free": {
+              "openingMinor": "0",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "0"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "50",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "unprocessedEvents": [
+          {
+            "id": "o",
+            "kind": "outflow",
+            "account": "free",
+            "sourceId": "source-o",
+            "sourceKind": "contract",
+            "date": "2024-02-29",
+            "amountMinor": "50"
+          }
+        ],
+        "collateral": [
+          {
+            "id": "bond",
+            "faceMinor": "100",
+            "fundingSourceId": "bond-principal",
+            "proceedsMinor": "100",
+            "maturityDate": "2024-02-29",
+            "cashDate": "2024-02-29",
+            "state": "pledged_capacity_unavailable"
+          }
+        ],
+        "closingFreeMinor": "0",
+        "closingRestrictedMinor": "40",
+        "regulatory": {
+          "LCR": null,
+          "NSFR": null,
+          "reason": "approved_jurisdiction_rule_pack_required"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "collateral_haircut",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "0",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "o",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-o",
+            "collateralId": null
+          }
+        ],
+        "collateral": [
+          {
+            "id": "bond",
+            "currency": "USD",
+            "faceMinor": "100",
+            "pledged": false,
+            "maturityDate": "2024-02-29",
+            "monetizationDate": "2024-02-29",
+            "fundingSourceId": "bond-principal"
+          }
+        ],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0.2"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "reference": "Face100*(1-.2)=80 once;80-50=30cash.",
+      "checks": [
+        {
+          "path": "closingFreeMinor",
+          "expected": "30"
+        },
+        {
+          "path": "collateral.0.state",
+          "expected": "monetized_once"
+        }
+      ],
+      "observed": {
+        "model": "GF-M07",
+        "modelVersion": "liquidity-stress-1.0.0",
+        "configurationSha256": "8d5aaec6dd3afb2562afbb655c54e61ec62749c51b206c00e88487d0a7a1cfd6",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0.2"
+        },
+        "computationStatus": "computed_provisional",
+        "settlementOrder": "inflows_before_outflows",
+        "tiePolicy": "lexicographic_id_within_event_priority",
+        "defaultPolicy": "stop_before_unfunded_indivisible_obligation_no_implicit_borrowing",
+        "roundingPolicy": "half_even_stressed_contracts_floor_collateral_proceeds",
+        "daysCovered": 4,
+        "firstUnmetObligation": null,
+        "periods": [
+          {
+            "date": "2024-02-28",
+            "free": {
+              "openingMinor": "0",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "0"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          },
+          {
+            "date": "2024-02-29",
+            "free": {
+              "openingMinor": "0",
+              "availableInflowsMinor": "80",
+              "paidOutflowsMinor": "50",
+              "closingMinor": "30"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [
+              "bond",
+              "o"
+            ],
+            "scheduledFreeOutflowsMinor": "50",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": {
+              "numerator": "8",
+              "denominator": "5"
+            }
+          },
+          {
+            "date": "2024-03-01",
+            "free": {
+              "openingMinor": "30",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "30"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          },
+          {
+            "date": "2024-03-02",
+            "free": {
+              "openingMinor": "30",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "30"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          }
+        ],
+        "unprocessedEvents": [],
+        "collateral": [
+          {
+            "id": "bond",
+            "faceMinor": "100",
+            "fundingSourceId": "bond-principal",
+            "proceedsMinor": "80",
+            "maturityDate": "2024-02-29",
+            "cashDate": "2024-02-29",
+            "state": "monetized_once"
+          }
+        ],
+        "closingFreeMinor": "30",
+        "closingRestrictedMinor": "40",
+        "regulatory": {
+          "LCR": null,
+          "NSFR": null,
+          "reason": "approved_jurisdiction_rule_pack_required"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "late_maturity",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "0",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "o",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-o",
+            "collateralId": null
+          }
+        ],
+        "collateral": [
+          {
+            "id": "bond",
+            "currency": "USD",
+            "faceMinor": "100",
+            "pledged": false,
+            "maturityDate": "2024-03-05",
+            "monetizationDate": "2024-03-05",
+            "fundingSourceId": "bond-principal"
+          }
+        ],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "reference": "March5 proceeds cannot fund February29.",
+      "checks": [
+        {
+          "path": "collateral.0.state",
+          "expected": "after_horizon"
+        },
+        {
+          "path": "firstUnmetObligation.gapMinor",
+          "expected": "50"
+        }
+      ],
+      "observed": {
+        "model": "GF-M07",
+        "modelVersion": "liquidity-stress-1.0.0",
+        "configurationSha256": "9b3392df7e04a0328bad5febd4fada8d83e4feca95f28160cc84e04fa2ded18a",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "computationStatus": "truncated_first_unmet_obligation",
+        "settlementOrder": "inflows_before_outflows",
+        "tiePolicy": "lexicographic_id_within_event_priority",
+        "defaultPolicy": "stop_before_unfunded_indivisible_obligation_no_implicit_borrowing",
+        "roundingPolicy": "half_even_stressed_contracts_floor_collateral_proceeds",
+        "daysCovered": 1,
+        "firstUnmetObligation": {
+          "id": "o",
+          "date": "2024-02-29",
+          "account": "free",
+          "requiredMinor": "50",
+          "availableMinor": "0",
+          "gapMinor": "50",
+          "sourceId": "source-o"
+        },
+        "periods": [
+          {
+            "date": "2024-02-28",
+            "free": {
+              "openingMinor": "0",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "0"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          },
+          {
+            "date": "2024-02-29",
+            "free": {
+              "openingMinor": "0",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "0"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "50",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "unprocessedEvents": [
+          {
+            "id": "o",
+            "kind": "outflow",
+            "account": "free",
+            "sourceId": "source-o",
+            "sourceKind": "contract",
+            "date": "2024-02-29",
+            "amountMinor": "50"
+          }
+        ],
+        "collateral": [
+          {
+            "id": "bond",
+            "faceMinor": "100",
+            "fundingSourceId": "bond-principal",
+            "proceedsMinor": "100",
+            "maturityDate": "2024-03-05",
+            "cashDate": "2024-03-05",
+            "state": "after_horizon"
+          }
+        ],
+        "closingFreeMinor": "0",
+        "closingRestrictedMinor": "40",
+        "regulatory": {
+          "LCR": null,
+          "NSFR": null,
+          "reason": "approved_jurisdiction_rule_pack_required"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "restricted_release",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "0",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "r",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "release_restricted",
+            "account": "restricted",
+            "amountMinor": "30",
+            "sourceId": "source-r",
+            "collateralId": null
+          },
+          {
+            "id": "o",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "20",
+            "sourceId": "source-o",
+            "collateralId": null
+          }
+        ],
+        "collateral": [],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "reference": "Explicit transfer30 from restricted40, then free payment20; each pool reconciles.",
+      "checks": [
+        {
+          "path": "closingFreeMinor",
+          "expected": "10"
+        },
+        {
+          "path": "closingRestrictedMinor",
+          "expected": "10"
+        }
+      ],
+      "observed": {
+        "model": "GF-M07",
+        "modelVersion": "liquidity-stress-1.0.0",
+        "configurationSha256": "b0d157df6a0666ea95b00bb37541f06a68d5cf1e4b9eb788a6fb11f80bb3d92b",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "computationStatus": "computed_provisional",
+        "settlementOrder": "inflows_before_outflows",
+        "tiePolicy": "lexicographic_id_within_event_priority",
+        "defaultPolicy": "stop_before_unfunded_indivisible_obligation_no_implicit_borrowing",
+        "roundingPolicy": "half_even_stressed_contracts_floor_collateral_proceeds",
+        "daysCovered": 4,
+        "firstUnmetObligation": null,
+        "periods": [
+          {
+            "date": "2024-02-28",
+            "free": {
+              "openingMinor": "0",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "0"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          },
+          {
+            "date": "2024-02-29",
+            "free": {
+              "openingMinor": "0",
+              "availableInflowsMinor": "30",
+              "paidOutflowsMinor": "20",
+              "closingMinor": "10"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "30",
+              "closingMinor": "10"
+            },
+            "settledIds": [
+              "r",
+              "o"
+            ],
+            "scheduledFreeOutflowsMinor": "20",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": {
+              "numerator": "3",
+              "denominator": "2"
+            }
+          },
+          {
+            "date": "2024-03-01",
+            "free": {
+              "openingMinor": "10",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "10"
+            },
+            "restricted": {
+              "openingMinor": "10",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "10"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          },
+          {
+            "date": "2024-03-02",
+            "free": {
+              "openingMinor": "10",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "10"
+            },
+            "restricted": {
+              "openingMinor": "10",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "10"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          }
+        ],
+        "unprocessedEvents": [],
+        "collateral": [],
+        "closingFreeMinor": "10",
+        "closingRestrictedMinor": "10",
+        "regulatory": {
+          "LCR": null,
+          "NSFR": null,
+          "reason": "approved_jurisdiction_rule_pack_required"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "adverse",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "100",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "receipt",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "inflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-receipt",
+            "collateralId": null
+          },
+          {
+            "id": "bill",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "80",
+            "sourceId": "source-bill",
+            "collateralId": null
+          }
+        ],
+        "collateral": [],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "0.5",
+          "outflowMultiplier": "1.5",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "reference": "100+half_even(50*.5)-half_even(80*1.5)=5.",
+      "checks": [
+        {
+          "path": "closingFreeMinor",
+          "expected": "5"
+        }
+      ],
+      "observed": {
+        "model": "GF-M07",
+        "modelVersion": "liquidity-stress-1.0.0",
+        "configurationSha256": "663b6d3ae5d51af0843abcbf6262ac2d62df5dcae2795991fd83bfc51359653e",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "0.5",
+          "outflowMultiplier": "1.5",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "computationStatus": "computed_provisional",
+        "settlementOrder": "inflows_before_outflows",
+        "tiePolicy": "lexicographic_id_within_event_priority",
+        "defaultPolicy": "stop_before_unfunded_indivisible_obligation_no_implicit_borrowing",
+        "roundingPolicy": "half_even_stressed_contracts_floor_collateral_proceeds",
+        "daysCovered": 4,
+        "firstUnmetObligation": null,
+        "periods": [
+          {
+            "date": "2024-02-28",
+            "free": {
+              "openingMinor": "100",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "100"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          },
+          {
+            "date": "2024-02-29",
+            "free": {
+              "openingMinor": "100",
+              "availableInflowsMinor": "25",
+              "paidOutflowsMinor": "120",
+              "closingMinor": "5"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [
+              "receipt",
+              "bill"
+            ],
+            "scheduledFreeOutflowsMinor": "120",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": {
+              "numerator": "25",
+              "denominator": "24"
+            }
+          },
+          {
+            "date": "2024-03-01",
+            "free": {
+              "openingMinor": "5",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "5"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          },
+          {
+            "date": "2024-03-02",
+            "free": {
+              "openingMinor": "5",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "5"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          }
+        ],
+        "unprocessedEvents": [],
+        "collateral": [],
+        "closingFreeMinor": "5",
+        "closingRestrictedMinor": "40",
+        "regulatory": {
+          "LCR": null,
+          "NSFR": null,
+          "reason": "approved_jurisdiction_rule_pack_required"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "settlement_order",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "0",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "i",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "inflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-i",
+            "collateralId": null
+          },
+          {
+            "id": "o",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-o",
+            "collateralId": null
+          }
+        ],
+        "collateral": [],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "outflows_before_inflows",
+        "requestedAssurance": "none"
+      },
+      "reference": "Outflow-before-inflow rule fails before same-day cash arrives.",
+      "checks": [
+        {
+          "path": "firstUnmetObligation.gapMinor",
+          "expected": "50"
+        }
+      ],
+      "observed": {
+        "model": "GF-M07",
+        "modelVersion": "liquidity-stress-1.0.0",
+        "configurationSha256": "630854911476d711d1900d53feba1577589b3c5924c49235ff1ae5292135aae2",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "computationStatus": "truncated_first_unmet_obligation",
+        "settlementOrder": "outflows_before_inflows",
+        "tiePolicy": "lexicographic_id_within_event_priority",
+        "defaultPolicy": "stop_before_unfunded_indivisible_obligation_no_implicit_borrowing",
+        "roundingPolicy": "half_even_stressed_contracts_floor_collateral_proceeds",
+        "daysCovered": 1,
+        "firstUnmetObligation": {
+          "id": "o",
+          "date": "2024-02-29",
+          "account": "free",
+          "requiredMinor": "50",
+          "availableMinor": "0",
+          "gapMinor": "50",
+          "sourceId": "source-o"
+        },
+        "periods": [
+          {
+            "date": "2024-02-28",
+            "free": {
+              "openingMinor": "0",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "0"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "0",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": null
+          },
+          {
+            "date": "2024-02-29",
+            "free": {
+              "openingMinor": "0",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "0"
+            },
+            "restricted": {
+              "openingMinor": "40",
+              "availableInflowsMinor": "0",
+              "paidOutflowsMinor": "0",
+              "closingMinor": "40"
+            },
+            "settledIds": [],
+            "scheduledFreeOutflowsMinor": "50",
+            "paidFlowReconciliationResidualMinor": "0",
+            "contractualCoverageRatio": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "unprocessedEvents": [
+          {
+            "id": "o",
+            "kind": "outflow",
+            "account": "free",
+            "sourceId": "source-o",
+            "sourceKind": "contract",
+            "date": "2024-02-29",
+            "amountMinor": "50"
+          },
+          {
+            "id": "i",
+            "kind": "inflow",
+            "account": "free",
+            "sourceId": "source-i",
+            "sourceKind": "contract",
+            "date": "2024-02-29",
+            "amountMinor": "50"
+          }
+        ],
+        "collateral": [],
+        "closingFreeMinor": "0",
+        "closingRestrictedMinor": "40",
+        "regulatory": {
+          "LCR": null,
+          "NSFR": null,
+          "reason": "approved_jurisdiction_rule_pack_required"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "duplicate_capacity",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "100",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "receipt",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "inflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-receipt",
+            "collateralId": null
+          },
+          {
+            "id": "bill",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "80",
+            "sourceId": "source-bill",
+            "collateralId": null
+          },
+          {
+            "id": "later",
+            "currency": "USD",
+            "settlementDate": "2024-03-01",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "60",
+            "sourceId": "source-later",
+            "collateralId": null
+          }
+        ],
+        "collateral": [
+          {
+            "id": "bond",
+            "currency": "USD",
+            "faceMinor": "100",
+            "pledged": false,
+            "maturityDate": "2024-02-29",
+            "monetizationDate": "2024-02-29",
+            "fundingSourceId": "bond-principal"
+          },
+          {
+            "id": "bond",
+            "currency": "USD",
+            "faceMinor": "100",
+            "pledged": false,
+            "maturityDate": "2024-02-29",
+            "monetizationDate": "2024-02-29",
+            "fundingSourceId": "bond-principal"
+          }
+        ],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "reference": "Same collateral cannot be monetized twice.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "DUPLICATE_EVENT_OR_COLLATERAL"
+        }
+      ],
+      "observed": {
+        "errorCode": "DUPLICATE_EVENT_OR_COLLATERAL",
+        "field": "bond"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}
