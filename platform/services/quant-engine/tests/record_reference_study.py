@@ -14,6 +14,8 @@ p = argparse.ArgumentParser()
 p.add_argument('profile')
 p.add_argument('--pattern', required=True)
 a = p.parse_args()
+if sys.flags.optimize:
+    raise RuntimeError('reference studies require Python assertions')
 assert re.fullmatch(r'[a-z0-9-]{1,90}', a.profile)
 root = Path(__file__).parents[1]
 folder = root / 'tests/reference_studies'
