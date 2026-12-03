@@ -1,0 +1,27 @@
+{
+  "testedTransportRevision": "6853839f52d1cc0da3332c1bea500241f32b0d23",
+  "restoredSourceRevision": "193ce0ee3094653a4d9f91f4c7b6d98ce8c3ad0c",
+  "nativeArtifactSourceRevision": "0070a29e38233a1a9a06ddc3ebab43ce7492b68d",
+  "python": "3.11.14",
+  "command": [
+    "python3.11",
+    "platform/services/secure-aggregation/isolated-transport/pilot.py",
+    "--component",
+    "--artifact",
+    "/private/tmp/gefi-s04-main-linux-recovery-executable/proof.bin",
+    "--out",
+    "/private/tmp/gefi-s04-canonical-transport-report.json"
+  ],
+  "tests": {
+    "policyMethods": 5,
+    "actualTlsCases": 26,
+    "skipped": 0
+  },
+  "scope": "Single trusted Mac host; authenticated TLS1.3 public artifact transport. Protected pilot unavailable, no durable application acceptance.",
+  "artifacts": {
+    "execution.txt": "7826596e028dfcc7fc6a28fce724ec7ab74730bb56a2828eb4f749990ffc881b",
+    "report.json": "8bc6cbe11128fae245915c05b1523ca1284825c3c23bbe2b144204e4c5002037",
+    "public-proof.bin": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+    "independent-native-report.json": "52fb1b996b88f32a8809cd12ed9525e675f33298a777c7ef2875dc515400ac3e"
+  }
+}

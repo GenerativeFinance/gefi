@@ -1,0 +1,178 @@
+{
+  "sourceRevision": "0070a29e38233a1a9a06ddc3ebab43ce7492b68d",
+  "binarySha256": "2edc9ddaef221cc84b0e50f8620c89d9d7383b214d31567888b558a3085d41fd",
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "selectedMode": "research_loopback",
+  "python": "3.11.14",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "wallSeconds": 6.298611375008477,
+  "cases": [
+    {
+      "name": "configured_readiness_is_numeric_only",
+      "status": 200,
+      "response": {
+        "applicationBinding": "not_proven",
+        "mode": "research_loopback",
+        "ok": true,
+        "productionReady": false,
+        "proofVerification": "numeric_statement_only",
+        "service": "gefi-zk-verifier"
+      },
+      "boundary": "runtime_capability"
+    },
+    {
+      "name": "actual_executable_genuine_numeric_positive",
+      "status": 200,
+      "response": {
+        "applicationBinding": "not_proven",
+        "backend": "fzkml_groth16",
+        "expectedContextDigest": "21a593dd77cd9c307430da8d048a3c61ff0e7d7ff9a26f7a47cd83acc5e2a61f",
+        "key": {
+          "keyContextId": "fzknum_context_54ac395d11c4a58688e3b65455580637",
+          "provingParametersDigest": "3499f599d6f6343f8d85436ed5559cfecec16f7b3bb24d55fe5504d9b2d555c9",
+          "verifyingKeyDigest": "674f4f945a5e911826b42c5997401a6b55ced6bf6d63daf829bbf0ee0813cc5e"
+        },
+        "proofByteLength": 128,
+        "proofDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+        "reason": "verified_numeric_statement",
+        "requestId": "synthetic-request",
+        "schemaVersion": "gefi.verifier.v2",
+        "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+        "status": "passed",
+        "verificationScope": "numeric_statement_only",
+        "verified": true,
+        "verifierEnvironmentDigest": "3dc72473ad8dadffc21c78d92aa7954f5f2d106b75c5217aed3206d51a50e9a0",
+        "verifierSourceRevision": "0070a29e38233a1a9a06ddc3ebab43ce7492b68d"
+      },
+      "boundary": "native_verification"
+    },
+    {
+      "name": "wrong_service_credential",
+      "status": 401,
+      "response": {
+        "code": "unauthorized",
+        "requestId": "synthetic-request",
+        "schemaVersion": "gefi.verifier.v2",
+        "status": "failed",
+        "verified": false
+      },
+      "boundary": "service_authentication"
+    },
+    {
+      "name": "caller_round_cannot_change_independent_authority",
+      "status": 422,
+      "response": {
+        "code": "context_mismatch",
+        "requestId": "synthetic-request",
+        "schemaVersion": "gefi.verifier.v2",
+        "status": "failed",
+        "verified": false
+      },
+      "boundary": "authenticated_admission"
+    },
+    {
+      "name": "independently_bound_altered_proof_fails_native",
+      "status": 200,
+      "response": {
+        "applicationBinding": "not_proven",
+        "backend": "fzkml_groth16",
+        "expectedContextDigest": "48c56051ea5a52c49b37e5f2bc55c647b6bd66a697a47c30960a36ba73aa14bc",
+        "key": {
+          "keyContextId": "fzknum_context_54ac395d11c4a58688e3b65455580637",
+          "provingParametersDigest": "3499f599d6f6343f8d85436ed5559cfecec16f7b3bb24d55fe5504d9b2d555c9",
+          "verifyingKeyDigest": "674f4f945a5e911826b42c5997401a6b55ced6bf6d63daf829bbf0ee0813cc5e"
+        },
+        "proofByteLength": 128,
+        "proofDigest": "de73efe36470db0f61e69b0b24c3f8a993806baa80fad7140ba491727afafd75",
+        "reason": "proof_rejected",
+        "requestId": "synthetic-request-altered-proof",
+        "schemaVersion": "gefi.verifier.v2",
+        "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+        "status": "failed",
+        "verificationScope": "numeric_statement_only",
+        "verified": false,
+        "verifierEnvironmentDigest": "3dc72473ad8dadffc21c78d92aa7954f5f2d106b75c5217aed3206d51a50e9a0",
+        "verifierSourceRevision": "0070a29e38233a1a9a06ddc3ebab43ce7492b68d"
+      },
+      "boundary": "native_verification"
+    },
+    {
+      "name": "actual_broker_unavailable",
+      "status": 503,
+      "response": {
+        "code": "backend_unavailable",
+        "requestId": "synthetic-request",
+        "schemaVersion": "gefi.verifier.v2",
+        "status": "blocked",
+        "verified": false
+      },
+      "boundary": "authenticated_admission_availability"
+    },
+    {
+      "name": "genuine_recovery_after_broker_failure",
+      "status": 200,
+      "response": {
+        "applicationBinding": "not_proven",
+        "backend": "fzkml_groth16",
+        "expectedContextDigest": "21a593dd77cd9c307430da8d048a3c61ff0e7d7ff9a26f7a47cd83acc5e2a61f",
+        "key": {
+          "keyContextId": "fzknum_context_54ac395d11c4a58688e3b65455580637",
+          "provingParametersDigest": "3499f599d6f6343f8d85436ed5559cfecec16f7b3bb24d55fe5504d9b2d555c9",
+          "verifyingKeyDigest": "674f4f945a5e911826b42c5997401a6b55ced6bf6d63daf829bbf0ee0813cc5e"
+        },
+        "proofByteLength": 128,
+        "proofDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+        "reason": "verified_numeric_statement",
+        "requestId": "synthetic-request",
+        "schemaVersion": "gefi.verifier.v2",
+        "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+        "status": "passed",
+        "verificationScope": "numeric_statement_only",
+        "verified": true,
+        "verifierEnvironmentDigest": "3dc72473ad8dadffc21c78d92aa7954f5f2d106b75c5217aed3206d51a50e9a0",
+        "verifierSourceRevision": "0070a29e38233a1a9a06ddc3ebab43ce7492b68d"
+      },
+      "boundary": "native_verification"
+    },
+    {
+      "name": "v1_never_upgrades_to_proof_success",
+      "status": 503,
+      "response": {
+        "error": {
+          "code": "internal_error",
+          "message": "genuine verifier backend and trusted expected context are unavailable"
+        },
+        "schemaVersion": "gefi.contracts.v1"
+      },
+      "boundary": "unsupported_v1_boundary"
+    },
+    {
+      "name": "explicit_demo_remains_unavailable",
+      "status": 200,
+      "response": {
+        "applicationBinding": "not_proven",
+        "mode": "demo",
+        "ok": true,
+        "productionReady": false,
+        "proofVerification": "unavailable",
+        "service": "gefi-zk-verifier"
+      },
+      "boundary": "runtime_capability"
+    },
+    {
+      "name": "unconfigured_v2_fails_closed",
+      "status": 503,
+      "response": {
+        "code": "backend_unavailable",
+        "requestId": null,
+        "schemaVersion": "gefi.verifier.v2",
+        "status": "blocked",
+        "verified": false
+      },
+      "boundary": "native_availability"
+    }
+  ],
+  "skipped": 0,
+  "status": "passed",
+  "limits": "Independent synthetic broker, real root executable and native public proof; no PostgreSQL, private aggregation, DP or accepted application state. Python adds no canonical statement serializer."
+}
