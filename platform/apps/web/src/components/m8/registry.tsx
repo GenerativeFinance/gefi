@@ -24,15 +24,7 @@ export function Registry({
   return (
     <section className="col" aria-label="Model registry records">
       <Form noValidate action="/models" className="row">
-        <label className="col sm">
-          Workspace source
-          <select className="btn" name="source" defaultValue={source}>
-            <option value="demo">Explicit demo fixtures</option>
-            <option value="persisted">
-              Persisted workspace · not connected
-            </option>
-          </select>
-        </label>
+        <input type="hidden" name="source" value={source} />
         <label className="col sm">
           Search models
           <input
@@ -96,7 +88,7 @@ export function Registry({
         <button className="btn p" type="submit">
           Apply filters
         </button>
-        <Link className="btn" href="/models">
+        <Link className="btn" href="/models?source=demo">
           Reset filters
         </Link>
       </Form>
@@ -121,7 +113,7 @@ export function Registry({
           {!result.items.length ? (
             <StatePanel
               title="No matching demo models"
-              action={{ href: "/models", label: "Reset filters" }}
+              action={{ href: "/models?source=demo", label: "Reset filters" }}
             >
               Try another name, owner, class or project. This is an empty filter
               result, not a service failure.

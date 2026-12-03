@@ -11,6 +11,7 @@ export default async function ReviewPage({searchParams}: {searchParams: Promise<
   return (
     <Shell project="Atlas Runway Plan" active="review" crumbs={["Atlas Runway Plan", "Reviews", "Decision draft"]} role="Risk reviewer">
 <div className="ph"><div><h1>Financial review packet</h1><p>Inspect the exact selected MDL-0007 v1.3 run and prepare an unsubmitted decision draft. No reviewer identity or approval is recorded.</p></div></div>
+<p><Link className="btn" href="/reports/cash-receipt">Inspect a local cash receipt</Link></p>
 <FinancialJourney view="reviews" runId={value("run")} modelId={value("model")} source={value("source")} />
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <div className="ph">

@@ -13,6 +13,7 @@ export default async function EvidencePage({searchParams}: {searchParams: Promis
     <Shell project="SME Credit Pilot" active="evidence" crumbs={["SME Credit Pilot", "Governance", "Evidence & privacy"]} role="Risk reviewer">
 <div className="ph"><div><h1>Scoped evidence inspection</h1><p>Inspect exact version metadata and capability boundaries. This workspace is a labelled local demo.</p></div></div>
 <DataWorkbench key={selected??"default"} view="evidence" selected={selected}/>
+<p><Link className="btn" href="/evidence/proof-profile">Open recorded proof capability</Link></p>
 <StatementInspector sample={PublicStatementSchema.parse(golden.statements[0].statement)} expected={golden.statements[0].sha256} />
 <details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
 <div><h2>Evidence & privacy</h2><p>What has actually been checked, for which exact artifacts — and what hasn&apos;t. Selected: <span className="tag">MDL-0012 v0.5</span> <span className="tag">FR-118</span> <span className="tag">DEP-009</span></p></div>
