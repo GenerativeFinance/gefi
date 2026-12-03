@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import postgres from "postgres";
+import { readMigrationFiles } from "drizzle-orm/migrator";
+import { fileURLToPath } from "node:url";
 import { postgresRepository } from "./repository";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -24,7 +26,11 @@ describe.skipIf(!restoreUrl || !url)("restored accepted-state snapshot", () => {
         return normalize(state);
       });
       expect(actual).toEqual(expected);
-      expect((await admin`select count(*)::int as count from drizzle.__drizzle_migrations`)[0].count).toBe(3);
+      const applied = await admin`select hash, created_at from drizzle.__drizzle_migrations order by id`;
+      const migrationsFolder = fileURLToPath(new URL("../drizzle", import.meta.url));
+      const journal = readMigrationFiles({ migrationsFolder });
+      expect(applied.map(row => ({ hash: row.hash, at: Number(row.created_at) })))
+        .toEqual(journal.map(entry => ({ hash: entry.hash, at: entry.folderMillis })));
     } finally { await source.close(); await restored.close(); await admin.end(); }
   });
 });

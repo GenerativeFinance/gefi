@@ -1,0 +1,52 @@
+name: Native Linux resource conformance
+
+# Focused service conformance evidence. Session02 retains the canonical required
+# gate and decides promotion/wiring; this job does not change that aggregate.
+on:
+  pull_request:
+    paths:
+      - 'platform/services/zk-verifier/**'
+      - 'platform/packages/service-contracts/**'
+      - 'platform/contracts/v2/**'
+      - '.github/workflows/native-resource-limits.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-resource-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux-enforcement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_BUILD_JOBS: '2'
+      CARGO_TERM_COLOR: never
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: dtolnay/rust-toolchain@1.91.1
+        with:
+          components: rustfmt, clippy
+      - name: Enforced native execution and actual recovery
+        run: >-
+          python3 platform/services/zk-verifier/resource-conformance/run.py
+          --toolchain 1.91.1 --expected-source "$EXPECTED_SOURCE"
+          --out "$RUNNER_TEMP/native-resource-evidence"
+      - name: Retain actual candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: native-resource-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            ${{ runner.temp }}/native-resource-evidence/*.json
+            ${{ runner.temp }}/native-resource-evidence/*.txt
+            ${{ runner.temp }}/native-resource-evidence/native/
+            ${{ runner.temp }}/native-resource-evidence/executable/
+          if-no-files-found: error
+          retention-days: 14
