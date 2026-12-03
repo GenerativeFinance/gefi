@@ -48,7 +48,7 @@ test("rejects a duplicate population member, wrong units and contradictory count
 
 test("binds the allocation and reserving money contexts to the reviewed studies", () => {
   const report = envelope();
-  assert.equal(validateOwnerReferenceReport(report, source).length, 6);
+  assert.equal(validateOwnerReferenceReport(report, source).length, plans.length);
   const allocation = report.profiles.find(profile => profile.profile === "risk-parity-scaled-2026-12-03")!;
   const market = allocation.observations[0].input!.market as Record<string, unknown>;
   market.minorDigits = 3;
@@ -68,5 +68,25 @@ test("allows only the registered controlled outcome when result units are unavai
   const liquidity = report.profiles.find(profile => profile.profile === "liquidity-2026-12-03")!;
   const duplicate = liquidity.observations.find(row => row.id === "duplicate_capacity")!;
   duplicate.observed!.errorCode = "REPLACED";
+  assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/);
+});
+
+test("binds treasury to root money units and complete archived observations", () => {
+  const report = envelope();
+  const treasury = validateOwnerReferenceReport(report, source).find(profile => profile.profile === "treasury-2026-12-03")!;
+  assert.equal(treasury.observations.length, 19);
+  assert.equal(Object.values(treasury.metrics).reduce((sum, metric) => sum + metric.matched, 0), 54);
+
+  const feasible = treasury.observations.find(row => row.id === "feasible-leap-sweep")!;
+  feasible.observed!.minorDigits = 3;
+  assert.throws(() => validateOwnerReferenceReport(report, source), /numerical_unit_mismatch/);
+  feasible.observed!.minorDigits = 2;
+  const [scenario] = feasible.observed!.scenarios as Record<string, unknown>[];
+  scenario.closingAssetsMinor = 42;
+  assert.throws(() => validateOwnerReferenceReport(report, source), /complete_observations_mismatch/);
+  scenario.closingAssetsMinor = "42";
+
+  const blocked = treasury.observations.find(row => row.id === "proof-required-blocked")!;
+  blocked.observed!.computationStatus = "passed";
   assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/);
 });

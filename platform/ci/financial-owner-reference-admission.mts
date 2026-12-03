@@ -1,6 +1,7 @@
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { DOMAIN_VERSION, bytesDigest, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
+import { DOMAIN_VERSION, bytesDigest, canonical, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
 import type { EvidenceRepository, ExperimentPlan } from "../packages/schemas/src/domain/evidence.ts";
 import { buildManifest, type ManifestRepository, type RunManifest } from "../packages/schemas/src/domain/manifests.ts";
 import {
@@ -70,6 +71,10 @@ export function validateOwnerReferenceReport(raw: unknown, sourceRevision: strin
       const observed = profile.metrics[name];
       return observed?.unit !== criterion.unit || observed.denominator !== criterion.denominator || observed.matched !== criterion.denominator;
     })) throw new Error("owner_reference_metric_mismatch");
+    if (plan.completeObservationsSha256 &&
+        createHash("sha256").update(canonical(profile.observations)).digest("hex") !== plan.completeObservationsSha256) {
+      throw new Error("owner_reference_complete_observations_mismatch");
+    }
     return profile;
   });
 }
@@ -91,6 +96,7 @@ export async function admitOwnerReferenceStudies(opts: {
     const parameters = { scope: NUMERICAL_CONFORMANCE_SCOPE, producer: plan.producer,
       profile: plan.id, fixtureSha256: plan.fixtureSha256, protocolDigest: plan.protocolDigest, population: plan.population,
       ...(plan.unitBinding ? { archivedObservationsSha256: plan.archivedObservationsSha256, unitBinding: plan.unitBinding } : {}),
+      ...(plan.completeObservationsSha256 ? { completeObservationsSha256: plan.completeObservationsSha256 } : {}),
       observationUnits: Object.fromEntries(Object.entries(plan.metrics).map(([name, metric]) => [name, metric.unit])) };
     const manifest = await runs.admit(context, await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
       modelDefinitionId: plan.modelDefinitionId, modelVersionId: plan.id, numericalSemanticsId: plan.id,
