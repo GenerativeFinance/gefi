@@ -1,21 +1,27 @@
+import { FinancialJourney } from "@/components/m8/financial-journey";
+export const metadata = {"title": "Reports \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 
 // Design source: M8 canvas · D14-Reports
-export default function ReportsPage() {
+export default async function ReportsPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
+  const params=await searchParams;
+  const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : undefined;
   return (
-    <Shell active="reports" crumbs={["Northwind Analytics", "Reports"]} role="Analyst">
+    <Shell project="Atlas Runway Plan" active="reports" crumbs={["Northwind Analytics", "Reports"]} role="Analyst">
 <div className="ph">
 <div><h1>Reports</h1><p>Every report states its sources, versions, period and audience before any chart is chosen. Delivery and scheduling are previews until a messaging service exists.</p></div>
-<div className="acts"><button className="btn p" type="button"><Icon name="plus" size={14} />New report</button></div>
+<div className="acts"><button disabled title="Prototype only — this action is not connected" className="btn p" type="button"><Icon name="plus" size={14} />New report</button></div>
 </div>
 
+<FinancialJourney view="reports" runId={value("run")} modelId={value("model")} source={value("source")} />
+<details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <div className="tw"><table className="tbl">
 <thead><tr><th>Report</th><th>Template</th><th>Sources · versions</th><th>Period</th><th>State</th><th>Visibility</th><th>Next action</th></tr></thead>
 <tbody>
 <tr className="sel"><td><b>RPT-0012</b> MDL-0012 evidence summary<div className="xs mu2">Kenji Mori · Dec 1, 2026 09:40</div></td><td className="sm">Review evidence</td><td className="sm"><span className="tag">MDL-0012 v0.5</span> <span className="tag">EVAL-0440</span> <span className="tag">REV-0058</span></td><td className="sm">Jan–Jun 2025 test</td><td><span className="chip ok">Ready · preview</span></td><td className="sm">Named recipients (2)</td><td><a className="btn s" href="#prev">Open preview</a></td></tr>
-<tr><td><b>RPT-0014</b> PF-01 scenario note<div className="xs mu2">Priya Nair · Dec 1, 2026 10:05</div></td><td className="sm">Portfolio research</td><td className="sm"><span className="tag">PF-01 @ Nov 30</span> <span className="tag">RB-0012</span></td><td className="sm">Jun 2 – Nov 30, 2026</td><td><span className="chip bad">Failed · missing source</span></td><td className="sm">Private</td><td><a className="btn s" href="#">Fix sources</a></td></tr>
-<tr><td><b>RPT-0011</b> Atlas runway — board pack<div className="xs mu2">Ana Ribeiro · Nov 27, 2026</div></td><td className="sm">Scenario comparison</td><td className="sm"><span className="tag">ASM-0007 v3</span> <span className="tag">RUN-2270/71</span></td><td className="sm">Jan 2027 – Dec 2028</td><td><span className="chip wa">Stale · superseded inputs</span></td><td className="sm">Workspace</td><td><a className="btn s" href="#">Regenerate on v4</a></td></tr>
+<tr><td><b>RPT-0014</b> PF-01 scenario note<div className="xs mu2">Priya Nair · Dec 1, 2026 10:05</div></td><td className="sm">Portfolio research</td><td className="sm"><span className="tag">PF-01 @ Nov 30</span> <span className="tag">RB-0012</span></td><td className="sm">Jun 2 – Nov 30, 2026</td><td><span className="chip bad">Failed · missing source</span></td><td className="sm">Private</td><td><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Fix sources</span></td></tr>
+<tr><td><b>RPT-0011</b> Atlas runway — board pack<div className="xs mu2">Ana Ribeiro · Nov 27, 2026</div></td><td className="sm">Scenario comparison</td><td className="sm"><span className="tag">ASM-0007 v3</span> <span className="tag">RUN-2270/71</span></td><td className="sm">Jan 2027 – Dec 2028</td><td><span className="chip wa">Stale · superseded inputs</span></td><td className="sm">Workspace</td><td><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Regenerate on v4</span></td></tr>
 <tr><td><b>RPT-0013</b> Atlas runway — board pack v2<div className="xs mu2">Ana Ribeiro · Dec 1, 2026</div></td><td className="sm">Scenario comparison</td><td className="sm"><span className="tag">ASM-0007 v4</span> <span className="tag">RUN-2291/92</span> <span className="tag">EXP-0031</span></td><td className="sm">Jan 2027 – Dec 2028</td><td><span className="chip inf">Generating · simulated</span></td><td className="sm">Private until REV-0061</td><td><span className="xs mu2">Not downloadable yet</span></td></tr>
 </tbody></table></div>
 
@@ -41,7 +47,7 @@ export default function ReportsPage() {
 <div className="ch"><h3 id="h-b">Builder · RPT-0012</h3></div>
 <dl className="kvs xs"><dt>Purpose</dt><dd>Brief the credit committee on model readiness</dd><dt>Audience</dt><dd>Named: Tomás Weber, Leila Haddad</dd><dt>Sources</dt><dd>3 objects, pinned versions</dd><dt>Narrative</dt><dd>3 claims, 3 linked sources</dd></dl>
 <fieldset style={{border: "0", padding: "0", margin: "12px 0 0"}} className="col sm"><legend className="xs mu" style={{marginBottom: "4px"}}>Visibility</legend>
-<label className="row"><input type="radio" name="v" /> Private</label><label className="row"><input type="radio" name="v" defaultChecked /> Named recipients</label><label className="row"><input type="radio" name="v" /> Workspace (all members of PRJ-011)</label><label className="row mu"><input type="radio" name="v" disabled /> Public — not supported</label></fieldset>
+<label className="row"><input disabled title="Prototype input — not connected" type="radio" name="v" /> Private</label><label className="row"><input disabled title="Prototype input — not connected" type="radio" name="v" defaultChecked /> Named recipients</label><label className="row"><input disabled title="Prototype input — not connected" type="radio" name="v" /> Workspace (all members of PRJ-011)</label><label className="row mu"><input type="radio" name="v" disabled /> Public — not supported</label></fieldset>
 <div className="call" style={{marginTop: "10px"}}><Icon name="clock" size={14} /><span className="xs">Schedule “first Monday, 09:00 Europe/Zurich” saved as a draft. Delivery is planned — no emails will be sent.</span></div>
 </section>
 <section className="card" aria-labelledby="h-var">
@@ -66,6 +72,7 @@ export default function ReportsPage() {
 </div>
 </section>
 
+</details>
     </Shell>
   );
 }

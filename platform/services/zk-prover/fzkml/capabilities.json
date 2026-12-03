@@ -1,0 +1,59 @@
+{
+  "relation": "fzknum-1.0.0",
+  "status": "research_candidate",
+  "backend": "FZKML BN254 Groth16 ResearchSession",
+  "sourceRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "shape": {
+    "features": 1,
+    "clients": 3,
+    "samplesPerClient": 1,
+    "bias": false,
+    "steps": 1
+  },
+  "optimizer": {
+    "name": "one_sgd_step",
+    "learningRate": "1/4",
+    "state": "common initial scalar weight; no momentum or adaptive state"
+  },
+  "encoding": {
+    "scale": 16,
+    "inputs": "signed i64 integer units in [-32,32]",
+    "counts": "ordered public aggregation weights 1..4; not trained sample counts",
+    "output": "signed i64 integer units in [-80,80]",
+    "rounding": "ties-to-even at every declared division",
+    "batchBytes": 84,
+    "statementBytes": 92,
+    "proofBytes": 128,
+    "wire": "existing gefi.contracts.v1 PublicStatement and canonical statement bytes/digest"
+  },
+  "keys": {
+    "policy": "one fresh locally generated research keypair owned by verifier session; never import caller keys",
+    "setup": "OS randomness; local Groth16 setup, not a production ceremony",
+    "persistence": "upstream binding exports no serialized verification key; restart invalidates session key policy"
+  },
+  "visibility": {
+    "weight": "public",
+    "clientX": "public",
+    "clientY": "public",
+    "counts": "public",
+    "output": "public",
+    "witness": "derived arithmetic private witness, not a private training-data claim",
+    "unsupported": [
+      "full financial workloads",
+      "arbitrary tensors",
+      "production trusted setup",
+      "hardware attestation",
+      "DP guarantee",
+      "participant enrollment",
+      "durable replay acceptance"
+    ]
+  },
+  "limits": {
+    "maxBatchBytes": 84,
+    "maxStatementBytes": 92,
+    "maxProofBytes": 128,
+    "concurrentSessions": 1,
+    "execution": "local operator CLI only; no public unbounded proving endpoint"
+  },
+  "wireIntegration": "blocked pending correctly named prover and trusted-context contract; never label FZKML as ezkl or deterministic_stub"
+}

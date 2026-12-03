@@ -1,5 +1,6 @@
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./m8.css";
+import { WorkspaceProvider } from "@/components/m8/workspace-provider";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--font-jbm", subsets: ["latin"] });
@@ -10,5 +11,5 @@ const mono = JetBrains_Mono({ variable: "--font-jbm", subsets: ["latin"] });
  * no authentication, persistence, proofs, payments or live execution are implied.
  */
 export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`${inter.variable} ${mono.variable}`}>{children}</div>;
+  return <div className={`${inter.variable} ${mono.variable}`}><WorkspaceProvider>{children}</WorkspaceProvider></div>;
 }

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import time
 import sys
@@ -13,10 +14,19 @@ from coordinator import run_round  # noqa: E402
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Public in-process synthetic timing fixture")
+    parser.add_argument("--simulation", action="store_true")
+    args = parser.parse_args()
+    if not args.simulation:
+        parser.error("protected federation unavailable; explicit --simulation required")
     t0 = time.perf_counter()
-    result = run_round(num_clients=3)
+    result = run_round(num_clients=3, simulation=True)
     elapsed = time.perf_counter() - t0
     bench = {
+        "simulation": True,
+        "proof_verified": False,
+        "differential_privacy": "unavailable",
+        "scope": "public synthetic clients in one process; excludes native proofs and transport",
         "accuracy": result["accuracy"],
         "epsilon_spent": result["privacy"]["epsilon_spent"],
         "delta": result["privacy"]["delta"],

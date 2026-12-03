@@ -1,0 +1,43 @@
+name: Platform container stack
+
+on:
+  pull_request:
+    paths: ["platform/**", ".github/workflows/platform-docker.yml"]
+  push:
+    branches: [main]
+    paths: ["platform/**", ".github/workflows/platform-docker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  demo-stack:
+    name: Clean build, configuration and outage contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.0.0
+        with:
+          version: 10.33.3
+      - uses: actions/setup-node@v4.0.4
+        with:
+          node-version-file: platform/.node-version
+      - name: TypeScript configuration and readiness regressions
+        working-directory: platform
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @gefi/api typecheck
+          pnpm --filter @gefi/api test
+          pnpm --filter @gefi/web test:runtime
+      - name: Clean Docker builds and bounded service/configuration/outage smoke
+        run: python3 platform/scripts/docker-smoke.py
+      - name: Preserve resolved paths, builds, startups, negative probes and service logs
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: platform-docker-${{ github.sha }}
+          path: platform/infra/docker/reports/
+          if-no-files-found: error
+          retention-days: 30
