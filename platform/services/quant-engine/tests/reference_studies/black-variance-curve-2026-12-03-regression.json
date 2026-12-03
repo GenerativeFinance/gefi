@@ -1,0 +1,67 @@
+{
+  "sourceRevision": "a1e10870b2ddcbd969fd6f94741d191b40389890",
+  "python": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "os": "macOS-26.5.2-arm64-arm-64bit",
+  "command": [
+    "/Users/guillaumelauzier/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "platform/services/quant-engine/tests",
+    "-v"
+  ],
+  "environment": {
+    "PYTHONPATH": "platform/services/quant-engine",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "collectedMethods": 235,
+  "exitCode": 0,
+  "artifacts": {
+    "full-regression-tests.txt": {
+      "file": "black-variance-curve-2026-12-03-full-regression-tests.txt",
+      "sha256": "856a26a2841b0166e9c5fa4429073e6781392c1bd6aeb56353338cd564081894"
+    },
+    "published-replay.json": {
+      "file": "black-variance-curve-2026-12-03-published-replay.json",
+      "sha256": "a38d4b7c83fd385fdcd1c81ba60e6252d3629cdd087b62620f68c348615cf920"
+    },
+    "extended-replay.json": {
+      "file": "black-variance-curve-2026-12-03-extended-replay.json",
+      "sha256": "91c84923061a488a60b76dbb8e8f2573d3424e7a1809c227e41646446246d9bb"
+    }
+  },
+  "ownerReplayCommands": [
+    [
+      "/private/tmp/s03-311-python/bin/python",
+      "platform/ci/financial_owner_evidence.py",
+      "--out",
+      "/private/tmp/s03-curve-published.json"
+    ],
+    [
+      "/private/tmp/s03-311-python/bin/python",
+      "platform/ci/financial_owner_evidence.py",
+      "--study",
+      "extended-2026-12-03",
+      "--out",
+      "/private/tmp/s03-curve-extended.json"
+    ]
+  ],
+  "originalReplay": {
+    "outputs": 154,
+    "components": 39
+  },
+  "extendedReplay": {
+    "outputs": 194,
+    "components": 44
+  },
+  "recordedRuntimeSeconds": {
+    "observations": 18,
+    "minimum": 3.716700302902609e-05,
+    "maximum": 0.001819000011892058,
+    "sum": 0.01050250104162842,
+    "scope": "actual per-case timings from immutable observed receipt; not a benchmark"
+  },
+  "experimentStatus": "not_run",
+  "freshSpreadsheetRecalculation": "not_run"
+}
