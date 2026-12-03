@@ -1,0 +1,322 @@
+{
+  "baseline": {
+    "version": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "version-aplanning-fixture",
+      "definitionId": "model-startup-runway-tracker",
+      "version": "a",
+      "engine": {
+        "id": "engine",
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "mediaType": "application/json",
+        "bytes": 5
+      },
+      "configuration": {
+        "id": "configuration-a",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mediaType": "application/json",
+        "bytes": 5
+      },
+      "environment": {
+        "id": "environment",
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "mediaType": "application/json",
+        "bytes": 5
+      },
+      "capabilities": [
+        "deterministic"
+      ],
+      "acceptedEvidenceIds": [
+        "synthetic-evidence-a"
+      ]
+    },
+    "manifest": {
+      "manifestId": "ad444ae5603d56aeef354489939a21ac5fc1e438fcdfce3b47ea600e66c8072a",
+      "body": {
+        "schemaVersion": "gefi.domain.v1",
+        "scope": {
+          "tenantId": "tenant-fixture",
+          "projectId": "planning-fixture"
+        },
+        "modelDefinitionId": "model-startup-runway-tracker",
+        "modelVersionId": "version-aplanning-fixture",
+        "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sourceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "environmentDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "engine": {
+          "id": "engine",
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "mediaType": "application/json",
+          "bytes": 5
+        },
+        "datasets": [
+          {
+            "datasetId": "ledger",
+            "snapshotId": "snapshot-a",
+            "snapshotDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "schemaDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "policyDigest": "4444444444444444444444444444444444444444444444444444444444444444"
+          }
+        ],
+        "transforms": [],
+        "numericalSemanticsId": "cashflow-1-0-0",
+        "parameters": {
+          "openingCashMinor": "9007199254740993",
+          "currency": "USD"
+        },
+        "policies": [
+          "5555555555555555555555555555555555555555555555555555555555555555"
+        ],
+        "ceilings": {
+          "cpuSeconds": 1,
+          "memoryBytes": 1024,
+          "wallSeconds": 1,
+          "artifactBytes": 1000,
+          "gpuCount": 0,
+          "spendingMicros": "0"
+        },
+        "requestedAssurance": "none"
+      }
+    }
+  },
+  "comparison": {
+    "version": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "version-bplanning-fixture",
+      "definitionId": "model-startup-runway-tracker",
+      "version": "b",
+      "engine": {
+        "id": "engine",
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "mediaType": "application/json",
+        "bytes": 5
+      },
+      "configuration": {
+        "id": "configuration-b",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "mediaType": "application/json",
+        "bytes": 5
+      },
+      "environment": {
+        "id": "environment",
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "mediaType": "application/json",
+        "bytes": 5
+      },
+      "capabilities": [
+        "deterministic"
+      ],
+      "acceptedEvidenceIds": [
+        "synthetic-evidence-b"
+      ]
+    },
+    "manifest": {
+      "manifestId": "bbd7aefe915db5e21cf15d878e40974632e23b6fa568c9e689764e82258468dd",
+      "body": {
+        "schemaVersion": "gefi.domain.v1",
+        "scope": {
+          "tenantId": "tenant-fixture",
+          "projectId": "planning-fixture"
+        },
+        "modelDefinitionId": "model-startup-runway-tracker",
+        "modelVersionId": "version-bplanning-fixture",
+        "sourceRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "sourceDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "environmentDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "engine": {
+          "id": "engine",
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "mediaType": "application/json",
+          "bytes": 5
+        },
+        "datasets": [
+          {
+            "datasetId": "ledger",
+            "snapshotId": "snapshot-b",
+            "snapshotDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "schemaDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "policyDigest": "4444444444444444444444444444444444444444444444444444444444444444"
+          }
+        ],
+        "transforms": [],
+        "numericalSemanticsId": "cashflow-1-0-0",
+        "parameters": {
+          "openingCashMinor": "9007199254740994",
+          "currency": "USD"
+        },
+        "policies": [
+          "5555555555555555555555555555555555555555555555555555555555555555"
+        ],
+        "ceilings": {
+          "cpuSeconds": 1,
+          "memoryBytes": 1024,
+          "wallSeconds": 1,
+          "artifactBytes": 1000,
+          "gpuCount": 0,
+          "spendingMicros": "0"
+        },
+        "requestedAssurance": "none"
+      }
+    }
+  },
+  "foreign": {
+    "version": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "version-bother-fixture",
+      "definitionId": "model-startup-runway-tracker",
+      "version": "b",
+      "engine": {
+        "id": "engine",
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "mediaType": "application/json",
+        "bytes": 5
+      },
+      "configuration": {
+        "id": "configuration-b",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "mediaType": "application/json",
+        "bytes": 5
+      },
+      "environment": {
+        "id": "environment",
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "mediaType": "application/json",
+        "bytes": 5
+      },
+      "capabilities": [
+        "deterministic"
+      ],
+      "acceptedEvidenceIds": [
+        "synthetic-evidence-b"
+      ]
+    },
+    "manifest": {
+      "manifestId": "2afebb3ae6139e5f15b9fc0e1439eef403cae15f27e1ce569322549eb175a8b0",
+      "body": {
+        "schemaVersion": "gefi.domain.v1",
+        "scope": {
+          "tenantId": "tenant-fixture",
+          "projectId": "other-fixture"
+        },
+        "modelDefinitionId": "model-startup-runway-tracker",
+        "modelVersionId": "version-bother-fixture",
+        "sourceRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "sourceDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "environmentDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "engine": {
+          "id": "engine",
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "mediaType": "application/json",
+          "bytes": 5
+        },
+        "datasets": [
+          {
+            "datasetId": "ledger",
+            "snapshotId": "snapshot-b",
+            "snapshotDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "schemaDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "policyDigest": "4444444444444444444444444444444444444444444444444444444444444444"
+          }
+        ],
+        "transforms": [],
+        "numericalSemanticsId": "cashflow-1-0-0",
+        "parameters": {
+          "openingCashMinor": "9007199254740994",
+          "currency": "USD"
+        },
+        "policies": [
+          "5555555555555555555555555555555555555555555555555555555555555555"
+        ],
+        "ceilings": {
+          "cpuSeconds": 1,
+          "memoryBytes": 1024,
+          "wallSeconds": 1,
+          "artifactBytes": 1000,
+          "gpuCount": 0,
+          "spendingMicros": "0"
+        },
+        "requestedAssurance": "none"
+      }
+    }
+  },
+  "wrong": {
+    "version": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "version-aplanning-fixture",
+      "definitionId": "model-other",
+      "version": "a",
+      "engine": {
+        "id": "engine",
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "mediaType": "application/json",
+        "bytes": 5
+      },
+      "configuration": {
+        "id": "configuration-a",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mediaType": "application/json",
+        "bytes": 5
+      },
+      "environment": {
+        "id": "environment",
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "mediaType": "application/json",
+        "bytes": 5
+      },
+      "capabilities": [
+        "deterministic"
+      ],
+      "acceptedEvidenceIds": [
+        "synthetic-evidence-a"
+      ]
+    },
+    "manifest": {
+      "manifestId": "0bc8ecd218ddf94f01452da7171c3145fa88eeb7b51098380c4c4b3ddfcc1386",
+      "body": {
+        "schemaVersion": "gefi.domain.v1",
+        "scope": {
+          "tenantId": "tenant-fixture",
+          "projectId": "planning-fixture"
+        },
+        "modelDefinitionId": "model-other",
+        "modelVersionId": "version-aplanning-fixture",
+        "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sourceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "environmentDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "engine": {
+          "id": "engine",
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "mediaType": "application/json",
+          "bytes": 5
+        },
+        "datasets": [
+          {
+            "datasetId": "ledger",
+            "snapshotId": "snapshot-a",
+            "snapshotDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "schemaDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "policyDigest": "4444444444444444444444444444444444444444444444444444444444444444"
+          }
+        ],
+        "transforms": [],
+        "numericalSemanticsId": "cashflow-1-0-0",
+        "parameters": {
+          "openingCashMinor": "0",
+          "currency": "USD"
+        },
+        "policies": [
+          "5555555555555555555555555555555555555555555555555555555555555555"
+        ],
+        "ceilings": {
+          "cpuSeconds": 1,
+          "memoryBytes": 1024,
+          "wallSeconds": 1,
+          "artifactBytes": 1000,
+          "gpuCount": 0,
+          "spendingMicros": "0"
+        },
+        "requestedAssurance": "none"
+      }
+    }
+  }
+}
