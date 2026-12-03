@@ -1,0 +1,99 @@
+{
+  "scope": "owner_reviewed_main_integration",
+  "status": "passed",
+  "sourceRevision": "866cb67989be6372fad1e4aa9d09963f33a78c80",
+  "mainRevision": "d93fcb9332afebbdab367cc9be4eb858a36d483b",
+  "preservedStackHead": "c92e20046f1aad5a451a8cebe81a0ac5df9cd86e",
+  "ownerResolutions": {
+    "api": {
+      "revision": "d93fcb9332afebbdab367cc9be4eb858a36d483b",
+      "blob": "9abc9ff3f602549de5fcc91868c62ff206bc1ecd",
+      "approval": "https://github.com/GenerativeFinance/gefi/pull/311#issuecomment-7379543064"
+    },
+    "ci": {
+      "revision": "3a7855f70b8071d46160d0a4d3860e34450b2463",
+      "paths": [
+        "platform/ci/run.py",
+        "platform/ci/aggregate.py"
+      ],
+      "approvedBy": "Session02 direct coordinated handoff"
+    }
+  },
+  "checks": {
+    "api": {
+      "collected": 40,
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "command": "pnpm --filter @gefi/api exec vitest run --exclude src/zk-verifier.integration.test.ts --reporter=json --outputFile=/private/tmp/s03-311-api-866cb67-retry.json"
+    },
+    "types": {
+      "exitCode": 0,
+      "command": "pnpm --filter @gefi/api --filter @gefi/db --filter @gefi/calc typecheck"
+    },
+    "financial": {
+      "exitCode": 0,
+      "command": "GEFI_PYTHON=/Users/guillaumelauzier/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 pnpm --filter @gefi/api exec tsx ../../ci/financial-conformance.mts /private/tmp/s03-311-financial-866cb67",
+      "numericalPython": 185,
+      "numericalTypeScript": 43,
+      "ownerComponents": 17,
+      "frozenObservations": 154,
+      "frozenComponents": 39,
+      "freshNativeSpreadsheet": "not_run"
+    },
+    "canonicalPython": {
+      "exitCode": 0,
+      "command": "/private/tmp/s03-311-python/bin/python ci/run.py python",
+      "methods": 46,
+      "skipped": 0,
+      "dependencyInstall": "/private/tmp/s03-311-python/bin/python -m pip install --require-hashes --only-binary=:all: -r platform/ci/requirements.lock"
+    },
+    "extendedReplay": {
+      "exitCode": 0,
+      "observations": 194,
+      "components": 44,
+      "profile": "extended-2026-12-03"
+    }
+  },
+  "attemptHistory": [
+    "Initial sandbox tsx/API HTTP socket attempts denied with EPERM; same candidate passed outside sandbox",
+    "Bundled Python lacked fastapi/jsonschema; canonical Python passed with task-specific hash-locked dependencies"
+  ],
+  "rawLocalLogSha256": {
+    "/private/tmp/s03-311-api-866cb67-retry.json": "8db7eba34844cfa2f0de9fa639ebc7e08d2df218ab576b0992615696c26061b6",
+    "/private/tmp/s03-311-api-866cb67-retry.log": "7e056015d48d8b9573fce05818481c9e9c630057742f53183ae2ce406fa479df",
+    "/private/tmp/s03-311-financial-866cb67-retry.log": "b39f84fdf08c3eb504792bcab5dc0fafcc392d019c32cd362ab951c13755283f",
+    "/private/tmp/s03-311-python-866cb67-locked.log": "bb6c0336a283cbde5ef15f66cdffd27aea2312e47f72f938aec1ce36ee0e8bbf",
+    "/private/tmp/s03-311-types-866cb67.log": "d1c1556eb99b898e917b8e640a0a7720fd175d5181bcf73e9beeccc456426388",
+    "/private/tmp/s03-311-python-install.log": "a1bbeaa76389de74110d698a5a9dd2da3ee672458869191ee4c145f6a96ec319"
+  },
+  "financialOutputSha256": {
+    "summary.json": "269eefdc6aee3448514f21ccbd65ff2350cc0025f147020694883c459072a0f1",
+    "project-finance.json": "2fb9a7ab5aa8c3262c7581ab6bb37a015a78affd1df403c9fc8e1b91fd8e1cb1",
+    "working-capital.json": "0f137d07806c1f0a0a95bf8d4c1681a9f98b0c4f64f0cb91037b75567340ba2e",
+    "fund-performance-sparse-irr.json": "ec5181f301b7af460e449500be2051df94d3528247105f34aab9757299d8011f",
+    "startup.json": "f167a6091ad3c46a5e7fe04f36eeb5b93640b02e4c29bdbf32e19ebb3d075081",
+    "fund-performance.json": "30afc1b369e6dde042074892ff05ec095a600da66cb5d2ed49031c8aa54fdef1",
+    "vitest.json": "a624986b0920c2781e563ff0fd1ff61eb0c0b9276ac6977da4c64644521298ea",
+    "runway.json": "5e13ac1d51239f6d7ff0ddeb81c4bd97fad5f54eb082b0fe7bb477a9939174ad",
+    "capital-budgeting.json": "9aa47db587602cba53b63b81850d6a0bea181beb19dd49bfc49404c8b6bc90a1",
+    "fund-cash.json": "c614da598ab5623a5b418a726100daeaef9b281748593cd1e13e59f78013d6db",
+    "debt.json": "206d8b9e0dfcb320d71e147ebe23a53614cc238f5cf4c4689e38936bb2bfdccc",
+    "owner-queue.json": "864de10ab959a6202f248577cb632c0b6703b9e2460db39173a98e84015531e5",
+    "lease-buy.json": "82bb7485fc88e2f030fcd2313cf9864ff206a36402dd240f01b14af771c9670b",
+    "waterfall.json": "79d715a71bc0591e8765e249f3368ca3dcb4cea57ee70394ea76668ca2f03582",
+    "re-underwriting.json": "0876c3f33963d28dc71ce424f5de1fee0c58748b314f42c9595fdd8b868d8aa5",
+    "cap-table.json": "928deed6b872c9edde260d337850af009b34358005c5677763436f781303be64",
+    "vc-valuation.json": "dc7cf48f910a719235f92b891376986c2910c11ce5e2c08bdc238f2b37df2093",
+    "cashflow.json": "da61e1790b3784b099f6c46ce85872a8c861bf6cf833eedf59792eb8031cc31c",
+    "financed-startup.json": "64da138d3c0e00a25cb31a246aed3c7ba0cef3431c62980492b609fc01a15f68",
+    "conversion.json": "ea9e5bd7f4a2b15d130962d81a6f81f0344742475d25486f8b691f1de10563e7"
+  },
+  "limitations": [
+    "Local verification does not substitute for hosted merged-candidate checks",
+    "Live verifier and PostgreSQL integration require their actual service-backed CI lanes",
+    "No fresh native spreadsheet recalculation in this integration execution; prior26variant LibreOffice evidence preserved",
+    "Microsoft Excel not executed",
+    "All full GF-M experiments remain not_run; synthetic Monte Carlo is untrained"
+  ]
+}

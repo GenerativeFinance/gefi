@@ -1,0 +1,327 @@
+{
+  "scope": "partial_numerical_fixture_evidence",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "c8b58d40e8bedcfcf6d3ffad0608f239f03036c4",
+  "pythonVersion": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "floatAbsoluteTolerance": 0,
+  "moneyToleranceMinor": "0",
+  "cases": [
+    {
+      "id": "partial-recovery-seniority",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 800000,
+            "saleCostsMinor": "10",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": false
+          },
+          {
+            "id": "junior",
+            "priority": 1,
+            "allowedClaimMinor": "100",
+            "contested": false
+          }
+        ]
+      },
+      "expected": {
+        "netEstateCashMinor": "70",
+        "paidMinor": "70",
+        "claims": [
+          {
+            "paidMinor": "50"
+          },
+          {
+            "paidMinor": "20"
+          }
+        ]
+      },
+      "observed": {
+        "model": "GF-M19",
+        "modelVersion": "liquidation-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "assets": [
+          {
+            "id": "plant",
+            "grossRecoveryMinor": "80",
+            "saleCostsMinor": "10",
+            "netRecoveryMinor": "70",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "paidMinor": "50",
+            "reservedMinor": "0",
+            "unpaidUnreservedMinor": "0",
+            "cashRecoveryRatio": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "id": "junior",
+            "paidMinor": "20",
+            "reservedMinor": "0",
+            "unpaidUnreservedMinor": "80",
+            "cashRecoveryRatio": {
+              "numerator": "1",
+              "denominator": "5"
+            }
+          }
+        ],
+        "netEstateCashMinor": "70",
+        "paidMinor": "70",
+        "contestedReserveMinor": "0",
+        "retainedResidualMinor": "0",
+        "terminalFundingGapMinor": "0",
+        "maximumInterimFundingGapMinor": "0",
+        "cashPointsBeforeDistribution": [
+          {
+            "date": "2026-01-01",
+            "cashBeforeDistributionsMinor": "0"
+          },
+          {
+            "date": "2026-06-01",
+            "cashBeforeDistributionsMinor": "70"
+          }
+        ],
+        "unresolvedPriorityCount": 0,
+        "computationStatus": "computed",
+        "conservationResidualMinor": "0",
+        "legalPriorityStatus": "supplied_rules_not_adjudicated"
+      },
+      "executionWallSeconds": 0.00016879100439837202
+    },
+    {
+      "id": "contested-known-rank-reserved",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 800000,
+            "saleCostsMinor": "10",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": true
+          },
+          {
+            "id": "junior",
+            "priority": 1,
+            "allowedClaimMinor": "100",
+            "contested": false
+          }
+        ]
+      },
+      "expected": {
+        "paidMinor": "20",
+        "contestedReserveMinor": "50",
+        "claims": [
+          {
+            "paidMinor": "0",
+            "reservedMinor": "50"
+          },
+          {
+            "paidMinor": "20"
+          }
+        ]
+      },
+      "observed": {
+        "model": "GF-M19",
+        "modelVersion": "liquidation-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "assets": [
+          {
+            "id": "plant",
+            "grossRecoveryMinor": "80",
+            "saleCostsMinor": "10",
+            "netRecoveryMinor": "70",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "paidMinor": "0",
+            "reservedMinor": "50",
+            "unpaidUnreservedMinor": "0",
+            "cashRecoveryRatio": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "id": "junior",
+            "paidMinor": "20",
+            "reservedMinor": "0",
+            "unpaidUnreservedMinor": "80",
+            "cashRecoveryRatio": {
+              "numerator": "1",
+              "denominator": "5"
+            }
+          }
+        ],
+        "netEstateCashMinor": "70",
+        "paidMinor": "20",
+        "contestedReserveMinor": "50",
+        "retainedResidualMinor": "0",
+        "terminalFundingGapMinor": "0",
+        "maximumInterimFundingGapMinor": "0",
+        "cashPointsBeforeDistribution": [
+          {
+            "date": "2026-01-01",
+            "cashBeforeDistributionsMinor": "0"
+          },
+          {
+            "date": "2026-06-01",
+            "cashBeforeDistributionsMinor": "70"
+          }
+        ],
+        "unresolvedPriorityCount": 0,
+        "computationStatus": "computed",
+        "conservationResidualMinor": "0",
+        "legalPriorityStatus": "supplied_rules_not_adjudicated"
+      },
+      "executionWallSeconds": 3.137499879812822e-05
+    },
+    {
+      "id": "unresolved-priority-blocks-allocation",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 800000,
+            "saleCostsMinor": "10",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": false
+          },
+          {
+            "id": "junior",
+            "priority": null,
+            "allowedClaimMinor": "100",
+            "contested": false
+          }
+        ]
+      },
+      "expected": {
+        "computationStatus": "blocked_unresolved_priorities",
+        "paidMinor": "0",
+        "retainedResidualMinor": "70",
+        "unresolvedPriorityCount": 1
+      },
+      "observed": {
+        "model": "GF-M19",
+        "modelVersion": "liquidation-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "assets": [
+          {
+            "id": "plant",
+            "grossRecoveryMinor": "80",
+            "saleCostsMinor": "10",
+            "netRecoveryMinor": "70",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "paidMinor": "0",
+            "reservedMinor": "0",
+            "unpaidUnreservedMinor": "50",
+            "cashRecoveryRatio": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "id": "junior",
+            "paidMinor": "0",
+            "reservedMinor": "0",
+            "unpaidUnreservedMinor": "100",
+            "cashRecoveryRatio": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "netEstateCashMinor": "70",
+        "paidMinor": "0",
+        "contestedReserveMinor": "0",
+        "retainedResidualMinor": "70",
+        "terminalFundingGapMinor": "0",
+        "maximumInterimFundingGapMinor": "0",
+        "cashPointsBeforeDistribution": [
+          {
+            "date": "2026-01-01",
+            "cashBeforeDistributionsMinor": "0"
+          },
+          {
+            "date": "2026-06-01",
+            "cashBeforeDistributionsMinor": "70"
+          }
+        ],
+        "unresolvedPriorityCount": 1,
+        "computationStatus": "blocked_unresolved_priorities",
+        "conservationResidualMinor": "0",
+        "legalPriorityStatus": "supplied_rules_not_adjudicated"
+      },
+      "executionWallSeconds": 1.5332996554207057e-05
+    }
+  ]
+}

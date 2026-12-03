@@ -1,0 +1,180 @@
+{
+  "cases": [
+    {
+      "id": "reconciled-30-day-period",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-04-01",
+        "endExclusive": "2026-05-01",
+        "opening": {
+          "receivablesMinor": "1000",
+          "inventoryMinor": "2000",
+          "payablesMinor": "500"
+        },
+        "creditSalesMinor": "3000",
+        "collectionsMinor": "2500",
+        "receivableWriteoffsMinor": "100",
+        "inventoryPurchasesMinor": "1500",
+        "costOfSalesMinor": "1800",
+        "inventoryWritedownsMinor": "50",
+        "creditPurchasesMinor": "1000",
+        "supplierPaymentsMinor": "800"
+      },
+      "expected": {
+        "closing": {
+          "receivablesMinor": "1400",
+          "inventoryMinor": "1650",
+          "payablesMinor": "700"
+        },
+        "cashGeneratedMinor": "1200",
+        "changeWorkingCapitalMinor": "-150",
+        "dso": {
+          "numerator": "12",
+          "denominator": "1"
+        },
+        "dio": {
+          "numerator": "365",
+          "denominator": "12"
+        },
+        "dpo": {
+          "numerator": "18",
+          "denominator": "1"
+        },
+        "cashConversionCycle": {
+          "numerator": "293",
+          "denominator": "12"
+        }
+      }
+    },
+    {
+      "id": "leap-february-29-days",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2028-02-01",
+        "endExclusive": "2028-03-01",
+        "opening": {
+          "receivablesMinor": "1000",
+          "inventoryMinor": "2000",
+          "payablesMinor": "500"
+        },
+        "creditSalesMinor": "3000",
+        "collectionsMinor": "2500",
+        "receivableWriteoffsMinor": "100",
+        "inventoryPurchasesMinor": "1500",
+        "costOfSalesMinor": "1800",
+        "inventoryWritedownsMinor": "50",
+        "creditPurchasesMinor": "1000",
+        "supplierPaymentsMinor": "800"
+      },
+      "expected": {
+        "closing": {
+          "receivablesMinor": "1400",
+          "inventoryMinor": "1650",
+          "payablesMinor": "700"
+        },
+        "cashGeneratedMinor": "1200",
+        "changeWorkingCapitalMinor": "-150",
+        "dso": {
+          "numerator": "58",
+          "denominator": "5"
+        },
+        "dio": {
+          "numerator": "2117",
+          "denominator": "72"
+        },
+        "dpo": {
+          "numerator": "87",
+          "denominator": "5"
+        },
+        "cashConversionCycle": {
+          "numerator": "8497",
+          "denominator": "360"
+        }
+      }
+    },
+    {
+      "id": "undefined-zero-denominators",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-04-01",
+        "endExclusive": "2026-05-01",
+        "opening": {
+          "receivablesMinor": "1000",
+          "inventoryMinor": "2000",
+          "payablesMinor": "500"
+        },
+        "creditSalesMinor": "0",
+        "collectionsMinor": "0",
+        "receivableWriteoffsMinor": "0",
+        "inventoryPurchasesMinor": "0",
+        "costOfSalesMinor": "0",
+        "inventoryWritedownsMinor": "0",
+        "creditPurchasesMinor": "0",
+        "supplierPaymentsMinor": "0"
+      },
+      "expected": {
+        "closing": {
+          "receivablesMinor": "1000",
+          "inventoryMinor": "2000",
+          "payablesMinor": "500"
+        },
+        "cashGeneratedMinor": "0",
+        "changeWorkingCapitalMinor": "0",
+        "ratioStatus": "undefined"
+      }
+    },
+    {
+      "id": "negative-cycle-supported",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-04-01",
+        "endExclusive": "2026-05-01",
+        "opening": {
+          "receivablesMinor": "100",
+          "inventoryMinor": "100",
+          "payablesMinor": "5000"
+        },
+        "creditSalesMinor": "1000",
+        "collectionsMinor": "1000",
+        "receivableWriteoffsMinor": "0",
+        "inventoryPurchasesMinor": "1000",
+        "costOfSalesMinor": "1000",
+        "inventoryWritedownsMinor": "0",
+        "creditPurchasesMinor": "1000",
+        "supplierPaymentsMinor": "100"
+      },
+      "expected": {
+        "closing": {
+          "receivablesMinor": "100",
+          "inventoryMinor": "100",
+          "payablesMinor": "5900"
+        },
+        "cashGeneratedMinor": "900",
+        "changeWorkingCapitalMinor": "-900",
+        "dso": {
+          "numerator": "3",
+          "denominator": "1"
+        },
+        "dio": {
+          "numerator": "3",
+          "denominator": "1"
+        },
+        "dpo": {
+          "numerator": "327",
+          "denominator": "2"
+        },
+        "cashConversionCycle": {
+          "numerator": "-315",
+          "denominator": "2"
+        }
+      }
+    }
+  ],
+  "moneyToleranceMinor": "0",
+  "ratioTolerance": "exact_rational",
+  "experimentStatus": "not_run"
+}

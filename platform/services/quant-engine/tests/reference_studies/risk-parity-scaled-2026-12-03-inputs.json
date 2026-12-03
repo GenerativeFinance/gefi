@@ -1,0 +1,853 @@
+{
+  "profile": "risk-parity-scaled-2026-12-03",
+  "module": "risk_parity",
+  "entry": "risk_parity",
+  "cases": [
+    {
+      "id": "diagonal_equal",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "10000",
+        "riskBudgets": [
+          "0.5",
+          "0.5"
+        ],
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "targetVolatility": null,
+        "maxLeverage": "2",
+        "solver": {
+          "maxIterations": 10000,
+          "tolerance": "0.00000000001"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "candidate.originalRisk.variance",
+          "expected": 0.0288,
+          "absoluteTolerance": 1e-10
+        }
+      ],
+      "reference": "sigma=.2/.3; equal-risk weights=.6/.4; variance=.04*.36+.09*.16=.0288."
+    },
+    {
+      "id": "diagonal_unequal",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "10000",
+        "riskBudgets": [
+          "0.8",
+          "0.2"
+        ],
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "targetVolatility": null,
+        "maxLeverage": "2",
+        "solver": {
+          "maxIterations": 10000,
+          "tolerance": "0.00000000001"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "candidate.effectiveRisk.riskShares.0",
+          "expected": 0.8,
+          "absoluteTolerance": 1e-10
+        }
+      ],
+      "reference": "w proportional sqrt(b/diagonal variance), weights=.75/.25."
+    },
+    {
+      "id": "symmetric_high_correlation",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0.0396"
+            ],
+            [
+              "0.0396",
+              "0.04"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "10000",
+        "riskBudgets": [
+          "0.5",
+          "0.5"
+        ],
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "targetVolatility": null,
+        "maxLeverage": "2",
+        "solver": {
+          "maxIterations": 10000,
+          "tolerance": "0.00000000001"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "candidate.effectiveRisk.riskShares.0",
+          "expected": 0.5,
+          "absoluteTolerance": 1e-09
+        }
+      ],
+      "reference": "Exchange symmetry fixes equal contributions and equal weights."
+    },
+    {
+      "id": "binding_upper",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "10000",
+        "riskBudgets": [
+          "0.5",
+          "0.5"
+        ],
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "0.6",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "targetVolatility": null,
+        "maxLeverage": "2",
+        "solver": {
+          "maxIterations": 10000,
+          "tolerance": "0.00000000001"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed_provisional"
+        }
+      ],
+      "reference": "Exact diagonal risk-budget composition meets upper .6."
+    },
+    {
+      "id": "infeasible_composition",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "10000",
+        "riskBudgets": [
+          "0.5",
+          "0.5"
+        ],
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "0.5",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "targetVolatility": null,
+        "maxLeverage": "2",
+        "solver": {
+          "maxIterations": 10000,
+          "tolerance": "0.00000000001"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "infeasible_exact_risk_budgets_under_limits"
+        }
+      ],
+      "reference": "Unique positive SPD budget solution requires .6, above .5."
+    },
+    {
+      "id": "leverage_conflict",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "10000",
+        "riskBudgets": [
+          "0.5",
+          "0.5"
+        ],
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "targetVolatility": "0.2",
+        "maxLeverage": "1",
+        "solver": {
+          "maxIterations": 10000,
+          "tolerance": "0.00000000001"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "infeasible_target_volatility_leverage"
+        }
+      ],
+      "reference": "Required gross scale .2/sqrt(.0288)>1; borrowing cannot be erased."
+    },
+    {
+      "id": "singular",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0.04"
+            ],
+            [
+              "0.04",
+              "0.04"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "10000",
+        "riskBudgets": [
+          "0.5",
+          "0.5"
+        ],
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "targetVolatility": null,
+        "maxLeverage": "2",
+        "solver": {
+          "maxIterations": 10000,
+          "tolerance": "0.00000000001"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "unavailable_singular_covariance"
+        }
+      ],
+      "reference": "Rank-one covariance is outside the SPD coordinate-solver scope."
+    },
+    {
+      "id": "zero_risk",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "10000",
+        "riskBudgets": [
+          "0.5",
+          "0.5"
+        ],
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "targetVolatility": null,
+        "maxLeverage": "2",
+        "solver": {
+          "maxIterations": 10000,
+          "tolerance": "0.00000000001"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "unavailable_zero_risk"
+        }
+      ],
+      "reference": "Zero variance has undefined positive risk shares."
+    },
+    {
+      "id": "solver_failure",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0.0594"
+            ],
+            [
+              "0.0594",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "10000",
+        "riskBudgets": [
+          "0.5",
+          "0.5"
+        ],
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "targetVolatility": null,
+        "maxLeverage": "2",
+        "solver": {
+          "maxIterations": 1,
+          "tolerance": "0.00000000001"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "solver_failed"
+        }
+      ],
+      "reference": "One coordinate sweep cannot satisfy the declared stationarity tolerance."
+    },
+    {
+      "id": "cash_scaling",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "10000",
+        "riskBudgets": [
+          "0.5",
+          "0.5"
+        ],
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "targetVolatility": "0.1",
+        "maxLeverage": "2",
+        "solver": {
+          "maxIterations": 10000,
+          "tolerance": "0.00000000001"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "candidate.fundingIdentityResidualMinor",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "Scale<1 leaves uninvested cash; exact rationalized exposure+cash=capital+borrowing."
+    }
+  ]
+}

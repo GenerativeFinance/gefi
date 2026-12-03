@@ -1,0 +1,2347 @@
+{
+  "scope": "synthetic_cash_artifact_producer_fixtures",
+  "experimentStatus": "not_run",
+  "realRunAdmitted": false,
+  "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+  "cases": [
+    {
+      "id": "constant-burn",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 4,
+          "openingCashMinor": "10000",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "1000",
+          "monthlyPaymentsMinor": "4000",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-constant-burn",
+          "attemptId": "fixture-attempt-constant-burn",
+          "manifestId": "708d12f849ffe2d5a99cb2ab5089241775683af8782c0822ea78c782ae7e07df",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "7000",
+          "4000",
+          "1000",
+          "-2000"
+        ],
+        "thresholdDate": "2026-04-30",
+        "zeroDate": "2026-04-30",
+        "staticStatus": "finite",
+        "pendingReceiptsMinor": "0"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-constant-burn",
+        "attemptId": "fixture-attempt-constant-burn",
+        "manifestId": "708d12f849ffe2d5a99cb2ab5089241775683af8782c0822ea78c782ae7e07df",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 4,
+          "openingCashMinor": "10000",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "1000",
+          "monthlyPaymentsMinor": "4000",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-05-01",
+          "currentNetBurnMinor": "3000",
+          "staticRunway": {
+            "status": "finite",
+            "numerator": "10000",
+            "denominator": "3000",
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "observed",
+            "date": "2026-04-30",
+            "pointIndex": 4
+          },
+          "zeroCashCrossing": {
+            "status": "observed",
+            "date": "2026-04-30",
+            "pointIndex": 4
+          },
+          "points": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "openingMinor": "10000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "10000"
+            },
+            {
+              "date": "2026-01-31",
+              "kind": "posting",
+              "openingMinor": "10000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "7000"
+            },
+            {
+              "date": "2026-02-28",
+              "kind": "posting",
+              "openingMinor": "7000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "4000"
+            },
+            {
+              "date": "2026-03-31",
+              "kind": "posting",
+              "openingMinor": "4000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "1000"
+            },
+            {
+              "date": "2026-04-30",
+              "kind": "posting",
+              "openingMinor": "1000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "-2000"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingMinor": "10000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "7000"
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingMinor": "7000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "4000"
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "openingMinor": "4000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "1000"
+            },
+            {
+              "startDate": "2026-04-01",
+              "endExclusive": "2026-05-01",
+              "openingMinor": "1000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "-2000"
+            }
+          ],
+          "pendingReceiptsMinor": "0",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "threshold-equality-not-breach",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 4,
+          "openingCashMinor": "10000",
+          "thresholdMinor": "4000",
+          "monthlyReceiptsMinor": "1000",
+          "monthlyPaymentsMinor": "4000",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-threshold-equality-not-breach",
+          "attemptId": "fixture-attempt-threshold-equality-not-breach",
+          "manifestId": "7f7bc7397f6c58f0d8a3c4f6706691e9e08a218acb7cf2fdfa1d19f5aa66e24d",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "7000",
+          "4000",
+          "1000",
+          "-2000"
+        ],
+        "thresholdDate": "2026-03-31",
+        "zeroDate": "2026-04-30",
+        "staticStatus": "finite",
+        "pendingReceiptsMinor": "0"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-threshold-equality-not-breach",
+        "attemptId": "fixture-attempt-threshold-equality-not-breach",
+        "manifestId": "7f7bc7397f6c58f0d8a3c4f6706691e9e08a218acb7cf2fdfa1d19f5aa66e24d",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 4,
+          "openingCashMinor": "10000",
+          "thresholdMinor": "4000",
+          "monthlyReceiptsMinor": "1000",
+          "monthlyPaymentsMinor": "4000",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-05-01",
+          "currentNetBurnMinor": "3000",
+          "staticRunway": {
+            "status": "finite",
+            "numerator": "10000",
+            "denominator": "3000",
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "observed",
+            "date": "2026-03-31",
+            "pointIndex": 3
+          },
+          "zeroCashCrossing": {
+            "status": "observed",
+            "date": "2026-04-30",
+            "pointIndex": 4
+          },
+          "points": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "openingMinor": "10000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "10000"
+            },
+            {
+              "date": "2026-01-31",
+              "kind": "posting",
+              "openingMinor": "10000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "7000"
+            },
+            {
+              "date": "2026-02-28",
+              "kind": "posting",
+              "openingMinor": "7000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "4000"
+            },
+            {
+              "date": "2026-03-31",
+              "kind": "posting",
+              "openingMinor": "4000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "1000"
+            },
+            {
+              "date": "2026-04-30",
+              "kind": "posting",
+              "openingMinor": "1000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "-2000"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingMinor": "10000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "7000"
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingMinor": "7000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "4000"
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "openingMinor": "4000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "1000"
+            },
+            {
+              "startDate": "2026-04-01",
+              "endExclusive": "2026-05-01",
+              "openingMinor": "1000",
+              "inflowsMinor": "1000",
+              "outflowsMinor": "4000",
+              "closingMinor": "-2000"
+            }
+          ],
+          "pendingReceiptsMinor": "0",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "growth-differs-from-static",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 4,
+          "openingCashMinor": "5000",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "2000",
+          "monthlyPaymentsMinor": "4000",
+          "growthPpm": 500000,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-growth-differs-from-static",
+          "attemptId": "fixture-attempt-growth-differs-from-static",
+          "manifestId": "756e2a5b4198dcf3d0ffc8863e3e4353b9a2d413a7d10c9a8cdf733d016110e9",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "3000",
+          "2000",
+          "2500",
+          "5250"
+        ],
+        "thresholdDate": null,
+        "zeroDate": null,
+        "staticStatus": "finite",
+        "pendingReceiptsMinor": "0"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-growth-differs-from-static",
+        "attemptId": "fixture-attempt-growth-differs-from-static",
+        "manifestId": "756e2a5b4198dcf3d0ffc8863e3e4353b9a2d413a7d10c9a8cdf733d016110e9",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 4,
+          "openingCashMinor": "5000",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "2000",
+          "monthlyPaymentsMinor": "4000",
+          "growthPpm": 500000,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-05-01",
+          "currentNetBurnMinor": "2000",
+          "staticRunway": {
+            "status": "finite",
+            "numerator": "5000",
+            "denominator": "2000",
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "zeroCashCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "points": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "openingMinor": "5000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "5000"
+            },
+            {
+              "date": "2026-01-31",
+              "kind": "posting",
+              "openingMinor": "5000",
+              "inflowsMinor": "2000",
+              "outflowsMinor": "4000",
+              "closingMinor": "3000"
+            },
+            {
+              "date": "2026-02-28",
+              "kind": "posting",
+              "openingMinor": "3000",
+              "inflowsMinor": "3000",
+              "outflowsMinor": "4000",
+              "closingMinor": "2000"
+            },
+            {
+              "date": "2026-03-31",
+              "kind": "posting",
+              "openingMinor": "2000",
+              "inflowsMinor": "4500",
+              "outflowsMinor": "4000",
+              "closingMinor": "2500"
+            },
+            {
+              "date": "2026-04-30",
+              "kind": "posting",
+              "openingMinor": "2500",
+              "inflowsMinor": "6750",
+              "outflowsMinor": "4000",
+              "closingMinor": "5250"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingMinor": "5000",
+              "inflowsMinor": "2000",
+              "outflowsMinor": "4000",
+              "closingMinor": "3000"
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingMinor": "3000",
+              "inflowsMinor": "3000",
+              "outflowsMinor": "4000",
+              "closingMinor": "2000"
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "openingMinor": "2000",
+              "inflowsMinor": "4500",
+              "outflowsMinor": "4000",
+              "closingMinor": "2500"
+            },
+            {
+              "startDate": "2026-04-01",
+              "endExclusive": "2026-05-01",
+              "openingMinor": "2500",
+              "inflowsMinor": "6750",
+              "outflowsMinor": "4000",
+              "closingMinor": "5250"
+            }
+          ],
+          "pendingReceiptsMinor": "0",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "delayed-collection",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "6000",
+          "thresholdMinor": "2500",
+          "monthlyReceiptsMinor": "5000",
+          "monthlyPaymentsMinor": "4000",
+          "growthPpm": 0,
+          "collectionDelayDays": 15,
+          "events": []
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-delayed-collection",
+          "attemptId": "fixture-attempt-delayed-collection",
+          "manifestId": "9385f7cddc6bdd9907fa6c12a7ef847ad47887171563af1019c3e3f879f9cf4d",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "2000",
+          "3000",
+          "4000"
+        ],
+        "thresholdDate": "2026-01-31",
+        "zeroDate": null,
+        "staticStatus": "unbounded",
+        "pendingReceiptsMinor": "5000"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-delayed-collection",
+        "attemptId": "fixture-attempt-delayed-collection",
+        "manifestId": "9385f7cddc6bdd9907fa6c12a7ef847ad47887171563af1019c3e3f879f9cf4d",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "6000",
+          "thresholdMinor": "2500",
+          "monthlyReceiptsMinor": "5000",
+          "monthlyPaymentsMinor": "4000",
+          "growthPpm": 0,
+          "collectionDelayDays": 15,
+          "events": []
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-04-01",
+          "currentNetBurnMinor": "-1000",
+          "staticRunway": {
+            "status": "unbounded",
+            "numerator": null,
+            "denominator": null,
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "observed",
+            "date": "2026-01-31",
+            "pointIndex": 1
+          },
+          "zeroCashCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "points": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "openingMinor": "6000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "6000"
+            },
+            {
+              "date": "2026-01-31",
+              "kind": "posting",
+              "openingMinor": "6000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "4000",
+              "closingMinor": "2000"
+            },
+            {
+              "date": "2026-02-15",
+              "kind": "posting",
+              "openingMinor": "2000",
+              "inflowsMinor": "5000",
+              "outflowsMinor": "0",
+              "closingMinor": "7000"
+            },
+            {
+              "date": "2026-02-28",
+              "kind": "posting",
+              "openingMinor": "7000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "4000",
+              "closingMinor": "3000"
+            },
+            {
+              "date": "2026-03-15",
+              "kind": "posting",
+              "openingMinor": "3000",
+              "inflowsMinor": "5000",
+              "outflowsMinor": "0",
+              "closingMinor": "8000"
+            },
+            {
+              "date": "2026-03-31",
+              "kind": "posting",
+              "openingMinor": "8000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "4000",
+              "closingMinor": "4000"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingMinor": "6000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "4000",
+              "closingMinor": "2000"
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingMinor": "2000",
+              "inflowsMinor": "5000",
+              "outflowsMinor": "4000",
+              "closingMinor": "3000"
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "openingMinor": "3000",
+              "inflowsMinor": "5000",
+              "outflowsMinor": "4000",
+              "closingMinor": "4000"
+            }
+          ],
+          "pendingReceiptsMinor": "5000",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "cash-generating",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "500",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "300",
+          "monthlyPaymentsMinor": "200",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-cash-generating",
+          "attemptId": "fixture-attempt-cash-generating",
+          "manifestId": "146ac71927e6958b7c291f0f94af3618836cc466af2b56604e8d49a279d9e8ca",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "600",
+          "700",
+          "800"
+        ],
+        "thresholdDate": null,
+        "zeroDate": null,
+        "staticStatus": "unbounded",
+        "pendingReceiptsMinor": "0"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-cash-generating",
+        "attemptId": "fixture-attempt-cash-generating",
+        "manifestId": "146ac71927e6958b7c291f0f94af3618836cc466af2b56604e8d49a279d9e8ca",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "500",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "300",
+          "monthlyPaymentsMinor": "200",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-04-01",
+          "currentNetBurnMinor": "-100",
+          "staticRunway": {
+            "status": "unbounded",
+            "numerator": null,
+            "denominator": null,
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "zeroCashCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "points": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "openingMinor": "500",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "500"
+            },
+            {
+              "date": "2026-01-31",
+              "kind": "posting",
+              "openingMinor": "500",
+              "inflowsMinor": "300",
+              "outflowsMinor": "200",
+              "closingMinor": "600"
+            },
+            {
+              "date": "2026-02-28",
+              "kind": "posting",
+              "openingMinor": "600",
+              "inflowsMinor": "300",
+              "outflowsMinor": "200",
+              "closingMinor": "700"
+            },
+            {
+              "date": "2026-03-31",
+              "kind": "posting",
+              "openingMinor": "700",
+              "inflowsMinor": "300",
+              "outflowsMinor": "200",
+              "closingMinor": "800"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingMinor": "500",
+              "inflowsMinor": "300",
+              "outflowsMinor": "200",
+              "closingMinor": "600"
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingMinor": "600",
+              "inflowsMinor": "300",
+              "outflowsMinor": "200",
+              "closingMinor": "700"
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "openingMinor": "700",
+              "inflowsMinor": "300",
+              "outflowsMinor": "200",
+              "closingMinor": "800"
+            }
+          ],
+          "pendingReceiptsMinor": "0",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "zero-burn-zero-cash",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 2,
+          "openingCashMinor": "0",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-zero-burn-zero-cash",
+          "attemptId": "fixture-attempt-zero-burn-zero-cash",
+          "manifestId": "e3ae1b19eee0f551030b9d1d0f701130b7dbc7d5562a34ffb34bf3d963842f89",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "0",
+          "0"
+        ],
+        "thresholdDate": null,
+        "zeroDate": "2026-01-01",
+        "staticStatus": "unbounded",
+        "pendingReceiptsMinor": "0"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-zero-burn-zero-cash",
+        "attemptId": "fixture-attempt-zero-burn-zero-cash",
+        "manifestId": "e3ae1b19eee0f551030b9d1d0f701130b7dbc7d5562a34ffb34bf3d963842f89",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 2,
+          "openingCashMinor": "0",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-03-01",
+          "currentNetBurnMinor": "0",
+          "staticRunway": {
+            "status": "unbounded",
+            "numerator": null,
+            "denominator": null,
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "zeroCashCrossing": {
+            "status": "observed",
+            "date": "2026-01-01",
+            "pointIndex": 0
+          },
+          "points": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "openingMinor": "0",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "0"
+            },
+            {
+              "date": "2026-01-31",
+              "kind": "posting",
+              "openingMinor": "0",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "0"
+            },
+            {
+              "date": "2026-02-28",
+              "kind": "posting",
+              "openingMinor": "0",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "0"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingMinor": "0",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "0"
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingMinor": "0",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "0"
+            }
+          ],
+          "pendingReceiptsMinor": "0",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "half-even-upper",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "0",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "1",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 500000,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-half-even-upper",
+          "attemptId": "fixture-attempt-half-even-upper",
+          "manifestId": "e0375e4eca62836e858609844e7627e4284625f2ba023e7bad96fa40b6081c8d",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "1",
+          "3",
+          "6"
+        ],
+        "thresholdDate": null,
+        "zeroDate": "2026-01-01",
+        "staticStatus": "unbounded",
+        "pendingReceiptsMinor": "0"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-half-even-upper",
+        "attemptId": "fixture-attempt-half-even-upper",
+        "manifestId": "e0375e4eca62836e858609844e7627e4284625f2ba023e7bad96fa40b6081c8d",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "0",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "1",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 500000,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-04-01",
+          "currentNetBurnMinor": "-1",
+          "staticRunway": {
+            "status": "unbounded",
+            "numerator": null,
+            "denominator": null,
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "zeroCashCrossing": {
+            "status": "observed",
+            "date": "2026-01-01",
+            "pointIndex": 0
+          },
+          "points": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "openingMinor": "0",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "0"
+            },
+            {
+              "date": "2026-01-31",
+              "kind": "posting",
+              "openingMinor": "0",
+              "inflowsMinor": "1",
+              "outflowsMinor": "0",
+              "closingMinor": "1"
+            },
+            {
+              "date": "2026-02-28",
+              "kind": "posting",
+              "openingMinor": "1",
+              "inflowsMinor": "2",
+              "outflowsMinor": "0",
+              "closingMinor": "3"
+            },
+            {
+              "date": "2026-03-31",
+              "kind": "posting",
+              "openingMinor": "3",
+              "inflowsMinor": "3",
+              "outflowsMinor": "0",
+              "closingMinor": "6"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingMinor": "0",
+              "inflowsMinor": "1",
+              "outflowsMinor": "0",
+              "closingMinor": "1"
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingMinor": "1",
+              "inflowsMinor": "2",
+              "outflowsMinor": "0",
+              "closingMinor": "3"
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "openingMinor": "3",
+              "inflowsMinor": "3",
+              "outflowsMinor": "0",
+              "closingMinor": "6"
+            }
+          ],
+          "pendingReceiptsMinor": "0",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "half-even-lower",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "0",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "2",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 250000,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-half-even-lower",
+          "attemptId": "fixture-attempt-half-even-lower",
+          "manifestId": "9d92d05d78ff0210248b6d363eef07226055873c3819773a26ded75603842a47",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "2",
+          "4",
+          "6"
+        ],
+        "thresholdDate": null,
+        "zeroDate": "2026-01-01",
+        "staticStatus": "unbounded",
+        "pendingReceiptsMinor": "0"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-half-even-lower",
+        "attemptId": "fixture-attempt-half-even-lower",
+        "manifestId": "9d92d05d78ff0210248b6d363eef07226055873c3819773a26ded75603842a47",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "0",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "2",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 250000,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-04-01",
+          "currentNetBurnMinor": "-2",
+          "staticRunway": {
+            "status": "unbounded",
+            "numerator": null,
+            "denominator": null,
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "zeroCashCrossing": {
+            "status": "observed",
+            "date": "2026-01-01",
+            "pointIndex": 0
+          },
+          "points": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "openingMinor": "0",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "0"
+            },
+            {
+              "date": "2026-01-31",
+              "kind": "posting",
+              "openingMinor": "0",
+              "inflowsMinor": "2",
+              "outflowsMinor": "0",
+              "closingMinor": "2"
+            },
+            {
+              "date": "2026-02-28",
+              "kind": "posting",
+              "openingMinor": "2",
+              "inflowsMinor": "2",
+              "outflowsMinor": "0",
+              "closingMinor": "4"
+            },
+            {
+              "date": "2026-03-31",
+              "kind": "posting",
+              "openingMinor": "4",
+              "inflowsMinor": "2",
+              "outflowsMinor": "0",
+              "closingMinor": "6"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingMinor": "0",
+              "inflowsMinor": "2",
+              "outflowsMinor": "0",
+              "closingMinor": "2"
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingMinor": "2",
+              "inflowsMinor": "2",
+              "outflowsMinor": "0",
+              "closingMinor": "4"
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "openingMinor": "4",
+              "inflowsMinor": "2",
+              "outflowsMinor": "0",
+              "closingMinor": "6"
+            }
+          ],
+          "pendingReceiptsMinor": "0",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "minus-one-hundred-percent-growth",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "500",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "100",
+          "monthlyPaymentsMinor": "200",
+          "growthPpm": -1000000,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-minus-one-hundred-percent-growth",
+          "attemptId": "fixture-attempt-minus-one-hundred-percent-growth",
+          "manifestId": "83a7a01c5f8b05723ae31e1e277122ee02c408bf94a2e7989db77b1d7a609c1e",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "400",
+          "200",
+          "0"
+        ],
+        "thresholdDate": null,
+        "zeroDate": "2026-03-31",
+        "staticStatus": "finite",
+        "pendingReceiptsMinor": "0"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-minus-one-hundred-percent-growth",
+        "attemptId": "fixture-attempt-minus-one-hundred-percent-growth",
+        "manifestId": "83a7a01c5f8b05723ae31e1e277122ee02c408bf94a2e7989db77b1d7a609c1e",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "500",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "100",
+          "monthlyPaymentsMinor": "200",
+          "growthPpm": -1000000,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-04-01",
+          "currentNetBurnMinor": "100",
+          "staticRunway": {
+            "status": "finite",
+            "numerator": "500",
+            "denominator": "100",
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "zeroCashCrossing": {
+            "status": "observed",
+            "date": "2026-03-31",
+            "pointIndex": 3
+          },
+          "points": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "openingMinor": "500",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "500"
+            },
+            {
+              "date": "2026-01-31",
+              "kind": "posting",
+              "openingMinor": "500",
+              "inflowsMinor": "100",
+              "outflowsMinor": "200",
+              "closingMinor": "400"
+            },
+            {
+              "date": "2026-02-28",
+              "kind": "posting",
+              "openingMinor": "400",
+              "inflowsMinor": "0",
+              "outflowsMinor": "200",
+              "closingMinor": "200"
+            },
+            {
+              "date": "2026-03-31",
+              "kind": "posting",
+              "openingMinor": "200",
+              "inflowsMinor": "0",
+              "outflowsMinor": "200",
+              "closingMinor": "0"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingMinor": "500",
+              "inflowsMinor": "100",
+              "outflowsMinor": "200",
+              "closingMinor": "400"
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingMinor": "400",
+              "inflowsMinor": "0",
+              "outflowsMinor": "200",
+              "closingMinor": "200"
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "openingMinor": "200",
+              "inflowsMinor": "0",
+              "outflowsMinor": "200",
+              "closingMinor": "0"
+            }
+          ],
+          "pendingReceiptsMinor": "0",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "leap-year",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2028-02-01",
+          "horizonMonths": 2,
+          "openingCashMinor": "300",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "100",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-leap-year",
+          "attemptId": "fixture-attempt-leap-year",
+          "manifestId": "73680bcfbaa83eb3fe1cd122505c306e12e76a2eda4460bdb20962234394bd4b",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "200",
+          "100"
+        ],
+        "thresholdDate": null,
+        "zeroDate": null,
+        "staticStatus": "finite",
+        "pendingReceiptsMinor": "0"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-leap-year",
+        "attemptId": "fixture-attempt-leap-year",
+        "manifestId": "73680bcfbaa83eb3fe1cd122505c306e12e76a2eda4460bdb20962234394bd4b",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2028-02-01",
+          "horizonMonths": 2,
+          "openingCashMinor": "300",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "100",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2028-02-01",
+          "endExclusive": "2028-04-01",
+          "currentNetBurnMinor": "100",
+          "staticRunway": {
+            "status": "finite",
+            "numerator": "300",
+            "denominator": "100",
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "zeroCashCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "points": [
+            {
+              "date": "2028-02-01",
+              "kind": "opening",
+              "openingMinor": "300",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "300"
+            },
+            {
+              "date": "2028-02-29",
+              "kind": "posting",
+              "openingMinor": "300",
+              "inflowsMinor": "0",
+              "outflowsMinor": "100",
+              "closingMinor": "200"
+            },
+            {
+              "date": "2028-03-31",
+              "kind": "posting",
+              "openingMinor": "200",
+              "inflowsMinor": "0",
+              "outflowsMinor": "100",
+              "closingMinor": "100"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2028-02-01",
+              "endExclusive": "2028-03-01",
+              "openingMinor": "300",
+              "inflowsMinor": "0",
+              "outflowsMinor": "100",
+              "closingMinor": "200"
+            },
+            {
+              "startDate": "2028-03-01",
+              "endExclusive": "2028-04-01",
+              "openingMinor": "200",
+              "inflowsMinor": "0",
+              "outflowsMinor": "100",
+              "closingMinor": "100"
+            }
+          ],
+          "pendingReceiptsMinor": "0",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "funding-scenario",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 2,
+          "openingCashMinor": "1000",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "3000",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": [
+            {
+              "id": "funding",
+              "date": "2026-01-15",
+              "amountMinor": "5000",
+              "currency": "USD"
+            }
+          ]
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-funding-scenario",
+          "attemptId": "fixture-attempt-funding-scenario",
+          "manifestId": "4e4afc48bd31229eb911cc8e180ed035bcb22020983bfe1ad44433632c22fdcc",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "3000",
+          "0"
+        ],
+        "thresholdDate": null,
+        "zeroDate": "2026-02-28",
+        "staticStatus": "finite",
+        "pendingReceiptsMinor": "0"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-funding-scenario",
+        "attemptId": "fixture-attempt-funding-scenario",
+        "manifestId": "4e4afc48bd31229eb911cc8e180ed035bcb22020983bfe1ad44433632c22fdcc",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 2,
+          "openingCashMinor": "1000",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "3000",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": [
+            {
+              "id": "funding",
+              "date": "2026-01-15",
+              "amountMinor": "5000",
+              "currency": "USD"
+            }
+          ]
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-03-01",
+          "currentNetBurnMinor": "3000",
+          "staticRunway": {
+            "status": "finite",
+            "numerator": "1000",
+            "denominator": "3000",
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "zeroCashCrossing": {
+            "status": "observed",
+            "date": "2026-02-28",
+            "pointIndex": 3
+          },
+          "points": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "openingMinor": "1000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "1000"
+            },
+            {
+              "date": "2026-01-15",
+              "kind": "posting",
+              "openingMinor": "1000",
+              "inflowsMinor": "5000",
+              "outflowsMinor": "0",
+              "closingMinor": "6000"
+            },
+            {
+              "date": "2026-01-31",
+              "kind": "posting",
+              "openingMinor": "6000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "3000",
+              "closingMinor": "3000"
+            },
+            {
+              "date": "2026-02-28",
+              "kind": "posting",
+              "openingMinor": "3000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "3000",
+              "closingMinor": "0"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingMinor": "1000",
+              "inflowsMinor": "5000",
+              "outflowsMinor": "3000",
+              "closingMinor": "3000"
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingMinor": "3000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "3000",
+              "closingMinor": "0"
+            }
+          ],
+          "pendingReceiptsMinor": "0",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "intra-month-breach-recovery",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 1,
+          "openingCashMinor": "1000",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": [
+            {
+              "id": "payment",
+              "date": "2026-01-10",
+              "amountMinor": "-2000",
+              "currency": "USD"
+            },
+            {
+              "id": "receipt",
+              "date": "2026-01-11",
+              "amountMinor": "3000",
+              "currency": "USD"
+            }
+          ]
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-intra-month-breach-recovery",
+          "attemptId": "fixture-attempt-intra-month-breach-recovery",
+          "manifestId": "f912d5787af2b817aec20ed48fed5ce1f01394cd542894afbc7e0699fb33c492",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "2000"
+        ],
+        "thresholdDate": "2026-01-10",
+        "zeroDate": "2026-01-10",
+        "staticStatus": "unbounded",
+        "pendingReceiptsMinor": "0"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-intra-month-breach-recovery",
+        "attemptId": "fixture-attempt-intra-month-breach-recovery",
+        "manifestId": "f912d5787af2b817aec20ed48fed5ce1f01394cd542894afbc7e0699fb33c492",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 1,
+          "openingCashMinor": "1000",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": [
+            {
+              "id": "payment",
+              "date": "2026-01-10",
+              "amountMinor": "-2000",
+              "currency": "USD"
+            },
+            {
+              "id": "receipt",
+              "date": "2026-01-11",
+              "amountMinor": "3000",
+              "currency": "USD"
+            }
+          ]
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-02-01",
+          "currentNetBurnMinor": "0",
+          "staticRunway": {
+            "status": "unbounded",
+            "numerator": null,
+            "denominator": null,
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "observed",
+            "date": "2026-01-10",
+            "pointIndex": 1
+          },
+          "zeroCashCrossing": {
+            "status": "observed",
+            "date": "2026-01-10",
+            "pointIndex": 1
+          },
+          "points": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "openingMinor": "1000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "1000"
+            },
+            {
+              "date": "2026-01-10",
+              "kind": "posting",
+              "openingMinor": "1000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "2000",
+              "closingMinor": "-1000"
+            },
+            {
+              "date": "2026-01-11",
+              "kind": "posting",
+              "openingMinor": "-1000",
+              "inflowsMinor": "3000",
+              "outflowsMinor": "0",
+              "closingMinor": "2000"
+            },
+            {
+              "date": "2026-01-31",
+              "kind": "posting",
+              "openingMinor": "2000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "2000"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingMinor": "1000",
+              "inflowsMinor": "3000",
+              "outflowsMinor": "2000",
+              "closingMinor": "2000"
+            }
+          ],
+          "pendingReceiptsMinor": "0",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "same-day-netting",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 1,
+          "openingCashMinor": "1000",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": [
+            {
+              "id": "payment",
+              "date": "2026-01-10",
+              "amountMinor": "-2000",
+              "currency": "USD"
+            },
+            {
+              "id": "receipt",
+              "date": "2026-01-10",
+              "amountMinor": "3000",
+              "currency": "USD"
+            }
+          ]
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-same-day-netting",
+          "attemptId": "fixture-attempt-same-day-netting",
+          "manifestId": "fdc5a437e496642b8d41926a4079e3087c68811e31a84e2d40a6aa2e5cf9c2ed",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "2000"
+        ],
+        "thresholdDate": null,
+        "zeroDate": null,
+        "staticStatus": "unbounded",
+        "pendingReceiptsMinor": "0"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-same-day-netting",
+        "attemptId": "fixture-attempt-same-day-netting",
+        "manifestId": "fdc5a437e496642b8d41926a4079e3087c68811e31a84e2d40a6aa2e5cf9c2ed",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 1,
+          "openingCashMinor": "1000",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": [
+            {
+              "id": "payment",
+              "date": "2026-01-10",
+              "amountMinor": "-2000",
+              "currency": "USD"
+            },
+            {
+              "id": "receipt",
+              "date": "2026-01-10",
+              "amountMinor": "3000",
+              "currency": "USD"
+            }
+          ]
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-02-01",
+          "currentNetBurnMinor": "0",
+          "staticRunway": {
+            "status": "unbounded",
+            "numerator": null,
+            "denominator": null,
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "zeroCashCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "points": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "openingMinor": "1000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "1000"
+            },
+            {
+              "date": "2026-01-10",
+              "kind": "posting",
+              "openingMinor": "1000",
+              "inflowsMinor": "3000",
+              "outflowsMinor": "2000",
+              "closingMinor": "2000"
+            },
+            {
+              "date": "2026-01-31",
+              "kind": "posting",
+              "openingMinor": "2000",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "2000"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingMinor": "1000",
+              "inflowsMinor": "3000",
+              "outflowsMinor": "2000",
+              "closingMinor": "2000"
+            }
+          ],
+          "pendingReceiptsMinor": "0",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "large-exact-money",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 2,
+          "openingCashMinor": "9007199254740993",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "1",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-large-exact-money",
+          "attemptId": "fixture-attempt-large-exact-money",
+          "manifestId": "19520ace264c345056372dc915052d62dfc1c4363e15f628e15f1c90de2eff5a",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "9007199254740992",
+          "9007199254740991"
+        ],
+        "thresholdDate": null,
+        "zeroDate": null,
+        "staticStatus": "finite",
+        "pendingReceiptsMinor": "0"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-large-exact-money",
+        "attemptId": "fixture-attempt-large-exact-money",
+        "manifestId": "19520ace264c345056372dc915052d62dfc1c4363e15f628e15f1c90de2eff5a",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 2,
+          "openingCashMinor": "9007199254740993",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "0",
+          "monthlyPaymentsMinor": "1",
+          "growthPpm": 0,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-03-01",
+          "currentNetBurnMinor": "1",
+          "staticRunway": {
+            "status": "finite",
+            "numerator": "9007199254740993",
+            "denominator": "1",
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "zeroCashCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "points": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "openingMinor": "9007199254740993",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "9007199254740993"
+            },
+            {
+              "date": "2026-01-31",
+              "kind": "posting",
+              "openingMinor": "9007199254740993",
+              "inflowsMinor": "0",
+              "outflowsMinor": "1",
+              "closingMinor": "9007199254740992"
+            },
+            {
+              "date": "2026-02-28",
+              "kind": "posting",
+              "openingMinor": "9007199254740992",
+              "inflowsMinor": "0",
+              "outflowsMinor": "1",
+              "closingMinor": "9007199254740991"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingMinor": "9007199254740993",
+              "inflowsMinor": "0",
+              "outflowsMinor": "1",
+              "closingMinor": "9007199254740992"
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingMinor": "9007199254740992",
+              "inflowsMinor": "0",
+              "outflowsMinor": "1",
+              "closingMinor": "9007199254740991"
+            }
+          ],
+          "pendingReceiptsMinor": "0",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "plus-one-hundred-percent-growth",
+      "producerInput": {
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "0",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "1",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 1000000,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "bindings": {
+          "scope": {
+            "tenantId": "s03-synthetic-contract-tenant",
+            "projectId": "s03-synthetic-contract-project"
+          },
+          "runId": "fixture-run-plus-one-hundred-percent-growth",
+          "attemptId": "fixture-attempt-plus-one-hundred-percent-growth",
+          "manifestId": "7c7276637f85f1ef7c288d96b4e3ef9ab483f4609820b21dd6808bcd9be30282",
+          "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+          "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+          "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7"
+        }
+      },
+      "expected": {
+        "periodClosingMinor": [
+          "1",
+          "3",
+          "7"
+        ],
+        "thresholdDate": null,
+        "zeroDate": "2026-01-01",
+        "staticStatus": "unbounded",
+        "pendingReceiptsMinor": "0"
+      },
+      "artifact": {
+        "schemaVersion": "gefi.financial-result.v1",
+        "scope": {
+          "tenantId": "s03-synthetic-contract-tenant",
+          "projectId": "s03-synthetic-contract-project"
+        },
+        "runId": "fixture-run-plus-one-hundred-percent-growth",
+        "attemptId": "fixture-attempt-plus-one-hundred-percent-growth",
+        "manifestId": "7c7276637f85f1ef7c288d96b4e3ef9ab483f4609820b21dd6808bcd9be30282",
+        "sourceRevision": "74c549c02012cc5ff167a6e9353252d1723043ec",
+        "engineDigest": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "environmentDigest": "d49401f497f9b9d4d80c2ab359666972f7cd6310ef35d42d36a0bd12094e11a7",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 3,
+          "openingCashMinor": "0",
+          "thresholdMinor": "0",
+          "monthlyReceiptsMinor": "1",
+          "monthlyPaymentsMinor": "0",
+          "growthPpm": 1000000,
+          "collectionDelayDays": 0,
+          "events": []
+        },
+        "result": {
+          "numericsVersion": "cashflow-1.0.0",
+          "method": "deterministic_calendar_cash",
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-04-01",
+          "currentNetBurnMinor": "-1",
+          "staticRunway": {
+            "status": "unbounded",
+            "numerator": null,
+            "denominator": null,
+            "unit": "months"
+          },
+          "thresholdCrossing": {
+            "status": "not_reached",
+            "date": null,
+            "pointIndex": null
+          },
+          "zeroCashCrossing": {
+            "status": "observed",
+            "date": "2026-01-01",
+            "pointIndex": 0
+          },
+          "points": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "openingMinor": "0",
+              "inflowsMinor": "0",
+              "outflowsMinor": "0",
+              "closingMinor": "0"
+            },
+            {
+              "date": "2026-01-31",
+              "kind": "posting",
+              "openingMinor": "0",
+              "inflowsMinor": "1",
+              "outflowsMinor": "0",
+              "closingMinor": "1"
+            },
+            {
+              "date": "2026-02-28",
+              "kind": "posting",
+              "openingMinor": "1",
+              "inflowsMinor": "2",
+              "outflowsMinor": "0",
+              "closingMinor": "3"
+            },
+            {
+              "date": "2026-03-31",
+              "kind": "posting",
+              "openingMinor": "3",
+              "inflowsMinor": "4",
+              "outflowsMinor": "0",
+              "closingMinor": "7"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingMinor": "0",
+              "inflowsMinor": "1",
+              "outflowsMinor": "0",
+              "closingMinor": "1"
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingMinor": "1",
+              "inflowsMinor": "2",
+              "outflowsMinor": "0",
+              "closingMinor": "3"
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "openingMinor": "3",
+              "inflowsMinor": "4",
+              "outflowsMinor": "0",
+              "closingMinor": "7"
+            }
+          ],
+          "pendingReceiptsMinor": "0",
+          "reconciliationResidualMinor": "0"
+        }
+      }
+    }
+  ]
+}

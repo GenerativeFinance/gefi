@@ -5,8 +5,16 @@ on:
       - 'platform/services/zk-verifier/**'
       - '.github/workflows/admitted-native-artifact.yml'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      tier:
+        type: string
+        required: true
 permissions:
   contents: read
+concurrency:
+  group: admitted-native-artifact-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}:${{ inputs.tier || github.event_name }}
+  cancel-in-progress: true
 jobs:
   postgres-normal-native:
     runs-on: ubuntu-24.04
