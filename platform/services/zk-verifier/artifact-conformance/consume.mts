@@ -79,7 +79,7 @@ try{
   const runs=createRunManifestRepository(repository,{organizationId:org,subject:'github|native-owner'},services);
   const body={schemaVersion:'gefi.domain.v1',scope,modelDefinitionId:'public-numeric',modelVersionId:'fzknum-1-0-0',
     sourceRevision:source,sourceDigest:hash(readFileSync(binary)),environmentDigest:'c'.repeat(64),engine:{...artifact,id:'native-engine',sha256:hash(readFileSync(binary)),bytes:statSync(binary).size},
-    datasets:[],transforms:[],numericalSemanticsId:'fzknum-1.0.0',parameters:{fixture:'public'},policies:['d'.repeat(64)],
+    datasets:[],transforms:[],numericalSemanticsId:'fzknum-1-0-0',parameters:{fixture:'public'},policies:['d'.repeat(64)],
     ceilings:{cpuSeconds:10,memoryBytes:536870912,wallSeconds:60,artifactBytes:16384,gpuCount:0,spendingMicros:'0'},requestedAssurance:'none'};
   const manifest=await buildManifest(body);await runs.admit(manifest);
   const first={id:'attempt-one',runId:'native-consumption',manifestId:manifest.manifestId,parentAttemptId:null,createdAt:at()};await runs.attempt(first);
