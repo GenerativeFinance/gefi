@@ -1,0 +1,604 @@
+{
+  "profile": "liquidity-2026-12-03",
+  "module": "liquidity_stress",
+  "entry": "liquidity_stress",
+  "cases": [
+    {
+      "id": "leap_ladder",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "100",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "receipt",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "inflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-receipt",
+            "collateralId": null
+          },
+          {
+            "id": "bill",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "80",
+            "sourceId": "source-bill",
+            "collateralId": null
+          },
+          {
+            "id": "later",
+            "currency": "USD",
+            "settlementDate": "2024-03-01",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "60",
+            "sourceId": "source-later",
+            "collateralId": null
+          }
+        ],
+        "collateral": [],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "closingFreeMinor",
+          "expected": "10"
+        },
+        {
+          "path": "closingRestrictedMinor",
+          "expected": "40"
+        },
+        {
+          "path": "periods.1.free.closingMinor",
+          "expected": "70"
+        }
+      ],
+      "reference": "100+50-80=70 at leap day;70-60=10 next day; restricted40 never funds free obligations."
+    },
+    {
+      "id": "clustered",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "100",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "a",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "80",
+            "sourceId": "source-a",
+            "collateralId": null
+          },
+          {
+            "id": "b",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "40",
+            "sourceId": "source-b",
+            "collateralId": null
+          }
+        ],
+        "collateral": [],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "closingFreeMinor",
+          "expected": "20"
+        },
+        {
+          "path": "firstUnmetObligation.gapMinor",
+          "expected": "20"
+        }
+      ],
+      "reference": "Pay80 from100; remaining20 cannot settle indivisible40, so stop before payment."
+    },
+    {
+      "id": "delay",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "100",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "i",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "inflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-i",
+            "collateralId": null
+          },
+          {
+            "id": "o",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "120",
+            "sourceId": "source-o",
+            "collateralId": null
+          }
+        ],
+        "collateral": [],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 1,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "firstUnmetObligation.gapMinor",
+          "expected": "20"
+        },
+        {
+          "path": "closingFreeMinor",
+          "expected": "100"
+        }
+      ],
+      "reference": "Delayed50 is not available at the120 obligation;100 remains cash,20gap."
+    },
+    {
+      "id": "pledged",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "0",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "o",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-o",
+            "collateralId": null
+          }
+        ],
+        "collateral": [
+          {
+            "id": "bond",
+            "currency": "USD",
+            "faceMinor": "100",
+            "pledged": true,
+            "maturityDate": "2024-02-29",
+            "monetizationDate": "2024-02-29",
+            "fundingSourceId": "bond-principal"
+          }
+        ],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "firstUnmetObligation.gapMinor",
+          "expected": "50"
+        }
+      ],
+      "reference": "Pledged collateral cannot supply free cash."
+    },
+    {
+      "id": "collateral_haircut",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "0",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "o",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-o",
+            "collateralId": null
+          }
+        ],
+        "collateral": [
+          {
+            "id": "bond",
+            "currency": "USD",
+            "faceMinor": "100",
+            "pledged": false,
+            "maturityDate": "2024-02-29",
+            "monetizationDate": "2024-02-29",
+            "fundingSourceId": "bond-principal"
+          }
+        ],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0.2"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "closingFreeMinor",
+          "expected": "30"
+        },
+        {
+          "path": "collateral.0.state",
+          "expected": "monetized_once"
+        }
+      ],
+      "reference": "Face100*(1-.2)=80 once;80-50=30cash."
+    },
+    {
+      "id": "late_maturity",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "0",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "o",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-o",
+            "collateralId": null
+          }
+        ],
+        "collateral": [
+          {
+            "id": "bond",
+            "currency": "USD",
+            "faceMinor": "100",
+            "pledged": false,
+            "maturityDate": "2024-03-05",
+            "monetizationDate": "2024-03-05",
+            "fundingSourceId": "bond-principal"
+          }
+        ],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "collateral.0.state",
+          "expected": "after_horizon"
+        },
+        {
+          "path": "firstUnmetObligation.gapMinor",
+          "expected": "50"
+        }
+      ],
+      "reference": "March5 proceeds cannot fund February29."
+    },
+    {
+      "id": "restricted_release",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "0",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "r",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "release_restricted",
+            "account": "restricted",
+            "amountMinor": "30",
+            "sourceId": "source-r",
+            "collateralId": null
+          },
+          {
+            "id": "o",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "20",
+            "sourceId": "source-o",
+            "collateralId": null
+          }
+        ],
+        "collateral": [],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "closingFreeMinor",
+          "expected": "10"
+        },
+        {
+          "path": "closingRestrictedMinor",
+          "expected": "10"
+        }
+      ],
+      "reference": "Explicit transfer30 from restricted40, then free payment20; each pool reconciles."
+    },
+    {
+      "id": "adverse",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "100",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "receipt",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "inflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-receipt",
+            "collateralId": null
+          },
+          {
+            "id": "bill",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "80",
+            "sourceId": "source-bill",
+            "collateralId": null
+          }
+        ],
+        "collateral": [],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "0.5",
+          "outflowMultiplier": "1.5",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "closingFreeMinor",
+          "expected": "5"
+        }
+      ],
+      "reference": "100+half_even(50*.5)-half_even(80*1.5)=5."
+    },
+    {
+      "id": "settlement_order",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "0",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "i",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "inflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-i",
+            "collateralId": null
+          },
+          {
+            "id": "o",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-o",
+            "collateralId": null
+          }
+        ],
+        "collateral": [],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "outflows_before_inflows",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "firstUnmetObligation.gapMinor",
+          "expected": "50"
+        }
+      ],
+      "reference": "Outflow-before-inflow rule fails before same-day cash arrives."
+    },
+    {
+      "id": "duplicate_capacity",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2024-02-28",
+        "horizonEndExclusive": "2024-03-03",
+        "openingCashMinor": "100",
+        "openingRestrictedMinor": "40",
+        "flows": [
+          {
+            "id": "receipt",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "inflow",
+            "account": "free",
+            "amountMinor": "50",
+            "sourceId": "source-receipt",
+            "collateralId": null
+          },
+          {
+            "id": "bill",
+            "currency": "USD",
+            "settlementDate": "2024-02-29",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "80",
+            "sourceId": "source-bill",
+            "collateralId": null
+          },
+          {
+            "id": "later",
+            "currency": "USD",
+            "settlementDate": "2024-03-01",
+            "kind": "outflow",
+            "account": "free",
+            "amountMinor": "60",
+            "sourceId": "source-later",
+            "collateralId": null
+          }
+        ],
+        "collateral": [
+          {
+            "id": "bond",
+            "currency": "USD",
+            "faceMinor": "100",
+            "pledged": false,
+            "maturityDate": "2024-02-29",
+            "monetizationDate": "2024-02-29",
+            "fundingSourceId": "bond-principal"
+          },
+          {
+            "id": "bond",
+            "currency": "USD",
+            "faceMinor": "100",
+            "pledged": false,
+            "maturityDate": "2024-02-29",
+            "monetizationDate": "2024-02-29",
+            "fundingSourceId": "bond-principal"
+          }
+        ],
+        "scenario": {
+          "id": "s1",
+          "ownerId": "analyst",
+          "sourceId": "terms",
+          "effectiveDate": "2024-02-28",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        "settlementOrder": "inflows_before_outflows",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "DUPLICATE_EVENT_OR_COLLATERAL"
+        }
+      ],
+      "reference": "Same collateral cannot be monetized twice."
+    }
+  ]
+}
