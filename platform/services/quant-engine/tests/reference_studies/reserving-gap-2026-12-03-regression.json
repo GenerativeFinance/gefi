@@ -1,0 +1,30 @@
+{
+  "scope": "bounded_model_full_quant_regression",
+  "model": "GF-M92",
+  "status": "passed",
+  "sourceRevision": "e9a7a5977547795637e6194a65e6dfed1005497f",
+  "collectedMethods": 195,
+  "exitCode": 0,
+  "testRuntime": "Python 3.12.16",
+  "command": [
+    "/Users/guillaumelauzier/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "platform/services/quant-engine/tests",
+    "-v"
+  ],
+  "environment": {
+    "PYTHONPATH": "platform/services/quant-engine",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "logSha256": "a1f3bff0685644a57763dec44e6d4867ff6856314b0386b8f87fe85e2831bbef",
+  "oldNumericalFilesModified": false,
+  "preservedReplayProfiles": [
+    "published-2026-12-02:154/39",
+    "extended-2026-12-03:194/44"
+  ],
+  "currentNewStudy": "reserving-gap-2026-12-03",
+  "experimentStatus": "not_run"
+}
