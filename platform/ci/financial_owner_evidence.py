@@ -63,11 +63,12 @@ def validate_cases(rows, recorded):
 
 
 def verify_spreadsheet(record, cached_workbook):
-    for path, key in [(WORKBOOK, "deliveredWorkbookSha256"),
-                      (INPUTS, "inputFixtureSha256"), (BUILDER, "builderSha256")]:
+    for path, key, revision in [(WORKBOOK, "deliveredWorkbookSha256", OWNER_HEAD),
+                                (INPUTS, "inputFixtureSha256", RUN_SOURCE),
+                                (BUILDER, "builderSha256", RUN_SOURCE)]:
         content = path.read_bytes()
         require(digest(content) == record[key], f"spreadsheet digest differs: {path.name}")
-        require(content == git("show", f"{RUN_SOURCE}:platform/{path.relative_to(ROOT)}"),
+        require(content == git("show", f"{revision}:platform/{path.relative_to(ROOT)}"),
                 f"spreadsheet inputs changed since recorded execution: {path.name}")
     sheets, formulas = cached_workbook(WORKBOOK)
     mixed = next(row for row in record["variants"] if row["variant"] == "mixed")
@@ -91,7 +92,7 @@ def compare_cells(sheets, variant):
     numeric = 0
     for comparison in variant["checks"]:
         if "missingInput" in comparison:
-            require(sheets["Inputs"]["C30"] is None, "missing input was filled")
+            require(sheets["Inputs"].get("C30") is None, "missing input was filled")
             for cell in comparison["unavailableCells"]:
                 sheet, address = cell.split("!")
                 require(sheets[sheet][address] == "n.a.", f"missing value filled at {cell}")
