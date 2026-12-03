@@ -1,13 +1,6 @@
-import source from "../../../../../../tasks/prompt-library.json" with { type: "json" };
+import definitions from "./catalogue-definitions.json" with { type: "json" };
 
-export const definitions = source.models.map(({ id, num, slug, name, category, wing }) => ({
-  id,
-  experimentId: `GF-M${num}`,
-  slug,
-  name,
-  category,
-  wing,
-}));
+export { definitions };
 
 export type CatalogueDefinition = (typeof definitions)[number];
 

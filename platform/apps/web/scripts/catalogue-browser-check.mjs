@@ -15,8 +15,8 @@ try {
     await page.goto(base + "/models");
     const table = page.getByRole("table", { name: /Repository definitions/ });
     assert.deepEqual(await table.getByRole("link").evaluateAll(links => links.map(link => [
-      link.textContent, link.getAttribute("href"), link.nextElementSibling.textContent,
-    ])), library.models.map(model => [model.name, "/models/" + model.slug, "GF-M" + model.num]));
+      link.textContent, link.getAttribute("href"), link.nextElementSibling.textContent, link.closest("tr").cells[1].textContent,
+    ])), library.models.map(model => [model.name, "/models/" + model.slug, "GF-M" + model.num, model.category]));
     const query = page.getByRole("searchbox", {name:"Search specifications"});
     await query.fill("GF-M" + longest.num);
     await query.press("Enter");
