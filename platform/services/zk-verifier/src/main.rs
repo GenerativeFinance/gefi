@@ -68,8 +68,29 @@ fn app_with_genuine(service: Arc<genuine::Service>) -> Router {
         .layer(DefaultBodyLimit::max(16 * 1024))
         .layer(CorsLayer::permissive())
 }
-#[tokio::main]
-async fn main() {
+fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--native-worker") {
+        #[cfg(target_os = "linux")]
+        {
+            let hold = std::env::args().nth(2).as_deref() == Some("--hold-verify-response");
+            if gefi_zk_verifier::native_process::run_worker(hold).is_err() {
+                std::process::exit(74);
+            }
+            return;
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            eprintln!("Linux resource enforcement unavailable");
+            std::process::exit(78);
+        }
+    }
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("runtime")
+        .block_on(serve());
+}
+async fn serve() {
     let addr = std::env::var("ZK_VERIFIER_BIND").unwrap_or_else(|_| "0.0.0.0:8092".into());
     let service = genuine::Service::from_env(&addr)
         .expect("invalid or unavailable genuine verifier configuration");

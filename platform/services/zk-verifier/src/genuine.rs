@@ -1,5 +1,6 @@
 //! Adapter for the agreed gefi.verifier.v2 contract. Native proof truth is not
 //! authenticated contribution acceptance, privacy, or accepted application state.
+use crate::native_process::{self, Cancellation, Control, Operation, Supervisor};
 use async_trait::async_trait;
 use axum::{
     extract::{rejection::JsonRejection, DefaultBodyLimit, State},
@@ -229,7 +230,7 @@ impl NativeContext {
         }
         Ok(value)
     }
-    fn verify(&self, statement: &Value, proof: &[u8]) -> Result<bool, Fault> {
+    pub(crate) fn verify(&self, statement: &Value, proof: &[u8]) -> Result<bool, Fault> {
         let encoded = canonical_statement_bytes(statement).map_err(|_| Fault::Statement)?;
         let output = statement["output"]
             .as_str()
@@ -253,8 +254,114 @@ impl NativeContext {
     }
 }
 
+/// The HTTP/owner contract is unchanged. Local research and Linux-enforced
+/// execution report different runtime descriptors; they are never substituted.
+#[async_trait]
+pub trait NativeExecutor: Send + Sync {
+    fn key(&self) -> Result<Value, Fault>;
+    fn descriptor(&self) -> Value;
+    async fn prove(
+        self: Arc<Self>,
+        statement: Value,
+        lease: std::time::Instant,
+        control: Control,
+        permit: tokio::sync::OwnedSemaphorePermit,
+    ) -> Result<Value, Fault>;
+    async fn verify(
+        self: Arc<Self>,
+        statement: Value,
+        proof: Vec<u8>,
+        lease: std::time::Instant,
+        control: Control,
+        permit: tokio::sync::OwnedSemaphorePermit,
+    ) -> Result<bool, Fault>;
+}
+#[async_trait]
+impl NativeExecutor for NativeContext {
+    fn key(&self) -> Result<Value, Fault> {
+        Ok(NativeContext::key(self))
+    }
+    fn descriptor(&self) -> Value {
+        json!({"profile":"in-process-research","osResourceEnforcement":false})
+    }
+    async fn prove(
+        self: Arc<Self>,
+        statement: Value,
+        _: std::time::Instant,
+        _: Control,
+        permit: tokio::sync::OwnedSemaphorePermit,
+    ) -> Result<Value, Fault> {
+        tokio::task::spawn_blocking(move || {
+            let _permit = permit;
+            NativeContext::prove(&self, &statement)
+        })
+        .await
+        .map_err(|_| Fault::Internal)?
+    }
+    async fn verify(
+        self: Arc<Self>,
+        statement: Value,
+        proof: Vec<u8>,
+        _: std::time::Instant,
+        _: Control,
+        permit: tokio::sync::OwnedSemaphorePermit,
+    ) -> Result<bool, Fault> {
+        tokio::task::spawn_blocking(move || {
+            let _permit = permit;
+            NativeContext::verify(&self, &statement, &proof)
+        })
+        .await
+        .map_err(|_| Fault::Internal)?
+    }
+}
+#[async_trait]
+impl NativeExecutor for Supervisor {
+    fn key(&self) -> Result<Value, Fault> {
+        Supervisor::key(self)
+    }
+    fn descriptor(&self) -> Value {
+        Supervisor::descriptor(self)
+    }
+    async fn prove(
+        self: Arc<Self>,
+        statement: Value,
+        lease: std::time::Instant,
+        control: Control,
+        permit: tokio::sync::OwnedSemaphorePermit,
+    ) -> Result<Value, Fault> {
+        let proof = self
+            .execute(Operation::Prove { statement }, lease, control, Some(permit))
+            .await?;
+        if !validate("Proof", &proof) {
+            return Err(Fault::Internal);
+        }
+        Ok(proof)
+    }
+    async fn verify(
+        self: Arc<Self>,
+        statement: Value,
+        proof: Vec<u8>,
+        lease: std::time::Instant,
+        control: Control,
+        permit: tokio::sync::OwnedSemaphorePermit,
+    ) -> Result<bool, Fault> {
+        let result = self
+            .execute(
+                Operation::Verify {
+                    statement,
+                    proof: json!({"encoding":"base64","bytes":STANDARD.encode(proof)}),
+                },
+                lease,
+                control,
+                Some(permit),
+            )
+            .await?;
+        result["verified"].as_bool().ok_or(Fault::Internal)
+    }
+}
+
 pub struct Service {
-    pub native: Option<Arc<NativeContext>>,
+    pub native: Option<Arc<dyn NativeExecutor>>,
     pub resolver: Option<Arc<dyn AdmissionResolver>>,
     token: Option<String>,
     source: String,
@@ -277,7 +384,7 @@ impl Service {
         })
     }
     pub fn configured(
-        native: Arc<NativeContext>,
+        native: Arc<dyn NativeExecutor>,
         resolver: Arc<dyn AdmissionResolver>,
         token: String,
         source: String,
@@ -294,7 +401,7 @@ impl Service {
         {
             return Err(Fault::Internal);
         }
-        let environment=sha(serde_json::to_string(&json!({"arch":std::env::consts::ARCH,"os":std::env::consts::OS,"packageVersion":env!("CARGO_PKG_VERSION"),"upstreamRevision":"1a8192fb1552ae4e124ef305841e81f540079d43","numericContractDigest":fzkml_core::contract_digest(),"runtime":"rust-native-research-session"})).expect("runtime descriptor").as_bytes());
+        let environment=sha(serde_json::to_string(&json!({"arch":std::env::consts::ARCH,"os":std::env::consts::OS,"packageVersion":env!("CARGO_PKG_VERSION"),"upstreamRevision":"1a8192fb1552ae4e124ef305841e81f540079d43","numericContractDigest":fzkml_core::contract_digest(),"runtime":native.descriptor()})).expect("runtime descriptor").as_bytes());
         Ok(Arc::new(Self {
             native: Some(native),
             resolver: Some(resolver),
@@ -344,7 +451,7 @@ impl Service {
             return Err(Fault::Context);
         }
         let key = trusted.active_key.as_ref().ok_or(Fault::KeyUnavailable)?;
-        let own = self.native.as_ref().ok_or(Fault::Backend)?.key();
+        let own = self.native.as_ref().ok_or(Fault::Backend)?.key()?;
         if own["keyContextId"] != key["keyContextId"] {
             return Err(Fault::KeyUnavailable);
         }
@@ -386,12 +493,34 @@ impl Service {
             .map_err(|_| Fault::Backend)?;
         let native = self.native.clone().ok_or(Fault::Backend)?;
         let statement = statement.clone();
-        let verified = tokio::task::spawn_blocking(move || {
-            let _permit = permit;
-            native.verify(&statement, &proof)
-        })
-        .await
-        .map_err(|_| Fault::Internal)??;
+        let remaining = instant(request["deadlineAt"].as_str().ok_or(Fault::Deadline)?)?
+            .saturating_sub(self.clock.now_ms());
+        if remaining <= 0 {
+            return Err(Fault::Deadline);
+        }
+        let budget = Duration::from_millis((remaining as u64).min(30_000));
+        let lease = std::time::Instant::now() + budget;
+        let control = Control::default();
+        let _cancel = control.guard();
+        let work = native.verify(statement, proof, lease, control.clone(), permit);
+        tokio::pin!(work);
+        let deadline = tokio::time::sleep(budget);
+        tokio::pin!(deadline);
+        let mut renewal = tokio::time::interval(Duration::from_millis(100));
+        renewal.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        renewal.tick().await;
+        let verified = loop {
+            tokio::select! {
+                biased;
+                _=&mut deadline=>{control.cancel(Cancellation::Deadline);return Err(Fault::Deadline);},
+                result=&mut work=>break result?,
+                _=renewal.tick()=>{
+                    if let Err(error)=self.admit(request).await {
+                        control.cancel(if error==Fault::Deadline {Cancellation::Deadline}else{Cancellation::LeaseLost});return Err(error);
+                    }
+                }
+            }
+        };
         // Fresh broker authorization/expiry/key check prevents a late native
         // result from outliving admission or a revoked/replaced key context.
         self.admit(request).await?;
@@ -456,7 +585,10 @@ async fn key(State(service): State<Arc<Service>>, headers: HeaderMap) -> Respons
         return error.response(None);
     }
     match &service.native {
-        Some(native) => Json(native.key()).into_response(),
+        Some(native) => match native.key() {
+            Ok(key) => Json(key).into_response(),
+            Err(error) => error.response(None),
+        },
         None => Fault::Backend.response(None),
     }
 }
@@ -481,15 +613,19 @@ async fn prove(
     let Some(native) = service.native.clone() else {
         return Fault::Backend.response(None);
     };
-    match tokio::task::spawn_blocking(move || {
-        let _permit = permit;
-        native.prove(&statement)
-    })
-    .await
+    let control = Control::default();
+    let _cancel = control.guard();
+    match native
+        .prove(
+            statement,
+            std::time::Instant::now() + Duration::from_secs(30),
+            control,
+            permit,
+        )
+        .await
     {
-        Ok(Ok(proof)) => Json(proof).into_response(),
-        Ok(Err(error)) => error.response(None),
-        Err(_) => Fault::Internal.response(None),
+        Ok(proof) => Json(proof).into_response(),
+        Err(error) => error.response(None),
     }
 }
 pub fn router(service: Arc<Service>) -> Router {
@@ -612,12 +748,14 @@ impl Service {
         let Ok(mode) = std::env::var("GEFI_GENUINE_VERIFIER_MODE") else {
             return Ok(Self::unavailable());
         };
-        if mode != "research_loopback"
-            || !bind
-                .parse::<std::net::SocketAddr>()
-                .map_err(|_| Fault::Internal)?
-                .ip()
-                .is_loopback()
+        if !matches!(
+            mode.as_str(),
+            "research_loopback" | "research_linux_process"
+        ) || !bind
+            .parse::<std::net::SocketAddr>()
+            .map_err(|_| Fault::Internal)?
+            .ip()
+            .is_loopback()
         {
             return Err(Fault::Internal);
         }
@@ -628,7 +766,21 @@ impl Service {
             return Err(Fault::Internal);
         }
         let broker = HttpAdmissionBroker::new(&read("GEFI_VERIFIER_BROKER_URL")?, broker_token)?;
-        let native = Arc::new(NativeContext::setup()?);
+        let native: Arc<dyn NativeExecutor> = if mode == "research_linux_process" {
+            // Unsupported OS/enforcement fails instead of silently using the
+            // existing in-process research profile. Limits are trusted host
+            // configuration, never request/participant flags.
+            let mut limits = native_process::Limits::default();
+            if let Ok(value) = std::env::var("GEFI_NATIVE_LIMITS_JSON") {
+                limits = serde_json::from_str(&value).map_err(|_| Fault::Unsupported)?;
+            }
+            Arc::new(Supervisor::start(
+                &std::env::current_exe().map_err(|_| Fault::Backend)?,
+                limits,
+            )?)
+        } else {
+            Arc::new(NativeContext::setup()?)
+        };
         Self::configured(
             native,
             Arc::new(broker),
