@@ -173,6 +173,9 @@ export interface ApiEnv
     AnchorSecrets,
     BaseChainSecrets,
     FederationSecrets {
+  /** Public synthetic artifact fixtures only; never enables production privacy. */
+  FEDERATION_PUBLIC_REFERENCE_MODE?: string;
+
   /** Private, revocation-aware GitHub OAuth verifier. No public URL fallback. */
   AUTH?: Fetcher;
   /** User audience is separate from the participant submission route. */

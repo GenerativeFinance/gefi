@@ -1,0 +1,173 @@
+
+> gefi-cloudflare@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare
+> turbo run typecheck
+
+
+   • turbo 2.11.13
+   • Packages in scope: @gefi/auth, @gefi/billing, @gefi/compliance-engine, @gefi/compliance-rules, @gefi/dashboard, @gefi/feature-store, @gefi/federation, @gefi/integrations, @gefi/marketplace, @gefi/model-gateway, @gefi/node-agent, @gefi/onchain-federation, @gefi/reference-models, @gefi/search-index, @gefi/shared-headers, @gefi/shared-router, @gefi/shared-types, @gefi/ui, @gefi/worker-api, @gefi/worker-auth, @gefi/worker-compliance, @gefi/worker-web
+   • Running typecheck in 22 packages
+   • Remote caching disabled, using shared worktree cache
+
+@gefi/ui:build: cache miss, executing a38ee04f30651c43
+@gefi/shared-types:build: cache miss, executing 5de348016392f38a
+@gefi/shared-headers:build: cache miss, executing ecb4952496e77055
+@gefi/shared-headers:typecheck: cache miss, executing 31af9dddb9686f89
+@gefi/ui:typecheck: cache miss, executing cc482119737cd819
+@gefi/shared-types:typecheck: cache miss, executing 19c76364cce7f421
+@gefi/worker-auth:typecheck: cache miss, executing 22cd8136fed59d48
+@gefi/shared-headers:typecheck: 
+@gefi/shared-headers:typecheck: > @gefi/shared-headers@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/shared-headers
+@gefi/shared-headers:typecheck: > tsc --noEmit
+@gefi/shared-headers:typecheck: 
+@gefi/shared-types:typecheck: 
+@gefi/shared-types:typecheck: > @gefi/shared-types@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/shared-types
+@gefi/shared-types:typecheck: > tsc --noEmit
+@gefi/shared-types:typecheck: 
+@gefi/ui:build: 
+@gefi/ui:build: > @gefi/ui@0.1.0 build /workspace/gefi-s01-68/infrastructure/cloudflare/packages/ui
+@gefi/ui:build: > tsc --noEmit
+@gefi/ui:build: 
+@gefi/ui:typecheck: 
+@gefi/ui:typecheck: > @gefi/ui@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/ui
+@gefi/ui:typecheck: > tsc --noEmit
+@gefi/ui:typecheck: 
+@gefi/shared-headers:build: 
+@gefi/shared-headers:build: > @gefi/shared-headers@0.1.0 build /workspace/gefi-s01-68/infrastructure/cloudflare/packages/shared-headers
+@gefi/shared-headers:build: > tsc --noEmit
+@gefi/shared-headers:build: 
+@gefi/shared-types:build: 
+@gefi/shared-types:build: > @gefi/shared-types@0.1.0 build /workspace/gefi-s01-68/infrastructure/cloudflare/packages/shared-types
+@gefi/shared-types:build: > tsc --noEmit
+@gefi/shared-types:build: 
+@gefi/worker-auth:typecheck: 
+@gefi/worker-auth:typecheck: > @gefi/worker-auth@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/workers/auth
+@gefi/worker-auth:typecheck: > tsc --noEmit
+@gefi/worker-auth:typecheck: 
+@gefi/shared-router:build: cache miss, executing 07bd4f8b961fc520
+@gefi/billing:typecheck: cache miss, executing d1d0c3c0537b4707
+@gefi/marketplace:typecheck: cache miss, executing ae400ff04fcd97be
+@gefi/feature-store:typecheck: cache miss, executing 015002cdf436980a
+@gefi/auth:build: cache miss, executing 8c310c0a98fca809
+@gefi/integrations:typecheck: cache miss, executing d5262ffc64545c53
+@gefi/auth:typecheck: cache miss, executing 29181dbaef9f992d
+@gefi/integrations:typecheck: 
+@gefi/integrations:typecheck: > @gefi/integrations@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/integrations
+@gefi/integrations:typecheck: > tsc --noEmit
+@gefi/integrations:typecheck: 
+@gefi/shared-router:build: 
+@gefi/shared-router:build: > @gefi/shared-router@0.1.0 build /workspace/gefi-s01-68/infrastructure/cloudflare/packages/shared-router
+@gefi/shared-router:build: > tsc --noEmit
+@gefi/shared-router:build: 
+@gefi/model-gateway:typecheck: cache miss, executing 729ae2f1e3fdfe4d
+@gefi/auth:typecheck: 
+@gefi/auth:typecheck: > @gefi/auth@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/auth
+@gefi/auth:typecheck: > tsc --noEmit
+@gefi/auth:typecheck: 
+@gefi/auth:build: 
+@gefi/auth:build: > @gefi/auth@0.1.0 build /workspace/gefi-s01-68/infrastructure/cloudflare/packages/auth
+@gefi/auth:build: > tsc --noEmit
+@gefi/auth:build: 
+@gefi/billing:typecheck: 
+@gefi/billing:typecheck: > @gefi/billing@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/billing
+@gefi/billing:typecheck: > tsc --noEmit
+@gefi/billing:typecheck: 
+@gefi/feature-store:typecheck: 
+@gefi/feature-store:typecheck: > @gefi/feature-store@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/feature-store
+@gefi/feature-store:typecheck: > tsc --noEmit
+@gefi/feature-store:typecheck: 
+@gefi/marketplace:typecheck: 
+@gefi/marketplace:typecheck: > @gefi/marketplace@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/marketplace
+@gefi/marketplace:typecheck: > tsc --noEmit
+@gefi/marketplace:typecheck: 
+@gefi/worker-web:typecheck: cache miss, executing d4a0dd3d4427d409
+@gefi/search-index:typecheck: cache miss, executing 4b05190fcf4f5328
+@gefi/model-gateway:typecheck: 
+@gefi/model-gateway:typecheck: > @gefi/model-gateway@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/model-gateway
+@gefi/model-gateway:typecheck: > tsc --noEmit
+@gefi/model-gateway:typecheck: 
+@gefi/compliance-rules:build: cache miss, executing 87eb4544d4819e9c
+@gefi/compliance-rules:typecheck: cache miss, executing 064aaed1e130ac77
+@gefi/shared-router:typecheck: cache miss, executing b70e4d1060027713
+@gefi/worker-web:typecheck: 
+@gefi/worker-web:typecheck: > @gefi/worker-web@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/workers/web
+@gefi/worker-web:typecheck: > tsc --noEmit
+@gefi/worker-web:typecheck: 
+@gefi/integrations:build: cache miss, executing d896f534e2df5191
+@gefi/search-index:typecheck: 
+@gefi/search-index:typecheck: > @gefi/search-index@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/search-index
+@gefi/search-index:typecheck: > tsc --noEmit
+@gefi/search-index:typecheck: 
+@gefi/dashboard:typecheck: cache miss, executing 9cbaf035859023ed
+@gefi/onchain-federation:typecheck: cache miss, executing df19537f5094e7d2
+@gefi/compliance-rules:typecheck: 
+@gefi/compliance-rules:typecheck: > @gefi/compliance-rules@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/compliance-rules
+@gefi/compliance-rules:typecheck: > tsc --noEmit
+@gefi/compliance-rules:typecheck: 
+@gefi/integrations:build: 
+@gefi/integrations:build: > @gefi/integrations@0.1.0 build /workspace/gefi-s01-68/infrastructure/cloudflare/packages/integrations
+@gefi/integrations:build: > tsc --noEmit
+@gefi/integrations:build: 
+@gefi/dashboard:typecheck: 
+@gefi/dashboard:typecheck: > @gefi/dashboard@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/apps/dashboard
+@gefi/dashboard:typecheck: > tsc --noEmit
+@gefi/dashboard:typecheck: 
+@gefi/compliance-rules:build: 
+@gefi/compliance-rules:build: > @gefi/compliance-rules@0.1.0 build /workspace/gefi-s01-68/infrastructure/cloudflare/packages/compliance-rules
+@gefi/compliance-rules:build: > tsc --noEmit
+@gefi/compliance-rules:build: 
+@gefi/reference-models:typecheck: cache miss, executing b0ae6513f6b2c0dc
+@gefi/federation:typecheck: cache miss, executing 2b6b8b39fddac2d7
+@gefi/shared-router:typecheck: 
+@gefi/shared-router:typecheck: > @gefi/shared-router@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/shared-router
+@gefi/shared-router:typecheck: > tsc --noEmit
+@gefi/shared-router:typecheck: 
+@gefi/node-agent:typecheck: cache miss, executing 451d280cdb094c47
+@gefi/reference-models:typecheck: 
+@gefi/reference-models:typecheck: > @gefi/reference-models@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/reference-models
+@gefi/reference-models:typecheck: > tsc --noEmit
+@gefi/reference-models:typecheck: 
+@gefi/onchain-federation:typecheck: 
+@gefi/onchain-federation:typecheck: > @gefi/onchain-federation@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/onchain-federation
+@gefi/onchain-federation:typecheck: > tsc --noEmit
+@gefi/onchain-federation:typecheck: 
+@gefi/federation:typecheck: 
+@gefi/federation:typecheck: > @gefi/federation@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/federation
+@gefi/federation:typecheck: > tsc --noEmit
+@gefi/federation:typecheck: 
+@gefi/worker-api:typecheck: cache miss, executing e2fe8457cbbfa8db
+@gefi/node-agent:typecheck: 
+@gefi/node-agent:typecheck: > @gefi/node-agent@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/node-agent
+@gefi/node-agent:typecheck: > tsc --noEmit
+@gefi/node-agent:typecheck: 
+@gefi/worker-api:typecheck: 
+@gefi/worker-api:typecheck: > @gefi/worker-api@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/workers/api
+@gefi/worker-api:typecheck: > tsc --noEmit
+@gefi/worker-api:typecheck: 
+@gefi/compliance-engine:typecheck: cache miss, executing 37e90c457fae3e02
+@gefi/compliance-engine:build: cache miss, executing 153a055ab864869d
+@gefi/compliance-engine:typecheck: 
+@gefi/compliance-engine:typecheck: > @gefi/compliance-engine@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/packages/compliance-engine
+@gefi/compliance-engine:typecheck: > tsc --noEmit
+@gefi/compliance-engine:typecheck: 
+@gefi/compliance-engine:build: 
+@gefi/compliance-engine:build: > @gefi/compliance-engine@0.1.0 build /workspace/gefi-s01-68/infrastructure/cloudflare/packages/compliance-engine
+@gefi/compliance-engine:build: > tsc --noEmit
+@gefi/compliance-engine:build: 
+@gefi/worker-compliance:typecheck: cache miss, executing 3da9af2fda693b5d
+@gefi/worker-compliance:typecheck: 
+@gefi/worker-compliance:typecheck: > @gefi/worker-compliance@0.1.0 typecheck /workspace/gefi-s01-68/infrastructure/cloudflare/workers/compliance
+@gefi/worker-compliance:typecheck: > tsc --noEmit
+@gefi/worker-compliance:typecheck: 
+
+ Tasks:    30 successful, 30 total
+Cached:    0 cached, 30 total
+  Time:    24.404s 
+
+ WARNING  no output files found for task @gefi/auth#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @gefi/compliance-engine#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @gefi/compliance-rules#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @gefi/integrations#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @gefi/shared-headers#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @gefi/shared-router#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @gefi/shared-types#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @gefi/ui#build. Please check your `outputs` key in `turbo.json`
