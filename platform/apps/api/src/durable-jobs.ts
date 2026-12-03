@@ -9,13 +9,19 @@ import { createDomainAccess, scopedDomainId, type DomainGrants, type VerifiedDom
 type JobSnapshot = Omit<JobState, "events">;
 type JobEvent = JobState["events"][number];
 type Limits = z.infer<typeof ResourceCeilings>;
+export type JobExecution = {
+  attemptId: string;
+  workerSubject: string;
+  fence: number;
+};
+
 export type JobServices = {
   resolveGrants: DomainGrants;
   // All instances for this tenant use the same provisioned capacity.
   capacity: Capacity;
   approveRun(state: MemoryStore, spec: Readonly<JobSpec>, principal: Principal): boolean;
   // Only a trusted supervisor can establish that expired execution has stopped.
-  executionStopped(state: MemoryStore, spec: Readonly<JobSpec>, attemptId: string): boolean;
+  executionStopped(state: MemoryStore, spec: Readonly<JobSpec>, attemptId: string, execution: Readonly<JobExecution>): boolean;
   exposureReceiptIds(state: MemoryStore, spec: Readonly<JobSpec>): readonly string[];
   now?: () => number;
 };
@@ -104,6 +110,25 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
     }
   }
 
+  function requireReceipt(state: MemoryStore, row: DurableJobRow, job: JobSnapshot, receiptId?: string) {
+    const receipt = receiptId && state.runOutputs.find(candidate =>
+      candidate.id === scopedDomainId(job.spec.scope.projectId, Id.parse(receiptId)));
+    if (!receipt || receipt.manifestId !== job.spec.manifestId || receipt.runId !== job.spec.runId ||
+      receipt.attemptId !== row.currentAttemptId) throw new Error("output_not_committed");
+    return receipt;
+  }
+
+  function confirmStopped(state: MemoryStore, row: DurableJobRow, job: JobSnapshot) {
+    const attempt = state.runAttempts.find(candidate => candidate.id === row.currentAttemptId);
+    if (!attempt || !row.workerSubject) throw new Error("worker_stop_unconfirmed");
+    // A resource failure fences the worker while still retaining its reservation.
+    const fence = job.stage === "failed" ? job.fence - 1 : job.fence;
+    const attemptId = attempt.id.slice(job.spec.scope.projectId.length + 1);
+    if (services.executionStopped(state, job.spec, attemptId, { attemptId, workerSubject: row.workerSubject, fence }) !== true) {
+      throw new Error("worker_stop_unconfirmed");
+    }
+  }
+
   return {
     async admit(input: unknown) {
       const spec = immutable(JobSpec.parse(input));
@@ -184,6 +209,30 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         return commit(state, row, job, time, null, attemptKey);
       });
     },
+    heartbeat(scope: Scope, id: string, fence: number) {
+      return transaction(async (state, access, principal) => {
+        const { row, job } = target(state, access, scope, id, "jobs:work");
+        const time = now();
+        lease(row, job, principal, fence, time);
+        if (job.stage === "cancel_requested") throw new Error("cancellation_requested");
+        if (services.approveRun(state, job.spec, principal) !== true) throw new Error("job_policy_unavailable");
+        const limit = Date.parse(job.startedAt!) + job.spec.ceilings.wallSeconds * 1000;
+        const renewed = new Date(Math.min(limit, time + job.spec.leaseSeconds * 1000)).toISOString();
+        if (Date.parse(renewed) <= Date.parse(job.leaseUntil!)) return result(state, row, job);
+        job.leaseUntil = renewed;
+        return commit(state, row, job, time, "lease_renewed");
+      });
+    },
+    activeReceipt(scope: Scope, id: string, fence: number, receiptId: string) {
+      return transaction(async (state, access, principal) => {
+        const { row, job } = target(state, access, scope, id, "jobs:work");
+        lease(row, job, principal, fence, now());
+        if (job.stage === "cancel_requested") throw new Error("cancellation_requested");
+        if (services.approveRun(state, job.spec, principal) !== true) throw new Error("job_policy_unavailable");
+        requireReceipt(state, row, job, receiptId);
+        return true;
+      });
+    },
     advance(scope: Scope, id: string, fence: number, stage: JobStage, receiptId?: string) {
       return transaction(async (state, access, principal) => {
         const { row, job } = target(state, access, scope, id, "jobs:work");
@@ -192,9 +241,8 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         if (!nextStages[job.stage]?.includes(stage)) throw new Error("invalid_job_transition");
         if (services.approveRun(state, job.spec, principal) !== true) throw new Error("job_policy_unavailable");
         if (stage === "completed") {
-          const receipt = receiptId && state.runOutputs.find(candidate => candidate.id === scopedDomainId(scope.projectId, Id.parse(receiptId)));
-          if (!receipt || receipt.manifestId !== job.spec.manifestId || receipt.runId !== job.spec.runId
-            || receipt.attemptId !== row.currentAttemptId) throw new Error("output_not_committed");
+          const receipt = requireReceipt(state, row, job, receiptId);
+          confirmStopped(state, row, job);
           row.completedReceiptId = receipt.id;
           row.workerSubject = null;
           job.leaseUntil = null;
@@ -209,6 +257,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         const { row, job } = target(state, access, scope, id, "jobs:work");
         const time = now();
         lease(row, job, principal, fence, time);
+        if (services.approveRun(state, job.spec, principal) !== true) throw new Error("job_policy_unavailable");
         job.measurements = cumulative(job.measurements, observed);
         if (overBudget(job.measurements, job.spec.ceilings)) {
           job.stage = "failed";
@@ -233,6 +282,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         const time = now();
         lease(row, job, principal, fence, time);
         if (job.stage !== "cancel_requested") throw new Error("cancellation_not_requested");
+        confirmStopped(state, row, job);
         job.stage = "canceled";
         row.workerSubject = null;
         job.leaseUntil = null;
@@ -245,10 +295,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         const { row, job } = target(state, access, scope, id, "jobs:recover");
         const time = now();
         if (!job.leaseUntil || time < Date.parse(job.leaseUntil)) throw new Error("lease_not_expired");
-        const attemptId = state.runAttempts.find(attempt => attempt.id === row.currentAttemptId);
-        if (!attemptId || services.executionStopped(state, job.spec, attemptId.id.slice(scope.projectId.length + 1)) !== true) {
-          throw new Error("worker_stop_unconfirmed");
-        }
+        confirmStopped(state, row, job);
         const wallExhausted = time >= Date.parse(job.startedAt!) + job.spec.ceilings.wallSeconds * 1000;
         if (job.stage === "cancel_requested") job.stage = "canceled";
         else if (job.stage === "failed" || wallExhausted || job.attempt >= job.spec.maxAttempts) job.stage = "failed";
