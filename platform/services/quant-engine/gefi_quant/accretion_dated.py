@@ -34,6 +34,9 @@ def accretion_dilution_dated_forecast(c):
     forecast = merger_forecast(f)
     if not isinstance(f["periods"],list) or not 1 <= len(f["periods"]) <= 120:
         raise NumericalError("FORECAST_PERIOD_LIMIT","periods")
+    for period in f["periods"]:
+        if not isinstance(period,dict) or not {"startDate","endExclusive"} <= set(period):
+            raise NumericalError("FORECAST_PERIOD_CONTEXT","periods")
     first = day(f["periods"][0]["startDate"],"startDate")
     end = day(f["periods"][-1]["endExclusive"],"endExclusive")
     events = c["splitEvents"]
