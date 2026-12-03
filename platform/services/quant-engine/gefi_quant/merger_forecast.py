@@ -208,8 +208,10 @@ def merger_forecast(c):
         cash = buyer_cash + target_cash + synergy - lostyield + cashshield
         amort = Fraction(increment * (1000000 - amortshield), 1000000)
         if not isinstance(dp.get("actions"), list) or any(
-            x.get("drawMinor") != "0" for x in dp["actions"]
+            not isinstance(x, dict) for x in dp["actions"]
         ):
+            raise NumericalError("FORECAST_DEBT_ACTION_REQUIRED", "actions")
+        if any(x.get("drawMinor") != "0" for x in dp["actions"]):
             raise NumericalError("UNSUPPORTED_FORECAST_NEW_DRAWS", "actions")
         dp["operatingCashFlowMinor"] = str(_post(cash))
         prepared.append(
