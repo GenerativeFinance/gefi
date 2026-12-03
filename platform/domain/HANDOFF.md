@@ -31,3 +31,17 @@ numeric inputs must be explicit strings when exactness matters. This encoding is
 not FZKNUM serialization. Python/Rust domain producers must consume published
 vectors before claiming conformance. A caller-provided Admission is never trusted;
 Session 01 must construct it from verified identity and current server permissions.
+
+## #72 manifests and receipts
+
+manifests.ts exports strict execution manifests, append-only attempt metadata and
+output receipts. Every defining field is hashed; actual artifact bytes are checked
+before a receipt is admitted. ManifestRepository is a reference in-memory adapter
+for testing the authorization/integration seam, not production persistence.
+Session 01 must implement atomic durable uniqueness, append-only attempts/receipts,
+current authorization and permitted object-store retrieval. Dataset policy approval
+and genuine verifier results are separate requirements, not manifest success flags.
+
+Session 04's Groth16 requirements and the proposed additive v2 boundary are in
+proposals/verifier-v2.md. Existing service-wire contracts remain untouched pending
+the #211 owner's explicit handoff.

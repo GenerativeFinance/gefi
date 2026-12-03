@@ -1,0 +1,90 @@
+import { z } from "zod";
+import { DOMAIN_VERSION, Digest, Id, Revision, Scope, Timestamp, authorize, bytesDigest, digest, immutable, type Admission } from "./common";
+import { ArtifactIdentity } from "./models";
+
+export const ResourceCeilings = z.object({ cpuSeconds: z.number().positive().finite(), memoryBytes: z.number().int().positive().safe(), wallSeconds: z.number().positive().finite(), artifactBytes: z.number().int().positive().safe(), gpuCount: z.number().int().nonnegative(), spendingMicros: z.string().regex(/^(0|[1-9][0-9]*)$/) }).strict();
+export const DatasetBinding = z.object({ datasetId: Id, snapshotId: Id, snapshotDigest: Digest, schemaDigest: Digest, policyDigest: Digest }).strict();
+export const ManifestBody = z.object({
+  schemaVersion: z.literal(DOMAIN_VERSION), scope: Scope, modelDefinitionId: Id, modelVersionId: Id,
+  sourceRevision: Revision, sourceDigest: Digest, environmentDigest: Digest, engine: ArtifactIdentity,
+  datasets: z.array(DatasetBinding), transforms: z.array(ArtifactIdentity), numericalSemanticsId: Id,
+  parameters: z.record(z.string(), z.json()), policies: z.array(Digest).min(1), ceilings: ResourceCeilings,
+  requestedAssurance: z.enum(["none", "simulation", "genuine_proof"]),
+}).strict().superRefine((m, ctx) => {
+  if (new Set(m.datasets.map((d) => d.datasetId)).size !== m.datasets.length) ctx.addIssue({ code: "custom", message: "duplicate dataset binding" });
+});
+export const RunManifest = z.object({ manifestId: Digest, body: ManifestBody }).strict();
+export type RunManifest = z.infer<typeof RunManifest>;
+export async function buildManifest(input: unknown): Promise<RunManifest> {
+  const body = ManifestBody.parse(input);
+  return immutable({ manifestId: await digest("manifest", body), body });
+}
+export async function verifyManifest(input: unknown): Promise<RunManifest> {
+  const manifest = RunManifest.parse(input);
+  if (await digest("manifest", manifest.body) !== manifest.manifestId) throw new Error("manifest_digest_mismatch");
+  return immutable(manifest);
+}
+export const Attempt = z.object({ id: Id, runId: Id, manifestId: Digest, parentAttemptId: Id.nullable(), createdAt: Timestamp }).strict();
+export type Attempt = z.infer<typeof Attempt>;
+export const OutputReceipt = z.object({ id: Id, scope: Scope, runId: Id, attemptId: Id, manifestId: Digest, modelVersionId: Id, artifact: ArtifactIdentity, createdAt: Timestamp }).strict();
+export type OutputReceipt = z.infer<typeof OutputReceipt>;
+
+/** Reference admission repository, deliberately in-memory. Session 01 must supply
+ * atomic durable uniqueness and append-only history before production activation.
+ * This stores permitted metadata/receipts only, never dataset or witness bytes.
+ */
+export class ManifestRepository {
+  private readonly manifests = new Map<string, RunManifest>();
+  private readonly attempts = new Map<string, Attempt>();
+  private readonly outputs = new Map<string, OutputReceipt>();
+
+  async admit(context: Admission, input: unknown): Promise<RunManifest> {
+    const manifest = await verifyManifest(input);
+    authorize(context, manifest.body.scope, "runs:write");
+    this.manifests.set(manifest.manifestId, immutable(manifest));
+    return immutable(manifest);
+  }
+  get(context: Admission, manifestId: string): RunManifest {
+    const manifest = this.manifests.get(manifestId);
+    if (!manifest) throw new Error("not_found");
+    authorize(context, manifest.body.scope, "runs:read");
+    return immutable(manifest);
+  }
+  attempt(context: Admission, input: unknown): Attempt {
+    const attempt = Attempt.parse(input);
+    const manifest = this.get(context, attempt.manifestId);
+    authorize(context, manifest.body.scope, "runs:write");
+    if (this.attempts.has(attempt.id)) throw new Error("attempt_exists");
+    if (attempt.parentAttemptId) {
+      const parent = this.attempts.get(attempt.parentAttemptId);
+      if (!parent || parent.manifestId !== attempt.manifestId || parent.runId !== attempt.runId || parent.createdAt > attempt.createdAt) throw new Error("invalid_attempt_lineage");
+    } else if ([...this.attempts.values()].some((a) => a.runId === attempt.runId)) throw new Error("retry_requires_parent");
+    if ([...this.attempts.values()].some((a) => a.runId === attempt.runId && a.manifestId !== attempt.manifestId)) throw new Error("run_manifest_mismatch");
+    this.attempts.set(attempt.id, immutable(attempt));
+    return immutable(attempt);
+  }
+  async recordOutput(context: Admission, input: unknown, permittedBytes: Uint8Array): Promise<OutputReceipt> {
+    const receipt = OutputReceipt.parse(input);
+    const manifest = this.get(context, receipt.manifestId);
+    authorize(context, manifest.body.scope, "runs:write");
+    const attempt = this.attempts.get(receipt.attemptId);
+    if (!attempt || attempt.manifestId !== receipt.manifestId || attempt.runId !== receipt.runId
+      || receipt.scope.tenantId !== manifest.body.scope.tenantId || receipt.scope.projectId !== manifest.body.scope.projectId
+      || receipt.modelVersionId !== manifest.body.modelVersionId || receipt.createdAt < attempt.createdAt) throw new Error("output_binding_mismatch");
+    if (permittedBytes.byteLength > manifest.body.ceilings.artifactBytes || receipt.artifact.bytes !== permittedBytes.byteLength
+      || await bytesDigest(permittedBytes) !== receipt.artifact.sha256) throw new Error("artifact_digest_or_size_mismatch");
+    if (this.outputs.has(receipt.id)) throw new Error("receipt_exists");
+    this.outputs.set(receipt.id, immutable(receipt));
+    return immutable(receipt);
+  }
+  receipt(context: Admission, id: string): OutputReceipt {
+    const receipt = this.outputs.get(id);
+    if (!receipt) throw new Error("not_found");
+    authorize(context, receipt.scope, "runs:read");
+    return immutable(receipt);
+  }
+  lineage(context: Admission, manifestId: string): Attempt[] {
+    this.get(context, manifestId);
+    return [...this.attempts.values()].filter((a) => a.manifestId === manifestId).map((a) => immutable(a));
+  }
+}
