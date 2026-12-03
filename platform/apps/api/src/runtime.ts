@@ -1,3 +1,4 @@
+import { registerJobWorkerRoutes, type JobWorkerOptions } from "./job-worker-routes.js";
 import { createMemoryStore, memoryRepository, postgresRepository } from "@gefi/db";
 import type { BillingOptions } from "./billing.js";
 import type { GovernanceAdapter } from "./governance.js";
@@ -16,6 +17,7 @@ export function createRuntime(
   governance?: GovernanceAdapter | GovernanceEvidenceServices,
   billing?: BillingOptions,
   numericVerifier?: NumericVerifierOptions,
+  jobs?: JobWorkerOptions,
 ) {
   const config = readRuntimeConfig(env);
   requireSupportedRuntime(config);
@@ -44,6 +46,12 @@ export function createRuntime(
     ? createDurableGovernanceAdapter(governance)
     : governance;
   const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check);
+  if (jobs) {
+    if (!tenantId) throw new Error("Job workers require authenticated PostgreSQL");
+    if (numericVerifier && jobs.credentials.some(worker => worker.token === numericVerifier.serviceToken ||
+      worker.token === numericVerifier.admissionToken)) throw new Error("job_worker_verifier_credentials_must_be_distinct");
+    registerJobWorkerRoutes(app, repository, tenantId, jobs);
+  }
   const verifier = numericVerifier && tenantId ? createGenuineVerifier(repository, tenantId, numericVerifier) : undefined;
   if (verifier) registerVerifierAdmissionBroker(app, verifier);
   return { config, repository, tenantId, readiness, app, verifier };
