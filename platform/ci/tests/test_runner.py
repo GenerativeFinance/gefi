@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import contextlib
 import io
 
@@ -27,6 +28,25 @@ class RunnerTests(unittest.TestCase):
                     self.assertEqual(run.node_test_counts(output, path), expected)
                     self.assertEqual(run.test_status(code, expected), "passed" if expected["passed"] else "failed")
         self.assertEqual(run.node_test_counts("# tests 1\n# pass 1\n", "case.test.mjs"), run.counts(0, 0))
+
+    def test_postgres_phase_cannot_disappear_from_reports(self):
+        def one_phase(command, *, env, timeout):
+            directory = Path(env["GEFI_POSTGRES_REPORT_DIR"])
+            for name, suite in run.POSTGRES_SUITES.items():
+                if name == "postgres-restore":
+                    continue
+                (directory / f"{name}.json").write_text(json.dumps({
+                    "numTotalTests": 1, "numPassedTests": 1, "numFailedTests": 0,
+                    "numPendingTests": 0,
+                    "testResults": [{"name": "/workspace/" + suite,
+                                     "assertionResults": [{"status": "passed"}]}],
+                }))
+            return 0, ""
+        with patch.object(run, "execute", side_effect=one_phase):
+            checks = {check["name"]: check for check in run.postgres_checks()}
+        self.assertEqual(checks["postgres-persistence"]["status"], "passed")
+        self.assertEqual(checks["postgres-restore"]["status"], "failed")
+        self.assertEqual(checks["postgres-restore"]["counts"], run.counts(0, 0))
 
     def test_passing_candidate_has_nonzero_counts(self):
         self.assertEqual(run.test_status(0, run.counts(3, 3)), "passed")
