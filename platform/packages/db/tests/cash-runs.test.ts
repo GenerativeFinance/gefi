@@ -9,6 +9,8 @@ import type { CashProducer } from "../../../apps/api/src/cash-producer.js";
 import type { CashRunOptions } from "../../../apps/api/src/cash-runs.js";
 import { cashOptionsFromEnvironment, createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
 import { createRuntime } from "../../../apps/api/src/runtime.js";
+import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
+import { projectEvidenceServices } from "../../../apps/api/src/project-evidence-routes.js";
 import { digest } from "../../schemas/src/domain/common.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { postgresRepository } from "../src/repository.js";
@@ -36,8 +38,10 @@ const headers = { authorization: "Bearer gho_cashfixture", "content-type": "appl
 const security: ApiSecurity = {
   mode: "authenticated", audience: "cash-fixture",
   verifyIdentity: async request => {
-    if (request.headers.get("authorization") !== headers.authorization) return { active: false };
-    const iat = Math.floor(Date.now() / 1000);
+    const authorization = request.headers.get("authorization");
+    const expired = authorization === "Bearer gho_expiredfixture";
+    if (authorization !== headers.authorization && !expired) return { active: false };
+    const iat = Math.floor(Date.now() / 1000) - (expired ? 90 : 0);
     return { active: true, credential_type: "user",
       claims: { iss: "https://github.com", sub: subject, aud: "cash-fixture", iat, exp: iat + 60 } };
   },
@@ -77,7 +81,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner')`;
     await sql`insert into domain_projects(organization_id,id) values (${org},${project}), (${org},'limited')`;
     await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
-      values (${org},${project},${user},ARRAY['runs:read','runs:write','models:read','evidence:read','evidence:write','datasets:read','datasets:write']),
+      values (${org},${project},${user},ARRAY['runs:read','runs:write','models:read','evidence:read','evidence:write','evidence:publish','datasets:read','datasets:write']),
         (${org},'limited',${user},ARRAY['runs:read'])`;
     await sql`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id)
       values (${org},${project},${user},'fixture')`;
@@ -109,7 +113,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       name: "Dataset rights fixture", storageBoundary: "participant_local", fields });
     const policyDigest = await datasets.policy({ schemaVersion: "gefi.domain.v1", id: "fixture-policy", datasetId: "fixture-data", scope, providerId: "fixture",
       version: 1, validFrom: "2000-01-01T00:00:00Z", expiresAt: "2099-01-01T00:00:00Z", retentionUntil: "2099-01-01T00:00:00Z",
-      revoked: false, permittedUses: ["derived_artifact"], permittedOutputs: ["derived_artifact"], existingArtifactAction: "quarantine" });
+      revoked: false, permittedUses: ["derived_artifact", "marketplace_redistribution"], permittedOutputs: ["derived_artifact", "aggregate_metrics"], existingArtifactAction: "quarantine" });
     await datasets.snapshot({ schemaVersion: "gefi.domain.v1", id: "snapshot-1", datasetId: "fixture-data", scope, providerId: "fixture",
       contentDigest: "b".repeat(64), schemaDigest: await digest("data-schema", fields), policyDigest, asOf: "2026-01-05T00:00:00Z",
       interval: { start: "2026-01-01T00:00:00Z", end: "2026-01-04T00:00:00Z" },
@@ -165,9 +169,52 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect((await another.request(`/v1/artifacts/${result.artifact.id}`, { headers })).status).toBe(404);
     const list = await app.request(`${base}?projectId=${project}`, { headers });
     expect(await list.json()).toMatchObject({ runs: [{ runId: result.runId }] });
+    const projectUrl = `/v1/projects/${project}`;
+    const evidenceUrl = `${projectUrl}/evidence/${result.evidenceId}`;
+    const genericArtifact = `${projectUrl}/receipts/${result.receipt.id}/artifact`;
+    expect(await (await app.request("/v1/projects", { headers })).json()).toMatchObject({ organizationId: org, projectIds: ["limited", project] });
+    expect((await app.request(evidenceUrl, { headers: { authorization: "Bearer gho_expiredfixture" } })).status).toBe(401);
+    expect((await app.request(`/v1/projects/limited/receipts/${result.receipt.id}/artifact`, { headers })).status).toBe(404);
+    expect((await app.request(`${projectUrl}/evidence/nonexistent`, { headers })).status).toBe(404);
+    const history = await (await app.request(`${projectUrl}/runs/${result.runId}`, { headers })).json();
+    expect(history).toMatchObject({ manifestId: result.manifest.manifestId, attempts: [result.attempt] });
+    expect(history).not.toHaveProperty("parameters");
+    const attemptDetail = await (await app.request(`${projectUrl}/attempts/${result.attempt.id}`, { headers })).json();
+    expect(attemptDetail).toMatchObject({ receipts: [result.receipt], evidence: { id: result.evidenceId, status: "passed" } });
+    expect(await (await app.request(genericArtifact, { headers })).text()).toBe(json);
+    const observation = await (await app.request(evidenceUrl, { headers })).json();
+    expect(observation.id).toBe(result.evidenceId);
+    const published = await (await app.request(`${evidenceUrl}/publication`, { headers })).json();
+    expect(published).toMatchObject({ resultId: result.evidenceId, status: "passed", computation: "passed", proof: "not_run" });
+    for (const field of ["artifact", "artifacts", "limitations", "metrics", "wire", "suite", "dataVersions"]) {
+      expect(published).not.toHaveProperty(field);
+    }
+    expect((await app.request(evidenceUrl, { method: "POST", headers, body: JSON.stringify({ status: "passed", proof: "passed" }) })).status).toBe(403);
+
+    const scope = { tenantId: org, projectId: project };
+    const principal = { organizationId: org, subject };
+    const provider = projectEvidenceServices(second);
+    const substitutedStore = createRunManifestRepository(second, principal, {
+      ...provider, readPermittedArtifact: async () => Buffer.from(json.replace("9007199254740993", "9007199254740994")),
+    });
+    await expect(substitutedStore.retrieve(scope, result.receipt.id)).rejects.toThrow("artifact_digest_or_size_mismatch");
+    const revokedDuringRead = createRunManifestRepository(second, principal, {
+      ...provider, readPermittedArtifact: async (...args) => {
+        const bytes = await provider.readPermittedArtifact(...args);
+        await sql`update domain_cash_policies set revoked_at=now() where project_id=${project}`;
+        return bytes;
+      },
+    });
+    try {
+      await expect(revokedDuringRead.retrieve(scope, result.receipt.id)).rejects.toThrow("artifact_use_denied");
+    } finally {
+      await sql`update domain_cash_policies set revoked_at=null where project_id=${project}`;
+    }
     await sql`update domain_cash_policies set revoked_at=now() where project_id=${project}`;
     try {
       expect((await app.request(result.artifact.uri, { headers })).status).toBe(403);
+      expect((await another.request(genericArtifact, { headers })).status).toBe(403);
+      expect((await another.request(`${evidenceUrl}/publication`, { headers })).status).toBe(403);
       expect((await execute("durable-main")).status).toBe(403);
     } finally { await sql`update domain_cash_policies set revoked_at=null where project_id=${project}`; }
     await sql`update domain_project_grants set expires_at=now() where project_id=${project}`;
@@ -182,7 +229,10 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
   it.runIf(!restored)("retains actual blocked and failed attempts without a receipt and preserves unavailable values", async () => {
     const blocked = await execute("proof-required", { ...input, proofRequired: true });
     expect(blocked.status).toBe(503);
-    expect(await blocked.json()).toMatchObject({ receipt: null, artifact: null, wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } });
+    const blockedRun = await blocked.json();
+    expect(blockedRun).toMatchObject({ receipt: null, artifact: null, wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } });
+    const attemptRead = await app.request(`/v1/projects/${project}/attempts/${blockedRun.attempt.id}`, { headers });
+    expect(await attemptRead.json()).toMatchObject({ receipts: [], evidence: { status: "blocked" } });
     const failure = await execute("overflow", { ...input, input: { ...input.input, openingCashMinor: "9223372036854775807",
       monthlyPaymentsMinor: "0" } });
     expect(failure.status).toBe(422);

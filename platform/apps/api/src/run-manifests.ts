@@ -1,5 +1,6 @@
 import type { MemoryStore, Repository } from "@gefi/db";
 import { authorize, bytesDigest, immutable, type Admission, type Scope } from "@gefi/schemas/domain/common";
+import { ExperimentResult } from "@gefi/schemas/domain/evidence";
 import { Attempt, OutputReceipt, RunManifest, verifyManifest } from "@gefi/schemas/domain/manifests";
 import type { Principal } from "./authorization.js";
 import { createDomainAccess, scopedDomainId, type DomainGrants } from "./domain-access.js";
@@ -7,6 +8,7 @@ import { createDomainAccess, scopedDomainId, type DomainGrants } from "./domain-
 export type RunManifestServices = {
   resolveGrants: DomainGrants;
   checkBindings(state: MemoryStore, principal: Principal, manifest: RunManifest): boolean;
+  approveArtifactRead?(state: MemoryStore, principal: Principal, manifest: RunManifest): boolean | Promise<boolean>;
   readPermittedArtifact(
     scope: Scope,
     artifact: Readonly<OutputReceipt["artifact"]>,
@@ -68,6 +70,9 @@ export function createRunManifestRepository(
     if (!row) throw new Error("not_found");
     const receipt = OutputReceipt.parse(row.receipt);
     authorize(access, receipt.scope, "runs:read");
+    if (receipt.scope.projectId !== scope.projectId || receipt.scope.tenantId !== scope.tenantId ||
+      receipt.runId !== row.runId || receipt.manifestId !== row.manifestId ||
+      scopedDomainId(scope.projectId, receipt.attemptId) !== row.attemptId) throw new Error("output_binding_mismatch");
     return receipt;
   }
 
@@ -84,7 +89,7 @@ export function createRunManifestRepository(
           });
         }
         return manifest;
-      });
+      }, manifest.body.scope.projectId);
     },
     get(id: string) {
       return transaction(async (state, access) => immutable(manifestFor(state, access, id, "runs:read")));
@@ -120,7 +125,7 @@ export function createRunManifestRepository(
         const manifest = boundOutput(state, access, receipt);
         if (services.checkBindings(state, principal, manifest) !== true) throw new Error("run_binding_unavailable");
         return manifest;
-      });
+      }, receipt.scope.projectId);
       const bytes = await services.readPermittedArtifact(receipt.scope, receipt.artifact, receipt.artifact.bytes);
       await checkBytes(receipt, manifest, bytes);
       return transaction(async (state, access, principal) => {
@@ -132,10 +137,10 @@ export function createRunManifestRepository(
           createdAt: new Date(receipt.createdAt),
         });
         return receipt;
-      });
+      }, receipt.scope.projectId);
     },
     receipt(scope: Scope, id: string) {
-      return transaction(async (state, access) => immutable(receiptFor(state, access, scope, id)));
+      return transaction(async (state, access) => immutable(receiptFor(state, access, scope, id)), scope.projectId);
     },
     lineage(manifestId: string) {
       return transaction(async (state, access) => {
@@ -144,14 +149,45 @@ export function createRunManifestRepository(
           .map(row => immutable(Attempt.parse(row.attempt)));
       });
     },
+    run(scope: Scope, runId: string) {
+      return transaction(async (state, access) => {
+        authorize(access, scope, "runs:read");
+        const candidates = state.runAttempts.filter(row => row.projectId === scope.projectId && row.runId === runId);
+        if (candidates.length === 0) throw new Error("not_found");
+        const manifest = await verifyManifest(manifestFor(state, access, candidates[0].manifestId, "runs:read"));
+        if (candidates.some(row => row.manifestId !== manifest.manifestId)) throw new Error("run_binding_mismatch");
+        return immutable({ runId, manifest, attempts: candidates.map(row => Attempt.parse(row.attempt)) });
+      }, scope.projectId);
+    },
+    attemptRecord(scope: Scope, id: string) {
+      return transaction(async (state, access) => {
+        authorize(access, scope, "runs:read");
+        const row = state.runAttempts.find(candidate => candidate.id === scopedDomainId(scope.projectId, id));
+        if (!row) throw new Error("not_found");
+        await verifyManifest(manifestFor(state, access, row.manifestId, "runs:read"));
+        const attempt = Attempt.parse(row.attempt);
+        const receipts = state.runOutputs.filter(output => output.projectId === scope.projectId && output.attemptId === row.id)
+          .map(output => receiptFor(state, access, scope, OutputReceipt.parse(output.receipt).id));
+        const observation = access.permissions.includes("evidence:read") && state.experimentResults.find(result =>
+          result.projectId === scope.projectId && result.attemptId === row.id && result.manifestId === attempt.manifestId);
+        const result = observation ? ExperimentResult.parse(observation.result) : null;
+        return immutable({ attempt, receipts, evidence: result ? { id: result.id, status: result.wire.status } : null });
+      }, scope.projectId);
+    },
     async retrieve(scope: Scope, id: string) {
-      const { receipt, manifest } = await transaction(async (state, access) => {
+      const checkedReceipt = () => transaction(async (state, access, principal) => {
         const receipt = immutable(receiptFor(state, access, scope, id));
-        return { receipt, manifest: manifestFor(state, access, receipt.manifestId, "runs:read") };
-      });
+        const manifest = await verifyManifest(manifestFor(state, access, receipt.manifestId, "runs:read"));
+        const row = state.runAttempts.find(candidate => candidate.id === scopedDomainId(scope.projectId, receipt.attemptId));
+        if (!row || row.runId !== receipt.runId || row.manifestId !== receipt.manifestId ||
+          receipt.modelVersionId !== manifest.body.modelVersionId) throw new Error("output_binding_mismatch");
+        if (services.approveArtifactRead && !await services.approveArtifactRead(state, principal, manifest)) throw new Error("artifact_use_denied");
+        return { receipt, manifest };
+      }, scope.projectId);
+      const { receipt, manifest } = await checkedReceipt();
       const bytes = Uint8Array.from(await services.readPermittedArtifact(receipt.scope, receipt.artifact, receipt.artifact.bytes));
       await checkBytes(receipt, manifest, bytes);
-      await transaction(async (state, access) => { receiptFor(state, access, scope, id); });
+      await checkedReceipt();
       return { receipt, bytes };
     },
   };

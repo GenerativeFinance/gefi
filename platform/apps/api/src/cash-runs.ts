@@ -16,7 +16,7 @@ const Identity = z.object({
   modelId: z.uuid(), modelVersion: z.number().int().positive().safe(), scenarioId: z.uuid(), projectId: Id,
 });
 export const CashRunInput = Identity.extend({ input: CashInputV1, proofRequired: z.boolean() }).strict();
-type CashIdentity = z.infer<typeof Identity>;
+export type CashIdentity = z.infer<typeof Identity>;
 const Policy = z.object({
   currency: z.string().regex(/^[A-Z]{3}$/),
   minorDigits: z.number().int().min(0).max(6),
