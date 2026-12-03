@@ -15,22 +15,33 @@ export async function forwardControlRequest(request: Request, path: string[], en
   }
   const target = new URL(`/${path.map(encodeURIComponent).join("/")}`, config.apiUrl);
   target.search = new URL(request.url).search;
-  let body: ArrayBuffer | undefined;
-  if (!["GET", "HEAD"].includes(request.method)) {
-    if (Number(request.headers.get("content-length")) > 1_048_576) {
-      return Response.json({ error: "request_too_large" }, { status: 413 });
-    }
-    body = await request.arrayBuffer();
-    if (body.byteLength > 1_048_576) return Response.json({ error: "request_too_large" }, { status: 413 });
-  }
+  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(5_000)]);
   try {
+    let body: ArrayBuffer | undefined;
+    if (!["GET", "HEAD"].includes(request.method)) {
+      if (Number(request.headers.get("content-length")) > 1_048_576) {
+        return Response.json({ error: "request_too_large" }, { status: 413 });
+      }
+      body = await request.arrayBuffer();
+      if (body.byteLength > 1_048_576) return Response.json({ error: "request_too_large" }, { status: 413 });
+    }
     const upstream = await fetch(target, {
-      method: request.method, headers, body, redirect: "error", cache: "no-store",
-      signal: AbortSignal.timeout(5_000),
+      method: request.method, headers, body, redirect: "error", cache: "no-store", signal,
     });
     const responseHeaders = new Headers({ "cache-control": "no-store" });
     const contentType = upstream.headers.get("content-type");
     if (contentType) responseHeaders.set("content-type", contentType);
+    const artifactDigest = upstream.headers.get("x-content-sha256");
+    if (upstream.ok && artifactDigest && /^[a-f0-9]{64}$/.test(artifactDigest)) {
+      responseHeaders.set("x-content-sha256", artifactDigest);
+      const etag = upstream.headers.get("etag");
+      if (etag === `"sha256-${artifactDigest}"`) responseHeaders.set("etag", etag);
+    }
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
-  } catch { return Response.json({ error: "control_api_unavailable" }, { status: 503 }); }
+  } catch {
+    return Response.json({ error: request.signal.aborted ? "control_request_cancelled" : "control_api_unavailable" }, {
+      status: request.signal.aborted ? 499 : 503,
+      headers: { "cache-control": "no-store" },
+    });
+  }
 }
