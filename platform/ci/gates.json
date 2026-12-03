@@ -1,0 +1,39 @@
+{
+  "authentication-and-tenant-isolation": {
+    "issue": 58,
+    "status": "blocked",
+    "reason": "Session 01 owns canonical authentication integration; no merged authorization suite yet."
+  },
+  "rejected-verifier-transport": {
+    "issue": 75,
+    "status": "implemented",
+    "suite": "apps/api/src/zk-verify-client.test.ts",
+    "scope": "transport rejection only; no genuine proof claim"
+  },
+  "duplicate-participant-identity": {
+    "issue": 63,
+    "status": "blocked",
+    "reason": "Participant enrollment, unique signed contributions and immutable quorum are not implemented."
+  },
+  "restart-safe-persistence": {
+    "issue": 59,
+    "status": "blocked",
+    "reason": "The canonical API uses process-local memory."
+  },
+  "round-acceptance-idempotency": {
+    "issue": 76,
+    "status": "blocked",
+    "reason": "Atomic idempotent acceptance is not implemented."
+  },
+  "cross-language-wire-contracts": {
+    "issue": 62,
+    "status": "implemented",
+    "suite": "packages/schemas/src/service-contracts.test.ts",
+    "scope": "gefi.contracts.v1 merged in #211; existing vectors and adapters retained"
+  },
+  "genuine-exact-artifact-proof": {
+    "issue": 75,
+    "status": "blocked",
+    "reason": "Canonical prover/verifier are stubs. No genuine exact-artifact proof backend or evidence contract is available."
+  }
+}
