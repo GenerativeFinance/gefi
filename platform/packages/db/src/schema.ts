@@ -442,3 +442,16 @@ export const domainExperimentResults = pgTable("domain_experiment_results", {
     foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.projectId, domainRunAttempts.manifestId, domainRunAttempts.runId, domainRunAttempts.id],
   }),
 ]);
+
+export const domainModelVersions = pgTable("domain_model_versions", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  definitionId: text("definition_id").notNull(),
+  versionTag: text("version_tag").notNull(),
+  body: jsonb("body").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_model_version_label").on(table.organizationId, table.projectId, table.definitionId, table.versionTag),
+]);

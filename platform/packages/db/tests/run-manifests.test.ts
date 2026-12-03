@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { digest } from "../../schemas/src/domain/common.js";
 import { CONTRACT_VERSION } from "../../schemas/src/service-contracts.js";
 import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
+import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { postgresRepository } from "../src/repository.js";
 import { createRunManifestRepository, type RunManifestServices } from "../../../apps/api/src/run-manifests.js";
@@ -44,8 +45,8 @@ const output = {
 const grants: RunManifestServices = {
   resolveGrants: (_state, principal) => ({
     projectIds: principal.role === "viewer" ? [otherScope.projectId] : [scope.projectId, otherScope.projectId],
-    permissions: principal.role === "viewer" ? ["runs:read", "evidence:read"]
-      : ["runs:read", "runs:write", "evidence:read", "evidence:write"],
+    permissions: principal.role === "viewer" ? ["runs:read", "evidence:read", "models:read"]
+      : ["runs:read", "runs:write", "evidence:read", "evidence:write", "models:read", "models:write"],
   }),
   checkBindings: vi.fn(),
   readPermittedArtifact: vi.fn(async (allowedScope, identity, limit) => {
@@ -54,6 +55,19 @@ const grants: RunManifestServices = {
     }
     return Uint8Array.from(bytes);
   }),
+};
+
+const definition = {
+  schemaVersion: "gefi.domain.v1", id: baseBody.modelDefinitionId, sourceId: "synthetic-runway",
+  experimentId: "GF-M01", slug: "fixture-runway", name: "Synthetic fixture", family: "Fixture",
+  purpose: "Adapter validation", permittedUse: ["test"], availability: "implemented",
+  capabilities: ["deterministic"], inputSchema: {}, outputSchema: {}, evaluationRequirements: ["fixture"],
+  initialExperimentStatus: "not_run",
+};
+const registryServices = {
+  resolveGrants: grants.resolveGrants,
+  resolveDefinition: (id: string) => id === definition.id ? definition : undefined,
+  approveImplementation: () => true,
 };
 
 describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
@@ -205,6 +219,37 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
     await expect(admin`update domain_experiment_results set result = '{}' where organization_id = ${org}`).rejects.toMatchObject({ code: "23514" });
   });
 
+  it.runIf(!restoreUrl)("records one immutable model version and gates capabilities on durable evidence and current policy", async () => {
+    const principal = { subject, organizationId: org };
+    const repository = createRegistryModelVersions(primary, principal, registryServices);
+    const peer = createRegistryModelVersions(otherInstance, principal, registryServices);
+    const evidence = createExperimentEvidenceRepository(primary, principal, grants);
+    const history = await evidence.history(scope, "fixture-run");
+    const model = {
+      schemaVersion: "gefi.domain.v1", id: baseBody.modelVersionId, definitionId: definition.id, version: "1.0",
+      configuration: artifact, engine: artifact, environment: { ...artifact, sha256: baseBody.environmentDigest },
+      capabilities: ["deterministic"], acceptedEvidenceIds: [history[1].id],
+    };
+    await expect(repository.append(scope, { ...model, engine: { ...artifact, sha256: "a".repeat(64) } })).rejects.toThrow("model_version_evidence_unavailable");
+    await expect(repository.append(scope, { ...model, acceptedEvidenceIds: [history[0].id] })).rejects.toThrow("model_version_evidence_unavailable");
+    await expect(repository.append(otherScope, model)).rejects.toThrow("model_version_evidence_unavailable");
+    const race = await Promise.allSettled([repository.append(scope, model), peer.append(scope, model)]);
+    expect(race.filter(item => item.status === "fulfilled")).toHaveLength(1);
+    expect(race.filter(item => item.status === "rejected")).toHaveLength(1);
+    await expect(peer.get(scope, model.id)).resolves.toEqual(model);
+    await expect(peer.capability(scope, definition.id, model.id, "deterministic")).resolves.toMatchObject({ status: "available" });
+    await expect(peer.capability(scope, definition.id, model.id, "genuine_proof")).resolves.toMatchObject({ status: "blocked" });
+    const pending = createRegistryModelVersions(primary, principal, { ...registryServices, approveImplementation: () => false });
+    await expect(pending.capability(scope, definition.id, model.id, "deterministic")).resolves.toMatchObject({ status: "blocked", reason: "accepted_implementation_evidence_unavailable" });
+    const planned = createRegistryModelVersions(primary, principal, {
+      ...registryServices, resolveDefinition: () => ({ ...definition, availability: "planned", capabilities: [] }),
+    });
+    await expect(planned.capability(scope, definition.id, model.id, "deterministic")).resolves.toMatchObject({ status: "blocked", reason: "model_not_implemented" });
+    const reader = createRegistryModelVersions(primary, { subject: "github|3072", organizationId: org }, registryServices);
+    await expect(reader.get(scope, model.id)).rejects.toThrow("not_found");
+    await expect(admin`delete from domain_model_versions where organization_id = ${org}`).rejects.toMatchObject({ code: "23514" });
+  });
+
   it.runIf(Boolean(restoreUrl))("reopens the restored manifest, full lineage and exact output through a fresh adapter", async () => {
     await expect(run.get(manifest.manifestId)).resolves.toEqual(manifest);
     await expect(run.lineage(manifest.manifestId)).resolves.toEqual([first, retry]);
@@ -213,5 +258,7 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
     const results = await evidence.history(scope, "fixture-run");
     expect(results.map(result => result.wire.status)).toEqual(["failed", "passed"]);
     await expect(evidence.retrieveArtifact(scope, results[1].id, "metrics")).resolves.toEqual({ receipt: output, bytes: Uint8Array.from(bytes) });
+    const models = createRegistryModelVersions(primary, { subject, organizationId: org }, registryServices);
+    await expect(models.get(scope, baseBody.modelVersionId)).resolves.toMatchObject({ acceptedEvidenceIds: [results[1].id] });
   });
 });
