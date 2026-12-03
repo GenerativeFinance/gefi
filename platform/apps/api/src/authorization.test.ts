@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { AccessError, verifiedSubject, authorizeRoute, privateBindingVerifier, type Principal } from "./authorization";
+const request = new Request("https://api.test/v1/models",{headers:{Authorization:"Bearer gho_fixture"}});
+const valid = () => ({active:true,credential_type:"user",claims:{iss:"https://github.com",sub:"github|1",aud:"canonical:test",iat:Math.floor(Date.now()/1000)-1,exp:Math.floor(Date.now()/1000)+60}});
+describe("trusted user identity envelope", () => {
+  it("accepts only validated identity fields from a trusted adapter", async () => {
+    expect(await verifiedSubject(request,{mode:"authenticated",audience:"canonical:test",verifyIdentity:async()=>({...valid(),roles:["owner"],tenant_id:"forged"})})).toBe("github|1");
+  });
+  for (const reason of ["expired","future","audience","issuer","participant","inactive","revoked","missing"]) {
+    it(`fails closed for ${reason}`,async()=>{
+      const value: any = valid();
+      if(reason==="expired") value.claims.exp=1;
+      if(reason==="future") value.claims.iat+=600;
+      if(reason==="audience") value.claims.aud="other";
+      if(reason==="issuer") value.claims.iss="https://attacker.test";
+      if(reason==="participant") value.credential_type="participant";
+      if(reason==="inactive"||reason==="revoked") value.active=false;
+      if(reason==="missing") delete value.claims;
+      await expect(verifiedSubject(request,{mode:"authenticated",audience:"canonical:test",verifyIdentity:async()=>value})).rejects.toMatchObject({status:401});
+    });
+  }
+  it("distinguishes unavailable verification from invalid credentials",async()=>{
+    await expect(verifiedSubject(request,{mode:"authenticated",audience:"canonical:test",verifyIdentity:async()=>{throw new Error("offline");}})).rejects.toMatchObject({status:503});
+    await expect(verifiedSubject(new Request("https://api.test"),{mode:"authenticated",audience:"canonical:test",verifyIdentity:async()=>valid()})).rejects.toMatchObject({status:401});
+  });
+});
+describe("route policy",()=>{
+ const principal:Principal={userId:"user",organizationId:"org",subject:"github|1",email:"fixture@example.test",role:"viewer"};
+ it("keeps user and participant audiences separate and defaults unknown routes to denial",()=>{
+   expect(()=>authorizeRoute({...principal,role:"owner"},"POST","/v1/federation/rounds/round/updates")).toThrow("participant_credentials_required");
+   expect(()=>authorizeRoute({...principal,role:"owner"},"POST","/v1/users/roles")).toThrow("permission_denied");
+   expect(()=>authorizeRoute(principal,"POST","/v1/models")).toThrow(AccessError);
+ });
+ it("applies server-side role policy to reads and mutations",()=>{
+   expect(()=>authorizeRoute(principal,"GET","/v1/audit")).not.toThrow();
+   expect(()=>authorizeRoute({...principal,role:"analyst"},"POST","/v1/models")).not.toThrow();
+   expect(()=>authorizeRoute({...principal,role:"analyst"},"POST","/v1/federation/rounds/round/aggregate")).toThrow("permission_denied");
+ });
+});
+
+describe("private binding adapter",()=>{
+ it("forwards only authorization to the private verifier and rejects redirects",async()=>{
+  let captured:Request|undefined;
+  const verify=privateBindingVerifier({fetch:async req=>{captured=req;return Response.json(valid());}});
+  expect(await verifiedSubject(request,{mode:"authenticated",audience:"canonical:test",verifyIdentity:verify})).toBe("github|1");
+  expect(captured?.url).toBe("https://gefi-auth/v1/verify"); expect(captured?.method).toBe("POST"); expect(captured?.redirect).toBe("manual");
+  expect(captured?.body).toBeNull();
+  const redirected=privateBindingVerifier({fetch:async()=>new Response(null,{status:302,headers:{location:"https://attacker.test"}})});
+  await expect(redirected(request)).rejects.toMatchObject({status:503});
+ });
+});

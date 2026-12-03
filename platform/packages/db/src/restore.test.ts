@@ -24,7 +24,7 @@ describe.skipIf(!restoreUrl || !url)("restored accepted-state snapshot", () => {
         return normalize(state);
       });
       expect(actual).toEqual(expected);
-      expect((await admin`select count(*)::int as count from drizzle.__drizzle_migrations`)[0].count).toBe(3);
+      expect((await admin`select count(*)::int as count from drizzle.__drizzle_migrations`)[0].count).toBe(4);
     } finally { await source.close(); await restored.close(); await admin.end(); }
   });
 });

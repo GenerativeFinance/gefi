@@ -31,6 +31,14 @@ port=$(docker port "$container" 5432/tcp | sed 's/.*://')
 export TEST_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_test"
 docker exec "$container" psql -U gefi -d gefi_test -Atc 'select version();'
 run_suite postgres-persistence src/repository.test.ts
+# Separate databases for authorization and private identity composition.
+pnpm --filter @gefi/db exec tsc --noEmit -p tsconfig.integration.json
+docker exec "$container" createdb -U gefi gefi_auth_test
+TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_auth_test" \
+  run_suite postgres-authorization tests/authorization.test.ts
+docker exec "$container" createdb -U gefi gefi_identity_test
+TEST_IDENTITY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_identity_test" \
+  run_suite postgres-identity tests/identity-composition.test.ts
 # Verify durable rows survive a database restart, as well as API process restarts.
 docker restart "$container" >/dev/null
 for attempt in $(seq 1 60); do
