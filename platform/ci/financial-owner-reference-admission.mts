@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { DOMAIN_VERSION, bytesDigest, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
 import type { EvidenceRepository, ExperimentPlan } from "../packages/schemas/src/domain/evidence.ts";
 import { buildManifest, type ManifestRepository, type RunManifest } from "../packages/schemas/src/domain/manifests.ts";
-import { NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId } from "../packages/schemas/src/domain/numerical-evidence.ts";
+import {
+  NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId, numericalUnits, requireMatchingNumericalUnits,
+} from "../packages/schemas/src/domain/numerical-evidence.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 import plans from "./financial-owner-reference-plans.json";
 
@@ -11,11 +13,38 @@ const role = "owner-reference-report";
 type Plan = typeof plans[number];
 type Profile = {
   profile: string; producer: string; fixture_sha256: string; status: string; scope: string;
+  archived_observations_sha256?: string; experiment_id?: string;
   experiment_status: string; proof_status: string; privacy_status: string;
   protocol: { protocol_digest: string; splits: { train: string[]; validation: string[]; test: string[] }; excluded: unknown[] };
-  observations: { id: string }[];
+  observations: { id: string; input?: unknown; observed?: Record<string, unknown> }[];
   metrics: Record<string, { unit: string; matched: number; denominator: number }>;
 };
+
+function validateFrozenStudyUnits(plan: Plan, profile: Profile) {
+  const binding = plan.unitBinding;
+  if (!binding) return;
+  const { inputPath, resultPath, experimentId, algorithmVersion, unitlessOutcomes } = binding;
+  if (profile.archived_observations_sha256 !== plan.archivedObservationsSha256 || profile.experiment_id !== experimentId
+      || (inputPath !== "" && inputPath !== "/market") || resultPath !== "") {
+    throw new Error("owner_reference_model_binding_mismatch");
+  }
+  for (const { id, input, observed } of profile.observations) {
+    const inputUnits = numericalUnits(input, inputPath);
+    if (!observed || typeof observed !== "object" || Array.isArray(observed)) throw new Error("owner_reference_model_binding_mismatch");
+    const unitless = Object.entries(unitlessOutcomes).find(([caseId]) => caseId === id)?.[1];
+    if (unitless) {
+      const fields = Object.entries(unitless);
+      if (Object.keys(observed).length !== fields.length || fields.some(([key, expected]) => observed[key] !== expected)) {
+        throw new Error("owner_reference_unitless_outcome_mismatch");
+      }
+      continue;
+    }
+    if (observed.model !== experimentId || observed.modelVersion !== algorithmVersion || observed.experimentStatus !== "not_run") {
+      throw new Error("owner_reference_model_binding_mismatch");
+    }
+    requireMatchingNumericalUnits(inputUnits, observed, resultPath);
+  }
+}
 
 export function validateOwnerReferenceReport(raw: unknown, sourceRevision: string): Profile[] {
   const report = raw as { source_revision?: string; profiles?: Profile[] } | null;
@@ -35,6 +64,7 @@ export function validateOwnerReferenceReport(raw: unknown, sourceRevision: strin
     if (!Array.isArray(profile.observations) || JSON.stringify(profile.observations.map(row => row.id).sort()) !== JSON.stringify([...plan.population].sort())) {
       throw new Error("owner_reference_case_coverage");
     }
+    validateFrozenStudyUnits(plan, profile);
     const checks = Object.entries(plan.metrics);
     if (!profile.metrics || Object.keys(profile.metrics).length !== checks.length || checks.some(([name, criterion]) => {
       const observed = profile.metrics[name];
@@ -60,6 +90,7 @@ export async function admitOwnerReferenceStudies(opts: {
   for (const plan of plans) {
     const parameters = { scope: NUMERICAL_CONFORMANCE_SCOPE, producer: plan.producer,
       profile: plan.id, fixtureSha256: plan.fixtureSha256, protocolDigest: plan.protocolDigest, population: plan.population,
+      ...(plan.unitBinding ? { archivedObservationsSha256: plan.archivedObservationsSha256, unitBinding: plan.unitBinding } : {}),
       observationUnits: Object.fromEntries(Object.entries(plan.metrics).map(([name, metric]) => [name, metric.unit])) };
     const manifest = await runs.admit(context, await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
       modelDefinitionId: plan.modelDefinitionId, modelVersionId: plan.id, numericalSemanticsId: plan.id,

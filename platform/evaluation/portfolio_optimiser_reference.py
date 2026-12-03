@@ -28,6 +28,10 @@ def portfolio_split(cases):
         "Synthetic optimisation reference. Turnover constrains weights and no execution costs are estimated.",
         "Declared simple-return period", "criterion comparisons", "session03-constrained-portfolio-hand-reference", (0,),
     )
+    return allocation_split(protocol, cases)
+
+
+def allocation_split(protocol, cases):
     samples = []
     for case in cases:
         market = case["input"]["market"]
