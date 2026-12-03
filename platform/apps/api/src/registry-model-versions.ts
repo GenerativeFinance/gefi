@@ -97,7 +97,7 @@ export function createRegistryModelVersions(
           const evidence = boundEvidence(state, scope, current);
           // Accepted producer evidence cannot establish genuine proof assurance.
           return capability !== "genuine_proof" && evidence.length > 0
-            && services.approveImplementation(scope, immutable(current), capability, evidence.map(immutable));
+            && services.approveImplementation(scope, immutable(current), capability, evidence.map(immutable)) === true;
         });
       });
     },
