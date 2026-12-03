@@ -79,3 +79,17 @@ trusted fixture outcome to exercise the approval path. They also exercise
 numeric-only evidence, an independent proof failure, missing evaluation,
 policy revocation, reviewer separation, stale evidence and immutable
 decision history. No deployment is performed.
+
+### Rollback to an approved historical artifact
+
+Use the original target artifact's `reviewId` and a successful promotion
+authorization for that same review and environment as `targetId`. The release
+route rechecks the original version, digest, bytes, evidence, current policy
+and reviewer memberships. A newer model version can make the original review
+stale for promotion while leaving its historical artifact eligible for
+rollback. An authorized retirement of the target promotion withdraws that
+target. Repeat requests use the original idempotency key and recheck current
+eligibility without changing the stored decision.
+
+The response records `executionState: "not_executed"`. Deployment remains a
+separate authorized operation requiring an executor and a durable outcome.

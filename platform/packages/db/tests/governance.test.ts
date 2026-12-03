@@ -66,6 +66,39 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
             executionState: string;
         }) => r.executionState === 'not_executed')).toBe(true);
     });
+    it('rechecks the originally approved artifact when authorizing a rollback after model advancement', async () => {
+        const original = await approved();
+        const promotion = await request(2, '/governance/releases', 'POST', release(original.id), 'historical-promotion');
+        expect(promotion.status).toBe(202);
+        const targetId = (await promotion.json()).authorization.id;
+        const rollback = release(original.id, 'research', targetId, 'rollback');
+        await db `update models set version=2 where id=${model}`;
+        try {
+            const historicallyApproved = await request(2, '/governance/releases', 'POST', rollback, 'historical-rollback');
+            expect(historicallyApproved.status).toBe(202);
+            const result = await historicallyApproved.json();
+            expect(result).toMatchObject({ executionState: 'not_executed', currentlyEffective: true,
+              authorization: { targetId, artifactDigest: original.scope.artifactDigest } });
+            const view = await (await request(1, `/governance/reviews/${original.id}`)).json();
+            expect(view.effectiveStatus).toBe('stale');
+            expect(view.releases.find((row: { id: string }) => row.id === result.authorization.id).currentlyEffective).toBe(true);
+            expect((await request(2, '/governance/releases', 'POST', release(original.id), 'stale-promotion')).status).toBe(503);
+            expect((await request(2, '/governance/releases', 'POST', { ...rollback, targetId: randomUUID() }, 'unknown-rollback')).status).toBe(503);
+            expect((await request(2, '/governance/releases', 'POST', { ...rollback, targetId: result.authorization.id }, 'unapproved-target-type')).status).toBe(503);
+            observation.policyDigest = sha('changed rollback policy');
+            expect((await request(2, '/governance/releases', 'POST', rollback, 'historical-rollback')).status).toBe(409);
+            expect((await request(2, '/governance/releases', 'POST', rollback, 'changed-policy-rollback')).status).toBe(503);
+            observation = baseObservation();
+            await db `delete from memberships where organization_id=${org} and user_id=${users[1]}`;
+            try {
+                expect((await request(2, '/governance/releases', 'POST', rollback, 'disabled-historical-approval')).status).toBe(503);
+            } finally {
+                await db `insert into memberships(organization_id,user_id,role) values(${org},${users[1]},'reviewer')`;
+            }
+        } finally {
+            await db `update models set version=1 where id=${model}`;
+        }
+    });
     it('rejects self-review and caller-provided approval/evidence fields', async () => {
         const input = { modelId: model, artifactId: artifact, intendedUse: 'fixture', reviewerIds: [users[1]], reason: 'fixture' };
         expect((await request(0, '/governance/reviews', 'POST', { ...input, reviewerIds: [users[0]] })).status).toBe(403);
