@@ -38,7 +38,7 @@ def counts(total, passed, failed=0, skipped=0):
 
 
 def valid_counts(value):
-    return (all(type(value.get(k)) is int and value[k] >= 0 for k in ("collected", "passed", "failed", "skipped"))
+    return (isinstance(value, dict) and all(type(value.get(k)) is int and value[k] >= 0 for k in ("collected", "passed", "failed", "skipped"))
             and value["collected"] == value["passed"] + value["failed"] + value["skipped"]
             and value["collected"] > 0 and value["passed"] > 0 and value["failed"] == 0
             and value["skipped"] == 0)
@@ -137,13 +137,23 @@ def typescript():
 def python_tests():
     sys.path.insert(0, str(ROOT / "ci"))
     sys.path.insert(0, str(ROOT / "services/contracts"))
-    sys.path.insert(0, str(ROOT / "evaluation"))
-    suite = unittest.TestSuite([unittest.defaultTestLoader.discover(str(ROOT / "ci/tests")), unittest.defaultTestLoader.discover(str(ROOT / "services/contracts/tests"), top_level_dir=str(ROOT / "services/contracts/tests")), unittest.defaultTestLoader.discover(str(ROOT / "evaluation/tests"), top_level_dir=str(ROOT / "evaluation/tests"))])
-    result = unittest.TextTestRunner(verbosity=2).run(suite)
-    failures = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
-    skipped = len(result.skipped) + len(result.expectedFailures)
-    value = counts(result.testsRun, result.testsRun - failures - skipped, failures, skipped)
-    return write_report("python", [{"name": "python-contract-and-runner-tests", "status": test_status(0 if result.wasSuccessful() else 1, value), "counts": value}])
+    groups = (
+        ("python-ci-tests", ROOT / "ci/tests", "test_*.py"),
+        ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
+        ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
+    )
+    checks = []
+    for name, folder, pattern in groups:
+        if not folder.is_dir():
+            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0)})
+            continue
+        suite = unittest.TestLoader().discover(str(folder), pattern=pattern, top_level_dir=str(folder))
+        result = unittest.TextTestRunner(verbosity=2).run(suite)
+        failures = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
+        skipped = len(result.skipped) + len(result.expectedFailures)
+        value = counts(result.testsRun, result.testsRun - failures - skipped, failures, skipped)
+        checks.append({"name": name, "status": test_status(0 if result.wasSuccessful() else 1, value), "counts": value})
+    return write_report("python", checks)
 
 
 def rust():
@@ -169,7 +179,7 @@ def contracts():
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    env = {**os.environ, "ZK_VERIFIER_BIND": f"127.0.0.1:{port}"}
+    env = {**os.environ, "GEFI_MODE": "demo", "ZK_VERIFIER_BIND": f"127.0.0.1:{port}"}
     with tempfile.TemporaryFile() as log:
         process = subprocess.Popen([str(ROOT / "services/zk-verifier/target/debug/gefi-zk-verifier")], env=env, stdout=log, stderr=log)
         try:
@@ -191,8 +201,8 @@ def contracts():
                     if old is None: os.environ.pop("TEST_ZK_VERIFIER_URL", None)
                     else: os.environ["TEST_ZK_VERIFIER_URL"] = old
                 raw = json.loads(output.read_text())
-                value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"], raw["numPendingTests"])
-                checks.append({"name": "live-typescript-rust", "status": test_status(code, value), "counts": value, "scope": "actual HTTP conformance; verifier remains a simulation"})
+                value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"], raw["numPendingTests"] + raw.get("numTodoTests", 0))
+                checks.append({"name": "live-typescript-rust", "status": test_status(code, value), "counts": value, "scope": "live v1 HTTP unavailable and invalid-request envelopes"})
         except (OSError, ValueError, RuntimeError) as error:
             checks.append({"name": "live-typescript-rust", "status": "failed", "counts": counts(0, 0), "reason": type(error).__name__})
         finally:
@@ -216,8 +226,11 @@ def release():
 def research():
     sys.path.insert(0, str(ROOT / "services/fl-coordinator"))
     from coordinator import run_round
-    results = [run_round(num_clients=3, seed=seed) for seed in range(10)]
-    passed = sum(0 <= row["accuracy"] <= 1 and len(row["update_commitments"]) == 3 for row in results)
+    results = [run_round(num_clients=3, seed=seed, simulation=True) for seed in range(10)]
+    passed = sum(0 <= row["accuracy"] <= 1 and len(row["update_commitments"]) == 3
+                 and row["simulation"] is True and row["proof_verified"] is False
+                 and row["private_aggregation"] is False and row["differential_privacy"] == "unavailable"
+                 for row in results)
     value = counts(len(results), passed, len(results) - passed)
     # Only synthetic aggregate metrics; never publish updates, datasets or witnesses.
     return write_report("research", [{"name": "synthetic-fedavg-seeds", "status": test_status(0, value), "counts": value,
