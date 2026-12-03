@@ -72,3 +72,15 @@ Session 01 and Session 05 a serialized plan and its `not_run` result. The
 manifest is in the run fixture above. Parse with `ExperimentPlan` and
 `ExperimentResult` from `@gefi/schemas/domain/evidence`. This example has no
 attempt, metric, timestamp, receipt, or assurance success.
+
+## #85 dataset metadata and rights
+
+datasets.ts provides immutable snapshots/corrections, event-vs-availability-time
+checks, units, provider identity and independent training/evaluation/synthetic/
+derived/redistribution rights. Current policy versions govern new work; revocation
+and expiry return explicit quarantine/delete/review handling for existing outputs.
+Participant-local raw records are denied egress even if a policy lists that output.
+Metadata/commitments/quality declarations never prove data truth or lawful rights.
+Session 01 must persist versioned metadata, authorize verified providers and enforce
+current rights at job admission and publication; participant agents keep raw data
+and witnesses local. No DB/schema/route composition changes are included here.
