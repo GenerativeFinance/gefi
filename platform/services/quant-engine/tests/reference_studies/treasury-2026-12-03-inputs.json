@@ -1,0 +1,2002 @@
+{
+  "profile": "treasury-2026-12-03",
+  "module": "lp_treasury",
+  "entry": "lp_treasury",
+  "cases": [
+    {
+      "id": "feasible-leap-sweep",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "100",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "60",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "20"
+          }
+        ],
+        "proposals": [
+          {
+            "id": "sweep-20",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "tradeDate": "2028-02-28",
+            "amountMinor": "20"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "100-20 subscription-60 call+22 maturity=42; wealth100-60+2=42. Call60 leavesuncalled0; cashfloor20 binds onleapdate.",
+      "checks": [
+        {
+          "path": "acceptedProposalIds",
+          "expected": [
+            "sweep-20"
+          ]
+        },
+        {
+          "path": "scenarios.0.closingAssetsMinor",
+          "expected": "42"
+        },
+        {
+          "path": "scenarios.0.periods.1.accounts.cash.freeMinor",
+          "expected": "20"
+        },
+        {
+          "path": "scenarios.0.commitments.0.remainingUncalledMinor",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "floor-rejects-sweep",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "100",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "60",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "20"
+          }
+        ],
+        "proposals": [
+          {
+            "id": "sweep-20",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "tradeDate": "2028-02-28",
+            "amountMinor": "40"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "40 subscribed leaves60; call60 would leave0<floor20, so proposalrejected andbaseline closes100-60=40.",
+      "checks": [
+        {
+          "path": "acceptedProposalIds",
+          "expected": []
+        },
+        {
+          "path": "proposalDecisions.0.accepted",
+          "expected": false
+        },
+        {
+          "path": "scenarios.0.closingAssetsMinor",
+          "expected": "40"
+        }
+      ]
+    },
+    {
+      "id": "reserved-before-settlement",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "100",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "60",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 1,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "20"
+          }
+        ],
+        "proposals": [
+          {
+            "id": "sweep-20",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "tradeDate": "2028-02-28",
+            "amountMinor": "20"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Trade reserves20: day0free80,reserved20; day1call60 usesfree only, settlement movesreserved20toinstrument. Maturity22 gives42.",
+      "checks": [
+        {
+          "path": "scenarios.0.periods.0.accounts.cash.reservedMinor",
+          "expected": "20"
+        },
+        {
+          "path": "scenarios.0.periods.1.accounts.cash.reservedMinor",
+          "expected": "0"
+        },
+        {
+          "path": "scenarios.0.closingAssetsMinor",
+          "expected": "42"
+        }
+      ]
+    },
+    {
+      "id": "no-double-allocation",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "100",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "60",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "20"
+          }
+        ],
+        "proposals": [
+          {
+            "id": "sweep-20",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "tradeDate": "2028-02-28",
+            "amountMinor": "20"
+          },
+          {
+            "id": "second",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "tradeDate": "2028-02-28",
+            "amountMinor": "25"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "First20 remainsaccepted. Adding25 leaves55beforecall60, so secondtrial fails. Rejectingsecond doesnot alterfirst wealth42.",
+      "checks": [
+        {
+          "path": "acceptedProposalIds",
+          "expected": [
+            "sweep-20"
+          ]
+        },
+        {
+          "path": "proposalDecisions.1.accepted",
+          "expected": false
+        },
+        {
+          "path": "scenarios.0.closingAssetsMinor",
+          "expected": "42"
+        }
+      ]
+    },
+    {
+      "id": "delayed-distribution",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "20",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "60",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [
+          {
+            "id": "distribution",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "settlementDate": "2028-02-29",
+            "amountMinor": "40",
+            "sourceId": "distribution-notice-v1"
+          }
+        ],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "0"
+          }
+        ],
+        "proposals": [],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 1,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Leapdatecall60 has20available =>gap40. Nextdaydistribution40 allowslate60payment,closing0; missingdeadline remainsinfeasible.",
+      "checks": [
+        {
+          "path": "scenarios.0.firstUnmetObligation.gapMinor",
+          "expected": "40"
+        },
+        {
+          "path": "scenarios.0.maximumCallFundingGapMinor",
+          "expected": "40"
+        },
+        {
+          "path": "scenarios.0.closingAssetsMinor",
+          "expected": "0"
+        },
+        {
+          "path": "scenarios.0.feasible",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "bank-outage-preserves-liability",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "100",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "60",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "0"
+          }
+        ],
+        "proposals": [],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": [
+              {
+                "counterpartyId": "bank",
+                "startDate": "2028-02-29",
+                "endDateExclusive": "2028-03-01"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Bank100isretained butunavailable. Call60missesdate withgap60; recovery pays60late,closing40. Contractualuncalled0andpayable0afterlatepayment.",
+      "checks": [
+        {
+          "path": "scenarios.0.firstUnmetObligation.gapMinor",
+          "expected": "60"
+        },
+        {
+          "path": "scenarios.0.periods.1.counterpartyExposureMinor.bank",
+          "expected": "100"
+        },
+        {
+          "path": "scenarios.0.closingAssetsMinor",
+          "expected": "40"
+        },
+        {
+          "path": "scenarios.0.commitments.0.paidMinor",
+          "expected": "60"
+        }
+      ]
+    },
+    {
+      "id": "locked-before-maturity",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "outflows_before_inflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "20",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "50",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "50",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-02-29",
+            "maturityMultiplier": "1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [
+          {
+            "id": "holding",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "principalMinor": "80"
+          }
+        ],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "0"
+          }
+        ],
+        "proposals": [],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "20free+80locked cannotpay50onFeb29; gap30. MaturityMar2 permitslate50, finalwealth100-50=50; noearly-saleassumed.",
+      "checks": [
+        {
+          "path": "scenarios.0.firstUnmetObligation.gapMinor",
+          "expected": "30"
+        },
+        {
+          "path": "scenarios.0.closingAssetsMinor",
+          "expected": "50"
+        },
+        {
+          "path": "scenarios.0.feasible",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "same-day-receipts-first",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "20",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "50",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "50",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-02-29",
+            "maturityMultiplier": "1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [
+          {
+            "id": "holding",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "principalMinor": "80"
+          }
+        ],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "0"
+          }
+        ],
+        "proposals": [],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "20free+80same-daymaturity-50call=50; explicitreceipts-first meetsdeadline.",
+      "checks": [
+        {
+          "path": "scenarios.0.firstUnmetObligation",
+          "expected": null
+        },
+        {
+          "path": "scenarios.0.feasible",
+          "expected": true
+        },
+        {
+          "path": "scenarios.0.closingAssetsMinor",
+          "expected": "50"
+        }
+      ]
+    },
+    {
+      "id": "same-day-calls-first",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "outflows_before_inflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "20",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "50",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "50",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-02-29",
+            "maturityMultiplier": "1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [
+          {
+            "id": "holding",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "principalMinor": "80"
+          }
+        ],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "0"
+          }
+        ],
+        "proposals": [],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Beforematurity50callhas20 =>gap30. Receiptarriveslaterinthesameday; laterpaymentdoesnoterase misseddeadline.",
+      "checks": [
+        {
+          "path": "scenarios.0.firstUnmetObligation.gapMinor",
+          "expected": "30"
+        },
+        {
+          "path": "scenarios.0.closingAssetsMinor",
+          "expected": "50"
+        },
+        {
+          "path": "scenarios.0.feasible",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "reserve-unscheduled-commitment",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "100",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "20"
+          }
+        ],
+        "proposals": [
+          {
+            "id": "sweep-20",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "tradeDate": "2028-02-28",
+            "amountMinor": "20"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Unscheduled60reservedagainstfreecash. Sweep20 leaves80free-60reserve=20floor. 22maturity =>102assets and60uncalledstillreserved.",
+      "checks": [
+        {
+          "path": "acceptedProposalIds",
+          "expected": [
+            "sweep-20"
+          ]
+        },
+        {
+          "path": "scenarios.0.forecastCoverage.reservedForUnforecastCallsMinor",
+          "expected": "60"
+        },
+        {
+          "path": "scenarios.0.closingAssetsMinor",
+          "expected": "102"
+        }
+      ]
+    },
+    {
+      "id": "counterparty-cap-rejects",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "15"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "100",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "60",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "20"
+          }
+        ],
+        "proposals": [
+          {
+            "id": "sweep-20",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "tradeDate": "2028-02-28",
+            "amountMinor": "20"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Newmanagerprincipal20exceedscap15; proposedsubscriptionrejected,baselinecash40remains.",
+      "checks": [
+        {
+          "path": "acceptedProposalIds",
+          "expected": []
+        },
+        {
+          "path": "proposalDecisions.0.reasons.0.codes",
+          "expected": [
+            "COUNTERPARTY_LIMIT"
+          ]
+        },
+        {
+          "path": "scenarios.0.closingAssetsMinor",
+          "expected": "40"
+        }
+      ]
+    },
+    {
+      "id": "ineligible-instrument",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "100",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "60",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": false,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "20"
+          }
+        ],
+        "proposals": [
+          {
+            "id": "sweep-20",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "tradeDate": "2028-02-28",
+            "amountMinor": "20"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Eligibilityfalsepreventsproposalirrespectiveofyield; nofundsreserved.",
+      "checks": [
+        {
+          "path": "proposalDecisions.0.reasons.0.code",
+          "expected": "INELIGIBLE_INSTRUMENT"
+        },
+        {
+          "path": "scenarios.0.closingAssetsMinor",
+          "expected": "40"
+        }
+      ]
+    },
+    {
+      "id": "restricted-is-not-cash",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "0",
+            "openingRestrictedMinor": "100"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "60",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "0"
+          }
+        ],
+        "proposals": [],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Restricted100cannotpaycall60: gap60,assets100retained,payable60,uncalled0.",
+      "checks": [
+        {
+          "path": "scenarios.0.firstUnmetObligation.gapMinor",
+          "expected": "60"
+        },
+        {
+          "path": "scenarios.0.commitments.0.payableMinor",
+          "expected": "60"
+        },
+        {
+          "path": "scenarios.0.closingAssetsMinor",
+          "expected": "100"
+        }
+      ]
+    },
+    {
+      "id": "proposal-forecast-truncated",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "100",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "60",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-05",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "20"
+          }
+        ],
+        "proposals": [
+          {
+            "id": "sweep-20",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "tradeDate": "2028-02-28",
+            "amountMinor": "20"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Subscriptionmaturityafterforecastisnotfullyvalidated; rejectwithoutassumingfutureliquidity.",
+      "checks": [
+        {
+          "path": "proposalDecisions.0.reasons.0.code",
+          "expected": "PROPOSAL_OUTSIDE_FULL_MATURITY_FORECAST"
+        },
+        {
+          "path": "acceptedProposalIds",
+          "expected": []
+        }
+      ]
+    },
+    {
+      "id": "zero-cash-no-obligation",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "0",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [],
+        "calls": [],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "0"
+          }
+        ],
+        "proposals": [],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Zeroassets,zerocommitmentsandzerofloorreconcileexactlywithnoimpliedcapital.",
+      "checks": [
+        {
+          "path": "scenarios.0.closingAssetsMinor",
+          "expected": "0"
+        },
+        {
+          "path": "scenarios.0.feasible",
+          "expected": true
+        },
+        {
+          "path": "weightedScenarioShortfallShare",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "invalid-overcalled-commitment",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "100",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "61",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "20"
+          }
+        ],
+        "proposals": [
+          {
+            "id": "sweep-20",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "tradeDate": "2028-02-28",
+            "amountMinor": "20"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Opening uncalled commitment60 cannot support contractual calls61; reject before simulation.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "CALLS_EXCEED_COMMITMENT"
+        },
+        {
+          "path": "field",
+          "expected": "calls"
+        }
+      ]
+    },
+    {
+      "id": "invalid-calendar-date",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "100",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-30",
+            "amountMinor": "60",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "20"
+          }
+        ],
+        "proposals": [
+          {
+            "id": "sweep-20",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "tradeDate": "2028-02-28",
+            "amountMinor": "20"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "February30 is not an actual calendar date, including in a leap year.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INVALID_DATE"
+        },
+        {
+          "path": "field",
+          "expected": "dueDate"
+        }
+      ]
+    },
+    {
+      "id": "aggregate-money-overflow",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "9223372036854775807",
+            "openingRestrictedMinor": "1"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "60",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "20"
+          }
+        ],
+        "proposals": [
+          {
+            "id": "sweep-20",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "tradeDate": "2028-02-28",
+            "amountMinor": "20"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Each opening amount is valid individually; their sum exceeds signed64. Never silently widen a posted monetary total.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "AMOUNT_RANGE"
+        },
+        {
+          "path": "field",
+          "expected": "amountMinor"
+        }
+      ]
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-02-28",
+        "horizonEndExclusive": "2028-03-04",
+        "settlementOrder": "inflows_before_outflows",
+        "outagePolicy": "defer_receipts_keep_obligations",
+        "commitmentReservePolicy": "reserve_unscheduled_and_after_horizon_calls",
+        "proposalPolicy": "input_order_all_scenarios",
+        "counterparties": [
+          {
+            "id": "bank",
+            "maxExposureMinor": "10000"
+          },
+          {
+            "id": "manager",
+            "maxExposureMinor": "10000"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "cash",
+            "counterpartyId": "bank",
+            "openingFreeMinor": "100",
+            "openingRestrictedMinor": "0"
+          }
+        ],
+        "commitments": [
+          {
+            "id": "fund",
+            "uncalledMinor": "60",
+            "sourceId": "synthetic-contract-v1"
+          }
+        ],
+        "calls": [
+          {
+            "id": "call-a",
+            "commitmentId": "fund",
+            "accountId": "cash",
+            "dueDate": "2028-02-29",
+            "amountMinor": "60",
+            "sourceId": "call-notice-v1"
+          }
+        ],
+        "distributions": [],
+        "instruments": [
+          {
+            "id": "bill",
+            "counterpartyId": "manager",
+            "eligible": true,
+            "settlementLagDays": 0,
+            "maturityDate": "2028-03-02",
+            "maturityMultiplier": "1.1",
+            "minSubscriptionMinor": "1",
+            "maxSubscriptionMinor": "1000",
+            "sourceId": "fixed-payoff-contract-v1"
+          }
+        ],
+        "positions": [],
+        "cashFloors": [
+          {
+            "effectiveDate": "2028-02-28",
+            "minimumAvailableMinor": "20"
+          }
+        ],
+        "proposals": [
+          {
+            "id": "sweep-20",
+            "instrumentId": "bill",
+            "accountId": "cash",
+            "tradeDate": "2028-02-28",
+            "amountMinor": "20"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "supplied-base",
+            "ownerId": "treasury-analyst",
+            "sourceId": "deterministic-schedule-v1",
+            "effectiveDate": "2028-02-28",
+            "weight": "1",
+            "distributionMultiplier": "1",
+            "distributionDelayDays": 0,
+            "callDateOverrides": [],
+            "outages": []
+          }
+        ],
+        "requestedAssurance": "proof_required"
+      },
+      "reference": "No supported complete treasury relation exists; a proof-required attempt remains blocked.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ]
+    }
+  ]
+}
