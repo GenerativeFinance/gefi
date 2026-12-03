@@ -1,3 +1,40 @@
+# Session 01 review stack — 3 December 2026
+
+The current stack descends from main at `369df01607ce2999f76de5a0110eeaaae348578c`.
+GitHub PRs and issue evidence were published through the authorized CLI. The
+earlier publication record below describes the previous session.
+
+| Issue | Review branch | GitHub |
+|---|---|---|
+| #59 | `codex/s01/59-durable-persistence` | [PR #284](https://github.com/GenerativeFinance/gefi/pull/284) |
+| #58 and #61 | `codex/s01/58-canonical-authorization` | [PR #289](https://github.com/GenerativeFinance/gefi/pull/289) |
+| #63 | `codex/s01/63-signed-contributions` | [PR #294](https://github.com/GenerativeFinance/gefi/pull/294) |
+| #66 | `codex/s01/66-tool-validation` | [PR #295](https://github.com/GenerativeFinance/gefi/pull/295) |
+| #76 | `codex/s01/76-durable-acceptance` | [PR #296](https://github.com/GenerativeFinance/gefi/pull/296) |
+| #76 numeric verifier v2 | `codex/s01/76-verifier-v2-integration` | [PR #299](https://github.com/GenerativeFinance/gefi/pull/299) |
+| #64 | `codex/s01/64-durable-privacy-ledger` | [PR #305](https://github.com/GenerativeFinance/gefi/pull/305) |
+| #72 | `codex/s01/72-durable-manifests` | [PR #300](https://github.com/GenerativeFinance/gefi/pull/300) |
+| #73 | `codex/s01/73-durable-evidence` | [PR #301](https://github.com/GenerativeFinance/gefi/pull/301) |
+| #81 | `codex/s01/81-durable-model-versions` | [PR #302](https://github.com/GenerativeFinance/gefi/pull/302) |
+| #84 | `codex/s01/84-durable-jobs` | [PR #307](https://github.com/GenerativeFinance/gefi/pull/307) |
+
+Migration order is 0000–0002 (#59), 0003 (#58), 0004 (#63), 0005 (#66),
+0006 (#76), 0007–0008 (existing #83/#71), 0009 (native numeric verifier),
+0010 (#64), 0011 (#72), 0012 (#73), 0013 (#81), 0014 (#84).
+The two review bases preserve this ancestry and the accepted Session 02
+contracts. [Integrated verification](evidence/issue-84-durable-jobs.md) records
+exact source revisions, commands and outcomes.
+
+Production activation still requires the private Worker relay and live OAuth
+resources, authoritative project and dataset rights, a provisioned artifact
+service, genuine application-bound assurance, an approved privacy sampler,
+and an isolated worker with enforceable resource limits. Numeric receipts
+remain scoped to `numeric_statement_only` with `applicationBinding:not_proven`.
+The job supervisor must supply trusted worker stop confirmation and an owner
+ledger-to-job exposure resolver.
+
+---
+
 # Session 01 review stack — 1 December 2026
 
 All work is isolated. Original checkout `codex/issue-59-session-01` was preserved.
