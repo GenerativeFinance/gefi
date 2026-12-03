@@ -1,6 +1,7 @@
 import { createMemoryStore, memoryRepository, postgresRepository } from "@gefi/db";
 import type { BillingOptions } from "./billing.js";
 import type { GovernanceAdapter } from "./governance.js";
+import { createDurableGovernanceAdapter, type GovernanceEvidenceServices } from "./governance-evidence.js";
 import type { AcceptanceOptions } from "./acceptance.js";
 import type { ApiSecurity } from "./authorization.js";
 import { createGenuineVerifier, registerVerifierAdmissionBroker, type NumericVerifierOptions } from "./genuine-verifier.js";
@@ -12,7 +13,7 @@ export function createRuntime(
   env: NodeJS.ProcessEnv = process.env,
   security?: ApiSecurity,
   acceptance?: AcceptanceOptions,
-  governance?: GovernanceAdapter,
+  governance?: GovernanceAdapter | GovernanceEvidenceServices,
   billing?: BillingOptions,
   numericVerifier?: NumericVerifierOptions,
 ) {
@@ -39,7 +40,10 @@ export function createRuntime(
     ? postgresRepository(config.databaseUrl)
     : memoryRepository(createMemoryStore());
   const readiness = createReadiness(config, repository.kind, security?.mode === "authenticated" ? security.checkAvailability : undefined);
-  const app = createApp(repository, tenantId, security, acceptance, governance, billing, readiness.check);
+  const governanceAdapter = governance && "currentPolicy" in governance
+    ? createDurableGovernanceAdapter(governance)
+    : governance;
+  const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check);
   const verifier = numericVerifier && tenantId ? createGenuineVerifier(repository, tenantId, numericVerifier) : undefined;
   if (verifier) registerVerifierAdmissionBroker(app, verifier);
   return { config, repository, tenantId, readiness, app, verifier };
