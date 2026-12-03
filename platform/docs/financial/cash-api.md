@@ -66,7 +66,9 @@ both routes. The commit is atomic. A changed request under the same key returns
 ```
 
 A successful POST returns 200 and the same envelope as the authorized GET.
-Its fields are `runId`, `input`, `manifest`, `attempt`, `receipt`,
+The [complete response example](cash-run-response.example.json) and
+[exact artifact bytes](cash-run-artifact.example.json) come from the live
+PostgreSQL fixture. Its fields are `runId`, `input`, `manifest`, `attempt`, `receipt`,
 `evidenceId`, `wire`, `assurance`, `artifact` and `limitations`. The
 record binds the server-issued IDs and the current model version. The exact
 artifact includes the opening amount `"9007199254740993"`, static runway
