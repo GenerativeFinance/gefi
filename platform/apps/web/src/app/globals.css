@@ -10,3 +10,13 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
+
+/* All application-owned scroll surfaces inherit one operable baseline. */
+:root { --scroll-track:#0B0E1A; --scroll-thumb:#8890AC; --scroll-hover:#A3AAC2; --scroll-active:#B3AAFF; scrollbar-gutter:stable; }
+* { scrollbar-width:auto; scrollbar-color:var(--scroll-thumb) var(--scroll-track); }
+*::-webkit-scrollbar { width:12px; height:12px; }
+*::-webkit-scrollbar-track { background:var(--scroll-track); }
+*::-webkit-scrollbar-thumb { background:var(--scroll-thumb); border:3px solid var(--scroll-track); border-radius:8px; }
+*::-webkit-scrollbar-thumb:hover { background:var(--scroll-hover); }
+*::-webkit-scrollbar-thumb:active { background:var(--scroll-active); }
+@media(forced-colors:active) { * { scrollbar-color:auto; } }
