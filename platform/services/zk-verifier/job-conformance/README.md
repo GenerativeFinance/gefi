@@ -46,7 +46,9 @@ for public synthetic bytes; it does not activate private production release.
 The owner accountant adapter deliberately launches its child with a restricted
 environment; the hosted harness wraps the exact setup-python 3.11.14 interpreter
 to restore only its own shared-library directory, retaining the adapter's other
-environment restrictions.
+environment restrictions. It also resolves the pinned accountant checkout to an
+absolute path because the adapter sets that path as `PYTHONPATH` after changing
+the child working directory.
 
 Negative schedules use a feature-only bounded workload: verify the admitted
 proof, then repeatedly generate and verify actual native proofs under the same

@@ -128,7 +128,7 @@ try{
   const canceled=await finish(cancel);assert.equal(canceled.outcome.authorityFailure,'cancellation_requested');assert.equal(canceled.outcome.numericResult,null);
   const acceptedCancel=await expectedApi('cancel-job',{command:'acknowledge_cancel',fence:cancel.fence},200);assert.equal(acceptedCancel.stage,'canceled');
   add('genuine_cancellation_capacity_and_trusted_reap',{execution:canceled.execution,capacityRetainedUntilTrustedStop:true,nativeVerifiedBeforeCancellation:cancel.events.find((e:any)=>e.event==='native_observed').activity.nativeVerified});
-  const accountant=pythonReferenceAccountant({python:process.env.TEST_ACCOUNTANT_PYTHON!,accountantRoot:process.env.TEST_ACCOUNTANT_ROOT!,expectedSourceRevision:process.env.TEST_ACCOUNTANT_SOURCE_REVISION!});
+  const accountant=pythonReferenceAccountant({python:process.env.TEST_ACCOUNTANT_PYTHON!,accountantRoot:resolve(process.env.TEST_ACCOUNTANT_ROOT!),expectedSourceRevision:process.env.TEST_ACCOUNTANT_SOURCE_REVISION!});
   ledger=await seedSupervisedLedger(admin,repo,{organizationId:org,userId:user,subject,role:'owner',email:'worker@example.test'},accountant,'lease-job','lease-run');
   manifest=await buildManifest({...manifest.body,parameters:{...manifest.body.parameters,...ledger.parameters}});await runs.admit(manifest);
   await attempt('lease-a','lease-run',null);await jobs.admit(spec('lease-job','lease-run'));
