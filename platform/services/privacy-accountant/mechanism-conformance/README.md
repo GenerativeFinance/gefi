@@ -7,7 +7,7 @@ The supported accounting hypothesis is fixed public roster/dimensions/denominato
 Run with the existing locked accountant environment (CPython3.11/dp-accounting0.6.0), Node24 and tsx:
 
 ```sh
-python3.11 platform/services/privacy-accountant/mechanism-conformance/run.py --node /absolute/node --tsx /absolute/tsx/dist/cli.mjs --out /tmp/fresh-mechanism-audit
+python3.11 platform/services/privacy-accountant/mechanism-conformance/run.py --node /absolute/node --tsx /absolute/tsx/dist/loader.mjs --out /tmp/fresh-mechanism-audit
 ```
 
 Commit source before running. The output retains exact source hashes, tool versions, actual probe output, conditional epsilon and independent capability states. `productionRelease:blocked_sampler_unavailable` must remain. Session01 owns durable reservations/exposure/release; this audit performs no ledger writes or private disclosures. Identical retries, changed release identities and post-disclosure failures remain covered by the existing owner handoff corpus and durable ledger gates, not a new ledger here.

@@ -19,7 +19,7 @@ from gefi_privacy_accountant import (GaussianPolicy, Exposure, account,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--node', type=Path, required=True)
-    parser.add_argument('--tsx', type=Path, required=True, help='Existing tsx/dist/cli.mjs')
+    parser.add_argument('--tsx', type=Path, required=True, help='Existing tsx/dist/loader.mjs')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     root = Path(subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], cwd=HERE, text=True).strip())
@@ -27,7 +27,7 @@ def main():
     if subprocess.check_output(['git','status','--porcelain','--',str(HERE.relative_to(root))],cwd=root,text=True).strip():
         raise SystemExit('commit audit source before retaining evidence')
     args.out.mkdir(parents=True, exist_ok=False)
-    command = [str(args.node.resolve(strict=True)), str(args.tsx.resolve(strict=True)), str(HERE/'probe.mts')]
+    command = [str(args.node.resolve(strict=True)), '--import', str(args.tsx.resolve(strict=True)), str(HERE/'probe.mts')]
     probe = subprocess.run(command, cwd=root, capture_output=True, text=True, timeout=30)
     (args.out/'probe.stdout.json').write_text(probe.stdout)
     (args.out/'probe.stderr.txt').write_text(probe.stderr)
