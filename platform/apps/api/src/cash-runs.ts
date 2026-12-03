@@ -1,9 +1,10 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { CashRunRow, MemoryStore, Repository } from "@gefi/db";
+import type { CashReplayRow, CashRunRow, MemoryStore, Repository } from "@gefi/db";
 import { CONTRACT_VERSION } from "@gefi/schemas";
 import { authorize, bytesDigest, canonical, Digest, digest, Id, type Admission, type Scope } from "@gefi/schemas/domain/common";
 import { ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence";
 import { Attempt, buildManifest, DatasetBinding, OutputReceipt, verifyManifest } from "@gefi/schemas/domain/manifests";
+import type { ReplayBinding, ReplayReceipt } from "@gefi/schemas/domain/replay";
 import { ModelVersion } from "@gefi/schemas/domain/models";
 import { admitCashFlowArtifactV1, CashInputV1 } from "@gefi/schemas/financial-cash-v1";
 import { z } from "zod";
@@ -139,6 +140,30 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     return prior;
   }
 
+  function originalArtifact(state: MemoryStore, row: CashRunRow, receipt: OutputReceipt | null) {
+    if (!receipt) throw new AccessError(404, "cash_output_unavailable");
+    const artifact = state.artifacts.find(candidate => candidate.id === receipt.artifact.id);
+    if (!artifact || artifact.kind !== "cash_flow_v1" || artifact.organizationId !== tenant || artifact.modelId !== row.modelId ||
+      receipt.manifestId !== row.manifestId || receipt.runId !== row.id || receipt.scope.projectId !== row.projectId ||
+      scopedDomainId(row.projectId, receipt.attemptId) !== row.attemptId ||
+      artifact.mediaType !== receipt.artifact.mediaType || artifact.sha256 !== receipt.artifact.sha256 ||
+      sha256(artifact.content) !== receipt.artifact.sha256 || Buffer.byteLength(artifact.content) !== receipt.artifact.bytes) {
+      throw new Error("cash_artifact_integrity_failed");
+    }
+    return { content: artifact.content, receipt };
+  }
+
+  function replayView(state: MemoryStore, replay: CashReplayRow) {
+    if (!replay.completedAt && Date.now() - replay.createdAt.getTime() > 30_000) {
+      replay.result = { ...(replay.result as ReplayReceipt), status: "failed",
+        reason: "execution_outcome_unavailable" } satisfies ReplayReceipt;
+      replay.completedAt = new Date();
+    }
+    const attempt = Attempt.parse(state.runAttempts.find(row => row.id === replay.attemptId)?.attempt);
+    const output = replay.outputReceiptId ? OutputReceipt.parse(state.runOutputs.find(row => row.id === replay.outputReceiptId)?.receipt) : null;
+    return { replay: replay.result as ReplayReceipt, attempt, output, completedAt: replay.completedAt?.toISOString() ?? null };
+  }
+
   return {
     async execute(principal: Principal, key: string, raw: unknown) {
       if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required");
@@ -268,15 +293,158 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
       return tx(principal, async (state, actor, accessFor) => {
         const row = find(state, id);
         const { receipt } = await readRecord(state, actor, accessFor(row.projectId), row);
-        if (!receipt) throw new AccessError(404, "cash_output_unavailable");
-        const artifact = state.artifacts.find(candidate => candidate.id === receipt.artifact.id);
-        if (!artifact || artifact.kind !== "cash_flow_v1" || artifact.modelId !== row.modelId ||
-          artifact.mediaType !== receipt.artifact.mediaType || artifact.sha256 !== receipt.artifact.sha256 ||
-          sha256(artifact.content) !== receipt.artifact.sha256 || Buffer.byteLength(artifact.content) !== receipt.artifact.bytes) {
-          throw new Error("cash_artifact_integrity_failed");
-        }
-        return { content: artifact.content, sha256: receipt.artifact.sha256 };
+        const stored = originalArtifact(state, row, receipt);
+        return { content: stored.content, sha256: stored.receipt.artifact.sha256 };
       });
+    },
+    readHistorical(principal: Principal, id: string) {
+      return tx(principal, async (state, actor, accessFor) => {
+        const row = find(state, id);
+        const access = accessFor(row.projectId);
+        allowed(access, { tenantId: tenant, projectId: row.projectId }, "replay:read");
+        const original = await readRecord(state, actor, access, row);
+        const stored = originalArtifact(state, row, original.receipt);
+        return { mode: "retrieve_evidence" as const, executed: false, output: stored.receipt,
+          sourceRevision: original.manifest.body.sourceRevision, engine: original.manifest.body.engine,
+          artifactDigestVerified: true, artifact: original.artifact };
+      });
+    },
+    readReplay(principal: Principal, id: string, replayId: string) {
+      return tx(principal, async (state, actor, accessFor) => {
+        const row = find(state, id);
+        const access = accessFor(row.projectId);
+        allowed(access, { tenantId: tenant, projectId: row.projectId }, "replay:read");
+        await readRecord(state, actor, access, row);
+        const replay = state.cashReplays.find(item => item.id === replayId && item.originalRunId === id);
+        if (!replay) throw new AccessError(404, "cash_replay_not_found");
+        return replayView(state, replay);
+      });
+    },
+    async replay(principal: Principal, id: string, key: string, mode: ReplayReceipt["mode"]) {
+      if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required");
+      const start = await tx(principal, async (state, actor, accessFor) => {
+        const row = find(state, id);
+        const access = accessFor(row.projectId);
+        const scope = { tenantId: tenant, projectId: row.projectId };
+        allowed(access, scope, "replay:read", "replay:run", "runs:write");
+        const original = await readRecord(state, actor, access, row);
+        const originalOutput = originalArtifact(state, row, original.receipt).receipt;
+        const prior = state.cashReplays.find(item => item.createdBy === actor.userId && item.idempotencyKey === key);
+        if (prior) {
+          if (prior.originalRunId !== id || (prior.result as ReplayReceipt).mode !== mode) throw new Error("idempotency_conflict");
+          return { prior: replayView(state, prior) };
+        }
+        const { body } = original.manifest;
+        const createdAt = new Date();
+        const attempt = Attempt.parse({ id: randomUUID(), runId: original.attempt.runId,
+          manifestId: original.manifest.manifestId, parentAttemptId: original.attempt.id, createdAt: createdAt.toISOString() });
+        const attemptId = scopedDomainId(scope.projectId, attempt.id);
+        const replayId = randomUUID();
+        const binding: ReplayBinding = {
+          receiptId: originalOutput.id, manifestId: original.manifest.manifestId, originalAttemptId: original.attempt.id,
+          inputDigest: await bytesDigest(Buffer.from(canonical(original.input.input))),
+          contextDigest: await bytesDigest(Buffer.from(canonical({ scope, runId: original.attempt.runId,
+            attemptId: original.attempt.id, manifestId: original.manifest.manifestId }))),
+          settingsDigest: await digest("configuration", body.parameters),
+          providerId: body.engine.id, providerVersion: body.sourceRevision,
+          featureSnapshotDigest: body.datasets.length === 1 ? body.datasets[0].snapshotDigest : null,
+        };
+        const result: ReplayReceipt = { mode, status: "inconclusive", requestAttemptId: replayId,
+          originalReceiptId: originalOutput.id, originalAttemptId: original.attempt.id, newAttemptId: attempt.id,
+          manifestId: attempt.manifestId, engineDigest: null, inputMatch: null, outputMatch: null, outputDigest: null,
+          reason: "execution_in_progress", limitations: ["Replay measures computation and output equality only."] };
+        const record: CashReplayRow = { id: replayId, organizationId: tenant, projectId: scope.projectId,
+          originalRunId: id, attemptId, outputReceiptId: null, idempotencyKey: key, binding, result,
+          createdBy: actor.userId, createdAt, completedAt: null };
+        state.runAttempts.push({ projectId: scope.projectId, organizationId: tenant, id: attemptId, runId: attempt.runId,
+          manifestId: attempt.manifestId, parentAttemptId: row.attemptId, attempt, createdAt });
+        state.cashReplays.push(record);
+        const environmentMatches = body.sourceRevision === producer.sourceRevision && body.sourceDigest === producer.engineDigest &&
+          body.environmentDigest === producer.environmentDigest && canonical(body.engine) === canonical(engine);
+        return { original, originalOutput, scope, access, attempt, replayId, result, environmentMatches };
+      });
+      if ("prior" in start) return start.prior!;
+      const { original, originalOutput, scope, access, attempt, replayId } = start;
+      const result = start.result;
+      let content: string | undefined;
+      const inputDigest = await digest("cash-input-v1", original.input.input);
+      if (inputDigest !== original.manifest.body.parameters.inputDigest) {
+        Object.assign(result, { status: "failed", inputMatch: false, reason: "original_input_or_context_mismatch" });
+      } else if (original.manifest.body.datasets.length > 1) {
+        Object.assign(result, { status: "blocked", inputMatch: true, reason: "replay_feature_snapshot_binding_unavailable" });
+      } else if (!start.environmentMatches) {
+        Object.assign(result, { status: "blocked", inputMatch: true, reason: "exact_engine_environment_or_determinism_unavailable" });
+      } else {
+        const bindings = { scope, runId: attempt.runId, attemptId: mode === "exact_replay" ? original.attempt.id : attempt.id,
+          manifestId: attempt.manifestId, sourceRevision: producer.sourceRevision, engineDigest: producer.engineDigest,
+          environmentDigest: producer.environmentDigest };
+        Object.assign(result, { engineDigest: producer.engineDigest, inputMatch: true });
+        try {
+          const outcome = await producer.produce(original.input.input, bindings);
+          if ("reason" in outcome) throw new Error(outcome.reason);
+          const artifact = await admitCashFlowArtifactV1(outcome.artifact, access, { ...bindings, inputDigest });
+          if (artifact.runId !== bindings.runId || artifact.attemptId !== bindings.attemptId ||
+            canonical(artifact.scope) !== canonical(scope)) throw new Error("cash_replay_output_identity_mismatch");
+          const candidate = canonical(artifact);
+          if (Buffer.byteLength(candidate) > original.manifest.body.ceilings.artifactBytes) throw new Error("cash_artifact_limit");
+          const outputDigest = sha256(candidate);
+          if (mode === "approximate_rerun") {
+            Object.assign(result, { status: "inconclusive", outputDigest, reason: "new_attempt_no_exact_reproduction_claim" });
+            content = candidate;
+          } else {
+            const outputMatch = outputDigest === originalOutput.artifact.sha256;
+            Object.assign(result, { status: outputMatch ? "passed" : "failed", outputMatch, outputDigest,
+              reason: outputMatch ? "exact_output_digest_match" : "output_digest_mismatch" });
+            if (outputMatch) content = candidate;
+          }
+        } catch {
+          Object.assign(result, { status: "failed", reason: "runner_or_output_admission_failed" });
+        }
+      }
+      const committed = await repo.transaction(tenant, async state => {
+        const record = state.cashReplays.find(item => item.id === replayId)!;
+        const row = find(state, id);
+        try {
+          const actor = currentPrincipal(state, principal.subject, tenant);
+          if (actor.userId !== record.createdBy) throw new AccessError(403, "cash_identity_revoked");
+          const access = { tenantId: tenant, subjectId: actor.userId, ...options.resolveGrants(state, actor, scope.projectId) };
+          allowed(access, scope, "replay:read", "replay:run", "runs:write");
+          const current = await readRecord(state, actor, access, row);
+          const output = originalArtifact(state, row, current.receipt).receipt;
+          if (canonical(output) !== canonical(originalOutput)) throw new Error("cash_artifact_integrity_failed");
+        } catch (error) {
+          const denied = error instanceof AccessError && error.status === 403;
+          if (record.completedAt === null) {
+            record.result = { ...result, status: "blocked", outputMatch: null, outputDigest: null,
+              reason: denied ? "rerun_policy_denied" : "original_artifact_unavailable_or_corrupt" } satisfies ReplayReceipt;
+            record.completedAt = new Date();
+          }
+          return { denied, view: replayView(state, record) };
+        }
+        if (record.completedAt) return { view: replayView(state, record) };
+        const now = new Date();
+        if (content !== undefined) {
+          const artifact = mode === "exact_replay" ? originalOutput.artifact : {
+            id: randomUUID(), sha256: result.outputDigest!, bytes: Buffer.byteLength(content), mediaType: "application/json",
+          };
+          const receipt = OutputReceipt.parse({ id: randomUUID(), scope, runId: attempt.runId, attemptId: attempt.id,
+            manifestId: attempt.manifestId, modelVersionId: original.manifest.body.modelVersionId,
+            artifact, createdAt: now.toISOString() });
+          if (mode === "approximate_rerun") {
+            state.artifacts.push({ id: artifact.id, organizationId: tenant, modelId: row.modelId,
+              modelVersion: original.input.modelVersion, kind: "cash_flow_v1", content, sha256: artifact.sha256,
+              mediaType: artifact.mediaType, createdBy: record.createdBy, createdAt: now });
+          }
+          record.outputReceiptId = scopedDomainId(scope.projectId, receipt.id);
+          state.runOutputs.push({ id: record.outputReceiptId, organizationId: tenant, projectId: scope.projectId,
+            manifestId: attempt.manifestId, runId: attempt.runId, attemptId: record.attemptId, receipt, createdAt: now });
+        }
+        record.result = result;
+        record.completedAt = now;
+        return { view: replayView(state, record) };
+      });
+      if (committed.denied) throw new AccessError(403, "rerun_policy_denied");
+      return committed.view;
     },
     discover(principal: Principal, projectId: string) {
       return tx(principal, async (state, actor, accessFor) => {

@@ -526,6 +526,25 @@ export const domainCashRuns = pgTable("domain_cash_runs", {
   foreignKey({ name: "domain_cash_version", columns: [table.organizationId, table.registryVersionId], foreignColumns: [domainModelVersions.organizationId, domainModelVersions.id] }),
 ]);
 
+export const domainCashReplays = pgTable("domain_cash_replays", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  originalRunId: uuid("original_run_id").notNull().references(() => domainCashRuns.id),
+  attemptId: text("attempt_id").notNull(),
+  outputReceiptId: text("output_receipt_id"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  binding: jsonb("binding").notNull(),
+  result: jsonb("result").notNull(),
+  createdBy: uuid("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+}, table => [
+  unique("domain_cash_replay_idempotency").on(table.organizationId, table.createdBy, table.idempotencyKey),
+  foreignKey({ name: "domain_cash_replay_attempt", columns: [table.organizationId, table.attemptId], foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.id] }),
+  foreignKey({ name: "domain_cash_replay_output", columns: [table.organizationId, table.outputReceiptId], foreignColumns: [domainRunOutputs.organizationId, domainRunOutputs.id] }),
+]);
+
 const datasetScope = () => ({
   id: text("id").notNull(),
   organizationId: uuid("organization_id").notNull().references(() => organizations.id),
