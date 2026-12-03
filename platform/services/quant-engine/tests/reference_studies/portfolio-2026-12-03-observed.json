@@ -1,0 +1,2145 @@
+{
+  "profile": "portfolio-2026-12-03",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "9a8e23544e545090f47952d98302a3b605a827cd",
+  "sourceTreeSha256": "556c043da88e1932940a7c2f3f662d95309461976fba5c8193923d3a44a9bedd",
+  "experimentStatus": "not_run",
+  "python": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "os": "macOS-26.5.2-arm64-arm-64bit",
+  "inputSha256": "8b1cb4b96d90d23da52422d462c4a215e140dfe65a5e95dcf747d524aac5a2ab",
+  "moduleSha256": "129680e6fb75180270c2426a5394f5647df3b2ef79d624240dd97366b0bb01e3",
+  "command": [
+    "/Users/guillaumelauzier/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-115/platform/services/quant-engine/tests",
+    "-p",
+    "test_portfolio_optimiser.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 8,
+  "logSha256": "b60e43a1788ff43681e87eaea5f573bf19e514af6bf593a989bfa9177be71932",
+  "cases": [
+    {
+      "id": "two_asset",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "1300",
+        "objective": "minimum_variance",
+        "riskAversion": "2",
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Differentiate .04w^2+.09(1-w)^2: .26w=.18; w=9/13, variance9/325.",
+      "checks": [
+        {
+          "path": "weights.0.weight",
+          "expected": {
+            "numerator": "9",
+            "denominator": "13"
+          }
+        },
+        {
+          "path": "variance",
+          "expected": {
+            "numerator": "9",
+            "denominator": "325"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M02",
+        "modelVersion": "portfolio-optimiser-1.0.0",
+        "configurationSha256": "29cabe4a702f21b3b061cf29c414220c1914a1670df7a2ea39a27f8316b57f88",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "period": {
+          "start": "2026-01-01",
+          "endExclusive": "2026-02-01",
+          "returnType": "simple"
+        },
+        "solver": "exact_rational_active_faces_max4",
+        "psdTolerance": "0",
+        "symmetryTolerance": "0",
+        "regularization": "0",
+        "objectiveKind": "minimum_variance",
+        "feasibleCandidatesEvaluated": 5,
+        "weightTiePolicy": "lexicographically_smallest_enumerated_optimum",
+        "exposurePolicy": "continuous_rational_minor_units_not_executable_lots",
+        "computationStatus": "optimal",
+        "objective": {
+          "numerator": "9",
+          "denominator": "325"
+        },
+        "weights": [
+          {
+            "assetId": "a",
+            "weight": {
+              "numerator": "9",
+              "denominator": "13"
+            },
+            "exposureMinor": {
+              "numerator": "900",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "b",
+            "weight": {
+              "numerator": "4",
+              "denominator": "13"
+            },
+            "exposureMinor": {
+              "numerator": "400",
+              "denominator": "1"
+            }
+          }
+        ],
+        "expectedReturn": {
+          "numerator": "17",
+          "denominator": "130"
+        },
+        "variance": {
+          "numerator": "9",
+          "denominator": "325"
+        },
+        "effectiveVariance": {
+          "numerator": "9",
+          "denominator": "325"
+        },
+        "volatility": 0.16641005886756874,
+        "budgetResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "constraintReport": [
+          {
+            "id": "lower:a",
+            "lhs": {
+              "numerator": "-9",
+              "denominator": "13"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "9",
+              "denominator": "13"
+            },
+            "binding": false
+          },
+          {
+            "id": "lower:b",
+            "lhs": {
+              "numerator": "-4",
+              "denominator": "13"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "4",
+              "denominator": "13"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:a",
+            "lhs": {
+              "numerator": "9",
+              "denominator": "13"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "4",
+              "denominator": "13"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:b",
+            "lhs": {
+              "numerator": "4",
+              "denominator": "13"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "9",
+              "denominator": "13"
+            },
+            "binding": false
+          }
+        ],
+        "oneWayTurnover": null
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "mean_variance",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "1300",
+        "objective": "mean_variance",
+        "riskAversion": "2",
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Differentiate variance-(.1w+.2(1-w)): .26w=.08; objective=-159/1300.",
+      "checks": [
+        {
+          "path": "weights.0.weight",
+          "expected": {
+            "numerator": "4",
+            "denominator": "13"
+          }
+        },
+        {
+          "path": "objective",
+          "expected": {
+            "numerator": "-159",
+            "denominator": "1300"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M02",
+        "modelVersion": "portfolio-optimiser-1.0.0",
+        "configurationSha256": "90f863958b58da0b1eefe3ff5b509cd4b093d00fb965bf5442b39c5252f6f08f",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "period": {
+          "start": "2026-01-01",
+          "endExclusive": "2026-02-01",
+          "returnType": "simple"
+        },
+        "solver": "exact_rational_active_faces_max4",
+        "psdTolerance": "0",
+        "symmetryTolerance": "0",
+        "regularization": "0",
+        "objectiveKind": "mean_variance",
+        "feasibleCandidatesEvaluated": 5,
+        "weightTiePolicy": "lexicographically_smallest_enumerated_optimum",
+        "exposurePolicy": "continuous_rational_minor_units_not_executable_lots",
+        "computationStatus": "optimal",
+        "objective": {
+          "numerator": "-159",
+          "denominator": "1300"
+        },
+        "weights": [
+          {
+            "assetId": "a",
+            "weight": {
+              "numerator": "4",
+              "denominator": "13"
+            },
+            "exposureMinor": {
+              "numerator": "400",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "b",
+            "weight": {
+              "numerator": "9",
+              "denominator": "13"
+            },
+            "exposureMinor": {
+              "numerator": "900",
+              "denominator": "1"
+            }
+          }
+        ],
+        "expectedReturn": {
+          "numerator": "11",
+          "denominator": "65"
+        },
+        "variance": {
+          "numerator": "61",
+          "denominator": "1300"
+        },
+        "effectiveVariance": {
+          "numerator": "61",
+          "denominator": "1300"
+        },
+        "volatility": 0.21661735138967267,
+        "budgetResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "constraintReport": [
+          {
+            "id": "lower:a",
+            "lhs": {
+              "numerator": "-4",
+              "denominator": "13"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "4",
+              "denominator": "13"
+            },
+            "binding": false
+          },
+          {
+            "id": "lower:b",
+            "lhs": {
+              "numerator": "-9",
+              "denominator": "13"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "9",
+              "denominator": "13"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:a",
+            "lhs": {
+              "numerator": "4",
+              "denominator": "13"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "9",
+              "denominator": "13"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:b",
+            "lhs": {
+              "numerator": "9",
+              "denominator": "13"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "4",
+              "denominator": "13"
+            },
+            "binding": false
+          }
+        ],
+        "oneWayTurnover": null
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "upper",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "1300",
+        "objective": "minimum_variance",
+        "riskAversion": "2",
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "0.6",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Convex objective decreases until9/13; supported cap binds at3/5. Zero turnover fixes1/2.",
+      "checks": [
+        {
+          "path": "weights.0.weight",
+          "expected": {
+            "numerator": "3",
+            "denominator": "5"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M02",
+        "modelVersion": "portfolio-optimiser-1.0.0",
+        "configurationSha256": "fc3e1fed7788b76b46568f7885bddf946ddb44e9b67b58af99cc92316911526a",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "period": {
+          "start": "2026-01-01",
+          "endExclusive": "2026-02-01",
+          "returnType": "simple"
+        },
+        "solver": "exact_rational_active_faces_max4",
+        "psdTolerance": "0",
+        "symmetryTolerance": "0",
+        "regularization": "0",
+        "objectiveKind": "minimum_variance",
+        "feasibleCandidatesEvaluated": 3,
+        "weightTiePolicy": "lexicographically_smallest_enumerated_optimum",
+        "exposurePolicy": "continuous_rational_minor_units_not_executable_lots",
+        "computationStatus": "optimal",
+        "objective": {
+          "numerator": "18",
+          "denominator": "625"
+        },
+        "weights": [
+          {
+            "assetId": "a",
+            "weight": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "exposureMinor": {
+              "numerator": "780",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "b",
+            "weight": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "exposureMinor": {
+              "numerator": "520",
+              "denominator": "1"
+            }
+          }
+        ],
+        "expectedReturn": {
+          "numerator": "7",
+          "denominator": "50"
+        },
+        "variance": {
+          "numerator": "18",
+          "denominator": "625"
+        },
+        "effectiveVariance": {
+          "numerator": "18",
+          "denominator": "625"
+        },
+        "volatility": 0.16970562748477142,
+        "budgetResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "constraintReport": [
+          {
+            "id": "lower:a",
+            "lhs": {
+              "numerator": "-3",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "binding": false
+          },
+          {
+            "id": "lower:b",
+            "lhs": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:a",
+            "lhs": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "slack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "binding": true
+          },
+          {
+            "id": "upper:b",
+            "lhs": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "binding": false
+          }
+        ],
+        "oneWayTurnover": null
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "group",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "1300",
+        "objective": "minimum_variance",
+        "riskAversion": "2",
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [
+            {
+              "id": "sector",
+              "assetIds": [
+                "a"
+              ],
+              "maxWeight": "0.6"
+            }
+          ],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Convex objective decreases until9/13; supported cap binds at3/5. Zero turnover fixes1/2.",
+      "checks": [
+        {
+          "path": "weights.0.weight",
+          "expected": {
+            "numerator": "3",
+            "denominator": "5"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M02",
+        "modelVersion": "portfolio-optimiser-1.0.0",
+        "configurationSha256": "0e4096143a9e5b182f1bfafb053789d7bfa978dd4a1e1cffabae218c5ebf9cbf",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "period": {
+          "start": "2026-01-01",
+          "endExclusive": "2026-02-01",
+          "returnType": "simple"
+        },
+        "solver": "exact_rational_active_faces_max4",
+        "psdTolerance": "0",
+        "symmetryTolerance": "0",
+        "regularization": "0",
+        "objectiveKind": "minimum_variance",
+        "feasibleCandidatesEvaluated": 3,
+        "weightTiePolicy": "lexicographically_smallest_enumerated_optimum",
+        "exposurePolicy": "continuous_rational_minor_units_not_executable_lots",
+        "computationStatus": "optimal",
+        "objective": {
+          "numerator": "18",
+          "denominator": "625"
+        },
+        "weights": [
+          {
+            "assetId": "a",
+            "weight": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "exposureMinor": {
+              "numerator": "780",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "b",
+            "weight": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "exposureMinor": {
+              "numerator": "520",
+              "denominator": "1"
+            }
+          }
+        ],
+        "expectedReturn": {
+          "numerator": "7",
+          "denominator": "50"
+        },
+        "variance": {
+          "numerator": "18",
+          "denominator": "625"
+        },
+        "effectiveVariance": {
+          "numerator": "18",
+          "denominator": "625"
+        },
+        "volatility": 0.16970562748477142,
+        "budgetResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "constraintReport": [
+          {
+            "id": "lower:a",
+            "lhs": {
+              "numerator": "-3",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "binding": false
+          },
+          {
+            "id": "lower:b",
+            "lhs": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:a",
+            "lhs": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:b",
+            "lhs": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "binding": false
+          },
+          {
+            "id": "group:sector",
+            "lhs": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "slack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "binding": true
+          }
+        ],
+        "oneWayTurnover": null
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "turnover",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "1300",
+        "objective": "minimum_variance",
+        "riskAversion": "2",
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": [
+            "0.5",
+            "0.5"
+          ],
+          "maxTurnover": "0.1"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Convex objective decreases until9/13; supported cap binds at3/5. Zero turnover fixes1/2.",
+      "checks": [
+        {
+          "path": "weights.0.weight",
+          "expected": {
+            "numerator": "3",
+            "denominator": "5"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M02",
+        "modelVersion": "portfolio-optimiser-1.0.0",
+        "configurationSha256": "2eccb6acda4dd79631138d021a235e7618b70289768e5ad7e97093b9aecb2a56",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "period": {
+          "start": "2026-01-01",
+          "endExclusive": "2026-02-01",
+          "returnType": "simple"
+        },
+        "solver": "exact_rational_active_faces_max4",
+        "psdTolerance": "0",
+        "symmetryTolerance": "0",
+        "regularization": "0",
+        "objectiveKind": "minimum_variance",
+        "feasibleCandidatesEvaluated": 2,
+        "weightTiePolicy": "lexicographically_smallest_enumerated_optimum",
+        "exposurePolicy": "continuous_rational_minor_units_not_executable_lots",
+        "computationStatus": "optimal",
+        "objective": {
+          "numerator": "18",
+          "denominator": "625"
+        },
+        "weights": [
+          {
+            "assetId": "a",
+            "weight": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "exposureMinor": {
+              "numerator": "780",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "b",
+            "weight": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "exposureMinor": {
+              "numerator": "520",
+              "denominator": "1"
+            }
+          }
+        ],
+        "expectedReturn": {
+          "numerator": "7",
+          "denominator": "50"
+        },
+        "variance": {
+          "numerator": "18",
+          "denominator": "625"
+        },
+        "effectiveVariance": {
+          "numerator": "18",
+          "denominator": "625"
+        },
+        "volatility": 0.16970562748477142,
+        "budgetResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "constraintReport": [
+          {
+            "id": "lower:a",
+            "lhs": {
+              "numerator": "-3",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "binding": false
+          },
+          {
+            "id": "lower:b",
+            "lhs": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:a",
+            "lhs": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:b",
+            "lhs": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "binding": false
+          },
+          {
+            "id": "turnover:--",
+            "lhs": {
+              "numerator": "-1",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "-4",
+              "denominator": "5"
+            },
+            "slack": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "binding": false
+          },
+          {
+            "id": "turnover:-+",
+            "lhs": {
+              "numerator": "-1",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "slack": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "binding": false
+          },
+          {
+            "id": "turnover:+-",
+            "lhs": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "slack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "binding": true
+          },
+          {
+            "id": "turnover:++",
+            "lhs": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "6",
+              "denominator": "5"
+            },
+            "slack": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "binding": false
+          }
+        ],
+        "oneWayTurnover": {
+          "numerator": "1",
+          "denominator": "10"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "zero_turnover",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "1300",
+        "objective": "minimum_variance",
+        "riskAversion": "2",
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": [
+            "0.5",
+            "0.5"
+          ],
+          "maxTurnover": "0"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Convex objective decreases until9/13; supported cap binds at3/5. Zero turnover fixes1/2.",
+      "checks": [
+        {
+          "path": "weights.0.weight",
+          "expected": {
+            "numerator": "1",
+            "denominator": "2"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M02",
+        "modelVersion": "portfolio-optimiser-1.0.0",
+        "configurationSha256": "d762e5679e6f8e4158f06ee4172db9c0a9bc29a95f78d0bfc7350336bb7bde39",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "period": {
+          "start": "2026-01-01",
+          "endExclusive": "2026-02-01",
+          "returnType": "simple"
+        },
+        "solver": "exact_rational_active_faces_max4",
+        "psdTolerance": "0",
+        "symmetryTolerance": "0",
+        "regularization": "0",
+        "objectiveKind": "minimum_variance",
+        "feasibleCandidatesEvaluated": 2,
+        "weightTiePolicy": "lexicographically_smallest_enumerated_optimum",
+        "exposurePolicy": "continuous_rational_minor_units_not_executable_lots",
+        "computationStatus": "optimal",
+        "objective": {
+          "numerator": "13",
+          "denominator": "400"
+        },
+        "weights": [
+          {
+            "assetId": "a",
+            "weight": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "exposureMinor": {
+              "numerator": "650",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "b",
+            "weight": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "exposureMinor": {
+              "numerator": "650",
+              "denominator": "1"
+            }
+          }
+        ],
+        "expectedReturn": {
+          "numerator": "3",
+          "denominator": "20"
+        },
+        "variance": {
+          "numerator": "13",
+          "denominator": "400"
+        },
+        "effectiveVariance": {
+          "numerator": "13",
+          "denominator": "400"
+        },
+        "volatility": 0.18027756377319948,
+        "budgetResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "constraintReport": [
+          {
+            "id": "lower:a",
+            "lhs": {
+              "numerator": "-1",
+              "denominator": "2"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "binding": false
+          },
+          {
+            "id": "lower:b",
+            "lhs": {
+              "numerator": "-1",
+              "denominator": "2"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:a",
+            "lhs": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:b",
+            "lhs": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "binding": false
+          },
+          {
+            "id": "turnover:--",
+            "lhs": {
+              "numerator": "-1",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "-1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "binding": true
+          },
+          {
+            "id": "turnover:-+",
+            "lhs": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "binding": true
+          },
+          {
+            "id": "turnover:+-",
+            "lhs": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "binding": true
+          },
+          {
+            "id": "turnover:++",
+            "lhs": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "binding": true
+          }
+        ],
+        "oneWayTurnover": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "singular",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0.04"
+            ],
+            [
+              "0.04",
+              "0.04"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "1300",
+        "objective": "minimum_variance",
+        "riskAversion": "2",
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "All fully invested weights have variance1/25; declared lexicographic boundary tie.",
+      "checks": [
+        {
+          "path": "variance",
+          "expected": {
+            "numerator": "1",
+            "denominator": "25"
+          }
+        },
+        {
+          "path": "weights.0.weight",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M02",
+        "modelVersion": "portfolio-optimiser-1.0.0",
+        "configurationSha256": "f83e6142182fbaa88c1cac8b23f530f546fabb7178656fa2bb29850096da91be",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "period": {
+          "start": "2026-01-01",
+          "endExclusive": "2026-02-01",
+          "returnType": "simple"
+        },
+        "solver": "exact_rational_active_faces_max4",
+        "psdTolerance": "0",
+        "symmetryTolerance": "0",
+        "regularization": "0",
+        "objectiveKind": "minimum_variance",
+        "feasibleCandidatesEvaluated": 4,
+        "weightTiePolicy": "lexicographically_smallest_enumerated_optimum",
+        "exposurePolicy": "continuous_rational_minor_units_not_executable_lots",
+        "computationStatus": "optimal",
+        "objective": {
+          "numerator": "1",
+          "denominator": "25"
+        },
+        "weights": [
+          {
+            "assetId": "a",
+            "weight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "exposureMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "b",
+            "weight": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "exposureMinor": {
+              "numerator": "1300",
+              "denominator": "1"
+            }
+          }
+        ],
+        "expectedReturn": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "variance": {
+          "numerator": "1",
+          "denominator": "25"
+        },
+        "effectiveVariance": {
+          "numerator": "1",
+          "denominator": "25"
+        },
+        "volatility": 0.2,
+        "budgetResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "constraintReport": [
+          {
+            "id": "lower:a",
+            "lhs": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "binding": true
+          },
+          {
+            "id": "lower:b",
+            "lhs": {
+              "numerator": "-1",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:a",
+            "lhs": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:b",
+            "lhs": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "binding": true
+          }
+        ],
+        "oneWayTurnover": null
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "zero_risk",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "1300",
+        "objective": "minimum_variance",
+        "riskAversion": "2",
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Identically zero quadratic form.",
+      "checks": [
+        {
+          "path": "variance",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "volatility",
+          "expected": 0
+        }
+      ],
+      "observed": {
+        "model": "GF-M02",
+        "modelVersion": "portfolio-optimiser-1.0.0",
+        "configurationSha256": "1ccf878c422489b67c9bf116c2fb2a73ec06254084fa6fcfb3fdae04d86224e2",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "period": {
+          "start": "2026-01-01",
+          "endExclusive": "2026-02-01",
+          "returnType": "simple"
+        },
+        "solver": "exact_rational_active_faces_max4",
+        "psdTolerance": "0",
+        "symmetryTolerance": "0",
+        "regularization": "0",
+        "objectiveKind": "minimum_variance",
+        "feasibleCandidatesEvaluated": 4,
+        "weightTiePolicy": "lexicographically_smallest_enumerated_optimum",
+        "exposurePolicy": "continuous_rational_minor_units_not_executable_lots",
+        "computationStatus": "optimal",
+        "objective": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "weights": [
+          {
+            "assetId": "a",
+            "weight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "exposureMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "b",
+            "weight": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "exposureMinor": {
+              "numerator": "1300",
+              "denominator": "1"
+            }
+          }
+        ],
+        "expectedReturn": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "variance": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "effectiveVariance": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "volatility": 0.0,
+        "budgetResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "constraintReport": [
+          {
+            "id": "lower:a",
+            "lhs": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "binding": true
+          },
+          {
+            "id": "lower:b",
+            "lhs": {
+              "numerator": "-1",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:a",
+            "lhs": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:b",
+            "lhs": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "binding": true
+          }
+        ],
+        "oneWayTurnover": null
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "infeasible_budget",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "1300",
+        "objective": "minimum_variance",
+        "riskAversion": "2",
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "0.4",
+            "0.4"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Maximum sum0.8 cannot meet budget1.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "infeasible"
+        },
+        {
+          "path": "weights",
+          "expected": null
+        }
+      ],
+      "observed": {
+        "model": "GF-M02",
+        "modelVersion": "portfolio-optimiser-1.0.0",
+        "configurationSha256": "faf022508495e42d1b0b4c25f1c19f46bd5a7ad5c007c517ab194b90e51f4c32",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "period": {
+          "start": "2026-01-01",
+          "endExclusive": "2026-02-01",
+          "returnType": "simple"
+        },
+        "solver": "exact_rational_active_faces_max4",
+        "psdTolerance": "0",
+        "symmetryTolerance": "0",
+        "regularization": "0",
+        "objectiveKind": "minimum_variance",
+        "feasibleCandidatesEvaluated": 0,
+        "weightTiePolicy": "lexicographically_smallest_enumerated_optimum",
+        "exposurePolicy": "continuous_rational_minor_units_not_executable_lots",
+        "computationStatus": "infeasible",
+        "weights": null,
+        "objective": null,
+        "constraintReport": null,
+        "reason": "no_feasible_vertex_or_stationary_face"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof_blocked",
+      "input": {
+        "market": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-01-01",
+          "period": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "covarianceAsOfDate": "2025-12-31",
+          "covariancePeriod": {
+            "start": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "returnType": "simple"
+          },
+          "returnUnit": "decimal_return",
+          "covarianceUnit": "decimal_return_squared",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "covarianceSourceId": "supplied-cov-v1",
+          "ridge": "0"
+        },
+        "capitalMinor": "1300",
+        "objective": "minimum_variance",
+        "riskAversion": "2",
+        "limits": {
+          "lower": [
+            "0",
+            "0"
+          ],
+          "upper": [
+            "1",
+            "1"
+          ],
+          "groups": [],
+          "currentWeights": null,
+          "maxTurnover": null
+        },
+        "requestedAssurance": "proof_required"
+      },
+      "reference": "Complete optimiser relation is unsupported.",
+      "checks": [
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "observed": {
+        "model": "GF-M02",
+        "modelVersion": "portfolio-optimiser-1.0.0",
+        "configurationSha256": "1ab1b2ce14d957df099398b06c50f5529edaa85adc679b25b121df00215a8f28",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}
