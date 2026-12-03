@@ -54,3 +54,33 @@ a serialized manifest. Parse attempts and receipts with `Attempt` and
 admitted IDs and lifecycle state from Session 01's API. A receipt shows byte
 identity and run binding. Experiment and proof states come from their own
 accepted evidence.
+
+## #73 experiment acceptance
+
+evidence.ts composes the existing v1 EvidenceSchema with internal immutable plan,
+attempt, criteria, observation/unit/uncertainty and artifact-receipt requirements.
+No passed result is admitted on exit code alone. Missing evidence, zero/skipped
+required suites, stale identities, forged assurance and contradictory outcomes are
+rejected. Failed/inconclusive retries remain visible; producer review is unreviewed.
+The reference repository is not a durable endpoint. Session 01 supplies atomic
+storage, verified Admission, policy-approved export and trusted Session 04 proof /
+privacy receipts. `ci/domain-evidence.mts` executes real synthetic domain tests and
+writes an ignored, redacted sample export; it does not run any GF catalogue model.
+
+The [v1 evidence fixture](examples/experiment-evidence.v1.json) gives
+Session 01 and Session 05 a serialized plan and its `not_run` result. The
+manifest is in the run fixture above. Parse with `ExperimentPlan` and
+`ExperimentResult` from `@gefi/schemas/domain/evidence`. This example has no
+attempt, metric, timestamp, receipt, or assurance success.
+
+## #85 dataset metadata and rights
+
+datasets.ts provides immutable snapshots/corrections, event-vs-availability-time
+checks, units, provider identity and independent training/evaluation/synthetic/
+derived/redistribution rights. Current policy versions govern new work; revocation
+and expiry return explicit quarantine/delete/review handling for existing outputs.
+Participant-local raw records are denied egress even if a policy lists that output.
+Metadata/commitments/quality declarations never prove data truth or lawful rights.
+Session 01 must persist versioned metadata, authorize verified providers and enforce
+current rights at job admission and publication; participant agents keep raw data
+and witnesses local. No DB/schema/route composition changes are included here.
