@@ -53,3 +53,29 @@ run registry; supply an authorized deployment adapter and reconcile confirmed
 deployment/retirement/rollback outcomes. No external deployment is invoked here.
 The tests inject synthetic trusted observations to exercise the domain transitions;
 they do not establish genuine proof, evaluation quality or live release readiness.
+
+## Durable review evidence
+
+Production composition can supply `GovernanceEvidenceServices` to
+`createRuntime`. The service resolves the current actor's project and intended
+use, dataset snapshot rights, selected manifest and evaluation plan, research
+or paper environments, and current policy and monitoring digests. The durable
+adapter loads the stored manifest, typed registry version, output receipt,
+actual authorized artifact bytes, evaluation plan and latest outcome from the
+same tenant transaction. It checks the frozen identity and criteria against
+that outcome. The review scope hash binds these observations. Evidence
+replacement makes earlier decisions stale while preserving their history.
+Revoked access denies both the review and its artifact retrieval.
+
+Independent proof approval requires a trusted verifier outcome for the full
+workload and distinct, stored bytes bound to the same admitted attempt. The
+genuine v2 numeric-only verifier cannot satisfy this requirement. The operator
+must supply the independently authorized proof source to enable approval.
+Missing evidence leaves the release gate blocked. An approved release
+authorization still returns `executionState: "not_executed"`.
+
+The PostgreSQL tests use an explicitly seeded independent proof receipt and
+trusted fixture outcome to exercise the approval path. They also exercise
+numeric-only evidence, an independent proof failure, missing evaluation,
+policy revocation, reviewer separation, stale evidence and immutable
+decision history. No deployment is performed.

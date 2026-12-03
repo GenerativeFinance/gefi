@@ -2,6 +2,7 @@ import type { CashRunOptions } from "./cash-runs.js";
 import { createMemoryStore, memoryRepository, postgresRepository } from "@gefi/db";
 import type { BillingOptions } from "./billing.js";
 import type { GovernanceAdapter } from "./governance.js";
+import { createDurableGovernanceAdapter, type GovernanceEvidenceServices } from "./governance-evidence.js";
 import type { AcceptanceOptions } from "./acceptance.js";
 import type { ApiSecurity } from "./authorization.js";
 import { createGenuineVerifier, registerVerifierAdmissionBroker, type NumericVerifierOptions } from "./genuine-verifier.js";
@@ -13,7 +14,7 @@ export function createRuntime(
   env: NodeJS.ProcessEnv = process.env,
   security?: ApiSecurity,
   acceptance?: AcceptanceOptions,
-  governance?: GovernanceAdapter,
+  governance?: GovernanceAdapter | GovernanceEvidenceServices,
   billing?: BillingOptions,
   numericVerifier?: NumericVerifierOptions,
   cash?: CashRunOptions,
@@ -42,7 +43,10 @@ export function createRuntime(
     : memoryRepository(createMemoryStore());
   const readiness = createReadiness(config, repository.kind, security?.mode === "authenticated" ? security.checkAvailability : undefined);
   if (cash && repository.kind !== "postgres") throw new Error("Exact cash requires authenticated PostgreSQL");
-  const app = createApp(repository, tenantId, security, acceptance, governance, billing, readiness.check, cash);
+  const governanceAdapter = governance && "currentPolicy" in governance
+    ? createDurableGovernanceAdapter(governance)
+    : governance;
+  const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash);
   const verifier = numericVerifier && tenantId ? createGenuineVerifier(repository, tenantId, numericVerifier) : undefined;
   if (verifier) registerVerifierAdmissionBroker(app, verifier);
   return { config, repository, tenantId, readiness, app, verifier };
