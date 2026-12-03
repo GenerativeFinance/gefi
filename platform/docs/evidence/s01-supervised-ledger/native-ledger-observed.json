@@ -1,0 +1,90 @@
+{
+  "status": "passed",
+  "sourceRevision": "65f879d0c08441697123ab131e816decd94b20a4",
+  "ownerSourceRevision": "45a1bc39396675f400ac6063d3a1e5701a42f55c",
+  "runtime": {
+    "node": "24.22.3",
+    "postgres": "17.12 (Debian 17.12-1.pgdg13+1)"
+  },
+  "conditionalLedger": {
+    "releaseId": "e40bb948-5d3b-4d26-8157-0f373f091906",
+    "possibleExposures": 1,
+    "events": [
+      {
+        "kind": "release.reserved"
+      },
+      {
+        "kind": "disclosure.possible"
+      }
+    ]
+  },
+  "normalBinarySha256": "d7abdce5d8244cc667fb6a0b82fa2b2284e490dc844b2b4f3f3fb16395b300fb",
+  "genuineWorkFixtureBinarySha256": "d28f08a80c0fe0d70a116ed33ad60467a94723aebd2f92dacd604fe641aba8dc",
+  "driverSha256": "ccaf3c9e7c8aef68d3edcbc5213389ac2a4402b63ec0d8f6244aa87ce0ee5df1",
+  "verificationScope": "numeric_statement_only",
+  "applicationBinding": "not_proven",
+  "skipped": 0,
+  "accountantSourceRevision": "e780ab03b6529726d7cb94a582537706f6f9591e",
+  "accountantPython": "3.11.14",
+  "composeSha256": "7d7ef63eef230527959d871755274527a12081b259aa7e00b7c0ca15a1387b1c",
+  "rawReportSha256": "9f0819b8bcfed73be404a3ae96232a570fcfaa82b6678e5f060dc34185ee8956",
+  "nativeExecutions": 5,
+  "cases": [
+    {
+      "name": "worker_credential_rejected",
+      "passed": true
+    },
+    {
+      "name": "genuine_cancellation_capacity_and_trusted_reap",
+      "passed": true
+    },
+    {
+      "name": "durable_recovery_lease-a",
+      "passed": true,
+      "exposureReceiptIds": [
+        "e40bb948-5d3b-4d26-8157-0f373f091906"
+      ]
+    },
+    {
+      "name": "genuine_lease_authority_loss",
+      "passed": true
+    },
+    {
+      "name": "durable_recovery_lease-b",
+      "passed": true,
+      "exposureReceiptIds": [
+        "e40bb948-5d3b-4d26-8157-0f373f091906"
+      ]
+    },
+    {
+      "name": "actual_native_child_sigkill",
+      "passed": true
+    },
+    {
+      "name": "durable_recovery_lease-c",
+      "passed": true,
+      "exposureReceiptIds": [
+        "e40bb948-5d3b-4d26-8157-0f373f091906"
+      ]
+    },
+    {
+      "name": "old_admission_proof_and_key_rejected_before_verification",
+      "passed": true
+    },
+    {
+      "name": "newly_authorized_genuine_recovery_and_receipt_completion",
+      "passed": true
+    }
+  ],
+  "persistedCompletion": {
+    "completed_receipt_id": "public-native-jobs:receipt-lease-d",
+    "current_attempt_id": "public-native-jobs:lease-d",
+    "worker_subject": null
+  },
+  "limitations": [
+    "Controlled localhost deployment and configured public worker credentials/storage/grants; not production provisioning or remote attestation.",
+    "Failure schedules repeat bounded genuine native prove/verify calls; progress requires a completed extra real proof and another native call in progress. This is a test workload, not a claim about natural single-proof latency.",
+    "The real privacy ledger and pinned accountant retain one possible exposure across native retries. The fixture input is public and no private data is dispatched.",
+    "Private Packet transport, validated privacy sampler, financial application approval and payment remain unavailable."
+  ]
+}
