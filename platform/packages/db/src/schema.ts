@@ -400,3 +400,104 @@ export const domainRunOutputs = pgTable("domain_run_outputs", {
     foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.projectId, domainRunAttempts.manifestId, domainRunAttempts.runId, domainRunAttempts.id],
   }),
 ]);
+
+export const domainExperimentPlans = pgTable("domain_experiment_plans", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  plan: jsonb("plan").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_plan_scope").on(table.organizationId, table.projectId, table.manifestId, table.id),
+  foreignKey({
+    name: "domain_plan_manifest",
+    columns: [table.organizationId, table.projectId, table.manifestId],
+    foreignColumns: [domainRunManifests.organizationId, domainRunManifests.projectId, domainRunManifests.id],
+  }),
+]);
+
+export const domainExperimentResults = pgTable("domain_experiment_results", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  planId: text("plan_id").notNull(),
+  runId: text("run_id"),
+  attemptId: text("attempt_id"),
+  result: jsonb("result").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_result_once_per_attempt").on(table.organizationId, table.attemptId),
+  foreignKey({
+    name: "domain_result_plan",
+    columns: [table.organizationId, table.projectId, table.manifestId, table.planId],
+    foreignColumns: [domainExperimentPlans.organizationId, domainExperimentPlans.projectId, domainExperimentPlans.manifestId, domainExperimentPlans.id],
+  }),
+  foreignKey({
+    name: "domain_result_attempt",
+    columns: [table.organizationId, table.projectId, table.manifestId, table.runId, table.attemptId],
+    foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.projectId, domainRunAttempts.manifestId, domainRunAttempts.runId, domainRunAttempts.id],
+  }),
+]);
+
+export const domainModelVersions = pgTable("domain_model_versions", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  definitionId: text("definition_id").notNull(),
+  versionTag: text("version_tag").notNull(),
+  body: jsonb("body").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_model_version_label").on(table.organizationId, table.projectId, table.definitionId, table.versionTag),
+]);
+
+export const domainJobs = pgTable("domain_jobs", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  revision: integer("revision").notNull(),
+  currentAttemptId: text("current_attempt_id"),
+  workerSubject: text("worker_subject"),
+  completedReceiptId: text("completed_receipt_id"),
+  body: jsonb("body").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_job_idempotency").on(table.organizationId, table.projectId, table.idempotencyKey),
+  foreignKey({
+    name: "domain_job_manifest",
+    columns: [table.organizationId, table.projectId, table.manifestId],
+    foreignColumns: [domainRunManifests.organizationId, domainRunManifests.projectId, domainRunManifests.id],
+  }),
+]);
+
+export const domainJobEvents = pgTable("domain_job_events", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  jobId: text("job_id").notNull(),
+  revision: integer("revision").notNull(),
+  attemptId: text("attempt_id"),
+  event: jsonb("event").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_job_event_revision").on(table.organizationId, table.jobId, table.revision),
+  unique("domain_job_attempt_reservation").on(table.organizationId, table.attemptId),
+  foreignKey({
+    name: "domain_job_event_job",
+    columns: [table.organizationId, table.jobId],
+    foreignColumns: [domainJobs.organizationId, domainJobs.id],
+  }),
+  foreignKey({
+    name: "domain_job_event_attempt",
+    columns: [table.organizationId, table.attemptId],
+    foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.id],
+  }),
+]);

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source scripts/postgres-test-report.sh
 
 : "${TEST_NATIVE_VERIFIER_BIN:?Set the absolute path to the pinned Rust verifier executable}"
 : "${TEST_NATIVE_VERIFIER_SOURCE_REVISION:?Set the exact native implementation revision}"
@@ -22,5 +23,5 @@ port=$(docker port "$container" 5432/tcp | sed 's/.*://')
 pnpm --filter @gefi/db exec tsc --noEmit -p tsconfig.integration.json
 export TEST_NATIVE_VERIFIER_REQUIRED=1
 export TEST_NATIVE_VERIFIER_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_native_verifier_test"
-pnpm --filter @gefi/db exec vitest run tests/genuine-verifier-live.test.ts \
+run_suite postgres-native-verifier tests/genuine-verifier-live.test.ts \
   --reporter=verbose --hookTimeout=60000 --testTimeout=120000

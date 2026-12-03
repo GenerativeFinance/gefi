@@ -1,9 +1,16 @@
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { digest } from "../../schemas/src/domain/common.js";
+import { CONTRACT_VERSION } from "../../schemas/src/service-contracts.js";
+import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
+import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
+import { createDurableJobs, type JobServices } from "../../../apps/api/src/durable-jobs.js";
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { postgresRepository } from "../src/repository.js";
 import { createRunManifestRepository, type RunManifestServices } from "../../../apps/api/src/run-manifests.js";
@@ -41,7 +48,8 @@ const output = {
 const grants: RunManifestServices = {
   resolveGrants: (_state, principal) => ({
     projectIds: principal.role === "viewer" ? [otherScope.projectId] : [scope.projectId, otherScope.projectId],
-    permissions: principal.role === "viewer" ? ["runs:read"] : ["runs:read", "runs:write"],
+    permissions: principal.role === "viewer" ? ["runs:read", "evidence:read", "models:read"]
+      : ["runs:read", "runs:write", "evidence:read", "evidence:write", "models:read", "models:write"],
   }),
   checkBindings: vi.fn(() => true),
   readPermittedArtifact: vi.fn(async (allowedScope, identity, limit) => {
@@ -51,6 +59,40 @@ const grants: RunManifestServices = {
     return Uint8Array.from(bytes);
   }),
 };
+
+const definition = {
+  schemaVersion: "gefi.domain.v1", id: baseBody.modelDefinitionId, sourceId: "synthetic-runway",
+  experimentId: "GF-M01", slug: "fixture-runway", name: "Synthetic fixture", family: "Fixture",
+  purpose: "Adapter validation", permittedUse: ["test"], availability: "implemented",
+  capabilities: ["deterministic"], inputSchema: {}, outputSchema: {}, evaluationRequirements: ["fixture"],
+  initialExperimentStatus: "not_run",
+};
+const registryServices = {
+  resolveGrants: grants.resolveGrants,
+  resolveDefinition: (id: string) => id === definition.id ? definition : undefined,
+  approveImplementation: () => true,
+};
+
+function jobServices(now: () => number, stopped: () => boolean): JobServices {
+  return {
+    resolveGrants: (_state, principal) => ({
+      projectIds: [scope.projectId],
+      permissions: principal.subject === subject ? ["jobs:write", "jobs:work", "jobs:recover"] : ["jobs:work"],
+    }),
+    capacity: { cpuSlots: 1, memoryBytes: 1048576, gpuCount: 0 },
+    approveRun: () => true, executionStopped: stopped, now,
+    exposureReceiptIds: (state, spec) => state.auditEvents
+      .filter(event => event.kind === "test.job.exposure" && event.subjectId === spec.id)
+      .map(event => event.id),
+  };
+}
+
+const mainJob = {
+  schemaVersion: "gefi.domain.v1", id: "job-one", idempotencyKey: "job-one-key",
+  scope, runId: first.runId, manifestId: manifest.manifestId,
+  ceilings: baseBody.ceilings, inputBytes: 2, maxInputBytes: 16, cpuSlots: 1, maxAttempts: 2, leaseSeconds: 0.5,
+};
+const recordedExposureId = "66666666-6666-4666-8666-666666666666";
 
 describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
   let admin: ReturnType<typeof postgres>;
@@ -157,9 +199,185 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
     await expect(admin`update domain_run_outputs set receipt = '{}' where organization_id = ${org}`).rejects.toMatchObject({ code: "23514" });
   });
 
+
+  it.runIf(!restoreUrl)("persists scoped experiment plans and accepts only receipt-bound measured outcomes", async () => {
+    const evidence = createExperimentEvidenceRepository(primary, { subject, organizationId: org }, grants);
+    const peer = createExperimentEvidenceRepository(otherInstance, { subject, organizationId: org }, grants);
+    const plan = {
+      schemaVersion: "gefi.domain.v1", id: "fixture-run", version: "v1", scope,
+      manifestId: manifest.manifestId, requiredArtifactRoles: ["metrics"], requiredSuite: true,
+      criteria: [{ id: "cash-min", metricId: "cash", unit: "USD", operator: "gte", threshold: 120, description: "Synthetic fixture target" }],
+    };
+    const criteriaDigest = await evidence.registerPlan(plan);
+    await expect(peer.registerPlan(plan)).rejects.toThrow("plan_version_exists");
+    const result = {
+      schemaVersion: "gefi.domain.v1", id: "measured", experimentId: plan.id, experimentVersion: plan.version, scope,
+      wire: { schemaVersion: CONTRACT_VERSION, runId: first.runId, status: "passed", sourceRevision: baseBody.sourceRevision },
+      attemptId: retry.id, parentAttemptId: first.id, manifestId: manifest.manifestId,
+      environmentDigest: baseBody.environmentDigest, dataVersions: [], criteriaDigest,
+      configurationDigest: await digest("configuration", baseBody.parameters),
+      metrics: [{ id: "cash", value: 123.45, unit: "USD", denominator: null, interval: null }],
+      artifacts: [{ role: "metrics", receiptId: output.id }],
+      suite: { collected: 1, passed: 1, failed: 0, skipped: 0 },
+      processExitCode: 0, startedAt: at, completedAt: retry.createdAt,
+      states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
+      limitations: ["Synthetic fixture."],
+    };
+    await expect(evidence.ingest({ ...result, criteriaDigest: "f".repeat(64) })).rejects.toThrow("stale_result_identity");
+    await expect(evidence.ingest({ ...result, attemptId: first.id, parentAttemptId: null })).rejects.toThrow("artifact_lineage_mismatch");
+    await expect(evidence.ingest({ ...result, suite: { collected: 1, passed: 0, failed: 0, skipped: 1 } })).rejects.toThrow("required_suite_not_passed");
+    await expect(evidence.ingest({ ...result, metrics: [{ ...result.metrics[0], unit: "EUR" }] })).rejects.toThrow("contradictory_outcome");
+    await expect(Promise.resolve().then(() => evidence.ingest({ ...result, states: { ...result.states, proof: "passed" } }))).rejects.toThrow();
+    const failed = {
+      ...result, id: "first-failure", attemptId: first.id, parentAttemptId: null, artifacts: [],
+      wire: { ...result.wire, status: "failed" }, metrics: [{ ...result.metrics[0], value: 80 }],
+      states: { ...result.states, computation: "failed" },
+    };
+    await expect(evidence.ingest(failed)).resolves.toMatchObject({ id: "first-failure" });
+    const race = await Promise.allSettled([evidence.ingest(result), peer.ingest({ ...result, id: "competing" })]);
+    expect(race.filter(item => item.status === "fulfilled")).toHaveLength(1);
+    expect(race.filter(item => item.status === "rejected")).toHaveLength(1);
+    const outcomes = await peer.history(scope, plan.id);
+    expect(outcomes.map(item => item.wire.status)).toEqual(["failed", "passed"]);
+    const passed = outcomes.find(item => item.wire.status === "passed")!;
+    await expect(evidence.retrieveArtifact(scope, passed.id, "metrics")).resolves.toEqual({ receipt: output, bytes: Uint8Array.from(bytes) });
+    const reader = createExperimentEvidenceRepository(primary, { subject: "github|3072", organizationId: org }, grants);
+    await expect(reader.retrieveArtifact(scope, passed.id, "metrics")).rejects.toThrow("not_found");
+    await expect(admin`delete from domain_experiment_plans where organization_id = ${org}`).rejects.toMatchObject({ code: "23514" });
+    await expect(admin`update domain_experiment_results set result = '{}' where organization_id = ${org}`).rejects.toMatchObject({ code: "23514" });
+  });
+
+  it.runIf(!restoreUrl)("records one immutable model version and gates capabilities on durable evidence and current policy", async () => {
+    const principal = { subject, organizationId: org };
+    const repository = createRegistryModelVersions(primary, principal, registryServices);
+    const peer = createRegistryModelVersions(otherInstance, principal, registryServices);
+    const evidence = createExperimentEvidenceRepository(primary, principal, grants);
+    const history = await evidence.history(scope, "fixture-run");
+    const model = {
+      schemaVersion: "gefi.domain.v1", id: baseBody.modelVersionId, definitionId: definition.id, version: "1.0",
+      configuration: artifact, engine: artifact, environment: { ...artifact, sha256: baseBody.environmentDigest },
+      capabilities: ["deterministic"], acceptedEvidenceIds: [history[1].id],
+    };
+    await expect(repository.append(scope, { ...model, engine: { ...artifact, sha256: "a".repeat(64) } })).rejects.toThrow("model_version_evidence_unavailable");
+    await expect(repository.append(scope, { ...model, acceptedEvidenceIds: [history[0].id] })).rejects.toThrow("model_version_evidence_unavailable");
+    await expect(repository.append(otherScope, model)).rejects.toThrow("model_version_evidence_unavailable");
+    const race = await Promise.allSettled([repository.append(scope, model), peer.append(scope, model)]);
+    expect(race.filter(item => item.status === "fulfilled")).toHaveLength(1);
+    expect(race.filter(item => item.status === "rejected")).toHaveLength(1);
+    await expect(peer.get(scope, model.id)).resolves.toEqual(model);
+    await expect(peer.capability(scope, definition.id, model.id, "deterministic")).resolves.toMatchObject({ status: "available" });
+    await expect(peer.capability(scope, definition.id, model.id, "genuine_proof")).resolves.toMatchObject({ status: "blocked" });
+    const pending = createRegistryModelVersions(primary, principal, { ...registryServices, approveImplementation: () => false });
+    await expect(pending.capability(scope, definition.id, model.id, "deterministic")).resolves.toMatchObject({ status: "blocked", reason: "accepted_implementation_evidence_unavailable" });
+    const planned = createRegistryModelVersions(primary, principal, {
+      ...registryServices, resolveDefinition: () => ({ ...definition, availability: "planned", capabilities: [] }),
+    });
+    await expect(planned.capability(scope, definition.id, model.id, "deterministic")).resolves.toMatchObject({ status: "blocked", reason: "model_not_implemented" });
+    const reader = createRegistryModelVersions(primary, { subject: "github|3072", organizationId: org }, registryServices);
+    await expect(reader.get(scope, model.id)).rejects.toThrow("not_found");
+    await expect(admin`delete from domain_model_versions where organization_id = ${org}`).rejects.toMatchObject({ code: "23514" });
+  });
+
+  it.runIf(!restoreUrl)("fences a killed worker, retains incurred measurements and retries only after confirmed stop", async () => {
+    let clock = Date.now();
+    let stopped = false;
+    const services = jobServices(() => clock, () => stopped);
+    const jobs = createDurableJobs(primary, { subject, organizationId: org }, services);
+    const peer = createDurableJobs(otherInstance, { subject, organizationId: org }, services);
+    const otherWorker = createDurableJobs(primary, { subject: "github|3072", organizationId: org }, services);
+    const limitAttempt = await run.attempt({ ...first, id: "limit-attempt", runId: "limit-run" });
+    const limitJob = { ...mainJob, id: "limit-job", idempotencyKey: "limit-key", runId: limitAttempt.runId };
+    await expect(jobs.admit({ ...mainJob, inputBytes: 17 })).rejects.toThrow("capacity_or_input_limit");
+    await expect(jobs.admit({ ...mainJob, ceilings: { ...mainJob.ceilings, wallSeconds: 4 } })).rejects.toThrow("capacity_or_input_limit");
+    const admissions = await Promise.all([jobs.admit(mainJob), peer.admit(mainJob)]);
+    expect(admissions[0]).toEqual(admissions[1]);
+    expect(admissions[0].measurements).toEqual({ cpuSeconds: null, peakMemoryBytes: null, artifactBytes: null, costMicros: null });
+    await expect(peer.admit({ ...mainJob, inputBytes: 3 })).rejects.toThrow("idempotency_conflict");
+    await jobs.admit(limitJob);
+
+    const worker = spawn(process.execPath, ["--import", "tsx", "src/fixtures/durable-job-worker.ts", JSON.stringify({
+      scope, subject, id: mainJob.id, attemptId: first.id, time: clock,
+    })], {
+      cwd: fileURLToPath(new URL("../../../apps/api/", import.meta.url)),
+      stdio: ["ignore", "ignore", "inherit", "ipc"],
+    });
+    const exited = once(worker, "exit");
+    let oldFence: number;
+    try {
+      const [reservation] = await once(worker, "message", { signal: AbortSignal.timeout(8000) });
+      oldFence = reservation.fence;
+      expect(await peer.get(scope, mainJob.id)).toMatchObject({ stage: "preparing", fence: oldFence, measurements: { cpuSeconds: 0.1 } });
+      await expect(otherWorker.advance(scope, mainJob.id, oldFence, "evaluating")).rejects.toThrow("stale_worker_lease");
+      await expect(peer.reserve(scope, limitJob.id, limitAttempt.id)).rejects.toThrow("capacity_reserved");
+      await admin`insert into audit_events (id, organization_id, kind, subject_type, subject_id, payload)
+        values (${recordedExposureId}, ${org}, 'test.job.exposure', 'job', ${mainJob.id}, '{}')`;
+      clock += 501;
+      await expect(peer.recover(scope, mainJob.id)).rejects.toThrow("worker_stop_unconfirmed");
+    } finally {
+      worker.kill("SIGKILL");
+      const [, signal] = await exited;
+      expect(signal).toBe("SIGKILL");
+    }
+    stopped = true;
+    await expect(peer.recover(scope, mainJob.id)).resolves.toMatchObject({ stage: "queued", exposureReceiptIds: [recordedExposureId] });
+    await expect(peer.reserve(scope, mainJob.id, first.id)).rejects.toThrow("job_attempt_mismatch");
+    const recovered = await peer.reserve(scope, mainJob.id, retry.id);
+    expect(recovered.fence).toBeGreaterThan(oldFence);
+    expect(recovered.measurements).toMatchObject({ cpuSeconds: 0.1, peakMemoryBytes: null, costMicros: "0" });
+    await expect(jobs.measure(scope, mainJob.id, oldFence, recovered.measurements)).rejects.toThrow("stale_worker_lease");
+    await expect(peer.measure(scope, mainJob.id, recovered.fence, {
+      ...recovered.measurements, cpuSeconds: 0,
+    })).rejects.toThrow("measurements_cannot_decrease");
+    await peer.advance(scope, mainJob.id, recovered.fence, "evaluating");
+    await peer.advance(scope, mainJob.id, recovered.fence, "publishing");
+    await expect(peer.advance(scope, mainJob.id, recovered.fence, "completed", "invented")).rejects.toThrow("output_not_committed");
+    await expect(peer.advance(scope, mainJob.id, recovered.fence, "completed", output.id)).resolves.toMatchObject({
+      stage: "completed", leaseUntil: null, exposureReceiptIds: [recordedExposureId],
+    });
+
+    const reserved = await peer.reserve(scope, limitJob.id, limitAttempt.id);
+    const overLimit = await peer.measure(scope, limitJob.id, reserved.fence, {
+      cpuSeconds: 4, peakMemoryBytes: null, artifactBytes: null, costMicros: null,
+    });
+    expect(overLimit).toMatchObject({ stage: "failed", measurements: { cpuSeconds: 4 }, leaseUntil: reserved.leaseUntil });
+    await expect(peer.recover(scope, limitJob.id)).rejects.toThrow("lease_not_expired");
+    clock += 501;
+    await expect(peer.recover(scope, limitJob.id)).resolves.toMatchObject({ stage: "failed", leaseUntil: null });
+    await expect(admin`delete from domain_job_events where organization_id = ${org}`).rejects.toMatchObject({ code: "23514" });
+  }, 15000);
+
+  it.runIf(!restoreUrl)("keeps active work reserved until the fence holder acknowledges cancellation", async () => {
+    const jobs = createDurableJobs(primary, { subject, organizationId: org }, jobServices(Date.now, () => false));
+    const attempt = await run.attempt({ ...first, id: "cancel-attempt", runId: "cancel-run" });
+    const spec = { ...mainJob, id: "cancel-job", idempotencyKey: "cancel-key", runId: attempt.runId, leaseSeconds: 1.5 };
+    await jobs.admit(spec);
+    const active = await jobs.reserve(scope, spec.id, attempt.id);
+    await expect(jobs.cancel(scope, spec.id)).resolves.toMatchObject({ stage: "cancel_requested", leaseUntil: active.leaseUntil });
+    await expect(jobs.acknowledgeCancel(scope, spec.id, active.fence + 1)).rejects.toThrow("stale_worker_lease");
+    await expect(jobs.acknowledgeCancel(scope, spec.id, active.fence)).resolves.toMatchObject({ stage: "canceled", leaseUntil: null });
+  });
+
   it.runIf(Boolean(restoreUrl))("reopens the restored manifest, full lineage and exact output through a fresh adapter", async () => {
     await expect(run.get(manifest.manifestId)).resolves.toEqual(manifest);
-    await expect(run.lineage(manifest.manifestId)).resolves.toEqual([first, retry]);
+    const history = await run.lineage(manifest.manifestId);
+    expect(history).toHaveLength(4);
+    expect(history).toEqual(expect.arrayContaining([
+      first, retry,
+      { ...first, id: "cancel-attempt", runId: "cancel-run" },
+      { ...first, id: "limit-attempt", runId: "limit-run" },
+    ]));
     await expect(run.retrieve(scope, output.id)).resolves.toEqual({ receipt: output, bytes: Uint8Array.from(bytes) });
+    const evidence = createExperimentEvidenceRepository(primary, { subject, organizationId: org }, grants);
+    const results = await evidence.history(scope, "fixture-run");
+    expect(results.map(result => result.wire.status)).toEqual(["failed", "passed"]);
+    await expect(evidence.retrieveArtifact(scope, results[1].id, "metrics")).resolves.toEqual({ receipt: output, bytes: Uint8Array.from(bytes) });
+    const models = createRegistryModelVersions(primary, { subject, organizationId: org }, registryServices);
+    await expect(models.get(scope, baseBody.modelVersionId)).resolves.toMatchObject({ acceptedEvidenceIds: [results[1].id] });
+    const jobs = createDurableJobs(primary, { subject, organizationId: org }, jobServices(Date.now, () => false));
+    const restored = await jobs.get(scope, mainJob.id);
+    expect(restored).toMatchObject({ stage: "completed", measurements: { cpuSeconds: 0.1, costMicros: "0" }, exposureReceiptIds: [recordedExposureId] });
+    expect(restored.events.map(event => event.stage)).toEqual([
+      "queued", "preparing", "preparing", "queued", "preparing", "evaluating", "publishing", "completed",
+    ]);
   });
 });

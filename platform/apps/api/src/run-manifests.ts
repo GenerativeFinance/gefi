@@ -1,10 +1,11 @@
 import type { MemoryStore, Repository } from "@gefi/db";
 import { authorize, bytesDigest, immutable, type Admission, type Scope } from "@gefi/schemas/domain/common";
 import { Attempt, OutputReceipt, RunManifest, verifyManifest } from "@gefi/schemas/domain/manifests";
-import { AccessError, currentPrincipal, type Principal } from "./authorization.js";
+import type { Principal } from "./authorization.js";
+import { createDomainAccess, scopedDomainId, type DomainGrants } from "./domain-access.js";
 
 export type RunManifestServices = {
-  resolveGrants(state: MemoryStore, principal: Principal): Pick<Admission, "projectIds" | "permissions">;
+  resolveGrants: DomainGrants;
   checkBindings(state: MemoryStore, principal: Principal, manifest: RunManifest): boolean;
   readPermittedArtifact(
     scope: Scope,
@@ -12,8 +13,6 @@ export type RunManifestServices = {
     limitBytes: number,
   ): Promise<Uint8Array>;
 };
-
-const scopedId = (projectId: string, id: string) => `${projectId}:${id}`;
 
 function precedes(a: string, b: string): boolean {
   // Compare UTC ISO timestamps at the precision supplied in the contract.
@@ -37,19 +36,8 @@ export function createRunManifestRepository(
   services: RunManifestServices,
 ) {
   if (repository.kind !== "postgres") throw new Error("run_manifest_storage_required");
-  const { organizationId, subject } = verifiedPrincipal;
-  const transaction = <T>(work: (state: MemoryStore, access: Admission, principal: Principal) => Promise<T>) =>
-    repository.transaction(organizationId, async state => {
-      let principal: Principal;
-      try {
-        principal = currentPrincipal(state, subject, organizationId);
-      } catch (error) {
-        if (error instanceof AccessError) throw new Error("not_found");
-        throw error;
-      }
-      const { projectIds, permissions } = services.resolveGrants(state, principal);
-      return work(state, { subjectId: principal.userId, tenantId: organizationId, projectIds, permissions }, principal);
-    });
+  const { organizationId } = verifiedPrincipal;
+  const transaction = createDomainAccess(repository, verifiedPrincipal, services.resolveGrants);
 
   function manifestFor(state: MemoryStore, access: Admission, id: string, permission: "runs:read" | "runs:write") {
     const row = state.runManifests.find(candidate => candidate.id === id);
@@ -62,7 +50,7 @@ export function createRunManifestRepository(
   function boundOutput(state: MemoryStore, access: Admission, receipt: OutputReceipt) {
     authorize(access, receipt.scope, "runs:write");
     const manifest = manifestFor(state, access, receipt.manifestId, "runs:write");
-    const row = state.runAttempts.find(candidate => candidate.id === scopedId(receipt.scope.projectId, receipt.attemptId));
+    const row = state.runAttempts.find(candidate => candidate.id === scopedDomainId(receipt.scope.projectId, receipt.attemptId));
     if (!row || row.runId !== receipt.runId || row.manifestId !== receipt.manifestId
       || receipt.scope.projectId !== manifest.body.scope.projectId
       || receipt.modelVersionId !== manifest.body.modelVersionId
@@ -70,13 +58,13 @@ export function createRunManifestRepository(
       throw new Error("output_binding_mismatch");
     }
     if (receipt.artifact.bytes > manifest.body.ceilings.artifactBytes) throw new Error("artifact_digest_or_size_mismatch");
-    if (state.runOutputs.some(candidate => candidate.id === scopedId(receipt.scope.projectId, receipt.id))) throw new Error("receipt_exists");
+    if (state.runOutputs.some(candidate => candidate.id === scopedDomainId(receipt.scope.projectId, receipt.id))) throw new Error("receipt_exists");
     return manifest;
   }
 
   function receiptFor(state: MemoryStore, access: Admission, scope: Scope, id: string) {
     authorize(access, scope, "runs:read");
-    const row = state.runOutputs.find(candidate => candidate.id === scopedId(scope.projectId, id));
+    const row = state.runOutputs.find(candidate => candidate.id === scopedDomainId(scope.projectId, id));
     if (!row) throw new Error("not_found");
     const receipt = OutputReceipt.parse(row.receipt);
     authorize(access, receipt.scope, "runs:read");
@@ -107,9 +95,9 @@ export function createRunManifestRepository(
         const manifest = manifestFor(state, access, attempt.manifestId, "runs:write");
         const projectId = manifest.body.scope.projectId;
         if (services.checkBindings(state, principal, manifest) !== true) throw new Error("run_binding_unavailable");
-        if (state.runAttempts.some(row => row.id === scopedId(projectId, attempt.id))) throw new Error("attempt_exists");
+        if (state.runAttempts.some(row => row.id === scopedDomainId(projectId, attempt.id))) throw new Error("attempt_exists");
         if (attempt.parentAttemptId) {
-          const parent = state.runAttempts.find(row => row.id === scopedId(projectId, attempt.parentAttemptId!));
+          const parent = state.runAttempts.find(row => row.id === scopedDomainId(projectId, attempt.parentAttemptId!));
           if (!parent || parent.runId !== attempt.runId || parent.manifestId !== attempt.manifestId
             || precedes(attempt.createdAt, Attempt.parse(parent.attempt).createdAt)) {
             throw new Error("invalid_attempt_lineage");
@@ -118,9 +106,9 @@ export function createRunManifestRepository(
           throw new Error("retry_requires_parent");
         }
         state.runAttempts.push({
-          id: scopedId(projectId, attempt.id), organizationId, projectId, attempt,
+          id: scopedDomainId(projectId, attempt.id), organizationId, projectId, attempt,
           manifestId: attempt.manifestId, runId: attempt.runId,
-          parentAttemptId: attempt.parentAttemptId && scopedId(projectId, attempt.parentAttemptId),
+          parentAttemptId: attempt.parentAttemptId && scopedDomainId(projectId, attempt.parentAttemptId),
           createdAt: new Date(attempt.createdAt),
         });
         return immutable(attempt);
@@ -139,8 +127,8 @@ export function createRunManifestRepository(
         const current = boundOutput(state, access, receipt);
         if (services.checkBindings(state, principal, current) !== true) throw new Error("run_binding_unavailable");
         state.runOutputs.push({
-          id: scopedId(receipt.scope.projectId, receipt.id), organizationId, projectId: receipt.scope.projectId, receipt,
-          manifestId: receipt.manifestId, runId: receipt.runId, attemptId: scopedId(receipt.scope.projectId, receipt.attemptId),
+          id: scopedDomainId(receipt.scope.projectId, receipt.id), organizationId, projectId: receipt.scope.projectId, receipt,
+          manifestId: receipt.manifestId, runId: receipt.runId, attemptId: scopedDomainId(receipt.scope.projectId, receipt.attemptId),
           createdAt: new Date(receipt.createdAt),
         });
         return receipt;
