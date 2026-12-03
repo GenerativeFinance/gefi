@@ -1,3 +1,4 @@
+import { registerProjectModelRoutes } from "./project-model-routes.js";
 import { registerProjectEvidenceRoutes } from "./project-evidence-routes.js";
 import { registerCashRoutes } from "./cash-routes.js";
 import type { CashRunOptions } from "./cash-runs.js";
@@ -256,6 +257,7 @@ export function createApp(
   registerBillingRoutes(app,repository,tenantId,billing);
   registerGovernanceRoutes(app,repository,tenantId,governance);
   registerCashRoutes(app, repository, tenantId, cash);
+  registerProjectModelRoutes(app, repository, cash);
   registerProjectEvidenceRoutes(app, repository);
   registerToolRoutes(app, demo, tenantId);
 

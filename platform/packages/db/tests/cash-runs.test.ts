@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
@@ -11,8 +11,12 @@ import { cashOptionsFromEnvironment, createProvisionedDatasetRepository } from "
 import { createRuntime } from "../../../apps/api/src/runtime.js";
 import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
 import { projectEvidenceServices } from "../../../apps/api/src/project-evidence-routes.js";
-import { digest } from "../../schemas/src/domain/common.js";
+import { canonical, digest } from "../../schemas/src/domain/common.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
+import { buildManifest } from "../../schemas/src/domain/manifests.js";
+import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
+import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
+import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
 import { postgresRepository } from "../src/repository.js";
 import { CashFlowArtifactV1 } from "../../schemas/src/financial-cash-v1.js";
 
@@ -81,7 +85,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner')`;
     await sql`insert into domain_projects(organization_id,id) values (${org},${project}), (${org},'limited')`;
     await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
-      values (${org},${project},${user},ARRAY['runs:read','runs:write','models:read','evidence:read','evidence:write','evidence:publish','datasets:read','datasets:write']),
+      values (${org},${project},${user},ARRAY['runs:read','runs:write','models:read','models:write','evidence:read','evidence:write','evidence:publish','datasets:read','datasets:write']),
         (${org},'limited',${user},ARRAY['runs:read'])`;
     await sql`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id)
       values (${org},${project},${user},'fixture')`;
@@ -94,17 +98,6 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
         sha256: snapshotDigest, mediaType: "application/json", createdBy: user, createdAt });
       state.modelVersions.push({ id: "88888888-8888-4888-8888-888888888888", modelId: model, version: 1, contentHash: snapshotDigest,
         artifactUri: `/v1/artifacts/${artifactId}`, createdAt });
-      // Fixture provision of an already admitted producer version. Real admission is covered by the registry suite.
-      const id = `${model}-v1`;
-      const definitionId = "model-startup-runway-tracker";
-      state.registryModelVersions.push({
-        id: `${project}:${id}`, organizationId: org, projectId: project, definitionId, versionTag: "1", createdAt,
-        body: { schemaVersion: "gefi.domain.v1", id, definitionId, version: "1", capabilities: ["deterministic"],
-          engine: { id: "cashflow-1-0-0", sha256: producer.engineDigest, bytes: producer.engineBytes, mediaType: "application/x-python" },
-          configuration: { id: artifactId, sha256: snapshotDigest, bytes: Buffer.byteLength(content), mediaType: "application/json" },
-          environment: { id: "fixture-environment", sha256: producer.environmentDigest, bytes: 0, mediaType: "application/json" },
-          acceptedEvidenceIds: ["fixture-approved-producer-evidence"] },
-      });
     });
     const scope = { tenantId: org, projectId: project };
     const datasets = createProvisionedDatasetRepository(first, { organizationId: org, subject });
@@ -119,6 +112,72 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       interval: { start: "2026-01-01T00:00:00Z", end: "2026-01-04T00:00:00Z" },
       records: [{ id: "commitment-1", eventTime: "2026-01-02T00:00:00Z", availableAt: "2026-01-03T00:00:00Z", vintageId: "v1" }],
       parentSnapshotId: null, correctionReason: null, quality: [{ checkId: "timestamps", status: "passed", limitation: "Fixture metadata only" }],
+    });
+    // Real bounded producer conformance, scoped separately from the full catalogue experiment.
+    const modelVersionId = `${model}-v1`;
+    const definitionId = "model-startup-runway-tracker";
+    const engine = { id: "cashflow-1-0-0", sha256: producer.engineDigest, bytes: producer.engineBytes, mediaType: "application/x-python" };
+    const parameters = { fixture: "cash-component-conformance" };
+    const stamp = new Date().toISOString();
+    const manifest = await buildManifest({
+      schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: definitionId, modelVersionId,
+      sourceRevision: producer.sourceRevision, sourceDigest: producer.engineDigest, environmentDigest: producer.environmentDigest,
+      engine, datasets: [], transforms: [], numericalSemanticsId: "cashflow-1-0-0", parameters, policies: ["d".repeat(64)],
+      ceilings: { cpuSeconds: 10, wallSeconds: 10, memoryBytes: 134_217_728, artifactBytes: 4_194_304, gpuCount: 0, spendingMicros: "0" },
+      requestedAssurance: "none",
+    });
+    const attempt = { id: "cash-conformance-attempt", runId: "cash-conformance-run", manifestId: manifest.manifestId, parentAttemptId: null, createdAt: stamp };
+    const result = await producer.produce(input.input, {
+      scope, runId: attempt.runId, attemptId: attempt.id, manifestId: manifest.manifestId,
+      sourceRevision: producer.sourceRevision, engineDigest: producer.engineDigest, environmentDigest: producer.environmentDigest,
+    });
+    if (!("artifact" in result)) throw new Error("conformance_producer_failed");
+    const output = canonical(CashFlowArtifactV1.parse(result.artifact));
+    const outputIdentity = { id: randomUUID(), sha256: hash(output), bytes: Buffer.byteLength(output), mediaType: "application/json" };
+    const principal = { organizationId: org, subject };
+    const services = {
+      resolveGrants: resolveProjectGrants, checkBindings: () => true,
+      readPermittedArtifact: async () => Buffer.from(output),
+    };
+    const runs = createRunManifestRepository(first, principal, services);
+    await runs.admit(manifest);
+    await runs.attempt(attempt);
+    const receipt = await runs.recordOutput({
+      id: "cash-conformance-receipt", scope, modelVersionId, runId: attempt.runId, attemptId: attempt.id,
+      manifestId: manifest.manifestId, artifact: outputIdentity, createdAt: stamp,
+    });
+    const evidence = createExperimentEvidenceRepository(first, principal, services);
+    const experimentId = "cash-component-conformance";
+    const criteriaDigest = await evidence.registerPlan({
+      schemaVersion: "gefi.domain.v1", id: experimentId, version: "cashflow-v1", scope, manifestId: manifest.manifestId,
+      requiredArtifactRoles: ["cash_result"], requiredSuite: false,
+      criteria: [{ id: "valid", metricId: "valid", unit: "boolean", operator: "eq", threshold: 1, description: "Typed output matched" }],
+    });
+    const observed = await evidence.ingest({
+      schemaVersion: "gefi.domain.v1", id: "conformance-evidence", experimentId, experimentVersion: "cashflow-v1", scope,
+      wire: { schemaVersion: "gefi.contracts.v1", runId: attempt.runId, status: "passed", sourceRevision: producer.sourceRevision },
+      attemptId: attempt.id, parentAttemptId: null, manifestId: manifest.manifestId, criteriaDigest,
+      environmentDigest: producer.environmentDigest, dataVersions: [], configurationDigest: await digest("configuration", parameters),
+      metrics: [{ id: "valid", value: 1, unit: "boolean", denominator: null, interval: null }],
+      artifacts: [{ role: "cash_result", receiptId: receipt.id }], suite: null, processExitCode: 0, startedAt: stamp, completedAt: stamp,
+      states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
+      limitations: ["Cash producer conformance on public fixture inputs"],
+    });
+    const versions = createRegistryModelVersions(first, principal, {
+      resolveGrants: resolveProjectGrants,
+      resolveDefinition: id => ({
+        schemaVersion: "gefi.domain.v1", id, experimentId: "GF-M01", sourceId: id, slug: "cash-fixture",
+        name: "Cash fixture", family: "cash", purpose: "Component conformance", permittedUse: ["fixture"], availability: "planned",
+        capabilities: [], inputSchema: {}, outputSchema: {}, evaluationRequirements: ["fixture"], initialExperimentStatus: "not_run",
+      }),
+      approveSource: (_scope, _version, source) => source.sourceRevision === producer.sourceRevision,
+      approveImplementation: () => false,
+    });
+    await versions.append(scope, {
+      schemaVersion: "gefi.domain.v1", id: modelVersionId, definitionId, version: "1", capabilities: ["deterministic"], engine,
+      configuration: { id: artifactId, sha256: snapshotDigest, bytes: Buffer.byteLength(content), mediaType: "application/json" },
+      environment: { id: "fixture-environment", sha256: producer.environmentDigest, bytes: 0, mediaType: "application/json" },
+      acceptedEvidenceIds: [observed.id],
     });
     await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
       values (${org},${project},${model},${scenario},1,'USD',2,ARRAY['snapshot-1'])`;
@@ -135,6 +194,15 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       fields: [{ name: "value", type: "string", unit: "commitment" }] })).rejects.toThrow("dataset_provider_permission_required");
     await expect(sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
       values (${org},'limited',${model},${otherScenario},1,'USD',2,ARRAY['snapshot-1'])`).rejects.toMatchObject({ code: "23514" });
+    const catalogue = await app.request(`/v1/projects/${project}/model-registry`, { headers });
+    expect(catalogue.status).toBe(200);
+    expect((await catalogue.json()).definitions).toHaveLength(92);
+    const versionUrl = `/v1/projects/${project}/model-registry/${model}-v1`;
+    expect(await (await app.request(versionUrl, { headers })).json()).toMatchObject({
+      evidenceStatus: "bound", exactCash: { status: "available" }, source: { sourceRevision: producer.sourceRevision },
+    });
+    const full = await app.request(versionUrl + "?definitionId=model-startup-runway-tracker&capability=deterministic", { headers });
+    expect(await full.json()).toEqual({ status: "blocked", reason: "model_not_implemented" });
     const contexts = await app.request(`/v1/financial/cash-projects/${project}/contexts`, { headers });
     expect(await contexts.json()).toMatchObject({ contexts: [{ modelId: model, scenarioId: scenario, modelVersion: 1, currency: "USD", minorDigits: 2 }] });
     expect((await execute("bad-project", { ...input, projectId: "unauthorized" })).status).toBe(403);

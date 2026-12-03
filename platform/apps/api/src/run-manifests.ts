@@ -41,6 +41,8 @@ export function createRunManifestRepository(
   const { organizationId } = verifiedPrincipal;
   const transaction = createDomainAccess(repository, verifiedPrincipal, services.resolveGrants);
 
+  const projectForManifest = (id: string) => (state: MemoryStore) => state.runManifests.find(row => row.id === id)?.projectId;
+
   function manifestFor(state: MemoryStore, access: Admission, id: string, permission: "runs:read" | "runs:write") {
     const row = state.runManifests.find(candidate => candidate.id === id);
     if (!row) throw new Error("not_found");
@@ -92,7 +94,7 @@ export function createRunManifestRepository(
       }, manifest.body.scope.projectId);
     },
     get(id: string) {
-      return transaction(async (state, access) => immutable(manifestFor(state, access, id, "runs:read")));
+      return transaction(async (state, access) => immutable(manifestFor(state, access, id, "runs:read")), projectForManifest(id));
     },
     attempt(input: unknown) {
       const attempt = Attempt.parse(input);
@@ -117,7 +119,7 @@ export function createRunManifestRepository(
           createdAt: new Date(attempt.createdAt),
         });
         return immutable(attempt);
-      });
+      }, projectForManifest(attempt.manifestId));
     },
     async recordOutput(input: unknown) {
       const receipt = immutable(OutputReceipt.parse(input));
@@ -147,7 +149,7 @@ export function createRunManifestRepository(
         manifestFor(state, access, manifestId, "runs:read");
         return state.runAttempts.filter(row => row.manifestId === manifestId)
           .map(row => immutable(Attempt.parse(row.attempt)));
-      });
+      }, projectForManifest(manifestId));
     },
     run(scope: Scope, runId: string) {
       return transaction(async (state, access) => {
