@@ -1,0 +1,98 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { DOMAIN_VERSION, bytesDigest, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
+import type { EvidenceRepository, ExperimentPlan } from "../packages/schemas/src/domain/evidence.ts";
+import { buildManifest, type ManifestRepository, type RunManifest } from "../packages/schemas/src/domain/manifests.ts";
+import { NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId } from "../packages/schemas/src/domain/numerical-evidence.ts";
+import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
+import plans from "./financial-owner-reference-plans.json";
+
+const role = "owner-reference-report";
+type Plan = typeof plans[number];
+type Profile = {
+  profile: string; producer: string; fixture_sha256: string; status: string; scope: string;
+  experiment_status: string; proof_status: string; privacy_status: string;
+  protocol: { protocol_digest: string; splits: { train: string[]; validation: string[]; test: string[] }; excluded: unknown[] };
+  observations: { id: string }[];
+  metrics: Record<string, { unit: string; matched: number; denominator: number }>;
+};
+
+export function validateOwnerReferenceReport(raw: unknown, sourceRevision: string): Profile[] {
+  const report = raw as { source_revision?: string; profiles?: Profile[] } | null;
+  if (report?.source_revision !== sourceRevision || !Array.isArray(report.profiles) || report.profiles.length !== plans.length) {
+    throw new Error("owner_reference_source_or_study_coverage");
+  }
+  return plans.map(plan => {
+    const profile = report.profiles!.find(row => row?.profile === plan.id);
+    if (!profile || profile.producer !== plan.producer || profile.fixture_sha256 !== plan.fixtureSha256
+        || profile.scope !== "public_synthetic_reference" || profile.experiment_status !== "not_run"
+        || profile.proof_status !== "not_run" || profile.privacy_status !== "not_run" || profile.status !== "passed"
+        || profile.protocol?.protocol_digest !== plan.protocolDigest
+        || JSON.stringify(profile.protocol.splits.test) !== JSON.stringify(plan.population)
+        || profile.protocol.splits.train.length || profile.protocol.splits.validation.length || profile.protocol.excluded.length) {
+      throw new Error("owner_reference_protocol_or_outcome_mismatch");
+    }
+    if (!Array.isArray(profile.observations) || JSON.stringify(profile.observations.map(row => row.id).sort()) !== JSON.stringify([...plan.population].sort())) {
+      throw new Error("owner_reference_case_coverage");
+    }
+    const checks = Object.entries(plan.metrics);
+    if (!profile.metrics || Object.keys(profile.metrics).length !== checks.length || checks.some(([name, criterion]) => {
+      const observed = profile.metrics[name];
+      return observed?.unit !== criterion.unit || observed.denominator !== criterion.denominator || observed.matched !== criterion.denominator;
+    })) throw new Error("owner_reference_metric_mismatch");
+    return profile;
+  });
+}
+
+const metricId = (name: string) => name.replaceAll(".", "-");
+const criteriaFor = (plan: Plan): ExperimentPlan["criteria"] => Object.entries(plan.metrics).map(([name, item]) => ({
+  id: metricId(name), metricId: metricId(name), unit: item.unit, operator: "eq", threshold: item.denominator,
+  description: `Match every registered ${name} reference observation`,
+}));
+
+export async function admitOwnerReferenceStudies(opts: {
+  runs: ManifestRepository; evidence: EvidenceRepository; context: Admission;
+  scope: { tenantId: string; projectId: string }; sourceRevision: string; sourceDigest: string; environmentDigest: string; policy: string;
+  engine: RunManifest["body"]["engine"]; output: string; observe: () => string;
+}) {
+  const { runs, evidence, context, scope, sourceRevision, sourceDigest, environmentDigest, output } = opts;
+  const admissions = [];
+  for (const plan of plans) {
+    const parameters = { scope: NUMERICAL_CONFORMANCE_SCOPE, producer: plan.producer,
+      profile: plan.id, fixtureSha256: plan.fixtureSha256, protocolDigest: plan.protocolDigest, population: plan.population };
+    const manifest = await runs.admit(context, await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
+      modelDefinitionId: plan.modelDefinitionId, modelVersionId: plan.id, numericalSemanticsId: plan.id,
+      sourceRevision, sourceDigest, environmentDigest, engine: opts.engine, datasets: [], transforms: [], parameters,
+      policies: [opts.policy], requestedAssurance: "none",
+      ceilings: { cpuSeconds: 120, memoryBytes: 2 ** 30, wallSeconds: 120, artifactBytes: 2 ** 20, gpuCount: 0, spendingMicros: "0" },
+    }));
+    const studyId = numericalConformanceId(plan.id);
+    const criteriaDigest = await evidence.registerPlan(context, { schemaVersion: DOMAIN_VERSION, id: studyId, version: "v1",
+      scope, manifestId: manifest.manifestId, criteria: criteriaFor(plan), requiredArtifactRoles: [role], requiredSuite: false });
+    const configurationDigest = await digest("configuration", parameters);
+    const startedAt = new Date().toISOString();
+    const attempt = runs.attempt(context, { id: `${studyId}-attempt`, runId: studyId, manifestId: manifest.manifestId, parentAttemptId: null, createdAt: startedAt });
+    admissions.push({ manifest, studyId, criteriaDigest, configurationDigest, startedAt, attempt });
+  }
+  const report = validateOwnerReferenceReport(JSON.parse(readFileSync(opts.observe(), "utf8")), sourceRevision);
+  return Promise.all(admissions.map(async ({ manifest, studyId, criteriaDigest, configurationDigest, startedAt, attempt }, index) => {
+    const profile = report[index];
+    const bytes = Buffer.from(JSON.stringify(profile, null, 2) + "\n");
+    const completedAt = new Date().toISOString();
+    const artifact = { id: `owner-model-study-${profile.profile}`, bytes: bytes.length, sha256: await bytesDigest(bytes), mediaType: "application/json" };
+    const receipt = await runs.recordOutput(context, { id: `${studyId}-receipt`, scope, manifestId: manifest.manifestId,
+      runId: studyId, attemptId: attempt.id, modelVersionId: profile.profile, artifact, createdAt: completedAt }, bytes);
+    const id = `${studyId}-result`;
+    await evidence.ingest(context, { schemaVersion: DOMAIN_VERSION, id, experimentId: studyId, experimentVersion: "v1", scope,
+      wire: { schemaVersion: CONTRACT_VERSION, runId: studyId, sourceRevision, status: "passed" },
+      attemptId: attempt.id, parentAttemptId: null, manifestId: manifest.manifestId, environmentDigest,
+      dataVersions: [], configurationDigest, criteriaDigest, processExitCode: 0, startedAt, completedAt, suite: null,
+      metrics: Object.entries(profile.metrics).map(([name, value]) => ({
+        id: metricId(name), value: value.matched, unit: value.unit, denominator: value.denominator, interval: null,
+      })), artifacts: [{ role, receiptId: receipt.id }], states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
+      limitations: ["Public synthetic model references. No full catalogue experiment, proof, privacy or financial-use decision."],
+    });
+    writeFileSync(join(output, `${artifact.id}.json`), bytes, { flag: "wx" });
+    return { id, profile: profile.profile, manifest, receipt, evidence: evidence.export(context, id, () => true) };
+  }));
+}

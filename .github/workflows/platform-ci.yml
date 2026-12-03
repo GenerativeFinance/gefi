@@ -226,7 +226,7 @@ jobs:
           python-version: "3.12.14"
       - run: pnpm install --frozen-lockfile
       - run: python -m unittest discover -v -s ci/tests -p test_financial_owner_evidence.py
-      - run: pnpm --filter @gefi/api exec tsx --test ../../ci/tests/financial-owner-observations.test.mts
+      - run: pnpm --filter @gefi/api exec tsx --test ../../ci/tests/financial-owner-observations.test.mts ../../ci/tests/financial-owner-reference-admission.test.mts
       - run: pnpm --filter @gefi/api exec tsx ../../ci/financial-conformance.mts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
