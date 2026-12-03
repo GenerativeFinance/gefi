@@ -77,7 +77,7 @@ async function run() {
   const before = sourceRevision = git("rev-parse", "HEAD");
   const catalogue = validateRegistry(JSON.parse(readFileSync(join(root, "packages/schemas/src/domain/catalogue.v1.json"), "utf8")));
   const byExperiment = new Map(catalogue.map((definition) => [definition.experimentId, definition]));
-  const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "ci/financial-conformance.mts", "pnpm-lock.yaml");
+  const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "ci/financial-conformance.mts", "ci/financial_owner_evidence.py", "pnpm-lock.yaml");
   const sourceDigest = await bytesDigest(new TextEncoder().encode(sourceTree));
   const runtime = { node: process.version, pnpm: command("pnpm", ["--version"]), python: command(python, ["--version"]), platform: process.platform, arch: process.arch };
   const environmentDigest = await digest("environment", runtime);
@@ -106,6 +106,24 @@ async function run() {
       requiredArtifactRoles: [NUMERICAL_CONFORMANCE_ROLE], requiredSuite: true });
     return { component, definition, manifest, attempt, criteriaDigest, parameters, id, report: join(output, `${component.id}.json`) };
   }));
+
+  const queueId = numericalConformanceId("owner-queue");
+  const queueDriver = join(root, "ci/financial_owner_evidence.py");
+  const queueDriverBytes = readFileSync(queueDriver);
+  const queueParameters = { scope: NUMERICAL_CONFORMANCE_SCOPE, profile: "session03-transaction-v1",
+    algorithmVersion: "owner-queue-1.0.0", pythonVersion: runtime.python, components: 39, observations: 154 };
+  const queueManifest = await runs.admit(context, await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
+    modelDefinitionId: "financial-fixture-owner-queue", modelVersionId: "owner-queue", sourceRevision: before,
+    sourceDigest, environmentDigest, engine: { id: "owner-replay-driver", sha256: await bytesDigest(queueDriverBytes),
+      bytes: queueDriverBytes.length, mediaType: "text/x-python" }, datasets: [], transforms: [], numericalSemanticsId: "owner-queue",
+    parameters: queueParameters, policies: [policy], requestedAssurance: "none",
+    ceilings: { cpuSeconds: 600, memoryBytes: 2 ** 31, wallSeconds: 600, artifactBytes: 2 ** 20, gpuCount: 0, spendingMicros: "0" } }));
+  const queueAttempt = runs.attempt(context, { id: `${queueId}-attempt`, runId: queueId, manifestId: queueManifest.manifestId,
+    parentAttemptId: null, createdAt: startedAt });
+  const queueCriteria = await evidence.registerPlan(context, { schemaVersion: DOMAIN_VERSION, id: queueId, version: "v1", scope,
+    manifestId: queueManifest.manifestId, requiredArtifactRoles: [NUMERICAL_CONFORMANCE_ROLE], requiredSuite: true,
+    criteria: [{ id: "complete-owner-queue", metricId: "cases-passed", unit: "cases", operator: "eq",
+      threshold: queueParameters.observations, description: "Replay every complete recorded owner observation" }] });
 
   const reportEnv = Object.fromEntries(plans.flatMap(({ component, report }) => "reportVariable" in component ? [[component.reportVariable, report]] : []));
   const vitestReport = join(output, "vitest.json");
@@ -148,9 +166,32 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     components.push({ component: component.id, catalogueExperimentId: component.catalogueExperimentId, catalogueExperimentStatus: "not_run",
       units, manifest, receipt, evidence: evidence.export(context, `${id}-result`, () => true) });
   }
+  const queueReport = join(output, "owner-queue.json");
+  command(python, [queueDriver, "--out", queueReport]);
+  const queueBytes = readFileSync(queueReport);
+  const queue = JSON.parse(queueBytes.toString("utf8"));
+  if (queue.status !== "passed" || queue.sourceRevision !== before || queue.experimentStatus !== "not_run"
+      || queue.proof !== "not_run" || queue.privacy !== "not_run"
+      || Object.keys(queue.components).length !== queueParameters.components
+      || queue.cases.length !== queueParameters.observations) throw new Error("owner-queue report did not match the admitted plan");
+  const completedAt = new Date().toISOString();
+  const queueReceipt = await runs.recordOutput(context, { id: `${queueId}-receipt`, scope, runId: queueId,
+    attemptId: queueAttempt.id, manifestId: queueManifest.manifestId, modelVersionId: "owner-queue",
+    artifact: { id: "owner-queue", sha256: await bytesDigest(queueBytes), bytes: queueBytes.length, mediaType: "application/json" },
+    createdAt: completedAt }, queueBytes);
+  await evidence.ingest(context, { schemaVersion: DOMAIN_VERSION, id: `${queueId}-result`, experimentId: queueId, experimentVersion: "v1", scope,
+    wire: { schemaVersion: CONTRACT_VERSION, runId: queueId, sourceRevision: before, status: "passed" }, attemptId: queueAttempt.id,
+    parentAttemptId: null, manifestId: queueManifest.manifestId, environmentDigest, dataVersions: [],
+    configurationDigest: await digest("configuration", queueParameters), criteriaDigest: queueCriteria,
+    metrics: [{ id: "cases-passed", value: queue.cases.length, unit: "cases", denominator: queue.cases.length, interval: null }],
+    artifacts: [{ role: NUMERICAL_CONFORMANCE_ROLE, receiptId: queueReceipt.id }],
+    suite: { collected: queue.cases.length, passed: queue.cases.length, failed: 0, skipped: 0 }, processExitCode: 0,
+    startedAt, completedAt, states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
+    limitations: ["Recorded public synthetic owner observations. Full catalogue experiments remain not_run."] });
   if (git("status", "--porcelain") || git("rev-parse", "HEAD") !== before) throw new Error("checkout changed during financial conformance");
   return { status: "passed", sourceRevision: before, sourceDigest, environmentDigest, runtime,
-    suites, components };
+    suites, components, ownerQueue: { manifest: queueManifest, receipt: queueReceipt,
+      evidence: evidence.export(context, `${queueId}-result`, () => true) } };
 }
 
 try {
