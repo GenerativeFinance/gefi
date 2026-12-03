@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 TARGETS = {
+    "accretion-dated-sensitivity": ("accretion_dated", "accretion_dilution_dated_sensitivity"),
     "purchase-allocation-stepup": (
         "purchase_allocation_stepup",
         "purchase_allocation_stepup",
@@ -121,5 +122,12 @@ def replay():
             "inputUnchanged": True,
         }
     )
-    assert rows and len(TARGETS) == 36
+    native = json.loads((ROOT / "tests/dated-share-spreadsheet-observed.json").read_text())
+    function = getattr(importlib.import_module("gefi_quant.accretion_dated"), "accretion_dilution_dated_forecast")
+    assert native["variants"]
+    for case in native["variants"]:
+        supplied = copy.deepcopy(case["input"])
+        assert function(supplied) == case["observed"] and supplied == case["input"]
+        rows.append({"component":"accretion-dated-forecast","caseId":case["id"],"fullRecordedObservationMatched":True,"inputUnchanged":True})
+    assert rows and len(TARGETS) == 37
     return rows

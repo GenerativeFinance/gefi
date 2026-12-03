@@ -1,5 +1,7 @@
 # GF-M22 multi-period EPS and bounded sensitivities
 
+The separate dated-share method in `DATED-SHARES-HANDOFF.md` now supports intraperiod splits with exact actual-day segments and explicitly prospective unit weighting. It preserves this earlier contract and its full observations, exposes fixed-close/financing/source identities in sensitivities, and adds eight independently executed native spreadsheet variants. Net cash issuance/repurchases and statutory retrospective EPS policy remain separate contracts.
+
 3 December reference extension: the independent workbook now covers partial closing periods, leap/report boundaries, weighted acquisition shares, report-start splits and undefined baseline EPS. See `PARTIAL-PERIOD-REFERENCE-HANDOFF.md`. Arbitrary intraperiod split/share changes remain a separate adapter; the original method and observations are preserved.
 
 `accretion_dilution_forecast` version `accretion-forecast-1.0.0` strictly accepts the GF-M21 forecast plus explicit dated split events. It consumes reporting NI, actual weighted acquisition shares and incremental PPA/debt results; it does not rebuild frontend math or change the original APIs. Currency/minor digits inherit the forecast. EPS and percentage ratios remain exact Fractions in currency minor per weighted share, with no monetary rounding. Split events are ordered, unique and at report starts, positive numerator/denominator1..10^6, at most120. Both buyer and issued shares split together; ratios may be fractional for analytical EPS, not an operational fractional-share issuance claim.

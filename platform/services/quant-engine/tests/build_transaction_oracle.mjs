@@ -9,6 +9,8 @@ const fixtures = JSON.parse(await fs.readFile(path.join(here, 'merger-forecast-f
 const out = process.argv[2] ?? path.join(here, 'outputs/s03-transaction-oracle/transaction-oracle.xlsx');
 const options = JSON.parse(process.argv[3] ?? '{}');
 const supplied = options.referenceInput ? JSON.parse(await fs.readFile(options.referenceInput, 'utf8')) : null;
+const datedShares = supplied?.shareTimingPolicy === 'actual_days_prospective_split_units_no_retrospective_restatement';
+if (datedShares && supplied.splitEvents.length > 1) throw Error('Dated-share oracle scope: one independently supplied split event');
 const cases = supplied ? [supplied.forecast, supplied.forecast, supplied.forecast] : [fixtures[1].input, fixtures[2].input, fixtures[0].input];
 const base = cases[2];
 const columns = ['C','D','E'].slice(0, base.periods.length);
@@ -87,6 +89,16 @@ for (const [i,col] of columns.entries()) {
  const event=(supplied?.splitEvents??[]).find(e=>e.date===base.periods[i].startDate);
  write(inputs,`${col}47`,event?.numerator??1); write(inputs,`${col}48`,event?.denominator??1);
 }
+if (datedShares) {
+ inputs.getRange('B47:E48').clear({applyTo:'contents'});
+ const event=supplied.splitEvents[0];
+ write(inputs,'B49','Split effective date'); write(inputs,'C49',new Date(`${event?.date??base.periods[0].startDate}T00:00:00Z`));
+ write(inputs,'B50','Split numerator'); write(inputs,'C50',event?.numerator??1);
+ write(inputs,'B51','Split denominator'); write(inputs,'C51',event?.denominator??1);
+ inputs.getRange('C49:C51').format.fill='#FFF2CC'; inputs.getRange('C49:C51').format.font.color='#0000FF';
+ inputs.getRange('C49').setNumberFormat('yyyy-mm-dd');
+ write(inputs,'B53','Prospective actual-day units; no restatement.'); inputs.getRange('B53:G53').format.font.italic=true;
+}
 write(inputs, 'B38', 'Income inputs present'); write(inputs, 'B39', 'Buyer income input present'); write(inputs, 'B40', 'Cash inputs present');
 for (const col of columns) {
   formula(inputs, `${col}38`, `=COUNT(${col}30:${col}31,${col}34)=3`);
@@ -128,11 +140,18 @@ for (const [i,col] of columns.entries()) {
  51:`=IF(Inputs!${col}38,${halfEven(`${col}32`)},"n.a.")`,52:`=${col}8-${col}7`,53:`=IFERROR(${col}9/${col}52,"n.a.")`,54:`=IF(Inputs!${col}38,${col}32-${col}26+Inputs!${col}41-${col}31,"n.a.")`,55:`=IF(Inputs!${col}40,SUM(${col}35:${col}38),"n.a.")`,56:`=IF(Inputs!${col}40,${halfEven(`${col}55`)},"n.a.")`,57:`=${col}14+${col}39+MIN(${col}11,Inputs!${col}36)-${col}15+MAX(0,-${col}41)`,58:`=IF(${col}60,IF(${col}57=0,"computed_provisional","blocked_debt_funding"),"uncomputed")`,60:i===0?'=$H$12=0':`=AND(${prev}60,${prev}57=0)`
  };
  formulas[15]=`=MIN(${col}11,Inputs!${col}36,MAX(0,${col}34+${col}56+${col}39))`;
+ if (datedShares) {
+  const split='Inputs!$C$49', factor='Inputs!$C$50/Inputs!$C$51';
+  formulas[43]=`=Inputs!$C$17*(MAX(0,MIN(${col}8,${split})-${col}7)+${factor}*MAX(0,${col}8-MAX(${col}7,${split})))/${col}52`;
+  formulas[44]=`=Inputs!$C$9/Inputs!$C$18*IF(${split}<${col}8,${factor},1)`;
+  formulas[45]=`=${col}43+Inputs!$C$9/Inputs!$C$18*(MAX(0,MIN(${col}8,${split})-MAX(${col}7,Inputs!$C$14))+${factor}*MAX(0,${col}8-MAX(${col}7,Inputs!$C$14,${split})))/${col}52`;
+ }
  for (const [row,value] of Object.entries(formulas)) {
   const gated = ![6,7,8,9,18,19,20,21,22,23,24,52,53,58,60].includes(Number(row));
   formula(forecast, `${col}${row}`, gated ? `=IF(${col}60,${value.slice(1)},"n.a.")` : value);
  }
 }
+if (datedShares) { write(forecast,'B43','Weighted buyer shares'); write(forecast,'B44','Issued shares at reporting end'); }
 write(forecast,'G7','Closing cash bridge'); forecast.getRange('G1:G52').format.columnWidth = 39; forecast.getRange('G1:G52').format.horizontalAlignment = 'left'; forecast.getRange('H1:H52').format.columnWidth = 17;
 write(forecast,'G8','Buyer cash after contribution'); formula(forecast,'H8','=Inputs!C16-Inputs!C11');
 write(forecast,'G9','Excess financing retained'); formula(forecast,'H9','=SUM(Inputs!C10:C11)-SUM(Inputs!C8,Inputs!C12:C13)');
@@ -166,7 +185,7 @@ await fs.mkdir(path.dirname(out),{recursive:true});
 const xlsx=await SpreadsheetFile.exportXlsx(wb); await xlsx.save(out);
 if (!options.skipPreview) {
  for (const sheet of [forecast,inputs]) {
-  const png=await wb.render({sheetName:sheet.name,range:sheet===forecast?'B2:H60':'B2:G48',scale:1,format:'png'});
+  const png=await wb.render({sheetName:sheet.name,range:sheet===forecast?'B2:H60':datedShares?'B2:G53':'B2:G48',scale:1,format:'png'});
   await fs.writeFile(path.join(path.dirname(out),`${sheet.name.toLowerCase()}-preview.png`),new Uint8Array(await png.arrayBuffer()));
  }
 }

@@ -97,10 +97,12 @@ def main():
     parser.add_argument("--soffice", required=True)
     parser.add_argument("--scratch", required=True)
     parser.add_argument("--skill-dir", required=True)
+    parser.add_argument("--dated-shares", action="store_true")
     args = parser.parse_args()
     scratch = Path(args.scratch).resolve()
     scratch.mkdir(parents=True,exist_ok=True)
-    output = ROOT/"tests/outputs/s03-partial-period-oracle"
+    study = "dated-share" if args.dated_shares else "partial-period"
+    output = ROOT/("tests/outputs/s03-"+study+"-oracle")
     output.mkdir(parents=True,exist_ok=True)
     commands = []
 
@@ -112,14 +114,23 @@ def main():
 
     engine = run([args.soffice,"--version"])
     records = []
-    for case in reference_cases():
+    cases = reference_cases()
+    evaluate = accretion_dilution_forecast
+    input_generation = Path(__file__).with_name("transaction_partial_cases.py")
+    if args.dated_shares:
+        from dated_share_cases import reference_dated_cases
+        from gefi_quant.accretion_dated import accretion_dilution_dated_forecast
+        cases = reference_dated_cases()
+        evaluate = accretion_dilution_dated_forecast
+        input_generation = Path(__file__).with_name("dated_share_cases.py")
+    for case in cases:
         name = case["id"]
         folder = scratch/name
         folder.mkdir(exist_ok=True)
         input_path = folder/"input.json"
         input_path.write_text(json.dumps(case["input"],indent=2)+"\n")
         authored = folder/"transaction-oracle.xlsx"
-        options = {"referenceInput":str(input_path),"skipPreview":name != "mid_month_close"}
+        options = {"referenceInput":str(input_path),"skipPreview":name != cases[0]["id"]}
         run([args.node,str(ROOT/"tests/build_transaction_oracle.mjs"),str(authored),json.dumps(options)])
         native_dir = folder/"recalculated"
         native_dir.mkdir(exist_ok=True)
@@ -128,13 +139,13 @@ def main():
         assert native.is_file(), name
         sheets, formulas = cached_workbook(native)
         before = deepcopy(case["input"])
-        model = accretion_dilution_forecast(case["input"])
+        model = evaluate(case["input"])
         assert before == case["input"]
         checks = compare_partial(sheets,case["input"],model)
         saved = output/(name+"-native.xlsx")
         shutil.copyfile(native,saved)
         records.append({"id":name,"input":case["input"],"inputSha256":digest(input_path),"observed":model,"checks":checks,"nativeArtifact":str(saved.relative_to(ROOT)),"nativeWorkbookSha256":digest(saved),"authoredWorkbookSha256":digest(authored),"formulaSha256":hashlib.sha256(json.dumps(formulas).encode()).hexdigest(),"inputImmutability":True})
-        if name == "mid_month_close":
+        if name == cases[0]["id"]:
             shutil.copyfile(authored,output/"transaction-oracle.xlsx")
             for sheet in ("forecast","inputs"):
                 shutil.copyfile(folder/(sheet+"-preview.png"),output/(sheet+"-preview.png"))
@@ -149,7 +160,11 @@ def main():
     (output/"style-check.json").write_text(style+"\n")
     (output/"formula-check.txt").write_text(formula_check+"\n")
     report = {"scope":"independent_partial_period_transaction_reference","status":"passed","experimentStatus":"not_run","sourceRevision":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),"spreadsheetEngine":engine,"microsoftExcelExecuted":False,"pythonVersion":sys.version,"nodeVersion":run([args.node,"--version"]),"os":platform.platform(),"inputOnlyBuilder":True,"inputGenerationSha256":digest(Path(__file__).with_name("transaction_partial_cases.py")),"builderSha256":digest(Path(__file__).with_name("build_transaction_oracle.mjs")),"evaluatorSha256":digest(__file__),"deliveredWorkbookSha256":digest(target),"comparedCells":sum(len(r["checks"]) for r in records),"variants":records,"commands":commands,"limitations":["Synthetic input-only reference, not market data or investment utility","One fixed-rate ACT/365F loan; no reserve, sweep, refinancing or new draw","Explicit first-full-month amortization, not inferred mid-month accounting policy","Splits at reporting starts here; arbitrary dated share changes are a separate numerical slice","LibreOfficeDev executed; Microsoft Excel was not executed","Full GF-M experiments remain not_run; complete-workload proof unsupported"]}
-    (ROOT/"tests/partial-period-spreadsheet-observed.json").write_text(json.dumps(report,indent=2)+"\n")
+    report["scope"] = "independent_"+study.replace("-","_")+"_transaction_reference"
+    report["inputGenerationSha256"] = digest(input_generation)
+    if args.dated_shares:
+        report["limitations"][3] = "One dated split per native reference; prospective actual-day units, no statutory retrospective restatement or cash issuance/repurchase"
+    (ROOT/("tests/"+study+"-spreadsheet-observed.json")).write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps({"variants":len(records),"comparedCells":report["comparedCells"],"engine":engine}))
 
 
