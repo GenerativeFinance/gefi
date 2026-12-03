@@ -61,15 +61,23 @@ fn app() -> Router {
 }
 fn app_with_genuine(service: Arc<genuine::Service>) -> Router {
     let proof_available = service.native.is_some();
+    let mode = if proof_available {
+        std::env::var("GEFI_GENUINE_VERIFIER_MODE").unwrap_or_else(|_| "research_loopback".into())
+    } else {
+        "demo".into()
+    };
     Router::new()
         .route("/health", axum::routing::get(|| async { "ok" }))
         .route(
             "/ready",
-            axum::routing::get(move || async move {
-                Json(json!({"ok": true, "service": "gefi-zk-verifier",
-                "mode":if proof_available{"research_loopback"}else{"demo"},
+            axum::routing::get(move || {
+                let mode = mode.clone();
+                async move {
+                    Json(json!({"ok": true, "service": "gefi-zk-verifier",
+                "mode":mode,
                 "proofVerification":if proof_available{"numeric_statement_only"}else{"unavailable"},
                 "applicationBinding":"not_proven","productionReady": false}))
+                }
             }),
         )
         .route("/v1/verify/client-update", post(verify_client))
@@ -78,8 +86,29 @@ fn app_with_genuine(service: Arc<genuine::Service>) -> Router {
         .layer(DefaultBodyLimit::max(16 * 1024))
         .layer(CorsLayer::permissive())
 }
-#[tokio::main]
-async fn main() {
+fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--native-worker") {
+        #[cfg(target_os = "linux")]
+        {
+            let hold = std::env::args().nth(2).as_deref() == Some("--hold-verify-response");
+            if gefi_zk_verifier::native_process::run_worker(hold).is_err() {
+                std::process::exit(74);
+            }
+            return;
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            eprintln!("Linux resource enforcement unavailable");
+            std::process::exit(78);
+        }
+    }
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("runtime")
+        .block_on(serve());
+}
+async fn serve() {
     if std::env::var("GEFI_GENUINE_VERIFIER_MODE").is_err()
         && std::env::var("GEFI_MODE").as_deref() != Ok("demo")
     {

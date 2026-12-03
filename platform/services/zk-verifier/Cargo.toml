@@ -51,3 +51,10 @@ version = "0.1"
 
 [dependencies.rand]
 version = "=0.8.5"
+
+[dependencies.libc]
+version = "=0.2.189"
+
+[features]
+# Operator-only Linux fault schedules; never enabled by the normal service build.
+resource-conformance = []
