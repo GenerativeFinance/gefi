@@ -10,6 +10,8 @@ import { digest } from "../../schemas/src/domain/common.js";
 import { CONTRACT_VERSION } from "../../schemas/src/service-contracts.js";
 import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
+import { createApp } from "../../../apps/api/src/index.js";
+import { registerJobWorkerRoutes } from "../../../apps/api/src/job-worker-routes.js";
 import { createDurableJobs, type JobServices } from "../../../apps/api/src/durable-jobs.js";
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { postgresRepository } from "../src/repository.js";
@@ -330,6 +332,15 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
     })).rejects.toThrow("measurements_cannot_decrease");
     await peer.advance(scope, mainJob.id, recovered.fence, "evaluating");
     await peer.advance(scope, mainJob.id, recovered.fence, "publishing");
+    const workerApp = createApp(otherInstance, org);
+    registerJobWorkerRoutes(workerApp, otherInstance, org, { credentials: [{ subject, token: "c".repeat(64) }], jobs: services, artifacts: grants });
+    const read = await workerApp.request(`/internal/v1/jobs/${scope.projectId}/${mainJob.id}`, {
+      method: "POST", headers: { authorization: `Bearer ${"c".repeat(64)}`, "content-type": "application/json" },
+      body: JSON.stringify({ command: "read_artifact", fence: recovered.fence, receiptId: output.id }),
+    });
+    expect(read.status).toBe(200);
+    expect(Buffer.from(await read.arrayBuffer())).toEqual(bytes);
+    expect(read.headers.get("X-Content-SHA256")).toBe(artifact.sha256);
     await expect(peer.advance(scope, mainJob.id, recovered.fence, "completed", "invented")).rejects.toThrow("output_not_committed");
     await expect(peer.advance(scope, mainJob.id, recovered.fence, "completed", output.id)).resolves.toMatchObject({
       stage: "completed", leaseUntil: null, exposureReceiptIds: [recordedExposureId],
@@ -346,15 +357,59 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
     await expect(admin`delete from domain_job_events where organization_id = ${org}`).rejects.toMatchObject({ code: "23514" });
   }, 15000);
 
-  it.runIf(!restoreUrl)("keeps active work reserved until the fence holder acknowledges cancellation", async () => {
-    const jobs = createDurableJobs(primary, { subject, organizationId: org }, jobServices(Date.now, () => false));
+  it.runIf(!restoreUrl)("authenticates and fences worker commands and waits for trusted stop before releasing capacity", async () => {
+    let clock = Date.now();
+    let activeFence = 0;
+    let reaped = false;
+    const services = {
+      ...jobServices(() => clock, () => false),
+      executionStopped: (_state, spec, attemptId, execution) => reaped && spec.id === "cancel-job" &&
+        attemptId === "cancel-attempt" && execution.fence === activeFence && execution.workerSubject === subject,
+    } satisfies JobServices;
+    const jobs = createDurableJobs(primary, { subject, organizationId: org }, services);
     const attempt = await run.attempt({ ...first, id: "cancel-attempt", runId: "cancel-run" });
     const spec = { ...mainJob, id: "cancel-job", idempotencyKey: "cancel-key", runId: attempt.runId, leaseSeconds: 1.5 };
     await jobs.admit(spec);
-    const active = await jobs.reserve(scope, spec.id, attempt.id);
-    await expect(jobs.cancel(scope, spec.id)).resolves.toMatchObject({ stage: "cancel_requested", leaseUntil: active.leaseUntil });
-    await expect(jobs.acknowledgeCancel(scope, spec.id, active.fence + 1)).rejects.toThrow("stale_worker_lease");
-    await expect(jobs.acknowledgeCancel(scope, spec.id, active.fence)).resolves.toMatchObject({ stage: "canceled", leaseUntil: null });
+    const instance = createApp(otherInstance, org);
+    registerJobWorkerRoutes(instance, otherInstance, org, { credentials: [
+      { subject, token: "c".repeat(64) }, { subject: "github|3072", token: "d".repeat(64) },
+    ], jobs: services, artifacts: grants });
+    const send = (command: Record<string, unknown>, token = "c".repeat(64)) => instance.request(
+      `/internal/v1/jobs/${scope.projectId}/${spec.id}`, {
+        method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        body: JSON.stringify(command),
+      });
+    expect((await send({ command: "claim", attemptId: attempt.id }, "wrong")).status).toBe(401);
+    const claimed = await send({ command: "claim", attemptId: attempt.id });
+    expect(claimed.status).toBe(200);
+    const active = await claimed.json();
+    activeFence = active.fence;
+    expect((await send({ command: "heartbeat", fence: activeFence }, "d".repeat(64))).status).toBe(409);
+    clock += 100;
+    const response = await send({ command: "heartbeat", fence: activeFence });
+    expect(response.status).toBe(200);
+    const renewed = await response.json();
+    expect(Date.parse(renewed.leaseUntil)).toBeGreaterThan(Date.parse(active.leaseUntil));
+    expect((await send({ command: "read_artifact", fence: activeFence, receiptId: output.id })).status).toBe(409);
+
+    const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" });
+    const exit = once(child, "exit");
+    try {
+      await expect(jobs.cancel(scope, spec.id)).resolves.toMatchObject({ stage: "cancel_requested", leaseUntil: renewed.leaseUntil });
+      expect((await send({ command: "heartbeat", fence: activeFence })).status).toBe(409);
+      expect((await send({ command: "acknowledge_cancel", fence: activeFence, stopped: true })).status).toBe(422);
+      const pending = await send({ command: "acknowledge_cancel", fence: activeFence });
+      expect(pending.status).toBe(409);
+      expect(await pending.json()).toEqual({ error: "worker_stop_unconfirmed" });
+    } finally {
+      child.kill("SIGKILL");
+      const [, signal] = await exit;
+      reaped = signal === "SIGKILL";
+    }
+    expect(reaped).toBe(true);
+    const canceled = await send({ command: "acknowledge_cancel", fence: activeFence });
+    expect(canceled.status).toBe(200);
+    expect(await canceled.json()).toMatchObject({ stage: "canceled", leaseUntil: null });
   });
 
   it.runIf(Boolean(restoreUrl))("reopens the restored manifest, full lineage and exact output through a fresh adapter", async () => {
