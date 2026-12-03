@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/lib/m8/*.test.mjs",
+    "test": "node --test src/lib/m8/*.test.mjs src/lib/site/*.test.mjs",
     "test:runtime": "node --test scripts/runtime-config.test.mjs",
     "test:security": "node --test scripts/image-compatibility.test.mjs",
     "test:production": "node --test scripts/production-compatibility.test.mjs",
