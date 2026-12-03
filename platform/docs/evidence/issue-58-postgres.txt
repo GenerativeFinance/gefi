@@ -1,0 +1,39 @@
+127.0.0.1:5432 - accepting connections
+PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+ RUN  v4.1.12 /workspace/gefi-s01-58/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 1 skipped (4)
+   Start at  01:37:53
+   Duration  7.03s (transform 95ms, setup 0ms, import 641ms, tests 6.25s, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-58/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  01:38:04
+   Duration  1.31s (transform 212ms, setup 0ms, import 800ms, tests 369ms, environment 0ms)
+
+127.0.0.1:5432 - accepting connections
+
+ RUN  v4.1.12 /workspace/gefi-s01-58/platform/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  01:38:08
+   Duration  908ms (transform 107ms, setup 0ms, import 664ms, tests 106ms, environment 0ms)
+
+ id |                               hash                               |  created_at
+----+------------------------------------------------------------------+---------------
+  1 | 3780998c901c214c79296392f931d09f9c31c346c9c05565a968b5c00468c2bd | 1796085668770
+  2 | 040449315422a7d0e6099c6677474f9407deff8d5164949e477d53b79aeb9938 | 1796085711244
+  3 | 19ca25e15dc386c34c170018d4a242b5167c4a861bc16ef74510159ba3bbfd19 | 1796085835705
+  4 | e7d2422b292f4bd0b744596a29352384a7dc0f57611db1f2006c31f00cc8fa09 | 1796088679641
+(4 rows)
+
+PASS: migration, restart, concurrent acceptance, tenant invariants, and restore fixture

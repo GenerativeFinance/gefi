@@ -1,0 +1,41 @@
+Command: bash platform/scripts/test-genuine-verifier-live.sh, with the pinned Rust source and binary in issue-76-v2-canonical-runtime.txt
+
+Source: b48a911a27f9d38002bef968e5f5a48f91fe4f51
+127.0.0.1:5432 - accepting connections
+
+ RUN  v4.1.12 /workspace/gefi-s01-84/platform/packages/db
+
+stdout | tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker
+PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) native revision fde18d3af6104908b679e84e83a5e03d26f21662
+
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rechecks revoked membership before requesting native key or proof work 80ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > proves and binds a real receipt, retains one pass across client reconnect, and leaves the round unaccepted 1354ms
+stderr | tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects a bad contribution signature even when the same round has a valid native numeric proof
+AccessError: invalid_contribution
+    at checkContribution (/workspace/gefi-s01-84/platform/apps/api/src/contributions.ts:61:19)
+    at /workspace/gefi-s01-84/platform/apps/api/src/index.ts:349:21
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at dispatch (file:///workspace/gefi-s01-84/platform/node_modules/.pnpm/hono@4.13.23/node_modules/hono/dist/compose.js:35:11)
+    at /workspace/gefi-s01-84/platform/apps/api/src/index.ts:90:9
+    at /workspace/gefi-s01-84/platform/packages/db/src/repository.ts:75:23
+    at scope (file:///workspace/gefi-s01-84/platform/node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/index.js:260:18)
+    at sql.begin (file:///workspace/gefi-s01-84/platform/node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/index.js:243:14)
+    at Object.transaction (/workspace/gefi-s01-84/platform/packages/db/src/repository.ts:56:22)
+    at /workspace/gefi-s01-84/platform/apps/api/src/index.ts:82:7 {
+  status: 403
+}
+
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects a bad contribution signature even when the same round has a valid native numeric proof 1531ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > separates service and broker credentials and detects altered proof bytes and claimed context 606ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists statement_mismatch and native proof_rejected separately for altered output 1065ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists statement_mismatch and native proof_rejected separately for altered count 1124ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists statement_mismatch and native proof_rejected separately for altered weight 1257ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects revoked admissions at the real broker and native verifier 678ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > propagates broker deadline expiry through the native HTTP verifier 434ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists blocked status during a real broker outage and verifies after recovery 546ms
+ ✓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > blocks old receipts after a native process restart and verifies only fresh admissions on the new key 1054ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  12:11:45
+   Duration  14.60s (transform 997ms, setup 0ms, import 3.16s, tests 10.97s, environment 0ms)

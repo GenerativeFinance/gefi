@@ -3,13 +3,13 @@ import { createApp } from "./index.js";
 import { createMemoryStore } from "@gefi/db";
 
 describe("gefi-api", () => {
-  it("health returns layered privacy claim", async () => {
+  it("health reports unavailable private assurance", async () => {
     const app = createApp(createMemoryStore());
     const res = await app.request("/health");
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.privacyClaim).toContain("secure aggregation");
-    expect(body.privacyClaim).toContain("differential privacy");
+    expect(body.privacyClaim).toContain("unavailable");
+    expect(body.privacyClaim).toContain("enforced differential privacy");
   });
 
   it("runs a runway calculation", async () => {
@@ -107,8 +107,8 @@ describe("gefi-api", () => {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        modelId: "11111111-1111-1111-1111-111111111111",
-        scenarioId: "22222222-2222-2222-2222-222222222222",
+        modelId: "11111111-1111-4111-8111-111111111111",
+        scenarioId: "22222222-2222-4222-8222-222222222222",
         assumptions: [
           { key: "cash_on_hand", value: 500_000, unit: "currency" },
           { key: "monthly_burn", value: 50_000, unit: "currency" },
