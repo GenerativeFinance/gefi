@@ -84,22 +84,6 @@ fn main() {
             std::process::exit(78);
         }
     }
-    #[cfg(all(target_os = "linux", feature = "resource-conformance"))]
-    if std::env::args().nth(1).as_deref() == Some("--resource-parent-probe") {
-        let binary = std::path::PathBuf::from(std::env::args().nth(2).expect("worker executable"));
-        let ready = std::path::PathBuf::from(std::env::args().nth(3).expect("ready path"));
-        let supervisor =
-            gefi_zk_verifier::native_process::Supervisor::start(&binary, Default::default())
-                .expect("enforced worker");
-        std::fs::write(
-            ready,
-            serde_json::to_vec(&supervisor.observations()).unwrap(),
-        )
-        .unwrap();
-        loop {
-            std::thread::sleep(std::time::Duration::from_secs(1));
-        }
-    }
     tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()

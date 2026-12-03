@@ -76,6 +76,7 @@ def main():
                 'lease_loss_cancellation', 'descendant_group_cleanup',
                 'actual_http_lease_after_native_verification', 'actual_http_deadline_after_native_verification',
                 'actual_http_client_cancel_after_native_verification',
+                'actual_production_service_http_numeric_positive',
                 'actual_parent_sigkill_terminates_and_reaps_worker'}
     if (report['sourceRevision'] != source or report['skipped'] != 0 or len(names) != len(set(names))
             or not required.issubset(names) or not all(case['expectedOutcomeSatisfied'] for case in report['cases'])):

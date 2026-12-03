@@ -687,29 +687,142 @@ mod linux {
         );
     }
 
-    async fn parent_death(cases: &mut Vec<Value>) {
-        let ready = std::env::temp_dir().join(format!(
-            "gefi-parent-probe-{}-{}.json",
-            std::process::id(),
-            Utc::now().timestamp_nanos_opt().unwrap()
-        ));
-        let mut parent = std::process::Command::new(worker())
-            .args(["--resource-parent-probe"])
-            .arg(worker())
-            .arg(&ready)
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .spawn()
-            .unwrap();
-        let end = Instant::now() + Duration::from_secs(12);
-        while !ready.exists() {
-            assert!(Instant::now() < end, "resource parent never became ready");
-            tokio::time::sleep(Duration::from_millis(5)).await;
+    struct ServiceChild(std::process::Child);
+    impl Drop for ServiceChild {
+        fn drop(&mut self) {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
         }
-        let records: Vec<Value> = serde_json::from_slice(&std::fs::read(&ready).unwrap()).unwrap();
-        let pid = records.last().unwrap()["pid"].as_i64().unwrap() as libc::pid_t;
-        parent.kill().unwrap();
-        let status = parent.wait().unwrap();
+    }
+    async fn parent_death(cases: &mut Vec<Value>) {
+        // Exercise the real production executable, env-selected process profile
+        // and full root router, rather than an HTTP-only helper or fake parent.
+        let mut request = template();
+        let authority = Arc::new(Mutex::new(TrustedAdmission {
+            request_id: request["requestId"].as_str().unwrap().into(),
+            expected: request["expected"].clone(),
+            active_key: None,
+            admission_expires_at: (Utc::now() + ChronoDuration::minutes(3))
+                .to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+        }));
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let broker_url = format!("http://{}/", listener.local_addr().unwrap());
+        let app = Router::new()
+            .route("/internal/verifier/admissions/:id", get(admission))
+            .with_state(authority.clone());
+        let broker = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let reserved = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = reserved.local_addr().unwrap();
+        drop(reserved);
+        let production = PathBuf::from(std::env::var_os("GEFI_PRODUCTION_WORKER").unwrap());
+        let mut parent = ServiceChild(
+            std::process::Command::new(production)
+                .env_clear()
+                .env("GEFI_GENUINE_VERIFIER_MODE", "research_linux_process")
+                .env("ZK_VERIFIER_BIND", address.to_string())
+                .env("GEFI_VERIFIER_SERVICE_TOKEN", SERVICE_TOKEN)
+                .env("GEFI_VERIFIER_BROKER_TOKEN", BROKER_TOKEN)
+                .env("GEFI_VERIFIER_BROKER_URL", broker_url)
+                .env("GEFI_VERIFIER_SOURCE_REVISION", source())
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .spawn()
+                .unwrap(),
+        );
+        let client = reqwest::Client::new();
+        let base = format!("http://{address}");
+        let end = Instant::now() + Duration::from_secs(12);
+        loop {
+            if let Ok(response) = client.get(format!("{base}/health")).send().await {
+                if response.status().is_success() {
+                    break;
+                }
+            }
+            assert!(
+                parent.0.try_wait().unwrap().is_none(),
+                "production service failed startup"
+            );
+            assert!(Instant::now() < end, "production service never became live");
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        let response = client
+            .get(format!("{base}/v2/key-context"))
+            .bearer_auth(SERVICE_TOKEN)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status().as_u16(), 200);
+        let key: Value = serde_json::from_slice(&response.bytes().await.unwrap()).unwrap();
+        assert!(genuine::validate("Key", &key));
+        let response = client
+            .post(format!("{base}/v2/prove/numeric-statement"))
+            .bearer_auth(SERVICE_TOKEN)
+            .header("content-type", "application/json")
+            .body(request["statement"].to_string())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status().as_u16(), 200);
+        let proof: Value = serde_json::from_slice(&response.bytes().await.unwrap()).unwrap();
+        assert!(genuine::validate("Proof", &proof));
+        request["proof"] = proof;
+        request["expected"]["key"] = key.clone();
+        request["expected"]["proofArtifact"]["sha256"] = json!(hash(
+            &STANDARD
+                .decode(request["proof"]["bytes"].as_str().unwrap())
+                .unwrap()
+        ));
+        request["deadlineAt"] = json!((Utc::now() + ChronoDuration::seconds(3))
+            .to_rfc3339_opts(chrono::SecondsFormat::Millis, true));
+        assert!(genuine::validate("Request", &request));
+        {
+            let mut record = authority.lock().unwrap();
+            record.expected = request["expected"].clone();
+            record.active_key = Some(key);
+        }
+        let response = client
+            .post(format!("{base}{}", genuine::PATH))
+            .bearer_auth(SERVICE_TOKEN)
+            .header("content-type", "application/json")
+            .body(request.to_string())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status().as_u16(), 200);
+        let result: Value = serde_json::from_slice(&response.bytes().await.unwrap()).unwrap();
+        assert!(genuine::validate("Result", &result));
+        assert_eq!(result["verified"], true);
+        assert_eq!(result["verifierSourceRevision"], source());
+        assert_eq!(result["verificationScope"], "numeric_statement_only");
+        assert_eq!(result["applicationBinding"], "not_proven");
+        let v1=client.post(format!("{base}/v1/verify/client-update")).header("content-type","application/json")
+            .body(json!({"schemaVersion":gefi_service_contracts::VERSION,"publicInputsHash":"a".repeat(64),"proofUri":"r2://public-fixture/proof"}).to_string()).send().await.unwrap();
+        assert_eq!(v1.status().as_u16(), 503);
+        let mut children = std::collections::BTreeSet::new();
+        for entry in std::fs::read_dir(format!("/proc/{}/task", parent.0.id()))
+            .unwrap()
+            .flatten()
+        {
+            let text = std::fs::read_to_string(entry.path().join("children")).unwrap_or_default();
+            for pid in text.split_whitespace() {
+                children.insert(pid.parse::<libc::pid_t>().unwrap());
+            }
+        }
+        assert_eq!(
+            children.len(),
+            1,
+            "production service must own exactly one native worker"
+        );
+        let pid = *children.first().unwrap();
+        let limits = std::fs::read_to_string(format!("/proc/{pid}/limits")).unwrap();
+        add(
+            cases,
+            "actual_production_service_http_numeric_positive",
+            json!({"servicePid":parent.0.id(),"workerPid":pid,
+            "configuredMode":"research_linux_process","result":result,"v1Status":503,"actualProcLimits":limits}),
+        );
+        parent.0.kill().unwrap();
+        let status = parent.0.wait().unwrap();
         assert!(!status.success());
         let end = Instant::now() + Duration::from_secs(3);
         let mut status = 0;
@@ -729,11 +842,11 @@ mod linux {
         }
         assert!(libc::WIFSIGNALED(status));
         assert_eq!(libc::WTERMSIG(status), libc::SIGKILL);
-        std::fs::remove_file(ready).unwrap();
+        broker.abort();
         add(
             cases,
             "actual_parent_sigkill_terminates_and_reaps_worker",
-            json!({"pid":pid,"signal":libc::SIGKILL,"reaped":true}),
+            json!({"pid":pid,"signal":libc::SIGKILL,"reaped":true,"actualProductionService":true}),
         );
     }
 }
