@@ -6,12 +6,10 @@ export default function HomePage() {
       <section className="relative overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-cyan-950 p-10">
         <p className="text-sm uppercase tracking-[0.2em] text-cyan-400/80">GeFi Platform</p>
         <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-white md:text-5xl">
-          AI financial models — federated, audited, accountable.
+          Explore financial models and their evidence.
         </h1>
         <p className="mt-4 max-w-2xl text-slate-300">
-          TypeScript control plane. Python for quantitative intelligence. Rust for the
-          cryptographic boundary. Layered privacy: data locality, secure aggregation,
-          differential privacy, and zero-knowledge protocol proofs.
+          Compare cash-flow assumptions, review run snapshots and inspect federation readiness in the demo workspace.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
@@ -24,13 +22,13 @@ export default function HomePage() {
             href="/workspace"
             className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-100 hover:border-slate-400"
           >
-            Runway API slice
+            Local calculation lookup
           </Link>
           <Link
-            href="/federation"
+            href="/federations"
             className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-100 hover:border-slate-400"
           >
-            Federation console
+            Federation readiness
           </Link>
         </div>
       </section>
@@ -43,11 +41,11 @@ export default function HomePage() {
           },
           {
             title: "Layered privacy",
-            body: "FL keeps data local. SecAgg hides updates. DP tracks ε,δ. ZK verifies protocol compliance.",
+            body: "Inspect the data location, aggregation requirements, privacy budget and proof scope for a selected configuration.",
           },
           {
-            title: "Typed AI tools",
-            body: "Agents call create_model, run_scenario, validate_model — never raw database writes.",
+            title: "Review evidence",
+            body: "Review source-linked explanations and the assumptions behind each selected demo run.",
           },
         ].map((card) => (
           <div key={card.title} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">

@@ -1,5 +1,12 @@
 # Session 02 canonical CI (#67)
 
+Current delivery starts from main `cc735f8`, including the accepted v1 service
+contract, runtime configuration, fail-closed verifier and public simulation
+boundary. `Platform / Required` compares each report to its own clean checkout
+and requires the named test and command checks. Python reports the runner,
+wire-contract and simulation-boundary suites separately. The existing security
+and service-contract workflows retain their own triggers and checks.
+
 Base: `1d24c7c4984c12434f51b5373958fff15a27c764`. Reconciled merged
 #209 dependency remediation and #211 service contracts; inspected open #212.
 The existing dependency-security and service-contracts workflows are preserved.

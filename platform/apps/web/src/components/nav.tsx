@@ -4,8 +4,8 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/home", label: "M8 workspace" },
   { href: "/models", label: "Models" },
-  { href: "/workspace", label: "Runway API slice" },
-  { href: "/federation", label: "Federation API slice" },
+  { href: "/workspace", label: "Calculation lookup" },
+  { href: "/federations", label: "Federation readiness" },
   { href: "/privacy", label: "Privacy" },
 ];
 

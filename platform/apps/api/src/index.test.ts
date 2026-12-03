@@ -4,7 +4,7 @@ import { createMemoryStore } from "@gefi/db";
 
 describe("gefi-api", () => {
   it("health returns layered privacy claim", async () => {
-    const app = createApp();
+    const app = createApp(createMemoryStore());
     const res = await app.request("/health");
     expect(res.status).toBe(200);
     const body = await res.json();
@@ -70,7 +70,7 @@ describe("gefi-api", () => {
   });
 
   it("rejects aggregation below min cohort", async () => {
-    const app = createApp();
+    const app = createApp(createMemoryStore());
     const orgRes = await app.request("/v1/organizations", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -102,7 +102,7 @@ describe("gefi-api", () => {
   });
 
   it("invokes calculate_runway AI tool", async () => {
-    const app = createApp();
+    const app = createApp(createMemoryStore());
     const res = await app.request("/v1/ai/tools/calculate_runway", {
       method: "POST",
       headers: { "content-type": "application/json" },

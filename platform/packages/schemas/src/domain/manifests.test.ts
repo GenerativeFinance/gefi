@@ -2,8 +2,17 @@ import { describe, expect, it } from "vitest";
 import { buildManifest, verifyManifest, ManifestRepository } from "./manifests";
 import { admission, artifact, createdAt, manifestBody } from "./fixtures";
 import { bytesDigest } from "./common";
+import example from "../../../../domain/examples/run-manifest.v1.json";
 
 describe("immutable run admission and receipts", () => {
+  it("accepts the published v1 consumer example and verifies its output bytes", async () => {
+    const repository = new ManifestRepository();
+    expect(await repository.admit(admission, example.manifest)).toEqual(example.manifest);
+    expect(repository.attempt(admission, example.attempt)).toEqual(example.attempt);
+    const bytes = new TextEncoder().encode(example.outputUtf8);
+    expect(await repository.recordOutput(admission, example.receipt, bytes)).toEqual(example.receipt);
+  });
+
   for (const key of ["sourceRevision", "sourceDigest", "environmentDigest", "modelVersionId", "numericalSemanticsId", "parameters", "ceilings", "policies", "datasets", "transforms", "requestedAssurance"] as const)
     it(`binds execution-defining ${key}`, async () => {
       const baseline = await buildManifest(manifestBody);

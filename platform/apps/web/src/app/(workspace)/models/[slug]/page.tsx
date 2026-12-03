@@ -1,0 +1,37 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Shell } from "@/components/m8/shell";
+import { StatePanel } from "@/components/m8/state-panel";
+import { findDefinition } from "@/lib/m8/catalogue";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const model = findDefinition((await params).slug);
+  return { title: model ? `${model.name} — GeFi` : "Model specification unavailable — GeFi" };
+}
+
+export default async function DefinitionPage({ params }: Props) {
+  const model = findDefinition((await params).slug);
+  if (!model) notFound();
+  return <Shell active="registry" crumbs={["Models", model.name]}>
+    <div className="ph"><div><h1>{model.name}</h1><p>{model.experimentId} · {model.category}</p></div></div>
+    <section className="card col" aria-labelledby="definition-heading">
+      <h2 id="definition-heading">Repository definition</h2>
+      <dl className="kvs">
+        <dt>Source identity</dt><dd><code>{model.id}</code></dd>
+        <dt>Source category</dt><dd>{model.category}</dd>
+        <dt>Programme area</dt><dd>{model.wing}</dd>
+      </dl>
+      <a className="btn" href={`https://github.com/GenerativeFinance/gefi/blob/cc735f82daeb22eb16e7181bf07be351a0ebb198/_models/${model.slug}.md`}>Read the research specification</a>
+    </section>
+    <StatePanel title="Executable version unavailable" tone="warning">
+      The capability service must supply an exact version, engine, input and output units, and accepted evidence for {model.experimentId}. This definition is available for research discovery.
+    </StatePanel>
+    <section className="card col" aria-labelledby="distribution-heading">
+      <h2 id="distribution-heading">Distribution</h2>
+      <dl className="kvs"><dt>Deployment</dt><dd>Unavailable</dd><dt>Marketplace listing</dt><dd>Unavailable</dd></dl>
+      <Link className="btn" href="/models">Back to the catalogue</Link>
+    </section>
+  </Shell>;
+}

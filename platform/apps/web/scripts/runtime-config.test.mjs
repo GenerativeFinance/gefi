@@ -1,0 +1,118 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createServer } from "node:http";
+import { readWebConfig } from "../runtime-config.mjs";
+import { forwardControlRequest } from "../src/lib/control-proxy.ts";
+
+test("web config cannot silently embed localhost in production", () => {
+  assert.throws(() => readWebConfig({}), /GEFI_MODE/);
+  assert.throws(() => readWebConfig({ GEFI_MODE: "production" }), /API_INTERNAL_URL/);
+  for (const url of ["http://localhost:8787", "http://127.0.0.1:8787", "http://[::1]:8787", "https://user:secret@api", "file:///api", "https://api/v1", "https://api?secret=1"]) {
+    assert.throws(() => readWebConfig({ GEFI_MODE: "production", API_INTERNAL_URL: url }), /API_INTERNAL_URL/);
+  }
+  assert.equal(readWebConfig({ GEFI_MODE: "demo" }).apiUrl, "http://127.0.0.1:8787");
+  assert.equal(readWebConfig({ GEFI_MODE: "production", API_INTERNAL_URL: "http://api:8787" }).apiUrl, "http://api:8787");
+});
+
+test("same-origin proxy uses runtime address, retains validation errors, and fails closed on outage", async () => {
+  const server = createServer((request, response) => {
+    assert.equal(request.url, "/v1/models?limit=2");
+    assert.equal(request.headers.authorization, "Bearer test");
+    assert.notEqual(request.headers.host, "browser.example");
+    response.writeHead(400, { "content-type": "application/json" });
+    response.end('{"error":"validation_failed"}');
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const env = { GEFI_MODE: "demo", API_INTERNAL_URL: `http://127.0.0.1:${server.address().port}` };
+  const request = () => new Request("https://browser.example/api/control/v1/models?limit=2", { headers: { authorization: "Bearer test", host: "browser.example" } });
+  try {
+    const response = await forwardControlRequest(request(), ["v1", "models"], env);
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: "validation_failed" });
+    assert.equal((await forwardControlRequest(request(), ["..", "models"], env)).status, 400);
+    assert.equal((await forwardControlRequest(request(), ["v1", "models"], {})).status, 503);
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
+  const unavailable = await forwardControlRequest(request(), ["v1", "models"], env);
+  assert.equal(unavailable.status, 503);
+  assert.deepEqual(await unavailable.json(), { error: "control_api_unavailable" });
+});
+
+test("cash artifact responses preserve exact bytes and digest across the proxy", async () => {
+  const bytes = Buffer.from('{"closingMinor":"9007199254740993"}\n');
+  const { createHash } = await import("node:crypto");
+  const digest = createHash("sha256").update(bytes).digest("hex");
+  const etag = `"sha256-${digest}"`;
+  const server = createServer((request, response) => {
+    const mode = request.headers.authorization;
+    const headers = {
+      "content-type": "application/json",
+      "x-content-sha256": mode === "Bearer invalid" ? "invalid" : digest,
+      "etag": mode === "Bearer mismatched" ? '"other"' : etag,
+      "cache-control": "public",
+      "set-cookie": "upstream=excluded",
+    };
+    response.writeHead(mode === "Bearer revoked" ? 403 : mode === "Bearer expired" ? 401 : 200, headers);
+    response.end(bytes);
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const env = { GEFI_MODE: "demo", API_INTERNAL_URL: `http://127.0.0.1:${server.address().port}` };
+  const path = ["v1", "financial", "cash-runs", "run-1", "artifact"];
+  try {
+    const load = mode => forwardControlRequest(new Request("https://browser.example/api/control/" + path.join("/"), {
+      headers: {authorization: "Bearer " + mode},
+    }), path, env);
+    const response = await load("allowed");
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("x-content-sha256"), digest);
+    assert.equal(response.headers.get("etag"), etag);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("set-cookie"), null);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), bytes);
+    for (const [mode, expected] of [["invalid", 200], ["mismatched", 200], ["revoked", 403], ["expired", 401]]) {
+      const result = await load(mode);
+      assert.equal(result.status, expected);
+      assert.equal(result.headers.get("etag"), null);
+      assert.equal(result.headers.get("x-content-sha256"), mode === "mismatched" ? digest : null);
+      assert.equal(result.headers.get("cache-control"), "no-store");
+      await result.arrayBuffer();
+    }
+    assert.equal((await load("allowed")).status, 200);
+  } finally {
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test("aborting a control read closes the upstream request and allows a new read", { timeout: 4000 }, async () => {
+  const { promise: started, resolve: start } = Promise.withResolvers();
+  const { promise: closed, resolve: close } = Promise.withResolvers();
+  const server = createServer((request, response) => {
+    if (request.url.endsWith("/second")) {
+      response.end("current result");
+      return;
+    }
+    response.once("close", close);
+    start();
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const env = { GEFI_MODE: "demo", API_INTERNAL_URL: `http://127.0.0.1:${server.address().port}` };
+  const controller = new AbortController();
+  try {
+    const request = new Request("https://browser.example/api/control/v1/first", {signal:controller.signal});
+    const pending = forwardControlRequest(request, ["v1", "first"], env);
+    await started;
+    controller.abort();
+    const response = await pending;
+    assert.equal(response.status, 499);
+    assert.deepEqual(await response.json(), {error:"control_request_cancelled"});
+    await closed;
+    const retry = await forwardControlRequest(new Request("https://browser.example/api/control/v1/second"), ["v1", "second"], env);
+    assert.equal(await retry.text(), "current result");
+  } finally {
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+  }
+});

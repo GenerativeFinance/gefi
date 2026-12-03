@@ -6,8 +6,9 @@ verification-key policy. Every valid verification request therefore returns
 HTTP 503 with the existing `ServiceError` envelope (`internal_error`). A URI,
 hash, prover-looking filename or cohort count cannot produce `verified: true`.
 Malformed/version-invalid requests return HTTP 422. JSON bodies are limited
-to 16 KiB before application processing. `/health` reports process liveness,
-not verification readiness.
+to 16 KiB before application processing. `/health` reports process liveness.
+`/ready` reports service reachability with `proofVerification: unavailable`
+and `productionReady: false`.
 
 This deliberately removes the former deterministic URI/cohort success path.
 It does not implement remote proof fetching, cryptographic verification,
@@ -54,7 +55,7 @@ are in `evidence/`. Reproduce after installing the locked platform workspace:
 TEST_ZK_VERIFIER_URL=http://127.0.0.1:18092 pnpm --filter @gefi/api exec vitest run src/zk-verify-client.test.ts src/zk-verifier.integration.test.ts
 ```
 
-Start this verifier first with `ZK_VERIFIER_BIND=127.0.0.1:18092`. These are actual
+Start this verifier first with `GEFI_MODE=demo` and `ZK_VERIFIER_BIND=127.0.0.1:18092`. These are actual
 HTTP failure-envelope checks plus client policy tests; no proof-required round
 was accepted. Session 01's branch must still be integrated into main, so the
 standalone verifier PR remains a draft. The named-backend/trusted-context v2
@@ -70,3 +71,27 @@ retains seven actual PostgreSQL/API/native checks against native ea761a6. The
 v1 routes in this PR remain unavailable; numeric_statement_only /
 applicationBinding:not_proven cannot authorize a private application round.
 Earlier proposal/draft statements above describe the original evidence period.
+
+## Standalone API adoption
+
+PR218 now includes Session01's exact published adoption5a1bcba as a
+cherry-pick, preserving its author and all four API file contents. The default
+client and actual HTTP test expect503/false when the v1 backend is unavailable.
+The API rejects without completing the round or charging the legacy policy
+counter; charging follows verification. Explicit server-owned demo mode remains
+simulation. The standalone branch passed20API/live methods,3Rust methods and
+API typechecking on1a46b5a; evidence is in `evidence/standalone-api-adoption`.
+This resolves the stale standalone CI expectation rather than changing a draft
+flag or enabling stub success. Genuine numeric v2 remains the additive PR231.
+
+
+### Current-main reconciliation
+
+`evidence/main-reconciliation/receipt.json` records the exact source and base
+including the concurrent published824173d fix. All35API tests across8files
+passed, including actual loopback v1 HTTP and readiness checks, alongside3Rust
+methods, strict locked Clippy and API typechecking. The strict Session01 client
+policy remains byte-identical to5a1bcba. Merged runtime startup requires explicit
+demo mode; v1 readiness reports proof verification unavailable and production
+not ready. This evidence does not promote v1 to genuine verification. The PR
+stays draft pending the separately documented production integration requirements.

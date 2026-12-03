@@ -1,0 +1,92 @@
+import postgres from "postgres";
+import { createMemoryStore, type MemoryStore } from "./index";
+
+/** A request-scoped unit of work. No live state is cached between requests. */
+export interface Repository {
+  readonly kind: "postgres" | "memory";
+  transaction<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
+  close(): Promise<void>;
+}
+
+/** Explicit demo/test adapter, with the same rollback and serialization semantics. */
+export function memoryRepository(state: MemoryStore): Repository {
+  let tail: Promise<unknown> = Promise.resolve();
+  return {
+    kind: "memory",
+    transaction(tenantId, work) {
+      if (tenantId !== null) throw new Error("memory_repository_is_demo_only");
+      const result = tail.then(async () => {
+        const draft = structuredClone(state);
+        const value = await work(draft);
+        Object.assign(state, draft);
+        return value;
+      });
+      tail = result.catch(() => {});
+      return result;
+    },
+    async close() {},
+  };
+}
+
+// Dependency order for incremental writes. Tables/columns never come from requests.
+const tables = {
+  organizations: "organizations", models: "models", modelVersions: "model_versions",
+  scenarios: "scenarios", assumptions: "assumptions", calculations: "calculations",
+  participants: "participants", trainingRounds: "training_rounds",
+  roundManifests: "round_manifests", clientUpdates: "client_updates",
+  updateCommitments: "update_commitments", aggregationCommitments: "aggregation_commitments",
+  privacyBudgets: "privacy_budgets", budgetReservations: "budget_reservations",
+  proofArtifacts: "proof_artifacts", auditEvents: "audit_events",
+} as const;
+type Key = keyof typeof tables;
+type Row = Record<string, unknown> & { id: string };
+const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
+const roundChildren = new Set<Key>(["roundManifests", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
+
+export function postgresRepository(connectionString: string): Repository {
+  const client = postgres(connectionString, { max: 10, transform: postgres.camel });
+  return {
+    kind: "postgres",
+    async transaction<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>) {
+      if (!tenantId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) throw new Error("tenant_required");
+      const result = await client.begin("isolation level read committed", async (sql) => {
+        // All writers for one tenant serialize, including different API processes.
+        // READ COMMITTED snapshots are acquired AFTER the lock is held.
+        await sql`select pg_advisory_xact_lock(hashtextextended(${tenantId}::uuid::text, 59))`;
+        await sql`select set_config('gefi.organization_id', ${tenantId}, true)`;
+        const state = createMemoryStore();
+        for (const [key, table] of Object.entries(tables) as [Key, string][]) {
+          let rows;
+          if (key === "organizations") rows = await sql`select * from organizations where id = ${tenantId} order by id`;
+          else if (key === "privacyBudgets") rows = await sql`select t.* from privacy_budgets t join models m on m.id=t.model_id where m.organization_id=${tenantId} order by t.updated_at, t.id`;
+          else if (key === "assumptions") rows = await sql`select t.* from assumptions t join models m on m.id=t.model_id where m.organization_id=${tenantId} order by t.effective_from, t.id`;
+          else if (modelChildren.has(key)) rows = await sql`select t.* from ${sql(table)} t join models m on m.id = t.model_id where m.organization_id = ${tenantId} order by t.created_at, t.id`;
+          else if (roundChildren.has(key)) rows = await sql`select t.* from ${sql(table)} t join training_rounds r on r.id = t.round_id join models m on m.id = r.model_id where m.organization_id = ${tenantId} order by t.created_at, t.id`;
+          else rows = await sql`select * from ${sql(table)} where organization_id = ${tenantId} order by created_at, id`;
+          (state[key] as unknown[]) = [...rows];
+        }
+        if (state.organizations.length !== 1) throw new Error("tenant_not_provisioned");
+        const before = structuredClone(state);
+        const value = await work(state);
+        for (const [key, table] of Object.entries(tables) as [Key, string][]) {
+          const old = new Map((before[key] as Row[]).map(row => [row.id, JSON.stringify(row)]));
+          const retained = new Set((state[key] as Row[]).map(row => row.id));
+          if ([...old.keys()].some(id => !retained.has(id))) throw new Error("repository_deletion_not_supported");
+          for (const row of state[key] as Row[]) {
+            if (old.get(row.id) === JSON.stringify(row)) continue;
+            // No destructive snapshot replacement: only changed/new rows are written.
+            if (old.has(row.id)) {
+              await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id}`;
+            } else {
+              // An ID collision must fail, never overwrite a row outside this tenant.
+              await sql`insert into ${sql(table)} ${sql(row)}`;
+            }
+          }
+        }
+        return value;
+      });
+      return result as T;
+    },
+    async close() { await client.end(); },
+  };
+}

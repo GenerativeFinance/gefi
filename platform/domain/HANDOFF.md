@@ -46,6 +46,15 @@ Session 04's Groth16 requirements and the proposed additive v2 boundary are in
 proposals/verifier-v2.md. Existing service-wire contracts remain untouched pending
 the #211 owner's explicit handoff.
 
+The [v1 serialized run fixture](examples/run-manifest.v1.json) includes a
+manifest, attempt, output receipt and the exact UTF-8 bytes for that receipt.
+Call `buildManifest` for server-side admission and `verifyManifest` before using
+a serialized manifest. Parse attempts and receipts with `Attempt` and
+`OutputReceipt` from `@gefi/schemas/domain/manifests`. Session 05 can render the
+admitted IDs and lifecycle state from Session 01's API. A receipt shows byte
+identity and run binding. Experiment and proof states come from their own
+accepted evidence.
+
 ## #73 experiment acceptance
 
 evidence.ts composes the existing v1 EvidenceSchema with internal immutable plan,
@@ -57,6 +66,12 @@ The reference repository is not a durable endpoint. Session 01 supplies atomic
 storage, verified Admission, policy-approved export and trusted Session 04 proof /
 privacy receipts. `ci/domain-evidence.mts` executes real synthetic domain tests and
 writes an ignored, redacted sample export; it does not run any GF catalogue model.
+
+The [v1 evidence fixture](examples/experiment-evidence.v1.json) gives
+Session 01 and Session 05 a serialized plan and its `not_run` result. The
+manifest is in the run fixture above. Parse with `ExperimentPlan` and
+`ExperimentResult` from `@gefi/schemas/domain/evidence`. This example has no
+attempt, metric, timestamp, receipt, or assurance success.
 
 ## #85 dataset metadata and rights
 

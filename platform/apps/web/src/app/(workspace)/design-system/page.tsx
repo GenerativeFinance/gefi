@@ -1,3 +1,5 @@
+import { StateGallery } from "@/components/m8/state-gallery";
+export const metadata = {"title": "Tokens, components, states & fixture graph \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -8,11 +10,13 @@ export default function DesignSystemPage() {
     <Shell active="" crumbs={["Northwind Analytics", "Design system"]}>
 <div className="ph">
 <div><div className="sec">DESIGN-02</div><h1 style={{marginTop: "6px"}}>Tokens, components, states & fixture graph</h1><p>One reusable system for <span className="mono">platform/apps/web</span>. Every later module uses these primitives and the same fixture IDs.</p></div>
-<div className="acts"><span className="chip ol">Contrast checked to WCAG AA on #121628</span></div>
+<div className="acts"><span className="chip ol">Declared token pairs checked; full accessibility review outstanding</span></div>
 </div>
+<StateGallery/>
+
 
 <section className="card" aria-labelledby="h-tok">
-<div className="ch"><h3 id="h-tok">Colour tokens</h3><span className="mu sm">Text pairs ≥ 4.5:1 · controls ≥ 3:1 · status never colour-only</span></div>
+<div className="ch"><h3 id="h-tok">Colour tokens</h3><span className="mu sm">Token contrast checks are scoped evidence; every control still needs rendered accessibility review</span></div>
 <div className="g5">
 <div className="col"><div style={{height: "44px", borderRadius: "8px", background: "#0B0E1A", border: "1px solid #353D60"}}></div><span className="sm b">bg</span><span className="xs mono mu">#0B0E1A</span></div>
 <div className="col"><div style={{height: "44px", borderRadius: "8px", background: "#121628", border: "1px solid #353D60"}}></div><span className="sm b">surface-1</span><span className="xs mono mu">#121628</span></div>
@@ -54,10 +58,10 @@ export default function DesignSystemPage() {
 <section className="card" aria-labelledby="h-comp">
 <div className="ch"><h3 id="h-comp">Core components</h3></div>
 <div className="g3">
-<div className="col"><span className="sec">Buttons</span><div className="row"><button className="btn p" type="button">Run calculation</button><button className="btn" type="button">Compare</button><button className="btn d" type="button">Pause</button><button className="btn" type="button" disabled>Deploy live</button></div><span className="xs mu2">One filled primary per view. Disabled controls carry a reason nearby.</span></div>
+<div className="col"><span className="sec">Buttons</span><div className="row"><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">Run calculation</button><button disabled title="Prototype only — this action is not connected" className="btn" type="button">Compare</button><button disabled title="Prototype only — this action is not connected" className="btn d" type="button">Pause</button><button className="btn" type="button" disabled>Deploy live</button></div><span className="xs mu2">One filled primary per view. Disabled controls carry a reason nearby.</span></div>
 <div className="col"><span className="sec">Artifact reference</span><div className="row"><span className="tag">MDL-0007 v1.3</span><span className="tag">ASM-0007 v4</span><span className="tag">RUN-2292</span><span className="tag">sha256:9f2c…e1</span></div><span className="xs mu2">Immutable refs link to the exact version, never “latest”.</span></div>
 <div className="col"><span className="sec">Evidence row</span><div className="ev" style={{padding: "6px 0"}}><span className="chip ok"><Icon name="check" size={12} />Passed</span><span className="sm">Reconciliation: closing = opening + Σ net cash flow</span><span className="tag">RUN-2291</span></div></div>
-<div className="col"><span className="sec">Permission explanation</span><div className="call"><Icon name="lockoff" size={14} /><span className="sm">Only approvers can record a release decision. Your demo view: Model builder. <a href="#">Who can approve?</a></span></div></div>
+<div className="col"><span className="sec">Permission explanation</span><div className="call"><Icon name="lockoff" size={14} /><span className="sm">Only approvers can record a release decision. Your demo view: Model builder. <span  aria-disabled="true" title="Prototype only — this interaction is not connected">Who can approve?</span></span></div></div>
 <div className="col"><span className="sec">Confirmation / review panel</span><div className="call wa"><Icon name="warn" size={14} /><span className="sm"><b>Pause DEP-009?</b> Stops paper scoring for 2 consumers. Outstanding paper orders are not cancelled. Simulated — no live service.</span></div></div>
 <div className="col"><span className="sec">Job timeline</span><div className="steps"><span className="stp done"><b>1</b>Queued</span><span className="stp done"><b>2</b>Preparing</span><span className="stp on"><b>3</b>Running</span><span className="stp"><b>4</b>Done</span></div></div>
 </div>
@@ -68,18 +72,18 @@ export default function DesignSystemPage() {
 <div className="g4">
 <div className="st"><span className="chip">Loading</span><div className="sk" style={{width: "80%"}}></div><div className="sk" style={{width: "60%"}}></div><div className="sk" style={{width: "70%"}}></div></div>
 <div className="st"><span className="chip">Empty</span><h4>No models yet</h4><p>Start from a template; nothing here is pre-filled.</p><Link className="btn s p" href="/models">Choose template</Link></div>
-<div className="st"><span className="chip">Filtered empty</span><h4>No runs match “failed · last 7 days”</h4><p>14 runs exist outside these filters.</p><a className="btn s" href="#">Clear filters</a></div>
+<div className="st"><span className="chip">Filtered empty</span><h4>No runs match “failed · last 7 days”</h4><p>14 runs exist outside these filters.</p><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Clear filters</span></div>
 <div className="st warn"><span className="chip wa">Partial</span><h4>3 of 4 participants reported</h4><p>Aggregate shown for reported participants only.</p></div>
-<div className="st warn"><span className="chip wa">Stale</span><h4>Based on ASM-0007 v3</h4><p>Assumptions changed to v4 after this run. Re-run to update.</p><a className="btn s" href="#">Re-run</a></div>
+<div className="st warn"><span className="chip wa">Stale</span><h4>Based on ASM-0007 v3</h4><p>Assumptions changed to v4 after this run. Re-run to update.</p><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Re-run</span></div>
 <div className="st"><span className="chip">Unavailable metric</span><h4 className="mono">—</h4><p>Sharpe not applicable to a classification model.</p></div>
-<div className="st err"><span className="chip bad">No access</span><h4>Restricted to SME Credit Pilot members</h4><a className="btn s" href="#">Request access</a></div>
+<div className="st err"><span className="chip bad">No access</span><h4>Restricted to SME Credit Pilot members</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Request access</span></div>
 <div className="st err"><span className="chip bad">Validation error</span><h4>A-05 opex growth must be a % per month</h4><p>“1” is ambiguous — enter 1.0 %.</p></div>
-<div className="st err"><span className="chip bad">Service error</span><h4>Calculation service unreachable</h4><p>Inputs kept. No run was created.</p><a className="btn s" href="#"><Icon name="retry" size={12} />Retry</a></div>
+<div className="st err"><span className="chip bad">Service error</span><h4>Calculation service unreachable</h4><p>Inputs kept. No run was created.</p><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected"><Icon name="retry" size={12} />Retry</span></div>
 <div className="st"><span className="chip ok"><Icon name="check" size={12} />Success</span><h4>RUN-2292 completed</h4><p>Simulated run · 24 periods · 0 warnings</p></div>
 <div className="st"><span className="chip sim">Simulated pass</span><h4>Demo verification lane</h4><p>Fixture result only. No proof was generated or checked.</p></div>
 <div className="st err"><span className="chip bad">Invalid proof</span><h4>Proof doesn&apos;t match artifact digest</h4><p>Expected sha256:9f2c…e1, got sha256:41ab…07.</p></div>
 <div className="st"><span className="chip">Unsupported proof</span><h4>Proofs aren&apos;t available for cash-flow graphs</h4><p>Use reconciliation evidence instead.</p></div>
-<div className="st"><span className="chip ol">Planned</span><h4>Scheduled delivery</h4><p>Needs a notification service. <a href="#">Track DESIGN-14 contract</a></p></div>
+<div className="st"><span className="chip ol">Planned</span><h4>Scheduled delivery</h4><p>Needs a notification service. <span  aria-disabled="true" title="Prototype only — this interaction is not connected">Track DESIGN-14 contract</span></p></div>
 </div>
 </section>
 

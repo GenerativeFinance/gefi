@@ -82,3 +82,8 @@ Remaining numerical and product limits are model-specific, rather than blanket b
 ## Owner integration continuation
 
 `codex/s03/transaction-owner-integration` preserves the owner contract and all published numerical heads. Tested source `a25f05e` passes the original owner 154/39 replay and explicit extended 194/44 replay, 185 Python methods, 43 calc tests and typecheck. See TRANSACTION-OWNER-INTEGRATION-HANDOFF.md. Canonical-main API/CI conflicts remain with Sessions01/02; this is a draft roll-up, not completed main integration.
+
+
+## Reviewed integration merge
+
+Merge866cb67 resolves main d93fcb9 using the exact API/CI owner resolutions. Local checks pass API40, canonicalPython46, numericalPython185/calc43/typechecks, owner154/39 and extended194/44. Both replay profiles/builders are unchanged. See TRANSACTION-OWNER-INTEGRATION-HANDOFF.md and tests/session03-main-integration-observed.json. Hosted PR311 checks must be verified separately.
