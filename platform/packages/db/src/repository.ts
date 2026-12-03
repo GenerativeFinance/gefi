@@ -40,6 +40,7 @@ const tables = {
   runManifests: "domain_run_manifests", runAttempts: "domain_run_attempts", runOutputs: "domain_run_outputs",
   experimentPlans: "domain_experiment_plans", experimentResults: "domain_experiment_results",
   registryModelVersions: "domain_model_versions",
+  durableJobs: "domain_jobs", durableJobEvents: "domain_job_events",
 } as const;
 type Key = keyof typeof tables;
 type Row = Record<string, unknown> & { id: string };
@@ -83,9 +84,9 @@ export function postgresRepository(connectionString: string): Repository {
             if (old.get(row.id) === JSON.stringify(row)) continue;
             // No destructive snapshot replacement: only changed/new rows are written.
             if (old.has(row.id)) {
-              if (key === "roundOperations" || key === "billingOperations" || key === "protectedPrivacyScopes") {
+              if (key === "roundOperations" || key === "billingOperations" || key === "durableJobs" || key === "protectedPrivacyScopes") {
                 const previous = JSON.parse(old.get(row.id)!) as { revision: number };
-                const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and revision = ${previous.revision} returning id`;
+                const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and organization_id = ${tenantId} and revision = ${previous.revision} returning id`;
                 if (updated.length !== 1) throw new Error("operation_revision_conflict");
               } else if (key === "roundEffects") {
                 const previous = JSON.parse(old.get(row.id)!) as { state: string; attempts: number; leaseToken: string | null };
