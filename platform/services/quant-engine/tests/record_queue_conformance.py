@@ -9,7 +9,7 @@ import platform
 import re
 import subprocess
 import sys
-from queue_replay import replay
+from queue_replay import EXTENDED_PROFILE, replay
 
 root = Path(__file__).parents[1]
 parser = argparse.ArgumentParser()
@@ -69,7 +69,7 @@ for name, command in commands.items():
         count = re.search(r"Tests\s+([1-9][0-9]*) passed", text)
         assert count
         checks[name]["passedTests"] = int(count.group(1))
-rows = replay()
+rows = replay(EXTENDED_PROFILE)
 artifacts = {}
 for path in list((root / "tests").glob("*-observed.json")) + list(
     (root.parents[1] / "packages/calc/fixtures").glob("*observed.json")
@@ -81,6 +81,7 @@ for path in list((root / "tests").glob("*-observed.json")) + list(
     ).hexdigest()
 output = {
     "scope": "partial_numerical_stack_conformance",
+    "replayProfile": EXTENDED_PROFILE,
     "experimentStatus": "not_run",
     "status": "passed",
     "sourceRevision": subprocess.check_output(
@@ -102,7 +103,7 @@ output = {
     "artifactSha256": artifacts,
     "limitations": [
         "partial numerical verification only",
-        "shared #73 envelope and #81 registry unavailable in inspected main",
+        "shared admission, API and UI integration require owning-session acceptance",
         "complete-workload proof unsupported",
         "model-specific gaps remain documented",
         "not predictive performance or investment utility",

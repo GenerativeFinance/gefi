@@ -53,9 +53,19 @@ TARGETS = {
 }
 
 
-def replay():
+PUBLISHED_PROFILE = "published-2026-12-02"
+EXTENDED_PROFILE = "extended-2026-12-03"
+EXTENDED_TARGETS = frozenset({"purchase-journals", "merger-accrual", "accretion-dated-sensitivity"})
+
+
+def replay(profile=PUBLISHED_PROFILE):
+    """Keep the frozen owner receipt stable; opt into later numerical slices."""
+    if profile not in (PUBLISHED_PROFILE, EXTENDED_PROFILE):
+        raise ValueError("unknown numerical replay profile")
     rows = []
     for name, (module, entry) in TARGETS.items():
+        if profile == PUBLISHED_PROFILE and name in EXTENDED_TARGETS:
+            continue
         function = getattr(importlib.import_module("gefi_quant." + module), entry)
         data = json.loads((ROOT / "tests" / f"{name}-observed.json").read_text())
         assert data["cases"]
@@ -124,19 +134,20 @@ def replay():
             "inputUnchanged": True,
         }
     )
-    native = json.loads((ROOT / "tests/dated-share-spreadsheet-observed.json").read_text())
-    function = getattr(importlib.import_module("gefi_quant.accretion_dated"), "accretion_dilution_dated_forecast")
-    assert native["variants"]
-    for case in native["variants"]:
-        supplied = copy.deepcopy(case["input"])
-        assert function(supplied) == case["observed"] and supplied == case["input"]
-        rows.append({"component":"accretion-dated-forecast","caseId":case["id"],"fullRecordedObservationMatched":True,"inputUnchanged":True})
-    producer=json.loads((ROOT/"tests/cash-artifact-producer-fixtures.json").read_text())
-    function=getattr(importlib.import_module("gefi_quant.cash_artifact"),"cash_flow_artifact")
-    assert producer["cases"] and producer["realRunAdmitted"] is False
-    for case in producer["cases"]:
-        supplied=copy.deepcopy(case["producerInput"])
-        assert function(supplied)==case["artifact"] and supplied==case["producerInput"]
-        rows.append({"component":"cash-artifact-producer","caseId":case["id"],"fullRecordedObservationMatched":True,"inputUnchanged":True})
+    if profile == EXTENDED_PROFILE:
+        native = json.loads((ROOT / "tests/dated-share-spreadsheet-observed.json").read_text())
+        function = getattr(importlib.import_module("gefi_quant.accretion_dated"), "accretion_dilution_dated_forecast")
+        assert native["variants"]
+        for case in native["variants"]:
+            supplied = copy.deepcopy(case["input"])
+            assert function(supplied) == case["observed"] and supplied == case["input"]
+            rows.append({"component":"accretion-dated-forecast","caseId":case["id"],"fullRecordedObservationMatched":True,"inputUnchanged":True})
+        producer=json.loads((ROOT/"tests/cash-artifact-producer-fixtures.json").read_text())
+        function=getattr(importlib.import_module("gefi_quant.cash_artifact"),"cash_flow_artifact")
+        assert producer["cases"] and producer["realRunAdmitted"] is False
+        for case in producer["cases"]:
+            supplied=copy.deepcopy(case["producerInput"])
+            assert function(supplied)==case["artifact"] and supplied==case["producerInput"]
+            rows.append({"component":"cash-artifact-producer","caseId":case["id"],"fullRecordedObservationMatched":True,"inputUnchanged":True})
     assert rows and len(TARGETS) == 39
     return rows
