@@ -47,7 +47,7 @@ BEGIN
     OR NEW.body->'spec' IS DISTINCT FROM OLD.body->'spec'
     OR NEW.body->'specDigest' IS DISTINCT FROM OLD.body->'specDigest'
     OR (NEW.body->>'fence')::integer < (OLD.body->>'fence')::integer
-    OR NOT (NEW.body->'exposureReceiptIds' @> OLD.body->'exposureReceiptIds')
+    OR NOT ((NEW.body->'exposureReceiptIds') @> (OLD.body->'exposureReceiptIds'))
     OR (
       OLD.body->>'stage' IN ('failed', 'canceled', 'completed')
       AND NEW.body->>'stage' IS DISTINCT FROM OLD.body->>'stage'
