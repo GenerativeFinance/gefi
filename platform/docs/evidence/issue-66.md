@@ -44,3 +44,11 @@ API tests passed (1 optional live Rust check skipped), and all 42 PostgreSQL tes
 passed again. Logs are `issue-66-api-followup.txt` and `issue-66-postgres-followup.txt`.
 Merge `8b05c9b` brings in parent evidence only, with no source differences from this
 follow-up. The 204-test full-suite checkpoint above remains separately identified.
+
+## Canonical Node and PostgreSQL rerun
+
+The reconciled #63 stack passed API and DB typechecks, 56 API tests
+and 48 PostgreSQL 17.12 checks, including 12 tool lifecycle and restored-artifact
+checks. The separate Rust HTTP case was reserved. The full tested source SHA,
+commands and all six journal rows are in
+[the retained transcript](issue-66-canonical-postgres.txt).
