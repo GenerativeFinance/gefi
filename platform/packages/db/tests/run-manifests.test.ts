@@ -355,7 +355,13 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
 
   it.runIf(Boolean(restoreUrl))("reopens the restored manifest, full lineage and exact output through a fresh adapter", async () => {
     await expect(run.get(manifest.manifestId)).resolves.toEqual(manifest);
-    await expect(run.lineage(manifest.manifestId)).resolves.toEqual([first, retry]);
+    const history = await run.lineage(manifest.manifestId);
+    expect(history).toHaveLength(4);
+    expect(history).toEqual(expect.arrayContaining([
+      first, retry,
+      { ...first, id: "cancel-attempt", runId: "cancel-run" },
+      { ...first, id: "limit-attempt", runId: "limit-run" },
+    ]));
     await expect(run.retrieve(scope, output.id)).resolves.toEqual({ receipt: output, bytes: Uint8Array.from(bytes) });
     const evidence = createExperimentEvidenceRepository(primary, { subject, organizationId: org }, grants);
     const results = await evidence.history(scope, "fixture-run");
