@@ -113,6 +113,10 @@ export type MemoryStore = {
   runManifests: RunManifestRow[];
   runAttempts: RunAttemptRow[];
   runOutputs: RunOutputRow[];
+  cashRuns: CashRunRow[];
+  datasets: DatasetRow[];
+  datasetPolicies: DatasetPolicyRow[];
+  datasetSnapshots: DatasetSnapshotRow[];
   experimentPlans: ExperimentPlanRow[];
   experimentResults: ExperimentResultRow[];
   registryModelVersions: RegistryModelVersionRow[];
@@ -165,6 +169,10 @@ export function createMemoryStore(): MemoryStore {
     runManifests: [],
   runAttempts: [],
   runOutputs: [],
+  cashRuns: [],
+  datasets: [],
+  datasetPolicies: [],
+  datasetSnapshots: [],
   experimentPlans: [],
   experimentResults: [],
   registryModelVersions: [],
@@ -261,6 +269,32 @@ export type VerifierRevocation={id:string;organizationId:string;admissionId:stri
 export type RunManifestRow = { id: string; organizationId: string; projectId: string; manifest: unknown; createdAt: Date };
 export type RunAttemptRow = { id: string; organizationId: string; projectId: string; manifestId: string; runId: string; parentAttemptId: string | null; createdAt: Date; attempt: unknown };
 export type RunOutputRow = { id: string; organizationId: string; projectId: string; manifestId: string; runId: string; attemptId: string; createdAt: Date; receipt: unknown };
+
+type DatasetScopeRow = { id: string; organizationId: string; projectId: string; createdAt: Date };
+export type DatasetRow = DatasetScopeRow & { dataset: unknown };
+export type DatasetPolicyRow = DatasetScopeRow & {
+  datasetId: string; version: number; policyDigest: string; policy: unknown;
+};
+export type DatasetSnapshotRow = DatasetScopeRow & {
+  datasetId: string; policyDigest: string; parentSnapshotId: string | null; snapshotDigest: string; body: unknown;
+};
+
+export type CashRunRow = {
+  id: string;
+  organizationId: string;
+  projectId: string;
+  modelId: string;
+  scenarioId: string;
+  registryVersionId: string;
+  manifestId: string;
+  attemptId: string;
+  resultId: string;
+  receiptId: string | null;
+  idempotencyKey: string;
+  inputHash: string;
+  createdBy: string;
+  createdAt: Date;
+};
 
 export type ExperimentPlanRow = { id: string; organizationId: string; projectId: string; manifestId: string; plan: unknown; createdAt: Date };
 export type ExperimentResultRow = { id: string; organizationId: string; projectId: string; manifestId: string; planId: string; runId: string | null; attemptId: string | null; result: unknown; createdAt: Date };

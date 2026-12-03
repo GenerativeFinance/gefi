@@ -1,10 +1,12 @@
+import { registerCashRoutes } from "./cash-routes.js";
+import type { CashRunOptions } from "./cash-runs.js";
 import {registerBillingRoutes,type BillingOptions} from "./billing.js";
 import {registerGovernanceRoutes,type GovernanceAdapter} from "./governance.js";
 import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, type ApiSecurity, type Principal } from "./authorization.js";
+import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, type ApiSecurity, type Principal } from "./authorization.js";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { randomUUID } from "node:crypto";
@@ -39,6 +41,7 @@ export function createApp(
   governance?: GovernanceAdapter,
   billing?: BillingOptions,
   checkReadiness?: () => Promise<Readiness>,
+  cash?: CashRunOptions,
 ) {
   const repository = "transaction" in source ? source : memoryRepository(source);
   tenantId = tenantId?.toLowerCase() ?? null;
@@ -50,7 +53,10 @@ export function createApp(
   const verificationPolicy = { allowSimulation: demo && (security?.mode === "demo" || process.env.GEFI_MODE === "demo") };
   const app = new Hono<AppEnv>();
 
-  app.use("*", cors({ origin: ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"] }));
+  app.use("*", cors({
+    origin: ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"],
+    exposeHeaders: ["ETag", "X-Content-SHA256"],
+  }));
   app.use("/v1/federation/*",bodyLimit({maxSize:16*1024,onError:c=>c.json({error:"federation_payload_too_large"},413)}));
   app.use("/v1/governance/*",bodyLimit({maxSize:64*1024,onError:c=>c.json({error:"governance_payload_too_large"},413)}));
   app.use("/v1/billing/*",bodyLimit({maxSize:64*1024,onError:c=>c.json({error:"billing_payload_too_large"},413)}));
@@ -86,7 +92,7 @@ export function createApp(
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
@@ -196,6 +202,7 @@ export function createApp(
 
   // --- Calculations (Track A) ---
   app.post("/v1/models/:modelId/calculations", async (c) => {
+    if (!demo) return c.json({ error: "exact_cash_context_required" }, 409);
     const store = c.get("store");
     const modelId = c.req.param("modelId");
     const raw = await c.req.json();
@@ -231,6 +238,7 @@ export function createApp(
   });
 
   app.post("/v1/models/:modelId/validations", async (c) => {
+    if (!demo) return c.json({ error: "exact_cash_context_required" }, 409);
     const store = c.get("store");
     const modelId = c.req.param("modelId");
     if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
@@ -246,6 +254,7 @@ export function createApp(
   app.use("/v1/ai/*", bodyLimit({maxSize:256*1024,onError:(c)=>c.json({error:"tool_payload_too_large"},413)}));
   registerBillingRoutes(app,repository,tenantId,billing);
   registerGovernanceRoutes(app,repository,tenantId,governance);
+  registerCashRoutes(app, repository, tenantId, cash);
   registerToolRoutes(app, demo, tenantId);
 
   // --- Federated learning control plane ---

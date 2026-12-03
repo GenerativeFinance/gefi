@@ -41,6 +41,8 @@ const tables = {
   experimentPlans: "domain_experiment_plans", experimentResults: "domain_experiment_results",
   registryModelVersions: "domain_model_versions",
   durableJobs: "domain_jobs", durableJobEvents: "domain_job_events",
+  cashRuns: "domain_cash_runs",
+  datasets: "domain_datasets", datasetPolicies: "domain_dataset_policies", datasetSnapshots: "domain_dataset_snapshots",
 } as const;
 type Key = keyof typeof tables;
 type Row = Record<string, unknown> & { id: string };
