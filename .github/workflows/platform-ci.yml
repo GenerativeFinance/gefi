@@ -55,26 +55,23 @@ jobs:
           python-version: "3.12.14"
       - name: Frozen install
         run: pnpm install --frozen-lockfile
-      - name: Prepare pinned PostgreSQL integration backends
+      - name: Build PostgreSQL integration backends from this candidate
         env:
           ACCOUNTANT_PYTHON: ${{ steps.accountant-python.outputs.python-path }}
-          ACCOUNTANT_REVISION: e780ab03b6529726d7cb94a582537706f6f9591e
-          VERIFIER_REVISION: fde18d3af6104908b679e84e83a5e03d26f21662
           RUSTUP_TOOLCHAIN: "1.91.1"
         run: |
-          git fetch --no-tags --depth=1 origin "$ACCOUNTANT_REVISION" "$VERIFIER_REVISION"
-          git worktree add --detach "$RUNNER_TEMP/accountant-source" "$ACCOUNTANT_REVISION"
-          git worktree add --detach "$RUNNER_TEMP/verifier-source" "$VERIFIER_REVISION"
-          accountant_root="$RUNNER_TEMP/accountant-source/platform/services/privacy-accountant"
+          test -z "$(git status --porcelain)"
+          candidate_revision="$(git rev-parse HEAD)"
+          accountant_root="$PWD/services/privacy-accountant"
           "$ACCOUNTANT_PYTHON" -m venv "$RUNNER_TEMP/accountant-python"
           "$RUNNER_TEMP/accountant-python/bin/python" -m pip install --require-hashes --only-binary=:all: -r "$accountant_root/requirements.lock"
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
-          cargo build --locked --manifest-path "$RUNNER_TEMP/verifier-source/platform/services/zk-verifier/Cargo.toml" --target-dir "$RUNNER_TEMP/verifier-build"
+          cargo build --locked --manifest-path services/zk-verifier/Cargo.toml --target-dir "$RUNNER_TEMP/verifier-build"
           printf '%s\n' \
             "TEST_ACCOUNTANT_ROOT=$accountant_root" \
-            "TEST_ACCOUNTANT_SOURCE_REVISION=$ACCOUNTANT_REVISION" \
+            "TEST_ACCOUNTANT_SOURCE_REVISION=$candidate_revision" \
             "TEST_ACCOUNTANT_PYTHON=$RUNNER_TEMP/accountant-python/bin/python" \
-            "TEST_NATIVE_VERIFIER_SOURCE_REVISION=$VERIFIER_REVISION" \
+            "TEST_NATIVE_VERIFIER_SOURCE_REVISION=$candidate_revision" \
             "TEST_NATIVE_VERIFIER_BIN=$RUNNER_TEMP/verifier-build/debug/gefi-zk-verifier" >> "$GITHUB_ENV"
       - name: Counted tests, typecheck, lint and production build
         run: python ci/run.py typescript
