@@ -1,0 +1,64 @@
+{
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "synthetic-domain-example",
+    "version": "v1",
+    "scope": {
+      "tenantId": "tenant-a",
+      "projectId": "project-a"
+    },
+    "manifestId": "ad80bb3036ff24dcaee1d0c604a9d41d0c5b712af4941ee7d5d33d28de8ebe47",
+    "criteria": [
+      {
+        "id": "demo-latency",
+        "metricId": "latency",
+        "unit": "ms",
+        "operator": "lte",
+        "threshold": 10,
+        "description": "Synthetic example criterion"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "metrics"
+    ],
+    "requiredSuite": true
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "pending-example",
+    "experimentId": "synthetic-domain-example",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "tenant-a",
+      "projectId": "project-a"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "run-1",
+      "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "not_run"
+    },
+    "attemptId": null,
+    "parentAttemptId": null,
+    "manifestId": "ad80bb3036ff24dcaee1d0c604a9d41d0c5b712af4941ee7d5d33d28de8ebe47",
+    "environmentDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "dataVersions": [],
+    "configurationDigest": "d35f6b31db7030326d013da99177d190962f5f2e4221fe4ef2c48876f2becea7",
+    "criteriaDigest": "cdf4d3f6abe460e1119249c1b9060b3b81415c5ad3b41619ed9db8a015c0b719",
+    "metrics": [],
+    "artifacts": [],
+    "suite": null,
+    "processExitCode": null,
+    "startedAt": null,
+    "completedAt": null,
+    "states": {
+      "computation": "not_run",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Synthetic consumer example"
+    ]
+  }
+}
