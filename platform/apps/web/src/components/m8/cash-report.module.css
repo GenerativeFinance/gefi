@@ -1,0 +1,52 @@
+.table th,
+.table td {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  :global(.app):has(.report) :not(.report):not(.report *):not(:has(.report)) {
+    display: none !important;
+  }
+
+  :global(.app):has(.report),
+  :global(.app):has(.report) :has(.report) {
+    display: block !important;
+    position: static !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    background: white !important;
+  }
+
+  .report,
+  .report * {
+    background: white !important;
+    color: black !important;
+    overflow-wrap: anywhere;
+  }
+
+  .report {
+    display: block;
+    padding: 1rem;
+  }
+
+  .table {
+    overflow: visible !important;
+  }
+
+  .table table {
+    width: 100%;
+    min-width: 0 !important;
+  }
+
+  .table tr {
+    break-inside: avoid;
+  }
+
+  .table th,
+  .table td {
+    white-space: normal;
+  }
+}

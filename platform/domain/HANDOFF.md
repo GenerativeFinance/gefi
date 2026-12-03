@@ -87,15 +87,19 @@ and witnesses local. No DB/schema/route composition changes are included here.
 
 ## #84 bounded job domain
 
-jobs.ts supplies admission bounds, idempotency, capacity reservations, staged
+`jobs.ts` defines admission bounds, idempotency, capacity reservations, staged
 execution, fencing generations, acknowledged cancellation, lease-expiry recovery
-and cumulative measurements/exposure references. Unknown measurements stay null;
-retries never erase incurred measurements. Committed output must be verified by a
-trusted repository callback before completion. DurableJobStorage describes an
-atomic job/reservation/event transaction seam; the included coordinator is only
-an in-process reference. Session 01 supplies durable transactions and worker
-adapters; workers must enforce OS limits and stop on lease loss. No real scheduler,
-worker-crash recovery service or resource sandbox is claimed by these unit tests.
+and cumulative measurements and exposure references. Unknown measurements stay
+null and retries preserve incurred measurements. The reference coordinator checks
+a committed receipt before completion, retains its identifier in the completed
+state and rejects completion if cancellation changes the job during lookup.
+
+Session 01's durable worker checks the job, attempt and fence before reading
+artifact bytes and rechecks authorization after the read. During cancellation or
+recovery, it retains the reservation until its trusted stop callback confirms
+cleanup. The durable worker snapshot can omit `outputReceiptId`; clients use the authorized receipt lookup for
+artifact access. See [job and verifier consumer examples](JOB-VERIFIER-CONSUMERS.md).
+The shared coordinator runs in process. The worker supervisor enforces OS limits.
 
 ## #86 separate evaluation harness
 
