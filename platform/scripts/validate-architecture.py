@@ -79,8 +79,12 @@ def validate():
         paths = set(re.findall(r'<Route\b[^>]*\bpath="([^"]+)"', (ROOT / source).read_text())) - {'*'}
         check(paths == {r['source_url'] for r in routes if r['source_generation'] == generation}, 'Router coverage differs: ' + source)
     app = 'platform/apps/web/src/app/'
-    existing = {'/' + p[len(app):-len('/page.tsx')] for p in TRACKED if p.startswith(app) and p.endswith('/page.tsx')}
-    existing.discard('/'); existing.add('/')
+    # Next route groups organize layouts without adding URL segments. Count
+    # rendered paths, so moving a public page into (public) preserves its URL.
+    existing = {'/' + '/'.join(part for part in p[len(app):].split('/')[:-1]
+                               if not (part.startswith('(') and part.endswith(')')))
+                for p in TRACKED if p.startswith(app) and p.endswith('/page.tsx')}
+    existing.add('/')
     for row in routes:
         state, dest = row['target_state'], row['target_url']
         check(state in {'existing-partial', 'staged', 'retired'}, 'Invalid state: ' + state)

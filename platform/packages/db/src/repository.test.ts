@@ -21,7 +21,8 @@ let modelId: string, roundId: string;
 async function start(port: number, tenantId: string = tenant) {
   let logs = "";
   const child = spawn(`${apiDir}/node_modules/.bin/tsx`, ["src/serve.ts"], {
-    cwd: apiDir, env: { ...process.env, DATABASE_URL: url, GEFI_ORGANIZATION_ID: tenantId, PORT: String(port) },
+    cwd: apiDir, env: { ...process.env, NODE_ENV: "test", GEFI_MODE: "demo", ZK_VERIFIER_URL: undefined,
+      DATABASE_URL: url, GEFI_ORGANIZATION_ID: tenantId, PORT: String(port) },
     stdio: ["ignore", "pipe", "pipe"],
   });
   processes.add(child);
@@ -29,7 +30,7 @@ async function start(port: number, tenantId: string = tenant) {
   child.stderr!.on("data", b => { logs += b; });
   for (let i = 0; i < 100; i++) {
     if (child.exitCode !== null) throw new Error(`API exited: ${logs}`);
-    try { if ((await fetch(`http://localhost:${port}/health`)).ok) return child; } catch {}
+    try { if ((await fetch(`http://127.0.0.1:${port}/live`)).ok) return child; } catch {}
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   throw new Error(`API startup timed out: ${logs}`);
@@ -42,7 +43,7 @@ async function stop(child: ChildProcess) {
   processes.delete(child);
 }
 async function request(port: number, path: string, body?: unknown) {
-  const res = await fetch(`http://localhost:${port}/v1${path}`, body === undefined ? {} : {
+  const res = await fetch(`http://127.0.0.1:${port}/v1${path}`, body === undefined ? {} : {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
   });
   return { status: res.status, body: await res.json() };
@@ -79,8 +80,15 @@ describe.skipIf(!url)("PostgreSQL durable runtime (dedicated *_test database)", 
     await sql?.end();
   });
 
+  it("refuses to listen when the configured organization has not been provisioned", async () => {
+    await expect(start(18871, randomUUID())).rejects.toThrow("configured organization are required before startup");
+    await expect(fetch("http://127.0.0.1:18871/live")).rejects.toThrow();
+  });
+
   it("selects PostgreSQL, shares models, and atomically accepts one concurrent aggregation across processes", async () => {
     const first = await start(18871), second = await start(18872, tenant.toUpperCase());
+    const readiness = await fetch("http://127.0.0.1:18871/ready");
+    expect(await readiness.json()).toMatchObject({ storage: "postgres", dependencies: { postgres: "ready" } });
     expect((await request(18871, "/models")).body.items[0].id).toBe(modelId);
     const created = await request(18871, "/models", { organizationId: tenant, name: "Durable new model" });
     expect(created.status).toBe(201);

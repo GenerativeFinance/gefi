@@ -1,19 +1,22 @@
 import { createMemoryStore, memoryRepository, postgresRepository } from "@gefi/db";
 import { createApp } from "./index.js";
+import { createReadiness } from "./readiness.js";
+import { readRuntimeConfig, requireSupportedRuntime } from "./runtime-config.js";
 
-/** DATABASE_URL always wins; never silently downgrade a configured database. */
 export function createRuntime(env: NodeJS.ProcessEnv = process.env) {
-  if (env.DATABASE_URL) {
-    const tenantId = env.GEFI_ORGANIZATION_ID;
-    if (!tenantId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) {
-      throw new Error("GEFI_ORGANIZATION_ID must identify a provisioned tenant; authenticated multi-tenant resolution is tracked in #58");
-    }
-    const repository = postgresRepository(env.DATABASE_URL);
-    return { repository, app: createApp(repository, tenantId) };
+  const config = readRuntimeConfig(env);
+  requireSupportedRuntime(config);
+  const tenantId = env.GEFI_ORGANIZATION_ID?.toLowerCase() ?? null;
+  if (tenantId !== null && !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(tenantId)) {
+    throw new Error("GEFI_ORGANIZATION_ID must be a provisioned organization UUID");
   }
-  if (env.GEFI_DEMO_MODE !== "true" || env.NODE_ENV === "production") {
-    throw new Error("DATABASE_URL required; memory persistence requires GEFI_DEMO_MODE=true outside production");
+  if (tenantId !== null && !config.databaseUrl) {
+    throw new Error("DATABASE_URL is required for a configured GEFI_ORGANIZATION_ID");
   }
-  const repository = memoryRepository(createMemoryStore());
-  return { repository, app: createApp(repository) };
+  // In the existing container demo DATABASE_URL is a readiness probe.
+  const repository = tenantId && config.databaseUrl
+    ? postgresRepository(config.databaseUrl)
+    : memoryRepository(createMemoryStore());
+  const readiness = createReadiness(config, repository.kind);
+  return { config, repository, tenantId, readiness, app: createApp(repository, tenantId, readiness.check) };
 }

@@ -1,0 +1,72 @@
+{
+  "timestamp": "2026-12-01T00:58:13.052Z",
+  "sourceRevision": "e1ef00ecec2b6a764f69b34b24aed4d8e3edea76",
+  "dirty": false,
+  "lockfileSha256": "3c411ff0c442a66d0413e260c8ac029338e53fe985826f83f167026657c17af1",
+  "node": "v24.22.3",
+  "pnpm": "10.33.3",
+  "auditExitCode": 1,
+  "dependencyScope": "all",
+  "counts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 2,
+    "high": 0,
+    "critical": 0
+  },
+  "findings": [
+    {
+      "id": "GHSA-67mh-4wv8-2f99",
+      "package": "esbuild",
+      "severity": "moderate",
+      "title": "esbuild enables any website to send any requests to the development server and read the response",
+      "url": "https://github.com/advisories/GHSA-67mh-4wv8-2f99",
+      "patchedVersions": ">=0.25.0",
+      "findings": [
+        {
+          "version": "0.18.20",
+          "paths": [
+            "packages__db>drizzle-kit>@esbuild-kit/esm-loader>@esbuild-kit/core-utils>esbuild"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GHSA-g3hv-75wg-m249",
+      "package": "minimatch",
+      "severity": "moderate",
+      "title": "minimatch has potential denial of service via globparts amplification",
+      "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+      "patchedVersions": ">=11.0.1",
+      "findings": [
+        {
+          "version": "10.2.6",
+          "paths": [
+            "apps__web>eslint-config-next>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/typescript-estree>minimatch"
+          ]
+        }
+      ]
+    }
+  ],
+  "releaseBlocked": false,
+  "activeDispositions": [
+    {
+      "advisory": "GHSA-67mh-4wv8-2f99",
+      "package": "esbuild",
+      "owner": "guillaumelauzier",
+      "expires": "2026-12-15T00:00:00Z",
+      "evidence": "Only esbuild 0.18.20 nested under drizzle-kit > @esbuild-kit/esm-loader > @esbuild-kit/core-utils is affected. This loader transforms local migration/config modules; the platform and compatibility CI do not expose an esbuild development server. Not present in the production audit. See dependency-advisories.md and evidence/2026-12-01/audit-all-after.json.",
+      "releaseConsequence": "May run trusted local migration tooling until expiry; do not expose its development server. Block the dependency gate at expiry while still present, or immediately if usage changes to expose an affected server. Replace the deprecated loader through a supported drizzle-kit release rather than forcing its esbuild major version.",
+      "expired": false
+    },
+    {
+      "advisory": "GHSA-g3hv-75wg-m249",
+      "package": "minimatch",
+      "owner": "guillaumelauzier",
+      "expires": "2026-12-15T00:00:00Z",
+      "evidence": "minimatch 10.2.6 is nested under eslint-config-next > @typescript-eslint/typescript-estree and handles repository lint/build file globs. It is absent from the production audit and no platform API accepts glob patterns for this tool. The advisory's fix is major 11, outside the current consumer's supported major. See dependency-advisories.md and evidence/2026-12-01/audit-all-after.json.",
+      "releaseConsequence": "Build only trusted repository globs until expiry; block if untrusted glob input is introduced. Block the dependency gate at expiry while still present. Upgrade the lint-tool consumer to a supported minimatch 11 resolution before renewal; no blanket advisory suppression.",
+      "expired": false
+    }
+  ]
+}

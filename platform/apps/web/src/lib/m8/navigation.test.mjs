@@ -1,0 +1,26 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { NAV, DESTINATIONS, searchDestinations, breadcrumbHref } from './navigation.ts';
+
+test('local page search supports case, whitespace, multiple terms and recovery', () => {
+  assert.equal(searchDestinations('   ').length, 0);
+  assert.deepEqual(searchDestinations('  MODEL builder  ').map(item => item.href), ['/models/builder']);
+  assert.equal(searchDestinations('definitely-not-a-page').length, 0);
+  assert.equal(searchDestinations('reviews')[0].href, '/reviews');
+  assert.equal(searchDestinations('')[0], undefined);
+});
+test('every shared destination resolves to an existing route and anchor', () => {
+  for (const item of DESTINATIONS) {
+    const [route, anchor] = item.href.split('#');
+    const path = new URL(`../../app/(workspace)${route}/page.tsx`, import.meta.url);
+    assert.ok(existsSync(path), item.href);
+    if (anchor) assert.match(readFileSync(path, 'utf8'), new RegExp(`id=["']${anchor}["']`), item.href);
+  }
+});
+test('known breadcrumb parents resolve to pages without fabricated hierarchy', () => {
+  assert.equal(breadcrumbHref('Models'), '/models');
+  assert.equal(breadcrumbHref('Northwind Analytics'), '/home');
+  assert.equal(breadcrumbHref('unmapped artifact'), undefined);
+  assert.equal(new Set(NAV.flatMap(group => group.items.map(item => item.key))).size, DESTINATIONS.length);
+});

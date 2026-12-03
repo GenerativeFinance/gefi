@@ -1,0 +1,18 @@
+[
+  {
+    "advisory": "GHSA-67mh-4wv8-2f99",
+    "package": "esbuild",
+    "owner": "guillaumelauzier",
+    "expires": "2026-12-15T00:00:00Z",
+    "evidence": "Only esbuild 0.18.20 nested under drizzle-kit > @esbuild-kit/esm-loader > @esbuild-kit/core-utils is affected. This loader transforms local migration/config modules; the platform and compatibility CI do not expose an esbuild development server. Not present in the production audit. See dependency-advisories.md and evidence/2026-12-01/audit-all-after.json.",
+    "releaseConsequence": "May run trusted local migration tooling until expiry; do not expose its development server. Block the dependency gate at expiry while still present, or immediately if usage changes to expose an affected server. Replace the deprecated loader through a supported drizzle-kit release rather than forcing its esbuild major version."
+  },
+  {
+    "advisory": "GHSA-g3hv-75wg-m249",
+    "package": "minimatch",
+    "owner": "guillaumelauzier",
+    "expires": "2026-12-15T00:00:00Z",
+    "evidence": "minimatch 10.2.6 is nested under eslint-config-next > @typescript-eslint/typescript-estree and handles repository lint/build file globs. It is absent from the production audit and no platform API accepts glob patterns for this tool. The advisory's fix is major 11, outside the current consumer's supported major. See dependency-advisories.md and evidence/2026-12-01/audit-all-after.json.",
+    "releaseConsequence": "Build only trusted repository globs until expiry; block if untrusted glob input is introduced. Block the dependency gate at expiry while still present. Upgrade the lint-tool consumer to a supported minimatch 11 resolution before renewal; no blanket advisory suppression."
+  }
+]
