@@ -263,9 +263,9 @@ jobs:
         run: |
           if [ -x "$RUNNER_TEMP/native-runtime/bin/python" ]; then
             export PATH="$RUNNER_TEMP/native-runtime/bin:$PATH"
-            "$RUNNER_TEMP/native-runtime/bin/python" ci/native_gate.py --upstream "$RUNNER_TEMP/fzkml" --wheels "$RUNNER_TEMP/native-wheels" --fixture-output "$RUNNER_TEMP/native-fixture"
+            "$RUNNER_TEMP/native-runtime/bin/python" ci/native_gate.py --require-same-candidate --upstream "$RUNNER_TEMP/fzkml" --wheels "$RUNNER_TEMP/native-wheels" --fixture-output "$RUNNER_TEMP/native-fixture"
           else
-            python ci/native_gate.py --upstream "$RUNNER_TEMP/fzkml" --wheels "$RUNNER_TEMP/native-wheels" --fixture-output "$RUNNER_TEMP/native-fixture"
+            python ci/native_gate.py --require-same-candidate --upstream "$RUNNER_TEMP/fzkml" --wheels "$RUNNER_TEMP/native-wheels" --fixture-output "$RUNNER_TEMP/native-fixture"
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()

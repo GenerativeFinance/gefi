@@ -1,0 +1,37 @@
+{
+  "testedSourceRevision": "024a5e4fe77ea4b14ce8fa3179f7996c97e76ad4",
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "nativeWheelSha256": "38ab545b68aa2f591f21d6c76bcc01c0d3905282c11b40e1209ec3db6163851b",
+  "nativePython": "3.11.14",
+  "nativeJsonschema": "4.25.1",
+  "backendAbsentPython": "3.11.14",
+  "backendAbsentJsonschema": "4.23.0",
+  "results": {
+    "nativeMethods": 23,
+    "sharedContractMethods": 3,
+    "sharedPayloadFixtures": 93,
+    "capabilityQueryWithoutWheelExitCode": 0,
+    "genuineCommandWithoutWheelExitCode": 2,
+    "optimizedFailureInjection": "rejected before artifacts; not a cryptographic-negative result",
+    "genuineOutput": "9",
+    "proofBytes": 128,
+    "productionIntegration": "blocked"
+  },
+  "artifactSha256": {
+    "capabilities-stdout.txt": "36c49c8d750a6d3eff133a555550c343d8b49ad12debb6800d6d7fbd2f6a5866",
+    "outcomes.json": "274d219062a7587d7309bb9eac6a4d5110c8104fb4c853355ca1a123ade71892",
+    "native-tests.txt": "bf051634e0a515544f9b707fd142c21674a13a90aebde9d784b5645f1e343c4c",
+    "native-gate.json": "db1682f3bc41b28ce6911d5cddcdb46f02b266838e8ba84488b4ab8d4fc5c362",
+    "missing_native-stderr.txt": "3fb6dcee97dbb912abcbcc0917d770cd57b533042af386ed3b573d8d13dd0e34",
+    "capabilities-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "contracts.txt": "c42fef4d8f5a46038a0aec961e791bb70afddc479c7db2fc28d648bae67f9a7e",
+    "installed-wheel.json": "0a068e017d2fa6d19e37e2477e1f00f11e5c40fa6e38c5de6765a774726e72aa",
+    "missing_native-stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "genuine/evidence.json": "d3df80ee0b950cf8bd70dbc979b7d7eb945d30dd0d94d986b30743c712f7ce29",
+    "genuine/measurements.json": "7e89b4bd196acafda04c5f1b676417658003c05ac1427d615316e25dbd0b473d",
+    "genuine/statement.json": "2e0f94b18927a96636db0e2be45a0935e9468c2c718a89051d99ebc85655ccc4",
+    "genuine/statement.bin": "647a2a3441028aa995bffe96454217c4f8aeba41a6218537eb7ce8c6f8ef414c",
+    "genuine/proof.bin": "eceff00f6b0d231086ef108008a57f8df2f2bc4401c67d99437167abd68523b7"
+  },
+  "limits": "One retained genuine fixed scalar run; no financial utility, private-training, production key, tenant/roster or replay acceptance claim."
+}
