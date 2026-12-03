@@ -109,7 +109,8 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
                 const artifact = state.artifacts.find(a => a.id === c.req.param('artifactId') && a.id === review.artifactId);
                 if (!artifact || actor.role === 'support')
                     throw new AccessError(403, 'review_artifact_scope_required');
-                scope(state, { modelId: review.modelId, artifactId: review.artifactId, intendedUse: String(review.scope.intendedUse) }, actor);
+                const current = scope(state, { modelId: review.modelId, artifactId: review.artifactId, intendedUse: String(review.scope.intendedUse) }, actor);
+                if (!current.observation.supported) throw new AccessError(403, 'review_artifact_scope_required');
                 if (createHash('sha256').update(artifact.content).digest('hex') !== artifact.sha256) {
                     throw new AccessError(503, 'review_artifact_integrity_failed');
                 }
