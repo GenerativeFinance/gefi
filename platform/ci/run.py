@@ -38,11 +38,14 @@ POSTGRES_FIXTURES = {
     "test-privacy-ledger.sh": {
         "postgres-privacy": "tests/privacy-ledger.test.ts",
     },
+    "test-run-manifests.sh": {
+        "postgres-run-manifests": "tests/run-manifests.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
     "postgres-tools", "postgres-acceptance", "postgres-governance",
-    "postgres-billing", "postgres-verifier", "postgres-privacy",
+    "postgres-billing", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
 }
 
 

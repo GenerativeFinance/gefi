@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source scripts/postgres-test-report.sh
 
 fixture="gefi-manifests-test-$$"
 dump=$(mktemp)
@@ -23,7 +24,7 @@ ready
 docker exec "$fixture" psql -U gefi -d gefi_runs_test -Atc 'show server_version'
 port=$(docker port "$fixture" 5432/tcp | sed 's/.*://')
 TEST_RUN_MANIFEST_URL="postgres://gefi:fixture-only@127.0.0.1:$port/gefi_runs_test" \
-  pnpm --filter @gefi/db exec vitest run tests/run-manifests.test.ts --reporter=verbose
+  run_suite postgres-run-manifests tests/run-manifests.test.ts --reporter=verbose
 docker restart "$fixture" >/dev/null
 ready
 docker exec "$fixture" pg_dump -U gefi -d gefi_runs_test -Fc > "$dump"
@@ -31,6 +32,6 @@ docker exec "$fixture" createdb -U gefi gefi_runs_restore
 docker exec -i "$fixture" pg_restore -U gefi -d gefi_runs_restore --exit-on-error < "$dump"
 port=$(docker port "$fixture" 5432/tcp | sed 's/.*://')
 TEST_RUN_MANIFEST_RESTORE_URL="postgres://gefi:fixture-only@127.0.0.1:$port/gefi_runs_restore" \
-  pnpm --filter @gefi/db exec vitest run tests/run-manifests.test.ts --reporter=verbose
+  run_suite postgres-run-manifests-restore tests/run-manifests.test.ts --reporter=verbose
 docker exec "$fixture" psql -U gefi -d gefi_runs_restore -Atc \
   'select id, hash from drizzle.__drizzle_migrations order by id'
