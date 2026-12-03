@@ -45,3 +45,12 @@ and genuine verifier results are separate requirements, not manifest success fla
 Session 04's Groth16 requirements and the proposed additive v2 boundary are in
 proposals/verifier-v2.md. Existing service-wire contracts remain untouched pending
 the #211 owner's explicit handoff.
+
+The [v1 serialized run fixture](examples/run-manifest.v1.json) includes a
+manifest, attempt, output receipt and the exact UTF-8 bytes for that receipt.
+Call `buildManifest` for server-side admission and `verifyManifest` before using
+a serialized manifest. Parse attempts and receipts with `Attempt` and
+`OutputReceipt` from `@gefi/schemas/domain/manifests`. Session 05 can render the
+admitted IDs and lifecycle state from Session 01's API. A receipt shows byte
+identity and run binding. Experiment and proof states come from their own
+accepted evidence.
