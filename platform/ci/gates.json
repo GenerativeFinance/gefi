@@ -2,7 +2,7 @@
   "authentication-and-tenant-isolation": {
     "issue": 58,
     "status": "blocked",
-    "reason": "Session 01 owns canonical authentication integration; no merged authorization suite yet."
+    "reason": "The required postgres-persistence and postgres-run-manifests checks execute real PostgreSQL membership and receipt authorization. Release still requires the exact packaged authentication configuration and candidate-bound evidence."
   },
   "rejected-verifier-transport": {
     "issue": 75,
@@ -13,17 +13,17 @@
   "duplicate-participant-identity": {
     "issue": 63,
     "status": "blocked",
-    "reason": "Participant enrollment, unique signed contributions and immutable quorum are not implemented."
+    "reason": "The required postgres-domain check stages and rejects duplicate or conflicting contribution identities. Release still requires an approved contribution policy and exact deployed identity source."
   },
   "restart-safe-persistence": {
     "issue": 59,
     "status": "blocked",
-    "reason": "The canonical API uses process-local memory."
+    "reason": "The required postgres-persistence and postgres-run-manifests checks run live migration, restart, dump and restore fixtures. Release requires the intended database and candidate-specific state, migration and audit receipts."
   },
   "round-acceptance-idempotency": {
     "issue": 76,
     "status": "blocked",
-    "reason": "Atomic idempotent acceptance is not implemented."
+    "reason": "The required postgres-native-verifier check exercises the real v2 verifier and PostgreSQL broker in research loopback. Application-round assurance still requires its own authenticated context and supported relation."
   },
   "cross-language-wire-contracts": {
     "issue": 62,
@@ -34,6 +34,6 @@
   "genuine-exact-artifact-proof": {
     "issue": 75,
     "status": "blocked",
-    "reason": "The integrated v1 verifier returns unavailable. Exact-artifact release still needs the approved v2 native backend, trusted admission and accepted scope-specific evidence."
+    "reason": "The candidate includes the approved v2 verifier and Linux supervisor. The public numeric relation and separate research resource evidence do not authorize application-round assurance or replace exact-artifact release receipts."
   }
 }

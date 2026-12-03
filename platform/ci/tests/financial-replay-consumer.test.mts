@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
+import { setTimeout as delay } from "node:timers/promises";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -9,6 +12,9 @@ import { bytesDigest, digest, type Admission } from "../../packages/schemas/src/
 import { manifestBody, createdAt } from "../../packages/schemas/src/domain/fixtures.ts";
 import { ManifestRepository, buildManifest } from "../../packages/schemas/src/domain/manifests.ts";
 import { ReplayRepository } from "../../packages/schemas/src/domain/replay.ts";
+
+import { createRunManifestRepository } from "../../apps/api/src/run-manifests.ts";
+import { postgresRepository } from "../../packages/db/src/repository.ts";
 
 const quant = fileURLToPath(new URL("../../services/quant-engine/", import.meta.url));
 const python = process.env.GEFI_PYTHON ?? "python3";
@@ -29,8 +35,9 @@ function produce(input: unknown, bindings: unknown) {
   });
 }
 
-async function setup() {
-  const writer: Admission = { subjectId: "fixture-writer", tenantId: "synthetic", projectIds: ["cash-replay"], permissions: ["runs:read", "runs:write"] };
+const defaultWriter: Admission = { subjectId: "fixture-writer", tenantId: "synthetic", projectIds: ["cash-replay"], permissions: ["runs:read", "runs:write"] };
+
+async function setup(writer = defaultWriter) {
   const scope = { tenantId: writer.tenantId, projectId: writer.projectIds[0] };
   const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: quant, encoding: "utf8" }).trim();
   const source = execFileSync("git", ["ls-tree", "-r", "HEAD", "--", "gefi_quant"], { cwd: quant });
@@ -63,7 +70,7 @@ async function setup() {
   replay.registerRunner(runner);
   const rerun = (newAttemptId: string, runnerId = runner.id, mode: "exact_replay" | "approximate_rerun" = "exact_replay") =>
     replay.rerun(writer, { mode, receiptId, runnerId, newAttemptId, derivedRunId: `derived-${newAttemptId}`, now: createdAt }, inputBytes, contextBytes);
-  return { writer, runs, manifest, bindings, original, replay, runner, rerun, receiptId };
+  return { writer, scope, runs, manifest, bindings, original, replay, runner, rerun, receiptId };
 }
 
 test("retrieves authorized historical bytes and rejects substitutions without claiming execution", async () => {
@@ -114,4 +121,73 @@ test("blocks missing backends and records an approximate producer run without eq
   assert.equal(approximate.outputMatch, null);
   assert.notEqual(approximate.manifestId, manifest.manifestId);
   assert.equal(runs.lineage(writer, approximate.manifestId)[0].id, "cash-approximate");
+});
+
+test("replays actual producer bytes retrieved through Session 01's PostgreSQL authorization", async () => {
+  const dbRequire = createRequire(new URL("../../packages/db/package.json", import.meta.url));
+  const postgres = dbRequire("postgres");
+  const { drizzle } = dbRequire("drizzle-orm/postgres-js");
+  const { migrate } = dbRequire("drizzle-orm/postgres-js/migrator");
+  const container = `gefi-cash-replay-${process.pid}`;
+  const docker = (...args: string[]) => execFileSync("docker", args, { encoding: "utf8", timeout: 30_000 }).trim();
+  const tenantId = randomUUID();
+  const subjectId = randomUUID();
+  const subject = "fixture|cash-replay";
+  const data = await setup({ ...defaultWriter, tenantId, subjectId });
+  const receipt = data.runs.receipt(data.writer, data.receiptId);
+  const output = new Map([[receipt.artifact.id, data.original]]);
+  docker("run", "-d", "--name", container, "-e", "POSTGRES_USER=gefi", "-e", "POSTGRES_PASSWORD=fixture-only",
+    "-e", "POSTGRES_DB=gefi_cash_replay_test", "-p", "127.0.0.1::5432", "postgres:17");
+  let admin: ReturnType<typeof postgres> | undefined;
+  let database: ReturnType<typeof postgresRepository> | undefined;
+  try {
+    const port = docker("port", container, "5432/tcp").match(/^127\.0\.0\.1:(\d+)$/)?.[1];
+    assert.ok(port);
+    let ready = false;
+    for (let trial = 0; trial < 40 && !ready; trial++) {
+      try {
+        docker("exec", container, "pg_isready", "-h", "127.0.0.1", "-U", "gefi");
+        ready = true;
+      } catch {
+        await delay(250);
+      }
+    }
+    assert.ok(ready, "required PostgreSQL backend did not start");
+    const address = `postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_cash_replay_test`;
+    admin = postgres(address);
+    database = postgresRepository(address);
+    await migrate(drizzle(admin), { migrationsFolder: fileURLToPath(new URL("../../packages/db/drizzle", import.meta.url)) });
+    await admin`insert into organizations (id, name, slug) values (${tenantId}, 'Replay fixture', 'replay-fixture')`;
+    await admin`insert into users (id, email, display_name, identity_subject) values (${subjectId}, 'fixture@example.test', 'Replay fixture', ${subject})`;
+    await admin`insert into memberships (organization_id, user_id, role) values (${tenantId}, ${subjectId}, 'owner')`;
+    const owned = createRunManifestRepository(database, { subject, organizationId: tenantId }, {
+      resolveGrants: () => ({ projectIds: data.writer.projectIds, permissions: data.writer.permissions }),
+      checkBindings: (_, principal, manifest) => principal.userId === subjectId && manifest.manifestId === data.manifest.manifestId,
+      readPermittedArtifact: async (scope, identity, limit) => {
+        assert.deepEqual(scope, data.scope);
+        const bytes = output.get(identity.id);
+        assert.ok(bytes && bytes.length <= limit);
+        return bytes;
+      },
+    });
+    await owned.admit(data.manifest);
+    await owned.attempt(data.runs.lineage(data.writer, data.manifest.manifestId)[0]);
+    await owned.recordOutput(receipt);
+    const stored = await data.replay.retrieveArtifact(data.writer, data.receiptId, async (id) => (await owned.retrieve(data.scope, id)).bytes);
+    assert.equal(stored.executed, false);
+    assert.equal(stored.artifactDigestVerified, true);
+    assert.equal((await data.rerun("durable-exact")).outputDigest, await bytesDigest(stored.bytes));
+    const retry = data.runs.lineage(data.writer, data.manifest.manifestId).at(-1)!;
+    assert.equal(retry.parentAttemptId, receipt.attemptId);
+    await owned.attempt(retry);
+    assert.deepEqual(await owned.lineage(data.manifest.manifestId), data.runs.lineage(data.writer, data.manifest.manifestId));
+    await admin`delete from memberships where organization_id = ${tenantId} and user_id = ${subjectId}`;
+    await assert.rejects(data.replay.retrieveArtifact(data.writer, data.receiptId, async (id) => (await owned.retrieve(data.scope, id)).bytes), /not_found/);
+  } finally {
+    try {
+      await Promise.all([admin?.end(), database?.close()]);
+    } finally {
+      docker("rm", "-fv", container);
+    }
+  }
 });

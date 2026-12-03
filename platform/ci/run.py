@@ -213,6 +213,12 @@ def typescript():
     checks.append({"name": "web-fixture-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
                    "scope": "UI fixture consistency only; not financial model experiment evidence"})
     checks.extend(postgres_checks())
+    replay_suite = "financial-replay-consumer.test.mts"
+    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                            "../../ci/tests/" + replay_suite])
+    value = node_test_counts(output, replay_suite)
+    checks.append({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
+                   "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"})
     checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
                command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
                command_check("platform-build", ["pnpm", "build"])]
