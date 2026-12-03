@@ -84,3 +84,13 @@ Metadata/commitments/quality declarations never prove data truth or lawful right
 Session 01 must persist versioned metadata, authorize verified providers and enforce
 current rights at job admission and publication; participant agents keep raw data
 and witnesses local. No DB/schema/route composition changes are included here.
+
+## #86 separate evaluation harness
+
+evaluation/harness.py supplies replayable chronological split/protocol identities,
+future/revised-data and label-overlap/embargo rejection, training-only transform
+fit checks, historical-universe/delisting records, aligned preregistered baseline
+MSE, declared same-unit cost reconciliation and explicit holdout-version lineage.
+No calc/quant source was edited. Generic MSE and synthetic fixtures do not satisfy
+model-specific financial/calibration/tail/regime acceptance. Session 03 must supply
+those semantics and tasks; Session 01 persists protocols and holdout-use records.
