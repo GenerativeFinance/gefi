@@ -10,6 +10,7 @@ import { z } from "zod";
 import { AccessError, currentPrincipal, type Principal } from "./authorization.js";
 import type { CashProducer } from "./cash-producer.js";
 import { scopedDomainId, type DomainGrants } from "./domain-access.js";
+import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
 
 const Identity = z.object({
   modelId: z.uuid(), modelVersion: z.number().int().positive().safe(), scenarioId: z.uuid(), projectId: Id,
@@ -57,12 +58,24 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     }
   }
 
+  function requireDatasetRights(state: MemoryStore, scope: Scope, policy: z.infer<typeof Policy>) {
+    let current = false;
+    try {
+      current = matchesCurrentDatasetBindings(state, scope, policy.datasets, "derived_artifact", "derived_artifact", new Date());
+    } catch (error) {
+      if (!(error instanceof Error) || error.message !== "not_found") throw error;
+    }
+    if (!current) throw new AccessError(403, "cash_dataset_rights_unavailable");
+  }
+
   function context(state: MemoryStore, actor: Principal, ids: CashIdentity) {
     const model = state.models.find(row => row.id === ids.modelId && row.organizationId === tenant);
     const scenario = state.scenarios.find(row => row.id === ids.scenarioId && row.modelId === ids.modelId);
     if (!model || !scenario) throw new AccessError(403, "cash_model_or_scenario_unavailable");
-    const policy = options.resolvePolicy(state, actor, ids);
-    if (!policy) throw new AccessError(403, "cash_use_not_authorized");
+    const rawPolicy = options.resolvePolicy(state, actor, ids);
+    if (!rawPolicy) throw new AccessError(403, "cash_use_not_authorized");
+    const policy = Policy.parse(rawPolicy);
+    requireDatasetRights(state, { tenantId: tenant, projectId: ids.projectId }, policy);
     const currentVersion = state.modelVersions.find(row => row.modelId === model.id && row.version === ids.modelVersion);
     const snapshot = currentVersion && state.artifacts.find(row =>
       row.modelId === model.id && row.modelVersion === ids.modelVersion && row.kind === "version_snapshot" &&
@@ -79,7 +92,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
       version.configuration.bytes !== Buffer.byteLength(snapshot.content) || version.configuration.mediaType !== snapshot.mediaType) {
       throw new Error("cash_registry_version_unavailable");
     }
-    return { policy: Policy.parse(policy), version, snapshotDigest: snapshot.sha256 };
+    return { policy, version, snapshotDigest: snapshot.sha256 };
   }
 
   async function readRecord(state: MemoryStore, actor: Principal, access: Admission, row: CashRunRow) {
@@ -94,6 +107,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     const policy = options.resolvePolicy(state, actor, Identity.parse(input));
     if (!policy) throw new AccessError(403, "cash_use_not_authorized");
     const current = Policy.parse(policy);
+    requireDatasetRights(state, scope, current);
     if (await digest("cash-policy-v1", current) !== parameters.policyIdentity || canonical(current.datasets) !== canonical(manifest.body.datasets)) {
       throw new AccessError(403, "cash_use_not_authorized");
     }

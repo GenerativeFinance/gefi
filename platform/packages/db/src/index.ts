@@ -114,6 +114,9 @@ export type MemoryStore = {
   runAttempts: RunAttemptRow[];
   runOutputs: RunOutputRow[];
   cashRuns: CashRunRow[];
+  datasets: DatasetRow[];
+  datasetPolicies: DatasetPolicyRow[];
+  datasetSnapshots: DatasetSnapshotRow[];
   experimentPlans: ExperimentPlanRow[];
   experimentResults: ExperimentResultRow[];
   registryModelVersions: RegistryModelVersionRow[];
@@ -167,6 +170,9 @@ export function createMemoryStore(): MemoryStore {
   runAttempts: [],
   runOutputs: [],
   cashRuns: [],
+  datasets: [],
+  datasetPolicies: [],
+  datasetSnapshots: [],
   experimentPlans: [],
   experimentResults: [],
   registryModelVersions: [],
@@ -263,6 +269,15 @@ export type VerifierRevocation={id:string;organizationId:string;admissionId:stri
 export type RunManifestRow = { id: string; organizationId: string; projectId: string; manifest: unknown; createdAt: Date };
 export type RunAttemptRow = { id: string; organizationId: string; projectId: string; manifestId: string; runId: string; parentAttemptId: string | null; createdAt: Date; attempt: unknown };
 export type RunOutputRow = { id: string; organizationId: string; projectId: string; manifestId: string; runId: string; attemptId: string; createdAt: Date; receipt: unknown };
+
+type DatasetScopeRow = { id: string; organizationId: string; projectId: string; createdAt: Date };
+export type DatasetRow = DatasetScopeRow & { dataset: unknown };
+export type DatasetPolicyRow = DatasetScopeRow & {
+  datasetId: string; version: number; policyDigest: string; policy: unknown;
+};
+export type DatasetSnapshotRow = DatasetScopeRow & {
+  datasetId: string; policyDigest: string; parentSnapshotId: string | null; snapshotDigest: string; body: unknown;
+};
 
 export type CashRunRow = {
   id: string;
