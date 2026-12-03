@@ -13,10 +13,14 @@ import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 const temp = mkdtempSync(join(tmpdir(), "gefi-domain-evidence-"));
 try {
   const raw = join(temp, "tests.json");
+  const assertClean = () => {
+    if (execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim()) throw new Error("domain evidence requires a clean candidate");
+  };
+  assertClean();
   const context = { subjectId: "synthetic-ci", tenantId: "synthetic", projectIds: ["domain-fixture"], permissions: ["runs:read", "runs:write", "evidence:read", "evidence:write", "evidence:publish"] };
   const scope = { tenantId: context.tenantId, projectId: context.projectIds[0] };
   const sourceRevision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-  const sourceFiles = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z", "packages/schemas/src/domain", "ci/domain-evidence.mts"], { encoding: "utf8" }).split("\0").filter(Boolean);
+  const sourceFiles = execFileSync("git", ["ls-files", "-z", "packages/schemas/src/domain", "ci/domain-evidence.mts"], { encoding: "utf8" }).split("\0").filter(Boolean);
   const sourceDigest = await digest("source", await Promise.all([...new Set(sourceFiles)].sort().map(async (path) => ({ path, sha256: await bytesDigest(readFileSync(path)) }))));
   const environmentDigest = await digest("environment", process.versions);
   const engineBytes = readFileSync(fileURLToPath(import.meta.url));
@@ -31,8 +35,10 @@ try {
   const run = spawnSync("pnpm", ["--filter", "@gefi/schemas", "exec", "vitest", "run", "src/domain", "--reporter=json", `--outputFile=${raw}`], { encoding: "utf8" });
   if (run.status !== 0) throw new Error("domain tests failed; no passing evidence export");
   const report = JSON.parse(readFileSync(raw, "utf8"));
-  const suite = { collected: report.numTotalTests, passed: report.numPassedTests, failed: report.numFailedTests, skipped: report.numPendingTests };
-  if (!suite.collected || suite.failed || suite.skipped) throw new Error("required suite did not execute cleanly");
+  const suite = { collected: report.numTotalTests, passed: report.numPassedTests, failed: report.numFailedTests, skipped: report.numPendingTests + (report.numTodoTests ?? 0) };
+  if (!Object.values(suite).every(Number.isSafeInteger) || suite.collected < 1 || suite.passed !== suite.collected || suite.failed !== 0 || suite.skipped !== 0) throw new Error("required suite did not execute cleanly");
+  assertClean();
+  if (execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim() !== sourceRevision) throw new Error("domain evidence candidate changed");
   const completedAt = new Date().toISOString();
   const bytes = new TextEncoder().encode(JSON.stringify(suite));
   const artifact = { id: "synthetic-test-summary", sha256: await bytesDigest(bytes), bytes: bytes.length, mediaType: "application/json" };
