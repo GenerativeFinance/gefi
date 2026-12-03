@@ -8,6 +8,8 @@ import { buildManifest, ManifestRepository } from "../packages/schemas/src/domai
 import { validateRegistry } from "../packages/schemas/src/domain/models.ts";
 import { NUMERICAL_CONFORMANCE_ROLE, NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId, recordNumericalConformance, type NumericalComponent } from "../packages/schemas/src/domain/numerical-evidence.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
+import studies from "./financial-owner-studies.json";
+import { validateExtendedObservations, type OwnerReplayCase } from "./financial-owner-observations.mts";
 
 type Profile = NumericalComponent & { fixture: string } & ({ reportVariable: string } | { module: string; entry: string; floatTolerance: number });
 const dual = (id: string, catalogueExperimentId: string | null, algorithmVersion: string, fixture: string, reportVariable: string,
@@ -77,7 +79,7 @@ async function run() {
   const before = sourceRevision = git("rev-parse", "HEAD");
   const catalogue = validateRegistry(JSON.parse(readFileSync(join(root, "packages/schemas/src/domain/catalogue.v1.json"), "utf8")));
   const byExperiment = new Map(catalogue.map((definition) => [definition.experimentId, definition]));
-  const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "ci/financial-conformance.mts", "ci/financial_owner_evidence.py", "pnpm-lock.yaml");
+  const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "ci/financial-conformance.mts", "ci/financial_owner_evidence.py", "ci/financial-owner-studies.json", "ci/financial-owner-observations.mts", "pnpm-lock.yaml");
   const sourceDigest = await bytesDigest(new TextEncoder().encode(sourceTree));
   const runtime = { node: process.version, pnpm: command("pnpm", ["--version"]), python: command(python, ["--version"]), platform: process.platform, arch: process.arch };
   const environmentDigest = await digest("environment", runtime);
@@ -107,23 +109,37 @@ async function run() {
     return { component, definition, manifest, attempt, criteriaDigest, parameters, id, report: join(output, `${component.id}.json`) };
   }));
 
-  const queueId = numericalConformanceId("owner-queue");
   const queueDriver = join(root, "ci/financial_owner_evidence.py");
   const queueDriverBytes = readFileSync(queueDriver);
-  const queueParameters = { scope: NUMERICAL_CONFORMANCE_SCOPE, profile: "session03-transaction-v1",
-    algorithmVersion: "owner-queue-1.0.0", pythonVersion: runtime.python, components: 39, observations: 154 };
-  const queueManifest = await runs.admit(context, await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
-    modelDefinitionId: "financial-fixture-owner-queue", modelVersionId: "owner-queue", sourceRevision: before,
-    sourceDigest, environmentDigest, engine: { id: "owner-replay-driver", sha256: await bytesDigest(queueDriverBytes),
-      bytes: queueDriverBytes.length, mediaType: "text/x-python" }, datasets: [], transforms: [], numericalSemanticsId: "owner-queue",
-    parameters: queueParameters, policies: [policy], requestedAssurance: "none",
-    ceilings: { cpuSeconds: 600, memoryBytes: 2 ** 31, wallSeconds: 600, artifactBytes: 2 ** 20, gpuCount: 0, spendingMicros: "0" } }));
-  const queueAttempt = runs.attempt(context, { id: `${queueId}-attempt`, runId: queueId, manifestId: queueManifest.manifestId,
-    parentAttemptId: null, createdAt: startedAt });
-  const queueCriteria = await evidence.registerPlan(context, { schemaVersion: DOMAIN_VERSION, id: queueId, version: "v1", scope,
-    manifestId: queueManifest.manifestId, requiredArtifactRoles: [NUMERICAL_CONFORMANCE_ROLE], requiredSuite: true,
-    criteria: [{ id: "complete-owner-queue", metricId: "cases-passed", unit: "cases", operator: "eq",
-      threshold: queueParameters.observations, description: "Replay every complete recorded owner observation" }] });
+  const queueEngine = { id: "owner-replay-driver", sha256: await bytesDigest(queueDriverBytes),
+    bytes: queueDriverBytes.length, mediaType: "text/x-python" };
+  const queuePlans = await Promise.all(Object.entries(studies).map(async ([profile, study]) => {
+    const expectedBytes = readFileSync(join(quantRoot, "tests", study.record));
+    const expected = JSON.parse(expectedBytes.toString("utf8"));
+    const caseDigest = await digest("owner-replay-cases", expected.cases);
+    const queueId = numericalConformanceId(study.version);
+    const parameters = { scope: NUMERICAL_CONFORMANCE_SCOPE, profile, caseDigest,
+      ownerPublicationRevision: study.publication, historicalSourceRevision: study.historicalSource,
+      ownerRecordDigest: await bytesDigest(expectedBytes),
+      algorithmVersion: "owner-queue-1.0.0", pythonVersion: runtime.python,
+      components: study.components, observations: study.outputs };
+    const manifest = await runs.admit(context, await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
+      modelDefinitionId: "financial-fixture-owner-queue", modelVersionId: study.version, sourceRevision: before,
+      sourceDigest, environmentDigest, engine: queueEngine, datasets: [], transforms: [], numericalSemanticsId: study.version,
+      parameters, policies: [policy], requestedAssurance: "none",
+      ceilings: { cpuSeconds: 600, memoryBytes: 2 ** 31, wallSeconds: 600, artifactBytes: 12 * 2 ** 20, gpuCount: 0, spendingMicros: "0" } }));
+    const attempt = runs.attempt(context, { id: `${queueId}-attempt`, runId: queueId, manifestId: manifest.manifestId,
+      parentAttemptId: null, createdAt: startedAt });
+    const criteriaDigest = await evidence.registerPlan(context, { schemaVersion: DOMAIN_VERSION, id: queueId, version: "v1", scope,
+      manifestId: manifest.manifestId, requiredArtifactRoles: [NUMERICAL_CONFORMANCE_ROLE], requiredSuite: true,
+      criteria: [
+        { id: "complete-owner-queue", metricId: "cases-passed", unit: "cases", operator: "eq",
+          threshold: study.outputs, description: "Replay every complete recorded owner observation" },
+        { id: "complete-component-coverage", metricId: "components-replayed", unit: "components", operator: "eq",
+          threshold: study.components, description: "Cover every component in the versioned owner study" },
+      ] });
+    return { profile, study, queueId, parameters, manifest, attempt, criteriaDigest };
+  }));
 
   const reportEnv = Object.fromEntries(plans.flatMap(({ component, report }) => "reportVariable" in component ? [[component.reportVariable, report]] : []));
   const vitestReport = join(output, "vitest.json");
@@ -166,32 +182,50 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     components.push({ component: component.id, catalogueExperimentId: component.catalogueExperimentId, catalogueExperimentStatus: "not_run",
       units, manifest, receipt, evidence: evidence.export(context, `${id}-result`, () => true) });
   }
-  const queueReport = join(output, "owner-queue.json");
-  command(python, [queueDriver, "--out", queueReport]);
-  const queueBytes = readFileSync(queueReport);
-  const queue = JSON.parse(queueBytes.toString("utf8"));
-  if (queue.status !== "passed" || queue.sourceRevision !== before || queue.experimentStatus !== "not_run"
-      || queue.proof !== "not_run" || queue.privacy !== "not_run"
-      || Object.keys(queue.components).length !== queueParameters.components
-      || queue.cases.length !== queueParameters.observations) throw new Error("owner-queue report did not match the admitted plan");
-  const completedAt = new Date().toISOString();
-  const queueReceipt = await runs.recordOutput(context, { id: `${queueId}-receipt`, scope, runId: queueId,
-    attemptId: queueAttempt.id, manifestId: queueManifest.manifestId, modelVersionId: "owner-queue",
-    artifact: { id: "owner-queue", sha256: await bytesDigest(queueBytes), bytes: queueBytes.length, mediaType: "application/json" },
-    createdAt: completedAt }, queueBytes);
-  await evidence.ingest(context, { schemaVersion: DOMAIN_VERSION, id: `${queueId}-result`, experimentId: queueId, experimentVersion: "v1", scope,
-    wire: { schemaVersion: CONTRACT_VERSION, runId: queueId, sourceRevision: before, status: "passed" }, attemptId: queueAttempt.id,
-    parentAttemptId: null, manifestId: queueManifest.manifestId, environmentDigest, dataVersions: [],
-    configurationDigest: await digest("configuration", queueParameters), criteriaDigest: queueCriteria,
-    metrics: [{ id: "cases-passed", value: queue.cases.length, unit: "cases", denominator: queue.cases.length, interval: null }],
-    artifacts: [{ role: NUMERICAL_CONFORMANCE_ROLE, receiptId: queueReceipt.id }],
-    suite: { collected: queue.cases.length, passed: queue.cases.length, failed: 0, skipped: 0 }, processExitCode: 0,
-    startedAt, completedAt, states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
-    limitations: ["Recorded public synthetic owner observations. Full catalogue experiments remain not_run."] });
+  const ownerStudies = [];
+  for (const { profile, study, queueId, parameters, manifest, attempt, criteriaDigest } of queuePlans) {
+    const published = study.version === "owner-queue";
+    const report = join(output, published ? "owner-queue.json" : `owner-queue-${profile}.json`);
+    command(python, [queueDriver, "--study", profile, "--out", report]);
+    const bytes = readFileSync(report);
+    const queue = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    if (queue.study !== profile || queue.status !== "passed" || queue.sourceRevision !== before
+        || queue.ownerPublicationRevision !== study.publication || queue.historicalSourceRevision !== study.historicalSource
+        || queue.experimentStatus !== "not_run" || queue.proof !== "not_run" || queue.privacy !== "not_run"
+        || bytes.length > manifest.body.ceilings.artifactBytes
+        || !Array.isArray(queue.cases) || queue.cases.length !== study.outputs
+        || await digest("owner-replay-cases", queue.cases) !== parameters.caseDigest) {
+      throw new Error("owner-queue report did not match the admitted plan");
+    }
+    const cases = queue.cases as OwnerReplayCase[];
+    const componentCounts = new Map<string, number>();
+    for (const row of cases) componentCounts.set(row.component, (componentCounts.get(row.component) ?? 0) + 1);
+    if (componentCounts.size !== study.components
+        || await digest("owner-replay-coverage", Object.fromEntries(componentCounts))
+          !== await digest("owner-replay-coverage", queue.components)) throw new Error("owner-queue coverage mismatch");
+    if (!published) validateExtendedObservations(cases, queue.observations);
+    const completedAt = new Date().toISOString();
+    const receipt = await runs.recordOutput(context, { id: `${queueId}-receipt`, scope, runId: queueId,
+      attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: study.version,
+      artifact: { id: study.version, sha256: await bytesDigest(bytes), bytes: bytes.length, mediaType: "application/json" },
+      createdAt: completedAt }, bytes);
+    await evidence.ingest(context, { schemaVersion: DOMAIN_VERSION, id: `${queueId}-result`, experimentId: queueId, experimentVersion: "v1", scope,
+      wire: { schemaVersion: CONTRACT_VERSION, runId: queueId, sourceRevision: before, status: "passed" }, attemptId: attempt.id,
+      parentAttemptId: null, manifestId: manifest.manifestId, environmentDigest, dataVersions: [],
+      configurationDigest: await digest("configuration", parameters), criteriaDigest,
+      metrics: [
+        { id: "cases-passed", value: cases.length, unit: "cases", denominator: cases.length, interval: null },
+        { id: "components-replayed", value: componentCounts.size, unit: "components", denominator: study.components, interval: null },
+      ],
+      artifacts: [{ role: NUMERICAL_CONFORMANCE_ROLE, receiptId: receipt.id }],
+      suite: { collected: cases.length, passed: cases.length, failed: 0, skipped: 0 }, processExitCode: 0,
+      startedAt, completedAt, states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
+      limitations: ["Recorded public synthetic owner observations. Full catalogue experiments remain not_run."] });
+    ownerStudies.push({ profile, manifest, receipt, evidence: evidence.export(context, `${queueId}-result`, () => true) });
+  }
   if (git("status", "--porcelain") || git("rev-parse", "HEAD") !== before) throw new Error("checkout changed during financial conformance");
   return { status: "passed", sourceRevision: before, sourceDigest, environmentDigest, runtime,
-    suites, components, ownerQueue: { manifest: queueManifest, receipt: queueReceipt,
-      evidence: evidence.export(context, `${queueId}-result`, () => true) } };
+    suites, components, ownerQueue: ownerStudies.find(({ profile }) => profile === "published-2026-12-02"), ownerStudies };
 }
 
 try {

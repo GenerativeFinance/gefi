@@ -13,10 +13,36 @@ export type NumericalComponent = {
   algorithmVersion: string;
   engines: "typescript-python" | "python";
   inputUnitField?: "cash" | "operating" | "performance";
+  inputUnitPath?: NumericalContextPath;
+  resultUnitPath?: NumericalContextPath;
 };
 
+export type NumericalContextPath = "" | "/cash" | "/operating" | "/performance"
+  | "/allocation" | "/transaction" | "/forecast/transaction" | "/baseForecast/transaction"
+  | "/sensitivity/baseForecast/transaction" | "/stepup/allocation" | "/input" | "/result";
+
 const MoneyUnit = z.object({ currency: z.string().regex(/^[A-Z]{3}$/u), minorDigits: z.number().int().min(0).max(6) });
-const Observation = z.object({
+export function numericalContext(input: unknown, path: NumericalContextPath): unknown {
+  let value = input;
+  for (const key of path ? path.slice(1).split("/") : []) {
+    if (value === null || typeof value !== "object" || Array.isArray(value) || !Object.hasOwn(value, key)) {
+      throw new Error("missing_numerical_context");
+    }
+    value = (value as Record<string, unknown>)[key];
+  }
+  return value;
+}
+
+export function numericalUnits(input: unknown, path: NumericalContextPath = "") {
+  return MoneyUnit.parse(numericalContext(input, path));
+}
+
+export function requireMatchingNumericalUnits(expected: z.infer<typeof MoneyUnit>, observation: unknown, path: NumericalContextPath = "") {
+  const actual = numericalUnits(observation, path);
+  if (actual.currency !== expected.currency || actual.minorDigits !== expected.minorDigits) throw new Error("numerical_unit_mismatch");
+}
+
+const Observation = z.looseObject({
   model: z.string().optional(), modelVersion: z.string().optional(), numericsVersion: z.string().optional(),
   experimentStatus: z.literal("not_run").optional(), currency: z.unknown().optional(), minorDigits: z.unknown().optional(), projection: z.unknown().optional(),
 });
@@ -48,6 +74,9 @@ export async function recordNumericalConformance(
       || body.modelDefinitionId !== expectedDefinition || body.modelVersionId !== component.id
       || body.parameters.algorithmVersion !== component.algorithmVersion || body.parameters.engines !== component.engines
       || (body.parameters.inputUnitField ?? null) !== (component.inputUnitField ?? null)
+      || (body.parameters.inputUnitPath ?? null) !== (component.inputUnitPath ?? null)
+      || (body.parameters.resultUnitPath ?? null) !== (component.resultUnitPath ?? null)
+      || (component.inputUnitField && component.inputUnitPath !== undefined)
       || body.parameters.scope !== NUMERICAL_CONFORMANCE_SCOPE || runId !== numericalConformanceId(component.id)
       || body.requestedAssurance !== "none") throw new Error("numerical_component_binding_mismatch");
   const reportBytes = input.reportBytes.slice();
@@ -62,13 +91,14 @@ export async function recordNumericalConformance(
 
   const units = report.cases.map((row) => {
     const observations = dual ? [row.observedTypeScript, row.observedPython] : [row.observed];
-    const inputUnits = MoneyUnit.parse(component.inputUnitField ? row.input[component.inputUnitField] : row.input);
+    const inputPath = component.inputUnitPath ?? (component.inputUnitField ? `/${component.inputUnitField}` : "");
+    const inputUnits = numericalUnits(row.input, inputPath);
     if (observations.some((observed) => !observed || (component.catalogueExperimentId
       ? observed.model !== component.catalogueExperimentId || observed.modelVersion !== component.algorithmVersion || observed.experimentStatus !== "not_run"
       : observed.numericsVersion !== component.algorithmVersion))) throw new Error("numerical_observation_binding_mismatch");
     for (const observed of observations) {
-      const resultUnits = MoneyUnit.parse(observed?.projection ?? observed);
-      if (resultUnits.currency !== inputUnits.currency || resultUnits.minorDigits !== inputUnits.minorDigits) throw new Error("numerical_unit_mismatch");
+      if (component.resultUnitPath === undefined) requireMatchingNumericalUnits(inputUnits, observed?.projection ?? observed);
+      else requireMatchingNumericalUnits(inputUnits, observed, component.resultUnitPath);
     }
     return { caseId: row.id, ...inputUnits };
   });
