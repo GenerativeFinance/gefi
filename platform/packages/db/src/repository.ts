@@ -36,7 +36,7 @@ const tables = {
   roundManifests: "round_manifests", roundRoster: "round_roster", clientUpdates: "client_updates",
   updateCommitments: "update_commitments", aggregationCommitments: "aggregation_commitments",
   privacyBudgets: "privacy_budgets", budgetReservations: "budget_reservations",
-  proofArtifacts: "proof_artifacts", auditEvents: "audit_events", artifacts: "artifacts", toolChanges: "tool_changes", billingProducts:"billing_products", billingOperations:"billing_operations", billingSubscriptions:"billing_subscriptions", billingEvents:"billing_events", billingLedger:"billing_ledger", governanceReviews:"governance_reviews", governanceEvents:"governance_events", releaseAuthorizations:"release_authorizations", roundOperations:"round_operations", roundEffects:"round_effects", roundEvents:"round_events", exposureEvents:"exposure_events",
+  proofArtifacts: "proof_artifacts", auditEvents: "audit_events", artifacts: "artifacts", toolChanges: "tool_changes", verifierAdmissions:"verifier_admissions", numericVerifications:"numeric_verifications", verifierRevocations:"verifier_revocations", billingProducts:"billing_products", billingOperations:"billing_operations", billingSubscriptions:"billing_subscriptions", billingEvents:"billing_events", billingLedger:"billing_ledger", governanceReviews:"governance_reviews", governanceEvents:"governance_events", releaseAuthorizations:"release_authorizations", roundOperations:"round_operations", roundEffects:"round_effects", roundEvents:"round_events", exposureEvents:"exposure_events",
 } as const;
 type Key = keyof typeof tables;
 type Row = Record<string, unknown> & { id: string };

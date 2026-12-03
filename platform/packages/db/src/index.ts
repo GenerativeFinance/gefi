@@ -110,6 +110,9 @@ export type MemoryStore = {
   assumptions: MemoryAssumption[];
   toolChanges: MemoryToolChange[];
   artifacts: MemoryArtifact[];
+  verifierAdmissions: VerifierAdmission[];
+  numericVerifications: NumericVerification[];
+  verifierRevocations: VerifierRevocation[];
   billingProducts: BillingProduct[];
   billingOperations: BillingOperation[];
   billingSubscriptions: BillingSubscription[];
@@ -147,6 +150,9 @@ export function createMemoryStore(): MemoryStore {
     assumptions: [],
     toolChanges: [],
     artifacts: [],
+    verifierAdmissions: [],
+    numericVerifications: [],
+    verifierRevocations: [],
     billingProducts: [],
     billingOperations: [],
     billingSubscriptions: [],
@@ -223,3 +229,7 @@ export type BillingOperation={id:string;organizationId:string;productId:string;i
 export type BillingSubscription={id:string;organizationId:string;operationId:string;providerId:string;state:string;sequence:number;paid:boolean;held:boolean;validUntil:Date;createdAt:Date;updatedAt:Date};
 export type BillingEvent={id:string;organizationId:string;operationId:string;providerEventId:string;bodyHash:string;state:string;reason:string;receipt:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
 export type BillingLedger={id:string;organizationId:string;operationId:string;subscriptionId:string;kind:string;providerReference:string;invoiceReference:string|null;amount:number;currency:string;units:number;createdAt:Date};
+
+export type VerifierAdmission={id:string;organizationId:string;roundId:string;modelId:string;subject:string;applicationHash:string;request:Record<string,unknown>;expiresAt:Date;createdAt:Date};
+export type NumericVerification={id:string;organizationId:string;admissionId:string;status:string;result:Record<string,unknown>;observation:Record<string,unknown>|null;createdAt:Date};
+export type VerifierRevocation={id:string;organizationId:string;admissionId:string;reason:string;createdAt:Date};

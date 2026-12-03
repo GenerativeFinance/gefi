@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises';
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
 import { randomUUID, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -164,6 +165,17 @@ describe.skipIf(!url || !!restore)('durable round acceptance and exposure', () =
             expect(state.roundEvents).toEqual([]);
             expect(state.exposureEvents).toEqual([]);
         });
+    });
+    it('cannot promote a verifier-v2 numeric pass into private application acceptance',async()=>{
+        const {roundId,modelId}=await seedRound(),driver=new BackendFixture();
+        const fixtures=JSON.parse(await readFile(fileURLToPath(new URL('../../../contracts/v2/fixtures.json',import.meta.url)),'utf8'));
+        const numeric=fixtures.find((f:{schema:string;value:{status?:string}})=>f.schema==='Result'&&f.value.status==='passed').value;
+        const perform=driver.perform.bind(driver);
+        driver.perform=async(kind,input,key)=>kind==='verify'?numeric:perform(kind,input,key);
+        const result=await coordinator(driver).accept(roundId,'numeric-not-private');
+        expect(result.status).toBe(503);expect(result.body.error).toBe('numeric_statement_does_not_prove_application_round');
+        expect((await admin`select id from proof_artifacts where round_id=${roundId}`).length).toBe(0);
+        expect((await admin`select epsilon_spent from privacy_budgets where model_id=${modelId}`)[0].epsilon_spent).toBe(0.5);
     });
     it('enforces immutable disclosure history and completed operation receipts in PostgreSQL', async () => {
         await expect(admin `update exposure_events set epsilon=0`).rejects.toMatchObject({ code: '23514' });

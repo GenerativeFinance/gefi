@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { GenuineVerifyResultV2, GenuineVerifierErrorV2 } from '@gefi/schemas/verifier-v2';
 import type { Repository, MemoryStore, RoundOperation, RoundEffect } from '@gefi/db';
 import { canonical } from './contributions';
 import { currentPrincipal, authorizeRoute, type Principal } from './authorization';
@@ -13,7 +14,16 @@ const preparedSchema = z.object({ ok: z.literal(true), contextHash: sha, proofUr
 const verifiedSchema = z.object({ verified: z.boolean(), contextHash: sha, statementHash: sha, keyId: z.string(), prover: z.enum(['ezkl', 'deterministic_stub']), proofUri: uri, detail: z.string().max(512) }).strict();
 const evaluatedSchema = z.object({ passed: z.boolean(), contextHash: sha, evidenceDigest: sha }).strict();
 const publishedSchema = z.object({ published: z.literal(true), contextHash: sha, receiptId: z.string().min(1).max(256), artifactUri: uri }).strict();
-const normalizeOutput = (kind: EffectKind, value: Record<string, unknown>) => { const parsed = { prepare: preparedSchema, verify: verifiedSchema, evaluate: evaluatedSchema, publish: publishedSchema }[kind].safeParse(value); return parsed.success ? parsed.data as Record<string, unknown> : { invalid: true }; };
+const normalizeOutput = (kind: EffectKind, value: Record<string, unknown>) => {
+    if (kind === 'verify') {
+        const numeric = GenuineVerifyResultV2.safeParse(value);
+        if (numeric.success) return numeric.data;
+        const unavailable = GenuineVerifierErrorV2.safeParse(value);
+        if (unavailable.success) return unavailable.data;
+    }
+    const parsed = { prepare: preparedSchema, verify: verifiedSchema, evaluate: evaluatedSchema, publish: publishedSchema }[kind].safeParse(value);
+    return parsed.success ? parsed.data as Record<string, unknown> : { invalid: true };
+};
 export type EffectKind = 'prepare' | 'verify' | 'evaluate' | 'publish';
 export interface AcceptanceDriver {
     /** Trusted server-side policy resolver. No HTTP body can supply/approve this. */
@@ -262,6 +272,10 @@ export function acceptanceCoordinator(repository: Repository, tenantId: string |
                 const verified = await execute(op.id, 'verify', { ...input, ...p.data });
                 if (!verified)
                     return tx(async (s) => reply(s.roundOperations.find(o => o.id === op.id)!));
+                const numeric = GenuineVerifyResultV2.safeParse(verified);
+                if (numeric.success) return tx(async s => fail(s, s.roundOperations.find(o => o.id === op.id)!, numeric.data.status === 'passed' ? 'numeric_statement_does_not_prove_application_round' : numeric.data.reason, numeric.data.status === 'failed' ? 422 : 503));
+                const unavailable = GenuineVerifierErrorV2.safeParse(verified);
+                if (unavailable.success) return tx(async s => fail(s, s.roundOperations.find(o => o.id === op.id)!, unavailable.data.code, unavailable.data.status === 'failed' ? 422 : 503));
                 const v = verifiedSchema.safeParse(verified);
                 if (!v.success || !v.data.verified || v.data.contextHash !== op.contextHash || v.data.statementHash !== context.expectedStatementHash || v.data.keyId !== context.keyId || v.data.proofUri !== p.data.proofUri || (!demo && v.data.prover === 'deterministic_stub'))
                     return tx(async (s) => fail(s, s.roundOperations.find(o => o.id === op.id)!, 'verification_rejected', 422));
