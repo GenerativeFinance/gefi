@@ -13,7 +13,7 @@ def rationale(item):
 
 def reserving(c):
     fields(c, 'currency minorDigits valuationDate basis representation accidentYears developmentMonths triangle paidToDateMinor reportedToDateMinor aPrioriUltimateMinor recoveries tail overrides method requestedAssurance', 'reserving')
-    meta = metadata(c, 'GF-M92', 'reserving-1.0.0')
+    meta = metadata(c, 'GF-M92', 'reserving-1.0.1')
     if c['requestedAssurance'] == 'proof_required':
         return blocked(meta)
     format_money('0', c['currency'], c['minorDigits'])
@@ -127,6 +127,7 @@ def reserving(c):
               'aPrioriUltimateMinor':None if prior is None else str(prior)}
         reason=None
         if latest is None:reason='unavailable_no_observed_maturity'
+        elif c['representation']=='incremental' and any(incremental[i][j] is not None and row[j] is None for j in range(m)):reason='unavailable_incremental_gap'
         elif paid is None or reported is None:reason='unavailable_paid_or_reported_balance'
         elif row[latest] != (paid if c['basis']=='paid' else reported):raise NumericalError('BASIS_LATEST_MISMATCH','triangle/balances')
         elif tail is None:reason='unavailable_tail_assumption'

@@ -83,6 +83,14 @@ class ReservingTests(unittest.TestCase):
             with self.subTest(key=key),self.assertRaises(NumericalError):reserving(d)
         c=config();c['requestedAssurance']='proof_required';self.assertEqual(reserving(c)['code'],'UNSUPPORTED_CAPABILITY')
 
+    def test_internal_incremental_gap_preserves_unknown_cumulative(self):
+        c=config();c['representation']='incremental';c['triangle'][0]=['100',None,'30']
+        c['triangle'][1]=['200','100',None]
+        r=reserving(c)
+        self.assertEqual(r['cohorts'][0]['status'],'unavailable_incremental_gap')
+        self.assertEqual(r['cohorts'][0]['incrementalMinor'],['100',None,'30'])
+        self.assertEqual(r['cohorts'][0]['cumulativeMinor'],['100',None,None])
+
     def test_independent_reference_complete_replay(self):
-        spec=json.loads(Path(__file__).with_name('reference_studies').joinpath('reserving-2026-12-03-inputs.json').read_text())
-        self.assertEqual(len(execute(spec)),10);self.assertEqual(len(replay('reserving-2026-12-03')),10)
+        spec=json.loads(Path(__file__).with_name('reference_studies').joinpath('reserving-gap-2026-12-03-inputs.json').read_text())
+        self.assertEqual(len(execute(spec)),11);self.assertEqual(len(replay('reserving-gap-2026-12-03')),11)
