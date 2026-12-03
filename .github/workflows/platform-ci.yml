@@ -228,7 +228,6 @@ jobs:
       - run: python -m unittest discover -v -s ci/tests -p test_financial_owner_evidence.py
       - run: pnpm --filter @gefi/api exec tsx --test ../../ci/tests/financial-owner-observations.test.mts
       - run: pnpm --filter @gefi/api exec tsx ../../ci/financial-conformance.mts
-      - run: python evaluation/owner_references.py --output ci-results/financial-conformance/owner-model-reference.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -236,6 +235,8 @@ jobs:
           path: |
             platform/ci-results/financial-conformance/summary.json
             platform/ci-results/financial-conformance/owner-model-reference.json
+            platform/ci-results/financial-conformance/owner-model-study-*.json
+            platform/ci-results/financial-conformance/receipt-status-projection.json
             platform/ci-results/financial-conformance/owner-queue.json
             platform/ci-results/financial-conformance/owner-queue-extended-2026-12-03.json
           if-no-files-found: error
