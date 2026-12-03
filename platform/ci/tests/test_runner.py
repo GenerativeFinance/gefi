@@ -8,7 +8,7 @@ import contextlib
 import io
 
 import run
-from aggregate import assess
+from aggregate import COMMANDS, MEASURED, assess
 
 
 class RunnerTests(unittest.TestCase):
@@ -62,21 +62,28 @@ class RunnerTests(unittest.TestCase):
                 run.RESULTS = original
 
     def test_required_check_rejects_failed_job_missing_report_zero_tests_and_stale_revision(self):
-        jobs = {lane: {"result": "success"} for lane in ("typescript", "python", "rust", "contracts")}
+        jobs = {lane: {"result": "success"} for lane in MEASURED}
         def reports():
-            return {lane: {"lane": lane, "revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"}, "status": "passed",
-                           "checks": [{"status": "passed", "counts": run.counts(1, 1)}]} for lane in jobs}
-        self.assertTrue(all(c["status"] == "passed" for c in assess(reports(), jobs, "candidate")))
+            return {lane: {"lane": lane, "revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"},
+                           "status": "passed", "dirty": False, "checks": [
+                               {"name": name, "status": "passed", "counts": run.counts(1, 1) if name in MEASURED[lane] else None}
+                               for name in sorted(MEASURED[lane] | COMMANDS[lane])]} for lane in jobs}
+        self.assertTrue(all(c["status"] == "passed" for c in assess(reports(), jobs, "candidate", "same-source")))
         for mutate in [lambda r: r.pop("rust"),
                        lambda r: r["python"].update(revision="stale"),
-                       lambda r: r["typescript"]["checks"][0].update(counts=run.counts(0, 0)),
+                       lambda r: r["python"]["checks"][0].update(counts=run.counts(0, 0)),
                        lambda r: r["python"]["checks"][0].update(counts=None),
+                       lambda r: r["python"]["checks"][0].update(counts=[]),
+                       lambda r: r["python"]["checks"][0].update(exit_code=7),
+                       lambda r: r["typescript"]["checks"].pop(),
+                       lambda r: r["contracts"]["checks"].append(r["contracts"]["checks"][0]),
+                       lambda r: r["rust"].update(dirty=True),
                        lambda r: r["rust"].update(source_sha256="different-source")]:
             data = reports()
             mutate(data)
-            self.assertTrue(any(c["status"] == "failed" for c in assess(data, jobs, "candidate")))
+            self.assertTrue(any(c["status"] == "failed" for c in assess(data, jobs, "candidate", "same-source")))
         jobs["rust"]["result"] = "failure"
-        self.assertTrue(any(c["status"] == "failed" for c in assess(reports(), jobs, "candidate")))
+        self.assertTrue(any(c["status"] == "failed" for c in assess(reports(), jobs, "candidate", "same-source")))
 
     def test_named_security_gate_cannot_disappear_or_become_skip_only(self):
         self.assertFalse(run.named_gate_passed({}, "apps/api/src/security.test.ts"))

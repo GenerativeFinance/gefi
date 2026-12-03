@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { readMigrationFiles } from "drizzle-orm/migrator";
 import { mkdtemp, mkdir, readFile, writeFile, copyFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -182,7 +183,10 @@ describe.skipIf(!restoreUrl || !url)("restored accepted-state snapshot", () => {
         return normalize(state);
       });
       expect(actual).toEqual(expected);
-      expect((await admin`select count(*)::int as count from drizzle.__drizzle_migrations`)[0].count).toBe(11);
+      const applied = await admin`select hash, created_at from drizzle.__drizzle_migrations order by id`;
+      const journal = readMigrationFiles({ migrationsFolder });
+      expect(applied.map(row => ({ hash: row.hash, at: Number(row.created_at) })))
+        .toEqual(journal.map(entry => ({ hash: entry.hash, at: entry.folderMillis })));
     } finally { await source.close(); await restored.close(); await admin.end(); }
   });
 });
