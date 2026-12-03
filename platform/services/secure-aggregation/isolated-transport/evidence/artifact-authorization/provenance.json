@@ -1,0 +1,44 @@
+{
+  "testedSourceRevision": "d8632149e8f680b6bc2a8583d102edcf8b5c9bbc",
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "nativeArtifactSource": "PR231 evidence/v2-native/proof.bin generated on5b82975",
+  "artifactSha256": "fd30bad73348545a9ec347f732138f2d8f0eaaa66c82eeac4fb785aa74d95deb",
+  "componentCases": 26,
+  "unitTests": 5,
+  "skipped": 0,
+  "coordinators": 7,
+  "clientInvocations": 51,
+  "uniqueProcesses": 58,
+  "runtime": {
+    "python": "3.11.14",
+    "ssl": "OpenSSL 3.5.4 30 Sep 2025",
+    "certificate_tool": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "wall_seconds": 3.752976415999001
+  },
+  "communication": {
+    "clientApplicationBytesSent": 14155,
+    "clientApplicationBytesReceived": 4787,
+    "countsReconciledWithCoordinators": true
+  },
+  "resources": {
+    "sumProcessLifetimeUserCpuSeconds": 1.341182,
+    "sumProcessLifetimeSystemCpuSeconds": 0.341074,
+    "largestObservedProcessMaxRssBytes": 25624576,
+    "measurementScope": "Each role process lifetime CPU/RSS; action wall timers begin after imports. Killed coordinator uses last pre-crash snapshot. Not concurrent aggregate RSS or a resource ceiling."
+  },
+  "limits": [
+    "Transport component only. No native private Packet/key serialization contract exists at FZKML pin1a8192fb1552ae4e124ef305841e81f540079d43.",
+    "The128bytes are transported as a declared PUBLIC artifact. This harness does not verify their relation, aggregate private contributions or handle private witnesses.",
+    "Roles have distinct processes and certificate keys, but share one trusted host/filesystem; no host administrator, OS sandbox, remote deployment or collusion protection is established.",
+    "Release authorization and retries apply only to volatile public transport delivery. Restart discards state and fails old epochs closed; durable admission, accepted state and exposure history require Session01's owner adapter.",
+    "Communication counts actual JSON application bytes sent/received over TLS, excluding TLS records, certificates, TCP/IP headers and retransmissions.",
+    "No production privacy, DP, financial quality or payment approval is established."
+  ],
+  "newCases": "Three independently enrolled participants all attempting a substituted artifact reject before staging; no release quorum; subsequent approved-artifact delivery recovers. Trusted digest and explicit boolean release authorization required before listening.",
+  "artifacts": {
+    "report.json": "8e86123bf635b5e86676c2f8baf5b58517655f04a37ace3bfd772ca155be16f9",
+    "tests.txt": "029ed6b162a4ba580a35fcb3249f6621469596025989ca7c3c3d6cfdafaa8e83",
+    "component.txt": "408f3376862a18cedd38a81f08ff38c6a53f138972d65dc45bc0679a21b9fe7d"
+  }
+}
