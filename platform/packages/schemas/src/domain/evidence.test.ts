@@ -4,6 +4,8 @@ import { EvidenceRepository, ExperimentResult } from "./evidence";
 import { ManifestRepository, buildManifest } from "./manifests";
 import { admission, artifact, createdAt, manifestBody } from "./fixtures";
 import { DOMAIN_VERSION, bytesDigest, digest } from "./common";
+import example from "../../../../domain/examples/experiment-evidence.v1.json";
+import runExample from "../../../../domain/examples/run-manifest.v1.json";
 
 async function setup() {
   const runs = new ManifestRepository();
@@ -26,6 +28,7 @@ it("ingests actual receipt-bound observations and exports a deliberate authorize
   await repository.ingest(admission, result);
   const publisher = { ...admission, permissions: [...admission.permissions, "evidence:publish"] };
   expect(() => repository.export(publisher, result.id, () => false)).toThrow("publication_policy_denied");
+  expect(() => repository.export(publisher, result.id, () => "approved" as unknown as boolean)).toThrow("publication_policy_denied");
   const bundle = JSON.stringify(repository.export(publisher, result.id, () => true));
   expect(bundle).toContain("latency"); expect(bundle).not.toContain("proofUri"); expect(bundle).not.toContain("processExitCode");
   expect(() => repository.get({ ...admission, tenantId: "tenant-b" }, result.id)).toThrow("not_found");
@@ -58,4 +61,12 @@ it("preserves failed attempts when an inconclusive retry arrives", async () => {
 it("does not treat expected values as not_run observations", async () => {
   const { result } = await setup();
   expect(ExperimentResult.safeParse({ ...result, wire: { ...result.wire, status: "not_run" } }).success).toBe(false);
+});
+
+it("round-trips the unexecuted v1 consumer example through admission", async () => {
+  const runs = new ManifestRepository();
+  await runs.admit(admission, runExample.manifest);
+  const repository = new EvidenceRepository(runs);
+  await repository.registerPlan(admission, example.plan);
+  expect(await repository.ingest(admission, example.result)).toEqual(example.result);
 });

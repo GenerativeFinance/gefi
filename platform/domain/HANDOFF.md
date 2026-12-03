@@ -66,3 +66,9 @@ The reference repository is not a durable endpoint. Session 01 supplies atomic
 storage, verified Admission, policy-approved export and trusted Session 04 proof /
 privacy receipts. `ci/domain-evidence.mts` executes real synthetic domain tests and
 writes an ignored, redacted sample export; it does not run any GF catalogue model.
+
+The [v1 evidence fixture](examples/experiment-evidence.v1.json) gives
+Session 01 and Session 05 a serialized plan and its `not_run` result. The
+manifest is in the run fixture above. Parse with `ExperimentPlan` and
+`ExperimentResult` from `@gefi/schemas/domain/evidence`. This example has no
+attempt, metric, timestamp, receipt, or assurance success.
