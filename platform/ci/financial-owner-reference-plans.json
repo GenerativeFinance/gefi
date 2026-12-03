@@ -1,0 +1,160 @@
+[
+  {
+    "id": "cash-owner-reference",
+    "modelDefinitionId": "cashflow-core",
+    "producer": "gefi_quant.cash_artifact.cash_flow_artifact",
+    "fixtureSha256": "9f4048965ca6bb3b7b2f5dd323de90cb5390f499937c371f6e6d2df9177a861f",
+    "protocolDigest": "3ae8b4272c335623126a25367f03f3ccfff4f140304e828199cde1b784f3d550",
+    "population": [
+      "cash-generating",
+      "constant-burn",
+      "delayed-collection",
+      "funding-scenario",
+      "growth-differs-from-static",
+      "half-even-lower",
+      "half-even-upper",
+      "intra-month-breach-recovery",
+      "large-exact-money",
+      "minus-one-hundred-percent-growth",
+      "plus-one-hundred-percent-growth",
+      "same-day-netting",
+      "threshold-equality-not-breach",
+      "zero-burn-zero-cash",
+      "leap-year"
+    ],
+    "metrics": {
+      "period-balances": {
+        "unit": "USD minor units",
+        "denominator": 15
+      },
+      "cash-crossing-and-runway-tags": {
+        "unit": "UTC dates and state tags",
+        "denominator": 15
+      },
+      "pending-receipt-balance": {
+        "unit": "USD minor units",
+        "denominator": 15
+      },
+      "complete-owner-artifact": {
+        "unit": "exact serialized values",
+        "denominator": 15
+      }
+    }
+  },
+  {
+    "id": "vc-portfolio-owner-reference",
+    "modelDefinitionId": "model-vc-portfolio-tracker",
+    "producer": "gefi_quant.vc_portfolio.vc_portfolio",
+    "fixtureSha256": "207357cfdf5cfcc44d3a706008abbe9e422a4c8d76cb74b8cef6e21f904b7372",
+    "protocolDigest": "9a3ac3707d7b36f10a52e5cf54fd74cae95611d4cf8a217e4bdc0a5f0cf889f7",
+    "population": [
+      "explicit-dated-fx",
+      "follow-on-partial-exit-and-fund-cash",
+      "writeoff-is-not-cash"
+    ],
+    "metrics": {
+      "exact-cash-and-nav": {
+        "unit": "USD minor units",
+        "denominator": 3
+      },
+      "position-units-and-rational-multiples": {
+        "unit": "exact units, rational numerators and denominators",
+        "denominator": 2
+      }
+    }
+  },
+  {
+    "id": "portfolio-2026-12-03",
+    "modelDefinitionId": "model-portfolio-optimiser",
+    "producer": "gefi_quant.portfolio_optimiser.portfolio_optimiser",
+    "fixtureSha256": "8b1cb4b96d90d23da52422d462c4a215e140dfe65a5e95dcf747d524aac5a2ab",
+    "protocolDigest": "c802917cc2c18f510f5f8960a047d970774e5ab7cf8200f16375aa78e379baa6",
+    "population": [
+      "group",
+      "infeasible_budget",
+      "mean_variance",
+      "proof_blocked",
+      "singular",
+      "turnover",
+      "two_asset",
+      "upper",
+      "zero_risk",
+      "zero_turnover"
+    ],
+    "metrics": {
+      "weights.0.weight": {
+        "unit": "dimensionless rational",
+        "denominator": 7
+      },
+      "variance": {
+        "unit": "period return squared",
+        "denominator": 3
+      },
+      "objective": {
+        "unit": "declared objective value",
+        "denominator": 1
+      },
+      "volatility": {
+        "unit": "period decimal return",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged availability",
+        "denominator": 1
+      },
+      "weights": {
+        "unit": "weights availability",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      }
+    }
+  },
+  {
+    "id": "liquidity-2026-12-03",
+    "modelDefinitionId": "model-liquidity-stress-engine",
+    "producer": "gefi_quant.liquidity_stress.liquidity_stress",
+    "fixtureSha256": "b2daa9f46f41f34eb7f7e4a2d3dab6b31a85b7ff7dcea76535454d7c3f10805e",
+    "protocolDigest": "aa88b751ba257d06179cf1e3db2e27bfef668b8bc8601d67967d8ae63d0385e2",
+    "population": [
+      "adverse",
+      "clustered",
+      "collateral_haircut",
+      "delay",
+      "duplicate_capacity",
+      "late_maturity",
+      "leap_ladder",
+      "pledged",
+      "restricted_release",
+      "settlement_order"
+    ],
+    "metrics": {
+      "closingFreeMinor": {
+        "unit": "USD minor units",
+        "denominator": 6
+      },
+      "closingRestrictedMinor": {
+        "unit": "USD minor units",
+        "denominator": 2
+      },
+      "periods.1.free.closingMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "firstUnmetObligation.gapMinor": {
+        "unit": "USD minor units",
+        "denominator": 5
+      },
+      "collateral.0.state": {
+        "unit": "collateral availability tag",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      }
+    }
+  }
+]

@@ -7,6 +7,8 @@ import { EvidenceRepository } from "../packages/schemas/src/domain/evidence.ts";
 import { buildManifest, ManifestRepository } from "../packages/schemas/src/domain/manifests.ts";
 import { validateRegistry } from "../packages/schemas/src/domain/models.ts";
 import { NUMERICAL_CONFORMANCE_ROLE, NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId, recordNumericalConformance, type NumericalComponent } from "../packages/schemas/src/domain/numerical-evidence.ts";
+import { admitOwnerReferenceStudies } from "./financial-owner-reference-admission.mts";
+import { projectNumericalReceiptStatus } from "../packages/schemas/src/domain/receipt-status-projection.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 import studies from "./financial-owner-studies.json";
 import { validateExtendedObservations, type OwnerReplayCase } from "./financial-owner-observations.mts";
@@ -79,7 +81,7 @@ async function run() {
   const before = sourceRevision = git("rev-parse", "HEAD");
   const catalogue = validateRegistry(JSON.parse(readFileSync(join(root, "packages/schemas/src/domain/catalogue.v1.json"), "utf8")));
   const byExperiment = new Map(catalogue.map((definition) => [definition.experimentId, definition]));
-  const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "ci/financial-conformance.mts", "ci/financial_owner_evidence.py", "ci/financial-owner-studies.json", "ci/financial-owner-observations.mts", "pnpm-lock.yaml");
+  const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "evaluation", "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/financial-conformance.mts", "ci/financial_owner_evidence.py", "ci/financial-owner-studies.json", "ci/financial-owner-observations.mts", "pnpm-lock.yaml");
   const sourceDigest = await bytesDigest(new TextEncoder().encode(sourceTree));
   const runtime = { node: process.version, pnpm: command("pnpm", ["--version"]), python: command(python, ["--version"]), platform: process.platform, arch: process.arch };
   const environmentDigest = await digest("environment", runtime);
@@ -223,9 +225,26 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
       limitations: ["Recorded public synthetic owner observations. Full catalogue experiments remain not_run."] });
     ownerStudies.push({ profile, manifest, receipt, evidence: evidence.export(context, `${queueId}-result`, () => true) });
   }
+  const referenceRunner = join(root, "evaluation/owner_references.py");
+  const referenceRunnerBytes = readFileSync(referenceRunner);
+  const modelReferenceStudies = await admitOwnerReferenceStudies({
+    runs, evidence, context, scope, sourceRevision: before, sourceDigest, environmentDigest, policy, output,
+    engine: { id: "owner-model-reference-driver", sha256: await bytesDigest(referenceRunnerBytes), bytes: referenceRunnerBytes.length, mediaType: "text/x-python" },
+    observe() {
+      const report = join(output, "owner-model-reference.json");
+      command(python, [referenceRunner, "--output", report]);
+      return report;
+    },
+  });
   if (git("status", "--porcelain") || git("rev-parse", "HEAD") !== before) throw new Error("checkout changed during financial conformance");
+  const statusProjection = projectNumericalReceiptStatus({
+    catalogue, sourceRevision: before, context, runs, evidence,
+    resultIds: [...plans.map(({ id }) => `${id}-result`), ...queuePlans.map(({ queueId }) => `${queueId}-result`), ...modelReferenceStudies.map(({ id }) => id)],
+    publicationPolicy: result => result.scope.tenantId === scope.tenantId && result.scope.projectId === scope.projectId,
+  });
+  writeFileSync(join(output, "receipt-status-projection.json"), JSON.stringify(statusProjection, null, 2) + "\n");
   return { status: "passed", sourceRevision: before, sourceDigest, environmentDigest, runtime,
-    suites, components, ownerQueue: ownerStudies.find(({ profile }) => profile === "published-2026-12-02"), ownerStudies };
+    suites, components, modelReferenceStudies, ownerQueue: ownerStudies.find(({ profile }) => profile === "published-2026-12-02"), ownerStudies };
 }
 
 try {
