@@ -1,0 +1,992 @@
+{
+  "scope": "partial_numerical_fixture_evidence",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "e485982b1ffcc3ce9c561e75df5f06e285de7b91",
+  "pythonVersion": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "floatAbsoluteTolerance": 0,
+  "moneyToleranceMinor": "0",
+  "cases": [
+    {
+      "id": "no-incentive-rollover",
+      "input": {
+        "transaction": {
+          "debt": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingCashMinor": "0",
+            "reserveCashMinor": "0",
+            "sweepPpm": 1000000,
+            "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+            "facilities": [
+              {
+                "id": "loan",
+                "kind": "term",
+                "priority": 0,
+                "commitmentMinor": "200",
+                "openingPrincipalMinor": "200",
+                "openingUnpaidInterestMinor": "0",
+                "openingUnpaidFeesMinor": "0",
+                "drawPolicy": "none",
+                "prepayAllowed": true,
+                "maturityDate": "2030-01-01",
+                "referenceFloorPpm": 0,
+                "spreadPpm": 0,
+                "undrawnFeePpm": 0,
+                "dayCount": "ACT/365F",
+                "ratePath": [
+                  {
+                    "effectiveDate": "2020-01-01",
+                    "referenceRatePpm": 100000
+                  }
+                ],
+                "prepaymentFeePolicy": "none",
+                "interestCapitalization": "none",
+                "arrearsPolicy": "stop_on_missed_mandatory"
+              }
+            ],
+            "periods": [
+              {
+                "startDate": "2026-01-01",
+                "endExclusive": "2027-01-01",
+                "operatingCashFlowMinor": "60",
+                "actions": [
+                  {
+                    "facilityId": "loan",
+                    "drawMinor": "0",
+                    "scheduledPrincipalMinor": "0",
+                    "fixedFeeMinor": "0"
+                  }
+                ]
+              }
+            ]
+          },
+          "entryEnterpriseValueMinor": "300",
+          "entryFeesMinor": "0",
+          "equityInvestmentMinor": "100",
+          "exitPeriodCount": 1,
+          "exitEnterpriseValueMinor": "400",
+          "exitFeesMinor": "10",
+          "exitPrepaymentFeesMinor": "0",
+          "transactionPolicy": "cash_free_debt_free_no_interim_equity_flows"
+        },
+        "sponsorCashMinor": "80",
+        "managementCashMinor": "0",
+        "managementRolloverMinor": "20",
+        "incentivePoolPpm": 0,
+        "vestedPpm": 1000000,
+        "incentiveHurdleMinor": "100",
+        "allocationPolicy": "equal_price_common_then_vested_share_of_excess_over_absolute_hurdle"
+      },
+      "expected": {
+        "newCashEquityMinor": "80",
+        "noncashRolloverMinor": "20",
+        "cashSellerConsiderationMinor": "280",
+        "stakeholderPayouts": {
+          "sponsor": "184",
+          "managementCommon": "46",
+          "managementIncentive": "0"
+        },
+        "payoutResidualMinor": "0"
+      },
+      "observed": {
+        "model": "GF-M24",
+        "modelVersion": "mbo-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "lbo": {
+          "model": "GF-M23",
+          "modelVersion": "lbo-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "sourcesMinor": "300",
+          "usesMinor": "300",
+          "entryFundingResidualMinor": "0",
+          "debtSchedule": {
+            "model": "GF-M48",
+            "modelVersion": "debt-1.0.0",
+            "experimentStatus": "not_run",
+            "computationStatus": "computed",
+            "fundingStatus": "covered",
+            "covenantStatus": "not_evaluated_definitions_required",
+            "currency": "USD",
+            "minorDigits": 2,
+            "periods": [
+              {
+                "startDate": "2026-01-01",
+                "endExclusive": "2027-01-01",
+                "openingCashMinor": "0",
+                "operatingCashFlowMinor": "60",
+                "drawsMinor": "0",
+                "cashPaidMinor": "60",
+                "closingCashMinor": "0",
+                "fundingShortfallMinor": "0",
+                "unpaidMandatoryMinor": "0",
+                "cashResidualMinor": "0",
+                "facilities": [
+                  {
+                    "facilityId": "loan",
+                    "kind": "term",
+                    "priority": 0,
+                    "openingPrincipalMinor": "200",
+                    "drawMinor": "0",
+                    "deniedDrawMinor": "0",
+                    "accruedInterestMinor": "20",
+                    "accruedFeesMinor": "0",
+                    "interestDueMinor": "20",
+                    "feesDueMinor": "0",
+                    "mandatoryPrincipalDueMinor": "0",
+                    "principalBeforePaymentMinor": "200",
+                    "maturityDate": "2030-01-01",
+                    "segments": [
+                      {
+                        "startDate": "2026-01-01",
+                        "endExclusive": "2027-01-01",
+                        "referenceRatePpm": 100000,
+                        "effectiveRatePpm": 100000,
+                        "yearFractionNumerator": "1",
+                        "yearFractionDenominator": "1"
+                      }
+                    ],
+                    "annualizedAccrualCost": {
+                      "status": "finite",
+                      "numerator": "1",
+                      "denominator": "10",
+                      "unit": "annual_ratio"
+                    },
+                    "feesPaidMinor": "0",
+                    "interestPaidMinor": "20",
+                    "mandatoryPrincipalPaidMinor": "0",
+                    "sweepPrincipalPaidMinor": "40",
+                    "closingPrincipalMinor": "160",
+                    "unpaidInterestMinor": "0",
+                    "unpaidFeesMinor": "0",
+                    "undrawnCapacityMinor": "40",
+                    "principalResidualMinor": "0"
+                  }
+                ],
+                "remainingMaturityConcentrationMinor": {
+                  "2030-01-01": "160"
+                },
+                "cashEvents": [
+                  {
+                    "id": "draw_loan_0",
+                    "date": "2026-01-01",
+                    "amountMinor": "0",
+                    "currency": "USD"
+                  },
+                  {
+                    "id": "service_loan_0",
+                    "date": "2027-01-01",
+                    "amountMinor": "-60",
+                    "currency": "USD"
+                  }
+                ]
+              }
+            ]
+          },
+          "computationStatus": "computed",
+          "exitDate": "2027-01-01",
+          "exitAvailableMinor": "400",
+          "exitCostsPaidMinor": "10",
+          "creditorPayoutMinor": "160",
+          "unpaidCreditorMinor": "0",
+          "unpaidExitCostsMinor": "0",
+          "equityProceedsMinor": "230",
+          "exitResidualMinor": "0",
+          "solvencyStatus": "covered",
+          "sponsorCashFlows": [
+            {
+              "date": "2026-01-01",
+              "amountMinor": "-100"
+            },
+            {
+              "date": "2027-01-01",
+              "amountMinor": "230"
+            }
+          ],
+          "moic": {
+            "numerator": "23",
+            "denominator": "10"
+          },
+          "irr": {
+            "status": "unique",
+            "annualRate": 1.299999999999777,
+            "dayCount": "ACT/365F",
+            "lowerAnnualRate": "1.299999999999776798152022116765784544586799702818505038426860666713397",
+            "upperAnnualRate": "1.300000000000299757605541559205967678842493320181414778099203194312737",
+            "npvResidualMinor": "9.7044281729523867251510056199120906078891802037264602078E-12",
+            "iterations": 48,
+            "rateAbsoluteTolerance": "1e-12",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "method": "single_sign_change_ACT_365F"
+          },
+          "debtServiceCoverage": [
+            {
+              "numerator": "3",
+              "denominator": "1"
+            }
+          ],
+          "returnInterpretation": "unobserved_scenario_not_investment_utility"
+        },
+        "newCashEquityMinor": "80",
+        "noncashRolloverMinor": "20",
+        "cashSellerConsiderationMinor": "280",
+        "vestedPpm": 1000000,
+        "incentivePoolPpm": 0,
+        "incentiveHurdleMinor": "100",
+        "commonOwnership": {
+          "sponsor": {
+            "numerator": "4",
+            "denominator": "5"
+          },
+          "management": {
+            "numerator": "1",
+            "denominator": "5"
+          }
+        },
+        "headlineMaximumIncentiveShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "computationStatus": "computed",
+        "stakeholderPayouts": {
+          "sponsor": "184",
+          "managementCommon": "46",
+          "managementIncentive": "0"
+        },
+        "exactPayoutsMinor": {
+          "sponsor": {
+            "numerator": "184",
+            "denominator": "1"
+          },
+          "managementCommon": {
+            "numerator": "46",
+            "denominator": "1"
+          },
+          "managementIncentive": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "payoutResidualMinor": "0",
+        "effectiveManagementProceedsShare": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "returnMetrics": {
+          "sponsor": {
+            "economicInvestmentIncludingRolloverMinor": "80",
+            "payoutMinor": "184",
+            "moic": {
+              "numerator": "23",
+              "denominator": "10"
+            },
+            "irr": {
+              "status": "unique",
+              "annualRate": 1.299999999999777,
+              "dayCount": "ACT/365F",
+              "lowerAnnualRate": "1.299999999999776798152022116765784544586799702818505038426860666713397",
+              "upperAnnualRate": "1.300000000000299757605541559205967678842493320181414778099203194312737",
+              "npvResidualMinor": "7.76354253836190938012080449592967248631134416298116816627E-12",
+              "iterations": 48,
+              "rateAbsoluteTolerance": "1e-12",
+              "npvAbsoluteToleranceMinor": "1e-8",
+              "logOnePlusRateBounds": [
+                "-32",
+                "32"
+              ],
+              "method": "single_sign_change_ACT_365F"
+            }
+          },
+          "management": {
+            "economicInvestmentIncludingRolloverMinor": "20",
+            "payoutMinor": "46",
+            "moic": {
+              "numerator": "23",
+              "denominator": "10"
+            },
+            "irr": {
+              "status": "unique",
+              "annualRate": 1.299999999999777,
+              "dayCount": "ACT/365F",
+              "lowerAnnualRate": "1.299999999999776798152022116765784544586799702818505038426860666713397",
+              "upperAnnualRate": "1.300000000000299757605541559205967678842493320181414778099203194312737",
+              "npvResidualMinor": "1.94088563459047734503020112398241812157783604074529204157E-12",
+              "iterations": 48,
+              "rateAbsoluteTolerance": "1e-12",
+              "npvAbsoluteToleranceMinor": "1e-8",
+              "logOnePlusRateBounds": [
+                "-32",
+                "32"
+              ],
+              "method": "single_sign_change_ACT_365F"
+            }
+          }
+        },
+        "returnBasis": "economic_opportunity_cost_rollover_is_not_new_cash"
+      },
+      "executionWallSeconds": 0.00888916599797085
+    },
+    {
+      "id": "half-vested-profit-incentive",
+      "input": {
+        "transaction": {
+          "debt": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingCashMinor": "0",
+            "reserveCashMinor": "0",
+            "sweepPpm": 1000000,
+            "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+            "facilities": [
+              {
+                "id": "loan",
+                "kind": "term",
+                "priority": 0,
+                "commitmentMinor": "200",
+                "openingPrincipalMinor": "200",
+                "openingUnpaidInterestMinor": "0",
+                "openingUnpaidFeesMinor": "0",
+                "drawPolicy": "none",
+                "prepayAllowed": true,
+                "maturityDate": "2030-01-01",
+                "referenceFloorPpm": 0,
+                "spreadPpm": 0,
+                "undrawnFeePpm": 0,
+                "dayCount": "ACT/365F",
+                "ratePath": [
+                  {
+                    "effectiveDate": "2020-01-01",
+                    "referenceRatePpm": 100000
+                  }
+                ],
+                "prepaymentFeePolicy": "none",
+                "interestCapitalization": "none",
+                "arrearsPolicy": "stop_on_missed_mandatory"
+              }
+            ],
+            "periods": [
+              {
+                "startDate": "2026-01-01",
+                "endExclusive": "2027-01-01",
+                "operatingCashFlowMinor": "60",
+                "actions": [
+                  {
+                    "facilityId": "loan",
+                    "drawMinor": "0",
+                    "scheduledPrincipalMinor": "0",
+                    "fixedFeeMinor": "0"
+                  }
+                ]
+              }
+            ]
+          },
+          "entryEnterpriseValueMinor": "300",
+          "entryFeesMinor": "0",
+          "equityInvestmentMinor": "100",
+          "exitPeriodCount": 1,
+          "exitEnterpriseValueMinor": "400",
+          "exitFeesMinor": "10",
+          "exitPrepaymentFeesMinor": "0",
+          "transactionPolicy": "cash_free_debt_free_no_interim_equity_flows"
+        },
+        "sponsorCashMinor": "80",
+        "managementCashMinor": "0",
+        "managementRolloverMinor": "20",
+        "incentivePoolPpm": 100000,
+        "vestedPpm": 500000,
+        "incentiveHurdleMinor": "100",
+        "allocationPolicy": "equal_price_common_then_vested_share_of_excess_over_absolute_hurdle"
+      },
+      "expected": {
+        "stakeholderPayouts": {
+          "sponsor": "179",
+          "managementCommon": "45",
+          "managementIncentive": "6"
+        },
+        "payoutResidualMinor": "0"
+      },
+      "observed": {
+        "model": "GF-M24",
+        "modelVersion": "mbo-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "lbo": {
+          "model": "GF-M23",
+          "modelVersion": "lbo-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "sourcesMinor": "300",
+          "usesMinor": "300",
+          "entryFundingResidualMinor": "0",
+          "debtSchedule": {
+            "model": "GF-M48",
+            "modelVersion": "debt-1.0.0",
+            "experimentStatus": "not_run",
+            "computationStatus": "computed",
+            "fundingStatus": "covered",
+            "covenantStatus": "not_evaluated_definitions_required",
+            "currency": "USD",
+            "minorDigits": 2,
+            "periods": [
+              {
+                "startDate": "2026-01-01",
+                "endExclusive": "2027-01-01",
+                "openingCashMinor": "0",
+                "operatingCashFlowMinor": "60",
+                "drawsMinor": "0",
+                "cashPaidMinor": "60",
+                "closingCashMinor": "0",
+                "fundingShortfallMinor": "0",
+                "unpaidMandatoryMinor": "0",
+                "cashResidualMinor": "0",
+                "facilities": [
+                  {
+                    "facilityId": "loan",
+                    "kind": "term",
+                    "priority": 0,
+                    "openingPrincipalMinor": "200",
+                    "drawMinor": "0",
+                    "deniedDrawMinor": "0",
+                    "accruedInterestMinor": "20",
+                    "accruedFeesMinor": "0",
+                    "interestDueMinor": "20",
+                    "feesDueMinor": "0",
+                    "mandatoryPrincipalDueMinor": "0",
+                    "principalBeforePaymentMinor": "200",
+                    "maturityDate": "2030-01-01",
+                    "segments": [
+                      {
+                        "startDate": "2026-01-01",
+                        "endExclusive": "2027-01-01",
+                        "referenceRatePpm": 100000,
+                        "effectiveRatePpm": 100000,
+                        "yearFractionNumerator": "1",
+                        "yearFractionDenominator": "1"
+                      }
+                    ],
+                    "annualizedAccrualCost": {
+                      "status": "finite",
+                      "numerator": "1",
+                      "denominator": "10",
+                      "unit": "annual_ratio"
+                    },
+                    "feesPaidMinor": "0",
+                    "interestPaidMinor": "20",
+                    "mandatoryPrincipalPaidMinor": "0",
+                    "sweepPrincipalPaidMinor": "40",
+                    "closingPrincipalMinor": "160",
+                    "unpaidInterestMinor": "0",
+                    "unpaidFeesMinor": "0",
+                    "undrawnCapacityMinor": "40",
+                    "principalResidualMinor": "0"
+                  }
+                ],
+                "remainingMaturityConcentrationMinor": {
+                  "2030-01-01": "160"
+                },
+                "cashEvents": [
+                  {
+                    "id": "draw_loan_0",
+                    "date": "2026-01-01",
+                    "amountMinor": "0",
+                    "currency": "USD"
+                  },
+                  {
+                    "id": "service_loan_0",
+                    "date": "2027-01-01",
+                    "amountMinor": "-60",
+                    "currency": "USD"
+                  }
+                ]
+              }
+            ]
+          },
+          "computationStatus": "computed",
+          "exitDate": "2027-01-01",
+          "exitAvailableMinor": "400",
+          "exitCostsPaidMinor": "10",
+          "creditorPayoutMinor": "160",
+          "unpaidCreditorMinor": "0",
+          "unpaidExitCostsMinor": "0",
+          "equityProceedsMinor": "230",
+          "exitResidualMinor": "0",
+          "solvencyStatus": "covered",
+          "sponsorCashFlows": [
+            {
+              "date": "2026-01-01",
+              "amountMinor": "-100"
+            },
+            {
+              "date": "2027-01-01",
+              "amountMinor": "230"
+            }
+          ],
+          "moic": {
+            "numerator": "23",
+            "denominator": "10"
+          },
+          "irr": {
+            "status": "unique",
+            "annualRate": 1.299999999999777,
+            "dayCount": "ACT/365F",
+            "lowerAnnualRate": "1.299999999999776798152022116765784544586799702818505038426860666713397",
+            "upperAnnualRate": "1.300000000000299757605541559205967678842493320181414778099203194312737",
+            "npvResidualMinor": "9.7044281729523867251510056199120906078891802037264602078E-12",
+            "iterations": 48,
+            "rateAbsoluteTolerance": "1e-12",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "method": "single_sign_change_ACT_365F"
+          },
+          "debtServiceCoverage": [
+            {
+              "numerator": "3",
+              "denominator": "1"
+            }
+          ],
+          "returnInterpretation": "unobserved_scenario_not_investment_utility"
+        },
+        "newCashEquityMinor": "80",
+        "noncashRolloverMinor": "20",
+        "cashSellerConsiderationMinor": "280",
+        "vestedPpm": 500000,
+        "incentivePoolPpm": 100000,
+        "incentiveHurdleMinor": "100",
+        "commonOwnership": {
+          "sponsor": {
+            "numerator": "4",
+            "denominator": "5"
+          },
+          "management": {
+            "numerator": "1",
+            "denominator": "5"
+          }
+        },
+        "headlineMaximumIncentiveShare": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "computationStatus": "computed",
+        "stakeholderPayouts": {
+          "sponsor": "179",
+          "managementCommon": "45",
+          "managementIncentive": "6"
+        },
+        "exactPayoutsMinor": {
+          "sponsor": {
+            "numerator": "894",
+            "denominator": "5"
+          },
+          "managementCommon": {
+            "numerator": "447",
+            "denominator": "10"
+          },
+          "managementIncentive": {
+            "numerator": "13",
+            "denominator": "2"
+          }
+        },
+        "payoutResidualMinor": "0",
+        "effectiveManagementProceedsShare": {
+          "numerator": "51",
+          "denominator": "230"
+        },
+        "returnMetrics": {
+          "sponsor": {
+            "economicInvestmentIncludingRolloverMinor": "80",
+            "payoutMinor": "179",
+            "moic": {
+              "numerator": "179",
+              "denominator": "80"
+            },
+            "irr": {
+              "status": "unique",
+              "annualRate": 1.2375000000004697,
+              "dayCount": "ACT/365F",
+              "lowerAnnualRate": "1.237499999999961010180354878780382663444262706371756310176436370604614",
+              "upperAnnualRate": "1.237500000000469758779159159486227184199510764017043557910149514901762",
+              "npvResidualMinor": "-1.679584461797759504031823368329183288641669602435684363972E-11",
+              "iterations": 48,
+              "rateAbsoluteTolerance": "1e-12",
+              "npvAbsoluteToleranceMinor": "1e-8",
+              "logOnePlusRateBounds": [
+                "-32",
+                "32"
+              ],
+              "method": "single_sign_change_ACT_365F"
+            }
+          },
+          "management": {
+            "economicInvestmentIncludingRolloverMinor": "20",
+            "payoutMinor": "51",
+            "moic": {
+              "numerator": "51",
+              "denominator": "20"
+            },
+            "irr": {
+              "status": "unique",
+              "annualRate": 1.5500000000001655,
+              "dayCount": "ACT/365F",
+              "lowerAnnualRate": "1.549999999999585768326018735117288226377618281923595011201148016927349",
+              "upperAnnualRate": "1.550000000000165571198398948599535928470807595752855504244001753260680",
+              "npvResidualMinor": "-1.29859763450147332562823018328352184888034152108861768736E-12",
+              "iterations": 48,
+              "rateAbsoluteTolerance": "1e-12",
+              "npvAbsoluteToleranceMinor": "1e-8",
+              "logOnePlusRateBounds": [
+                "-32",
+                "32"
+              ],
+              "method": "single_sign_change_ACT_365F"
+            }
+          }
+        },
+        "returnBasis": "economic_opportunity_cost_rollover_is_not_new_cash"
+      },
+      "executionWallSeconds": 0.008030416996916756
+    },
+    {
+      "id": "fully-vested-profit-incentive",
+      "input": {
+        "transaction": {
+          "debt": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingCashMinor": "0",
+            "reserveCashMinor": "0",
+            "sweepPpm": 1000000,
+            "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+            "facilities": [
+              {
+                "id": "loan",
+                "kind": "term",
+                "priority": 0,
+                "commitmentMinor": "200",
+                "openingPrincipalMinor": "200",
+                "openingUnpaidInterestMinor": "0",
+                "openingUnpaidFeesMinor": "0",
+                "drawPolicy": "none",
+                "prepayAllowed": true,
+                "maturityDate": "2030-01-01",
+                "referenceFloorPpm": 0,
+                "spreadPpm": 0,
+                "undrawnFeePpm": 0,
+                "dayCount": "ACT/365F",
+                "ratePath": [
+                  {
+                    "effectiveDate": "2020-01-01",
+                    "referenceRatePpm": 100000
+                  }
+                ],
+                "prepaymentFeePolicy": "none",
+                "interestCapitalization": "none",
+                "arrearsPolicy": "stop_on_missed_mandatory"
+              }
+            ],
+            "periods": [
+              {
+                "startDate": "2026-01-01",
+                "endExclusive": "2027-01-01",
+                "operatingCashFlowMinor": "60",
+                "actions": [
+                  {
+                    "facilityId": "loan",
+                    "drawMinor": "0",
+                    "scheduledPrincipalMinor": "0",
+                    "fixedFeeMinor": "0"
+                  }
+                ]
+              }
+            ]
+          },
+          "entryEnterpriseValueMinor": "300",
+          "entryFeesMinor": "0",
+          "equityInvestmentMinor": "100",
+          "exitPeriodCount": 1,
+          "exitEnterpriseValueMinor": "400",
+          "exitFeesMinor": "10",
+          "exitPrepaymentFeesMinor": "0",
+          "transactionPolicy": "cash_free_debt_free_no_interim_equity_flows"
+        },
+        "sponsorCashMinor": "80",
+        "managementCashMinor": "0",
+        "managementRolloverMinor": "20",
+        "incentivePoolPpm": 100000,
+        "vestedPpm": 1000000,
+        "incentiveHurdleMinor": "100",
+        "allocationPolicy": "equal_price_common_then_vested_share_of_excess_over_absolute_hurdle"
+      },
+      "expected": {
+        "stakeholderPayouts": {
+          "sponsor": "174",
+          "managementCommon": "43",
+          "managementIncentive": "13"
+        },
+        "payoutResidualMinor": "0"
+      },
+      "observed": {
+        "model": "GF-M24",
+        "modelVersion": "mbo-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "lbo": {
+          "model": "GF-M23",
+          "modelVersion": "lbo-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "sourcesMinor": "300",
+          "usesMinor": "300",
+          "entryFundingResidualMinor": "0",
+          "debtSchedule": {
+            "model": "GF-M48",
+            "modelVersion": "debt-1.0.0",
+            "experimentStatus": "not_run",
+            "computationStatus": "computed",
+            "fundingStatus": "covered",
+            "covenantStatus": "not_evaluated_definitions_required",
+            "currency": "USD",
+            "minorDigits": 2,
+            "periods": [
+              {
+                "startDate": "2026-01-01",
+                "endExclusive": "2027-01-01",
+                "openingCashMinor": "0",
+                "operatingCashFlowMinor": "60",
+                "drawsMinor": "0",
+                "cashPaidMinor": "60",
+                "closingCashMinor": "0",
+                "fundingShortfallMinor": "0",
+                "unpaidMandatoryMinor": "0",
+                "cashResidualMinor": "0",
+                "facilities": [
+                  {
+                    "facilityId": "loan",
+                    "kind": "term",
+                    "priority": 0,
+                    "openingPrincipalMinor": "200",
+                    "drawMinor": "0",
+                    "deniedDrawMinor": "0",
+                    "accruedInterestMinor": "20",
+                    "accruedFeesMinor": "0",
+                    "interestDueMinor": "20",
+                    "feesDueMinor": "0",
+                    "mandatoryPrincipalDueMinor": "0",
+                    "principalBeforePaymentMinor": "200",
+                    "maturityDate": "2030-01-01",
+                    "segments": [
+                      {
+                        "startDate": "2026-01-01",
+                        "endExclusive": "2027-01-01",
+                        "referenceRatePpm": 100000,
+                        "effectiveRatePpm": 100000,
+                        "yearFractionNumerator": "1",
+                        "yearFractionDenominator": "1"
+                      }
+                    ],
+                    "annualizedAccrualCost": {
+                      "status": "finite",
+                      "numerator": "1",
+                      "denominator": "10",
+                      "unit": "annual_ratio"
+                    },
+                    "feesPaidMinor": "0",
+                    "interestPaidMinor": "20",
+                    "mandatoryPrincipalPaidMinor": "0",
+                    "sweepPrincipalPaidMinor": "40",
+                    "closingPrincipalMinor": "160",
+                    "unpaidInterestMinor": "0",
+                    "unpaidFeesMinor": "0",
+                    "undrawnCapacityMinor": "40",
+                    "principalResidualMinor": "0"
+                  }
+                ],
+                "remainingMaturityConcentrationMinor": {
+                  "2030-01-01": "160"
+                },
+                "cashEvents": [
+                  {
+                    "id": "draw_loan_0",
+                    "date": "2026-01-01",
+                    "amountMinor": "0",
+                    "currency": "USD"
+                  },
+                  {
+                    "id": "service_loan_0",
+                    "date": "2027-01-01",
+                    "amountMinor": "-60",
+                    "currency": "USD"
+                  }
+                ]
+              }
+            ]
+          },
+          "computationStatus": "computed",
+          "exitDate": "2027-01-01",
+          "exitAvailableMinor": "400",
+          "exitCostsPaidMinor": "10",
+          "creditorPayoutMinor": "160",
+          "unpaidCreditorMinor": "0",
+          "unpaidExitCostsMinor": "0",
+          "equityProceedsMinor": "230",
+          "exitResidualMinor": "0",
+          "solvencyStatus": "covered",
+          "sponsorCashFlows": [
+            {
+              "date": "2026-01-01",
+              "amountMinor": "-100"
+            },
+            {
+              "date": "2027-01-01",
+              "amountMinor": "230"
+            }
+          ],
+          "moic": {
+            "numerator": "23",
+            "denominator": "10"
+          },
+          "irr": {
+            "status": "unique",
+            "annualRate": 1.299999999999777,
+            "dayCount": "ACT/365F",
+            "lowerAnnualRate": "1.299999999999776798152022116765784544586799702818505038426860666713397",
+            "upperAnnualRate": "1.300000000000299757605541559205967678842493320181414778099203194312737",
+            "npvResidualMinor": "9.7044281729523867251510056199120906078891802037264602078E-12",
+            "iterations": 48,
+            "rateAbsoluteTolerance": "1e-12",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "method": "single_sign_change_ACT_365F"
+          },
+          "debtServiceCoverage": [
+            {
+              "numerator": "3",
+              "denominator": "1"
+            }
+          ],
+          "returnInterpretation": "unobserved_scenario_not_investment_utility"
+        },
+        "newCashEquityMinor": "80",
+        "noncashRolloverMinor": "20",
+        "cashSellerConsiderationMinor": "280",
+        "vestedPpm": 1000000,
+        "incentivePoolPpm": 100000,
+        "incentiveHurdleMinor": "100",
+        "commonOwnership": {
+          "sponsor": {
+            "numerator": "4",
+            "denominator": "5"
+          },
+          "management": {
+            "numerator": "1",
+            "denominator": "5"
+          }
+        },
+        "headlineMaximumIncentiveShare": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "computationStatus": "computed",
+        "stakeholderPayouts": {
+          "sponsor": "174",
+          "managementCommon": "43",
+          "managementIncentive": "13"
+        },
+        "exactPayoutsMinor": {
+          "sponsor": {
+            "numerator": "868",
+            "denominator": "5"
+          },
+          "managementCommon": {
+            "numerator": "217",
+            "denominator": "5"
+          },
+          "managementIncentive": {
+            "numerator": "13",
+            "denominator": "1"
+          }
+        },
+        "payoutResidualMinor": "0",
+        "effectiveManagementProceedsShare": {
+          "numerator": "28",
+          "denominator": "115"
+        },
+        "returnMetrics": {
+          "sponsor": {
+            "economicInvestmentIncludingRolloverMinor": "80",
+            "payoutMinor": "174",
+            "moic": {
+              "numerator": "87",
+              "denominator": "40"
+            },
+            "irr": {
+              "status": "unique",
+              "annualRate": 1.174999999999607,
+              "dayCount": "ACT/365F",
+              "lowerAnnualRate": "1.174999999999606958449000426702718299605160365184736644006907564606282",
+              "upperAnnualRate": "1.175000000000596033937178532316575837070437723009310391832320565244713",
+              "npvResidualMinor": "1.445670072642369924901695715673254196426006137656602352982E-11",
+              "iterations": 47,
+              "rateAbsoluteTolerance": "1e-12",
+              "npvAbsoluteToleranceMinor": "1e-8",
+              "logOnePlusRateBounds": [
+                "-32",
+                "32"
+              ],
+              "method": "single_sign_change_ACT_365F"
+            }
+          },
+          "management": {
+            "economicInvestmentIncludingRolloverMinor": "20",
+            "payoutMinor": "56",
+            "moic": {
+              "numerator": "14",
+              "denominator": "5"
+            },
+            "irr": {
+              "status": "unique",
+              "annualRate": 1.8000000000003011,
+              "dayCount": "ACT/365F",
+              "lowerAnnualRate": "1.799999999999664569268363009169217758466793900924229554396462526213934",
+              "upperAnnualRate": "1.800000000000301215559604055045943575282255279094801375657461228538857",
+              "npvResidualMinor": "-2.15153971145730458629761024499311901028186676524102061563E-12",
+              "iterations": 48,
+              "rateAbsoluteTolerance": "1e-12",
+              "npvAbsoluteToleranceMinor": "1e-8",
+              "logOnePlusRateBounds": [
+                "-32",
+                "32"
+              ],
+              "method": "single_sign_change_ACT_365F"
+            }
+          }
+        },
+        "returnBasis": "economic_opportunity_cost_rollover_is_not_new_cash"
+      },
+      "executionWallSeconds": 0.00810470799478935
+    }
+  ]
+}

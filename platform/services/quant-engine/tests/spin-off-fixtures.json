@@ -1,0 +1,146 @@
+{
+  "cases": [
+    {
+      "id": "reported-allocated-standalone",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "historicalPeriodStart": "2025-01-01",
+        "historicalPeriodEndExclusive": "2026-01-01",
+        "history": {
+          "parentRevenueMinor": "600",
+          "spinRevenueMinor": "400",
+          "parentDirectCostMinor": "300",
+          "spinDirectCostMinor": "200",
+          "reportedRevenueMinor": "1000",
+          "reportedCostMinor": "600"
+        },
+        "pools": [
+          {
+            "id": "it",
+            "costMinor": "100",
+            "basis": "revenue",
+            "parentDriver": "600",
+            "spinDriver": "400"
+          }
+        ],
+        "parentOpeningCashMinor": "0",
+        "spinOpeningCashMinor": "0",
+        "transitionStartDate": "2026-01-01",
+        "transitionEndExclusive": "2027-01-01",
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "parentRevenueMinor": "600",
+            "spinRevenueMinor": "400",
+            "parentDirectCostMinor": "300",
+            "spinDirectCostMinor": "200",
+            "poolOutcomes": [
+              {
+                "poolId": "it",
+                "unseparatedCostMinor": "100",
+                "parentCostMinor": "70",
+                "spinCostMinor": "20",
+                "eliminatedMinor": "10",
+                "parentStrandedSubsetMinor": "10"
+              }
+            ],
+            "spinNewCostMinor": "30",
+            "parentOneTimeCostMinor": "5",
+            "spinOneTimeCostMinor": "15",
+            "fullPeriodTransitionFeeMinor": "20"
+          }
+        ]
+      },
+      "expected": {
+        "historicalAllocations": [
+          {
+            "parentAllocatedMinor": "60",
+            "spinAllocatedMinor": "40"
+          }
+        ],
+        "periods": [
+          {
+            "parentOperatingCashMinor": "245",
+            "spinOperatingCashMinor": "115",
+            "unseparatedOperatingCashMinor": "400",
+            "documentedSeparationAdjustmentMinor": "-40",
+            "combinedResidualMinor": "0",
+            "parentStrandedCostMinor": "10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "headcount-no-transition",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "historicalPeriodStart": "2025-01-01",
+        "historicalPeriodEndExclusive": "2026-01-01",
+        "history": {
+          "parentRevenueMinor": "600",
+          "spinRevenueMinor": "400",
+          "parentDirectCostMinor": "300",
+          "spinDirectCostMinor": "200",
+          "reportedRevenueMinor": "1000",
+          "reportedCostMinor": "600"
+        },
+        "pools": [
+          {
+            "id": "it",
+            "costMinor": "100",
+            "basis": "headcount",
+            "parentDriver": "3",
+            "spinDriver": "1"
+          }
+        ],
+        "parentOpeningCashMinor": "0",
+        "spinOpeningCashMinor": "0",
+        "transitionStartDate": "2026-01-01",
+        "transitionEndExclusive": "2026-01-01",
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "parentRevenueMinor": "600",
+            "spinRevenueMinor": "400",
+            "parentDirectCostMinor": "300",
+            "spinDirectCostMinor": "200",
+            "poolOutcomes": [
+              {
+                "poolId": "it",
+                "unseparatedCostMinor": "100",
+                "parentCostMinor": "70",
+                "spinCostMinor": "20",
+                "eliminatedMinor": "10",
+                "parentStrandedSubsetMinor": "10"
+              }
+            ],
+            "spinNewCostMinor": "30",
+            "parentOneTimeCostMinor": "5",
+            "spinOneTimeCostMinor": "15",
+            "fullPeriodTransitionFeeMinor": "20"
+          }
+        ]
+      },
+      "expected": {
+        "historicalAllocations": [
+          {
+            "parentAllocatedMinor": "75",
+            "spinAllocatedMinor": "25"
+          }
+        ],
+        "periods": [
+          {
+            "parentOperatingCashMinor": "225",
+            "spinOperatingCashMinor": "135",
+            "transitionFeeMinor": "0",
+            "combinedResidualMinor": "0"
+          }
+        ]
+      }
+    }
+  ]
+}

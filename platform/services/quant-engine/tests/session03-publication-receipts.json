@@ -1,0 +1,537 @@
+{
+  "scope": "connector_verified_publication_receipts",
+  "catalogProductsComplete": false,
+  "publicationBlocked": false,
+  "publications": [
+    {
+      "issue": 200,
+      "pr": 252,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/252",
+      "branch": "codex/s03/200-monte-carlo",
+      "baseBranch": "codex/s03/continuation-conformance",
+      "baseSha": "bdde72f11cbec57078846f559554ca6cd9bca2d0",
+      "headSha": "d205ea1f273fc9b974f43dc38c3a56212dd68d2b",
+      "commits": 5,
+      "changedFiles": 13,
+      "state": "closed",
+      "ciError": null,
+      "workflowRuns": [
+        {
+          "id": 46650025600,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 101,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46650025600/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46650025600/logs",
+          "workflow_id": 436375856
+        },
+        {
+          "id": 46650025550,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 107,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46650025550/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46650025550/logs",
+          "workflow_id": 436360396
+        }
+      ],
+      "preservedNumericalHeadSha": "272d5205a4d82d887cfaa031cf8f2e3a37d2ccbe",
+      "containsPreservedNumericalCommits": true,
+      "subsequentMaintenanceChangedFiles": [
+        "platform/services/quant-engine/VC-PORTFOLIO-HANDOFF.md",
+        "platform/services/quant-engine/gefi_quant/vc_portfolio.py",
+        "platform/services/quant-engine/tests/test_vc_portfolio.py",
+        "platform/services/quant-engine/tests/vc-portfolio-fixtures.json",
+        "platform/services/quant-engine/tests/vc-portfolio-observed.json"
+      ]
+    },
+    {
+      "issue": 146,
+      "pr": 253,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/253",
+      "branch": "codex/s03/146-vc-portfolio",
+      "baseBranch": "codex/s03/200-monte-carlo",
+      "baseSha": "272d5205a4d82d887cfaa031cf8f2e3a37d2ccbe",
+      "headSha": "01cf0c5c45350266832ce98e2af06fd6e6522c31",
+      "commits": 2,
+      "changedFiles": 5,
+      "state": "closed",
+      "ciError": null,
+      "workflowRuns": [
+        {
+          "id": 46645251347,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 92,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46645251347/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46645251347/logs",
+          "workflow_id": 436360396
+        },
+        {
+          "id": 46645251554,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 86,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46645251554/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46645251554/logs",
+          "workflow_id": 436375856
+        }
+      ],
+      "preservedNumericalHeadSha": "01cf0c5c45350266832ce98e2af06fd6e6522c31",
+      "containsPreservedNumericalCommits": true
+    },
+    {
+      "issue": 150,
+      "pr": 254,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/254",
+      "branch": "codex/s03/150-follow-on",
+      "baseBranch": "codex/s03/146-vc-portfolio",
+      "baseSha": "01cf0c5c45350266832ce98e2af06fd6e6522c31",
+      "headSha": "0de646e92e12c4cb654e0cb3a7978e883f7d6cba",
+      "commits": 8,
+      "changedFiles": 15,
+      "state": "closed",
+      "ciError": null,
+      "workflowRuns": [
+        {
+          "id": 46649939438,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 106,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649939438/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649939438/logs",
+          "workflow_id": 436360396
+        },
+        {
+          "id": 46649939491,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 100,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649939491/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649939491/logs",
+          "workflow_id": 436375856
+        }
+      ],
+      "preservedNumericalHeadSha": "ca560f1ae957c318a56fb1ce33fc8f81212b95b3",
+      "containsPreservedNumericalCommits": true,
+      "subsequentMaintenanceChangedFiles": [
+        "platform/services/quant-engine/LIQUIDATION-HANDOFF.md",
+        "platform/services/quant-engine/PURCHASE-ALLOCATION-HANDOFF.md",
+        "platform/services/quant-engine/gefi_quant/liquidation.py",
+        "platform/services/quant-engine/gefi_quant/purchase_allocation.py",
+        "platform/services/quant-engine/tests/liquidation-fixtures.json",
+        "platform/services/quant-engine/tests/liquidation-observed.json",
+        "platform/services/quant-engine/tests/purchase-allocation-fixtures.json",
+        "platform/services/quant-engine/tests/purchase-allocation-observed.json",
+        "platform/services/quant-engine/tests/test_liquidation.py",
+        "platform/services/quant-engine/tests/test_purchase_allocation.py"
+      ]
+    },
+    {
+      "issue": 132,
+      "pr": 255,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/255",
+      "branch": "codex/s03/132-liquidation",
+      "baseBranch": "codex/s03/150-follow-on",
+      "baseSha": "ca560f1ae957c318a56fb1ce33fc8f81212b95b3",
+      "headSha": "6edcc306cc9b2182841bff27732417885df8a59e",
+      "commits": 5,
+      "changedFiles": 10,
+      "state": "closed",
+      "ciError": null,
+      "workflowRuns": [
+        {
+          "id": 46649899248,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 99,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649899248/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649899248/logs",
+          "workflow_id": 436375856
+        },
+        {
+          "id": 46649899523,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 105,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649899523/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649899523/logs",
+          "workflow_id": 436360396
+        }
+      ],
+      "preservedNumericalHeadSha": "29316833bc252e9a30782885dd52fc67a76792d1",
+      "containsPreservedNumericalCommits": true,
+      "subsequentMaintenanceChangedFiles": [
+        "platform/services/quant-engine/PURCHASE-ALLOCATION-HANDOFF.md",
+        "platform/services/quant-engine/gefi_quant/purchase_allocation.py",
+        "platform/services/quant-engine/tests/purchase-allocation-fixtures.json",
+        "platform/services/quant-engine/tests/purchase-allocation-observed.json",
+        "platform/services/quant-engine/tests/test_purchase_allocation.py"
+      ]
+    },
+    {
+      "issue": 141,
+      "pr": 256,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/256",
+      "branch": "codex/s03/141-purchase-allocation",
+      "baseBranch": "codex/s03/132-liquidation",
+      "baseSha": "29316833bc252e9a30782885dd52fc67a76792d1",
+      "headSha": "cb2c2c82cc7a1f8166bf3145f6fd929e0deb4a44",
+      "commits": 2,
+      "changedFiles": 5,
+      "state": "closed",
+      "ciError": null,
+      "workflowRuns": [
+        {
+          "id": 46646743791,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 95,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46646743791/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46646743791/logs",
+          "workflow_id": 436360396
+        },
+        {
+          "id": 46646744000,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 89,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46646744000/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46646744000/logs",
+          "workflow_id": 436375856
+        }
+      ],
+      "preservedNumericalHeadSha": "cb2c2c82cc7a1f8166bf3145f6fd929e0deb4a44",
+      "containsPreservedNumericalCommits": true
+    },
+    {
+      "issue": 134,
+      "pr": 257,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/257",
+      "branch": "codex/s03/134-merger",
+      "baseBranch": "codex/s03/141-purchase-allocation",
+      "baseSha": "cb2c2c82cc7a1f8166bf3145f6fd929e0deb4a44",
+      "headSha": "8de17b15c94ac3cca337e8b0cc7d07be510de82b",
+      "commits": 8,
+      "changedFiles": 15,
+      "state": "closed",
+      "ciError": null,
+      "workflowRuns": [
+        {
+          "id": 46649876245,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 104,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649876245/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649876245/logs",
+          "workflow_id": 436360396
+        },
+        {
+          "id": 46649876011,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 98,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649876011/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649876011/logs",
+          "workflow_id": 436375856
+        }
+      ],
+      "preservedNumericalHeadSha": "2ade93d77db17b52983c8ad6f0bc638a262702b0",
+      "containsPreservedNumericalCommits": true,
+      "subsequentMaintenanceChangedFiles": [
+        "platform/services/quant-engine/ACCRETION-DILUTION-HANDOFF.md",
+        "platform/services/quant-engine/RECAPITALIZATION-HANDOFF.md",
+        "platform/services/quant-engine/gefi_quant/accretion_dilution.py",
+        "platform/services/quant-engine/gefi_quant/recapitalization.py",
+        "platform/services/quant-engine/tests/accretion-dilution-fixtures.json",
+        "platform/services/quant-engine/tests/accretion-dilution-observed.json",
+        "platform/services/quant-engine/tests/recapitalization-fixtures.json",
+        "platform/services/quant-engine/tests/recapitalization-observed.json",
+        "platform/services/quant-engine/tests/test_accretion_dilution.py",
+        "platform/services/quant-engine/tests/test_recapitalization.py"
+      ]
+    },
+    {
+      "issue": 135,
+      "pr": 258,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/258",
+      "branch": "codex/s03/135-accretion-dilution",
+      "baseBranch": "codex/s03/134-merger",
+      "baseSha": "2ade93d77db17b52983c8ad6f0bc638a262702b0",
+      "headSha": "dc87b7a40e7ceb01f694a10a06433d5408aedfd4",
+      "commits": 5,
+      "changedFiles": 10,
+      "state": "closed",
+      "ciError": null,
+      "workflowRuns": [
+        {
+          "id": 46649825361,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 103,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649825361/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649825361/logs",
+          "workflow_id": 436360396
+        },
+        {
+          "id": 46649825321,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 97,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649825321/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46649825321/logs",
+          "workflow_id": 436375856
+        }
+      ],
+      "preservedNumericalHeadSha": "d9cdccf63f7beec634931c49d254a1b58201561c",
+      "containsPreservedNumericalCommits": true,
+      "subsequentMaintenanceChangedFiles": [
+        "platform/services/quant-engine/RECAPITALIZATION-HANDOFF.md",
+        "platform/services/quant-engine/gefi_quant/recapitalization.py",
+        "platform/services/quant-engine/tests/recapitalization-fixtures.json",
+        "platform/services/quant-engine/tests/recapitalization-observed.json",
+        "platform/services/quant-engine/tests/test_recapitalization.py"
+      ]
+    },
+    {
+      "issue": 140,
+      "pr": 259,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/259",
+      "branch": "codex/s03/140-recapitalization",
+      "baseBranch": "codex/s03/135-accretion-dilution",
+      "baseSha": "d9cdccf63f7beec634931c49d254a1b58201561c",
+      "headSha": "357d4d7ce7ca658a3094595449374a35894bc208",
+      "commits": 2,
+      "changedFiles": 5,
+      "state": "closed",
+      "ciError": null,
+      "workflowRuns": [
+        {
+          "id": 46648115910,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 96,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46648115910/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46648115910/logs",
+          "workflow_id": 436375856
+        },
+        {
+          "id": 46648116017,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 102,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46648116017/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46648116017/logs",
+          "workflow_id": 436360396
+        }
+      ],
+      "preservedNumericalHeadSha": "357d4d7ce7ca658a3094595449374a35894bc208",
+      "containsPreservedNumericalCommits": true
+    },
+    {
+      "issue": 136,
+      "pr": 262,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/262",
+      "branch": "codex/s03/136-lbo",
+      "baseBranch": "codex/s03/140-recapitalization",
+      "baseSha": "357d4d7ce7ca658a3094595449374a35894bc208",
+      "headSha": "75ad207b66ed24755df3e98ba2b57257c1904a16",
+      "commits": 2,
+      "changedFiles": 5,
+      "state": "open",
+      "ciError": null,
+      "workflowRuns": [
+        {
+          "id": 46765697610,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 127,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46765697610/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46765697610/logs",
+          "workflow_id": 436375856
+        },
+        {
+          "id": 46765697627,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 133,
+          "jobs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46765697627/jobs",
+          "logs_url": "https://api.github.com/repos/GenerativeFinance/gefi/actions/runs/46765697627/logs",
+          "workflow_id": 436360396
+        }
+      ],
+      "preservedNumericalHeadSha": "75ad207b66ed24755df3e98ba2b57257c1904a16",
+      "containsPreservedNumericalCommits": true
+    },
+    {
+      "issue": 137,
+      "pr": 263,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/263",
+      "branch": "codex/s03/137-mbo",
+      "baseBranch": "codex/s03/136-lbo",
+      "baseSha": "75ad207b66ed24755df3e98ba2b57257c1904a16",
+      "headSha": "64936f2c914975d4448d2e93e4205006d86e9082",
+      "commits": 3,
+      "changedFiles": 11,
+      "state": "open",
+      "ciError": null,
+      "workflowRuns": [],
+      "preservedNumericalHeadSha": "85d741f19c5da15b59bd8242ff9f38c9d22bb813",
+      "containsPreservedNumericalCommits": true,
+      "subsequentMaintenanceChangedFiles": [
+        "infrastructure/cloudflare/package.json",
+        "infrastructure/cloudflare/pnpm-lock.yaml",
+        "package-lock.json",
+        "package.json",
+        "playground/package.json",
+        "playground/pnpm-lock.yaml"
+      ]
+    },
+    {
+      "issue": 142,
+      "pr": 264,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/264",
+      "branch": "codex/s03/142-growth-equity",
+      "baseBranch": "codex/s03/137-mbo",
+      "baseSha": "85d741f19c5da15b59bd8242ff9f38c9d22bb813",
+      "headSha": "f00d8119e9255fe8680a7e47f23e0bdc8ce673c0",
+      "commits": 2,
+      "changedFiles": 5,
+      "state": "open",
+      "ciError": null,
+      "workflowRuns": [],
+      "preservedNumericalHeadSha": "f00d8119e9255fe8680a7e47f23e0bdc8ce673c0",
+      "containsPreservedNumericalCommits": true
+    },
+    {
+      "issue": 143,
+      "pr": 265,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/265",
+      "branch": "codex/s03/143-ipo",
+      "baseBranch": "codex/s03/142-growth-equity",
+      "baseSha": "f00d8119e9255fe8680a7e47f23e0bdc8ce673c0",
+      "headSha": "30483db30b3733aa56d0cdae338b6aad49b04256",
+      "commits": 2,
+      "changedFiles": 5,
+      "state": "open",
+      "ciError": null,
+      "workflowRuns": [],
+      "preservedNumericalHeadSha": "30483db30b3733aa56d0cdae338b6aad49b04256",
+      "containsPreservedNumericalCommits": true
+    },
+    {
+      "issue": 138,
+      "pr": 266,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/266",
+      "branch": "codex/s03/138-spin-off",
+      "baseBranch": "codex/s03/143-ipo",
+      "baseSha": "30483db30b3733aa56d0cdae338b6aad49b04256",
+      "headSha": "0f22bc9f7bf41505ccf9f8d797c1bf3f198a9f5d",
+      "commits": 2,
+      "changedFiles": 5,
+      "state": "open",
+      "ciError": null,
+      "workflowRuns": [],
+      "preservedNumericalHeadSha": "0f22bc9f7bf41505ccf9f8d797c1bf3f198a9f5d",
+      "containsPreservedNumericalCommits": true
+    },
+    {
+      "issue": 139,
+      "pr": 267,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/267",
+      "branch": "codex/s03/139-carve-out",
+      "baseBranch": "codex/s03/138-spin-off",
+      "baseSha": "0f22bc9f7bf41505ccf9f8d797c1bf3f198a9f5d",
+      "headSha": "a158a1dae9970acee8abb38c8c69616dd36c9b96",
+      "commits": 2,
+      "changedFiles": 5,
+      "state": "open",
+      "ciError": null,
+      "workflowRuns": [],
+      "preservedNumericalHeadSha": "a158a1dae9970acee8abb38c8c69616dd36c9b96",
+      "containsPreservedNumericalCommits": true
+    },
+    {
+      "issue": 155,
+      "pr": 268,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/268",
+      "branch": "codex/s03/155-infrastructure",
+      "baseBranch": "codex/s03/139-carve-out",
+      "baseSha": "a158a1dae9970acee8abb38c8c69616dd36c9b96",
+      "headSha": "209b023feda539dd757bb08e2ca3dcff50bf55dd",
+      "commits": 2,
+      "changedFiles": 5,
+      "state": "open",
+      "ciError": null,
+      "workflowRuns": [],
+      "preservedNumericalHeadSha": "209b023feda539dd757bb08e2ca3dcff50bf55dd",
+      "containsPreservedNumericalCommits": true
+    },
+    {
+      "issue": 156,
+      "pr": 269,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/269",
+      "branch": "codex/s03/156-renewable",
+      "baseBranch": "codex/s03/155-infrastructure",
+      "baseSha": "209b023feda539dd757bb08e2ca3dcff50bf55dd",
+      "headSha": "14cace36f410f9070e799f75b632a5c8e8d4dc1e",
+      "commits": 2,
+      "changedFiles": 5,
+      "state": "open",
+      "ciError": null,
+      "workflowRuns": [],
+      "preservedNumericalHeadSha": "14cace36f410f9070e799f75b632a5c8e8d4dc1e",
+      "containsPreservedNumericalCommits": true
+    },
+    {
+      "issue": 157,
+      "pr": 270,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/270",
+      "branch": "codex/s03/157-re-development",
+      "baseBranch": "codex/s03/156-renewable",
+      "baseSha": "14cace36f410f9070e799f75b632a5c8e8d4dc1e",
+      "headSha": "4b7982f8b80ef0e878c1f6eb56465207234108ee",
+      "commits": 2,
+      "changedFiles": 5,
+      "state": "open",
+      "ciError": null,
+      "workflowRuns": [],
+      "preservedNumericalHeadSha": "4b7982f8b80ef0e878c1f6eb56465207234108ee",
+      "containsPreservedNumericalCommits": true
+    },
+    {
+      "issue": 133,
+      "pr": 271,
+      "url": "https://github.com/GenerativeFinance/gefi/pull/271",
+      "branch": "codex/s03/133-real-options",
+      "baseBranch": "codex/s03/157-re-development",
+      "baseSha": "4b7982f8b80ef0e878c1f6eb56465207234108ee",
+      "headSha": "c218fe130ab971e7b05d7d85226397408a44511f",
+      "commits": 2,
+      "changedFiles": 8,
+      "state": "open",
+      "ciError": null,
+      "workflowRuns": [],
+      "preservedNumericalHeadSha": "c218fe130ab971e7b05d7d85226397408a44511f",
+      "containsPreservedNumericalCommits": true
+    }
+  ]
+}

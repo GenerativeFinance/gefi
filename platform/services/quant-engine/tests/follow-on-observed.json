@@ -1,0 +1,793 @@
+{
+  "scope": "partial_numerical_fixture_evidence",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "509719b8587893b524a0da736e9dfbe075c9ee5a",
+  "pythonVersion": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "floatAbsoluteTolerance": 0,
+  "moneyToleranceMinor": "0",
+  "cases": [
+    {
+      "id": "full-participation-dilution",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "decisionDate": "2026-01-01",
+        "reservesMinor": "100",
+        "fundNavMinor": "1000",
+        "maxPositionNavPpm": 500000,
+        "roundPolicy": "common_fixed_round_total_fractional_simulation",
+        "objective": "weighted_incremental_net_proceeds_no_discount",
+        "scenarios": [
+          {
+            "id": "base",
+            "exitDate": "2027-01-01",
+            "objectiveWeightPpm": 1000000
+          }
+        ],
+        "companies": [
+          {
+            "id": "A",
+            "heldUnits": "10",
+            "preRoundUnits": "100",
+            "preMoneyMinor": "1000",
+            "roundTotalMinor": "1000",
+            "maxParticipationMinor": "100",
+            "currentMarkMinor": "100",
+            "exitEquityByScenarioMinor": [
+              "4000"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "selectedChoices": [
+          {
+            "companyId": "A",
+            "choice": "full"
+          }
+        ],
+        "committedReserveMinor": "100",
+        "objectiveExactMinor": {
+          "numerator": "100",
+          "denominator": "1"
+        }
+      },
+      "observed": {
+        "model": "GF-M37",
+        "modelVersion": "follow-on-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "comparisons": [
+          {
+            "companyId": "A",
+            "options": [
+              {
+                "choice": "none",
+                "spendMinor": "0",
+                "ownership": {
+                  "numerator": "1",
+                  "denominator": "20"
+                },
+                "concentration": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "eligible": true,
+                "scenarios": [
+                  {
+                    "scenarioId": "base",
+                    "totalProceedsExactMinor": {
+                      "numerator": "200",
+                      "denominator": "1"
+                    },
+                    "incrementalNetExactMinor": {
+                      "numerator": "0",
+                      "denominator": "1"
+                    },
+                    "incrementalMoic": null,
+                    "incrementalIrr": {
+                      "status": "undefined",
+                      "reason": "identically_zero_cashflows",
+                      "annualRate": null,
+                      "method": "single_sign_change_ACT_365F"
+                    }
+                  }
+                ]
+              },
+              {
+                "choice": "half",
+                "spendMinor": "50",
+                "ownership": {
+                  "numerator": "3",
+                  "denominator": "40"
+                },
+                "concentration": {
+                  "numerator": "3",
+                  "denominator": "20"
+                },
+                "eligible": true,
+                "scenarios": [
+                  {
+                    "scenarioId": "base",
+                    "totalProceedsExactMinor": {
+                      "numerator": "300",
+                      "denominator": "1"
+                    },
+                    "incrementalNetExactMinor": {
+                      "numerator": "50",
+                      "denominator": "1"
+                    },
+                    "incrementalMoic": {
+                      "numerator": "2",
+                      "denominator": "1"
+                    },
+                    "incrementalIrr": {
+                      "status": "unique",
+                      "annualRate": 0.9999999999994353,
+                      "dayCount": "ACT/365F",
+                      "lowerAnnualRate": "0.999999999999435294188739448180711548910999918862302647522283631777105",
+                      "upperAnnualRate": "1.000000000000344788890512326415308025275837131999154635320218066332564",
+                      "npvResidualMinor": "1.411764528151778164037717132517918773049475544037059634789E-11",
+                      "iterations": 47,
+                      "rateAbsoluteTolerance": "1e-12",
+                      "npvAbsoluteToleranceMinor": "1e-8",
+                      "logOnePlusRateBounds": [
+                        "-32",
+                        "32"
+                      ],
+                      "method": "single_sign_change_ACT_365F"
+                    }
+                  }
+                ]
+              },
+              {
+                "choice": "full",
+                "spendMinor": "100",
+                "ownership": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "concentration": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "eligible": true,
+                "scenarios": [
+                  {
+                    "scenarioId": "base",
+                    "totalProceedsExactMinor": {
+                      "numerator": "400",
+                      "denominator": "1"
+                    },
+                    "incrementalNetExactMinor": {
+                      "numerator": "100",
+                      "denominator": "1"
+                    },
+                    "incrementalMoic": {
+                      "numerator": "2",
+                      "denominator": "1"
+                    },
+                    "incrementalIrr": {
+                      "status": "unique",
+                      "annualRate": 0.9999999999994353,
+                      "dayCount": "ACT/365F",
+                      "lowerAnnualRate": "0.999999999999435294188739448180711548910999918862302647522283631777105",
+                      "upperAnnualRate": "1.000000000000344788890512326415308025275837131999154635320218066332564",
+                      "npvResidualMinor": "2.82352905630355632807543426503583754609895108807411926958E-11",
+                      "iterations": 47,
+                      "rateAbsoluteTolerance": "1e-12",
+                      "npvAbsoluteToleranceMinor": "1e-8",
+                      "logOnePlusRateBounds": [
+                        "-32",
+                        "32"
+                      ],
+                      "method": "single_sign_change_ACT_365F"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "selectedChoices": [
+          {
+            "companyId": "A",
+            "choice": "full"
+          }
+        ],
+        "committedReserveMinor": "100",
+        "remainingReserveMinor": "0",
+        "budgetResidualMinor": "0",
+        "objectiveExactMinor": {
+          "numerator": "100",
+          "denominator": "1"
+        },
+        "scenarioRegretExactMinor": [
+          {
+            "scenarioId": "base",
+            "numerator": "0",
+            "denominator": "1"
+          }
+        ],
+        "feasibleAllocations": 3,
+        "objectiveWeightsAreProbabilities": false,
+        "decisionStatus": "scenario_comparison_not_approved_investment",
+        "concentrationBasis": "carried_mark_plus_cost_over_unchanged_fund_nav"
+      },
+      "executionWallSeconds": 0.005372416999307461
+    },
+    {
+      "id": "insufficient-reserve-partial",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "decisionDate": "2026-01-01",
+        "reservesMinor": "50",
+        "fundNavMinor": "1000",
+        "maxPositionNavPpm": 500000,
+        "roundPolicy": "common_fixed_round_total_fractional_simulation",
+        "objective": "weighted_incremental_net_proceeds_no_discount",
+        "scenarios": [
+          {
+            "id": "base",
+            "exitDate": "2027-01-01",
+            "objectiveWeightPpm": 1000000
+          }
+        ],
+        "companies": [
+          {
+            "id": "A",
+            "heldUnits": "10",
+            "preRoundUnits": "100",
+            "preMoneyMinor": "1000",
+            "roundTotalMinor": "1000",
+            "maxParticipationMinor": "100",
+            "currentMarkMinor": "100",
+            "exitEquityByScenarioMinor": [
+              "4000"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "selectedChoices": [
+          {
+            "choice": "half"
+          }
+        ],
+        "remainingReserveMinor": "0",
+        "objectiveExactMinor": {
+          "numerator": "50",
+          "denominator": "1"
+        }
+      },
+      "observed": {
+        "model": "GF-M37",
+        "modelVersion": "follow-on-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "comparisons": [
+          {
+            "companyId": "A",
+            "options": [
+              {
+                "choice": "none",
+                "spendMinor": "0",
+                "ownership": {
+                  "numerator": "1",
+                  "denominator": "20"
+                },
+                "concentration": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "eligible": true,
+                "scenarios": [
+                  {
+                    "scenarioId": "base",
+                    "totalProceedsExactMinor": {
+                      "numerator": "200",
+                      "denominator": "1"
+                    },
+                    "incrementalNetExactMinor": {
+                      "numerator": "0",
+                      "denominator": "1"
+                    },
+                    "incrementalMoic": null,
+                    "incrementalIrr": {
+                      "status": "undefined",
+                      "reason": "identically_zero_cashflows",
+                      "annualRate": null,
+                      "method": "single_sign_change_ACT_365F"
+                    }
+                  }
+                ]
+              },
+              {
+                "choice": "half",
+                "spendMinor": "50",
+                "ownership": {
+                  "numerator": "3",
+                  "denominator": "40"
+                },
+                "concentration": {
+                  "numerator": "3",
+                  "denominator": "20"
+                },
+                "eligible": true,
+                "scenarios": [
+                  {
+                    "scenarioId": "base",
+                    "totalProceedsExactMinor": {
+                      "numerator": "300",
+                      "denominator": "1"
+                    },
+                    "incrementalNetExactMinor": {
+                      "numerator": "50",
+                      "denominator": "1"
+                    },
+                    "incrementalMoic": {
+                      "numerator": "2",
+                      "denominator": "1"
+                    },
+                    "incrementalIrr": {
+                      "status": "unique",
+                      "annualRate": 0.9999999999994353,
+                      "dayCount": "ACT/365F",
+                      "lowerAnnualRate": "0.999999999999435294188739448180711548910999918862302647522283631777105",
+                      "upperAnnualRate": "1.000000000000344788890512326415308025275837131999154635320218066332564",
+                      "npvResidualMinor": "1.411764528151778164037717132517918773049475544037059634789E-11",
+                      "iterations": 47,
+                      "rateAbsoluteTolerance": "1e-12",
+                      "npvAbsoluteToleranceMinor": "1e-8",
+                      "logOnePlusRateBounds": [
+                        "-32",
+                        "32"
+                      ],
+                      "method": "single_sign_change_ACT_365F"
+                    }
+                  }
+                ]
+              },
+              {
+                "choice": "full",
+                "spendMinor": "100",
+                "ownership": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "concentration": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "eligible": true,
+                "scenarios": [
+                  {
+                    "scenarioId": "base",
+                    "totalProceedsExactMinor": {
+                      "numerator": "400",
+                      "denominator": "1"
+                    },
+                    "incrementalNetExactMinor": {
+                      "numerator": "100",
+                      "denominator": "1"
+                    },
+                    "incrementalMoic": {
+                      "numerator": "2",
+                      "denominator": "1"
+                    },
+                    "incrementalIrr": {
+                      "status": "unique",
+                      "annualRate": 0.9999999999994353,
+                      "dayCount": "ACT/365F",
+                      "lowerAnnualRate": "0.999999999999435294188739448180711548910999918862302647522283631777105",
+                      "upperAnnualRate": "1.000000000000344788890512326415308025275837131999154635320218066332564",
+                      "npvResidualMinor": "2.82352905630355632807543426503583754609895108807411926958E-11",
+                      "iterations": 47,
+                      "rateAbsoluteTolerance": "1e-12",
+                      "npvAbsoluteToleranceMinor": "1e-8",
+                      "logOnePlusRateBounds": [
+                        "-32",
+                        "32"
+                      ],
+                      "method": "single_sign_change_ACT_365F"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "selectedChoices": [
+          {
+            "companyId": "A",
+            "choice": "half"
+          }
+        ],
+        "committedReserveMinor": "50",
+        "remainingReserveMinor": "0",
+        "budgetResidualMinor": "0",
+        "objectiveExactMinor": {
+          "numerator": "50",
+          "denominator": "1"
+        },
+        "scenarioRegretExactMinor": [
+          {
+            "scenarioId": "base",
+            "numerator": "0",
+            "denominator": "1"
+          }
+        ],
+        "feasibleAllocations": 2,
+        "objectiveWeightsAreProbabilities": false,
+        "decisionStatus": "scenario_comparison_not_approved_investment",
+        "concentrationBasis": "carried_mark_plus_cost_over_unchanged_fund_nav"
+      },
+      "executionWallSeconds": 0.005192917000385933
+    },
+    {
+      "id": "competing-allocation",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "decisionDate": "2026-01-01",
+        "reservesMinor": "100",
+        "fundNavMinor": "1000",
+        "maxPositionNavPpm": 500000,
+        "roundPolicy": "common_fixed_round_total_fractional_simulation",
+        "objective": "weighted_incremental_net_proceeds_no_discount",
+        "scenarios": [
+          {
+            "id": "base",
+            "exitDate": "2027-01-01",
+            "objectiveWeightPpm": 1000000
+          }
+        ],
+        "companies": [
+          {
+            "id": "A",
+            "heldUnits": "10",
+            "preRoundUnits": "100",
+            "preMoneyMinor": "1000",
+            "roundTotalMinor": "1000",
+            "maxParticipationMinor": "100",
+            "currentMarkMinor": "100",
+            "exitEquityByScenarioMinor": [
+              "4000"
+            ]
+          },
+          {
+            "id": "B",
+            "heldUnits": "10",
+            "preRoundUnits": "100",
+            "preMoneyMinor": "1000",
+            "roundTotalMinor": "1000",
+            "maxParticipationMinor": "100",
+            "currentMarkMinor": "100",
+            "exitEquityByScenarioMinor": [
+              "6000"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "selectedChoices": [
+          {
+            "choice": "none"
+          },
+          {
+            "choice": "full"
+          }
+        ],
+        "objectiveExactMinor": {
+          "numerator": "200",
+          "denominator": "1"
+        }
+      },
+      "observed": {
+        "model": "GF-M37",
+        "modelVersion": "follow-on-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "comparisons": [
+          {
+            "companyId": "A",
+            "options": [
+              {
+                "choice": "none",
+                "spendMinor": "0",
+                "ownership": {
+                  "numerator": "1",
+                  "denominator": "20"
+                },
+                "concentration": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "eligible": true,
+                "scenarios": [
+                  {
+                    "scenarioId": "base",
+                    "totalProceedsExactMinor": {
+                      "numerator": "200",
+                      "denominator": "1"
+                    },
+                    "incrementalNetExactMinor": {
+                      "numerator": "0",
+                      "denominator": "1"
+                    },
+                    "incrementalMoic": null,
+                    "incrementalIrr": {
+                      "status": "undefined",
+                      "reason": "identically_zero_cashflows",
+                      "annualRate": null,
+                      "method": "single_sign_change_ACT_365F"
+                    }
+                  }
+                ]
+              },
+              {
+                "choice": "half",
+                "spendMinor": "50",
+                "ownership": {
+                  "numerator": "3",
+                  "denominator": "40"
+                },
+                "concentration": {
+                  "numerator": "3",
+                  "denominator": "20"
+                },
+                "eligible": true,
+                "scenarios": [
+                  {
+                    "scenarioId": "base",
+                    "totalProceedsExactMinor": {
+                      "numerator": "300",
+                      "denominator": "1"
+                    },
+                    "incrementalNetExactMinor": {
+                      "numerator": "50",
+                      "denominator": "1"
+                    },
+                    "incrementalMoic": {
+                      "numerator": "2",
+                      "denominator": "1"
+                    },
+                    "incrementalIrr": {
+                      "status": "unique",
+                      "annualRate": 0.9999999999994353,
+                      "dayCount": "ACT/365F",
+                      "lowerAnnualRate": "0.999999999999435294188739448180711548910999918862302647522283631777105",
+                      "upperAnnualRate": "1.000000000000344788890512326415308025275837131999154635320218066332564",
+                      "npvResidualMinor": "1.411764528151778164037717132517918773049475544037059634789E-11",
+                      "iterations": 47,
+                      "rateAbsoluteTolerance": "1e-12",
+                      "npvAbsoluteToleranceMinor": "1e-8",
+                      "logOnePlusRateBounds": [
+                        "-32",
+                        "32"
+                      ],
+                      "method": "single_sign_change_ACT_365F"
+                    }
+                  }
+                ]
+              },
+              {
+                "choice": "full",
+                "spendMinor": "100",
+                "ownership": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "concentration": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "eligible": true,
+                "scenarios": [
+                  {
+                    "scenarioId": "base",
+                    "totalProceedsExactMinor": {
+                      "numerator": "400",
+                      "denominator": "1"
+                    },
+                    "incrementalNetExactMinor": {
+                      "numerator": "100",
+                      "denominator": "1"
+                    },
+                    "incrementalMoic": {
+                      "numerator": "2",
+                      "denominator": "1"
+                    },
+                    "incrementalIrr": {
+                      "status": "unique",
+                      "annualRate": 0.9999999999994353,
+                      "dayCount": "ACT/365F",
+                      "lowerAnnualRate": "0.999999999999435294188739448180711548910999918862302647522283631777105",
+                      "upperAnnualRate": "1.000000000000344788890512326415308025275837131999154635320218066332564",
+                      "npvResidualMinor": "2.82352905630355632807543426503583754609895108807411926958E-11",
+                      "iterations": 47,
+                      "rateAbsoluteTolerance": "1e-12",
+                      "npvAbsoluteToleranceMinor": "1e-8",
+                      "logOnePlusRateBounds": [
+                        "-32",
+                        "32"
+                      ],
+                      "method": "single_sign_change_ACT_365F"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "companyId": "B",
+            "options": [
+              {
+                "choice": "none",
+                "spendMinor": "0",
+                "ownership": {
+                  "numerator": "1",
+                  "denominator": "20"
+                },
+                "concentration": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "eligible": true,
+                "scenarios": [
+                  {
+                    "scenarioId": "base",
+                    "totalProceedsExactMinor": {
+                      "numerator": "300",
+                      "denominator": "1"
+                    },
+                    "incrementalNetExactMinor": {
+                      "numerator": "0",
+                      "denominator": "1"
+                    },
+                    "incrementalMoic": null,
+                    "incrementalIrr": {
+                      "status": "undefined",
+                      "reason": "identically_zero_cashflows",
+                      "annualRate": null,
+                      "method": "single_sign_change_ACT_365F"
+                    }
+                  }
+                ]
+              },
+              {
+                "choice": "half",
+                "spendMinor": "50",
+                "ownership": {
+                  "numerator": "3",
+                  "denominator": "40"
+                },
+                "concentration": {
+                  "numerator": "3",
+                  "denominator": "20"
+                },
+                "eligible": true,
+                "scenarios": [
+                  {
+                    "scenarioId": "base",
+                    "totalProceedsExactMinor": {
+                      "numerator": "450",
+                      "denominator": "1"
+                    },
+                    "incrementalNetExactMinor": {
+                      "numerator": "100",
+                      "denominator": "1"
+                    },
+                    "incrementalMoic": {
+                      "numerator": "3",
+                      "denominator": "1"
+                    },
+                    "incrementalIrr": {
+                      "status": "unique",
+                      "annualRate": 2.0000000000001634,
+                      "dayCount": "ACT/365F",
+                      "lowerAnnualRate": "1.999999999999481353897207296711203918072586489248758839119166239642610",
+                      "upperAnnualRate": "2.000000000000163474923536952511351977922986553072098402601934221983791",
+                      "npvResidualMinor": "-2.72458205894906005558504643303173574106082910077844884110E-12",
+                      "iterations": 48,
+                      "rateAbsoluteTolerance": "1e-12",
+                      "npvAbsoluteToleranceMinor": "1e-8",
+                      "logOnePlusRateBounds": [
+                        "-32",
+                        "32"
+                      ],
+                      "method": "single_sign_change_ACT_365F"
+                    }
+                  }
+                ]
+              },
+              {
+                "choice": "full",
+                "spendMinor": "100",
+                "ownership": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "concentration": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "eligible": true,
+                "scenarios": [
+                  {
+                    "scenarioId": "base",
+                    "totalProceedsExactMinor": {
+                      "numerator": "600",
+                      "denominator": "1"
+                    },
+                    "incrementalNetExactMinor": {
+                      "numerator": "200",
+                      "denominator": "1"
+                    },
+                    "incrementalMoic": {
+                      "numerator": "3",
+                      "denominator": "1"
+                    },
+                    "incrementalIrr": {
+                      "status": "unique",
+                      "annualRate": 2.0000000000001634,
+                      "dayCount": "ACT/365F",
+                      "lowerAnnualRate": "1.999999999999481353897207296711203918072586489248758839119166239642610",
+                      "upperAnnualRate": "2.000000000000163474923536952511351977922986553072098402601934221983791",
+                      "npvResidualMinor": "-5.44916411789812011117009286606347148212165820155689768221E-12",
+                      "iterations": 48,
+                      "rateAbsoluteTolerance": "1e-12",
+                      "npvAbsoluteToleranceMinor": "1e-8",
+                      "logOnePlusRateBounds": [
+                        "-32",
+                        "32"
+                      ],
+                      "method": "single_sign_change_ACT_365F"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "selectedChoices": [
+          {
+            "companyId": "A",
+            "choice": "none"
+          },
+          {
+            "companyId": "B",
+            "choice": "full"
+          }
+        ],
+        "committedReserveMinor": "100",
+        "remainingReserveMinor": "0",
+        "budgetResidualMinor": "0",
+        "objectiveExactMinor": {
+          "numerator": "200",
+          "denominator": "1"
+        },
+        "scenarioRegretExactMinor": [
+          {
+            "scenarioId": "base",
+            "numerator": "0",
+            "denominator": "1"
+          }
+        ],
+        "feasibleAllocations": 6,
+        "objectiveWeightsAreProbabilities": false,
+        "decisionStatus": "scenario_comparison_not_approved_investment",
+        "concentrationBasis": "carried_mark_plus_cost_over_unchanged_fund_nav"
+      },
+      "executionWallSeconds": 0.010699083002691623
+    }
+  ]
+}

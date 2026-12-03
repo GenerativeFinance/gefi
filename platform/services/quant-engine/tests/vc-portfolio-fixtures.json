@@ -1,0 +1,243 @@
+{
+  "cases": [
+    {
+      "id": "follow-on-partial-exit-and-fund-cash",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "asOfDate": "2027-01-01",
+        "openingCashMinor": "1000",
+        "fundingEvents": [],
+        "lpDistributions": [],
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "fxQuotes": [],
+        "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+        "positions": [
+          {
+            "id": "A",
+            "currency": "USD",
+            "minorDigits": 2,
+            "sector": "tech",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "seed",
+                "date": "2026-01-01",
+                "kind": "invest",
+                "shares": "100",
+                "amountMinor": "200"
+              },
+              {
+                "id": "follow",
+                "date": "2026-06-01",
+                "kind": "invest",
+                "shares": "50",
+                "amountMinor": "150"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-01",
+                "kind": "sell",
+                "shares": "30",
+                "amountMinor": "120"
+              }
+            ],
+            "mark": {
+              "id": "m1",
+              "date": "2027-01-01",
+              "valueMinor": "480",
+              "companyFullyDilutedUnits": "1000"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "fundCashMinor": "770",
+        "holdingNavMinor": "480",
+        "fundNavMinor": "1250",
+        "positions": [
+          {
+            "units": "120",
+            "metrics": {
+              "dpi": {
+                "numerator": "12",
+                "denominator": "35"
+              },
+              "tvpi": {
+                "numerator": "12",
+                "denominator": "7"
+              }
+            }
+          }
+        ],
+        "fundMetrics": {
+          "tvpi": {
+            "numerator": "5",
+            "denominator": "4"
+          }
+        }
+      }
+    },
+    {
+      "id": "explicit-dated-fx",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "asOfDate": "2027-01-01",
+        "openingCashMinor": "1000",
+        "fundingEvents": [],
+        "lpDistributions": [],
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "fxQuotes": [
+          {
+            "id": "fx0",
+            "currency": "EUR",
+            "date": "2026-01-01",
+            "baseMinorPerForeignMinorNumerator": "2",
+            "baseMinorPerForeignMinorDenominator": "1"
+          },
+          {
+            "id": "fx1",
+            "currency": "EUR",
+            "date": "2026-06-01",
+            "baseMinorPerForeignMinorNumerator": "2",
+            "baseMinorPerForeignMinorDenominator": "1"
+          },
+          {
+            "id": "fx2",
+            "currency": "EUR",
+            "date": "2026-12-01",
+            "baseMinorPerForeignMinorNumerator": "2",
+            "baseMinorPerForeignMinorDenominator": "1"
+          },
+          {
+            "id": "fx3",
+            "currency": "EUR",
+            "date": "2027-01-01",
+            "baseMinorPerForeignMinorNumerator": "2",
+            "baseMinorPerForeignMinorDenominator": "1"
+          }
+        ],
+        "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+        "positions": [
+          {
+            "id": "A",
+            "currency": "EUR",
+            "minorDigits": 2,
+            "sector": "tech",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "seed",
+                "date": "2026-01-01",
+                "kind": "invest",
+                "shares": "100",
+                "amountMinor": "200"
+              },
+              {
+                "id": "follow",
+                "date": "2026-06-01",
+                "kind": "invest",
+                "shares": "50",
+                "amountMinor": "150"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-01",
+                "kind": "sell",
+                "shares": "30",
+                "amountMinor": "120"
+              }
+            ],
+            "mark": {
+              "id": "m1",
+              "date": "2027-01-01",
+              "valueMinor": "480",
+              "companyFullyDilutedUnits": "1000"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "fundCashMinor": "540",
+        "holdingNavMinor": "960",
+        "fundNavMinor": "1500"
+      }
+    },
+    {
+      "id": "writeoff-is-not-cash",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "asOfDate": "2027-01-01",
+        "openingCashMinor": "1000",
+        "fundingEvents": [],
+        "lpDistributions": [],
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "fxQuotes": [],
+        "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+        "positions": [
+          {
+            "id": "A",
+            "currency": "USD",
+            "minorDigits": 2,
+            "sector": "tech",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "seed",
+                "date": "2026-01-01",
+                "kind": "invest",
+                "shares": "100",
+                "amountMinor": "200"
+              },
+              {
+                "id": "follow",
+                "date": "2026-06-01",
+                "kind": "invest",
+                "shares": "50",
+                "amountMinor": "150"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-01",
+                "kind": "sell",
+                "shares": "30",
+                "amountMinor": "120"
+              },
+              {
+                "id": "loss",
+                "date": "2027-01-01",
+                "kind": "write_off",
+                "shares": "120",
+                "amountMinor": "0"
+              }
+            ],
+            "mark": {
+              "id": "m1",
+              "date": "2027-01-01",
+              "valueMinor": "0",
+              "companyFullyDilutedUnits": "1000"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "fundCashMinor": "770",
+        "holdingNavMinor": "0",
+        "positions": [
+          {
+            "units": "0",
+            "distributedMinor": "120"
+          }
+        ]
+      }
+    }
+  ]
+}
