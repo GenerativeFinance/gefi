@@ -6,7 +6,7 @@ import { createDomainAccess, scopedDomainId, type DomainGrants } from "./domain-
 
 export type RunManifestServices = {
   resolveGrants: DomainGrants;
-  checkBindings(state: MemoryStore, principal: Principal, manifest: RunManifest): void;
+  checkBindings(state: MemoryStore, principal: Principal, manifest: RunManifest): boolean;
   readPermittedArtifact(
     scope: Scope,
     artifact: Readonly<OutputReceipt["artifact"]>,
@@ -76,7 +76,7 @@ export function createRunManifestRepository(
       const manifest = await verifyManifest(input);
       return transaction(async (state, access, principal) => {
         authorize(access, manifest.body.scope, "runs:write");
-        services.checkBindings(state, principal, manifest);
+        if (services.checkBindings(state, principal, manifest) !== true) throw new Error("run_binding_unavailable");
         if (!state.runManifests.some(row => row.id === manifest.manifestId)) {
           state.runManifests.push({
             id: manifest.manifestId, organizationId, projectId: manifest.body.scope.projectId,
@@ -94,7 +94,7 @@ export function createRunManifestRepository(
       return transaction(async (state, access, principal) => {
         const manifest = manifestFor(state, access, attempt.manifestId, "runs:write");
         const projectId = manifest.body.scope.projectId;
-        services.checkBindings(state, principal, manifest);
+        if (services.checkBindings(state, principal, manifest) !== true) throw new Error("run_binding_unavailable");
         if (state.runAttempts.some(row => row.id === scopedDomainId(projectId, attempt.id))) throw new Error("attempt_exists");
         if (attempt.parentAttemptId) {
           const parent = state.runAttempts.find(row => row.id === scopedDomainId(projectId, attempt.parentAttemptId!));
@@ -118,14 +118,14 @@ export function createRunManifestRepository(
       const receipt = immutable(OutputReceipt.parse(input));
       const manifest = await transaction(async (state, access, principal) => {
         const manifest = boundOutput(state, access, receipt);
-        services.checkBindings(state, principal, manifest);
+        if (services.checkBindings(state, principal, manifest) !== true) throw new Error("run_binding_unavailable");
         return manifest;
       });
       const bytes = await services.readPermittedArtifact(receipt.scope, receipt.artifact, receipt.artifact.bytes);
       await checkBytes(receipt, manifest, bytes);
       return transaction(async (state, access, principal) => {
         const current = boundOutput(state, access, receipt);
-        services.checkBindings(state, principal, current);
+        if (services.checkBindings(state, principal, current) !== true) throw new Error("run_binding_unavailable");
         state.runOutputs.push({
           id: scopedDomainId(receipt.scope.projectId, receipt.id), organizationId, projectId: receipt.scope.projectId, receipt,
           manifestId: receipt.manifestId, runId: receipt.runId, attemptId: scopedDomainId(receipt.scope.projectId, receipt.attemptId),
