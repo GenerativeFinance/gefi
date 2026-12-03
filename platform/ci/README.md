@@ -103,3 +103,21 @@ root alternatives, tagged IRR states and decimal-only rates. CI publishes only
 the manifests, evidence and receipt metadata in `summary.json`. Catalogue experiments and proof/privacy remain
 `not_run`. API migration and model-specific experiment acceptance have their
 own gates.
+
+The financial tier retains the 17 component receipts and adds a separate
+receipt for the complete Session 03 owner queue (39 components, 154 fresh
+full-observation replays). It checks the historical publication, execution SHA
+and retained fixture bytes and runs the current candidate's replay driver.
+Monetary units, missing values and unavailable outputs remain in their
+original observation bytes. The full GF-M experiments remain `not_run`.
+
+The financial tier verifies the delivered workbook and historical provenance.
+For a fresh independent spreadsheet run, use a clean checkout, the recorded
+LibreOffice executable, and a Node modules directory containing the spreadsheet
+builder. This optional command recalculates all ten input variants, checks the
+formula digest, and retains the recalculated files beside the JSON receipt.
+
+```sh
+python ci/financial_owner_evidence.py --out /tmp/owner-financial-run/receipt.json \
+  --soffice /path/to/soffice --node-modules /path/to/node_modules
+```
