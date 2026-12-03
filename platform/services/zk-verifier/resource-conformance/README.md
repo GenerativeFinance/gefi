@@ -15,11 +15,15 @@ Missing OS enforcement or native initialization fails startup. It never falls
 back to the older `research_loopback` in-process profile. The latter remains an
 explicit research capability without OS resource enforcement.
 
-Linux execution evidence is required before reporting these mechanisms as
-demonstrated. Local macOS checks establish compilation, existing genuine HTTP
-behavior and explicit rejection of the Linux-only capability; they do not
-establish a Linux memory or CPU limit. The focused Linux job retains actual
-results, including failures and exact source identities.
+Actual hosted Linux evidence is available: source186dc9b passed36resource cases
+in [run47105624424](https://github.com/GenerativeFinance/gefi/actions/runs/47105624424).
+Integrated recovery e6c9593 passed39resource cases plus10root executable/broker
+cases with0skips in [run47112335303](https://github.com/GenerativeFinance/gefi/actions/runs/47112335303).
+Artifact15723840423 retains exact runtime/source, public proof bytes and signals;
+all28retained hashes were independently checked. Earlier a9 failure/28partial
+cases and Mac's explicit unsupported-runtime exit2 remain historical outcomes.
+Local Mac compilation never counted as Linux enforcement. These results concern
+the supported public numeric relation, not private deployment or DP.
 
 ## Bounds and lifecycle
 
