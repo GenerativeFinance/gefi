@@ -5,6 +5,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 TARGETS = {
+    "purchase-allocation-stepup": (
+        "purchase_allocation_stepup",
+        "purchase_allocation_stepup",
+    ),
+    "merger-forecast": ("merger_forecast", "merger_forecast"),
+    "accretion-forecast": ("accretion_forecast", "accretion_dilution_forecast"),
+    "accretion-sensitivity": ("accretion_forecast", "accretion_dilution_sensitivity"),
     "monte-carlo": ("monte_carlo", "monte_carlo"),
     "vc-portfolio": ("vc_portfolio", "vc_portfolio"),
     "follow-on": ("follow_on", "follow_on"),
@@ -114,5 +121,5 @@ def replay():
             "inputUnchanged": True,
         }
     )
-    assert rows and len(TARGETS) == 32
+    assert rows and len(TARGETS) == 36
     return rows
