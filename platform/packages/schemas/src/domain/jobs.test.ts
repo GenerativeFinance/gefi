@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { JobCoordinator } from "./jobs";
+import { JobCoordinator, type JobState } from "./jobs";
+import example from "../../../../domain/examples/job-spec.v1.json";
 import { DOMAIN_VERSION } from "./common";
 import { admission, createdAt, manifestBody } from "./fixtures";
 const spec = { schemaVersion: DOMAIN_VERSION, id: "job-1", idempotencyKey: "request-1", scope: manifestBody.scope, runId: "run-1", manifestId: "a".repeat(64), ceilings: { ...manifestBody.ceilings, wallSeconds: 60 }, inputBytes: 5, maxInputBytes: 10, cpuSlots: 1, maxAttempts: 2, leaseSeconds: 5 };
@@ -38,4 +39,45 @@ it("requires a trusted committed output receipt to complete", async () => {
   const jobs = coordinator(); await jobs.admit(admission, spec, createdAt); const worker = jobs.reserve(admission, spec.id, createdAt);
   jobs.advance(admission, spec.id, worker.fence, "evaluating", later(1)); jobs.advance(admission, spec.id, worker.fence, "publishing", later(2));
   expect(() => jobs.advance(admission, spec.id, worker.fence, "completed", later(3), "receipt-1")).toThrow("output_not_committed");
+});
+
+it("recovers a retained lease after a coordinator is recreated", async () => {
+  const states = new Map<string, JobState>();
+  const create = () => new JobCoordinator({ cpuSlots: 1, memoryBytes: 2048, gpuCount: 0 }, () => false, states);
+  const first = create();
+  await Promise.all([first.admit(admission, example, createdAt), first.admit(admission, example, createdAt)]);
+  const lease = first.reserve(admission, example.id, createdAt);
+  const restarted = create();
+  expect(restarted.get(admission, example.id).events.map(({ stage }) => stage)).toEqual(["queued", "preparing"]);
+  expect(restarted.recover(admission, example.id, later(6)).stage).toBe("queued");
+  const retry = restarted.reserve(admission, example.id, later(6));
+  expect(retry.fence).toBeGreaterThan(lease.fence);
+  expect(() => first.advance(admission, example.id, lease.fence, "evaluating", later(7))).toThrow("stale_worker_lease");
+});
+
+it("commits one completion and preserves the accepted output across cancellation", async () => {
+  const jobs = coordinator(true);
+  await jobs.admit(admission, spec, createdAt);
+  const { fence } = jobs.reserve(admission, spec.id, createdAt);
+  jobs.advance(admission, spec.id, fence, "evaluating", later(1));
+  jobs.advance(admission, spec.id, fence, "publishing", later(2));
+  const done = jobs.advance(admission, spec.id, fence, "completed", later(3), "receipt-1");
+  expect(done.outputReceiptId).toBe("receipt-1");
+  expect(() => jobs.advance(admission, spec.id, fence, "completed", later(3), "receipt-2")).toThrow("stale_worker_lease");
+  expect(jobs.cancel(admission, spec.id, later(4))).toEqual(done);
+});
+
+it("rejects completion when cancellation wins during receipt lookup", async () => {
+  const jobs: JobCoordinator = new JobCoordinator({ cpuSlots: 1, memoryBytes: 2048, gpuCount: 0 }, () => {
+    jobs.cancel(admission, spec.id, later(3));
+    return true;
+  });
+  await jobs.admit(admission, spec, createdAt);
+  const { fence } = jobs.reserve(admission, spec.id, createdAt);
+  jobs.advance(admission, spec.id, fence, "evaluating", later(1));
+  jobs.advance(admission, spec.id, fence, "publishing", later(2));
+  expect(() => jobs.advance(admission, spec.id, fence, "completed", later(3), "receipt-1")).toThrow("job_changed_during_completion");
+  const canceled = jobs.cancel(admission, spec.id, later(4));
+  expect(canceled.outputReceiptId).toBeNull();
+  expect(canceled.events.filter(({ stage }) => stage === "cancel_requested")).toHaveLength(1);
 });
