@@ -19,12 +19,16 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "ci-results"
+POSTGRES_SUITES = {
+    "postgres-persistence": "src/repository.test.ts",
+    "postgres-restore": "src/restore.test.ts",
+}
 
 
-def execute(command, cwd=ROOT, timeout=600):
+def execute(command, cwd=ROOT, timeout=600, env=None):
     try:
         result = subprocess.run(command, cwd=cwd, text=True, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, timeout=timeout)
+                                stderr=subprocess.STDOUT, timeout=timeout, env=env)
         print(result.stdout, end="", flush=True)
         return result.returncode, result.stdout
     except FileNotFoundError:
@@ -38,7 +42,7 @@ def counts(total, passed, failed=0, skipped=0):
 
 
 def valid_counts(value):
-    return (all(type(value.get(k)) is int and value[k] >= 0 for k in ("collected", "passed", "failed", "skipped"))
+    return (isinstance(value, dict) and all(type(value.get(k)) is int and value[k] >= 0 for k in ("collected", "passed", "failed", "skipped"))
             and value["collected"] == value["passed"] + value["failed"] + value["skipped"]
             and value["collected"] > 0 and value["passed"] > 0 and value["failed"] == 0
             and value["skipped"] == 0)
@@ -103,6 +107,29 @@ def command_check(name, command, cwd=ROOT):
     return {"name": name, "status": "blocked" if code == 127 else ("passed" if code == 0 else "failed"), "exit_code": code, "counts": None}
 
 
+def vitest_report(path):
+    try:
+        raw = json.loads(path.read_text())
+        value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"],
+                       raw["numPendingTests"] + raw.get("numTodoTests", 0))
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}, counts(0, 0)
+    return raw, value
+
+
+def postgres_checks():
+    with tempfile.TemporaryDirectory(prefix="gefi-postgres-") as directory:
+        env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
+        code, _ = execute(["bash", "scripts/test-persistence.sh"], env=env, timeout=600)
+        checks = []
+        for name, suite in POSTGRES_SUITES.items():
+            raw, value = vitest_report(Path(directory) / f"{name}.json")
+            passed = test_status(code, value) == "passed" and named_gate_passed(raw, suite)
+            checks.append({"name": name, "status": "passed" if passed else "failed",
+                           "exit_code": code, "counts": value})
+    return checks
+
+
 def typescript():
     checks = []
     # Do not invoke workspace placeholder test scripts. Each suite must collect.
@@ -111,14 +138,11 @@ def typescript():
             output = Path(directory) / "result.json"
             command = ["pnpm", "--filter", f"@gefi/{package}", "exec", "vitest", "run", "--reporter=json", f"--outputFile={output}"]
             if package == "api": command += ["--exclude", "src/zk-verifier.integration.test.ts"]
+            if package == "db":
+                for suite in POSTGRES_SUITES.values():
+                    command += ["--exclude", suite]
             code, _ = execute(command)
-            value = counts(0, 0)
-            raw = {}
-            try:
-                raw = json.loads(output.read_text())
-                value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"], raw["numPendingTests"] + raw.get("numTodoTests", 0))
-            except (OSError, ValueError, KeyError):
-                pass
+            raw, value = vitest_report(output)
             checks.append({"name": f"typescript-{package}", "status": test_status(code, value), "exit_code": code, "counts": value})
             if package in ("api", "schemas"):
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
@@ -128,6 +152,7 @@ def typescript():
     value = node_test_counts(output, "fixtures.test.mjs")
     checks.append({"name": "web-fixture-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
                    "scope": "UI fixture consistency only; not financial model experiment evidence"})
+    checks.extend(postgres_checks())
     checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
                command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
                command_check("platform-build", ["pnpm", "build"])]
@@ -138,14 +163,24 @@ def python_tests():
     sys.path.insert(0, str(ROOT / "ci"))
     sys.path.insert(0, str(ROOT / "services/contracts"))
     sys.path.insert(0, str(ROOT / "evaluation"))
-    suite = unittest.TestSuite([unittest.defaultTestLoader.discover(str(ROOT / "ci/tests")), unittest.defaultTestLoader.discover(str(ROOT / "services/contracts/tests"), top_level_dir=str(ROOT / "services/contracts/tests")), unittest.defaultTestLoader.discover(str(ROOT / "evaluation/tests"), top_level_dir=str(ROOT / "evaluation/tests"))])
-    federation = ROOT / "services/fl-coordinator"
-    suite.addTests(unittest.defaultTestLoader.discover(str(federation), pattern="test_simulation_boundary.py", top_level_dir=str(federation)))
-    result = unittest.TextTestRunner(verbosity=2).run(suite)
-    failures = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
-    skipped = len(result.skipped) + len(result.expectedFailures)
-    value = counts(result.testsRun, result.testsRun - failures - skipped, failures, skipped)
-    return write_report("python", [{"name": "python-contract-and-runner-tests", "status": test_status(0 if result.wasSuccessful() else 1, value), "counts": value}])
+    groups = (
+        ("python-ci-tests", ROOT / "ci/tests", "test_*.py"),
+        ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
+        ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
+        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py"),
+    )
+    checks = []
+    for name, folder, pattern in groups:
+        if not folder.is_dir():
+            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0)})
+            continue
+        suite = unittest.TestLoader().discover(str(folder), pattern=pattern, top_level_dir=str(folder))
+        result = unittest.TextTestRunner(verbosity=2).run(suite)
+        failures = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
+        skipped = len(result.skipped) + len(result.expectedFailures)
+        value = counts(result.testsRun, result.testsRun - failures - skipped, failures, skipped)
+        checks.append({"name": name, "status": test_status(0 if result.wasSuccessful() else 1, value), "counts": value})
+    return write_report("python", checks)
 
 
 def rust():
@@ -171,7 +206,7 @@ def contracts():
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    env = {**os.environ, "ZK_VERIFIER_BIND": f"127.0.0.1:{port}"}
+    env = {**os.environ, "GEFI_MODE": "demo", "ZK_VERIFIER_BIND": f"127.0.0.1:{port}"}
     with tempfile.TemporaryFile() as log:
         process = subprocess.Popen([str(ROOT / "services/zk-verifier/target/debug/gefi-zk-verifier")], env=env, stdout=log, stderr=log)
         try:

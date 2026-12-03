@@ -1,23 +1,30 @@
+import { FinancialJourney } from "@/components/m8/financial-journey";
+export const metadata = {"title": "Scenario Studio \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 
 // Design source: M8 canvas · D05-Scenario
-export default function ScenarioStudioPage() {
+export default async function ScenarioStudioPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
+  const params=await searchParams;
+  const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : undefined;
   return (
-    <Shell active="scenario" crumbs={["Atlas Runway Plan", "Models", "Scenario Studio"]} mobileActions={[{"label": "Table view", "primary": false, "href": null}, {"label": "New scenario", "primary": true, "href": null}]}>
+    <Shell project="Atlas Runway Plan" active="scenario" crumbs={["Atlas Runway Plan", "Models", "Scenario Studio"]} mobileActions={[{"label": "Table view", "primary": false, "href": null}, {"label": "New scenario", "primary": true, "href": null}]}>
 <div className="ph">
 <div><h1>Scenario Studio</h1><p>Compare changed-assumption calculations and generated scenario distributions — each labelled for what it is. Scenarios are illustrative, not forecasts or advice.</p></div>
-<div className="acts"><span className="chip sim">Saved for this session only</span><button className="btn p" type="button">New scenario</button></div>
+<div className="acts"><span className="chip sim">Saved for this session only</span><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">New scenario</button></div>
 </div>
-<div className="seg" role="tablist" aria-label="Scenario type"><a className="on" href="#calc" role="tab" aria-selected={true}>Calculated · MDL-0007</a><a href="#gen" role="tab" aria-selected={false}>Generated · MDL-0015</a><a href="#syn" role="tab" aria-selected={false}>Synthetic data</a></div>
 
+<FinancialJourney view="scenarios" runId={value("run")} modelId={value("model")} source={value("source")} />
+<details className="card col"><summary>Original static M8 reference example · not the selected run</summary>
+<nav className="seg" aria-label="Scenario reference examples"><a href="#calc">Calculated · MDL-0007</a><a href="#gen">Generated · MDL-0015</a><a href="#syn">Synthetic data</a></nav>
+<p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <section className="card" id="calc" aria-labelledby="h-c">
 <div className="ch"><h3 id="h-c">Baseline vs downside · cash balance (USD)</h3><div className="row"><span className="chip inf">Deterministic</span><span className="chip sim">Simulated engine</span><span className="tag">ASM-0007 v4</span></div></div>
 <div className="split">
 <div className="wide">
 <svg viewBox="0 0 640 240" width="100%" role="img" aria-label="Cash balance, baseline vs downside, Jan 2027 to Dec 2028. Baseline ends at 1.20 million dollars; downside crosses zero in August 2028 and ends at minus 1.45 million." style={{display: "block"}}><line x1="60" x2="628" y1="210.0" y2="210.0" stroke="#262C45" strokeDasharray="3 4"/><text x="52" y="214.0" textAnchor="end" fontSize="10" fill="#8890AC" fontFamily="JetBrains Mono">-2M</text><line x1="60" x2="628" y1="161.0" y2="161.0" stroke="#262C45" strokeDasharray="0"/><text x="52" y="165.0" textAnchor="end" fontSize="10" fill="#8890AC" fontFamily="JetBrains Mono">0M</text><line x1="60" x2="628" y1="112.0" y2="112.0" stroke="#262C45" strokeDasharray="3 4"/><text x="52" y="116.0" textAnchor="end" fontSize="10" fill="#8890AC" fontFamily="JetBrains Mono">2M</text><line x1="60" x2="628" y1="63.0" y2="63.0" stroke="#262C45" strokeDasharray="3 4"/><text x="52" y="67.0" textAnchor="end" fontSize="10" fill="#8890AC" fontFamily="JetBrains Mono">4M</text><line x1="60" x2="628" y1="14.0" y2="14.0" stroke="#262C45" strokeDasharray="3 4"/><text x="52" y="18.0" textAnchor="end" fontSize="10" fill="#8890AC" fontFamily="JetBrains Mono">6M</text><text x="60.0" y="230" textAnchor="middle" fontSize="10" fill="#8890AC" fontFamily="JetBrains Mono">Jan 27</text><text x="183.5" y="230" textAnchor="middle" fontSize="10" fill="#8890AC" fontFamily="JetBrains Mono">Jun 27</text><text x="331.7" y="230" textAnchor="middle" fontSize="10" fill="#8890AC" fontFamily="JetBrains Mono">Dec 27</text><text x="479.8" y="230" textAnchor="middle" fontSize="10" fill="#8890AC" fontFamily="JetBrains Mono">Jun 28</text><text x="628.0" y="230" textAnchor="end" fontSize="10" fill="#8890AC" fontFamily="JetBrains Mono">Dec 28</text><path d="M60.0,35.3 L84.7,41.9 L109.4,48.3 L134.1,54.6 L158.8,60.8 L183.5,66.8 L208.2,72.7 L232.9,78.5 L257.6,84.0 L282.3,89.4 L307.0,94.5 L331.7,99.4 L356.3,104.1 L381.0,108.5 L405.7,112.5 L430.4,116.3 L455.1,119.7 L479.8,122.8 L504.5,125.5 L529.2,127.7 L553.9,129.5 L578.6,130.7 L603.3,131.5 L628.0,131.7" fill="none" stroke="#B3AAFF" strokeWidth="2.2"/><path d="M60.0,35.3 L84.7,42.0 L109.4,48.7 L134.1,55.4 L158.8,62.2 L183.5,69.0 L208.2,75.8 L232.9,82.6 L257.6,89.5 L282.3,96.5 L307.0,103.4 L331.7,110.4 L356.3,117.4 L381.0,124.5 L405.7,131.5 L430.4,138.6 L455.1,145.8 L479.8,152.9 L504.5,160.1 L529.2,167.3 L553.9,174.6 L578.6,181.8 L603.3,189.1 L628.0,196.4" fill="none" stroke="#FBBF24" strokeWidth="2.2" strokeDasharray="6 4"/><circle cx="529.2" cy="167.3" r="4" fill="#F87171"/><text x="523.2" y="185.3" fontSize="10" fill="#F87171" textAnchor="end" fontFamily="Inter">cash-out Aug 2028</text></svg>
-<div className="row xs" style={{gap: "16px"}}><span className="row"><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="#B3AAFF" strokeWidth="2.5"/></svg>Baseline · RUN-2291 · growth 6.0%</span><span className="row"><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="#FBBF24" strokeWidth="2.5" strokeDasharray="5 3"/></svg>Downside (user-defined) · RUN-2292 · growth 2.0%</span><a href="#" className="sp" style={{textAlign: "right"}}>View as table</a></div>
+<div className="row xs" style={{gap: "16px"}}><span className="row"><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="#B3AAFF" strokeWidth="2.5"/></svg>Baseline · RUN-2291 · growth 6.0%</span><span className="row"><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="#FBBF24" strokeWidth="2.5" strokeDasharray="5 3"/></svg>Downside (user-defined) · RUN-2292 · growth 2.0%</span><span  className="sp" style={{textAlign: "right"}} aria-disabled="true" title="Prototype only — this interaction is not connected">View as table</span></div>
 </div>
 <div className="nar" style={{flexBasis: "440px"}}>
 <div className="tw"><table className="tbl sm"><thead><tr><th>Output</th><th className="r">Baseline</th><th className="r">Downside</th><th className="r">Δ</th></tr></thead><tbody>
@@ -27,7 +34,7 @@ export default function ScenarioStudioPage() {
 <tr><td>Revenue, Dec 2028</td><td className="r num">687,555</td><td className="r num">283,842</td><td className="r num bad-t">−403,713</td></tr>
 </tbody></table></div>
 <p className="xs mu2">Only A-03 differs. Δ = downside − baseline. “24+”: cash stays positive through the horizon.</p>
-<div className="card" style={{background: "#0B0E1A"}}><div className="row"><span className="chip ok"><Icon name="doc" size={11} />Grounded</span><span className="tag">EXP-0031</span><span className="chip sim">Simulated narrative</span></div><p className="sm" style={{marginTop: "8px"}}>Lowering growth from 6.0% to 2.0% <span className="tag">A-03</span> moves cash-out to Aug 2028 <span className="tag">RUN-2292</span>; baseline keeps $1,196,313 at Dec 2028 <span className="tag">RUN-2291</span>.</p><a className="btn s" href="#" style={{marginTop: "8px"}}>Edit explanation · history 2</a></div>
+<div className="card" style={{background: "#0B0E1A"}}><div className="row"><span className="chip ok"><Icon name="doc" size={11} />Grounded</span><span className="tag">EXP-0031</span><span className="chip sim">Simulated narrative</span></div><p className="sm" style={{marginTop: "8px"}}>Lowering growth from 6.0% to 2.0% <span className="tag">A-03</span> moves cash-out to Aug 2028 <span className="tag">RUN-2292</span>; baseline keeps $1,196,313 at Dec 2028 <span className="tag">RUN-2291</span>.</p><span className="btn s"  style={{marginTop: "8px"}} aria-disabled="true" title="Prototype only — this interaction is not connected">Edit explanation · history 2</span></div>
 </div>
 </div>
 </section>
@@ -85,11 +92,12 @@ export default function ScenarioStudioPage() {
 <div className="st err"><span className="chip bad">Invalid configuration</span><h4>Sample count 50,000 exceeds limit</h4><p>Simulated runtime allows ≤ 5,000 paths.</p></div>
 <div className="st"><span className="chip">No eligible data</span><h4>No dataset permits generative training</h4><Link className="btn s" href="/data">Check data rights</Link></div>
 <div className="st warn"><span className="chip wa">Stale input</span><h4>A-02 changed after SCN-0077</h4><p>Re-run to use $180,000 from ASM-0007 v4.</p></div>
-<div className="st"><span className="chip inf">Running</span><div className="bar"><i style={{width: "42%"}}></i></div><p>420 / 1,000 paths · simulated · <a href="#">Cancel</a></p></div>
+<div className="st"><span className="chip inf">Running</span><div className="bar"><i style={{width: "42%"}}></i></div><p>420 / 1,000 paths · simulated · <span  aria-disabled="true" title="Prototype only — this interaction is not connected">Cancel</span></p></div>
 <div className="st err"><span className="chip bad">Incomplete output</span><h4>612 of 1,000 paths returned</h4><p>Quantiles hidden until complete or you accept a partial run.</p></div>
 </section>
 </div>
 
+</details>
     </Shell>
   );
 }

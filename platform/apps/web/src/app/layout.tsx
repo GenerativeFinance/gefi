@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "GeFi Platform",
   description:
-    "AI financial models — federated, differentially private, and verifiably aggregated.",
+    "Financial model workspace with explicit calculation, research and evidence capabilities.",
 };
 
 export default function RootLayout({

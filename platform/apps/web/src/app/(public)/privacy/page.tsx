@@ -1,32 +1,10 @@
-import { PUBLIC_PRIVACY_CLAIM } from "@gefi/schemas";
+import Link from "next/link";
 
 export default function PrivacyPage() {
-  return (
-    <div className="prose prose-invert max-w-3xl space-y-6">
-      <h1 className="text-3xl font-semibold text-white">Privacy architecture</h1>
-      <p className="text-slate-300">{PUBLIC_PRIVACY_CLAIM}</p>
-      <h2 className="text-xl text-white">Layers</h2>
-      <ul className="list-disc space-y-2 pl-5 text-slate-300">
-        <li>
-          <strong>Data locality</strong> — raw financial data never leaves the participant
-          environment.
-        </li>
-        <li>
-          <strong>Secure aggregation</strong> — coordinator sees only the aggregate of masked
-          updates.
-        </li>
-        <li>
-          <strong>Differential privacy</strong> — clip, noise, and tracked (ε,δ) budgets.
-        </li>
-        <li>
-          <strong>Zero-knowledge proofs</strong> — verify protocol compliance, not secrecy of
-          data.
-        </li>
-      </ul>
-      <p className="text-sm text-slate-500">
-        See <code>platform/docs/threat-model.md</code> and <code>platform/docs/protocol.md</code>{" "}
-        for formal assumptions.
-      </p>
-    </div>
-  );
+  return <article className="max-w-3xl space-y-5">
+    <h1 className="text-3xl font-semibold">Privacy and proof scope</h1>
+    <p>The workspace describes dataset locations, allowed uses, participant readiness and evidence separately. Its federation preview uses demo metadata.</p>
+    <p>A privacy budget needs an identified mechanism and release. Secure aggregation needs a supported protocol and participant configuration. A scalar FZKML proof covers only its stated relation and inputs.</p>
+    <Link className="text-cyan-300 underline" href="/evidence">Inspect evidence and capability limits</Link>
+  </article>;
 }

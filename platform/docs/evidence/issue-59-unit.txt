@@ -1,0 +1,49 @@
+
+> gefi-platform@ test /workspace/gefi-s01-59/platform
+> pnpm -r run test
+
+Scope: 8 of 9 workspace projects
+packages/crypto-types test$ echo ok
+packages/db test$ vitest run --passWithNoTests
+packages/schemas test$ vitest run --passWithNoTests
+packages/crypto-types test: ok
+packages/crypto-types test: Done
+packages/schemas test:  RUN  v4.1.12 /workspace/gefi-s01-59/platform/packages/schemas
+packages/db test:  RUN  v4.1.12 /workspace/gefi-s01-59/platform/packages/db
+packages/schemas test:  Test Files  2 passed (2)
+packages/schemas test:       Tests  130 passed (130)
+packages/schemas test:    Start at  01:25:53
+packages/schemas test:    Duration  523ms (transform 270ms, setup 0ms, import 530ms, tests 92ms, environment 1ms)
+packages/schemas test: Done
+packages/db test:  Test Files  1 passed | 1 skipped (2)
+packages/db test:       Tests  2 passed | 4 skipped (6)
+packages/db test:    Start at  01:25:53
+packages/db test:    Duration  907ms (transform 176ms, setup 0ms, import 1.43s, tests 6ms, environment 7ms)
+packages/db test: Done
+apps/web test$ echo "no web unit tests yet"
+packages/audit-events test$ echo ok
+packages/calc test$ vitest run
+apps/web test: no web unit tests yet
+apps/web test: Done
+packages/audit-events test: ok
+packages/audit-events test: Done
+packages/calc test:  RUN  v4.1.12 /workspace/gefi-s01-59/platform/packages/calc
+packages/calc test:  Test Files  1 passed (1)
+packages/calc test:       Tests  2 passed (2)
+packages/calc test:    Start at  01:25:54
+packages/calc test:    Duration  188ms (transform 44ms, setup 0ms, import 62ms, tests 4ms, environment 0ms)
+packages/calc test: Done
+packages/ai-tools test$ vitest run
+packages/ai-tools test:  RUN  v4.1.12 /workspace/gefi-s01-59/platform/packages/ai-tools
+packages/ai-tools test:  Test Files  1 passed (1)
+packages/ai-tools test:       Tests  2 passed (2)
+packages/ai-tools test:    Start at  01:25:55
+packages/ai-tools test:    Duration  267ms (transform 56ms, setup 0ms, import 119ms, tests 12ms, environment 0ms)
+packages/ai-tools test: Done
+apps/api test$ vitest run
+apps/api test:  RUN  v4.1.12 /workspace/gefi-s01-59/platform/apps/api
+apps/api test:  Test Files  6 passed | 1 skipped (7)
+apps/api test:       Tests  25 passed | 1 skipped (26)
+apps/api test:    Start at  01:25:55
+apps/api test:    Duration  1.92s (transform 556ms, setup 0ms, import 3.96s, tests 223ms, environment 1ms)
+apps/api test: Done
