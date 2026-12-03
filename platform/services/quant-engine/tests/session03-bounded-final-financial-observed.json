@@ -1,0 +1,81 @@
+{
+  "sourceRevision": "6668334abb2808c2846c3ce9d4465e03028db6ec",
+  "status": "passed",
+  "command": "PATH=<Node24-and-pnpm10-wrapper> GEFI_PYTHON=/Users/guillaumelauzier/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 pnpm --filter @gefi/api exec tsx ../../ci/financial-conformance.mts /private/tmp/s03-311-666-financial",
+  "workingDirectory": "platform",
+  "suites": {
+    "typescript": {
+      "collected": 43,
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0
+    },
+    "python": {
+      "collected": 217,
+      "passed": 217,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "financialComponentReceipts": 17,
+  "boundedProfiles": {
+    "portfolio-2026-12-03": 10,
+    "risk-parity-scaled-2026-12-03": 10,
+    "liquidity-2026-12-03": 10,
+    "reserving-gap-2026-12-03": 11
+  },
+  "boundedMatchedComparisons": 67,
+  "originalReplay": {
+    "observations": 154,
+    "components": 39
+  },
+  "extendedReplay": {
+    "observations": 194,
+    "components": 44
+  },
+  "sourceDigest": "df6aba609a67dc72e55ccda68e16ca8aed5ebd98a8cdffef35cf73d303a5cdfe",
+  "environmentDigest": "8784c2daeeec4e1b464c20e69d8ef74b8ad16c64200a64b4158be5485c604f3f",
+  "runtime": {
+    "node": "v24.22.3",
+    "pnpm": "10.33.3",
+    "python": "Python 3.12.16",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "artifacts": {
+    "summary.json": "59fa521be17858a2713042d64e494b8273a9401d13ccc0e122ec983bd2eea35b",
+    "owner-model-study-vc-portfolio-owner-reference.json": "abb62d5efcc63c57576413a6432ff0fca4e1ab11ce039ec2ce578ae5c4572c88",
+    "project-finance.json": "05c2018b1990d3234a420a14417d0d5695527907552daa2b2efb9d495bbcf5ef",
+    "owner-model-study-reserving-gap-2026-12-03.json": "32a41cc73cbab28677d1bb6af596bb8992a8f13033d863739f79c1f028d4081f",
+    "working-capital.json": "0b2b831c7be0d686ecd5cabc80d73493ec886f3f393130c1fc6f7b06fc4cf846",
+    "owner-model-study-cash-owner-reference.json": "c4076c8de950dd84c55d64ebcb6b9f18143cdc408d06bc686fbfb523d1319c81",
+    "fund-performance-sparse-irr.json": "f56db152c18eba0067d1e4343147fa5594803fe17ddeb08eae28aac78851c6b3",
+    "owner-model-study-liquidity-2026-12-03.json": "a741ca8a6b2d1e771626114d693b97dc36710ec094d4253454c12565d106f929",
+    "startup.json": "878ed8c7fced886d80a253336a944682cc16e2254655cd4d07b669b3979b52eb",
+    "owner-model-reference.json": "2336cd8a9737623d5129b179d8b1e6c9160760d0f1ad5a1df14f119e0e7d0c35",
+    "fund-performance.json": "a44e46ef9bcf3700e852802397afab5b3477534a551a20269b6a223d0ebdb2ed",
+    "vitest.json": "7ddc1ca5513d1dd1ee9ce829b438a6bee720ff4de5a45d8b0f4fa10426301c08",
+    "runway.json": "3cb766fbb7a9bb7a4818bfd456cbf9ee9a8cadf70b7e153b6604c06c0b9a7511",
+    "receipt-status-projection.json": "c121365aedb1a52d509aa8ea9a37b9ac3eb9d1fbbb46143e8a6e13f9cf311f2a",
+    "capital-budgeting.json": "70b7c4047158c14d079ffdec211722f5ee617ce7a393c3c8d00d4b04279bc10b",
+    "fund-cash.json": "7bd29d978c388797aebeb90dbc4d8ea7241b4651595bdc257934c0cbee4cd7d7",
+    "debt.json": "e33c67c7a3c094c97035a0cc52de44b46e4523f2eb62daffc7be6a4444705d27",
+    "owner-queue.json": "0b4aa6df4f410fb1cc8e74816be5a46eeecd5d5478e5847d07edd4b9161361c7",
+    "owner-model-study-portfolio-2026-12-03.json": "18f480578ab5db2da96e3552bb002fa197901a66c15a7c6df282ba1ff114e47a",
+    "lease-buy.json": "74ce7925a57b2a210fd9b1f1a76c94cccf84127a89fe58703269a9e1ee8b5722",
+    "owner-model-study-risk-parity-scaled-2026-12-03.json": "f10bea4da36531ece259e2a7ccfbaf516574a5a59a4fc33d92570e085aca4b5a",
+    "execution.log": "189ce3e99e5dae5eecb0de6349379ca260e8b368deb248e502155687f3c2ac52",
+    "waterfall.json": "724f28d1d16be49aaba9e72283b21ca34c755d3717dc0b3e0ba3cb94ae1004c5",
+    "re-underwriting.json": "5c3c6a90951a0e5158020c6b13eff16cabf7048cfc527527830123813029274a",
+    "owner-queue-extended-2026-12-03.json": "e41e35c4f93cdf171e51edf3b54864244c5612c53df4d066420df9a1e67e93aa",
+    "cap-table.json": "f6ea41bc789d219d831571e688dad5a2c6f10a892b294d122172bf87f3ae17e7",
+    "vc-valuation.json": "f4346580b4c849c2f37892683048d9b307e9239790e2ea31d1117cc8e5d7d81b",
+    "cashflow.json": "eda297fec48ae3d3a9b3b5bc2c55411638e64a1612385b34a4a15d1990965863",
+    "financed-startup.json": "085e22dc4bf866dd316dd8f113e09f7818df650ab1f2a4ec573b44d75789c779",
+    "conversion.json": "b7230d49e2d3627d2ef4a1873d57123facd5a3166c3de07409aef630fda857be"
+  },
+  "hostedStatus": "New6668334 owner CI changes pending; previous8977 hosted checkpoint16success/4skips was green.",
+  "experimentStatus": "not_run",
+  "freshSpreadsheetExecution": "not_run",
+  "excelExecution": "not_run"
+}

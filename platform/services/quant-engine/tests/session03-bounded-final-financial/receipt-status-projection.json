@@ -1,0 +1,4413 @@
+{
+  "schemaVersion": "gefi.domain.v1",
+  "projection": "numerical-receipt-status-v1",
+  "sourceRevision": "6668334abb2808c2846c3ce9d4465e03028db6ec",
+  "implementationScope": "partial_numerical_conformance",
+  "models": [
+    {
+      "definitionId": "model-macro-nowcast",
+      "experimentId": "GF-M01",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-portfolio-optimiser",
+      "experimentId": "GF-M02",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-sentiment-from-filings",
+      "experimentId": "GF-M03",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-yield-curve-forecaster",
+      "experimentId": "GF-M04",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-commodities-flow-nowcast",
+      "experimentId": "GF-M05",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-credit-oracle",
+      "experimentId": "GF-M06",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-liquidity-stress-engine",
+      "experimentId": "GF-M07",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-mortgage-default-prepay",
+      "experimentId": "GF-M08",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-vendor-risk-aiops",
+      "experimentId": "GF-M09",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-fraud-graph",
+      "experimentId": "GF-M10",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-transaction-monitoring-explainer",
+      "experimentId": "GF-M11",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-claim-fraud-vision",
+      "experimentId": "GF-M12",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-trade-finance-doc-ai",
+      "experimentId": "GF-M13",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-cross-border-payment-router",
+      "experimentId": "GF-M14",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-kyb-graph",
+      "experimentId": "GF-M15",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-tax-residency-classifier",
+      "experimentId": "GF-M16",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-regulatory-change-summariser",
+      "experimentId": "GF-M17",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-esg-materiality-scorer",
+      "experimentId": "GF-M18",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-liquidation-valuation",
+      "experimentId": "GF-M19",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-real-options-valuation",
+      "experimentId": "GF-M20",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-merger-model",
+      "experimentId": "GF-M21",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-accretion-dilution",
+      "experimentId": "GF-M22",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-lbo-model",
+      "experimentId": "GF-M23",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-mbo-model",
+      "experimentId": "GF-M24",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-spin-off-model",
+      "experimentId": "GF-M25",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-carve-out-model",
+      "experimentId": "GF-M26",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-recapitalization-model",
+      "experimentId": "GF-M27",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-purchase-price-allocation",
+      "experimentId": "GF-M28",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-growth-equity-model",
+      "experimentId": "GF-M29",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-ipo-model",
+      "experimentId": "GF-M30",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-startup-financial-model",
+      "experimentId": "GF-M31",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-vc-method-valuation",
+      "experimentId": "GF-M32",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-vc-portfolio-tracker",
+      "experimentId": "GF-M33",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-cap-table-manager",
+      "experimentId": "GF-M34",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-waterfall-distribution",
+      "experimentId": "GF-M35",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-safe-note-conversion",
+      "experimentId": "GF-M36",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-follow-on-advisor",
+      "experimentId": "GF-M37",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-startup-runway-tracker",
+      "experimentId": "GF-M38",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-fund-cash-flow-modeler",
+      "experimentId": "GF-M39",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-fund-performance-engine",
+      "experimentId": "GF-M40",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-capital-budgeting-engine",
+      "experimentId": "GF-M41",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-project-finance-modeler",
+      "experimentId": "GF-M42",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-infrastructure-investment-modeler",
+      "experimentId": "GF-M43",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-renewable-project-modeler",
+      "experimentId": "GF-M44",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-re-development-modeler",
+      "experimentId": "GF-M45",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-re-acquisition-underwriter",
+      "experimentId": "GF-M46",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-lease-vs-buy-analyzer",
+      "experimentId": "GF-M47",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-debt-schedule-engine",
+      "experimentId": "GF-M48",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-working-capital-forecaster",
+      "experimentId": "GF-M49",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-securitization-modeler",
+      "experimentId": "GF-M50",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-trend-following-engine",
+      "experimentId": "GF-M51",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-cross-sectional-mean-reversion",
+      "experimentId": "GF-M52",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-breakout-signal-engine",
+      "experimentId": "GF-M53",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-reversal-detector",
+      "experimentId": "GF-M54",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-global-macro-signal-engine",
+      "experimentId": "GF-M55",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-carry-trade-optimizer",
+      "experimentId": "GF-M56",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-statistical-arbitrage-engine",
+      "experimentId": "GF-M57",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-pairs-trading-engine",
+      "experimentId": "GF-M58",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-convertible-arbitrage-modeler",
+      "experimentId": "GF-M59",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-fixed-income-arbitrage-engine",
+      "experimentId": "GF-M60",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-merger-arbitrage-tracker",
+      "experimentId": "GF-M61",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-fx-triangular-arbitrage-scanner",
+      "experimentId": "GF-M62",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-calendar-spread-optimizer",
+      "experimentId": "GF-M63",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-options-vol-arb-engine",
+      "experimentId": "GF-M64",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-market-making-engine",
+      "experimentId": "GF-M65",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-hft-signal-research-engine",
+      "experimentId": "GF-M66",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-multifactor-ranking-engine",
+      "experimentId": "GF-M67",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-momentum-factor-screener",
+      "experimentId": "GF-M68",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-value-low-vol-screener",
+      "experimentId": "GF-M69",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-risk-parity-allocator",
+      "experimentId": "GF-M70",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-gradient-boosted-alpha-engine",
+      "experimentId": "GF-M71",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-transformer-sentiment-alpha",
+      "experimentId": "GF-M72",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-rl-execution-agent",
+      "experimentId": "GF-M73",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-alt-data-alpha-scanner",
+      "experimentId": "GF-M74",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-strategy-construction-engine",
+      "experimentId": "GF-M75",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-gefi-copilot",
+      "experimentId": "GF-M76",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-ic-credit-memo-generator",
+      "experimentId": "GF-M77",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-board-lp-report-generator",
+      "experimentId": "GF-M78",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-scenario-narrative-engine",
+      "experimentId": "GF-M79",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-disclosure-drafter",
+      "experimentId": "GF-M80",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-cecl-ifrs9-ecl-engine",
+      "experimentId": "GF-M81",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-irrbb-alm-modeler",
+      "experimentId": "GF-M82",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-deposit-behavior-model",
+      "experimentId": "GF-M83",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-basel-rwa-capital-calculator",
+      "experimentId": "GF-M84",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-wallet-risk-scorer",
+      "experimentId": "GF-M85",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-stablecoin-depeg-monitor",
+      "experimentId": "GF-M86",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-defi-protocol-risk-scorer",
+      "experimentId": "GF-M87",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-monte-carlo-simulation-service",
+      "experimentId": "GF-M88",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-volatility-surface-service",
+      "experimentId": "GF-M89",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-lp-treasury-cash-management",
+      "experimentId": "GF-M90",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-underwriting-pricing-engine",
+      "experimentId": "GF-M91",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    },
+    {
+      "definitionId": "model-reserving-engine",
+      "experimentId": "GF-M92",
+      "catalogueAvailability": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "declaredCapabilities": [],
+      "unavailableCapabilities": [
+        {
+          "capability": "deterministic",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "prediction",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "generative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "narrative",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "federation",
+          "reason": "model_not_implemented"
+        },
+        {
+          "capability": "genuine_proof",
+          "reason": "model_not_implemented"
+        }
+      ],
+      "execution": {
+        "status": "not_assessed",
+        "reason": "requires_current_authorized_capability_evidence"
+      }
+    }
+  ],
+  "studies": [
+    {
+      "modelDefinitionId": null,
+      "catalogueExperimentId": null,
+      "componentId": "cashflow",
+      "studyId": "numerical-conformance-cashflow",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-cashflow-attempt",
+      "parentAttemptId": null,
+      "manifestId": "eaec0fdb1afc43950b89c007cf2a1cb595a148137ac33f6c3a8e825b77f92b7d",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 15,
+          "unit": "cases",
+          "denominator": 15,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "eda297fec48ae3d3a9b3b5bc2c55411638e64a1612385b34a4a15d1990965863",
+          "bytes": 84549
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-startup-runway-tracker",
+      "catalogueExperimentId": "GF-M38",
+      "componentId": "runway",
+      "studyId": "numerical-conformance-runway",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-runway-attempt",
+      "parentAttemptId": null,
+      "manifestId": "6cccef01194306274e558906b77a96d1d4cc4fcccd133ffca3df264edeb30b59",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 10,
+          "unit": "cases",
+          "denominator": 10,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "3cb766fbb7a9bb7a4818bfd456cbf9ee9a8cadf70b7e153b6604c06c0b9a7511",
+          "bytes": 74285
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-working-capital-forecaster",
+      "catalogueExperimentId": "GF-M49",
+      "componentId": "working-capital",
+      "studyId": "numerical-conformance-working-capital",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-working-capital-attempt",
+      "parentAttemptId": null,
+      "manifestId": "eae95dd9854d1b8470924ac2ea27ec7066c1802afd3f4e4f4feb669319186d6d",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 4,
+          "unit": "cases",
+          "denominator": 4,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "0b2b831c7be0d686ecd5cabc80d73493ec886f3f393130c1fc6f7b06fc4cf846",
+          "bytes": 23657
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-debt-schedule-engine",
+      "catalogueExperimentId": "GF-M48",
+      "componentId": "debt",
+      "studyId": "numerical-conformance-debt",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-debt-attempt",
+      "parentAttemptId": null,
+      "manifestId": "fe9d67aecd4d1a2fc0582df65babb8bcb494b594fd8d1d60a64cb968825a6a73",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 11,
+          "unit": "cases",
+          "denominator": 11,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "e33c67c7a3c094c97035a0cc52de44b46e4523f2eb62daffc7be6a4444705d27",
+          "bytes": 62165
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-startup-financial-model",
+      "catalogueExperimentId": "GF-M31",
+      "componentId": "startup",
+      "studyId": "numerical-conformance-startup",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-startup-attempt",
+      "parentAttemptId": null,
+      "manifestId": "c7865a2c4c867cf917b59442d174f91e659b3347bf64d3e6543457f33d94ca61",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 3,
+          "unit": "cases",
+          "denominator": 3,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "878ed8c7fced886d80a253336a944682cc16e2254655cd4d07b669b3979b52eb",
+          "bytes": 27812
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-startup-financial-model",
+      "catalogueExperimentId": "GF-M31",
+      "componentId": "financed-startup",
+      "studyId": "numerical-conformance-financed-startup",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-financed-startup-attempt",
+      "parentAttemptId": null,
+      "manifestId": "16db19952dd4f147cbfa69667771f00666eef635c721f3bdf6b6b3b355509bb4",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 4,
+          "unit": "cases",
+          "denominator": 4,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "085e22dc4bf866dd316dd8f113e09f7818df650ab1f2a4ec573b44d75789c779",
+          "bytes": 79158
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-capital-budgeting-engine",
+      "catalogueExperimentId": "GF-M41",
+      "componentId": "capital-budgeting",
+      "studyId": "numerical-conformance-capital-budgeting",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-capital-budgeting-attempt",
+      "parentAttemptId": null,
+      "manifestId": "a09ab8c1478f16ad1c8623488fc1ecbe75f7d417596d681f501b7ed0147ee613",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 5,
+          "unit": "cases",
+          "denominator": 5,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "70b7c4047158c14d079ffdec211722f5ee617ce7a393c3c8d00d4b04279bc10b",
+          "bytes": 22701
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-lease-vs-buy-analyzer",
+      "catalogueExperimentId": "GF-M47",
+      "componentId": "lease-buy",
+      "studyId": "numerical-conformance-lease-buy",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-lease-buy-attempt",
+      "parentAttemptId": null,
+      "manifestId": "e6744b57c687aa9eb2b12e6280f3703ae963cb9ef535f1971bbffaf858fe6908",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 3,
+          "unit": "cases",
+          "denominator": 3,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "74ce7925a57b2a210fd9b1f1a76c94cccf84127a89fe58703269a9e1ee8b5722",
+          "bytes": 10856
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-vc-method-valuation",
+      "catalogueExperimentId": "GF-M32",
+      "componentId": "vc-valuation",
+      "studyId": "numerical-conformance-vc-valuation",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-vc-valuation-attempt",
+      "parentAttemptId": null,
+      "manifestId": "31c55fb05c148f1960e044d24a86435354377877e3041ef450df6988e31190f7",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 4,
+          "unit": "cases",
+          "denominator": 4,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "f4346580b4c849c2f37892683048d9b307e9239790e2ea31d1117cc8e5d7d81b",
+          "bytes": 10144
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-cap-table-manager",
+      "catalogueExperimentId": "GF-M34",
+      "componentId": "cap-table",
+      "studyId": "numerical-conformance-cap-table",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-cap-table-attempt",
+      "parentAttemptId": null,
+      "manifestId": "7fafaf1017f69386a18d42e46f5158fb73d09b997156c8bd4f0afd245f80b115",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 3,
+          "unit": "cases",
+          "denominator": 3,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "f6ea41bc789d219d831571e688dad5a2c6f10a892b294d122172bf87f3ae17e7",
+          "bytes": 14337
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-waterfall-distribution",
+      "catalogueExperimentId": "GF-M35",
+      "componentId": "waterfall",
+      "studyId": "numerical-conformance-waterfall",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-waterfall-attempt",
+      "parentAttemptId": null,
+      "manifestId": "b3767f3b36dd2bf9f8642a56e13113f44d761846e9e8aebb6e54544bdb8b6126",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 5,
+          "unit": "cases",
+          "denominator": 5,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "724f28d1d16be49aaba9e72283b21ca34c755d3717dc0b3e0ba3cb94ae1004c5",
+          "bytes": 13976
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-safe-note-conversion",
+      "catalogueExperimentId": "GF-M36",
+      "componentId": "conversion",
+      "studyId": "numerical-conformance-conversion",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-conversion-attempt",
+      "parentAttemptId": null,
+      "manifestId": "085cfd78729028ba7e81c885cfcac917dfb09b45be28df10397642918887cfce",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 5,
+          "unit": "cases",
+          "denominator": 5,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "b7230d49e2d3627d2ef4a1873d57123facd5a3166c3de07409aef630fda857be",
+          "bytes": 17885
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-fund-cash-flow-modeler",
+      "catalogueExperimentId": "GF-M39",
+      "componentId": "fund-cash",
+      "studyId": "numerical-conformance-fund-cash",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-fund-cash-attempt",
+      "parentAttemptId": null,
+      "manifestId": "9dc65721c49d48e6e9a19008a79ea002da851d6ae135d0ca54f85d92f2a006b7",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 3,
+          "unit": "cases",
+          "denominator": 3,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "7bd29d978c388797aebeb90dbc4d8ea7241b4651595bdc257934c0cbee4cd7d7",
+          "bytes": 15479
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-fund-performance-engine",
+      "catalogueExperimentId": "GF-M40",
+      "componentId": "fund-performance",
+      "studyId": "numerical-conformance-fund-performance",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-fund-performance-attempt",
+      "parentAttemptId": null,
+      "manifestId": "64c7850259ef39643490038f91f0412665da1c58b5e8e202ac186035d15e0048",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 4,
+          "unit": "cases",
+          "denominator": 4,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "a44e46ef9bcf3700e852802397afab5b3477534a551a20269b6a223d0ebdb2ed",
+          "bytes": 24750
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-fund-performance-engine",
+      "catalogueExperimentId": "GF-M40",
+      "componentId": "fund-performance-sparse-irr",
+      "studyId": "numerical-conformance-fund-performance-sparse-irr",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-fund-performance-sparse-irr-attempt",
+      "parentAttemptId": null,
+      "manifestId": "93b887e3ad3d88ecc29d1b6e220422c317fafd3ee53511caa2151b41d20b2ec3",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 6,
+          "unit": "cases",
+          "denominator": 6,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "f56db152c18eba0067d1e4343147fa5594803fe17ddeb08eae28aac78851c6b3",
+          "bytes": 67401
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-project-finance-modeler",
+      "catalogueExperimentId": "GF-M42",
+      "componentId": "project-finance",
+      "studyId": "numerical-conformance-project-finance",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-project-finance-attempt",
+      "parentAttemptId": null,
+      "manifestId": "c8c84b65d21a610fc3b4e6e8d7927946a690862b78b69f694bcbf9ce22f2847a",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 4,
+          "unit": "cases",
+          "denominator": 4,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "05c2018b1990d3234a420a14417d0d5695527907552daa2b2efb9d495bbcf5ef",
+          "bytes": 64338
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-re-acquisition-underwriter",
+      "catalogueExperimentId": "GF-M46",
+      "componentId": "re-underwriting",
+      "studyId": "numerical-conformance-re-underwriting",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-re-underwriting-attempt",
+      "parentAttemptId": null,
+      "manifestId": "af19741957b4ab91b525e0a6d0579ef761be3a5b027ee733adca8dd18d673312",
+      "criteriaDigest": "59fc1e8d228bec3cd082a69eb693524a012c390e161956575473ef65b06d8ce8",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 4,
+          "unit": "cases",
+          "denominator": 4,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "5c3c6a90951a0e5158020c6b13eff16cabf7048cfc527527830123813029274a",
+          "bytes": 75569
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": null,
+      "catalogueExperimentId": null,
+      "componentId": "owner-queue",
+      "studyId": "numerical-conformance-owner-queue",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-owner-queue-attempt",
+      "parentAttemptId": null,
+      "manifestId": "f0472f183192df0dbba878c32aa5d8f026ca745855e6635b719424a0aa1c36ad",
+      "criteriaDigest": "a807c057e385668e56b922adc52223f8d3d8de294119635f6fd02c1a100db1e2",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 154,
+          "unit": "cases",
+          "denominator": 154,
+          "interval": null
+        },
+        {
+          "id": "components-replayed",
+          "value": 39,
+          "unit": "components",
+          "denominator": 39,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "0b4aa6df4f410fb1cc8e74816be5a46eeecd5d5478e5847d07edd4b9161361c7",
+          "bytes": 33468
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": null,
+      "catalogueExperimentId": null,
+      "componentId": "owner-queue-extended-2026-12-03",
+      "studyId": "numerical-conformance-owner-queue-extended-2026-12-03",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-owner-queue-extended-2026-12-03-attempt",
+      "parentAttemptId": null,
+      "manifestId": "2ca5141718b495f929a2d99599e7ec602826c506fc9a554090ce8a7d5187f81e",
+      "criteriaDigest": "59cdc1bf1d167f8102a848b8dafbfd393ff53f42bbdd85f7d01910e6feb28051",
+      "observedMetrics": [
+        {
+          "id": "cases-passed",
+          "value": 194,
+          "unit": "cases",
+          "denominator": 194,
+          "interval": null
+        },
+        {
+          "id": "components-replayed",
+          "value": 44,
+          "unit": "components",
+          "denominator": 44,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "numerical-conformance-report",
+          "sha256": "e41e35c4f93cdf171e51edf3b54864244c5612c53df4d066420df9a1e67e93aa",
+          "bytes": 2329345
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": null,
+      "catalogueExperimentId": null,
+      "componentId": "cash-owner-reference",
+      "studyId": "numerical-conformance-cash-owner-reference",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-cash-owner-reference-attempt",
+      "parentAttemptId": null,
+      "manifestId": "34e24e8d115564de409d1c9728bfec2fbed95874d8235f615bda0c4ff779f68d",
+      "criteriaDigest": "6d1c40313302ab9c81e0a67b6163ff13df44a5beb7d86fc554056a65eef0f1f1",
+      "observedMetrics": [
+        {
+          "id": "period-balances",
+          "value": 15,
+          "unit": "comparisons",
+          "denominator": 15,
+          "interval": null
+        },
+        {
+          "id": "cash-crossing-and-runway-tags",
+          "value": 15,
+          "unit": "comparisons",
+          "denominator": 15,
+          "interval": null
+        },
+        {
+          "id": "pending-receipt-balance",
+          "value": 15,
+          "unit": "comparisons",
+          "denominator": 15,
+          "interval": null
+        },
+        {
+          "id": "complete-owner-artifact",
+          "value": 15,
+          "unit": "comparisons",
+          "denominator": 15,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "owner-reference-report",
+          "sha256": "c4076c8de950dd84c55d64ebcb6b9f18143cdc408d06bc686fbfb523d1319c81",
+          "bytes": 197845
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-vc-portfolio-tracker",
+      "catalogueExperimentId": "GF-M33",
+      "componentId": "vc-portfolio-owner-reference",
+      "studyId": "numerical-conformance-vc-portfolio-owner-reference",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-vc-portfolio-owner-reference-attempt",
+      "parentAttemptId": null,
+      "manifestId": "7e8b99347d2893fa824a41677e22505dc66177642c1cc59eb561f5cde4b728cb",
+      "criteriaDigest": "30b1cea810421180e58ed0fd34f750c520e39f193710bca9aa7bcaaa062900a7",
+      "observedMetrics": [
+        {
+          "id": "exact-cash-and-nav",
+          "value": 3,
+          "unit": "comparisons",
+          "denominator": 3,
+          "interval": null
+        },
+        {
+          "id": "position-units-and-rational-multiples",
+          "value": 2,
+          "unit": "comparisons",
+          "denominator": 2,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "owner-reference-report",
+          "sha256": "abb62d5efcc63c57576413a6432ff0fca4e1ab11ce039ec2ce578ae5c4572c88",
+          "bytes": 20135
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-portfolio-optimiser",
+      "catalogueExperimentId": "GF-M02",
+      "componentId": "portfolio-2026-12-03",
+      "studyId": "numerical-conformance-portfolio-2026-12-03",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-portfolio-2026-12-03-attempt",
+      "parentAttemptId": null,
+      "manifestId": "a827520b4e59033df51bd803ccea1d4bc4b503bc043480b615da92fe65f14069",
+      "criteriaDigest": "611beebde988a1a87c342a54eea9521a40bc58b7a9faf2fb443dc18bdcc73a4f",
+      "observedMetrics": [
+        {
+          "id": "weights-0-weight",
+          "value": 7,
+          "unit": "comparisons",
+          "denominator": 7,
+          "interval": null
+        },
+        {
+          "id": "variance",
+          "value": 3,
+          "unit": "comparisons",
+          "denominator": 3,
+          "interval": null
+        },
+        {
+          "id": "objective",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "volatility",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "computationStatus",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "weights",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "code",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "owner-reference-report",
+          "sha256": "18f480578ab5db2da96e3552bb002fa197901a66c15a7c6df282ba1ff114e47a",
+          "bytes": 57212
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-liquidity-stress-engine",
+      "catalogueExperimentId": "GF-M07",
+      "componentId": "liquidity-2026-12-03",
+      "studyId": "numerical-conformance-liquidity-2026-12-03",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-liquidity-2026-12-03-attempt",
+      "parentAttemptId": null,
+      "manifestId": "3ca700f0c45fc744cf00a2dfd3cdab3a960b3bca8ced70406eee10533fd18ddc",
+      "criteriaDigest": "d83d05f6b8a1f29cfad3bdab0707d68514620b967394fdce15f7c876c7e6cbfe",
+      "observedMetrics": [
+        {
+          "id": "closingFreeMinor",
+          "value": 6,
+          "unit": "comparisons",
+          "denominator": 6,
+          "interval": null
+        },
+        {
+          "id": "closingRestrictedMinor",
+          "value": 2,
+          "unit": "comparisons",
+          "denominator": 2,
+          "interval": null
+        },
+        {
+          "id": "periods-1-free-closingMinor",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "firstUnmetObligation-gapMinor",
+          "value": 5,
+          "unit": "comparisons",
+          "denominator": 5,
+          "interval": null
+        },
+        {
+          "id": "collateral-0-state",
+          "value": 2,
+          "unit": "comparisons",
+          "denominator": 2,
+          "interval": null
+        },
+        {
+          "id": "errorCode",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "owner-reference-report",
+          "sha256": "a741ca8a6b2d1e771626114d693b97dc36710ec094d4253454c12565d106f929",
+          "bytes": 53344
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-risk-parity-allocator",
+      "catalogueExperimentId": "GF-M70",
+      "componentId": "risk-parity-scaled-2026-12-03",
+      "studyId": "numerical-conformance-risk-parity-scaled-2026-12-03",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-risk-parity-scaled-2026-12-03-attempt",
+      "parentAttemptId": null,
+      "manifestId": "1de2bc83313631f64f08d88135b275f0d940172661f392da226282cee3d259c0",
+      "criteriaDigest": "937b603979cc13024bc59957e8d99e269c1474d5751f3ded1368305d8e93450b",
+      "observedMetrics": [
+        {
+          "id": "candidate-originalRisk-variance",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "candidate-effectiveRisk-riskShares-0",
+          "value": 2,
+          "unit": "comparisons",
+          "denominator": 2,
+          "interval": null
+        },
+        {
+          "id": "computationStatus",
+          "value": 6,
+          "unit": "comparisons",
+          "denominator": 6,
+          "interval": null
+        },
+        {
+          "id": "candidate-fundingIdentityResidualMinor",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "owner-reference-report",
+          "sha256": "f10bea4da36531ece259e2a7ccfbaf516574a5a59a4fc33d92570e085aca4b5a",
+          "bytes": 115896
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    },
+    {
+      "modelDefinitionId": "model-reserving-engine",
+      "catalogueExperimentId": "GF-M92",
+      "componentId": "reserving-gap-2026-12-03",
+      "studyId": "numerical-conformance-reserving-gap-2026-12-03",
+      "studyVersion": "v1",
+      "status": "passed",
+      "attemptId": "numerical-conformance-reserving-gap-2026-12-03-attempt",
+      "parentAttemptId": null,
+      "manifestId": "53b09b84fccab5a7a470a09289911f91d90e5a3cfd97cf62be7d23f3ed008e6b",
+      "criteriaDigest": "6ae41acf339ed0fbea0a172f2367e32516e5d9979519d70caa8a848005bf527e",
+      "observedMetrics": [
+        {
+          "id": "cohorts-2-ultimateMinor",
+          "value": 6,
+          "unit": "comparisons",
+          "denominator": 6,
+          "interval": null
+        },
+        {
+          "id": "cohorts-1-ultimateMinor",
+          "value": 4,
+          "unit": "comparisons",
+          "denominator": 4,
+          "interval": null
+        },
+        {
+          "id": "cohorts-0-ultimateMinor",
+          "value": 2,
+          "unit": "comparisons",
+          "denominator": 2,
+          "interval": null
+        },
+        {
+          "id": "cohorts-1-rawUltimateMinor",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "cohorts-0-cumulativeMinor",
+          "value": 2,
+          "unit": "comparisons",
+          "denominator": 2,
+          "interval": null
+        },
+        {
+          "id": "cohorts-0-incrementalMinor",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "totals-outstandingMinor",
+          "value": 2,
+          "unit": "comparisons",
+          "denominator": 2,
+          "interval": null
+        },
+        {
+          "id": "totals-ibnrMinor",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "factors-0-selectedFactor",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "factors-0-status",
+          "value": 2,
+          "unit": "comparisons",
+          "denominator": 2,
+          "interval": null
+        },
+        {
+          "id": "factors-1-status",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "cohorts-0-status",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "computationStatus",
+          "value": 1,
+          "unit": "comparisons",
+          "denominator": 1,
+          "interval": null
+        }
+      ],
+      "evidenceArtifacts": [
+        {
+          "role": "owner-reference-report",
+          "sha256": "32a41cc73cbab28677d1bb6af596bb8992a8f13033d863739f79c1f028d4081f",
+          "bytes": 84376
+        }
+      ],
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run"
+    }
+  ]
+}

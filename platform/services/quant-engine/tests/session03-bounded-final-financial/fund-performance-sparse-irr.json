@@ -1,0 +1,1856 @@
+{
+  "scope": "partial_numerical_fixture_evidence",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "6668334abb2808c2846c3ce9d4465e03028db6ec",
+  "pythonVersion": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "floatAbsoluteTolerance": 1e-10,
+  "moneyToleranceMinor": "0",
+  "cases": [
+    {
+      "id": "two-annual-irrs",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2028-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-01-01",
+                "contributionMinor": "132",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-01-01",
+                "contributionMinor": "132",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "expected": {
+        "gross": {
+          "irr": {
+            "status": "multiple",
+            "exactDistinctRootCount": 2,
+            "roots": [
+              {
+                "annualRate": 0.1,
+                "precisionStatus": "within_declared_limits"
+              },
+              {
+                "annualRate": 0.2,
+                "precisionStatus": "within_declared_limits"
+              }
+            ]
+          }
+        }
+      },
+      "observed": {
+        "model": "GF-M40",
+        "modelVersion": "fund-performance-sparse-irr-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-01-01",
+        "gross": {
+          "basis": "portfolio_before_fund_fees_expenses_carry",
+          "paidInMinor": "232",
+          "distributedMinor": "230",
+          "residualValueMinor": "0",
+          "dpi": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "moic": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "multipleConvention": "(cash_distributed_plus_residual)/all_paid_in",
+          "tvpiIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "method": "all_roots_exact_sparse_day_polynomial",
+            "dayCount": "ACT/365F",
+            "gridDays": 365,
+            "polynomialDegree": 2,
+            "signChanges": 2,
+            "distinctRoots": true,
+            "annualRateUnit": "annual_ratio",
+            "domain": "all_finite_real_rates_greater_than_minus_one",
+            "status": "multiple",
+            "reason": null,
+            "annualRate": null,
+            "roots": [
+              {
+                "annualRate": 0.1,
+                "annualRateApproxDecimal": "0.0999999999999999999999999999999999997051860168137702930014408764646607840820926",
+                "logOnePlusAnnualRateApprox": "0.095310179804324860043952123280765091952592653321162647368367877676328999729143917",
+                "rateDisplayEncoding": "json_number_and_decimal",
+                "annualLowerApproxDecimal": "0.0999999999999999999999999999999999993931314498154803692193402837167286317329588",
+                "annualUpperApproxDecimal": "0.1000000000000000000000000000000000000172405838120602167835414692125929366082773",
+                "annualRangeWidthApprox": "6.241091339965798475642011854958643048753185E-37",
+                "annualizationPrecisionDigits": 80,
+                "annualizationIsNumericalApproximation": true,
+                "gridRateLowerExact": {
+                  "numerator": "1993841993677373809355710590420516853",
+                  "denominator": "19938419936773738093557105904205168651"
+                },
+                "gridRateUpperExact": {
+                  "numerator": "31901471898837980949691369446728269829",
+                  "denominator": "319014718988379809496913694467282698235"
+                },
+                "npvResidualExactMinor": {
+                  "numerator": "-3030639830389608190220680097439185643027",
+                  "denominator": "1243860333603982568026641440523014635142548663400435746517610765710004322304"
+                },
+                "precisionStatus": "within_declared_limits"
+              },
+              {
+                "annualRate": 0.2,
+                "annualRateApproxDecimal": "0.1999999999999999999999999999999999999569127888862230615260914025629082311564120",
+                "logOnePlusAnnualRateApprox": "0.18232155679395462621171802515451463316148332865300620188113595379246578677701130",
+                "rateDisplayEncoding": "json_number_and_decimal",
+                "annualLowerApproxDecimal": "0.1999999999999999999999999999999999995855420645246218299176411103670220331566087",
+                "annualUpperApproxDecimal": "0.2000000000000000000000000000000000003282835132478242931345416947587944293860757",
+                "annualRangeWidthApprox": "7.427414487232024632169005843917723962294670E-37",
+                "annualizationPrecisionDigits": 80,
+                "annualizationIsNumericalApproximation": true,
+                "gridRateLowerExact": {
+                  "numerator": "19495343938178766135922503550778387081",
+                  "denominator": "97476719690893830679612517753891935607"
+                },
+                "gridRateUpperExact": {
+                  "numerator": "3655376988408518650485469415770947589",
+                  "denominator": "18276884942042593252427347078854737915"
+                },
+                "npvResidualExactMinor": {
+                  "numerator": "372183838819776444413065976878496481133",
+                  "denominator": "1243860333603982568026641440523014635142548663400435746517610765710004322304"
+                },
+                "precisionStatus": "within_declared_limits"
+              }
+            ],
+            "exactDistinctRootCount": 2,
+            "gridRateBracketTolerance": "0.000000000000000000000000000000000001",
+            "annualRangeWidthLimit": "1e-10",
+            "npvResidualAbsoluteLimitMinor": "1e-8"
+          },
+          "markFreshness": {
+            "markDate": "2028-01-01",
+            "ageDays": 0,
+            "status": "fresh"
+          },
+          "cashDates": [
+            {
+              "date": "2026-01-01",
+              "netAmountMinor": "-100"
+            },
+            {
+              "date": "2027-01-01",
+              "netAmountMinor": "230"
+            },
+            {
+              "date": "2028-01-01",
+              "netAmountMinor": "-132"
+            }
+          ],
+          "sourceFlowIds": [
+            "flow0",
+            "flow1",
+            "flow2"
+          ]
+        },
+        "net": {
+          "basis": "investor_after_all_fees_expenses_carry",
+          "paidInMinor": "232",
+          "distributedMinor": "230",
+          "residualValueMinor": "0",
+          "dpi": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "moic": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "multipleConvention": "(cash_distributed_plus_residual)/all_paid_in",
+          "tvpiIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "method": "all_roots_exact_sparse_day_polynomial",
+            "dayCount": "ACT/365F",
+            "gridDays": 365,
+            "polynomialDegree": 2,
+            "signChanges": 2,
+            "distinctRoots": true,
+            "annualRateUnit": "annual_ratio",
+            "domain": "all_finite_real_rates_greater_than_minus_one",
+            "status": "multiple",
+            "reason": null,
+            "annualRate": null,
+            "roots": [
+              {
+                "annualRate": 0.1,
+                "annualRateApproxDecimal": "0.0999999999999999999999999999999999997051860168137702930014408764646607840820926",
+                "logOnePlusAnnualRateApprox": "0.095310179804324860043952123280765091952592653321162647368367877676328999729143917",
+                "rateDisplayEncoding": "json_number_and_decimal",
+                "annualLowerApproxDecimal": "0.0999999999999999999999999999999999993931314498154803692193402837167286317329588",
+                "annualUpperApproxDecimal": "0.1000000000000000000000000000000000000172405838120602167835414692125929366082773",
+                "annualRangeWidthApprox": "6.241091339965798475642011854958643048753185E-37",
+                "annualizationPrecisionDigits": 80,
+                "annualizationIsNumericalApproximation": true,
+                "gridRateLowerExact": {
+                  "numerator": "1993841993677373809355710590420516853",
+                  "denominator": "19938419936773738093557105904205168651"
+                },
+                "gridRateUpperExact": {
+                  "numerator": "31901471898837980949691369446728269829",
+                  "denominator": "319014718988379809496913694467282698235"
+                },
+                "npvResidualExactMinor": {
+                  "numerator": "-3030639830389608190220680097439185643027",
+                  "denominator": "1243860333603982568026641440523014635142548663400435746517610765710004322304"
+                },
+                "precisionStatus": "within_declared_limits"
+              },
+              {
+                "annualRate": 0.2,
+                "annualRateApproxDecimal": "0.1999999999999999999999999999999999999569127888862230615260914025629082311564120",
+                "logOnePlusAnnualRateApprox": "0.18232155679395462621171802515451463316148332865300620188113595379246578677701130",
+                "rateDisplayEncoding": "json_number_and_decimal",
+                "annualLowerApproxDecimal": "0.1999999999999999999999999999999999995855420645246218299176411103670220331566087",
+                "annualUpperApproxDecimal": "0.2000000000000000000000000000000000003282835132478242931345416947587944293860757",
+                "annualRangeWidthApprox": "7.427414487232024632169005843917723962294670E-37",
+                "annualizationPrecisionDigits": 80,
+                "annualizationIsNumericalApproximation": true,
+                "gridRateLowerExact": {
+                  "numerator": "19495343938178766135922503550778387081",
+                  "denominator": "97476719690893830679612517753891935607"
+                },
+                "gridRateUpperExact": {
+                  "numerator": "3655376988408518650485469415770947589",
+                  "denominator": "18276884942042593252427347078854737915"
+                },
+                "npvResidualExactMinor": {
+                  "numerator": "372183838819776444413065976878496481133",
+                  "denominator": "1243860333603982568026641440523014635142548663400435746517610765710004322304"
+                },
+                "precisionStatus": "within_declared_limits"
+              }
+            ],
+            "exactDistinctRootCount": 2,
+            "gridRateBracketTolerance": "0.000000000000000000000000000000000001",
+            "annualRangeWidthLimit": "1e-10",
+            "npvResidualAbsoluteLimitMinor": "1e-8"
+          },
+          "markFreshness": {
+            "markDate": "2028-01-01",
+            "ageDays": 0,
+            "status": "fresh"
+          },
+          "cashDates": [
+            {
+              "date": "2026-01-01",
+              "netAmountMinor": "-100"
+            },
+            {
+              "date": "2027-01-01",
+              "netAmountMinor": "230"
+            },
+            {
+              "date": "2028-01-01",
+              "netAmountMinor": "-132"
+            }
+          ],
+          "sourceFlowIds": [
+            "flow0",
+            "flow1",
+            "flow2"
+          ]
+        },
+        "periodAlignment": {
+          "status": "same_dates",
+          "grossOnly": [],
+          "netOnly": []
+        },
+        "benchmark": {
+          "status": "unavailable",
+          "coverage": null,
+          "reason": "no_authorized_benchmark_series"
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "executionWallSeconds": 0.005673457999364473
+    },
+    {
+      "id": "unequal-date-gaps",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2028-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-12-31",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "3",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "7",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-12-31",
+                "contributionMinor": "4",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-12-31",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "3",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "7",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-12-31",
+                "contributionMinor": "4",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "expected": {
+        "gross": {
+          "irr": {
+            "status": "multiple",
+            "exactDistinctRootCount": 2,
+            "roots": [
+              {
+                "annualRate": 0.0,
+                "precisionStatus": "within_declared_limits"
+              },
+              {
+                "annualRate": 1.0,
+                "precisionStatus": "within_declared_limits"
+              }
+            ]
+          }
+        }
+      },
+      "observed": {
+        "model": "GF-M40",
+        "modelVersion": "fund-performance-sparse-irr-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-12-31",
+        "gross": {
+          "basis": "portfolio_before_fund_fees_expenses_carry",
+          "paidInMinor": "7",
+          "distributedMinor": "7",
+          "residualValueMinor": "0",
+          "dpi": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "moic": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "multipleConvention": "(cash_distributed_plus_residual)/all_paid_in",
+          "tvpiIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "method": "all_roots_exact_sparse_day_polynomial",
+            "dayCount": "ACT/365F",
+            "gridDays": 365,
+            "polynomialDegree": 3,
+            "signChanges": 2,
+            "distinctRoots": true,
+            "annualRateUnit": "annual_ratio",
+            "domain": "all_finite_real_rates_greater_than_minus_one",
+            "status": "multiple",
+            "reason": null,
+            "annualRate": null,
+            "roots": [
+              {
+                "annualRate": -2.350988701644575e-38,
+                "annualRateApproxDecimal": "-2.350988701644575015937473074444491355582060E-38",
+                "logOnePlusAnnualRateApprox": "-2.3509887016445750159374730744444913556096957393763022228012363259609612786267049E-38",
+                "rateDisplayEncoding": "json_number_and_decimal",
+                "annualLowerApproxDecimal": "-2.8211864419734900191249676893333896259688880E-37",
+                "annualUpperApproxDecimal": "2.350988701644575015937473074444491356190046E-37",
+                "annualRangeWidthApprox": "5.1721751436180650350624407637778809821589340E-37",
+                "annualizationPrecisionDigits": 80,
+                "annualizationIsNumericalApproximation": true,
+                "gridRateLowerExact": {
+                  "numerator": "-3",
+                  "denominator": "10633823966279326983230456482242756611"
+                },
+                "gridRateUpperExact": {
+                  "numerator": "5",
+                  "denominator": "21267647932558653966460912964485513211"
+                },
+                "npvResidualExactMinor": {
+                  "numerator": "-2261564242916331941866620800950935700386785275596144190194421415441466392577",
+                  "denominator": "19239260838083241802870625048898248928261591440656956380834127638791856333738872368854622194768025215237611323392"
+                },
+                "precisionStatus": "within_declared_limits"
+              },
+              {
+                "annualRate": 1.0,
+                "annualRateApproxDecimal": "1.0000000000000000000000000000000000002115889831480117514343725767000042220297447",
+                "logOnePlusAnnualRateApprox": "0.69314718055994530941723212145817656818129462593426112983786629784339573297897083",
+                "rateDisplayEncoding": "json_number_and_decimal",
+                "annualLowerApproxDecimal": "0.9999999999999999999999999999999999999529802259671084996812505385111101728883588",
+                "annualUpperApproxDecimal": "1.0000000000000000000000000000000000004701977403289150031874946148888982712380092",
+                "annualRangeWidthApprox": "5.172175143618065035062440763777880983496504E-37",
+                "annualizationPrecisionDigits": 80,
+                "annualizationIsNumericalApproximation": true,
+                "gridRateLowerExact": {
+                  "numerator": "42535295865117307932921825928971026431",
+                  "denominator": "42535295865117307932921825928971026433"
+                },
+                "gridRateUpperExact": {
+                  "numerator": "21267647932558653966460912964485513221",
+                  "denominator": "21267647932558653966460912964485513211"
+                },
+                "npvResidualExactMinor": {
+                  "numerator": "-260532200783961439703034716269547792690529619288138280744179571419284460535079",
+                  "denominator": "1231312693637327475383720003129487931408741852202045208373384168882678805359287831606695820465153613775207124697088"
+                },
+                "precisionStatus": "within_declared_limits"
+              }
+            ],
+            "exactDistinctRootCount": 2,
+            "gridRateBracketTolerance": "0.000000000000000000000000000000000001",
+            "annualRangeWidthLimit": "1e-10",
+            "npvResidualAbsoluteLimitMinor": "1e-8"
+          },
+          "markFreshness": {
+            "markDate": "2028-12-31",
+            "ageDays": 0,
+            "status": "fresh"
+          },
+          "cashDates": [
+            {
+              "date": "2026-01-01",
+              "netAmountMinor": "-3"
+            },
+            {
+              "date": "2027-01-01",
+              "netAmountMinor": "7"
+            },
+            {
+              "date": "2028-12-31",
+              "netAmountMinor": "-4"
+            }
+          ],
+          "sourceFlowIds": [
+            "flow0",
+            "flow1",
+            "flow2"
+          ]
+        },
+        "net": {
+          "basis": "investor_after_all_fees_expenses_carry",
+          "paidInMinor": "7",
+          "distributedMinor": "7",
+          "residualValueMinor": "0",
+          "dpi": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "moic": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "multipleConvention": "(cash_distributed_plus_residual)/all_paid_in",
+          "tvpiIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "method": "all_roots_exact_sparse_day_polynomial",
+            "dayCount": "ACT/365F",
+            "gridDays": 365,
+            "polynomialDegree": 3,
+            "signChanges": 2,
+            "distinctRoots": true,
+            "annualRateUnit": "annual_ratio",
+            "domain": "all_finite_real_rates_greater_than_minus_one",
+            "status": "multiple",
+            "reason": null,
+            "annualRate": null,
+            "roots": [
+              {
+                "annualRate": -2.350988701644575e-38,
+                "annualRateApproxDecimal": "-2.350988701644575015937473074444491355582060E-38",
+                "logOnePlusAnnualRateApprox": "-2.3509887016445750159374730744444913556096957393763022228012363259609612786267049E-38",
+                "rateDisplayEncoding": "json_number_and_decimal",
+                "annualLowerApproxDecimal": "-2.8211864419734900191249676893333896259688880E-37",
+                "annualUpperApproxDecimal": "2.350988701644575015937473074444491356190046E-37",
+                "annualRangeWidthApprox": "5.1721751436180650350624407637778809821589340E-37",
+                "annualizationPrecisionDigits": 80,
+                "annualizationIsNumericalApproximation": true,
+                "gridRateLowerExact": {
+                  "numerator": "-3",
+                  "denominator": "10633823966279326983230456482242756611"
+                },
+                "gridRateUpperExact": {
+                  "numerator": "5",
+                  "denominator": "21267647932558653966460912964485513211"
+                },
+                "npvResidualExactMinor": {
+                  "numerator": "-2261564242916331941866620800950935700386785275596144190194421415441466392577",
+                  "denominator": "19239260838083241802870625048898248928261591440656956380834127638791856333738872368854622194768025215237611323392"
+                },
+                "precisionStatus": "within_declared_limits"
+              },
+              {
+                "annualRate": 1.0,
+                "annualRateApproxDecimal": "1.0000000000000000000000000000000000002115889831480117514343725767000042220297447",
+                "logOnePlusAnnualRateApprox": "0.69314718055994530941723212145817656818129462593426112983786629784339573297897083",
+                "rateDisplayEncoding": "json_number_and_decimal",
+                "annualLowerApproxDecimal": "0.9999999999999999999999999999999999999529802259671084996812505385111101728883588",
+                "annualUpperApproxDecimal": "1.0000000000000000000000000000000000004701977403289150031874946148888982712380092",
+                "annualRangeWidthApprox": "5.172175143618065035062440763777880983496504E-37",
+                "annualizationPrecisionDigits": 80,
+                "annualizationIsNumericalApproximation": true,
+                "gridRateLowerExact": {
+                  "numerator": "42535295865117307932921825928971026431",
+                  "denominator": "42535295865117307932921825928971026433"
+                },
+                "gridRateUpperExact": {
+                  "numerator": "21267647932558653966460912964485513221",
+                  "denominator": "21267647932558653966460912964485513211"
+                },
+                "npvResidualExactMinor": {
+                  "numerator": "-260532200783961439703034716269547792690529619288138280744179571419284460535079",
+                  "denominator": "1231312693637327475383720003129487931408741852202045208373384168882678805359287831606695820465153613775207124697088"
+                },
+                "precisionStatus": "within_declared_limits"
+              }
+            ],
+            "exactDistinctRootCount": 2,
+            "gridRateBracketTolerance": "0.000000000000000000000000000000000001",
+            "annualRangeWidthLimit": "1e-10",
+            "npvResidualAbsoluteLimitMinor": "1e-8"
+          },
+          "markFreshness": {
+            "markDate": "2028-12-31",
+            "ageDays": 0,
+            "status": "fresh"
+          },
+          "cashDates": [
+            {
+              "date": "2026-01-01",
+              "netAmountMinor": "-3"
+            },
+            {
+              "date": "2027-01-01",
+              "netAmountMinor": "7"
+            },
+            {
+              "date": "2028-12-31",
+              "netAmountMinor": "-4"
+            }
+          ],
+          "sourceFlowIds": [
+            "flow0",
+            "flow1",
+            "flow2"
+          ]
+        },
+        "periodAlignment": {
+          "status": "same_dates",
+          "grossOnly": [],
+          "netOnly": []
+        },
+        "benchmark": {
+          "status": "unavailable",
+          "coverage": null,
+          "reason": "no_authorized_benchmark_series"
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "executionWallSeconds": 0.006845666008302942
+    },
+    {
+      "id": "repeated-zero-root",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2028-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "200",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "200",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "expected": {
+        "gross": {
+          "irr": {
+            "status": "unique",
+            "exactDistinctRootCount": 1,
+            "roots": [
+              {
+                "annualRate": 0.0,
+                "precisionStatus": "within_declared_limits"
+              }
+            ]
+          }
+        }
+      },
+      "observed": {
+        "model": "GF-M40",
+        "modelVersion": "fund-performance-sparse-irr-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-01-01",
+        "gross": {
+          "basis": "portfolio_before_fund_fees_expenses_carry",
+          "paidInMinor": "200",
+          "distributedMinor": "200",
+          "residualValueMinor": "0",
+          "dpi": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "moic": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "multipleConvention": "(cash_distributed_plus_residual)/all_paid_in",
+          "tvpiIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "method": "all_roots_exact_sparse_day_polynomial",
+            "dayCount": "ACT/365F",
+            "gridDays": 365,
+            "polynomialDegree": 2,
+            "signChanges": 2,
+            "distinctRoots": true,
+            "annualRateUnit": "annual_ratio",
+            "domain": "all_finite_real_rates_greater_than_minus_one",
+            "status": "unique",
+            "reason": null,
+            "annualRate": 3.76158192263132e-37,
+            "roots": [
+              {
+                "annualRate": 3.76158192263132e-37,
+                "annualRateApproxDecimal": "3.761581922631320025499956919111186170434680E-37",
+                "logOnePlusAnnualRateApprox": "3.7615819226313200254999569191111861697272050719666630962883500553993912667793471E-37",
+                "rateDisplayEncoding": "json_number_and_decimal",
+                "annualLowerApproxDecimal": "0",
+                "annualUpperApproxDecimal": "7.523163845262640050999913838222372343699259E-37",
+                "annualRangeWidthApprox": "7.523163845262640050999913838222372343699259E-37",
+                "annualizationPrecisionDigits": 80,
+                "annualizationIsNumericalApproximation": true,
+                "gridRateLowerExact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "gridRateUpperExact": {
+                  "numerator": "1",
+                  "denominator": "1329227995784915872903807060280344575"
+                },
+                "npvResidualExactMinor": {
+                  "numerator": "-25",
+                  "denominator": "1766847064778384329583297500742918515827483896875618958121606201292619776"
+                },
+                "precisionStatus": "within_declared_limits"
+              }
+            ],
+            "exactDistinctRootCount": 1,
+            "gridRateBracketTolerance": "0.000000000000000000000000000000000001",
+            "annualRangeWidthLimit": "1e-10",
+            "npvResidualAbsoluteLimitMinor": "1e-8"
+          },
+          "markFreshness": {
+            "markDate": "2028-01-01",
+            "ageDays": 0,
+            "status": "fresh"
+          },
+          "cashDates": [
+            {
+              "date": "2026-01-01",
+              "netAmountMinor": "-100"
+            },
+            {
+              "date": "2027-01-01",
+              "netAmountMinor": "200"
+            },
+            {
+              "date": "2028-01-01",
+              "netAmountMinor": "-100"
+            }
+          ],
+          "sourceFlowIds": [
+            "flow0",
+            "flow1",
+            "flow2"
+          ]
+        },
+        "net": {
+          "basis": "investor_after_all_fees_expenses_carry",
+          "paidInMinor": "200",
+          "distributedMinor": "200",
+          "residualValueMinor": "0",
+          "dpi": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "moic": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "multipleConvention": "(cash_distributed_plus_residual)/all_paid_in",
+          "tvpiIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "method": "all_roots_exact_sparse_day_polynomial",
+            "dayCount": "ACT/365F",
+            "gridDays": 365,
+            "polynomialDegree": 2,
+            "signChanges": 2,
+            "distinctRoots": true,
+            "annualRateUnit": "annual_ratio",
+            "domain": "all_finite_real_rates_greater_than_minus_one",
+            "status": "unique",
+            "reason": null,
+            "annualRate": 3.76158192263132e-37,
+            "roots": [
+              {
+                "annualRate": 3.76158192263132e-37,
+                "annualRateApproxDecimal": "3.761581922631320025499956919111186170434680E-37",
+                "logOnePlusAnnualRateApprox": "3.7615819226313200254999569191111861697272050719666630962883500553993912667793471E-37",
+                "rateDisplayEncoding": "json_number_and_decimal",
+                "annualLowerApproxDecimal": "0",
+                "annualUpperApproxDecimal": "7.523163845262640050999913838222372343699259E-37",
+                "annualRangeWidthApprox": "7.523163845262640050999913838222372343699259E-37",
+                "annualizationPrecisionDigits": 80,
+                "annualizationIsNumericalApproximation": true,
+                "gridRateLowerExact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "gridRateUpperExact": {
+                  "numerator": "1",
+                  "denominator": "1329227995784915872903807060280344575"
+                },
+                "npvResidualExactMinor": {
+                  "numerator": "-25",
+                  "denominator": "1766847064778384329583297500742918515827483896875618958121606201292619776"
+                },
+                "precisionStatus": "within_declared_limits"
+              }
+            ],
+            "exactDistinctRootCount": 1,
+            "gridRateBracketTolerance": "0.000000000000000000000000000000000001",
+            "annualRangeWidthLimit": "1e-10",
+            "npvResidualAbsoluteLimitMinor": "1e-8"
+          },
+          "markFreshness": {
+            "markDate": "2028-01-01",
+            "ageDays": 0,
+            "status": "fresh"
+          },
+          "cashDates": [
+            {
+              "date": "2026-01-01",
+              "netAmountMinor": "-100"
+            },
+            {
+              "date": "2027-01-01",
+              "netAmountMinor": "200"
+            },
+            {
+              "date": "2028-01-01",
+              "netAmountMinor": "-100"
+            }
+          ],
+          "sourceFlowIds": [
+            "flow0",
+            "flow1",
+            "flow2"
+          ]
+        },
+        "periodAlignment": {
+          "status": "same_dates",
+          "grossOnly": [],
+          "netOnly": []
+        },
+        "benchmark": {
+          "status": "unavailable",
+          "coverage": null,
+          "reason": "no_authorized_benchmark_series"
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "executionWallSeconds": 0.0016349590005120263
+    },
+    {
+      "id": "two-year-grid-annualization",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2029-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2029-12-31",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2028-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2029-12-31",
+                "contributionMinor": "132",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2029-12-31",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2028-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2029-12-31",
+                "contributionMinor": "132",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "expected": {
+        "gross": {
+          "irr": {
+            "status": "multiple",
+            "gridDays": 730,
+            "polynomialDegree": 2,
+            "roots": [
+              {
+                "annualRate": 0.04880884817015163
+              },
+              {
+                "annualRate": 0.09544511501033215
+              }
+            ]
+          }
+        }
+      },
+      "observed": {
+        "model": "GF-M40",
+        "modelVersion": "fund-performance-sparse-irr-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2029-12-31",
+        "gross": {
+          "basis": "portfolio_before_fund_fees_expenses_carry",
+          "paidInMinor": "232",
+          "distributedMinor": "230",
+          "residualValueMinor": "0",
+          "dpi": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "moic": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "multipleConvention": "(cash_distributed_plus_residual)/all_paid_in",
+          "tvpiIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "method": "all_roots_exact_sparse_day_polynomial",
+            "dayCount": "ACT/365F",
+            "gridDays": 730,
+            "polynomialDegree": 2,
+            "signChanges": 2,
+            "distinctRoots": true,
+            "annualRateUnit": "annual_ratio",
+            "domain": "all_finite_real_rates_greater_than_minus_one",
+            "status": "multiple",
+            "reason": null,
+            "annualRate": null,
+            "roots": [
+              {
+                "annualRate": 0.04880884817015155,
+                "annualRateApproxDecimal": "0.0488088481701515469914535136799375983347248058042294377055804535418758559774640",
+                "logOnePlusAnnualRateApprox": "0.047655089902162430021976061640382545976296326660581323684183938838164499864571958",
+                "rateDisplayEncoding": "json_number_and_decimal",
+                "annualLowerApproxDecimal": "0.0488088481701515469914535136799375981859586280861786012272077569518083555490884",
+                "annualUpperApproxDecimal": "0.0488088481701515469914535136799375984834909835222802741839531501319433564691440",
+                "annualRangeWidthApprox": "2.975323554361016729567453931801350009200556E-37",
+                "annualizationPrecisionDigits": 80,
+                "annualizationIsNumericalApproximation": true,
+                "gridRateLowerExact": {
+                  "numerator": "1993841993677373809355710590420516853",
+                  "denominator": "19938419936773738093557105904205168651"
+                },
+                "gridRateUpperExact": {
+                  "numerator": "31901471898837980949691369446728269829",
+                  "denominator": "319014718988379809496913694467282698235"
+                },
+                "npvResidualExactMinor": {
+                  "numerator": "-3030639830389608190220680097439185643027",
+                  "denominator": "1243860333603982568026641440523014635142548663400435746517610765710004322304"
+                },
+                "precisionStatus": "within_declared_limits"
+              },
+              {
+                "annualRate": 0.09544511501033223,
+                "annualRateApproxDecimal": "0.0954451150103322269139395656016042678858228587734640737482826119361640011317066",
+                "logOnePlusAnnualRateApprox": "0.091160778396977313105859012577257316580741664326503100940567976896232893388505650",
+                "rateDisplayEncoding": "json_number_and_decimal",
+                "annualLowerApproxDecimal": "0.0954451150103322269139395656016042677163160896652288031912998479972648529095802",
+                "annualUpperApproxDecimal": "0.0954451150103322269139395656016042680553296278816993443052653758750631494325204",
+                "annualRangeWidthApprox": "3.390135382164705411139655278777982965229402E-37",
+                "annualizationPrecisionDigits": 80,
+                "annualizationIsNumericalApproximation": true,
+                "gridRateLowerExact": {
+                  "numerator": "19495343938178766135922503550778387081",
+                  "denominator": "97476719690893830679612517753891935607"
+                },
+                "gridRateUpperExact": {
+                  "numerator": "3655376988408518650485469415770947589",
+                  "denominator": "18276884942042593252427347078854737915"
+                },
+                "npvResidualExactMinor": {
+                  "numerator": "372183838819776444413065976878496481133",
+                  "denominator": "1243860333603982568026641440523014635142548663400435746517610765710004322304"
+                },
+                "precisionStatus": "within_declared_limits"
+              }
+            ],
+            "exactDistinctRootCount": 2,
+            "gridRateBracketTolerance": "0.000000000000000000000000000000000001",
+            "annualRangeWidthLimit": "1e-10",
+            "npvResidualAbsoluteLimitMinor": "1e-8"
+          },
+          "markFreshness": {
+            "markDate": "2029-12-31",
+            "ageDays": 0,
+            "status": "fresh"
+          },
+          "cashDates": [
+            {
+              "date": "2026-01-01",
+              "netAmountMinor": "-100"
+            },
+            {
+              "date": "2028-01-01",
+              "netAmountMinor": "230"
+            },
+            {
+              "date": "2029-12-31",
+              "netAmountMinor": "-132"
+            }
+          ],
+          "sourceFlowIds": [
+            "flow0",
+            "flow1",
+            "flow2"
+          ]
+        },
+        "net": {
+          "basis": "investor_after_all_fees_expenses_carry",
+          "paidInMinor": "232",
+          "distributedMinor": "230",
+          "residualValueMinor": "0",
+          "dpi": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "moic": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "multipleConvention": "(cash_distributed_plus_residual)/all_paid_in",
+          "tvpiIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "method": "all_roots_exact_sparse_day_polynomial",
+            "dayCount": "ACT/365F",
+            "gridDays": 730,
+            "polynomialDegree": 2,
+            "signChanges": 2,
+            "distinctRoots": true,
+            "annualRateUnit": "annual_ratio",
+            "domain": "all_finite_real_rates_greater_than_minus_one",
+            "status": "multiple",
+            "reason": null,
+            "annualRate": null,
+            "roots": [
+              {
+                "annualRate": 0.04880884817015155,
+                "annualRateApproxDecimal": "0.0488088481701515469914535136799375983347248058042294377055804535418758559774640",
+                "logOnePlusAnnualRateApprox": "0.047655089902162430021976061640382545976296326660581323684183938838164499864571958",
+                "rateDisplayEncoding": "json_number_and_decimal",
+                "annualLowerApproxDecimal": "0.0488088481701515469914535136799375981859586280861786012272077569518083555490884",
+                "annualUpperApproxDecimal": "0.0488088481701515469914535136799375984834909835222802741839531501319433564691440",
+                "annualRangeWidthApprox": "2.975323554361016729567453931801350009200556E-37",
+                "annualizationPrecisionDigits": 80,
+                "annualizationIsNumericalApproximation": true,
+                "gridRateLowerExact": {
+                  "numerator": "1993841993677373809355710590420516853",
+                  "denominator": "19938419936773738093557105904205168651"
+                },
+                "gridRateUpperExact": {
+                  "numerator": "31901471898837980949691369446728269829",
+                  "denominator": "319014718988379809496913694467282698235"
+                },
+                "npvResidualExactMinor": {
+                  "numerator": "-3030639830389608190220680097439185643027",
+                  "denominator": "1243860333603982568026641440523014635142548663400435746517610765710004322304"
+                },
+                "precisionStatus": "within_declared_limits"
+              },
+              {
+                "annualRate": 0.09544511501033223,
+                "annualRateApproxDecimal": "0.0954451150103322269139395656016042678858228587734640737482826119361640011317066",
+                "logOnePlusAnnualRateApprox": "0.091160778396977313105859012577257316580741664326503100940567976896232893388505650",
+                "rateDisplayEncoding": "json_number_and_decimal",
+                "annualLowerApproxDecimal": "0.0954451150103322269139395656016042677163160896652288031912998479972648529095802",
+                "annualUpperApproxDecimal": "0.0954451150103322269139395656016042680553296278816993443052653758750631494325204",
+                "annualRangeWidthApprox": "3.390135382164705411139655278777982965229402E-37",
+                "annualizationPrecisionDigits": 80,
+                "annualizationIsNumericalApproximation": true,
+                "gridRateLowerExact": {
+                  "numerator": "19495343938178766135922503550778387081",
+                  "denominator": "97476719690893830679612517753891935607"
+                },
+                "gridRateUpperExact": {
+                  "numerator": "3655376988408518650485469415770947589",
+                  "denominator": "18276884942042593252427347078854737915"
+                },
+                "npvResidualExactMinor": {
+                  "numerator": "372183838819776444413065976878496481133",
+                  "denominator": "1243860333603982568026641440523014635142548663400435746517610765710004322304"
+                },
+                "precisionStatus": "within_declared_limits"
+              }
+            ],
+            "exactDistinctRootCount": 2,
+            "gridRateBracketTolerance": "0.000000000000000000000000000000000001",
+            "annualRangeWidthLimit": "1e-10",
+            "npvResidualAbsoluteLimitMinor": "1e-8"
+          },
+          "markFreshness": {
+            "markDate": "2029-12-31",
+            "ageDays": 0,
+            "status": "fresh"
+          },
+          "cashDates": [
+            {
+              "date": "2026-01-01",
+              "netAmountMinor": "-100"
+            },
+            {
+              "date": "2028-01-01",
+              "netAmountMinor": "230"
+            },
+            {
+              "date": "2029-12-31",
+              "netAmountMinor": "-132"
+            }
+          ],
+          "sourceFlowIds": [
+            "flow0",
+            "flow1",
+            "flow2"
+          ]
+        },
+        "periodAlignment": {
+          "status": "same_dates",
+          "grossOnly": [],
+          "netOnly": []
+        },
+        "benchmark": {
+          "status": "unavailable",
+          "coverage": null,
+          "reason": "no_authorized_benchmark_series"
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "executionWallSeconds": 0.005451040997286327
+    },
+    {
+      "id": "long-irregular-grid-unavailable",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2026-05-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2027-01-01",
+                "contributionMinor": "132",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2026-05-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2027-01-01",
+                "contributionMinor": "132",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "expected": {
+        "gross": {
+          "irr": {
+            "status": "unavailable",
+            "reason": "sparse_day_polynomial_degree_limit",
+            "polynomialDegree": 73,
+            "annualRate": null
+          }
+        }
+      },
+      "observed": {
+        "model": "GF-M40",
+        "modelVersion": "fund-performance-sparse-irr-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2027-01-01",
+        "gross": {
+          "basis": "portfolio_before_fund_fees_expenses_carry",
+          "paidInMinor": "232",
+          "distributedMinor": "230",
+          "residualValueMinor": "0",
+          "dpi": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "moic": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "multipleConvention": "(cash_distributed_plus_residual)/all_paid_in",
+          "tvpiIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "method": "all_roots_exact_sparse_day_polynomial",
+            "dayCount": "ACT/365F",
+            "gridDays": 5,
+            "polynomialDegree": 73,
+            "signChanges": 2,
+            "distinctRoots": true,
+            "annualRateUnit": "annual_ratio",
+            "domain": "all_finite_real_rates_greater_than_minus_one",
+            "status": "unavailable",
+            "reason": "sparse_day_polynomial_degree_limit",
+            "annualRate": null,
+            "roots": []
+          },
+          "markFreshness": {
+            "markDate": "2027-01-01",
+            "ageDays": 0,
+            "status": "fresh"
+          },
+          "cashDates": [
+            {
+              "date": "2026-01-01",
+              "netAmountMinor": "-100"
+            },
+            {
+              "date": "2026-05-01",
+              "netAmountMinor": "230"
+            },
+            {
+              "date": "2027-01-01",
+              "netAmountMinor": "-132"
+            }
+          ],
+          "sourceFlowIds": [
+            "flow0",
+            "flow1",
+            "flow2"
+          ]
+        },
+        "net": {
+          "basis": "investor_after_all_fees_expenses_carry",
+          "paidInMinor": "232",
+          "distributedMinor": "230",
+          "residualValueMinor": "0",
+          "dpi": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "moic": {
+            "status": "finite",
+            "numerator": "115",
+            "denominator": "116"
+          },
+          "multipleConvention": "(cash_distributed_plus_residual)/all_paid_in",
+          "tvpiIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "method": "all_roots_exact_sparse_day_polynomial",
+            "dayCount": "ACT/365F",
+            "gridDays": 5,
+            "polynomialDegree": 73,
+            "signChanges": 2,
+            "distinctRoots": true,
+            "annualRateUnit": "annual_ratio",
+            "domain": "all_finite_real_rates_greater_than_minus_one",
+            "status": "unavailable",
+            "reason": "sparse_day_polynomial_degree_limit",
+            "annualRate": null,
+            "roots": []
+          },
+          "markFreshness": {
+            "markDate": "2027-01-01",
+            "ageDays": 0,
+            "status": "fresh"
+          },
+          "cashDates": [
+            {
+              "date": "2026-01-01",
+              "netAmountMinor": "-100"
+            },
+            {
+              "date": "2026-05-01",
+              "netAmountMinor": "230"
+            },
+            {
+              "date": "2027-01-01",
+              "netAmountMinor": "-132"
+            }
+          ],
+          "sourceFlowIds": [
+            "flow0",
+            "flow1",
+            "flow2"
+          ]
+        },
+        "periodAlignment": {
+          "status": "same_dates",
+          "grossOnly": [],
+          "netOnly": []
+        },
+        "benchmark": {
+          "status": "unavailable",
+          "coverage": null,
+          "reason": "no_authorized_benchmark_series"
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "executionWallSeconds": 5.112499638926238e-05
+    },
+    {
+      "id": "nonconventional-no-finite-root",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2028-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "50",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-01-01",
+            "flows": [
+              {
+                "id": "flow0",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "flow1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "50",
+                "currency": "USD"
+              },
+              {
+                "id": "flow2",
+                "date": "2028-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "expected": {
+        "gross": {
+          "irr": {
+            "status": "none",
+            "exactDistinctRootCount": 0,
+            "roots": [],
+            "annualRate": null
+          }
+        }
+      },
+      "observed": {
+        "model": "GF-M40",
+        "modelVersion": "fund-performance-sparse-irr-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-01-01",
+        "gross": {
+          "basis": "portfolio_before_fund_fees_expenses_carry",
+          "paidInMinor": "200",
+          "distributedMinor": "50",
+          "residualValueMinor": "0",
+          "dpi": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "4"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "4"
+          },
+          "moic": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "4"
+          },
+          "multipleConvention": "(cash_distributed_plus_residual)/all_paid_in",
+          "tvpiIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "method": "all_roots_exact_sparse_day_polynomial",
+            "dayCount": "ACT/365F",
+            "gridDays": 365,
+            "polynomialDegree": 2,
+            "signChanges": 2,
+            "distinctRoots": true,
+            "annualRateUnit": "annual_ratio",
+            "domain": "all_finite_real_rates_greater_than_minus_one",
+            "status": "none",
+            "reason": "no_finite_real_irr",
+            "annualRate": null,
+            "roots": [],
+            "exactDistinctRootCount": 0,
+            "gridRateBracketTolerance": "0.000000000000000000000000000000000001",
+            "annualRangeWidthLimit": "1e-10",
+            "npvResidualAbsoluteLimitMinor": "1e-8"
+          },
+          "markFreshness": {
+            "markDate": "2028-01-01",
+            "ageDays": 0,
+            "status": "fresh"
+          },
+          "cashDates": [
+            {
+              "date": "2026-01-01",
+              "netAmountMinor": "-100"
+            },
+            {
+              "date": "2027-01-01",
+              "netAmountMinor": "50"
+            },
+            {
+              "date": "2028-01-01",
+              "netAmountMinor": "-100"
+            }
+          ],
+          "sourceFlowIds": [
+            "flow0",
+            "flow1",
+            "flow2"
+          ]
+        },
+        "net": {
+          "basis": "investor_after_all_fees_expenses_carry",
+          "paidInMinor": "200",
+          "distributedMinor": "50",
+          "residualValueMinor": "0",
+          "dpi": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "4"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "4"
+          },
+          "moic": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "4"
+          },
+          "multipleConvention": "(cash_distributed_plus_residual)/all_paid_in",
+          "tvpiIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "method": "all_roots_exact_sparse_day_polynomial",
+            "dayCount": "ACT/365F",
+            "gridDays": 365,
+            "polynomialDegree": 2,
+            "signChanges": 2,
+            "distinctRoots": true,
+            "annualRateUnit": "annual_ratio",
+            "domain": "all_finite_real_rates_greater_than_minus_one",
+            "status": "none",
+            "reason": "no_finite_real_irr",
+            "annualRate": null,
+            "roots": [],
+            "exactDistinctRootCount": 0,
+            "gridRateBracketTolerance": "0.000000000000000000000000000000000001",
+            "annualRangeWidthLimit": "1e-10",
+            "npvResidualAbsoluteLimitMinor": "1e-8"
+          },
+          "markFreshness": {
+            "markDate": "2028-01-01",
+            "ageDays": 0,
+            "status": "fresh"
+          },
+          "cashDates": [
+            {
+              "date": "2026-01-01",
+              "netAmountMinor": "-100"
+            },
+            {
+              "date": "2027-01-01",
+              "netAmountMinor": "50"
+            },
+            {
+              "date": "2028-01-01",
+              "netAmountMinor": "-100"
+            }
+          ],
+          "sourceFlowIds": [
+            "flow0",
+            "flow1",
+            "flow2"
+          ]
+        },
+        "periodAlignment": {
+          "status": "same_dates",
+          "grossOnly": [],
+          "netOnly": []
+        },
+        "benchmark": {
+          "status": "unavailable",
+          "coverage": null,
+          "reason": "no_authorized_benchmark_series"
+        },
+        "irrPolicy": "all_roots_on_exact_sparse_day_grid_degree_at_most_twelve"
+      },
+      "executionWallSeconds": 0.00010270799975842237
+    }
+  ]
+}
