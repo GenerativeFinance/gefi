@@ -525,3 +525,48 @@ export const domainCashRuns = pgTable("domain_cash_runs", {
   foreignKey({ name: "domain_cash_receipt", columns: [table.organizationId, table.receiptId], foreignColumns: [domainRunOutputs.organizationId, domainRunOutputs.id] }),
   foreignKey({ name: "domain_cash_version", columns: [table.organizationId, table.registryVersionId], foreignColumns: [domainModelVersions.organizationId, domainModelVersions.id] }),
 ]);
+
+const datasetScope = () => ({
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+});
+
+export const domainDatasets = pgTable("domain_datasets", {
+  ...datasetScope(),
+  dataset: jsonb("dataset").notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_dataset_project").on(table.organizationId, table.projectId, table.id),
+]);
+
+export const domainDatasetPolicies = pgTable("domain_dataset_policies", {
+  ...datasetScope(),
+  datasetId: text("dataset_id").notNull(),
+  version: integer("version").notNull(),
+  policyDigest: text("policy_digest").notNull(),
+  policy: jsonb("policy").notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_dataset_policy_version").on(table.organizationId, table.projectId, table.datasetId, table.version),
+  unique("domain_dataset_policy_digest").on(table.organizationId, table.projectId, table.datasetId, table.policyDigest),
+  foreignKey({ name: "domain_dataset_policy_parent", columns: [table.organizationId, table.projectId, table.datasetId],
+    foreignColumns: [domainDatasets.organizationId, domainDatasets.projectId, domainDatasets.id] }),
+]);
+
+export const domainDatasetSnapshots = pgTable("domain_dataset_snapshots", {
+  ...datasetScope(),
+  datasetId: text("dataset_id").notNull(),
+  policyDigest: text("policy_digest").notNull(),
+  parentSnapshotId: text("parent_snapshot_id"),
+  snapshotDigest: text("snapshot_digest").notNull(),
+  body: jsonb("body").notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_dataset_snapshot_scope").on(table.organizationId, table.projectId, table.datasetId, table.id),
+  foreignKey({ name: "domain_dataset_snapshot_policy", columns: [table.organizationId, table.projectId, table.datasetId, table.policyDigest],
+    foreignColumns: [domainDatasetPolicies.organizationId, domainDatasetPolicies.projectId, domainDatasetPolicies.datasetId, domainDatasetPolicies.policyDigest] }),
+  foreignKey({ name: "domain_dataset_snapshot_parent", columns: [table.organizationId, table.projectId, table.datasetId, table.parentSnapshotId],
+    foreignColumns: [table.organizationId, table.projectId, table.datasetId, table.id] }),
+]);

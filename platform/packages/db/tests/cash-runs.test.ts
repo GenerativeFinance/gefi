@@ -7,6 +7,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../../../apps/api/src/index.js";
 import { pinnedCashProducer, type CashProducer } from "../../../apps/api/src/cash-producer.js";
 import type { CashRunOptions } from "../../../apps/api/src/cash-runs.js";
+import { createDatasetRepository, currentDatasetUse } from "../../../apps/api/src/dataset-rights.js";
+import { digest } from "../../schemas/src/domain/common.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { postgresRepository } from "../src/repository.js";
 import { CashFlowArtifactV1 } from "../../schemas/src/financial-cash-v1.js";
@@ -60,9 +62,12 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     options = {
       producer,
       resolveGrants: () => ({ projectIds: [project], permissions: ["runs:read", "runs:write", "models:read", "evidence:read", "evidence:write"] }),
-      resolvePolicy: (_state, _actor, ids) => !revoked && ids.projectId === project && ids.modelId === model && ids.scenarioId === scenario
-        ? { currency: "USD", minorDigits: 2, datasets: [{ datasetId: "fixture-data", snapshotId: "snapshot-1",
-          schemaDigest: "a".repeat(64), snapshotDigest: "b".repeat(64), policyDigest: "c".repeat(64) }], policyDigest: "d".repeat(64) } : undefined,
+      resolvePolicy: (state, _actor, ids) => {
+        if (revoked || ids.projectId !== project || ids.modelId !== model || ids.scenarioId !== scenario) return;
+        const allowed = currentDatasetUse(state, { tenantId: org, projectId: project }, "snapshot-1", "derived_artifact", "derived_artifact", new Date());
+        if (allowed.status !== "permitted") return;
+        return { currency: "USD", minorDigits: 2, datasets: [allowed.binding], policyDigest: "d".repeat(64) };
+      },
     };
     app = open(first, options);
     another = open(second, options);
@@ -94,6 +99,23 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
           environment: { id: "fixture-environment", sha256: producer.environmentDigest, bytes: 0, mediaType: "application/json" },
           acceptedEvidenceIds: ["fixture-approved-producer-evidence"] },
       });
+    });
+    const scope = { tenantId: org, projectId: project };
+    const datasets = createDatasetRepository(first, { organizationId: org, subject }, {
+      resolveGrants: () => ({ projectIds: [project], permissions: ["datasets:read", "datasets:write"] }),
+      approveProvider: (_state, actor) => actor.userId === user,
+    });
+    const fields = [{ name: "provenance", type: "string", unit: "commitment" }];
+    await datasets.register({ schemaVersion: "gefi.domain.v1", id: "fixture-data", scope, providerId: "fixture",
+      name: "Dataset rights fixture", storageBoundary: "participant_local", fields });
+    const policyDigest = await datasets.policy({ schemaVersion: "gefi.domain.v1", id: "fixture-policy", datasetId: "fixture-data", scope, providerId: "fixture",
+      version: 1, validFrom: "2026-01-01T00:00:00Z", expiresAt: "2099-01-01T00:00:00Z", retentionUntil: "2099-01-01T00:00:00Z",
+      revoked: false, permittedUses: ["derived_artifact"], permittedOutputs: ["derived_artifact"], existingArtifactAction: "quarantine" });
+    await datasets.snapshot({ schemaVersion: "gefi.domain.v1", id: "snapshot-1", datasetId: "fixture-data", scope, providerId: "fixture",
+      contentDigest: "b".repeat(64), schemaDigest: await digest("data-schema", fields), policyDigest, asOf: "2026-01-05T00:00:00Z",
+      interval: { start: "2026-01-01T00:00:00Z", end: "2026-01-04T00:00:00Z" },
+      records: [{ id: "commitment-1", eventTime: "2026-01-02T00:00:00Z", availableAt: "2026-01-03T00:00:00Z", vintageId: "v1" }],
+      parentSnapshotId: null, correctionReason: null, quality: [{ checkId: "timestamps", status: "passed", limitation: "Fixture metadata only" }],
     });
   }, 30_000);
   afterAll(async () => { await Promise.all([sql.end(), first.close(), second.close()]); });
