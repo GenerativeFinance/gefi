@@ -1,0 +1,19 @@
+    Finished `release` profile [optimized] target(s) in 0.78s
+     Running unittests src/lib.rs (target/release/deps/fzkml_core-aa08d7a49c124afa)
+
+running 7 tests
+test aggregation::tests::actual_process_crash_reservation_and_lost_delivery_recovery ... 
+running 1 test
+
+running 1 test
+ok
+test aggregation::tests::actual_proof_bound_three_client_aggregate_and_adversaries ... protected fixture elapsed seconds 37.663
+ok
+test aggregation::tests::concurrent_admission_and_abort_accounting ... ok
+test aggregation::tests::conflicting_disclosures_and_lost_recipient_storage ... ok
+test aggregation::tests::crash_worker ... ok
+test aggregation::tests::issuer_entity_quota_revocation_and_unavailable_storage ... ok
+test aggregation::tests::vss_threshold_privacy_and_malformed_boundaries ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 174.69s
+

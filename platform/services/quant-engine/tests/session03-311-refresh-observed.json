@@ -1,0 +1,65 @@
+{
+  "scope": "owner_reviewed_311_main_refresh",
+  "status": "passed",
+  "sourceRevision": "c80f00850924edca2b89d86b87504966c9e95e97",
+  "preservedHead": "1517a60e1d42e2b86f1276c204567420097d48ae",
+  "integratedMain": "60dfc7a997f50c0434f56098daa052082a28ad05",
+  "ownerResolution": "cc475a9a84dc19d2e6c5f56716e565de563933a5",
+  "ownerPaths": [
+    "platform/domain/HANDOFF.md",
+    "platform/packages/schemas/src/domain/jobs.ts",
+    "platform/packages/schemas/src/domain/jobs.test.ts"
+  ],
+  "ownerFileBytesMatched": true,
+  "pythonRuntime": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "checks": {
+    "canonicalPython": 49,
+    "jobContractTests": 8,
+    "financialPython": {
+      "collected": 185,
+      "passed": 185,
+      "failed": 0,
+      "skipped": 0
+    },
+    "financialTypeScript": {
+      "collected": 43,
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0
+    },
+    "componentReceipts": 17,
+    "frozenReplay": {
+      "observations": 154,
+      "components": 39
+    },
+    "extendedReplay": {
+      "observations": 194,
+      "components": 44
+    },
+    "typechecks": [
+      "schemas",
+      "API",
+      "DB",
+      "calc"
+    ]
+  },
+  "commands": [
+    "pnpm --filter @gefi/api exec tsx ../../ci/financial-conformance.mts /private/tmp/s03-311-financial-c80f008",
+    "/private/tmp/s03-311-python/bin/python ci/run.py python",
+    "pnpm --filter @gefi/schemas exec vitest run src/domain/jobs.test.ts --reporter=json --outputFile=/private/tmp/s03-311-jobs-c80f008.json",
+    "pnpm --filter @gefi/schemas --filter @gefi/api --filter @gefi/db --filter @gefi/calc typecheck"
+  ],
+  "artifactSha256": {
+    "/private/tmp/s03-311-financial-c80f008.log": "467bb02a9ed698c33e3783308ef84a84f2dffab8d724adaa25f7a7d2a802fcf7",
+    "/private/tmp/s03-311-python-c80f008.log": "3b853dfbb5514948b081b7fe7daeee9c22da197954319a20e43fad3b93701e4b",
+    "/private/tmp/s03-311-jobs-c80f008.json": "36f937ff20eb4e33230a0b711b7cd2461c6e9cb041550a61cbbbca16d7069ea0",
+    "/private/tmp/s03-311-types-c80f008.log": "8f8e771a38d9f7578c10fd8b9950320759d5f6f7ff5269efd3bfc2bf37646370"
+  },
+  "experimentStatus": "not_run",
+  "freshSpreadsheetRecalculation": "not_run",
+  "limitations": [
+    "Owner PostgreSQL tests10passed atcc475a9; not rerun locally without Docker",
+    "Hosted workflow results must be observed on the newly published head",
+    "The four new model PRs remain separate numerical reviews"
+  ]
+}

@@ -39,7 +39,7 @@ class RunnerTests(unittest.TestCase):
                     "numTotalTests": 1, "numPassedTests": 1, "numFailedTests": 0,
                     "numPendingTests": 0,
                     "testResults": [{"name": "/workspace/" + suite,
-                                     "assertionResults": [{"status": "passed"}]}],
+                                     "assertionResults": [{"fullName": "test passes", "status": "passed"}]}],
                 }))
             return 0, ""
         with patch.object(run, "execute", side_effect=one_phase):
@@ -47,6 +47,15 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(checks["postgres-persistence"]["status"], "passed")
         self.assertEqual(checks["postgres-restore"]["status"], "failed")
         self.assertEqual(checks["postgres-restore"]["counts"], run.counts(0, 0))
+
+    def test_postgres_restore_phases_must_execute_every_discovered_test_once(self):
+        initial = {"persist": "passed", "restore": "skipped"}
+        restored = {"persist": "skipped", "restore": "passed"}
+        self.assertEqual(run.postgres_counts([initial, restored]), run.counts(2, 2))
+        self.assertEqual(run.postgres_counts([initial, None]), run.counts(0, 0))
+        self.assertEqual(run.postgres_counts([initial, {"restore": "passed"}]), run.counts(0, 0))
+        self.assertEqual(run.postgres_counts([initial, {**restored, "persist": "passed"}]), run.counts(2, 1, 1))
+        self.assertEqual(run.postgres_counts([initial]), run.counts(2, 1, skipped=1))
 
     def test_passing_candidate_has_nonzero_counts(self):
         self.assertEqual(run.test_status(0, run.counts(3, 3)), "passed")

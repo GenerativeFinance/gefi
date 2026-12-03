@@ -112,8 +112,9 @@ python scripts/conformance.py target/release/fzkml-contract
 
 The current v1 `ProofManifest` and `VerifyResult` enums only allow `ezkl` and
 `deterministic_stub`. This adapter does **not** mislabel Groth16 as either, or
-silently broaden v1. Its optional Evidence manifest is omitted until Session 02
-publishes an agreed correctly named backend/context/key contract. Session 01 owns
+silently broaden v1. A genuine ProofManifest/VerifyResult wire integration remains blocked until
+Session 02 publishes an agreed correctly named backend/context/key contract.
+The existing v1 Evidence envelope still records the actual local fixture. Session 01 owns
 trusted expected statement, tenant/round/roster/policy binding, durable replay,
 atomic acceptance and the API verifier client. No API client files are edited here.
 

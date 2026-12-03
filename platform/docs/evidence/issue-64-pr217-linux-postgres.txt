@@ -1,0 +1,58 @@
+127.0.0.1:5432 - accepting connections
+17.12 (Debian 17.12-1.pgdg13+1)
+CPython 3.11.14 dp-accounting 0.6.0
+Accountant source: e780ab03b6529726d7cb94a582537706f6f9591e
+
+ RUN  v4.1.12 /workspace/gefi-s01-64/platform/packages/db
+
+stdout | tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '00000',
+  message: 'schema "drizzle" does not exist, skipping',
+  file: 'dropcmds.c',
+  line: '521',
+  routine: 'does_not_exist_skipping'
+}
+
+ ✓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > composes one complete protected scope across distinct models using the actual pinned accountant 12690ms
+ ✓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > returns original identical reservation and does not spend again on disclosure redelivery 7847ms
+ ✓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > serializes two-model concurrent quota admission across independent repositories 4402ms
+ ✓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > retains possible exposure after an aborted job, acknowledgement loss and repository restart 8239ms
+ ✓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > retains one charge and prevents a second send after an actual process-crash 19849ms
+ ✓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > retains one charge and prevents a second send after an actual failed-response 16160ms
+ ✓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > cancels only before dispatch, retains history and never allows dispatch of that cancelled reservation 3285ms
+ ✓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > rejects changed artifact identity and missing/unapproved accountant backends without new reservations 2748ms
+ ✓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > requires actual staged bytes, current membership and tenant-owned scope 127ms
+ ✓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > blocks stale mechanism policy before dispatch and preserves the original frozen policy 3659ms
+ ✓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > enforces immutable scope/delta/mechanism/history and prevents a fresh scope from resetting the same protected unit 3207ms
+ ↓ tests/privacy-ledger.test.ts > restored protected scope ledger > retains reservations, cancellations, possible disclosures and frozen multi-model scope identity
+
+ Test Files  1 passed (1)
+      Tests  11 passed | 1 skipped (12)
+   Start at  19:40:38
+   Duration  88.65s (transform 246ms, setup 0ms, import 1.39s, tests 86.97s, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/gefi-s01-64/platform/packages/db
+
+ ↓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > composes one complete protected scope across distinct models using the actual pinned accountant
+ ↓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > returns original identical reservation and does not spend again on disclosure redelivery
+ ↓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > serializes two-model concurrent quota admission across independent repositories
+ ↓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > retains possible exposure after an aborted job, acknowledgement loss and repository restart
+ ↓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > retains one charge and prevents a second send after an actual process-crash
+ ↓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > retains one charge and prevents a second send after an actual failed-response
+ ↓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > cancels only before dispatch, retains history and never allows dispatch of that cancelled reservation
+ ↓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > rejects changed artifact identity and missing/unapproved accountant backends without new reservations
+ ↓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > requires actual staged bytes, current membership and tenant-owned scope
+ ↓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > blocks stale mechanism policy before dispatch and preserves the original frozen policy
+ ↓ tests/privacy-ledger.test.ts > durable conditional Gaussian scope ledger > enforces immutable scope/delta/mechanism/history and prevents a fresh scope from resetting the same protected unit
+ ✓ tests/privacy-ledger.test.ts > restored protected scope ledger > retains reservations, cancellations, possible disclosures and frozen multi-model scope identity 1162ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 11 skipped (12)
+   Start at  19:42:14
+   Duration  5.28s (transform 576ms, setup 0ms, import 3.36s, tests 1.17s, environment 0ms)
+
+PASS: actual pinned conditional accountant, atomic multi-model reservations, disclosure retention and restore

@@ -7,8 +7,10 @@ use axum::{
     Json, Router,
 };
 use gefi_service_contracts::{validate, AggregationVerifyRequest, ClientVerifyRequest, VERSION};
+use gefi_zk_verifier::genuine;
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
+use std::sync::Arc;
 use tower_http::cors::CorsLayer;
 
 fn error(code: &str, message: &str) -> Response {
@@ -53,35 +55,76 @@ async fn verify_agg(payload: Result<Json<Value>, JsonRejection>) -> Response {
         Err((code, message)) => error(code, message),
     }
 }
+#[cfg(test)]
 fn app() -> Router {
+    app_with_genuine(genuine::Service::unavailable())
+}
+fn app_with_genuine(service: Arc<genuine::Service>) -> Router {
+    let proof_available = service.native.is_some();
+    let mode = if proof_available {
+        std::env::var("GEFI_GENUINE_VERIFIER_MODE").unwrap_or_else(|_| "research_loopback".into())
+    } else {
+        "demo".into()
+    };
     Router::new()
         .route("/health", axum::routing::get(|| async { "ok" }))
         .route(
             "/ready",
-            axum::routing::get(|| async {
-                Json(
-                    json!({"ok": true, "service": "gefi-zk-verifier", "mode": "demo",
-                "proofVerification": "unavailable", "productionReady": false}),
-                )
+            axum::routing::get(move || {
+                let mode = mode.clone();
+                async move {
+                    Json(json!({"ok": true, "service": "gefi-zk-verifier",
+                "mode":mode,
+                "proofVerification":if proof_available{"numeric_statement_only"}else{"unavailable"},
+                "applicationBinding":"not_proven","productionReady": false}))
+                }
             }),
         )
         .route("/v1/verify/client-update", post(verify_client))
         .route("/v1/verify/aggregation", post(verify_agg))
+        .merge(genuine::router(service))
         .layer(DefaultBodyLimit::max(16 * 1024))
         .layer(CorsLayer::permissive())
 }
-#[tokio::main]
-async fn main() {
-    if std::env::var("GEFI_MODE").as_deref() != Ok("demo") {
+fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--native-worker") {
+        #[cfg(target_os = "linux")]
+        {
+            let hold = std::env::args().nth(2).as_deref() == Some("--hold-verify-response");
+            if gefi_zk_verifier::native_process::run_worker(hold).is_err() {
+                std::process::exit(74);
+            }
+            return;
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            eprintln!("Linux resource enforcement unavailable");
+            std::process::exit(78);
+        }
+    }
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("runtime")
+        .block_on(serve());
+}
+async fn serve() {
+    if std::env::var("GEFI_GENUINE_VERIFIER_MODE").is_err()
+        && std::env::var("GEFI_MODE").as_deref() != Ok("demo")
+    {
         eprintln!(
             "GEFI_MODE=demo is required: genuine production verification is not implemented (#75)"
         );
         std::process::exit(1);
     }
     let addr = std::env::var("ZK_VERIFIER_BIND").unwrap_or_else(|_| "0.0.0.0:8092".into());
+    let service = genuine::Service::from_env(&addr)
+        .expect("invalid or unavailable genuine verifier configuration");
     let listener = tokio::net::TcpListener::bind(&addr).await.expect("bind");
     eprintln!("gefi-zk-verifier listening on {addr}");
-    axum::serve(listener, app()).await.expect("serve");
+    axum::serve(listener, app_with_genuine(service))
+        .await
+        .expect("serve");
 }
 #[cfg(test)]
 mod tests {
@@ -91,6 +134,20 @@ mod tests {
         http::Request,
     };
     use tower::ServiceExt;
+    #[tokio::test]
+    async fn unconfigured_readiness_preserves_explicit_unavailable_scope() {
+        let response = app()
+            .oneshot(Request::get("/ready").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let value: Value =
+            serde_json::from_slice(&to_bytes(response.into_body(), 4096).await.unwrap()).unwrap();
+        assert_eq!(value["mode"], "demo");
+        assert_eq!(value["proofVerification"], "unavailable");
+        assert_eq!(value["productionReady"], false);
+        assert_eq!(value["applicationBinding"], "not_proven");
+    }
     async fn send(path: &str, body: &str) -> (StatusCode, Value) {
         let response = app()
             .oneshot(

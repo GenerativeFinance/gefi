@@ -1,0 +1,39 @@
+{
+  "integrationRevision": "2f605cfd23aa600231904089e9cf1dd4dc4eb17e",
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "upstreamDirty": false,
+  "runtime": {
+    "rust": "1.85.1",
+    "python": "3.11.14",
+    "system": "macOS 26.5.2",
+    "architecture": "arm64",
+    "cpu": "Apple M3 Pro",
+    "installedMemoryBytes": 19327352832
+  },
+  "hardwareObservation": "CPU model and installed memory read via sysctl; serial numbers and machine identifiers were not collected.",
+  "upstreamSourcesSha256": {
+    "Cargo.lock": "a331067fcc9b226954f792a85e956ad5655a68155d63f828ac09cc8ba11db8ef",
+    "crates/fzkml-core/src/aggregation/tests.rs": "cb3b0e448fd72d6208035224056e84eaa421df9f64dd38dbb2905c1e8afd3bcc"
+  },
+  "repetitions": {
+    "retainedRequiredNativeGate": 1,
+    "retainedMissingBackendGate": 1,
+    "upstreamAggregationSuite": 1
+  },
+  "results": {
+    "nativeTestMethods": 16,
+    "upstreamTestMethods": 7,
+    "upstreamHelperMethods": 1,
+    "missingNativeExitCode": 1,
+    "upstreamTestSeconds": 174.69,
+    "productionIntegration": "blocked"
+  },
+  "artifactsSha256": {
+    "native-tests.txt": "7c1e1eb5c8e5fd32363f82d49d3a20945f5aa5c4c9813b1c93d2566b295f87d1",
+    "native-gate.json": "b6fc0c556ddff6c4acc130fcef7cadb817ea0eb09e079efed7da50eb611f2f15",
+    "missing-backend-tests.txt": "a3cdb1cdba5cb011650481f82f89cdefaf321d593a1e5036242a6e26ebf3abb0",
+    "upstream-tests.txt": "0e180ac4c9b80029cf7c810b28793b35ca4fb713b9f87082acb790a54aa9eb6e",
+    "missing-backend-gate.json": "33a024b9ca2e27d968452e60bd349937bfca10f82413b3573c6af6227f9ce7c8"
+  },
+  "scope": "Retained exact executions, not a performance distribution. Additional development runs were not retained as repetitions. No GeFi accepted-state, tenant access or network pilot claimed."
+}

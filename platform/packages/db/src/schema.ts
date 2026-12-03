@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   uuid,
@@ -8,6 +9,9 @@ import {
   jsonb,
   doublePrecision,
   uniqueIndex,
+  primaryKey,
+  foreignKey,
+  unique,
 } from "drizzle-orm/pg-core";
 
 /** Tenancy */
@@ -22,6 +26,8 @@ export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
   email: text("email").notNull().unique(),
   displayName: text("display_name").notNull(),
+  identitySubject: text("identity_subject").unique(),
+  disabledAt: timestamp("disabled_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -136,6 +142,8 @@ export const trainingRounds = pgTable("training_rounds", {
 });
 
 export const clientUpdates = pgTable("client_updates", {
+  contributionDigest: text("contribution_digest"),
+  signedContextDigest: text("signed_context_digest"),
   id: uuid("id").primaryKey().defaultRandom(),
   roundId: uuid("round_id")
     .notNull()
@@ -233,3 +241,263 @@ export const budgetReservations = pgTable("budget_reservations", {
   status: text("status").notNull().default("reserved"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** A round's approved identities/keys are fixed at admission; no silent shrink. */
+export const roundRoster = pgTable("round_roster", {
+ id: uuid("id").primaryKey().defaultRandom(),
+ roundId: uuid("round_id").notNull().references(() => trainingRounds.id),
+ participantId: uuid("participant_id").notNull().references(() => participants.id),
+ publicKey: text("public_key").notNull(),
+ policyHash: text("policy_hash").notNull(),
+ createdAt: timestamp("created_at", {withTimezone:true}).notNull().defaultNow(),
+}, t => [uniqueIndex("roster_round_participant").on(t.roundId,t.participantId)]);
+/** Proposal/review/application state; no external action is implied by a proposal. */
+export const toolChanges = pgTable("tool_changes", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ modelId:uuid("model_id").references(()=>models.id),tool:text("tool").notNull(),args:jsonb("args").notNull(),
+ inputHash:text("input_hash").notNull(),idempotencyKey:text("idempotency_key").notNull(),state:text("state").notNull(),
+ proposedBy:text("proposed_by").notNull(),reviewedBy:text("reviewed_by"),reason:text("reason"),source:text("source"),
+ expectedVersion:integer("expected_version"),result:jsonb("result"),
+ createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),updatedAt:timestamp("updated_at",{withTimezone:true}).notNull().defaultNow(),
+}, t=>[uniqueIndex("tool_change_idempotency").on(t.organizationId,t.idempotencyKey)]);
+/** Actual export/snapshot bytes, committed before an artifact receipt is returned. */
+export const artifacts = pgTable("artifacts", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ modelId:uuid("model_id").notNull().references(()=>models.id),kind:text("kind").notNull(),modelVersion:integer("model_version").notNull(),
+ content:text("content").notNull(),sha256:text("sha256").notNull(),mediaType:text("media_type").notNull(),
+ createdBy:text("created_by").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),
+}, t=>[uniqueIndex("artifact_content_identity").on(t.organizationId,t.modelId,t.kind,t.sha256)]);
+
+export const roundOperations = pgTable("round_operations", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ roundId:uuid("round_id").notNull().unique().references(()=>trainingRounds.id),idempotencyKey:text("idempotency_key").notNull(),
+ inputHash:text("input_hash").notNull(),contextHash:text("context_hash").notNull(),stage:text("stage").notNull(),revision:integer("revision").notNull(),
+ result:jsonb("result"),failure:text("failure"),httpStatus:integer("http_status").notNull(),
+ createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),updatedAt:timestamp("updated_at",{withTimezone:true}).notNull().defaultNow(),
+}, t=>[uniqueIndex("round_operation_key").on(t.organizationId,t.idempotencyKey)]);
+export const roundEffects = pgTable("round_effects", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ operationId:uuid("operation_id").notNull().references(()=>roundOperations.id),roundId:uuid("round_id").notNull().references(()=>trainingRounds.id),
+ effectKey:text("effect_key").notNull().unique(),kind:text("kind").notNull(),state:text("state").notNull(),attempts:integer("attempts").notNull().default(0),
+ leaseToken:text("lease_token"),leaseUntil:timestamp("lease_until",{withTimezone:true}),input:jsonb("input").notNull(),output:jsonb("output"),
+ createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),updatedAt:timestamp("updated_at",{withTimezone:true}).notNull().defaultNow(),
+}, t=>[uniqueIndex("round_effect_kind").on(t.operationId,t.kind)]);
+export const roundEvents = pgTable("round_events", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ operationId:uuid("operation_id").notNull().references(()=>roundOperations.id),roundId:uuid("round_id").notNull().references(()=>trainingRounds.id),
+ kind:text("kind").notNull(),stage:text("stage").notNull(),revision:integer("revision").notNull(),payload:jsonb("payload").notNull(),
+ createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),
+}, t=>[uniqueIndex("round_event_revision").on(t.operationId,t.revision)]);
+export const exposureEvents = pgTable("exposure_events", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ modelId:uuid("model_id").notNull().references(()=>models.id),roundId:uuid("round_id").notNull().references(()=>trainingRounds.id),
+ operationId:uuid("operation_id").notNull().references(()=>roundOperations.id),effectKey:text("effect_key").notNull().unique(),
+ epsilon:doublePrecision("epsilon").notNull(),accountantVersion:text("accountant_version").notNull(),mode:text("mode").notNull(),state:text("state").notNull(),
+ artifactReferences:jsonb("artifact_references").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),
+});
+
+export const governanceReviews = pgTable("governance_reviews", {
+ id:uuid("id").primaryKey().defaultRandom(), organizationId:uuid("organization_id").notNull().references(()=>organizations.id),
+ modelId:uuid("model_id").notNull().references(()=>models.id), artifactId:uuid("artifact_id").notNull().references(()=>artifacts.id),
+ scopeHash:text("scope_hash").notNull(),scope:jsonb("scope").notNull(),requestedBy:text("requested_by").notNull(),reviewerIds:jsonb("reviewer_ids").notNull(),reason:text("reason").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
+export const governanceEvents = pgTable("governance_events", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),reviewId:uuid("review_id").notNull().references(()=>governanceReviews.id),actorId:text("actor_id").notNull(),kind:text("kind").notNull(),reason:text("reason").notNull(),payload:jsonb("payload").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
+export const releaseAuthorizations = pgTable("release_authorizations", {
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),reviewId:uuid("review_id").notNull().references(()=>governanceReviews.id),idempotencyKey:text("idempotency_key").notNull(),inputHash:text("input_hash").notNull(),action:text("action").notNull(),environment:text("environment").notNull(),status:text("status").notNull(),reason:text("reason").notNull(),artifactDigest:text("artifact_digest").notNull(),monitoringPolicyDigest:text("monitoring_policy_digest").notNull(),targetId:uuid("target_id"),authorizedBy:text("authorized_by").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+},t=>({key:uniqueIndex("release_authorization_key").on(t.organizationId,t.idempotencyKey)}));
+
+export const billingProducts=pgTable("billing_products",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),modelId:uuid("model_id").references(()=>models.id),kind:text("kind").notNull(),tier:text("tier").notNull(),priceId:text("price_id").notNull(),providerProductId:text("provider_product_id").notNull(),currency:text("currency").notNull(),unitAmount:integer("unit_amount").notNull(),active:boolean("active").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
+export const billingOperations=pgTable("billing_operations",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),productId:uuid("product_id").notNull().references(()=>billingProducts.id),idempotencyKey:text("idempotency_key").notNull(),inputHash:text("input_hash").notNull(),snapshot:jsonb("snapshot").notNull(),state:text("state").notNull(),revision:integer("revision").notNull(),leaseToken:text("lease_token"),leaseUntil:timestamp("lease_until",{withTimezone:true}),sessionId:text("session_id"),result:jsonb("result"),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull(),updatedAt:timestamp("updated_at",{withTimezone:true}).defaultNow().notNull()
+},t=>({key:uniqueIndex("billing_operation_key").on(t.organizationId,t.idempotencyKey)}));
+export const billingSubscriptions=pgTable("billing_subscriptions",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),operationId:uuid("operation_id").notNull().unique().references(()=>billingOperations.id),providerId:text("provider_id").notNull().unique(),state:text("state").notNull(),sequence:integer("sequence").notNull(),paid:boolean("paid").notNull(),held:boolean("held").notNull(),validUntil:timestamp("valid_until",{withTimezone:true}).notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull(),updatedAt:timestamp("updated_at",{withTimezone:true}).defaultNow().notNull()
+});
+export const billingEvents=pgTable("billing_events",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),operationId:uuid("operation_id").notNull().references(()=>billingOperations.id),providerEventId:text("provider_event_id").notNull().unique(),bodyHash:text("body_hash").notNull(),state:text("state").notNull(),reason:text("reason").notNull(),receipt:jsonb("receipt"),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull(),updatedAt:timestamp("updated_at",{withTimezone:true}).defaultNow().notNull()
+});
+export const billingLedger=pgTable("billing_ledger",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),operationId:uuid("operation_id").notNull().references(()=>billingOperations.id),subscriptionId:uuid("subscription_id").notNull().references(()=>billingSubscriptions.id),kind:text("kind").notNull(),providerReference:text("provider_reference").notNull(),invoiceReference:text("invoice_reference"),amount:integer("amount").notNull(),currency:text("currency").notNull(),units:integer("units").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+},t=>({receipt:uniqueIndex("billing_money_receipt").on(t.kind,t.providerReference)}));
+
+export const verifierAdmissions=pgTable("verifier_admissions",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),roundId:uuid("round_id").notNull().references(()=>trainingRounds.id),modelId:uuid("model_id").notNull().references(()=>models.id),subject:text("subject").notNull(),applicationHash:text("application_hash").notNull(),request:jsonb("request").notNull(),expiresAt:timestamp("expires_at",{withTimezone:true}).notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
+export const numericVerifications=pgTable("numeric_verifications",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),admissionId:uuid("admission_id").notNull().references(()=>verifierAdmissions.id),status:text("status").notNull(),result:jsonb("result").notNull(),observation:jsonb("observation"),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
+export const verifierRevocations=pgTable("verifier_revocations",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),admissionId:uuid("admission_id").notNull().unique().references(()=>verifierAdmissions.id),reason:text("reason").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
+
+export const protectedPrivacyScopes=pgTable("protected_privacy_scopes",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),unitIdentityHash:text("unit_identity_hash").notNull().unique(),delta:doublePrecision("delta").notNull(),maxEpsilon:doublePrecision("max_epsilon").notNull(),accountantVersion:text("accountant_version").notNull(),revision:integer("revision").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
+export const modelPrivacyPolicies=pgTable("model_privacy_policies",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),scopeId:uuid("scope_id").notNull().references(()=>protectedPrivacyScopes.id),modelId:uuid("model_id").notNull().references(()=>models.id),version:integer("version").notNull(),policy:jsonb("policy").notNull(),policyHash:text("policy_hash").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+},t=>({version:uniqueIndex("privacy_policy_version").on(t.modelId,t.version)}));
+export const privacyReleases=pgTable("privacy_releases",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),scopeId:uuid("scope_id").notNull().references(()=>protectedPrivacyScopes.id),modelId:uuid("model_id").notNull().references(()=>models.id),roundId:uuid("round_id").notNull().references(()=>trainingRounds.id),operationKey:text("operation_key").notNull(),inputHash:text("input_hash").notNull(),contextHash:text("context_hash").notNull(),policyId:uuid("policy_id").notNull().references(()=>modelPrivacyPolicies.id),artifactDigest:text("artifact_digest").notNull(),state:text("state").notNull(),reservedBound:doublePrecision("reserved_bound").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull(),updatedAt:timestamp("updated_at",{withTimezone:true}).defaultNow().notNull()
+},t=>({key:uniqueIndex("privacy_release_key").on(t.scopeId,t.operationKey)}));
+export const privacyReleaseEvents=pgTable("privacy_release_events",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),scopeId:uuid("scope_id").notNull().references(()=>protectedPrivacyScopes.id),releaseId:uuid("release_id").notNull().references(()=>privacyReleases.id),kind:text("kind").notNull(),actorId:text("actor_id").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
+
+export const domainRunManifests = pgTable("domain_run_manifests", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  manifest: jsonb("manifest").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_manifest_scope").on(table.organizationId, table.projectId, table.id),
+]);
+
+export const domainRunAttempts = pgTable("domain_run_attempts", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  runId: text("run_id").notNull(),
+  parentAttemptId: text("parent_attempt_id"),
+  attempt: jsonb("attempt").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_attempt_scope").on(table.organizationId, table.projectId, table.manifestId, table.runId, table.id),
+  uniqueIndex("domain_attempt_one_root").on(table.organizationId, table.projectId, table.runId).where(sql`${table.parentAttemptId} is null`),
+  foreignKey({
+    name: "domain_attempt_manifest",
+    columns: [table.organizationId, table.projectId, table.manifestId],
+    foreignColumns: [domainRunManifests.organizationId, domainRunManifests.projectId, domainRunManifests.id],
+  }),
+  foreignKey({
+    name: "domain_attempt_parent",
+    columns: [table.organizationId, table.projectId, table.manifestId, table.runId, table.parentAttemptId],
+    foreignColumns: [table.organizationId, table.projectId, table.manifestId, table.runId, table.id],
+  }),
+]);
+
+export const domainRunOutputs = pgTable("domain_run_outputs", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  runId: text("run_id").notNull(),
+  attemptId: text("attempt_id").notNull(),
+  receipt: jsonb("receipt").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  foreignKey({
+    name: "domain_output_attempt",
+    columns: [table.organizationId, table.projectId, table.manifestId, table.runId, table.attemptId],
+    foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.projectId, domainRunAttempts.manifestId, domainRunAttempts.runId, domainRunAttempts.id],
+  }),
+]);
+
+export const domainExperimentPlans = pgTable("domain_experiment_plans", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  plan: jsonb("plan").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_plan_scope").on(table.organizationId, table.projectId, table.manifestId, table.id),
+  foreignKey({
+    name: "domain_plan_manifest",
+    columns: [table.organizationId, table.projectId, table.manifestId],
+    foreignColumns: [domainRunManifests.organizationId, domainRunManifests.projectId, domainRunManifests.id],
+  }),
+]);
+
+export const domainExperimentResults = pgTable("domain_experiment_results", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  planId: text("plan_id").notNull(),
+  runId: text("run_id"),
+  attemptId: text("attempt_id"),
+  result: jsonb("result").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_result_once_per_attempt").on(table.organizationId, table.attemptId),
+  foreignKey({
+    name: "domain_result_plan",
+    columns: [table.organizationId, table.projectId, table.manifestId, table.planId],
+    foreignColumns: [domainExperimentPlans.organizationId, domainExperimentPlans.projectId, domainExperimentPlans.manifestId, domainExperimentPlans.id],
+  }),
+  foreignKey({
+    name: "domain_result_attempt",
+    columns: [table.organizationId, table.projectId, table.manifestId, table.runId, table.attemptId],
+    foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.projectId, domainRunAttempts.manifestId, domainRunAttempts.runId, domainRunAttempts.id],
+  }),
+]);
+
+export const domainModelVersions = pgTable("domain_model_versions", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  definitionId: text("definition_id").notNull(),
+  versionTag: text("version_tag").notNull(),
+  body: jsonb("body").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_model_version_label").on(table.organizationId, table.projectId, table.definitionId, table.versionTag),
+]);
+
+export const domainJobs = pgTable("domain_jobs", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  revision: integer("revision").notNull(),
+  currentAttemptId: text("current_attempt_id"),
+  workerSubject: text("worker_subject"),
+  completedReceiptId: text("completed_receipt_id"),
+  body: jsonb("body").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_job_idempotency").on(table.organizationId, table.projectId, table.idempotencyKey),
+  foreignKey({
+    name: "domain_job_manifest",
+    columns: [table.organizationId, table.projectId, table.manifestId],
+    foreignColumns: [domainRunManifests.organizationId, domainRunManifests.projectId, domainRunManifests.id],
+  }),
+]);
+
+export const domainJobEvents = pgTable("domain_job_events", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  jobId: text("job_id").notNull(),
+  revision: integer("revision").notNull(),
+  attemptId: text("attempt_id"),
+  event: jsonb("event").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_job_event_revision").on(table.organizationId, table.jobId, table.revision),
+  unique("domain_job_attempt_reservation").on(table.organizationId, table.attemptId),
+  foreignKey({
+    name: "domain_job_event_job",
+    columns: [table.organizationId, table.jobId],
+    foreignColumns: [domainJobs.organizationId, domainJobs.id],
+  }),
+  foreignKey({
+    name: "domain_job_event_attempt",
+    columns: [table.organizationId, table.attemptId],
+    foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.id],
+  }),
+]);

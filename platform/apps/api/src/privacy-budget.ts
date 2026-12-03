@@ -1,6 +1,7 @@
 /**
- * Privacy budget accountant (Rényi/ε,δ tracking — simplified composition for v0).
- * Refuse additional training when the budget is exhausted.
+ * Legacy demonstration reservation counter. This does not calculate RDP or
+ * establish differential privacy. The protected-scope ledger consumes the
+ * supported external accountant separately; ordinary release stays blocked.
  */
 export type PrivacyBudgetState = {
   modelId: string;
