@@ -121,7 +121,8 @@ try{
   writeFileSync(join(out,'public-proof.bin'),artifactBytes);
   const migrations=await admin`select id,hash from drizzle.__drizzle_migrations order by id`;
   const report={sourceRevision:source,ownerSourceRevision:ownerSource,status:'passed',skipped:0,cases,verificationDispatches,
-    artifactSha256:artifact.sha256,normalBinarySha256:hash(readFileSync(binary)),runtime:{node:process.versions.node,postgres:(await admin`show server_version`)[0].server_version},migrations,
+    receipts:[prior,active],trustedFixtureConsumptionContext:authorized,independentAdmissions:[...records.values()],
+    artifactSha256:artifact.sha256,measurements:{perJobCpuSeconds:null,observedPeakRssBytes:null,costMicros:null},normalBinarySha256:hash(readFileSync(binary)),runtime:{node:process.versions.node,postgres:(await admin`show server_version`)[0].server_version},migrations,
     scope:'Actual Linux normal Rust supervisor + PostgreSQL owner artifact retrieval with controlled public storage/grants. No production worker authority, durable job/native lifecycle or Cloudflare deployment is established.',
     activationGaps:['Trusted active-job/attempt/worker/fence resolver and executionStopped bridge are still owner interfaces, not supplied by this fixture.',
       'readPermittedArtifact uses controlled public storage; this is not a Cloudflare R2 deployment test.','Private Packet transport and validated privacy sampler remain unavailable.']};

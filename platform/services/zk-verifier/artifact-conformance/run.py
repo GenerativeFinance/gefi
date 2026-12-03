@@ -24,7 +24,7 @@ def main():
     (args.out/'execution.stdout.txt').write_text(result.stdout);(args.out/'execution.stderr.txt').write_text(result.stderr)
     if result.returncode:print(result.stderr[-8000:],file=sys.stderr);return 1
     report=json.loads((args.out/'report.json').read_text())
-    assert report['sourceRevision']==source and report['status']=='passed' and len(report['cases'])==8 and report['skipped']==0 and report['verificationDispatches']==2
+    assert report['sourceRevision']==source and report['status']=='passed' and len(report['cases'])==8 and report['skipped']==0 and report['verificationDispatches']==2 and len(report['migrations'])==15
     (args.out/'receipt.json').write_text(json.dumps({'status':'passed','requiredGateSatisfied':True,'sourceRevision':source,'cases':8,'skipped':0,'python':platform.python_version(),'runtime':platform.platform(),'command':command},indent=2)+'\n')
     print(result.stdout);return 0
 

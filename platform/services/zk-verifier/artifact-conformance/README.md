@@ -30,7 +30,7 @@ No node fixture is mislabeled as an actual native durable-job process-death test
 
 Use the focused hosted workflow for actual Linux/PostgreSQL execution. Locally,
 the required launcher exits2 on unsupported OS; it does not skip or fall back.
-The workflow retains exact normal binary, service/owner revision and PostgreSQL
+The workflow retains the exact normal-binary identity, service/owner revision and PostgreSQL
 migration identities, real public proof hash, stages and native dispatch counts.
 All results remain numeric_statement_only/applicationBinding:not_proven. No
 private Packet transport, validated sampler, financial approval or new #90
