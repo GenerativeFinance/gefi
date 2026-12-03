@@ -1,0 +1,37 @@
+{
+  "engine": "mpmath",
+  "engineVersion": "1.3.0",
+  "decimalDigits": 80,
+  "python": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "command": [
+    "/private/tmp/s03-201-reference-env/bin/python",
+    "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-201-iv/platform/services/quant-engine/tests/build_atm_inverse_reference.py"
+  ],
+  "builderSha256": "362254ae562cfeddbee9b69d6df5d8831c2266485613608bacb55647aeb8b4cd",
+  "cases": [
+    {
+      "id": "one-year",
+      "price": "7.965567455406",
+      "days": 365,
+      "discountFactor": "1",
+      "impliedVolatility80Digits": "0.20000000000000513177004080441688114443518528569961295757271980461019417152382495",
+      "formula": "At F=K, P=D*F*erf(sigma*sqrt(T)/(2*sqrt(2))); invert erf analytically."
+    },
+    {
+      "id": "leap-one-day",
+      "price": "0.4",
+      "days": 1,
+      "discountFactor": "1",
+      "impliedVolatility80Digits": "0.19155706617756272286130871877041142607152157757812618124946944764280631604231261",
+      "formula": "At F=K, P=D*F*erf(sigma*sqrt(T)/(2*sqrt(2))); invert erf analytically."
+    },
+    {
+      "id": "discounted",
+      "price": "7.567289082636",
+      "days": 365,
+      "discountFactor": "0.95",
+      "impliedVolatility80Digits": "0.20000000000001308711572862869278809646777596764053589821418446038126026479775292",
+      "formula": "At F=K, P=D*F*erf(sigma*sqrt(T)/(2*sqrt(2))); invert erf analytically."
+    }
+  ]
+}
