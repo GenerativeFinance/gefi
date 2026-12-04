@@ -5,6 +5,8 @@ regression, summary statistics). They are not a shared application schema and
 do not replace the #81/#73 contracts.
 """
 import math
+import re
+from fractions import Fraction
 from .reference_common import decimal, NumericalError, integer
 
 
@@ -106,3 +108,13 @@ def correlation(xs, ys):
 
 def spearman(xs, ys):
     return correlation(ranks(xs), ranks(ys))
+
+
+def notional(value, field):
+    """Positive decimal amount up to 1e15 major units (notionals, capital); exact Fraction."""
+    if not isinstance(value, str) or not re.fullmatch(r'(?:0|[1-9][0-9]{0,15})(?:\.[0-9]{1,6})?', value):
+        raise NumericalError('INVALID_AMOUNT', field)
+    result = Fraction(value)
+    if not 0 < result <= 10 ** 15:
+        raise NumericalError('AMOUNT_RANGE', field)
+    return result
