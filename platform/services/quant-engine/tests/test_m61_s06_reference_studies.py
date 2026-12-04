@@ -4,6 +4,7 @@ Studies whose outputs depend on libm floats re-execute every declared check; the
 reproduce the archived observations byte for byte.
 """
 import json
+import math
 from pathlib import Path
 import unittest
 
@@ -12,6 +13,17 @@ from reference_study import execute, replay
 
 FLOAT_DIAGNOSTICS = {"calendar-spread", "vol-arb", "market-making", "hft-signal"}
 FOLDER = Path(__file__).parent / "reference_studies"
+
+
+def same(frozen, owner):
+    """Exact equality, except binary64 values derived through libm may differ by an ulp across platforms."""
+    if isinstance(frozen, float) or isinstance(owner, float):
+        return isinstance(frozen, (int, float)) and isinstance(owner, (int, float)) and math.isclose(frozen, owner, rel_tol=1e-12, abs_tol=1e-15)
+    if isinstance(frozen, dict):
+        return isinstance(owner, dict) and frozen.keys() == owner.keys() and all(same(frozen[k], owner[k]) for k in frozen)
+    if isinstance(frozen, list):
+        return isinstance(owner, list) and len(frozen) == len(owner) and all(same(a, b) for a, b in zip(frozen, owner))
+    return type(frozen) is type(owner) and frozen == owner
 
 
 class Session06ReferenceStudies(unittest.TestCase):
@@ -30,7 +42,9 @@ class Session06ReferenceStudies(unittest.TestCase):
         from build_s06_reference_studies import cases
         for name in STUDIES:
             spec = json.loads((FOLDER / f"{name}-{DATE}-inputs.json").read_text())
-            self.assertEqual(spec["cases"], json.loads(json.dumps(cases(name))), name)
+            self.assertTrue(same(spec["cases"], json.loads(json.dumps(cases(name)))), name)
+        self.assertFalse(same([{"x": 1.0}], [{"x": 1.0 + 1e-9}]))
+        self.assertFalse(same([{"x": "1"}], [{"x": 1}]))
 
     def test_every_check_path_has_a_declared_unit(self):
         for name in STUDIES:
