@@ -5496,6 +5496,499 @@
     }
   },
   {
+    "id": "reversal-detector-2026-12-04",
+    "modelDefinitionId": "model-reversal-detector",
+    "producer": "gefi_quant.reversal_detector.reversal_detector",
+    "fixtureSha256": "572e6329570dda9a1d5b56ca129ea69a79509088002c2dfbece5eae20ef532f6",
+    "protocolDigest": "8c0138951cf832a563ac4249fe3530c252e7441b1497b1b099b3895e86c68790",
+    "population": [
+      "hand_labels_purge_and_trade",
+      "overlapping_partitions_rejected",
+      "proof_required_blocked",
+      "zigzag_perfect_signals"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged reversal outcome",
+        "denominator": 1
+      },
+      "evaluation.brierScore": {
+        "unit": "mean squared probability error",
+        "denominator": 1
+      },
+      "evaluation.overall.cumulativeNetReturn": {
+        "unit": "fractional net return",
+        "denominator": 1
+      },
+      "evaluation.overall.missedReversals": {
+        "unit": "count of reversals",
+        "denominator": 1
+      },
+      "evaluation.overall.precision": {
+        "unit": "fraction of signalled reversals",
+        "denominator": 2
+      },
+      "evaluation.overall.recall": {
+        "unit": "fraction of labelled reversals",
+        "denominator": 2
+      },
+      "labels.0.bar": {
+        "unit": "bar index",
+        "denominator": 1
+      },
+      "labels.0.confirmationBar": {
+        "unit": "bar index",
+        "denominator": 1
+      },
+      "labels.1.bar": {
+        "unit": "bar index",
+        "denominator": 1
+      },
+      "labels.1.confirmationBar": {
+        "unit": "bar index",
+        "denominator": 1
+      },
+      "partitions.0.usableBars": {
+        "unit": "count of bars",
+        "denominator": 1
+      },
+      "separation.labelFeatureSeparation": {
+        "unit": "separation status tag",
+        "denominator": 1
+      },
+      "separation.overlappingTargetWindows": {
+        "unit": "count of overlapping windows",
+        "denominator": 1
+      },
+      "trainingBaseRate": {
+        "unit": "fraction of training bars",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "099ffba14732cf94e9cdfa3e86a9c7dfd30a7233ee654cd2d2350de8f634ad87",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M54",
+      "algorithmVersion": "reversal-detector-1.0.0",
+      "unitlessOutcomes": {
+        "overlapping_partitions_rejected": {
+          "errorCode": "PARTITION_OVERLAP",
+          "field": "partitions"
+        }
+      }
+    }
+  },
+  {
+    "id": "macro-signal-2026-12-04",
+    "modelDefinitionId": "model-global-macro-signal-engine",
+    "producer": "gefi_quant.macro_signal.macro_signal",
+    "fixtureSha256": "9f9f0667e4bb96c907dd6223f923746604de6b59cf451870348561414f9c4961",
+    "protocolDigest": "8f8c180570cc72ad03e740802fb7a956b205f5c77aa171f944fc4b1b7f700d71",
+    "population": [
+      "consensus_after_release_rejected",
+      "proof_required_blocked",
+      "two_event_replay"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "events.0.baselines.simpleSurprise": {
+        "unit": "fractional net return",
+        "denominator": 1
+      },
+      "events.0.baselines.unchangedExposure": {
+        "unit": "fractional net return",
+        "denominator": 1
+      },
+      "events.0.informationCoefficient": {
+        "unit": "rank correlation",
+        "denominator": 1
+      },
+      "events.0.netReturn": {
+        "unit": "fractional net return",
+        "denominator": 1
+      },
+      "events.0.positions.usd": {
+        "unit": "fraction of capital",
+        "denominator": 1
+      },
+      "events.0.themeAttribution.growth": {
+        "unit": "fractional gross return",
+        "denominator": 1
+      },
+      "events.0.themeAttribution.inflation": {
+        "unit": "fractional gross return",
+        "denominator": 1
+      },
+      "events.1.inputsUsed.1.firstReleaseValue": {
+        "unit": "series release value",
+        "denominator": 1
+      },
+      "events.1.inputsUsed.1.period": {
+        "unit": "release period (YYYY-MM)",
+        "denominator": 1
+      },
+      "events.1.netReturn": {
+        "unit": "fractional net return",
+        "denominator": 1
+      },
+      "summary.signal.total": {
+        "unit": "count of events",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "3cac4280ff453abc2477842e70336487731366db89e7010113b7b7be4ef8e112",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M55",
+      "algorithmVersion": "macro-signal-1.0.0",
+      "unitlessOutcomes": {
+        "consensus_after_release_rejected": {
+          "errorCode": "CONSENSUS_NOT_BEFORE_RELEASE",
+          "field": "consensus.snapshotOn"
+        }
+      }
+    }
+  },
+  {
+    "id": "carry-trade-2026-12-04",
+    "modelDefinitionId": "model-carry-trade-optimizer",
+    "producer": "gefi_quant.carry_trade.carry_trade",
+    "fixtureSha256": "d78712195bdb8d59c2c3224ed02b3379dd427eb67271d6a5b382c880e13746c9",
+    "protocolDigest": "3c89556466f406ca14dcc83b9b00054bb52be5fa4344ced3e2dfbe0803a90a63",
+    "population": [
+      "aud_jpy_two_marks",
+      "leverage_bound_infeasible",
+      "proof_required_blocked",
+      "stale_quote_unavailable"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged carry outcome",
+        "denominator": 2
+      },
+      "expected.carryQuote": {
+        "unit": "JPY (quote currency)",
+        "denominator": 1
+      },
+      "leverage": {
+        "unit": "gross notional over capital",
+        "denominator": 1
+      },
+      "quoteAgeDays": {
+        "unit": "calendar days",
+        "denominator": 1
+      },
+      "realised.decompositionResidual.numerator": {
+        "unit": "JPY rational residual numerator",
+        "denominator": 1
+      },
+      "realised.totalNetPnl": {
+        "unit": "JPY (quote currency)",
+        "denominator": 1
+      },
+      "realised.totalNetPnlMinor": {
+        "unit": "JPY minor units",
+        "denominator": 1
+      },
+      "scenarios.0.carry": {
+        "unit": "JPY (quote currency)",
+        "denominator": 1
+      },
+      "scenarios.0.markToMarket": {
+        "unit": "JPY (quote currency)",
+        "denominator": 1
+      },
+      "scenarios.0.tailLossAtDeclaredZ": {
+        "unit": "JPY (quote currency)",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "4a4ce7d51e5176727fb861fb2f33ab5360f2596563aca896e6f9131002139e3a",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M56",
+      "algorithmVersion": "carry-trade-1.0.0",
+      "unitlessOutcomes": {}
+    }
+  },
+  {
+    "id": "stat-arb-deterministic-2026-12-04",
+    "modelDefinitionId": "model-statistical-arbitrage-engine",
+    "producer": "gefi_quant.stat_arb.stat_arb",
+    "fixtureSha256": "4977215e8c1529c065bc836cde7a1c2e9327bd260d1be718020f9cd0eb5d8c15",
+    "protocolDigest": "6e758004c1a2467a738ff8af212d8235e5e8d75ed810f85c363a9eaafb56afa7",
+    "population": [
+      "delisting_forced_exit_all_names",
+      "missing_delisting_return_rejected",
+      "proof_required_blocked",
+      "train_test_overlap_rejected"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "folds.0.innerValidation": {
+        "unit": "bar index range",
+        "denominator": 1
+      },
+      "folds.0.listedNames": {
+        "unit": "count of names",
+        "denominator": 1
+      },
+      "folds.0.multipleTesting.none.candidates": {
+        "unit": "count of names",
+        "denominator": 1
+      },
+      "folds.0.outOfSample.delistings": {
+        "unit": "asset identifiers",
+        "denominator": 1
+      },
+      "folds.0.selectedThreshold": {
+        "unit": "residual z-score",
+        "denominator": 1
+      },
+      "folds.1.listedNames": {
+        "unit": "count of names",
+        "denominator": 1
+      },
+      "separation.testRanges": {
+        "unit": "bar index ranges",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "87f9027c27d4c77dc665a5942da63b7665f46cedbb838a537a6ec3bcad246473",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M57",
+      "algorithmVersion": "stat-arb-1.0.0",
+      "unitlessOutcomes": {
+        "train_test_overlap_rejected": {
+          "errorCode": "TRAIN_TEST_OVERLAP",
+          "field": "folds"
+        },
+        "missing_delisting_return_rejected": {
+          "errorCode": "DELISTING_RETURN_REQUIRED",
+          "field": "assets.delistingReturn"
+        }
+      }
+    }
+  },
+  {
+    "id": "pairs-trading-2026-12-04",
+    "modelDefinitionId": "model-pairs-trading-engine",
+    "producer": "gefi_quant.pairs_trading.pairs_trading",
+    "fixtureSha256": "09269f95cfc48535f44d9f0167e96c96fab26260d69b872c8522627d0eaae5a2",
+    "protocolDigest": "40616da4436bfa155ad0d2da2a8ab66e76b0a49cbfd422e3044465dbc6883f04",
+    "population": [
+      "evaluation_overlapping_formation_rejected",
+      "proof_required_blocked",
+      "spike_short_spread_delayed_fill"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "formation.rejectsUnitRoot": {
+        "unit": "declared critical value comparison",
+        "denominator": 1
+      },
+      "heldOut.timeInPosition": {
+        "unit": "fraction of held-out bars",
+        "denominator": 1
+      },
+      "heldOut.trades.0.entryBar": {
+        "unit": "bar index",
+        "denominator": 1
+      },
+      "heldOut.trades.0.exitBar": {
+        "unit": "bar index",
+        "denominator": 1
+      },
+      "heldOut.trades.0.grossPnl": {
+        "unit": "price units per unit of spread",
+        "denominator": 1
+      },
+      "heldOut.trades.0.hedgeRatio": {
+        "unit": "units of second leg per unit of first",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "d173d30c1ebbbeb5f0f6fe7ff4d7aa7b3248ad641f75ccdf9a802be5e83fba84",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M58",
+      "algorithmVersion": "pairs-trading-1.0.0",
+      "unitlessOutcomes": {
+        "evaluation_overlapping_formation_rejected": {
+          "errorCode": "EVALUATION_BEFORE_FORMATION_END",
+          "field": "evaluation"
+        }
+      }
+    }
+  },
+  {
+    "id": "convertible-arb-2026-12-04",
+    "modelDefinitionId": "model-convertible-arbitrage-modeler",
+    "producer": "gefi_quant.convertible_arb.convertible_arb",
+    "fixtureSha256": "087dd73aaf4e12254ff53623700078eef05fefb85fb69d2105b9c9c63949e5f6",
+    "protocolDigest": "8581ebe8e7e1cc528bec29258b338ee804fc467eb8beaee04b31cd7d63be5e42",
+    "population": [
+      "proof_required_blocked",
+      "scenario_at_maturity_rejected",
+      "zero_conversion_straight_bond",
+      "zero_coupon_zero_spread_black_scholes_limit"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "checks.continuity": {
+        "unit": "consistency check outcome",
+        "denominator": 1
+      },
+      "checks.treeDelta": {
+        "unit": "consistency check outcome",
+        "denominator": 1
+      },
+      "equityComponent": {
+        "unit": "price per bond face",
+        "denominator": 1
+      },
+      "value": {
+        "unit": "price per bond face",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "597a6174a640956fee522031904844deaed486f614a4920afe89eb0fe11897ba",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M59",
+      "algorithmVersion": "convertible-arb-1.0.0",
+      "unitlessOutcomes": {
+        "scenario_at_maturity_rejected": {
+          "errorCode": "ELAPSED_BEYOND_MATURITY",
+          "field": "elapsedYears"
+        }
+      }
+    }
+  },
+  {
+    "id": "fixed-income-arb-2026-12-04",
+    "modelDefinitionId": "model-fixed-income-arbitrage-engine",
+    "producer": "gefi_quant.fixed_income_arb.fixed_income_arb",
+    "fixtureSha256": "1df66f4cfe1aeb5dd60f16bc21f04fea8ff6b4ba434a1e83a95e16661b316bec",
+    "protocolDigest": "46f34a599075c40bac7b014b5a7717534180d67c88651cc9fddcd6f381b0c463",
+    "population": [
+      "par_on_coupon_date",
+      "entry_accrual_and_paths",
+      "proof_required_blocked",
+      "unsupported_day_count_rejected"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "entrySpreadBps": {
+        "unit": "basis points of yield",
+        "denominator": 1
+      },
+      "legs.long.accruedPer100": {
+        "unit": "rational price per 100 face",
+        "denominator": 2
+      },
+      "legs.long.dirtyPrice": {
+        "unit": "price per 100 face",
+        "denominator": 1
+      },
+      "legs.long.nextCoupon": {
+        "unit": "UTC date",
+        "denominator": 1
+      },
+      "legs.short.accruedPer100": {
+        "unit": "rational price per 100 face",
+        "denominator": 1
+      },
+      "legs.short.nextCoupon": {
+        "unit": "UTC date",
+        "denominator": 1
+      },
+      "paths.0.cashFlows.0.date": {
+        "unit": "UTC date",
+        "denominator": 1
+      },
+      "paths.0.cashFlows.0.leg": {
+        "unit": "hedge leg tag",
+        "denominator": 1
+      },
+      "paths.0.convergence": {
+        "unit": "convergence status tag",
+        "denominator": 1
+      },
+      "paths.1.convergence": {
+        "unit": "convergence status tag",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "e4a5228b05799e97f0628be63012d404093b2770ede127e9336bce29ae7e4b2a",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M60",
+      "algorithmVersion": "fixed-income-arb-1.0.0",
+      "unitlessOutcomes": {
+        "unsupported_day_count_rejected": {
+          "errorCode": "DAY_COUNT",
+          "field": "long.dayCount"
+        }
+      }
+    }
+  },
+  {
     "id": "accretion-sensitivity-2026-12-04",
     "modelDefinitionId": "model-accretion-dilution",
     "producer": "gefi_quant.accretion_forecast.accretion_dilution_sensitivity",

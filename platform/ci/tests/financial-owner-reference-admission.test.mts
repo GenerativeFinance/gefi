@@ -366,3 +366,36 @@ test("binds the GF-M19..GF-M24 transaction model identities and root money units
   }
   validateOwnerReferenceReport(report, source);
 });
+
+test("binds the Session 07 GF-M54..GF-M60 strategy studies to model identity and controlled outcomes", () => {
+  const report = envelope();
+  const admitted = validateOwnerReferenceReport(report, source);
+  const names = ["reversal-detector", "macro-signal", "carry-trade", "stat-arb-deterministic", "pairs-trading", "convertible-arb",
+    "fixed-income-arb"].map(name => `${name}-2026-12-04`);
+  const counts = Object.fromEntries(admitted.filter(row => names.includes(row.profile))
+    .map(row => [row.profile, [row.observations.length, Object.values(row.metrics).reduce((sum, metric) => sum + metric.matched, 0)]]));
+  assert.deepEqual(counts, { "reversal-detector-2026-12-04": [4, 18], "macro-signal-2026-12-04": [3, 13], "carry-trade-2026-12-04": [4, 12],
+    "stat-arb-deterministic-2026-12-04": [4, 10], "pairs-trading-2026-12-04": [3, 8], "convertible-arb-2026-12-04": [4, 7],
+    "fixed-income-arb-2026-12-04": [4, 13] });
+  // The failed first stat-arb receipt is retained in the study archive but never admitted.
+  assert.ok(!plans.some(plan => plan.id === "stat-arb-2026-12-04"));
+
+  for (const profileId of names) {
+    const profile = report.profiles.find(row => row.profile === profileId)!;
+    const blocked = profile.observations.find(row => row.id === "proof_required_blocked")!;
+    const version = blocked.observed!.modelVersion;
+    blocked.observed!.modelVersion = "substituted-1.0.0";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /model_binding_mismatch/);
+    blocked.observed!.modelVersion = version;
+    blocked.observed!.experimentStatus = "passed";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /model_binding_mismatch/);
+    blocked.observed!.experimentStatus = "not_run";
+    const rejected = profile.observations.find(row => row.observed?.errorCode);
+    if (!rejected) continue;
+    const code = rejected.observed!.errorCode;
+    rejected.observed!.errorCode = "REPLACED";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/);
+    rejected.observed!.errorCode = code;
+  }
+  validateOwnerReferenceReport(report, source);
+});

@@ -6,8 +6,10 @@ import { MODELS, filterModels } from "@/lib/m8/model-workspace";
 import {
   draftSignature,
   fundingErrors,
+  filterGuides,
   GUIDES,
   invitationErrors,
+  selectionPlacement,
   rebalanceProposal,
   type LocalDraftKind,
 } from "@/lib/m8/module-workflows";
@@ -57,6 +59,21 @@ export function ModuleWorkbench({
   const [identity, setIdentity] = useState("not_checked");
   const [membership, setMembership] = useState("report_observer");
   const model = MODELS.find((model) => model.id === modelId)!;
+  const modelResults = filterModels({ q: search, class: modelClass });
+  const modelPlacement = selectionPlacement(modelResults, model.id);
+  const guideResults = filterGuides(search);
+  const detailHeading = useRef<HTMLHeadingElement>(null);
+  function clearSearch(resetClass: boolean) {
+    setSearch("");
+    if (resetClass) setClass("");
+    searchInput.current?.focus();
+  }
+  function returnToSelection(resetClass: boolean) {
+    setSearch("");
+    if (resetClass) setClass("");
+    // The restored item renders as a current result on the next paint; move focus to its heading.
+    requestAnimationFrame(() => detailHeading.current?.focus());
+  }
   function keep(
     kind: LocalDraftKind,
     scope: string,
@@ -118,6 +135,7 @@ export function ModuleWorkbench({
     );
   }
   const guideRecord = GUIDES.find((record) => record.id === guide);
+  const guidePlacement = selectionPlacement(guideResults, guideRecord?.id);
   return (
     <section className="col" aria-label="Connected module demo">
       <div className="call sim">
@@ -147,14 +165,11 @@ export function ModuleWorkbench({
                 onChange={(event) => setSearch(event.target.value)}
               />
             </label>
-            {search && (
+            {search && modelResults.length > 0 && (
               <button
                 className="btn"
                 type="button"
-                onClick={() => {
-                  setSearch("");
-                  searchInput.current?.focus();
-                }}
+                onClick={() => clearSearch(false)}
               >
                 Clear catalogue search
               </button>
@@ -178,38 +193,69 @@ export function ModuleWorkbench({
               </select>
             </label>
             <p role="status" className="sm">
-              {filterModels({ q: search, class: modelClass }).length} of{" "}
-              {MODELS.length} demo descriptors; no subscription or performance
-              claims.
+              {modelResults.length} of {MODELS.length} demo descriptors; no
+              subscription or performance claims.
             </p>
-            {!filterModels({ q: search, class: modelClass }).length ? (
-              <StatePanel title="No matching descriptors">
-                Clear search or choose another class. No data was fetched from a
-                marketplace.
-              </StatePanel>
+            {!modelResults.length ? (
+              <>
+                <StatePanel title="No matching descriptors">
+                  Clear search or choose another class. No data was fetched from
+                  a marketplace.
+                </StatePanel>
+                <button
+                  className="btn"
+                  type="button"
+                  onClick={() => clearSearch(true)}
+                >
+                  {modelClass
+                    ? "Clear catalogue search and class filter"
+                    : "Clear catalogue search"}
+                </button>
+              </>
             ) : (
               <ul className="col">
-                {filterModels({ q: search, class: modelClass }).map(
-                  (record) => (
-                    <li key={record.id}>
-                      <button
-                        className="btn"
-                        type="button"
-                        onClick={() => {
-                          setModelId(record.id);
-                          setPreview(null);
-                        }}
-                      >
-                        {record.name} · {record.id} v{record.version}
-                      </button>
-                    </li>
-                  ),
-                )}
+                {modelResults.map((record) => (
+                  <li key={record.id}>
+                    <button
+                      className="btn"
+                      type="button"
+                      aria-pressed={record.id === model.id}
+                      onClick={() => {
+                        setModelId(record.id);
+                        setPreview(null);
+                      }}
+                    >
+                      {record.name} · {record.id} v{record.version}
+                    </button>
+                  </li>
+                ))}
               </ul>
             )}
           </div>
-          <section className="card col">
-            <h2 className="b">
+          {modelPlacement === "outside" ? (
+            <section
+              className="card col"
+              aria-label="Selected descriptor outside these results"
+            >
+              <h2 className="b">
+                Selected outside these results: {model.name} v{model.version}
+              </h2>
+              <p className="sm mu">
+                The current search or class filter excludes this descriptor, so
+                no action is offered for it here. Return to it explicitly before
+                preparing a license-use draft or inspecting its capability.
+              </p>
+              <button
+                className="btn"
+                type="button"
+                onClick={() => returnToSelection(true)}
+              >
+                Return to {model.name} v{model.version}
+              </button>
+            </section>
+          ) : (
+          <section className="card col" aria-label="Selected descriptor">
+            <h2 className="b" ref={detailHeading} tabIndex={-1}>
               {model.name} v{model.version}
             </h2>
             <p className="sm">
@@ -239,6 +285,7 @@ export function ModuleWorkbench({
               Inspect this exact model capability
             </Link>
           </section>
+          )}
         </>
       )}
       {view === "portfolio" && (
@@ -539,38 +586,45 @@ export function ModuleWorkbench({
                 onChange={(event) => setSearch(event.target.value)}
               />
             </label>
-            {search && (
+            {search && guideResults.length > 0 && (
               <button
                 className="btn"
                 type="button"
-                onClick={() => {
-                  setSearch("");
-                  searchInput.current?.focus();
-                }}
+                onClick={() => clearSearch(false)}
               >
                 Clear guide search
               </button>
             )}
-            <ul>
-              {GUIDES.filter((record) =>
-                `${record.title} ${record.task}`
-                  .toLowerCase()
-                  .includes(search.toLowerCase()),
-              ).map((record) => (
-                <li key={record.id}>
-                  <Link href={`/learn?guide=${record.id}`}>{record.title}</Link>{" "}
-                  · {record.task}
-                </li>
-              ))}
-            </ul>
-            {!GUIDES.some((record) =>
-              `${record.title} ${record.task}`
-                .toLowerCase()
-                .includes(search.toLowerCase()),
-            ) && (
-              <StatePanel title="No matching guides">
-                Clear search or try runway, metadata or evidence.
-              </StatePanel>
+            <p role="status" className="sm">
+              {guideResults.length} of {GUIDES.length} task guides
+            </p>
+            {guideResults.length > 0 ? (
+              <ul>
+                {guideResults.map((record) => (
+                  <li key={record.id}>
+                    <Link
+                      href={`/learn?guide=${record.id}`}
+                      aria-current={record.id === guideRecord?.id ? "page" : undefined}
+                    >
+                      {record.title}
+                    </Link>{" "}
+                    · {record.task}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <>
+                <StatePanel title="No matching guides">
+                  Clear search or try runway, metadata or evidence.
+                </StatePanel>
+                <button
+                  className="btn"
+                  type="button"
+                  onClick={() => clearSearch(false)}
+                >
+                  Clear guide search
+                </button>
+              </>
             )}
           </section>
           {!guideRecord ? (
@@ -584,9 +638,32 @@ export function ModuleWorkbench({
             >
               This guide identifier is not available.
             </StatePanel>
+          ) : guidePlacement === "outside" ? (
+            <section
+              className="card col"
+              aria-label="Open guide outside these results"
+            >
+              <h2 className="b">
+                Open guide outside these results: {guideRecord.title}
+              </h2>
+              <p className="sm mu">
+                The current search does not match this guide, so its demo step
+                and read marker are not offered here. Return to it explicitly
+                to continue.
+              </p>
+              <button
+                className="btn"
+                type="button"
+                onClick={() => returnToSelection(false)}
+              >
+                Return to {guideRecord.title}
+              </button>
+            </section>
           ) : (
-            <article className="card col">
-              <h2 className="b">{guideRecord.title}</h2>
+            <article className="card col" aria-label="Open guide">
+              <h2 className="b" ref={detailHeading} tabIndex={-1}>
+                {guideRecord.title}
+              </h2>
               <p className="sm mu">
                 Compatibility: {guideRecord.version}. Prerequisite: use the
                 labelled demo, not production accounts or protected data.

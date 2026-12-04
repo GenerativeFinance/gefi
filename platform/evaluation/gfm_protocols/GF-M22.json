@@ -1,0 +1,102 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 02 (s02)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M22",
+  "issue": 135,
+  "modelDefinitionId": "model-accretion-dilution",
+  "engine": "gefi_quant.accretion_dilution",
+  "population": {
+    "study": "accretion-dilution-2026-12-04",
+    "inputSha256": "ab40f2902a1cae28e7fd1434bcac791faaa3f84fedfdea9559419b1657cdceb3",
+    "caseIds": [
+      "cash-deal",
+      "stock-deal",
+      "mixed-deal",
+      "stub-period-dilution",
+      "zero-baseline",
+      "negative-baseline",
+      "blocked-funding",
+      "extra-field"
+    ],
+    "perturbationGrid": {
+      "synergyGridMinor": [
+        -20,
+        -10,
+        0,
+        10,
+        20
+      ],
+      "appliesTo": "cash-deal, stock-deal and mixed-deal synergy offsets; break-even re-run adds the reported break-even synergy"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of accretion-dilution-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 33,
+      "description": "Every hand-derived check of the frozen accretion-dilution reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "eps-reconciliation-residual-max",
+      "metricId": "eps-reconciliation-residual-max",
+      "unit": "USD minor units per unit",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max |pro forma EPS - pro forma net income / weighted units| and |change - (pro forma - standalone)| over computed cases, exact rationals"
+    },
+    {
+      "id": "break-even-error-max",
+      "metricId": "break-even-error-max",
+      "unit": "USD minor units per unit",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max |EPS after adding the reported break-even synergy - standalone EPS| over computed non-baseline-zero cases, exact rationals"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "sensitivity-table-points",
+      "unit": "points",
+      "method": "computed points of the synergy-offset table"
+    },
+    {
+      "metricId": "noninterpretable-percentage-count",
+      "unit": "cases",
+      "method": "cases whose relativeChangeStatus is not a standard percentage accretion"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import { buildManifest, ManifestRepository } from "../packages/schemas/src/domai
 import { validateRegistry } from "../packages/schemas/src/domain/models.ts";
 import { NUMERICAL_CONFORMANCE_ROLE, NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId, recordNumericalConformance, type NumericalComponent } from "../packages/schemas/src/domain/numerical-evidence.ts";
 import { admitOwnerReferenceStudies } from "./financial-owner-reference-admission.mts";
+import { admitGfmExperiments } from "./gfm-experiment-admission.mts";
 import { projectNumericalReceiptStatus } from "../packages/schemas/src/domain/receipt-status-projection.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 import studies from "./financial-owner-studies.json";
@@ -82,7 +83,7 @@ async function run() {
   const catalogue = validateRegistry(JSON.parse(readFileSync(join(root, "packages/schemas/src/domain/catalogue.v1.json"), "utf8")));
   const byExperiment = new Map(catalogue.map((definition) => [definition.experimentId, definition]));
   const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "evaluation",
-    "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/compared-reference-admission.mts",
+    "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/gfm-experiment-admission.mts", "ci/compared-reference-admission.mts",
     "ci/quote-iv-reference-admission.mts", "ci/variance-curve-reference-admission.mts", "ci/financial-conformance.mts",
     "ci/financial_owner_evidence.py", "ci/financial-owner-studies.json", "ci/financial-owner-observations.mts", "pnpm-lock.yaml");
   const sourceDigest = await bytesDigest(new TextEncoder().encode(sourceTree));
@@ -239,6 +240,18 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
       return report;
     },
   });
+  const gfmRunner = join(root, "evaluation/gfm_experiments.py");
+  const gfmRunnerBytes = readFileSync(gfmRunner);
+  const gfmExperiments = await admitGfmExperiments({
+    runs, evidence, context, scope, sourceRevision: before, sourceDigest, environmentDigest, policy, output,
+    protocols: join(root, "evaluation/gfm_protocols"),
+    engine: { id: "gfm-experiment-runner", sha256: await bytesDigest(gfmRunnerBytes), bytes: gfmRunnerBytes.length, mediaType: "text/x-python" },
+    observe() {
+      const reports = join(output, "gfm-reports");
+      command(python, [gfmRunner, reports]);
+      return reports;
+    },
+  });
   if (git("status", "--porcelain") || git("rev-parse", "HEAD") !== before) throw new Error("checkout changed during financial conformance");
   const statusProjection = projectNumericalReceiptStatus({
     catalogue, sourceRevision: before, context, runs, evidence,
@@ -247,7 +260,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
   });
   writeFileSync(join(output, "receipt-status-projection.json"), JSON.stringify(statusProjection, null, 2) + "\n");
   return { status: "passed", sourceRevision: before, sourceDigest, environmentDigest, runtime,
-    suites, components, modelReferenceStudies, ownerQueue: ownerStudies.find(({ profile }) => profile === "published-2026-12-02"), ownerStudies };
+    suites, components, modelReferenceStudies, gfmExperiments, ownerQueue: ownerStudies.find(({ profile }) => profile === "published-2026-12-02"), ownerStudies };
 }
 
 try {
