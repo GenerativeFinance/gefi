@@ -500,6 +500,19 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     const available = await (await another.request(capabilityUrl, { headers: as("readonly") })).json();
     expect(available).toMatchObject({ status: "available", definitionId: "model-startup-runway-tracker", versionId: "runway-v1",
       activationId: activation.activationId, catalogueAvailability: "planned", record: { manifestId: runway.manifestId } });
+    // Without evidence:read, a caller sees availability and the record digest, never the evidence, approvers or reasons.
+    await sql`update domain_project_grants set permissions = array_remove(permissions, 'evidence:read') where user_id=${readOnly} and project_id=${project}`;
+    try {
+      const redacted = await (await app.request(capabilityUrl, { headers: as("readonly") })).json();
+      expect(redacted).toMatchObject({ status: "available", activationId: activation.activationId });
+      expect(redacted).not.toHaveProperty("record");
+      const detail = await (await app.request(versionUrl, { headers: as("readonly") })).json();
+      expect(detail.activations).toEqual([{ activationId: activation.activationId, capability: "deterministic", status: "active",
+        reason: null, recordDigest: activation.recordDigest, createdAt: activation.createdAt, revocation: null }]);
+      expect((await app.request(`/v1/projects/${project}/experiments/${runway.resultId}`, { headers: as("readonly") })).status).toBe(404);
+    } finally {
+      await sql`update domain_project_grants set permissions = permissions || ARRAY['evidence:read'] where user_id=${readOnly} and project_id=${project}`;
+    }
     expect(await (await app.request(`${versionUrl}?definitionId=model-startup-runway-tracker&capability=genuine_proof`, { headers })).json())
       .toMatchObject({ status: "blocked" });
     expect(await (await app.request(`${registry}/${model}-v1?definitionId=model-startup-runway-tracker&capability=deterministic`, { headers })).json())

@@ -60,7 +60,10 @@ Every read re-runs the policy. An activation shows `status: "active"`,
 receipt or a record that no longer matches the evidence makes it blocked without
 rewriting history. Capability queries are `available` only for the version
 that holds an active activation, and the response includes `activationId`
-and the `record`. A definition is `projectAvailability: "implemented"` while
+and the `record`. The `record`, approver and revoker identities, and reasons
+are returned only to callers who also hold `evidence:read`, matching the
+experiment evidence routes. Without it, a caller sees `activationId`,
+`capability`, `status`, `reason`, `recordDigest` and `createdAt`. A definition is `projectAvailability: "implemented"` while
 any of its project versions is active. The shared `catalogue.v1.json` entry is
 unchanged. Activation and revocation rows are append-only. PostgreSQL
 triggers reject:

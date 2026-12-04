@@ -143,6 +143,14 @@ export async function versionActivations(state: MemoryStore, scope: Scope, defin
   return views;
 }
 
+type ActivationView = Awaited<ReturnType<typeof versionActivations>>[number];
+
+/** The view for callers without evidence:read: status and digest only, no evidence, approvers or reasons. */
+export function redactActivation(view: ActivationView) {
+  const { activationId, capability, status, reason, recordDigest, createdAt, revocation } = view;
+  return { activationId, capability, status, reason, recordDigest, createdAt, revocation: revocation && { createdAt: revocation.createdAt } };
+}
+
 /** The project-scoped view of a catalogue definition: availability only through active activations. */
 export function effectiveDefinition(definition: ModelDefinition, active: readonly string[]) {
   if (!active.length) return definition;
@@ -242,7 +250,10 @@ export function createModelActivations(repository: Repository, principal: Verifi
       return transaction(async (state, access) => {
         authorize(access, scope, "models:read");
         const { version } = versionOf(state, scope, versionId);
-        const activations = await versionActivations(state, scope, services.resolveDefinition(version.definitionId), version);
+        const views = await versionActivations(state, scope, services.resolveDefinition(version.definitionId), version);
+        // Evidence, approver identities and reasons follow the evidence:read boundary of the experiment routes.
+        const evidence = access.permissions.includes("evidence:read");
+        const activations = evidence ? views : views.map(redactActivation);
         if (!capability) return { activations };
         const requested = Capability.parse(capability.capability);
         const catalogue = services.resolveDefinition(capability.definitionId);
@@ -254,9 +265,10 @@ export function createModelActivations(repository: Repository, principal: Verifi
           .filter(item => item.definitionId === catalogue.id).map(item => item.capability));
         const response = capabilityResponse(definition, version, requested, () =>
           !NOT_ACTIVATABLE.has(requested) && active.includes(requested));
-        const activation = activations.find(view => view.status === "active" && view.capability === requested);
+        const activation = views.find(view => view.status === "active" && view.capability === requested);
         return { activations, capability: response.status === "available" && activation
-          ? { ...response, activationId: activation.activationId, catalogueAvailability: catalogue.availability, record: activation.record }
+          ? { ...response, activationId: activation.activationId, catalogueAvailability: catalogue.availability,
+            ...(evidence ? { record: activation.record } : {}) }
           : { ...response, catalogueAvailability: catalogue.availability } };
       }, scope.projectId);
     },
