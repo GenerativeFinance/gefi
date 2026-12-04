@@ -1,0 +1,299 @@
+{
+  "registration": "draft",
+  "id": "eng28-cashflow-generator",
+  "version": "v1",
+  "experimentId": "ENG-28",
+  "issue": 87,
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": "Thresholds, baseline, partitions, metrics and seeds were written before any run and are not changed by development results. Development results may inform generator revisions before registration; every development attempt is retained. The final holdout runs only when registration is 'registered', from a clean committed tree; each evaluation appends an attempt and never replaces one.",
+  "target": "Monthly operating receipts and payments in USD minor units for the 6 months starting at the origin, with closing operating cash = observed opening cash + cumulative receipts - payments. The scored quantity is the 6-month cumulative net operating cash flow.",
+  "conditioning": "The entity's reported monthly receipts, payments and stress flags for every month before the origin; the observed opening cash at the origin; the scenario condition, which is the stress flag of each horizon month (in scoring, the realised macro stress path).",
+  "currency": "USD, 2 minor digits; integer minor units throughout generation and accounting",
+  "periodBoundaries": "Calendar months; month m is reported at the start of month m + 1; the origin is the first day of the first horizon month",
+  "horizonMonths": 6,
+  "paths": 500,
+  "engine": {
+    "generator": "gefi_quant.cashflow_generator.generate_cash_flow_scenarios",
+    "method": "seasonal_ar_bootstrap",
+    "version": "cashflow-generator-1.0.0"
+  },
+  "baseline": {
+    "id": "seasonal_naive_bootstrap",
+    "kind": "seasonal naive with one bootstrapped year-over-year log change per path",
+    "information": "Same history, opening cash and horizon; it ignores the scenario condition by design"
+  },
+  "dataRights": "Explicit synthetic generating process only; no customer, market or personal data",
+  "dgp": {
+    "seed": 87,
+    "firstMonth": "2019-01",
+    "lastMonth": "2026-12",
+    "entities": 240,
+    "lateStartShare": 0.1,
+    "lateStartFirst": "2023-01",
+    "lateStartLast": "2025-01",
+    "stressMonths": [
+      "2020-04",
+      "2020-05",
+      "2020-06",
+      "2020-07",
+      "2020-08",
+      "2020-09",
+      "2022-07",
+      "2022-08",
+      "2022-09",
+      "2022-10",
+      "2022-11",
+      "2022-12",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12"
+    ],
+    "missingRate": 0.01,
+    "receiptsLevelMinor": [
+      2000000,
+      20000000
+    ],
+    "trend": [
+      0.003,
+      0.004
+    ],
+    "annualAmplitude": [
+      0.05,
+      0.25
+    ],
+    "quarterlyAmplitude": [
+      0.0,
+      0.08
+    ],
+    "rho": [
+      0.2,
+      0.6
+    ],
+    "sigma": [
+      0.04,
+      0.12
+    ],
+    "stressEffect": [
+      0.1,
+      0.3
+    ],
+    "lumpProbability": 0.03,
+    "lumpSize": [
+      0.5,
+      2.0
+    ],
+    "fixedCostShare": [
+      0.2,
+      0.6
+    ],
+    "variableCostRatio": [
+      0.3,
+      0.6
+    ],
+    "costNoise": [
+      0.02,
+      0.06
+    ],
+    "bonusShare": 0.5,
+    "decemberBonus": 1.25,
+    "openingCashMonths": [
+      0.5,
+      8.0
+    ],
+    "injectionMonths": 6
+  },
+  "partitions": {
+    "development": {
+      "entityRange": [
+        0,
+        80
+      ],
+      "origins": [
+        "2023-01",
+        "2023-04",
+        "2023-07",
+        "2023-10",
+        "2024-01",
+        "2024-04"
+      ],
+      "purpose": "Pipeline exercise and generator revision before registration; labels end 2024-09, before the first holdout origin. Thresholds and the baseline are not changed on it."
+    },
+    "final": {
+      "entityRange": [
+        80,
+        240
+      ],
+      "origins": [
+        "2025-01",
+        "2025-04",
+        "2025-07",
+        "2025-10",
+        "2026-01",
+        "2026-04",
+        "2026-07"
+      ],
+      "purpose": "Entity and time holdout: entities e080-e239 never appear in development, and every final label is after 2024-12."
+    }
+  },
+  "informationCutoff": "Per unit: data for months before the origin, which is enforced by the producer (HISTORY_CUTOFF) and checked by backtest.rolling_origin through feature, vintage and horizon timestamps. A canary unit with one future month must be refused.",
+  "eligibility": {
+    "minObservedMonths": 24,
+    "minStressMonths": 3,
+    "minNormalMonths": 3,
+    "labelRule": "A unit is scored only if all 6 horizon months are reported; others are excluded as label_missing and listed.",
+    "note": "Ineligible units are listed with their reason. An eligible, labelled unit without a computed model or baseline output makes the result incomplete."
+  },
+  "seeds": {
+    "registered": 8701,
+    "dispersion": [
+      8702,
+      8703
+    ]
+  },
+  "bootstrap": {
+    "kind": "entity cluster percentile",
+    "replications": 2000,
+    "seed": 8704,
+    "level": 0.95
+  },
+  "secondary": {
+    "kind": "backtest.compare_forecasts on medians, absolute loss, scaled",
+    "blockLength": 7,
+    "seed": 8705,
+    "dmLags": 2
+  },
+  "scale": "Each unit's CRPS and pinball loss are divided by that entity's mean reported monthly receipts over its last 12 observed months before the origin (unit: months of receipts), so large entities do not dominate.",
+  "criteria": [
+    {
+      "id": "primary-scaled-crps",
+      "metricId": "scaled-crps-difference",
+      "unit": "months of receipts",
+      "operator": "interval_below_zero",
+      "threshold": 0,
+      "description": "Mean over scored units of scaled CRPS(model) - CRPS(baseline) for the 6-month cumulative net; passed if the 95% entity-cluster bootstrap upper bound < 0, failed if the lower bound > 0, else inconclusive. No minimum effect size is claimed."
+    },
+    {
+      "id": "accounting-identity",
+      "metricId": "accounting-identity-violation-count",
+      "unit": "path-months",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Closing cash equals opening cash plus cumulative receipts minus payments, exactly in integers, for every generated path-month of both methods."
+    },
+    {
+      "id": "nonnegative-flows",
+      "metricId": "negative-flow-violation-count",
+      "unit": "path-months",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Generated receipts and payments are non-negative."
+    },
+    {
+      "id": "reexecution",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "generator outputs",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Every unit's model and baseline output regenerates byte-identically with the same seed on the same platform."
+    },
+    {
+      "id": "information-cutoff",
+      "metricId": "information-cutoff-violation-count",
+      "unit": "units plus canary",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "No history month at or after the origin enters a unit, and the producer refuses the canary."
+    },
+    {
+      "id": "completeness",
+      "metricId": "generator-output-missing-count",
+      "unit": "eligible labelled units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Eligible labelled units with a non-computed model or baseline outcome; any makes the result incomplete."
+    },
+    {
+      "id": "coverage-90",
+      "metricId": "coverage-90",
+      "unit": "fraction of units",
+      "operator": "within",
+      "threshold": [
+        0.86,
+        0.94
+      ],
+      "description": "Share of scored units whose realised cumulative net lies in the model's central 90% interval. Band: about 900 units with intra-entity correlation (design effect up to 2) gives a standard error near 0.014, so +/-0.04 is about 2.8 standard errors."
+    },
+    {
+      "id": "coverage-50",
+      "metricId": "coverage-50",
+      "unit": "fraction of units",
+      "operator": "within",
+      "threshold": [
+        0.44,
+        0.56
+      ],
+      "description": "Same for the central 50% interval; standard error near 0.024, so +/-0.06 is about 2.5 standard errors."
+    },
+    {
+      "id": "lower-tail-05",
+      "metricId": "lower-tail-exceedance-05",
+      "unit": "fraction of units",
+      "operator": "within",
+      "threshold": [
+        0.02,
+        0.08
+      ],
+      "description": "Adverse-tail calibration: share of units whose realised cumulative net is below the model's 5% quantile; standard error near 0.010, so +/-0.03 is about 3 standard errors."
+    },
+    {
+      "id": "stress-sensitivity",
+      "metricId": "stress-sensitivity-sign-violation-count",
+      "unit": "units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "With common random numbers, mean generated horizon receipts under an all-stress condition are below those under an all-normal condition for every scored unit (the true effect is negative for every entity)."
+    },
+    {
+      "id": "wall-time",
+      "metricId": "wall-seconds",
+      "unit": "seconds",
+      "operator": "le",
+      "threshold": 900,
+      "description": "Compute bound for the whole stage on one CPU, including re-execution and seed dispersion."
+    },
+    {
+      "id": "memory",
+      "metricId": "peak-rss-bytes",
+      "unit": "bytes",
+      "operator": "le",
+      "threshold": 1073741824,
+      "description": "Peak resident memory of the run."
+    }
+  ],
+  "descriptive": [
+    "crps-model-mean",
+    "crps-baseline-mean",
+    "crps-difference-by-regime",
+    "baseline-coverage-90",
+    "pinball-05-difference",
+    "zero-cash-brier (model, baseline, static-runway rule)",
+    "static-runway-status-counts",
+    "stress-effect-relative-error-median",
+    "exact-history-copy-count",
+    "seed-dispersion",
+    "secondary compare_forecasts status, Diebold-Mariano and breakdowns"
+  ],
+  "statusRule": "incomplete if any criterion metric is missing or any eligible labelled unit lacks a computed output; else failed if any criterion fails; else inconclusive if the primary interval includes zero; else passed. A proof status never changes the outcome.",
+  "cashSemantics": "Static runway (opening cash / last observed monthly net burn; unbounded when burn <= 0; missing when the last month is unreported; nonpositive_opening_cash) is reported beside, and never as, the projected zero-cash crossing of generated paths (closing operating cash <= 0 in a horizon month, absent new financing).",
+  "proofStatus": "unsupported: no relation is implemented for the complete generator; proof_required returns blocked UNSUPPORTED_CAPABILITY",
+  "computeBounds": {
+    "wallSeconds": 900,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "claimsScope": "Results describe this synthetic population and this generator configuration only. No real-world forecasting, benefit or profitability claim."
+}
