@@ -81,3 +81,24 @@ test("draft deduplication is independent of field order and preserves exact sour
     draftSignature({ ...first, scope: "PRJ-014/RUN-2292" }),
   );
 });
+test("guide search matches title or task and an empty query keeps every guide", async () => {
+  const { filterGuides, GUIDES } = await import("./module-workflows.ts");
+  assert.deepEqual(filterGuides("").map((g) => g.id), GUIDES.map((g) => g.id));
+  assert.deepEqual(filterGuides("RUNWAY").map((g) => g.id), ["runway"]);
+  assert.deepEqual(filterGuides("reviewer").map((g) => g.id), ["evidence"]);
+  assert.deepEqual(filterGuides("no-guide"), []);
+});
+test("a selection excluded by the filter is outside the results, never a result", async () => {
+  const { selectionPlacement, filterGuides } = await import("./module-workflows.ts");
+  const { filterModels } = await import("./model-workspace.ts");
+  assert.equal(selectionPlacement(filterModels({ q: "" }), "MDL-0007"), "result");
+  assert.equal(selectionPlacement(filterModels({ q: "no-matching-model-xyz" }), "MDL-0007"), "outside");
+  const selected = filterModels({}).find((m) => m.id === "MDL-0007");
+  const otherClass = filterModels({}).find((m) => m.modelClass !== selected.modelClass).modelClass;
+  const byClass = filterModels({ class: otherClass });
+  assert.ok(byClass.length > 0);
+  assert.equal(selectionPlacement(byClass, "MDL-0007"), "outside");
+  assert.equal(selectionPlacement(filterGuides("metadata"), "runway"), "outside");
+  assert.equal(selectionPlacement(filterGuides("runway"), "runway"), "result");
+  assert.equal(selectionPlacement(filterGuides(""), undefined), "missing");
+});

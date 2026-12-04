@@ -142,3 +142,23 @@ export const GUIDES = [
     href: "/evidence?dataset=DS-0102%403",
   },
 ] as const;
+/** Guides whose title or task contains the whole query (case-insensitive); an empty query matches all. */
+export function filterGuides(query: string) {
+  const q = query.toLowerCase();
+  return GUIDES.filter((record) =>
+    `${record.title} ${record.task}`.toLowerCase().includes(q),
+  );
+}
+/**
+ * Where a selected item stands relative to the current filtered results.
+ * "result": it is one of the results, so its actions belong to a result.
+ * "outside": the filter excludes it; its actions must not be offered until it is restored.
+ * "missing": no item is selected.
+ */
+export function selectionPlacement(
+  results: readonly { id: string }[],
+  selectedId: string | undefined,
+): "result" | "outside" | "missing" {
+  if (!selectedId) return "missing";
+  return results.some((record) => record.id === selectedId) ? "result" : "outside";
+}
