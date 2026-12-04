@@ -39,8 +39,8 @@ quantile spreads) is shared by GF-M67 and GF-M68.
 `tests/test_m61_*.py` … `tests/test_m68_*.py` run as the counted group
 `python-relative-value-model-tests` in `platform/ci/run.py`. That group is
 required in `ci/aggregate.py`, so a group that collects zero tests fails. The
-local result on this branch is 41 collected, 41 passed. The full quant-engine
-suite is 284 tests, all passing.
+group now collects 72 tests (41 first-slice, 31 second-slice), all passing
+locally; the full quant-engine suite is 1027 tests, all passing.
 
 | Experiment | Distinct checks |
 |---|---|
@@ -52,6 +52,23 @@ suite is 284 tests, all passing.
 | GF-M66 | Causal features and labels per delay; duplicates; gap then out-of-order; snapshot recovery; crossed-book suppression; future messages cannot alter features; deterministic replay; Hawkes against closed-form likelihoods and Poisson at α=0. |
 | GF-M67 | Aligned and offsetting factors (all tied); report look-ahead; missing factors renormalised or excluded; winsorised outlier; sector neutrality; contribution sums; weight changes; evaluation metrics. |
 | GF-M68 | Skip-window boundary, split adjustment, delisting, announcement delay, rejection of a leaky consensus snapshot, invisibility of future prices, and baseline comparison on a rebound (momentum crash). |
+
+## Second slices
+
+These are follow-on producers on the same issues. Each composes, or sits
+next to, a first-slice producer and leaves that producer unchanged. They
+share the common behaviour above, and none is predictive evidence.
+
+| Issue | Entry point | Version | What it adds | Main limits |
+|---|---|---|---|---|
+| #173 GF-M61 | `merger_outcome_eval.merger_outcome_eval` | `merger-outcome-evaluation-1.0.0` | Scores supplied completion forecasts (for example the breakeven level) on resolved deals: exact Brier score, Murphy decomposition (reliability, resolution, uncertainty and within-bin variance), reliability table, and log loss clipped at 1e-12. The baseline is a walk-forward Beta-Binomial base rate that sees only deals resolved strictly before each forecast date. Also gives realised return to the settled value against the forecast-implied expected return. | Labels must resolve after the forecast. There is no interval or significance test. The result evaluates forecasts and is not a calibrated model. Financing, borrow and costs are ignored. |
+| #174 GF-M62 | `fx_depth_ladder.fx_depth_ladder` | `fx-triangular-depth-1.0.0` | Walks multi-level books through each 3-cycle: VWAP per leg, slippage against the touch in bps, levels consumed, and depth capacity in start currency (exact inverse of earlier legs). The cycle P&L is concave and piecewise linear, so the profit-maximising notional is found exactly over the level breakpoints. With one level, it reproduces the `fx_triangular` limit and net bps. | Displayed depth only: no hidden liquidity, last look or replenishment. `simulated_only`. The optimum is not an order size. |
+| #175 GF-M63 | `calendar_roll_attribution.calendar_roll_attribution` | `calendar-spread-attribution-1.0.0` | Replays a balanced position through daily bid/ask marks. Entry, exit and declared rolls are at the executable side. Mark-to-mid P&L is attributed per leg and per day. Costs (half spread plus fee) are split into entry, roll and exit. Net P&L equals executed cash flows exactly (tested). Every trade gets liquidity coverage: fraction of displayed size and of ADV, flagged against thresholds. Gaps between contracts at a roll are reported as information, not as P&L. | Fills at the touch on mark dates only. No margin, financing or delivery. Net quantity × multiplier must stay zero across rolls. |
+| #176 GF-M64 | `svi_fit.svi_fit` | `vol-surface-svi-fit-1.0.0` | Quasi-explicit raw SVI fit for each expiry on total variance: an exact constrained linear least-squares fit in (a, d, c) by active-set enumeration under 0 ≤ a ≤ max w, \|d\| ≤ c and c+\|d\| ≤ 4σ (Lee bound), with a deterministic (m, σ) grid followed by Nelder-Mead. Reports the Gatheral-Jacquier butterfly density g(k), calendar total-variance ordering, separate calibration and holdout RMSE in vol points, and parameter, ATM and Δw stability against a prior fit. | Raw SVI fitted independently per expiry, so calendar arbitrage is reported, never repaired. Checks are on a finite grid. Implied vols come from upstream (`quote_iv`). |
+| #177 GF-M65 | `market_making_stochastic.market_making_stochastic` | `avellaneda-stoikov-intensity-mc-1.0.0` | Seeded Monte Carlo with per-step Bernoulli fills, probability 1−exp(−A·e^(−kδ)·dt), on a seeded Brownian or supplied mid path. Compares A-S with symmetric fixed-spread strategies on common random numbers. Reports P&L, spread capture and terminal-inventory distributions (mean, SD, SE, p05/p50/p95), fill rate, and per-path cash and inventory conservation residuals. | Intensity model assumed; at most one fill per side per step; no queue model. Results are Monte Carlo estimates. No orders are sent. |
+| #178 GF-M66 | `hawkes_fit.hawkes_fit` | `hawkes-exponential-mle-1.0.0` | Exponential Hawkes MLE by deterministic Nelder-Mead in (log μ, logit α/β, log β), so the fit is stationary by construction, from six fixed starts (agreement reported). Gives standard errors from the inverse observed information, a likelihood-ratio statistic and AIC against the Poisson MLE, and a time-rescaling KS statistic. `simulate_hawkes` is a seeded Ogata simulator used for recovery tests. | Univariate exponential kernel only. No p-values: β is unidentified under the Poisson null, and the KS reference ignores estimation. Ties are rejected. |
+| #179 GF-M67 | `ranking_walk_forward.multifactor_walk_forward` | `multifactor-walk-forward-1.0.0` | Re-runs the unchanged `multifactor_ranking` for each rebalance and records the producer digest. Per period: rank IC, bucket means, top and bottom membership turnover, net long-short spread (cost × turnover), and top-bucket active sector share. Summary: mean IC, SD, t-statistic, hit rate, and mean gross and net spread. Outcome windows that overlap the next rebalance are flagged. | Outcomes must start after each as-of. Outcomes inside producer configs are rejected. The t-statistic assumes independent periods. This is a diagnostic, not a preregistered study. |
+| #180 GF-M68 | `ranking_walk_forward.momentum_walk_forward` | `momentum-walk-forward-1.0.0` | The same harness over the unchanged `momentum_screener`, reported separately for price-only, surprise-only and combined percentiles, plus a count of crash-regime flags. Later periods cannot change earlier rows (tested). | As GF-M67. |
 
 ## Not done here (owners and gates)
 
