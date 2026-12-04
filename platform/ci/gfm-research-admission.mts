@@ -28,7 +28,7 @@ export type ResearchSplit = {
   };
   train: string[]; validation: string[]; test: string[];
   excluded: { recordId: string; reason: string }[];
-  /** Earlier protocol versions of this experiment whose test records overlap this test set, in the same snapshot lineage. */
+  /** Earlier protocol versions of this experiment whose test records overlap this test set, in any snapshot of the dataset. */
   priorTestEvaluations: string[];
 };
 
@@ -69,12 +69,6 @@ function registrationTime(value: unknown) {
   return Timestamp.safeParse(value).success ? Date.parse(value) : NaN;
 }
 
-/** The first snapshot of a correction lineage: a corrected snapshot keeps the record ids of the one it corrects. */
-function lineageRoot(context: Admission, datasets: DatasetRepository, snapshotId: string) {
-  let snapshot = datasets.resolve(context, snapshotId);
-  while (snapshot.body.parentSnapshotId) snapshot = datasets.resolve(context, snapshot.body.parentSnapshotId);
-  return snapshot.body.id;
-}
 
 export async function admitResearchSplit(context: Admission, input: {
   datasets: DatasetRepository; manifest: RunManifest; protocol: ResearchProtocol; prior: readonly PriorEvaluation[];
@@ -151,13 +145,13 @@ export async function admitResearchSplit(context: Admission, input: {
     throw fail("research_split_invalid", "entities");
   }
 
-  // Holdout reuse: every earlier protocol version whose test records overlap these, in this snapshot or any correction
-  // of the same lineage, must be declared, and is reported. Overlap counts, not only an identical test set.
+  // Holdout reuse: every earlier protocol version whose test records overlap these, in any snapshot of the same dataset
+  // (a correction, a later cumulative snapshot or a re-registration keeps provider record ids), must be declared, and is
+  // reported. Overlap counts, not only an identical test set.
   const testSetDigest = await digest("gfm-research-test-set", { snapshotDigest: split.snapshotDigest, test: [...split.test].sort() });
-  const root = lineageRoot(context, datasets, split.snapshotId);
   const test = new Set(split.test);
   const reused = [...new Set(input.prior.filter(p => p.experimentVersion !== protocol.version
-      && lineageRoot(context, datasets, p.snapshotId) === root && p.test.some(id => test.has(id)))
+      && datasets.resolve(context, p.snapshotId).body.datasetId === split.datasetId && p.test.some(id => test.has(id)))
     .map(p => p.experimentVersion))].sort();
   if (JSON.stringify(reused) !== JSON.stringify([...split.priorTestEvaluations].sort())) throw fail("research_test_reuse_undeclared");
   if (reused.length) limitations.push(`Test records were already evaluated by ${reused.join(", ")}; this is not a fresh holdout.`);

@@ -71,7 +71,7 @@ A trained or fitted experiment such as the #87 conditional cash-flow generator n
 - a split that is not a partition of the snapshot's records (`research_split_not_partition`);
 - a train or validation record available after the holdout cutoff, or a test event on or before it (`research_holdout_leak`);
 - for an `entity_and_time` holdout, an entity with records on both sides (`research_entity_leak`);
-- any earlier evaluation by another protocol version whose test records overlap these, in this snapshot or any correction of it, that the protocol does not declare (`research_test_reuse_undeclared`). A subset or superset of an evaluated test set counts. Declared reuse is admitted, and the result's limitations say it is not a fresh holdout;
+- any earlier evaluation by another protocol version whose test records overlap these, in any snapshot of the same dataset (a correction, a later snapshot or a re-registration), that the protocol does not declare (`research_test_reuse_undeclared`). A subset or superset of an evaluated test set counts. Declared reuse is admitted, and the result's limitations say it is not a fresh holdout;
 - a protocol whose registration time is missing or unparseable, or an evaluation start that is not a timestamp before admission (`research_protocol_invalid`);
 - a protocol registered after the evaluation started (`research_registration_after_access`). A date-only registration counts from the end of that day.
 

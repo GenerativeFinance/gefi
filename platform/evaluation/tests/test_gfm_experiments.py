@@ -155,6 +155,19 @@ class GfmExperimentTests(unittest.TestCase):
         self.assertIn('gfm_experiments.py', modules)
         self.assertEqual(modules, sorted(modules))
 
+    def test_local_imports_cover_packages_relative_imports_and_submodules(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'pkg').mkdir()
+            files = {'pkg/__init__.py': 'SHARED = 1\n', 'pkg/measure.py': 'from .helper import f\nfrom pkg import sub\nimport top\n',
+                     'pkg/helper.py': 'from . import deep\n', 'pkg/deep.py': '', 'pkg/sub.py': '', 'top.py': 'import json\n', 'unused.py': ''}
+            for name, text in files.items():
+                (root / name).write_text(text)
+            with patch.object(gfm, 'HERE', root.resolve()):
+                found = sorted(p.relative_to(root.resolve()).as_posix() for p in gfm.local_imports((root / 'pkg/measure.py').resolve()))
+        # The package __init__ runs implicitly; relative, nested-relative and `from pkg import submodule` imports are followed.
+        self.assertEqual(found, ['pkg/__init__.py', 'pkg/deep.py', 'pkg/helper.py', 'pkg/sub.py', 'top.py'])
+
 
 if __name__ == '__main__':
     unittest.main()

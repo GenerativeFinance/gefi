@@ -430,20 +430,57 @@ def measure_for(experiment):
 
 
 def local_imports(path):
-    """Files under evaluation/ that a module imports, directly or transitively, found by reading its source."""
+    """Files under evaluation/ that a module imports, directly or transitively, found by reading its source.
+
+    Covers `import a.b`, `from a.b import c` (c may itself be a module), relative imports, and the package
+    `__init__.py` files that Python runs implicitly for any module inside a package.
+    """
     import ast
-    seen, pending = set(), [path]
+
+    def module_files(name):
+        """The files Python would run for an absolute module name under evaluation/: every package __init__ and the module."""
+        parts, files = name.split('.'), []
+        for i in range(1, len(parts) + 1):
+            base = HERE.joinpath(*parts[:i])
+            if (base / '__init__.py').is_file():
+                files.append(base / '__init__.py')
+            elif i == len(parts) and base.with_suffix('.py').is_file():
+                files.append(base.with_suffix('.py'))
+            else:
+                break
+        return files
+
+    def package_of(file):
+        """The package a file belongs to, as name parts: gfm_measures/gf_m85.py and gfm_measures/__init__.py -> [gfm_measures]."""
+        return list(file.resolve().relative_to(HERE).parent.parts)
+
+    seen, pending = set(), [path.resolve()]
+    pending += [f.resolve() for f in module_files('.'.join(package_of(path))) if package_of(path)]
     while pending:
         current = pending.pop()
+        if current in seen and current != path.resolve():
+            continue
+        seen.add(current)
         tree = ast.parse(current.read_text(), filename=str(current))
         for node in ast.walk(tree):
-            names = [alias.name for alias in node.names] if isinstance(node, ast.Import) else \
-                [node.module] if isinstance(node, ast.ImportFrom) and node.module and not node.level else []
-            for name in names:
-                for candidate in (HERE / (name.replace('.', '/') + '.py'), HERE / name.replace('.', '/') / '__init__.py'):
-                    if candidate.is_file() and candidate.resolve() not in seen:
-                        seen.add(candidate.resolve())
+            names = []
+            if isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                package = package_of(current)
+                if node.level:
+                    base = package[:len(package) - (node.level - 1)] if node.level - 1 <= len(package) else None
+                    if base is None:
+                        continue
+                    module = '.'.join(base + ([node.module] if node.module else []))
+                else:
+                    module = node.module or ''
+                names = [module] + [f'{module}.{alias.name}' if module else alias.name for alias in node.names]
+            for name in filter(None, names):
+                for candidate in module_files(name):
+                    if candidate.resolve() not in seen:
                         pending.append(candidate.resolve())
+    seen.discard(path.resolve())
     return seen
 
 
@@ -454,7 +491,7 @@ def measurement_identity(experiment):
     as computed), so a change to any code that shapes the metrics changes the identity.
     """
     path = Path(sys.modules[measure_for(experiment).__module__].__file__).resolve()
-    dependencies = sorted((p for p in local_imports(path) if p != path), key=lambda p: p.relative_to(HERE).as_posix())
+    dependencies = sorted(local_imports(path), key=lambda p: p.relative_to(HERE).as_posix())
     return {'module': path.relative_to(HERE).as_posix(), 'sha256': sha256(path.read_bytes()),
             'dependencies': [{'module': p.relative_to(HERE).as_posix(), 'sha256': sha256(p.read_bytes())} for p in dependencies]}
 

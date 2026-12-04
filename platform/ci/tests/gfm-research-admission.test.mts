@@ -129,6 +129,13 @@ test("requires every earlier evaluation of overlapping test records to be declar
     evaluationStartedAt: STARTED, now: NOW });
   await assert.rejects(call(onCorrection), /research_test_reuse_undeclared/);
   assert.equal((await call({ ...onCorrection, priorTestEvaluations: ["v1"] })).dataVersions[0], corrected.body.id);
+  // So does a later snapshot of the same dataset with no correction link (for example a cumulative monthly snapshot).
+  const later = await f.datasets.snapshot(admission, { ...original.body, id: "cash-histories-2026-12", asOf: "2026-12-02T00:00:00Z",
+    contentDigest: "c".repeat(64), parentSnapshotId: null, correctionReason: null });
+  const laterManifest = await buildManifest({ ...manifestBody, datasets: [{ ...f.binding, snapshotId: later.body.id, snapshotDigest: later.snapshotDigest }] });
+  const onLater = { ...f.split, snapshotId: later.body.id, snapshotDigest: later.snapshotDigest };
+  await assert.rejects(admitResearchSplit(admission, { datasets: f.datasets, manifest: laterManifest, protocol: protocol(onLater, "v2"), prior,
+    evaluationStartedAt: STARTED, now: NOW }), /research_test_reuse_undeclared/);
 });
 
 test("requires a valid registration made before the evaluation started", async () => {
