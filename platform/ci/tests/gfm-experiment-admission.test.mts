@@ -7,7 +7,7 @@ import test from "node:test";
 import { DOMAIN_VERSION } from "../../packages/schemas/src/domain/common.ts";
 import type { ExperimentPlan } from "../../packages/schemas/src/domain/evidence.ts";
 import { GFM_ROLE, REGISTERED_EXPERIMENTS, SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, loadProtocols,
-  unavailableLimitations, validateReport } from "../gfm-experiment-admission.mts";
+  producerIdentity, producerVersionId, unavailableLimitations, validateReport, type ReferencePlan } from "../gfm-experiment-admission.mts";
 
 const folder = new URL("../../evaluation/gfm_protocols/", import.meta.url).pathname;
 const protocols = loadProtocols(folder);
@@ -189,4 +189,29 @@ test("admits a valid experiment whose scientific criterion failed, with the meas
     assert.equal(validateReport(report as never, protocol, sha, plan), "failed", experiment);
     assert.equal(report.metrics[i].value, criterion.threshold + 7);
   }
+});
+
+const plans = JSON.parse(readFileSync(new URL("../financial-owner-reference-plans.json", import.meta.url), "utf8")) as ReferencePlan[];
+const producerRoot = new URL("../../services/quant-engine/", import.meta.url).pathname;
+
+test("binds every experiment manifest to its producer module bytes and the admitted producer version", async () => {
+  const runway = await producerIdentity(fixture("GF-M38").protocol as never, plans, producerRoot);
+  const bytes = readFileSync(`${producerRoot}gefi_quant/runway.py`);
+  assert.deepEqual(runway.engine, { id: "gefi_quant-runway", sha256: createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length,
+    mediaType: "text/x-python" });
+  assert.equal(runway.modelVersionId, "runway-1_0_0");
+  assert.deepEqual(runway.producer, { module: "gefi_quant.runway", path: "services/quant-engine/gefi_quant/runway.py", version: "runway-1.0.0",
+    entry: "gefi_quant.runway.plan_runway" });
+  for (const { protocol } of protocols) {
+    const bound = await producerIdentity(protocol as never, plans, producerRoot);
+    assert.ok(bound.producer.entry.startsWith(`${protocol.engine}.`), protocol.experimentId);
+    assert.equal(bound.modelVersionId, producerVersionId(bound.producer.version));
+  }
+  const { protocol } = fixture("GF-M38");
+  // No admitted reference plan for the study, or a plan for another model: the producer is not bound.
+  await assert.rejects(producerIdentity({ ...protocol, population: { ...protocol.population, study: "unknown" } } as never, plans, producerRoot),
+    /gfm_producer_unbound:GF-M38/);
+  await assert.rejects(producerIdentity({ ...protocol, modelDefinitionId: "model-merger" } as never, plans, producerRoot), /gfm_producer_unbound:GF-M38/);
+  await assert.rejects(producerIdentity({ ...protocol, engine: "gefi_quant.debt" } as never, plans, producerRoot), /gfm_producer_unbound:GF-M38/);
+  assert.throws(() => producerVersionId("runway 1.0"), /gfm_producer_version_invalid/);
 });

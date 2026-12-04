@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { CONTRACT_VERSION } from "../../packages/schemas/src/service-contracts.ts";
+import { bytesDigest, digest } from "../../packages/schemas/src/domain/common.ts";
+import { EvidenceRepository, type ExperimentResult } from "../../packages/schemas/src/domain/evidence.ts";
+import { admission, artifact, createdAt, manifestBody } from "../../packages/schemas/src/domain/fixtures.ts";
+import { buildManifest, ManifestRepository } from "../../packages/schemas/src/domain/manifests.ts";
+import { NUMERICAL_CONFORMANCE_SCOPE } from "../../packages/schemas/src/domain/numerical-evidence.ts";
+import { COVERAGE_VIEW, experimentCoverage } from "../experiment-coverage.mts";
+import { GFM_ROLE, GFM_SCOPE } from "../gfm-experiment-admission.mts";
+
+const catalogue = JSON.parse(readFileSync(new URL("../../packages/schemas/src/domain/catalogue.v1.json", import.meta.url), "utf8"));
+const runway = catalogue.find((model: { experimentId: string }) => model.experimentId === "GF-M38");
+const merger = catalogue.find((model: { experimentId: string }) => model.experimentId === "GF-M21");
+const PRODUCER = { module: "gefi_quant.runway", path: "services/quant-engine/gefi_quant/runway.py", version: "runway-1.0.0",
+  entry: "gefi_quant.runway.plan_runway" };
+const protocols = { "GF-M38": { registeredBy: "Session 03 (s03)", registeredAt: "2026-12-04", issue: 113 } };
+
+type Body = Omit<typeof manifestBody, "parameters"> & { parameters: Record<string, unknown> };
+
+async function record(runs: ManifestRepository, evidence: EvidenceRepository, context: typeof admission, options: {
+  body: Body; planId: string; attempts: { id: string; parent: string | null; status: ExperimentResult["wire"]["status"]; value: number }[];
+}) {
+  const manifest = await runs.admit(context, await buildManifest(options.body));
+  const criteriaDigest = await evidence.registerPlan(context, {
+    schemaVersion: options.body.schemaVersion, id: options.planId, version: "v1", scope: options.body.scope, manifestId: manifest.manifestId,
+    criteria: [{ id: "residual", metricId: "residual", unit: "USD minor units", operator: "eq", threshold: 0, description: "Exact residual" }],
+    requiredArtifactRoles: [GFM_ROLE], requiredSuite: false,
+  });
+  const ids = [];
+  for (const { id, parent, status, value } of options.attempts) {
+    const attempt = runs.attempt(context, { id, manifestId: manifest.manifestId, runId: options.planId, parentAttemptId: parent, createdAt });
+    const bytes = new TextEncoder().encode(`report ${id}`);
+    const receipt = await runs.recordOutput(context, { id: `${id}-receipt`, scope: options.body.scope, runId: options.planId, attemptId: attempt.id,
+      manifestId: manifest.manifestId, modelVersionId: options.body.modelVersionId,
+      artifact: { ...artifact, bytes: bytes.length, sha256: await bytesDigest(bytes) }, createdAt }, bytes);
+    const result: ExperimentResult = {
+      schemaVersion: options.body.schemaVersion, id: `${id}-result`, experimentId: options.planId, experimentVersion: "v1", scope: options.body.scope,
+      wire: { schemaVersion: CONTRACT_VERSION, runId: options.planId, sourceRevision: options.body.sourceRevision, status },
+      attemptId: attempt.id, parentAttemptId: parent, manifestId: manifest.manifestId, environmentDigest: options.body.environmentDigest,
+      dataVersions: [], configurationDigest: await digest("configuration", options.body.parameters), criteriaDigest,
+      metrics: [{ id: "residual", unit: "USD minor units", value, denominator: 3, interval: null }],
+      artifacts: [{ role: GFM_ROLE, receiptId: receipt.id }], suite: null, processExitCode: 0, startedAt: createdAt, completedAt: createdAt,
+      states: { computation: status, proof: "not_run", privacy: "not_run", review: "unreviewed" }, limitations: ["Synthetic."],
+    };
+    await evidence.ingest(context, result);
+    ids.push(result.id);
+  }
+  return ids;
+}
+
+async function fixture(experimentDefinition = runway.id) {
+  const context = { ...admission, permissions: [...admission.permissions, "evidence:publish"] };
+  const runs = new ManifestRepository();
+  const evidence = new EvidenceRepository(runs);
+  const producer = { id: "gefi_quant-runway", sha256: "d".repeat(64), mediaType: "text/x-python", bytes: 4096 };
+  const reference = await record(runs, evidence, context, {
+    body: { ...manifestBody, modelDefinitionId: runway.id, modelVersionId: "runway-2026-12-04",
+      parameters: { scope: NUMERICAL_CONFORMANCE_SCOPE, profile: "runway-2026-12-04" } },
+    planId: "numerical-conformance-runway-2026-12-04", attempts: [{ id: "reference-attempt", parent: null, status: "passed", value: 0 }],
+  });
+  const experiment = await record(runs, evidence, context, {
+    body: { ...manifestBody, modelDefinitionId: experimentDefinition, modelVersionId: "runway-1_0_0", engine: producer,
+      parameters: { scope: GFM_SCOPE, experimentId: "GF-M38", protocolSha256: "e".repeat(64), producer: PRODUCER,
+        measurement: { module: "gfm_s03_venture.py", sha256: "f".repeat(64) } } },
+    planId: "GF-M38",
+    // The first attempt failed its criterion; the retry passed. Both stay in the record.
+    attempts: [{ id: "GF-M38-attempt-1", parent: null, status: "failed", value: 2 },
+      { id: "GF-M38-attempt-2", parent: "GF-M38-attempt-1", status: "passed", value: 0 }],
+  });
+  return { catalogue, context, runs, evidence, sourceRevision: manifestBody.sourceRevision,
+    referenceResultIds: reference, experimentResultIds: experiment, protocols };
+}
+
+test("connects model, producer version, protocol, every attempt, result and artifacts without inferring availability", async () => {
+  const coverage = experimentCoverage(await fixture());
+  assert.equal(coverage.view, COVERAGE_VIEW);
+  assert.equal(coverage.models.length, 92);
+  const model = coverage.models.find(m => m.experimentId === "GF-M38")!;
+  assert.equal(model.evidenceState, "experiment_passed");
+  assert.deepEqual(model.producer, { ...PRODUCER, engineId: "gefi_quant-runway", sha256: "d".repeat(64), modelVersionId: "runway-1_0_0" });
+  assert.deepEqual(model.experiment!.protocol, { version: "v1", sha256: "e".repeat(64), ...protocols["GF-M38"] });
+  assert.deepEqual(model.experiment!.measurement, { module: "gfm_s03_venture.py", sha256: "f".repeat(64) });
+  // The first, failed attempt is retained with its own outcome; the current attempt is the retry.
+  assert.deepEqual(model.experiment!.attempts.map(a => [a.attempt.id, a.attempt.parentAttemptId, a.status]),
+    [["GF-M38-attempt-1", null, "failed"], ["GF-M38-attempt-2", "GF-M38-attempt-1", "passed"]]);
+  assert.equal(model.experiment!.current.attempt.id, "GF-M38-attempt-2");
+  assert.match(model.experiment!.current.artifacts[0].sha256, /^[a-f0-9]{64}$/);
+  assert.deepEqual(model.referenceStudies.map(s => (s as { status: string }).status), ["passed"]);
+  // A passed experiment is not an admitted version, availability, or proof.
+  assert.deepEqual(model.admittedVersion, { status: "not_admitted", reason: "requires_registry_model_version_activation" });
+  assert.deepEqual(model.availability, { catalogue: "planned", catalogueExperimentStatus: "not_run", effective: "unavailable", reason: "model_not_activated" });
+  assert.deepEqual(model.proof, { capability: "unsupported_complete_workload", state: "not_run" });
+  assert.equal(coverage.totals.experimentPassed, 1);
+  assert.equal(coverage.totals.admittedVersions, 0);
+  assert.equal(coverage.totals.noAdmittedEvidence, 91);
+  // A model with code but no admitted result is never shown as passed.
+  assert.equal(coverage.models.find(m => m.experimentId === "GF-M21")!.evidenceState, "no_admitted_evidence");
+  assert.ok(!JSON.stringify(coverage).includes("report GF-M38"));
+});
+
+test("shows reference-study success separately when no experiment result is admitted", async () => {
+  const input = await fixture();
+  const coverage = experimentCoverage({ ...input, experimentResultIds: [] });
+  const model = coverage.models.find(m => m.experimentId === "GF-M38")!;
+  assert.equal(model.evidenceState, "reference_studies_only");
+  assert.equal(model.experiment, null);
+  assert.equal(model.producer, null);
+});
+
+test("rejects an experiment result attached to another model, a stale source, a missing protocol or duplicates", async () => {
+  await assert.rejects(async () => experimentCoverage(await fixture(merger.id)), /coverage_model_mismatch:GF-M38-attempt-1-result/);
+  const input = await fixture();
+  assert.throws(() => experimentCoverage({ ...input, sourceRevision: "b".repeat(40) }), /coverage_source_mismatch/);
+  assert.throws(() => experimentCoverage({ ...input, protocols: {} }), /coverage_protocol_missing/);
+  assert.throws(() => experimentCoverage({ ...input, experimentResultIds: [...input.experimentResultIds, input.experimentResultIds[0]] }),
+    /coverage_duplicate_result/);
+  // A reference result cannot be presented as an experiment result, nor the reverse.
+  assert.throws(() => experimentCoverage({ ...input, experimentResultIds: input.referenceResultIds }), /coverage_scope_mismatch/);
+  assert.throws(() => experimentCoverage({ ...input, referenceResultIds: input.experimentResultIds }), /coverage_scope_mismatch/);
+});

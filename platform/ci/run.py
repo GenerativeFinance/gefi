@@ -53,7 +53,8 @@ POSTGRES_WITH_RESTORE = {
     "postgres-billing", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
     "postgres-cash",
 }
-FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission")
+FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
+                           "experiment-coverage")
 FINANCIAL_LANGUAGES = ("typescript", "python")
 
 

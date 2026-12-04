@@ -8,6 +8,7 @@ import { buildManifest, ManifestRepository } from "../packages/schemas/src/domai
 import { validateRegistry } from "../packages/schemas/src/domain/models.ts";
 import { NUMERICAL_CONFORMANCE_ROLE, NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId, recordNumericalConformance, type NumericalComponent } from "../packages/schemas/src/domain/numerical-evidence.ts";
 import { admitOwnerReferenceStudies } from "./financial-owner-reference-admission.mts";
+import { experimentCoverage } from "./experiment-coverage.mts";
 import { admitGfmExperiments } from "./gfm-experiment-admission.mts";
 import { projectNumericalReceiptStatus } from "../packages/schemas/src/domain/receipt-status-projection.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
@@ -83,7 +84,7 @@ async function run() {
   const catalogue = validateRegistry(JSON.parse(readFileSync(join(root, "packages/schemas/src/domain/catalogue.v1.json"), "utf8")));
   const byExperiment = new Map(catalogue.map((definition) => [definition.experimentId, definition]));
   const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "evaluation",
-    "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/gfm-experiment-admission.mts", "ci/compared-reference-admission.mts",
+    "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/gfm-experiment-admission.mts", "ci/experiment-coverage.mts", "ci/compared-reference-admission.mts",
     "ci/quote-iv-reference-admission.mts", "ci/variance-curve-reference-admission.mts", "ci/financial-conformance.mts",
     "ci/financial_owner_evidence.py", "ci/financial-owner-studies.json", "ci/financial-owner-observations.mts", "pnpm-lock.yaml");
   const sourceDigest = await bytesDigest(new TextEncoder().encode(sourceTree));
@@ -245,7 +246,10 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
   const gfmExperiments = await admitGfmExperiments({
     runs, evidence, context, scope, sourceRevision: before, sourceDigest, environmentDigest, policy, output,
     protocols: join(root, "evaluation/gfm_protocols"), pythonVersion: runtime.python,
-    engine: { id: "gfm-experiment-runner", sha256: await bytesDigest(gfmRunnerBytes), bytes: gfmRunnerBytes.length, mediaType: "text/x-python" },
+    runner: { id: "gfm-experiment-runner", sha256: await bytesDigest(gfmRunnerBytes), bytes: gfmRunnerBytes.length, mediaType: "text/x-python" },
+    referencePlans: JSON.parse(readFileSync(join(root, "ci/financial-owner-reference-plans.json"), "utf8")),
+    producerRoot: join(root, "services/quant-engine"), evaluationRoot: join(root, "evaluation"),
+    measures: () => JSON.parse(command(python, [gfmRunner, "--measures"])),
     observe() {
       const reports = join(output, "gfm-reports");
       command(python, [gfmRunner, reports]);
@@ -259,7 +263,17 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     publicationPolicy: result => result.scope.tenantId === scope.tenantId && result.scope.projectId === scope.projectId,
   });
   writeFileSync(join(output, "receipt-status-projection.json"), JSON.stringify(statusProjection, null, 2) + "\n");
-  return { status: "passed", sourceRevision: before, sourceDigest, environmentDigest, runtime,
+  const coverage = experimentCoverage({
+    catalogue, context, runs, evidence, sourceRevision: before,
+    referenceResultIds: modelReferenceStudies.map(({ id }) => id),
+    experimentResultIds: gfmExperiments.map(({ id }) => id),
+    protocols: Object.fromEntries(gfmExperiments.map(({ experimentId }) => {
+      const { registeredBy, registeredAt, issue } = JSON.parse(readFileSync(join(root, "evaluation/gfm_protocols", `${experimentId}.json`), "utf8"));
+      return [experimentId, { registeredBy, registeredAt, issue }];
+    })),
+  });
+  writeFileSync(join(output, "experiment-coverage.json"), JSON.stringify(coverage, null, 2) + "\n");
+  return { status: "passed", sourceRevision: before, sourceDigest, environmentDigest, runtime, experimentCoverage: coverage.totals,
     suites, components, modelReferenceStudies, gfmExperiments, ownerQueue: ownerStudies.find(({ profile }) => profile === "published-2026-12-02"), ownerStudies };
 }
 

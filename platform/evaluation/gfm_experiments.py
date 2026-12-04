@@ -429,6 +429,12 @@ def measure_for(experiment):
     return importlib.import_module(name).measure
 
 
+def measurement_identity(experiment):
+    """The file whose code measures this experiment, relative to evaluation/, and its SHA-256 (no execution)."""
+    path = Path(sys.modules[measure_for(experiment).__module__].__file__).resolve()
+    return {'module': path.relative_to(HERE).as_posix(), 'sha256': sha256(path.read_bytes())}
+
+
 def evaluate(criteria, metrics):
     """Mirror of packages/schemas/src/domain/evidence.ts evaluate() for point metrics."""
     outcomes = {}
@@ -463,6 +469,7 @@ def run_experiment(experiment):
         'population': {'study': protocol['population']['study'], 'inputSha256': protocol['population']['inputSha256'],
                        'referenceCases': len(spec['cases']), 'modelExecutions': len(run.calls)},
         'baseline': protocol['baseline'], 'criteria': protocol['criteria'], 'criterionOutcomes': outcomes,
+        'measurement': measurement_identity(experiment),
         'metrics': metrics, 'unavailableMetrics': unavailable_reasons, 'status': status, 'computation': 'passed' if status == 'passed' else status,
         'proof': 'not_run', 'proofScope': protocol['proofStatus'], 'privacy': 'not_run',
         'environment': {'python': host.python_version(), 'implementation': host.python_implementation()},
@@ -474,6 +481,10 @@ def main(argv):
     if not argv:
         print(__doc__, file=sys.stderr)
         return 2
+    if argv[0] == '--measures':
+        # Identify the measurement code of every registered experiment before anything runs.
+        print(json.dumps({experiment: measurement_identity(experiment) for experiment in experiments()}, indent=2, sort_keys=True))
+        return 0
     output = Path(argv[0])
     output.mkdir(parents=True, exist_ok=True)
     selected = argv[1:] or experiments()

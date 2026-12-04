@@ -27,7 +27,7 @@ if (new Set(REGISTERED_EXPERIMENTS).size !== REGISTERED_EXPERIMENTS.length) thro
 const UNAVAILABLE = /^unavailable: \S/;
 
 type Protocol = {
-  experimentId: string; version: string; modelDefinitionId: string; declaredBeforeExecution: boolean;
+  experimentId: string; version: string; modelDefinitionId: string; declaredBeforeExecution: boolean; engine: string;
   population: { study: string; inputSha256: string; caseIds: string[] };
   criteria: ExperimentPlan["criteria"]; descriptiveMetrics: { metricId: string; unit: string; availability?: string }[];
   computeBounds: { wallSeconds: number; cpuSeconds: number; memoryBytes: number; gpuCount: number };
@@ -40,7 +40,11 @@ type Report = {
   /** Why each null metric has no value: registered unavailable by the protocol, or unmeasurable in this execution. */
   unavailableMetrics?: Record<string, { source: "protocol" | "execution"; reason: string }>;
   environment?: { python?: string; implementation?: string };
+  measurement?: Identity;
 };
+type Identity = { module: string; sha256: string };
+/** The producer version admitted for a frozen reference study (ci/financial-owner-reference-plans.json). */
+export type ReferencePlan = { id: string; modelDefinitionId: string; producer: string; unitBinding: { algorithmVersion: string } };
 
 export function loadProtocols(folder: string) {
   const names = readdirSync(folder).filter(name => name.endsWith(".json")).map(name => name.slice(0, -5)).sort();
@@ -105,21 +109,57 @@ export function unavailableLimitations(report: Pick<Report, "unavailableMetrics"
   return Object.entries(report.unavailableMetrics ?? {}).map(([id, { source, reason }]) => `metric ${id} has no value (${source}): ${reason}`);
 }
 
+/** The producer an experiment measures: its module bytes as the manifest engine, and the version string that the
+ * study's admitted reference plan binds. A registry version activated from this evidence must carry the same engine. */
+export async function producerIdentity(protocol: Protocol, plans: ReferencePlan[], producerRoot: string) {
+  const plan = plans.find(p => p.id === protocol.population.study);
+  if (!plan || plan.modelDefinitionId !== protocol.modelDefinitionId || !plan.producer.startsWith(`${protocol.engine}.`)) {
+    throw new Error(`gfm_producer_unbound:${protocol.experimentId}`);
+  }
+  if (!/^gefi_quant\.[a-z0-9_]+$/.test(protocol.engine)) throw new Error(`gfm_producer_unbound:${protocol.experimentId}`);
+  const path = `${protocol.engine.replace(".", "/")}.py`;
+  const bytes = readFileSync(join(producerRoot, path));
+  const version = plan.unitBinding.algorithmVersion;
+  // Domain ids allow only [A-Za-z0-9_-]; the exact module and version strings are kept in `producer`.
+  const engine = { id: producerEngineId(protocol.engine), sha256: await bytesDigest(bytes), bytes: bytes.length, mediaType: "text/x-python" };
+  return { engine, modelVersionId: producerVersionId(version), referencePlanId: plan.id,
+    producer: { module: protocol.engine, path: `services/quant-engine/${path}`, version, entry: plan.producer } };
+}
+
+/** `gefi_quant.runway` -> `gefi_quant-runway`. */
+export const producerEngineId = (module: string) => module.replace(/\./g, "-");
+/** `runway-1.0.0` -> `runway-1_0_0`: the manifest modelVersionId for a producer version string. */
+export const producerVersionId = (version: string) => {
+  if (!/^[a-z0-9-]+-\d+\.\d+\.\d+$/.test(version)) throw new Error(`gfm_producer_version_invalid:${version}`);
+  return version.replace(/\./g, "_");
+};
+
 export async function admitGfmExperiments(opts: {
   runs: ManifestRepository; evidence: EvidenceRepository; context: Admission;
   scope: { tenantId: string; projectId: string }; sourceRevision: string; sourceDigest: string; environmentDigest: string; policy: string;
-  engine: RunManifest["body"]["engine"]; protocols: string; output: string; observe: () => string; pythonVersion: string;
+  /** The experiment runner (evaluation/gfm_experiments.py); recorded in the manifest parameters. */
+  runner: RunManifest["body"]["engine"]; protocols: string; output: string; observe: () => string; pythonVersion: string;
+  referencePlans: ReferencePlan[]; producerRoot: string; evaluationRoot: string;
+  /** Before execution: each experiment's measurement module, relative to evaluationRoot (the runner's --measures). */
+  measures: () => Record<string, Identity>;
 }) {
   const { runs, evidence, context, scope, sourceRevision, sourceDigest, environmentDigest, output } = opts;
+  const declaredMeasures = opts.measures();
   const frozen = [];
   for (const { protocol, bytes } of loadProtocols(opts.protocols)) {
     const protocolSha256 = await bytesDigest(bytes);
-    const parameters = { scope: GFM_SCOPE, experimentId: protocol.experimentId, protocolSha256,
-      populationInputSha256: protocol.population.inputSha256, population: protocol.population.caseIds };
+    const producer = await producerIdentity(protocol, opts.referencePlans, opts.producerRoot);
+    const declared = declaredMeasures[protocol.experimentId];
+    if (!declared || !/^[a-z0-9_/]+\.py$/.test(declared.module)) throw new Error(`gfm_measurement_unbound:${protocol.experimentId}`);
+    const measurement = { module: declared.module, sha256: await bytesDigest(readFileSync(join(opts.evaluationRoot, declared.module))) };
+    if (measurement.sha256 !== declared.sha256) throw new Error(`gfm_measurement_unbound:${protocol.experimentId}`);
+    const parameters = { scope: GFM_SCOPE, experimentId: protocol.experimentId, experimentVersion: protocol.version, protocolSha256,
+      populationInputSha256: protocol.population.inputSha256, population: protocol.population.caseIds,
+      referencePlanId: producer.referencePlanId, producer: producer.producer, experimentRunner: { sha256: opts.runner.sha256, bytes: opts.runner.bytes }, measurement };
     const bounds = protocol.computeBounds;
     const manifest = await runs.admit(context, await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
-      modelDefinitionId: protocol.modelDefinitionId, modelVersionId: `${protocol.experimentId}-${protocol.version}`,
-      numericalSemanticsId: protocol.experimentId, sourceRevision, sourceDigest, environmentDigest, engine: opts.engine,
+      modelDefinitionId: protocol.modelDefinitionId, modelVersionId: producer.modelVersionId,
+      numericalSemanticsId: protocol.experimentId, sourceRevision, sourceDigest, environmentDigest, engine: producer.engine,
       datasets: [], transforms: [], parameters, policies: [opts.policy], requestedAssurance: "none",
       ceilings: { cpuSeconds: bounds.cpuSeconds, memoryBytes: bounds.memoryBytes, wallSeconds: bounds.wallSeconds,
         artifactBytes: 2 ** 20, gpuCount: bounds.gpuCount, spendingMicros: "0" },
@@ -130,17 +170,21 @@ export async function admitGfmExperiments(opts: {
     const startedAt = new Date().toISOString();
     const attempt = runs.attempt(context, { id: `${protocol.experimentId}-attempt-1`, runId: protocol.experimentId,
       manifestId: manifest.manifestId, parentAttemptId: null, createdAt: startedAt });
-    frozen.push({ protocol, protocolSha256, parameters, manifest, plan, criteriaDigest, startedAt, attempt });
+    frozen.push({ protocol, protocolSha256, parameters, manifest, plan, criteriaDigest, startedAt, attempt, measurement });
   }
   const reports = opts.observe();
-  return Promise.all(frozen.map(async ({ protocol, protocolSha256, parameters, manifest, plan, criteriaDigest, startedAt, attempt }) => {
+  return Promise.all(frozen.map(async ({ protocol, protocolSha256, parameters, manifest, plan, criteriaDigest, startedAt, attempt, measurement }) => {
     const bytes = readFileSync(join(reports, `${protocol.experimentId}.json`));
     const report = JSON.parse(bytes.toString("utf8")) as Report;
     const status = validateReport(report, protocol, protocolSha256, plan, opts.pythonVersion);
+    // The report must have been measured by the code identified before execution.
+    if (report.measurement?.module !== measurement.module || report.measurement.sha256 !== measurement.sha256) {
+      throw new Error(`gfm_measurement_mismatch:${protocol.experimentId}`);
+    }
     const completedAt = new Date().toISOString();
     const artifact = { id: `gfm-experiment-${protocol.experimentId}`, bytes: bytes.length, sha256: await bytesDigest(bytes), mediaType: "application/json" };
     const receipt = await runs.recordOutput(context, { id: `${protocol.experimentId}-receipt-1`, scope, manifestId: manifest.manifestId,
-      runId: protocol.experimentId, attemptId: attempt.id, modelVersionId: `${protocol.experimentId}-${protocol.version}`, artifact, createdAt: completedAt }, bytes);
+      runId: protocol.experimentId, attemptId: attempt.id, modelVersionId: manifest.body.modelVersionId, artifact, createdAt: completedAt }, bytes);
     const id = `${protocol.experimentId}-result-1`;
     await evidence.ingest(context, { schemaVersion: DOMAIN_VERSION, id, experimentId: protocol.experimentId, experimentVersion: protocol.version, scope,
       wire: { schemaVersion: CONTRACT_VERSION, runId: protocol.experimentId, sourceRevision, status },
