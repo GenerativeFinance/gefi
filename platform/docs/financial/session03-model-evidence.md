@@ -27,16 +27,23 @@ evidence, not a release decision.
   minor digits to equal those at that path. `/` means the input root; `model identity` means
   only the model, version and `not_run` status are bound.
 
-## Acceptance criteria not yet met by any model below
+- Where a model has a pre-registered experiment ([GF-M experiments](../../evaluation/GFM-EXPERIMENTS.md)),
+  the financial tier freezes its run manifest, plan and attempt and ingests an `ExperimentResult` through
+  the #73 contracts; the section below gives that outcome. The catalogue status itself is published by #73.
 
-- Authorized runs that preserve versions, dataset snapshots, provenance and artifacts (Session 01 run
-  manifests, #72/#81).
-- Shared result envelopes emitted by each authorized attempt (#73).
+## Acceptance criteria not yet met
+
+For every model below:
+
+- Model-version admission in the registry and catalogue activation (Session 01, #81).
 - Shared UI availability and failure states for the model (Session 05).
+
+For models without a registered experiment below: a pre-registered protocol and an admitted
+`ExperimentResult` (#73).
 
 ## GF-M77 IC & Credit Memo Generator ([#189](https://github.com/GenerativeFinance/gefi/issues/189))
 
-Definition `model-ic-credit-memo-generator`; catalogue `planned`, experiment `not_run`.
+Definition `model-ic-credit-memo-generator`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -47,7 +54,7 @@ Specification: [GROUNDING-PRODUCERS](../../services/quant-engine/GROUNDING-PRODU
 
 ## GF-M78 Board & LP Report Generator ([#190](https://github.com/GenerativeFinance/gefi/issues/190))
 
-Definition `model-board-lp-report-generator`; catalogue `planned`, experiment `not_run`.
+Definition `model-board-lp-report-generator`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -58,7 +65,7 @@ Specification: [GROUNDING-PRODUCERS](../../services/quant-engine/GROUNDING-PRODU
 
 ## GF-M79 Scenario Narrative Engine ([#191](https://github.com/GenerativeFinance/gefi/issues/191))
 
-Definition `model-scenario-narrative-engine`; catalogue `planned`, experiment `not_run`.
+Definition `model-scenario-narrative-engine`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -69,7 +76,7 @@ Specification: [GROUNDING-PRODUCERS](../../services/quant-engine/GROUNDING-PRODU
 
 ## GF-M80 Disclosure Drafter ([#192](https://github.com/GenerativeFinance/gefi/issues/192))
 
-Definition `model-disclosure-drafter`; catalogue `planned`, experiment `not_run`.
+Definition `model-disclosure-drafter`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -80,7 +87,7 @@ Specification: [GROUNDING-PRODUCERS](../../services/quant-engine/GROUNDING-PRODU
 
 ## GF-M81 CECL / IFRS 9 ECL Engine ([#193](https://github.com/GenerativeFinance/gefi/issues/193))
 
-Definition `model-cecl-ifrs9-ecl-engine`; catalogue `planned`, experiment `not_run`.
+Definition `model-cecl-ifrs9-ecl-engine`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -91,7 +98,7 @@ Specification: [BANKING-BOOK](../../services/quant-engine/BANKING-BOOK-HANDOFF.m
 
 ## GF-M82 IRRBB / ALM Modeler ([#194](https://github.com/GenerativeFinance/gefi/issues/194))
 
-Definition `model-irrbb-alm-modeler`; catalogue `planned`, experiment `not_run`.
+Definition `model-irrbb-alm-modeler`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -102,7 +109,7 @@ Specification: [BANKING-BOOK](../../services/quant-engine/BANKING-BOOK-HANDOFF.m
 
 ## GF-M83 Deposit Behavior Model ([#195](https://github.com/GenerativeFinance/gefi/issues/195))
 
-Definition `model-deposit-behavior-model`; catalogue `planned`, experiment `not_run`.
+Definition `model-deposit-behavior-model`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -113,7 +120,7 @@ Specification: [BANKING-BOOK](../../services/quant-engine/BANKING-BOOK-HANDOFF.m
 
 ## GF-M84 Basel RWA & Capital Calculator ([#196](https://github.com/GenerativeFinance/gefi/issues/196))
 
-Definition `model-basel-rwa-capital-calculator`; catalogue `planned`, experiment `not_run`.
+Definition `model-basel-rwa-capital-calculator`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -124,7 +131,7 @@ Specification: [BANKING-BOOK](../../services/quant-engine/BANKING-BOOK-HANDOFF.m
 
 ## GF-M17 Regulatory Change Summariser ([#130](https://github.com/GenerativeFinance/gefi/issues/130))
 
-Definition `model-regulatory-change-summariser`; catalogue `planned`, experiment `not_run`.
+Definition `model-regulatory-change-summariser`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -135,7 +142,7 @@ Specification: [REGULATORY-ESG](../../services/quant-engine/REGULATORY-ESG-HANDO
 
 ## GF-M18 ESG Materiality Scorer ([#131](https://github.com/GenerativeFinance/gefi/issues/131))
 
-Definition `model-esg-materiality-scorer`; catalogue `planned`, experiment `not_run`.
+Definition `model-esg-materiality-scorer`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -146,7 +153,9 @@ Specification: [REGULATORY-ESG](../../services/quant-engine/REGULATORY-ESG-HANDO
 
 ## GF-M21 Merger Model ([#134](https://github.com/GenerativeFinance/gefi/issues/134))
 
-Definition `model-merger-model`; catalogue `planned`, experiment `not_run`.
+Definition `model-merger-model`; catalogue `planned`, catalogue experiment status `not_run`.
+
+Registered experiment: protocol [`evaluation/gfm_protocols/GF-M21.json`](../../evaluation/gfm_protocols/GF-M21.json), admitted `ExperimentResult` **passed** (Session 02, [GF-M experiments](../../evaluation/GFM-EXPERIMENTS.md)).
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -161,7 +170,9 @@ Specification: [MERGER](../../services/quant-engine/MERGER-HANDOFF.md), [MERGER-
 
 ## GF-M22 Accretion / Dilution ([#135](https://github.com/GenerativeFinance/gefi/issues/135))
 
-Definition `model-accretion-dilution`; catalogue `planned`, experiment `not_run`.
+Definition `model-accretion-dilution`; catalogue `planned`, catalogue experiment status `not_run`.
+
+Registered experiment: protocol [`evaluation/gfm_protocols/GF-M22.json`](../../evaluation/gfm_protocols/GF-M22.json), admitted `ExperimentResult` **passed** (Session 02, [GF-M experiments](../../evaluation/GFM-EXPERIMENTS.md)).
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -176,7 +187,7 @@ Specification: [ACCRETION-DILUTION](../../services/quant-engine/ACCRETION-DILUTI
 
 ## GF-M25 Spin-Off Model ([#138](https://github.com/GenerativeFinance/gefi/issues/138))
 
-Definition `model-spin-off-model`; catalogue `planned`, experiment `not_run`.
+Definition `model-spin-off-model`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -187,7 +198,7 @@ Specification: [SPIN-OFF](../../services/quant-engine/SPIN-OFF-HANDOFF.md).
 
 ## GF-M26 Carve-Out Model ([#139](https://github.com/GenerativeFinance/gefi/issues/139))
 
-Definition `model-carve-out-model`; catalogue `planned`, experiment `not_run`.
+Definition `model-carve-out-model`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -198,7 +209,7 @@ Specification: [CARVE-OUT](../../services/quant-engine/CARVE-OUT-HANDOFF.md).
 
 ## GF-M27 Recapitalization ([#140](https://github.com/GenerativeFinance/gefi/issues/140))
 
-Definition `model-recapitalization-model`; catalogue `planned`, experiment `not_run`.
+Definition `model-recapitalization-model`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -209,7 +220,7 @@ Specification: [RECAPITALIZATION](../../services/quant-engine/RECAPITALIZATION-H
 
 ## GF-M28 Purchase Price Allocation ([#141](https://github.com/GenerativeFinance/gefi/issues/141))
 
-Definition `model-purchase-price-allocation`; catalogue `planned`, experiment `not_run`.
+Definition `model-purchase-price-allocation`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -222,7 +233,7 @@ Specification: [PURCHASE-ALLOCATION](../../services/quant-engine/PURCHASE-ALLOCA
 
 ## GF-M29 Growth Equity Model ([#142](https://github.com/GenerativeFinance/gefi/issues/142))
 
-Definition `model-growth-equity-model`; catalogue `planned`, experiment `not_run`.
+Definition `model-growth-equity-model`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -233,7 +244,7 @@ Specification: [GROWTH-EQUITY](../../services/quant-engine/GROWTH-EQUITY-HANDOFF
 
 ## GF-M30 IPO Model ([#143](https://github.com/GenerativeFinance/gefi/issues/143))
 
-Definition `model-ipo-model`; catalogue `planned`, experiment `not_run`.
+Definition `model-ipo-model`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -244,7 +255,7 @@ Specification: [IPO](../../services/quant-engine/IPO-HANDOFF.md).
 
 ## GF-M31 Startup Financial Model ([#144](https://github.com/GenerativeFinance/gefi/issues/144))
 
-Definition `model-startup-financial-model`; catalogue `planned`, experiment `not_run`.
+Definition `model-startup-financial-model`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -256,7 +267,7 @@ Specification: [FINANCED-STARTUP](../../services/quant-engine/FINANCED-STARTUP-H
 
 ## GF-M32 VC Method Valuation ([#145](https://github.com/GenerativeFinance/gefi/issues/145))
 
-Definition `model-vc-method-valuation`; catalogue `planned`, experiment `not_run`.
+Definition `model-vc-method-valuation`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -267,7 +278,7 @@ Specification: [VC-VALUATION](../../services/quant-engine/VC-VALUATION-HANDOFF.m
 
 ## GF-M38 Startup Runway Tracker ([#113](https://github.com/GenerativeFinance/gefi/issues/113))
 
-Definition `model-startup-runway-tracker`; catalogue `planned`, experiment `not_run`.
+Definition `model-startup-runway-tracker`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -278,7 +289,7 @@ Specification: [SESSION03-EXTENDED-QUEUE](../../services/quant-engine/SESSION03-
 
 ## GF-M42 Project Finance Modeler ([#154](https://github.com/GenerativeFinance/gefi/issues/154))
 
-Definition `model-project-finance-modeler`; catalogue `planned`, experiment `not_run`.
+Definition `model-project-finance-modeler`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -289,7 +300,7 @@ Specification: [PROJECT-FINANCE](../../services/quant-engine/PROJECT-FINANCE-HAN
 
 ## GF-M43 Infrastructure Investment Modeler ([#155](https://github.com/GenerativeFinance/gefi/issues/155))
 
-Definition `model-infrastructure-investment-modeler`; catalogue `planned`, experiment `not_run`.
+Definition `model-infrastructure-investment-modeler`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -300,7 +311,7 @@ Specification: [INFRASTRUCTURE](../../services/quant-engine/INFRASTRUCTURE-HANDO
 
 ## GF-M44 Renewable Project Modeler ([#156](https://github.com/GenerativeFinance/gefi/issues/156))
 
-Definition `model-renewable-project-modeler`; catalogue `planned`, experiment `not_run`.
+Definition `model-renewable-project-modeler`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -311,7 +322,7 @@ Specification: [RENEWABLE](../../services/quant-engine/RENEWABLE-HANDOFF.md).
 
 ## GF-M45 RE Development Modeler ([#157](https://github.com/GenerativeFinance/gefi/issues/157))
 
-Definition `model-re-development-modeler`; catalogue `planned`, experiment `not_run`.
+Definition `model-re-development-modeler`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -322,7 +333,7 @@ Specification: [RE-DEVELOPMENT](../../services/quant-engine/RE-DEVELOPMENT-HANDO
 
 ## GF-M46 RE Acquisition Underwriter ([#158](https://github.com/GenerativeFinance/gefi/issues/158))
 
-Definition `model-re-acquisition-underwriter`; catalogue `planned`, experiment `not_run`.
+Definition `model-re-acquisition-underwriter`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -333,7 +344,7 @@ Specification: [REAL-ESTATE](../../services/quant-engine/REAL-ESTATE-HANDOFF.md)
 
 ## GF-M47 Lease vs. Buy Analyzer ([#159](https://github.com/GenerativeFinance/gefi/issues/159))
 
-Definition `model-lease-vs-buy-analyzer`; catalogue `planned`, experiment `not_run`.
+Definition `model-lease-vs-buy-analyzer`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -344,7 +355,7 @@ Specification: [LEASE-BUY](../../services/quant-engine/LEASE-BUY-HANDOFF.md).
 
 ## GF-M48 Debt Schedule Engine ([#160](https://github.com/GenerativeFinance/gefi/issues/160))
 
-Definition `model-debt-schedule-engine`; catalogue `planned`, experiment `not_run`.
+Definition `model-debt-schedule-engine`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
@@ -355,7 +366,7 @@ Specification: [DEBT](../../services/quant-engine/DEBT-HANDOFF.md).
 
 ## GF-M49 Working Capital Forecaster ([#161](https://github.com/GenerativeFinance/gefi/issues/161))
 
-Definition `model-working-capital-forecaster`; catalogue `planned`, experiment `not_run`.
+Definition `model-working-capital-forecaster`; catalogue `planned`, catalogue experiment status `not_run`.
 
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
