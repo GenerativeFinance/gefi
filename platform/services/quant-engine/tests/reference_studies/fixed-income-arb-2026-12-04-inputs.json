@@ -1,0 +1,581 @@
+{
+ "profile": "fixed-income-arb-2026-12-04",
+ "module": "fixed_income_arb",
+ "entry": "fixed_income_arb",
+ "cases": [
+  {
+   "id": "entry_accrual_and_paths",
+   "input": {
+    "long": {
+     "id": "cheap_2036",
+     "couponRate": "0.045",
+     "frequency": 2,
+     "maturity": "2036-02-15",
+     "dayCount": "30/360"
+    },
+    "short": {
+     "id": "rich_2035",
+     "couponRate": "0.0425",
+     "frequency": 2,
+     "maturity": "2035-11-15",
+     "dayCount": "ACT/ACT_ICMA"
+    },
+    "settlement": "2026-03-02",
+    "entry": {
+     "longFace": "10000000",
+     "longYield": "0.046",
+     "shortYield": "0.045",
+     "repoRate": "0.04",
+     "reverseRepoRate": "0.038",
+     "longHaircut": "0.02",
+     "shortHaircut": "0.02",
+     "targetSpreadBps": "2"
+    },
+    "hedgeLotFace": "100000",
+    "costs": {
+     "entryBpsOfPrice": "1",
+     "exitBpsOfPrice": "1"
+    },
+    "paths": [
+     {
+      "id": "convergence",
+      "marks": [
+       {
+        "date": "2026-04-01",
+        "longYield": "0.0455",
+        "shortYield": "0.0450",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       },
+       {
+        "date": "2026-06-01",
+        "longYield": "0.0451",
+        "shortYield": "0.0450",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "liquidity_widening",
+      "marks": [
+       {
+        "date": "2026-04-01",
+        "longYield": "0.0470",
+        "shortYield": "0.0450",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.05",
+        "shortHaircut": "0.02"
+       },
+       {
+        "date": "2026-06-01",
+        "longYield": "0.0490",
+        "shortYield": "0.0450",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.08",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "funding_disruption",
+      "marks": [
+       {
+        "date": "2026-04-01",
+        "longYield": "0.046",
+        "shortYield": "0.045",
+        "repoRate": "0.09",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       },
+       {
+        "date": "2026-06-01",
+        "longYield": "0.046",
+        "shortYield": "0.045",
+        "repoRate": "0.09",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "parallel_rally",
+      "marks": [
+       {
+        "date": "2026-06-01",
+        "longYield": "0.0410",
+        "shortYield": "0.0400",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "curve_twist",
+      "marks": [
+       {
+        "date": "2026-06-01",
+        "longYield": "0.0480",
+        "shortYield": "0.0440",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "unchanged",
+      "marks": [
+       {
+        "date": "2026-06-01",
+        "longYield": "0.046",
+        "shortYield": "0.045",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Long 4.5% semiannual 30/360, settle 2026-03-02: last coupon 2026-02-15, days360 = 17 of 180, AI = 2.25*17/180 = 17/80. Short 4.25% ACT/ACT ICMA: last coupon 2025-11-15, 107 of 181 actual days, AI = 2.125*107/181 = 1819/1448. Entry spread 4.6%-4.5% = 10bp; convergence path ends at 1bp <= 2bp target; widening path ends at 40bp > 10bp. Short leg pays its 2026-05-15 coupon (negative cash flow).",
+   "checks": [
+    {
+     "path": "legs.long.accruedPer100",
+     "expected": {
+      "numerator": "17",
+      "denominator": "80"
+     }
+    },
+    {
+     "path": "legs.short.accruedPer100",
+     "expected": {
+      "numerator": "1819",
+      "denominator": "1448"
+     }
+    },
+    {
+     "path": "legs.long.nextCoupon",
+     "expected": "2026-08-15"
+    },
+    {
+     "path": "legs.short.nextCoupon",
+     "expected": "2026-05-15"
+    },
+    {
+     "path": "entrySpreadBps",
+     "expected": 10.0,
+     "absoluteTolerance": 1e-09
+    },
+    {
+     "path": "paths.0.convergence",
+     "expected": "converged"
+    },
+    {
+     "path": "paths.1.convergence",
+     "expected": "non_convergence_widened"
+    },
+    {
+     "path": "paths.0.cashFlows.0.date",
+     "expected": "2026-05-15"
+    },
+    {
+     "path": "paths.0.cashFlows.0.leg",
+     "expected": "short"
+    }
+   ]
+  },
+  {
+   "id": "par_on_coupon_date",
+   "input": {
+    "long": {
+     "id": "cheap_2036",
+     "couponRate": "0.045",
+     "frequency": 2,
+     "maturity": "2036-02-15",
+     "dayCount": "30/360"
+    },
+    "short": {
+     "id": "rich_2035",
+     "couponRate": "0.0425",
+     "frequency": 2,
+     "maturity": "2035-11-15",
+     "dayCount": "ACT/ACT_ICMA"
+    },
+    "settlement": "2026-02-15",
+    "entry": {
+     "longFace": "10000000",
+     "longYield": "0.045",
+     "shortYield": "0.045",
+     "repoRate": "0.04",
+     "reverseRepoRate": "0.038",
+     "longHaircut": "0.02",
+     "shortHaircut": "0.02",
+     "targetSpreadBps": "2"
+    },
+    "hedgeLotFace": "100000",
+    "costs": {
+     "entryBpsOfPrice": "1",
+     "exitBpsOfPrice": "1"
+    },
+    "paths": [
+     {
+      "id": "unchanged",
+      "marks": [
+       {
+        "date": "2026-03-15",
+        "longYield": "0.045",
+        "shortYield": "0.045",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "On a coupon date accrued is zero and a bond priced at its own coupon yield is worth exactly 100 per 100 face.",
+   "checks": [
+    {
+     "path": "legs.long.accruedPer100",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "legs.long.dirtyPrice",
+     "expected": 100.0,
+     "absoluteTolerance": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "unsupported_day_count_rejected",
+   "input": {
+    "long": {
+     "id": "cheap_2036",
+     "couponRate": "0.045",
+     "frequency": 2,
+     "maturity": "2036-02-15",
+     "dayCount": "ACT/365F"
+    },
+    "short": {
+     "id": "rich_2035",
+     "couponRate": "0.0425",
+     "frequency": 2,
+     "maturity": "2035-11-15",
+     "dayCount": "ACT/ACT_ICMA"
+    },
+    "settlement": "2026-03-02",
+    "entry": {
+     "longFace": "10000000",
+     "longYield": "0.046",
+     "shortYield": "0.045",
+     "repoRate": "0.04",
+     "reverseRepoRate": "0.038",
+     "longHaircut": "0.02",
+     "shortHaircut": "0.02",
+     "targetSpreadBps": "2"
+    },
+    "hedgeLotFace": "100000",
+    "costs": {
+     "entryBpsOfPrice": "1",
+     "exitBpsOfPrice": "1"
+    },
+    "paths": [
+     {
+      "id": "convergence",
+      "marks": [
+       {
+        "date": "2026-04-01",
+        "longYield": "0.0455",
+        "shortYield": "0.0450",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       },
+       {
+        "date": "2026-06-01",
+        "longYield": "0.0451",
+        "shortYield": "0.0450",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "liquidity_widening",
+      "marks": [
+       {
+        "date": "2026-04-01",
+        "longYield": "0.0470",
+        "shortYield": "0.0450",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.05",
+        "shortHaircut": "0.02"
+       },
+       {
+        "date": "2026-06-01",
+        "longYield": "0.0490",
+        "shortYield": "0.0450",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.08",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "funding_disruption",
+      "marks": [
+       {
+        "date": "2026-04-01",
+        "longYield": "0.046",
+        "shortYield": "0.045",
+        "repoRate": "0.09",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       },
+       {
+        "date": "2026-06-01",
+        "longYield": "0.046",
+        "shortYield": "0.045",
+        "repoRate": "0.09",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "parallel_rally",
+      "marks": [
+       {
+        "date": "2026-06-01",
+        "longYield": "0.0410",
+        "shortYield": "0.0400",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "curve_twist",
+      "marks": [
+       {
+        "date": "2026-06-01",
+        "longYield": "0.0480",
+        "shortYield": "0.0440",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "unchanged",
+      "marks": [
+       {
+        "date": "2026-06-01",
+        "longYield": "0.046",
+        "shortYield": "0.045",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Only 30/360 and ACT/ACT ICMA bond bases are supported.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "DAY_COUNT"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "long": {
+     "id": "cheap_2036",
+     "couponRate": "0.045",
+     "frequency": 2,
+     "maturity": "2036-02-15",
+     "dayCount": "30/360"
+    },
+    "short": {
+     "id": "rich_2035",
+     "couponRate": "0.0425",
+     "frequency": 2,
+     "maturity": "2035-11-15",
+     "dayCount": "ACT/ACT_ICMA"
+    },
+    "settlement": "2026-03-02",
+    "entry": {
+     "longFace": "10000000",
+     "longYield": "0.046",
+     "shortYield": "0.045",
+     "repoRate": "0.04",
+     "reverseRepoRate": "0.038",
+     "longHaircut": "0.02",
+     "shortHaircut": "0.02",
+     "targetSpreadBps": "2"
+    },
+    "hedgeLotFace": "100000",
+    "costs": {
+     "entryBpsOfPrice": "1",
+     "exitBpsOfPrice": "1"
+    },
+    "paths": [
+     {
+      "id": "convergence",
+      "marks": [
+       {
+        "date": "2026-04-01",
+        "longYield": "0.0455",
+        "shortYield": "0.0450",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       },
+       {
+        "date": "2026-06-01",
+        "longYield": "0.0451",
+        "shortYield": "0.0450",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "liquidity_widening",
+      "marks": [
+       {
+        "date": "2026-04-01",
+        "longYield": "0.0470",
+        "shortYield": "0.0450",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.05",
+        "shortHaircut": "0.02"
+       },
+       {
+        "date": "2026-06-01",
+        "longYield": "0.0490",
+        "shortYield": "0.0450",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.08",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "funding_disruption",
+      "marks": [
+       {
+        "date": "2026-04-01",
+        "longYield": "0.046",
+        "shortYield": "0.045",
+        "repoRate": "0.09",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       },
+       {
+        "date": "2026-06-01",
+        "longYield": "0.046",
+        "shortYield": "0.045",
+        "repoRate": "0.09",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "parallel_rally",
+      "marks": [
+       {
+        "date": "2026-06-01",
+        "longYield": "0.0410",
+        "shortYield": "0.0400",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "curve_twist",
+      "marks": [
+       {
+        "date": "2026-06-01",
+        "longYield": "0.0480",
+        "shortYield": "0.0440",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     },
+     {
+      "id": "unchanged",
+      "marks": [
+       {
+        "date": "2026-06-01",
+        "longYield": "0.046",
+        "shortYield": "0.045",
+        "repoRate": "0.04",
+        "reverseRepoRate": "0.038",
+        "longHaircut": "0.02",
+        "shortHaircut": "0.02"
+       }
+      ]
+     }
+    ],
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "Complete-workload proof unsupported.",
+   "checks": [
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}

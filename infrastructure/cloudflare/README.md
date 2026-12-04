@@ -9,9 +9,9 @@
 
 
 This is the Cloudflare-native backend for **GeFi.io**. It is a pnpm +
-Turborepo monorepo containing three Workers and a small set of shared
-packages. The Jekyll marketing site at the repo root (Task #1) talks to
-this backend at `https://api.gefi.io`.
+Turborepo monorepo containing backend Workers and shared packages.
+The landing page and dashboard are deployed from `platform/apps/web`
+to Cloudflare Pages. See the [website deployment guide](../../platform/infra/pages/README.md).
 
 ## Development toolchain
 
@@ -39,7 +39,7 @@ infrastructure/cloudflare/
 │   ├── shared-headers/         # CSP, HSTS, COOP/COEP, Permissions-Policy
 │   └── shared-router/          # pickRegion(cf.country) + internal JWT
 └── workers/
-    ├── web/                    # gefi-web   — edge headers + redirects
+    ├── web/                    # gefi-web   — local header-proxy harness
     ├── api/                    # gefi-api   — public REST + jurisdiction edge
     └── compliance/             # gefi-compliance — internal-only Service
 ```
@@ -48,13 +48,13 @@ infrastructure/cloudflare/
 
 | Worker            | Public hostnames                                     | Routing                                                    | Wrangler env  |
 |-------------------|------------------------------------------------------|------------------------------------------------------------|---------------|
-| `gefi-web`        | `gefi.io`, `www.gefi.io`                             | Header proxy in front of GH Pages (Pages binding optional) | `prod`        |
+| `gefi-web` | Local development | Header-proxy test harness | Local |
 | `gefi-api`        | `api.gefi.io`                                        | Public edge: picks a region from `cf.country` and forwards | `prod`        |
 | `gefi-api-eu`     | `eu.api.gefi.io`                                     | Regional sibling pinned to EU data plane                   | `eu`          |
 | `gefi-api-us`     | `us.api.gefi.io`                                     | Regional sibling pinned to US data plane                   | `us`          |
 | `gefi-compliance` | *(internal, Service binding only — no public route)* | Audit-log append + jurisdiction rule lookup                | `prod`        |
 
-Staging mirrors prod under `staging.gefi.io` / `staging-api.gefi.io`.
+The staging backend uses `staging-api.gefi.io`. Website previews use their Pages deployment URLs.
 
 ## One-time bootstrap
 
@@ -140,12 +140,11 @@ all of these):
 
 | Type    | Name                | Target / Notes                                                                   |
 |---------|---------------------|----------------------------------------------------------------------------------|
-| `A`     | `gefi.io`           | Apex; same four GitHub Pages IPs documented in `docs/dns-setup.md`               |
-| `CNAME` | `www.gefi.io`       | `<your-handle>.github.io`                                                        |
+| `CNAME` | `gefi.io` | Cloudflare Pages custom domain for the `gefi` project |
+| `CNAME` | `www.gefi.io` | Cloudflare Pages custom domain for the `gefi` project |
 | `CNAME` | `api.gefi.io`       | `gefi-api.<your-cf-account>.workers.dev` *(or just attach via Worker Routes)*    |
 | `CNAME` | `eu.api.gefi.io`    | `gefi-api-eu.<your-cf-account>.workers.dev`                                      |
 | `CNAME` | `us.api.gefi.io`    | `gefi-api-us.<your-cf-account>.workers.dev`                                      |
-| `CNAME` | `staging.gefi.io`   | `<your-handle>.github.io` *(separate Pages branch, optional)*                    |
 | `CNAME` | `staging-api.gefi.io`| `gefi-api.<your-cf-account>.workers.dev`                                        |
 
 In practice the simplest path for the Worker hostnames is to use Worker
@@ -172,8 +171,6 @@ pnpm --filter @gefi/worker-api exec wrangler deploy --env us
 # 3. Public edge gefi-api (depends on regional siblings + compliance).
 pnpm --filter @gefi/worker-api exec wrangler deploy --env prod
 
-# 4. Web header-proxy (independent).
-pnpm --filter @gefi/worker-web exec wrangler deploy --env prod
 ```
 
 Or trigger the GitHub Action — same order, fully scripted:
@@ -199,22 +196,13 @@ curl -fsS https://us.api.gefi.io/health | jq
 curl -i -fsS https://eu.api.gefi.io/ ; echo
 # => HTTP/2 401  …  {"ok":false,"error":"edge_jwt_required"}
 
-# Web surface.
-curl -fsS https://gefi.io/_health | jq
-# => { "ok": true, "worker": "gefi-web", ... }
+# Pages website.
+curl -fsSI https://gefi.io/
+curl -fsSI https://gefi.io/home
 ```
 
-Then flip the Jekyll site over by editing `_config.yml` at the repo root:
-
-```yaml
-api:
-  base_url: "https://api.gefi.io"
-  newsletter_endpoint: "https://api.gefi.io/v1/forms/newsletter"
-  contact_endpoint:    "https://api.gefi.io/v1/forms/contact"
-  demo_endpoint:       "https://api.gefi.io/v1/forms/demo"
-```
-
-…and the marketing site forms POST real submissions on the next Pages deploy.
+Configure the website's runtime service bindings in the Pages project.
+The [website deployment guide](../../platform/infra/pages/README.md) covers production and PR previews.
 
 ## Local development
 
@@ -238,8 +226,8 @@ fill in `INTERNAL_SIGNING_KEY`. `wrangler dev` reads it automatically.
   Worker. No Cloudflare credentials needed.
 - **`deploy`** runs on `workflow_dispatch` *only* — i.e. you trigger it
   manually with `gh workflow run deploy-cloudflare.yml -f env=staging`.
-  Deploys `gefi-compliance` → `gefi-api` (eu) → `gefi-api` (us) →
-  `gefi-api` (edge) → `gefi-web` in that order, gated on the
+  Deploys `gefi-auth`, `gefi-compliance`, the production regional API
+  Workers when applicable, and the API edge, gated on the
   `cloudflare-{staging,prod}` Environment in repo settings.
 
 The deploy job is intentionally manual so a fresh clone can land in `main`
