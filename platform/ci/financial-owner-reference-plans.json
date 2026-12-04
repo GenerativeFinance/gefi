@@ -1394,5 +1394,1853 @@
         }
       }
     }
+  },
+  {
+    "id": "credit-memo-facts-2026-12-04",
+    "modelDefinitionId": "model-ic-credit-memo-generator",
+    "producer": "gefi_quant.credit_memo_facts.credit_memo_facts",
+    "fixtureSha256": "aa01b2d9ddecd350617fbd165d2c2a3dbb9ebbaa7d1a50c6db04e0fcad1efbf1",
+    "protocolDigest": "1981c32661949906106db6accd237f725e3805e43eaaecbbe9a5692b137d4623",
+    "population": [
+      "contradictory-ebitda",
+      "identity-failure",
+      "leverage-breach",
+      "nondecimal-threshold-rejected",
+      "nonterminating-cover-ratio",
+      "proof-required-blocked",
+      "reference-reconciled-covenants",
+      "restated-basis-rejected"
+    ],
+    "metrics": {
+      "reconciliationStatus": {
+        "unit": "tagged reconciliation status",
+        "denominator": 3
+      },
+      "identities.0.residualMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "covenants.0.status": {
+        "unit": "tagged covenant status",
+        "denominator": 2
+      },
+      "covenants.0.ratio": {
+        "unit": "dimensionless exact rational",
+        "denominator": 1
+      },
+      "covenants.0.headroom": {
+        "unit": "dimensionless exact rational",
+        "denominator": 2
+      },
+      "covenants.0.reason": {
+        "unit": "tagged covenant undetermined reason",
+        "denominator": 1
+      },
+      "covenants.1.ratio": {
+        "unit": "dimensionless exact rational",
+        "denominator": 2
+      },
+      "contradictions.0.values": {
+        "unit": "USD minor units by source document",
+        "denominator": 1
+      },
+      "groundingPayload.facts.2.value": {
+        "unit": "USD major-unit decimal string",
+        "denominator": 1
+      },
+      "groundingPayload.facts.6.value": {
+        "unit": "USD major-unit decimal string",
+        "denominator": 2
+      },
+      "groundingPayload.facts.7.severity": {
+        "unit": "tagged fact severity",
+        "denominator": 1
+      },
+      "groundingPayload.facts.8.value": {
+        "unit": "dimensionless decimal string",
+        "denominator": 1
+      },
+      "groundingPayload.facts.9.value": {
+        "unit": "dimensionless decimal string",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged credit-memo-facts outcome",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "8d68b3db72357e3321ca5718ea367aa14f30f84e0329e2f85765b78126b062ba",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M77",
+      "algorithmVersion": "credit-memo-facts-1.0.0",
+      "unitlessOutcomes": {
+        "restated-basis-rejected": {
+          "errorCode": "DOCUMENT_BASIS",
+          "field": "audited-fs"
+        },
+        "nondecimal-threshold-rejected": {
+          "errorCode": "INVALID_DECIMAL",
+          "field": "covenant.threshold"
+        },
+        "proof-required-blocked": {
+          "model": "GF-M77",
+          "modelVersion": "credit-memo-facts-1.0.0",
+          "configurationSha256": "c830d3d3aa9dfa1d1d8cdf81b88ef115e1e1ee09e27f5bb2d3899fb3bc7862d6",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
+  },
+  {
+    "id": "lp-report-facts-2026-12-04",
+    "modelDefinitionId": "model-board-lp-report-generator",
+    "producer": "gefi_quant.lp_report_facts.lp_report_facts",
+    "fixtureSha256": "b43b4dd6eb8e5e56fb1ebdecea93bbd043ba9ea2310b387a02293d6c5332b755",
+    "protocolDigest": "192fae223ee83461759fa2335c4f9950de4c04bd25024611d61678dc81c1fae2",
+    "population": [
+      "allocation-mismatch",
+      "investor-scope",
+      "mark-correction",
+      "proof-required-blocked",
+      "reference-fund-scope",
+      "unknown-investor-scope"
+    ],
+    "metrics": {
+      "reconciliationStatus": {
+        "unit": "tagged reconciliation status",
+        "denominator": 2
+      },
+      "allocationResidualsMinor": {
+        "unit": "USD minor units by series",
+        "denominator": 2
+      },
+      "markCorrectionMinor": {
+        "unit": "USD minor units",
+        "denominator": 2
+      },
+      "investorScope": {
+        "unit": "investor scope identity",
+        "denominator": 1
+      },
+      "groundingPayload.facts.2.id": {
+        "unit": "grounding fact identity",
+        "denominator": 1
+      },
+      "groundingPayload.facts.2.value": {
+        "unit": "USD major-unit decimal string",
+        "denominator": 1
+      },
+      "groundingPayload.facts.5.value": {
+        "unit": "dimensionless multiple decimal string",
+        "denominator": 1
+      },
+      "groundingPayload.facts.7.value": {
+        "unit": "dimensionless multiple decimal string",
+        "denominator": 1
+      },
+      "groundingPayload.facts.10.value": {
+        "unit": "dimensionless multiple decimal string",
+        "denominator": 1
+      },
+      "groundingPayload.facts.12.id": {
+        "unit": "grounding fact identity",
+        "denominator": 1
+      },
+      "groundingPayload.facts.12.value": {
+        "unit": "dimensionless multiple decimal string",
+        "denominator": 1
+      },
+      "groundingPayload.facts.14.id": {
+        "unit": "grounding fact identity",
+        "denominator": 1
+      },
+      "groundingPayload.facts.14.value": {
+        "unit": "USD major-unit decimal string",
+        "denominator": 2
+      },
+      "groundingPayload.facts.15.value": {
+        "unit": "USD major-unit decimal string",
+        "denominator": 1
+      },
+      "groundingPayload.facts.15.severity": {
+        "unit": "tagged fact severity",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged lp-report-facts outcome",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "0ebdd37d0a29ea2a0c23e76a5b5c41d68af5f203c407ec60a2083d40f645b8be",
+    "unitBinding": {
+      "inputPath": "/performance",
+      "resultPath": "",
+      "experimentId": "GF-M78",
+      "algorithmVersion": "lp-report-facts-1.0.0",
+      "unitlessOutcomes": {
+        "unknown-investor-scope": {
+          "errorCode": "INVESTOR_SCOPE_UNKNOWN",
+          "field": "lp-z"
+        },
+        "proof-required-blocked": {
+          "model": "GF-M78",
+          "modelVersion": "lp-report-facts-1.0.0",
+          "configurationSha256": "16c9885216eebe09b2797116466f347484c199f3c9afb1cce80b6f459808dbcc",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
+  },
+  {
+    "id": "scenario-comparison-2026-12-04",
+    "modelDefinitionId": "model-scenario-narrative-engine",
+    "producer": "gefi_quant.scenario_comparison.scenario_comparison",
+    "fixtureSha256": "2a872eb00fe82ecd144ff755384312edfdb225a2d71df67dbfa1e59f322359fb",
+    "protocolDigest": "9fb12b80622ea762b21e11f057ae115360e0b7722c0770c5251c9743347b77a4",
+    "population": [
+      "contradictory-attribution",
+      "horizon-mixing-rejected",
+      "incomplete-run-blocked",
+      "milder-cet1",
+      "proof-required-blocked",
+      "reference-adverse"
+    ],
+    "metrics": {
+      "deltas.0.kind": {
+        "unit": "tagged delta kind",
+        "denominator": 1
+      },
+      "deltas.0.delta": {
+        "unit": "percentage points exact rational",
+        "denominator": 2
+      },
+      "deltas.1.delta": {
+        "unit": "EUR major units exact rational",
+        "denominator": 1
+      },
+      "deltas.1.signReversal": {
+        "unit": "boolean sign-reversal flag",
+        "denominator": 1
+      },
+      "deltas.1.relativePercentReason": {
+        "unit": "tagged relative-change unavailability reason",
+        "denominator": 1
+      },
+      "deltas.2.relativePercentReason": {
+        "unit": "tagged relative-change unavailability reason",
+        "denominator": 1
+      },
+      "thresholds.0.status": {
+        "unit": "tagged threshold crossing status",
+        "denominator": 2
+      },
+      "attribution.status": {
+        "unit": "tagged attribution status",
+        "denominator": 2
+      },
+      "attribution.residual": {
+        "unit": "percentage points exact rational",
+        "denominator": 3
+      },
+      "scenarioPayload.facts.2.value": {
+        "unit": "percent decimal string",
+        "denominator": 1
+      },
+      "scenarioPayload.facts.4.value": {
+        "unit": "EUR major-unit decimal string",
+        "denominator": 1
+      },
+      "scenarioPayload.facts.13.value": {
+        "unit": "percentage points decimal string",
+        "denominator": 1
+      },
+      "baselinePayload.facts.0.value": {
+        "unit": "percent decimal string",
+        "denominator": 1
+      },
+      "incompleteRunIds": {
+        "unit": "run identities",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged scenario-comparison outcome",
+        "denominator": 2
+      },
+      "code": {
+        "unit": "controlled blocking code",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "1272619b4f41e9de56779a3cb643b02cf33c884cb4e68ab54eb03cdfb517df08",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M79",
+      "algorithmVersion": "scenario-comparison-1.0.0",
+      "unitlessOutcomes": {
+        "horizon-mixing-rejected": {
+          "errorCode": "CROSS_RUN_MIXING",
+          "field": "horizonMonths"
+        },
+        "proof-required-blocked": {
+          "model": "GF-M79",
+          "modelVersion": "scenario-comparison-1.0.0",
+          "configurationSha256": "b708aa1bc1dd51987c4cee1ef7ab01b9c69911dab2fa5e9c42c475b5cf8ca4e3",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
+  },
+  {
+    "id": "disclosure-facts-2026-12-04",
+    "modelDefinitionId": "model-disclosure-drafter",
+    "producer": "gefi_quant.disclosure_facts.disclosure_facts",
+    "fixtureSha256": "59112f5fe889a3cf7606072b9365cebff0a64eddb9ce382ae7980dd9fe70daf7",
+    "protocolDigest": "54fba6a8c09fb2ea0b8270e9c6411a581bcc132176a379281003937ac32fc565",
+    "population": [
+      "approved-current-restatement",
+      "no-approved-current-head",
+      "no-restatement",
+      "proof-required-blocked",
+      "reference-restated-comparative"
+    ],
+    "metrics": {
+      "currentVersionId": {
+        "unit": "financial version identity",
+        "denominator": 2
+      },
+      "priorVersionId": {
+        "unit": "financial version identity",
+        "denominator": 1
+      },
+      "ignoredDraftVersionIds": {
+        "unit": "financial version identities",
+        "denominator": 2
+      },
+      "restatements": {
+        "unit": "restatement records",
+        "denominator": 1
+      },
+      "restatements.0.supersededMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "restatements.0.currentMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "changes.1.deltaMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "changes.1.relativePercent": {
+        "unit": "percent exact rational",
+        "denominator": 2
+      },
+      "changes.2.deltaMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "financialsPayload.facts.0.value": {
+        "unit": "USD major-unit decimal string",
+        "denominator": 2
+      },
+      "financialsPayload.facts.4.missingReason": {
+        "unit": "tagged missing reason",
+        "denominator": 1
+      },
+      "financialsPayload.facts.6.value": {
+        "unit": "USD major-unit decimal string",
+        "denominator": 1
+      },
+      "financialsPayload.facts.8.value": {
+        "unit": "percent decimal string",
+        "denominator": 1
+      },
+      "paragraphs.0.quantities.1.status": {
+        "unit": "tagged stated-quantity status",
+        "denominator": 1
+      },
+      "paragraphs.0.reasons": {
+        "unit": "tagged redline reasons",
+        "denominator": 1
+      },
+      "paragraphs.1.instructionLikeText": {
+        "unit": "boolean instruction-like flag",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged disclosure-facts outcome",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "9b5cfdf5fff81578af65f61277ce0dc99855fb8dcb389e88fd74c09740bf22d6",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M80",
+      "algorithmVersion": "disclosure-facts-1.0.0",
+      "unitlessOutcomes": {
+        "no-approved-current-head": {
+          "errorCode": "APPROVED_HEAD_REQUIRED",
+          "field": "2026-01-01/2026-12-31"
+        },
+        "proof-required-blocked": {
+          "model": "GF-M80",
+          "modelVersion": "disclosure-facts-1.0.0",
+          "configurationSha256": "09ce356f9bab5bf06267c1e3104136e9230af3014c41f754b4c32711b225fc13",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
+  },
+  {
+    "id": "ecl-2026-12-04",
+    "modelDefinitionId": "model-cecl-ifrs9-ecl-engine",
+    "producer": "gefi_quant.ecl.ecl",
+    "fixtureSha256": "52d5aa18e15df116e914263c61a8e5e495edadc60db89ec7c92bad18e6048939",
+    "protocolDigest": "79f28d6176c9b0d9c46ba3f11a3e72b9907fa7eb54b9bc7e057ee3a4c8dfcb47",
+    "population": [
+      "cecl-immediate-reversion",
+      "cecl-straight-line-reversion",
+      "downturn-weight-zero",
+      "dpd-backstop-transfer",
+      "framework-crossover-rejected",
+      "proof-required-blocked",
+      "reference-ifrs9-stages-bridge",
+      "scenario-weights-not-one"
+    ],
+    "metrics": {
+      "exposures.0.stage": {
+        "unit": "IFRS 9 stage number",
+        "denominator": 2
+      },
+      "exposures.1.stage": {
+        "unit": "IFRS 9 stage number",
+        "denominator": 2
+      },
+      "exposures.0.stageReasons": {
+        "unit": "tagged staging reasons",
+        "denominator": 1
+      },
+      "exposures.0.weightedEcl": {
+        "unit": "input-currency minor units exact rational",
+        "denominator": 2
+      },
+      "exposures.1.allowanceMinor": {
+        "unit": "input-currency posted minor units",
+        "denominator": 1
+      },
+      "exposures.2.allowanceMinor": {
+        "unit": "input-currency posted minor units",
+        "denominator": 1
+      },
+      "allowanceMinor": {
+        "unit": "input-currency posted minor units",
+        "denominator": 4
+      },
+      "postingRoundingResidual": {
+        "unit": "input-currency minor units exact rational",
+        "denominator": 1
+      },
+      "bridge.movements.transfer_stage_1_to_2": {
+        "unit": "input-currency posted minor units",
+        "denominator": 2
+      },
+      "bridge.movements.derecognised": {
+        "unit": "input-currency posted minor units",
+        "denominator": 1
+      },
+      "bridge.movements.remeasurement": {
+        "unit": "input-currency posted minor units",
+        "denominator": 1
+      },
+      "bridge.residualMinor": {
+        "unit": "input-currency posted minor units",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged ecl outcome",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "85e01f9e24e40e2e28dcbfecd3763e5cb4ff353f6460c9a3d0e22ae719fa849b",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M81",
+      "algorithmVersion": "ecl-1.0.0",
+      "unitlessOutcomes": {
+        "framework-crossover-rejected": {
+          "errorCode": "INPUT_FIELDS",
+          "field": "policy"
+        },
+        "scenario-weights-not-one": {
+          "errorCode": "SCENARIO_WEIGHTS_SUM",
+          "field": "scenarios"
+        },
+        "proof-required-blocked": {
+          "model": "GF-M81",
+          "modelVersion": "ecl-1.0.0",
+          "configurationSha256": "3e9c46a2d053fd01296765274540feb7b1fbfadeffd20dc3e851c92b17a19b5e",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
+  },
+  {
+    "id": "irrbb-2026-12-04",
+    "modelDefinitionId": "model-irrbb-alm-modeler",
+    "producer": "gefi_quant.irrbb.irrbb",
+    "fixtureSha256": "81adacb2af098ab53451431c104405ae08e6692865a94cf97662b815e3a66c9a",
+    "protocolDigest": "12701236edee803b8af1e73982cbfb9dee63f677e2a67afdb2514bd69abfeb04",
+    "population": [
+      "constant-balance-sheet-nii",
+      "floored-down-shock",
+      "proof-required-blocked",
+      "reference-parallel-shocks",
+      "unknown-balance-sheet-treatment",
+      "zero-spread-floater-par"
+    ],
+    "metrics": {
+      "results.0.eveMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "results.0.niiMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "results.1.niiMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "results.1.deltaNiiMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "results.2.deltaNiiMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "results.1.deltaEveMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "results.0.eve": {
+        "unit": "USD minor units exact rational",
+        "denominator": 1
+      },
+      "results.1.instruments.0.presentValue": {
+        "unit": "USD minor units exact rational",
+        "denominator": 1
+      },
+      "results.1.instruments.1.presentValue": {
+        "unit": "USD minor units exact rational",
+        "denominator": 2
+      },
+      "results.1.shockedCurvePpm": {
+        "unit": "annual zero rate ppm by period",
+        "denominator": 1
+      },
+      "results.3.shockedCurvePpm": {
+        "unit": "annual zero rate ppm by period",
+        "denominator": 1
+      },
+      "repricingGap.1.cumulativeGapMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "repricingGap.2.cumulativeGapMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "results.0.principalReconciliationResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged irrbb outcome",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "73539b833f3dade5dcc254126d154802493b00af5aa3c15dcdaf7c60ee9507b2",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M82",
+      "algorithmVersion": "irrbb-1.0.0",
+      "unitlessOutcomes": {
+        "unknown-balance-sheet-treatment": {
+          "errorCode": "BALANCE_SHEET_TREATMENT",
+          "field": "balanceSheetTreatment"
+        },
+        "proof-required-blocked": {
+          "model": "GF-M82",
+          "modelVersion": "irrbb-1.0.0",
+          "configurationSha256": "d63d1a1109676ea7d88463abd6bbe84f0c19ce84b5aa4a86b243ec9953994202",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
+  },
+  {
+    "id": "deposit-behavior-2026-12-04",
+    "modelDefinitionId": "model-deposit-behavior-model",
+    "producer": "gefi_quant.deposit_behavior.deposit_behavior",
+    "fixtureSha256": "ccf4aaf7fd7c861c592cce8b8705929212fad6edc9f4d053a2c4f3c09454398a",
+    "protocolDigest": "0e61c00a7f8a289288705bfcb6b42d03bf7717de581750d9e7ae673c7d4248d2",
+    "population": [
+      "earlier-information-cutoff",
+      "future-data-no-leakage",
+      "migration-recorded-as-closure",
+      "proof-required-blocked",
+      "reference-beta-km-balances",
+      "reference-date-after-cutoff",
+      "surge-flag-removed"
+    ],
+    "metrics": {
+      "segments.0.pricingBeta.beta": {
+        "unit": "dimensionless exact rational",
+        "denominator": 2
+      },
+      "segments.0.pricingBeta.interceptPpm": {
+        "unit": "deposit-rate ppm exact rational",
+        "denominator": 1
+      },
+      "segments.0.pricingBeta.residualSumSquaresPpm2": {
+        "unit": "squared rate ppm exact rational",
+        "denominator": 1
+      },
+      "segments.0.pricingBeta.cumulativeBeta": {
+        "unit": "dimensionless exact rational",
+        "denominator": 2
+      },
+      "segments.0.pricingBeta.betaStandardError": {
+        "unit": "deposit-rate change per policy-rate change float",
+        "denominator": 1
+      },
+      "segments.0.pricingBeta.status": {
+        "unit": "tagged beta estimate status",
+        "denominator": 1
+      },
+      "segments.1.pricingBeta.status": {
+        "unit": "tagged beta estimate status",
+        "denominator": 1
+      },
+      "segments.0.retention.atHorizons.1.survival": {
+        "unit": "survival probability exact rational",
+        "denominator": 3
+      },
+      "segments.0.retention.atHorizons.2.status": {
+        "unit": "tagged retention horizon status",
+        "denominator": 1
+      },
+      "segments.0.retentionMigrationAsExit.1.survival": {
+        "unit": "survival probability exact rational",
+        "denominator": 1
+      },
+      "segments.0.balances.allBalancesMinor.growth": {
+        "unit": "dimensionless exact rational",
+        "denominator": 1
+      },
+      "segments.0.balances.excludingSurgeMinor.growth": {
+        "unit": "dimensionless exact rational",
+        "denominator": 2
+      },
+      "excludedAfterCutoff": {
+        "unit": "record counts by kind",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "tagged deposit-behavior outcome",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "26d3014a9df01d37b99241e9bb07dd2c7c00af95a80e343de1fe9b5736007775",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M83",
+      "algorithmVersion": "deposit-behavior-1.0.0",
+      "unitlessOutcomes": {
+        "reference-date-after-cutoff": {
+          "errorCode": "REFERENCE_AFTER_CUTOFF",
+          "field": "balanceReferenceDate"
+        },
+        "proof-required-blocked": {
+          "model": "GF-M83",
+          "modelVersion": "deposit-behavior-1.0.0",
+          "configurationSha256": "4170b40e5e043cb9ff783e747ad3cf9b5319f2645b208ad44177d056244f1ff8",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
+  },
+  {
+    "id": "basel-rwa-2026-12-04",
+    "modelDefinitionId": "model-basel-rwa-capital-calculator",
+    "producer": "gefi_quant.basel_rwa.basel_rwa",
+    "fixtureSha256": "288b9ea7720b9c24f93b7a18d25642ae2f5a5c36bc70b9b5c802a000ea7ac655",
+    "protocolDigest": "cbedf25082332fbd022d237e944ea98eb65823b393d990b3d38d7d2d3f4638f2",
+    "population": [
+      "guarantee-not-beneficial",
+      "irb-not-authorised",
+      "irb-pd-ten-basis-points",
+      "ltv-band-upper-boundary",
+      "proof-required-blocked",
+      "reference-sa-crm-firb",
+      "sa-only-capital-ratios",
+      "unresolved-grade-ineligible-collateral"
+    ],
+    "metrics": {
+      "exposures.0.rwaMinor": {
+        "unit": "EUR posted minor units",
+        "denominator": 1
+      },
+      "exposures.1.rwaMinor": {
+        "unit": "EUR posted minor units",
+        "denominator": 2
+      },
+      "exposures.2.rwaMinor": {
+        "unit": "EUR posted minor units",
+        "denominator": 2
+      },
+      "exposures.3.rwaMinor": {
+        "unit": "EUR posted minor units",
+        "denominator": 1
+      },
+      "exposures.4.rwaMinor": {
+        "unit": "EUR posted minor units",
+        "denominator": 1
+      },
+      "exposures.5.rwaMinor": {
+        "unit": "EUR posted minor units",
+        "denominator": 1
+      },
+      "exposures.6.riskWeightFloat": {
+        "unit": "dimensionless float risk weight",
+        "denominator": 2
+      },
+      "capitalBridgeMinor.cet1": {
+        "unit": "EUR posted minor units",
+        "denominator": 1
+      },
+      "capitalBridgeMinor.total": {
+        "unit": "EUR posted minor units",
+        "denominator": 1
+      },
+      "totalRwaMinor": {
+        "unit": "EUR posted minor units",
+        "denominator": 1
+      },
+      "capitalRatios.cet1.ratio": {
+        "unit": "dimensionless exact rational",
+        "denominator": 1
+      },
+      "capitalRatios.cet1.meetsMinimum": {
+        "unit": "boolean minimum test",
+        "denominator": 1
+      },
+      "capitalRatios.cet1.status": {
+        "unit": "tagged capital ratio status",
+        "denominator": 1
+      },
+      "dataExceptions.0.code": {
+        "unit": "data exception code",
+        "denominator": 2
+      },
+      "unresolvedClassifications.0.exposureId": {
+        "unit": "exposure identifier",
+        "denominator": 1
+      },
+      "sourceReferences.missing": {
+        "unit": "rule-pack reference keys",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged basel-rwa outcome",
+        "denominator": 2
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "ebcdd269d40018402514d7ac94971ea5a1f651d07e240e16abe2246c8d41ba9c",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M84",
+      "algorithmVersion": "basel-rwa-1.0.0",
+      "unitlessOutcomes": {
+        "irb-not-authorised": {
+          "errorCode": "APPROACH_NOT_AUTHORISED",
+          "field": "corp-irb"
+        },
+        "proof-required-blocked": {
+          "model": "GF-M84",
+          "modelVersion": "basel-rwa-1.0.0",
+          "configurationSha256": "da711f61d393e01db3f6737ef85bde8587fc93af9c1defc7c72065ef3acc8337",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
+  },
+  {
+    "id": "spin-off-2026-12-04",
+    "modelDefinitionId": "model-spin-off-model",
+    "producer": "gefi_quant.spin_off.spin_off",
+    "fixtureSha256": "9feec00b016096e2d4ef22ffbf5c4e4b61ecf53d24e1aaa9d547e39f58d88a00",
+    "protocolDigest": "26f149260e02e8ec978f382abb60f5ccc0e578299ee27310038d8cb5682d994c",
+    "population": [
+      "missing-reported-cost",
+      "pool-overallocation",
+      "reference-separation",
+      "shortened-transition",
+      "spin-funding-deficit",
+      "usage-largest-remainder"
+    ],
+    "metrics": {
+      "historicalAllocations.0.parentAllocatedMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "historicalAllocations.0.spinAllocatedMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "periods.0.parentOperatingCashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "periods.0.spinOperatingCashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 3
+      },
+      "periods.0.unseparatedOperatingCashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "periods.0.documentedSeparationAdjustmentMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "periods.0.combinedResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "periods.0.parentStrandedCostMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "periods.0.transitionFeeMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "periods.0.spinClosingCashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "periods.0.spinFundingGapMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged spin-off outcome",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "1b8cbdf28267ec50d07fdf9c0b0061fc44501f078949b8493dcfbb9dd3ece76f",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M25",
+      "algorithmVersion": "spin-off-1.0.0",
+      "unitlessOutcomes": {
+        "pool-overallocation": {
+          "errorCode": "POOL_OUTCOME_CONSERVATION",
+          "field": "poolOutcome"
+        },
+        "missing-reported-cost": {
+          "errorCode": "REPORTED_HISTORY_RECONCILIATION",
+          "field": "history"
+        }
+      }
+    }
+  },
+  {
+    "id": "carve-out-2026-12-04",
+    "modelDefinitionId": "model-carve-out-model",
+    "producer": "gefi_quant.carve_out.carve_out",
+    "fixtureSha256": "db3a6c86244359aa2419396c27f06d8c06e540fa97c965ac8213136f2f553553",
+    "protocolDigest": "36be26927f955e91895ece62de32b060ca8bfa69cf025cea50c7ecee5393a02c",
+    "population": [
+      "dependency-resolved",
+      "missing-spin-cost-line",
+      "reference-ledger",
+      "separation-funding-blocks",
+      "shared-pool-mismatch",
+      "unmapped-line-blocks",
+      "usage-allocation"
+    ],
+    "metrics": {
+      "computationStatus": {
+        "unit": "tagged carve-out outcome",
+        "denominator": 4
+      },
+      "ledgerResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "unresolvedDiligenceCount": {
+        "unit": "diligence item count",
+        "denominator": 3
+      },
+      "unresolvedDependencyIds": {
+        "unit": "dependency identifier list",
+        "denominator": 1
+      },
+      "columns": {
+        "unit": "carve-out column set",
+        "denominator": 1
+      },
+      "columns.reportedHistory.directContributionMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "columns.allocatedHistory.allocatedSharedCostMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "columns.allocatedHistory.allocatedContributionMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "columns.standaloneForecast.0.operatingCashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "3468f2af36684370b76d051a209c6c69e041457c233ce985baeb2418900de6ea",
+    "unitBinding": {
+      "inputPath": "/separation",
+      "resultPath": "",
+      "experimentId": "GF-M26",
+      "algorithmVersion": "carve-out-1.0.0",
+      "unitlessOutcomes": {
+        "missing-spin-cost-line": {
+          "errorCode": "LEDGER_PERIMETER_RECONCILIATION",
+          "field": "history"
+        },
+        "shared-pool-mismatch": {
+          "errorCode": "LEDGER_POOL_RECONCILIATION",
+          "field": "pools"
+        }
+      }
+    }
+  },
+  {
+    "id": "recapitalization-2026-12-04",
+    "modelDefinitionId": "model-recapitalization-model",
+    "producer": "gefi_quant.recapitalization.recapitalization",
+    "fixtureSha256": "00292a04c1e5a97130e1abae69a54e90b5f6424f6c31aa637280ebfa337feb26",
+    "protocolDigest": "e61908a4830db76436c266e21c385a966442929b20d62eda1841393ba1493515",
+    "population": [
+      "distribution-capped",
+      "duplicate-payoff",
+      "insufficient-refinancing",
+      "nonpositive-ebitda",
+      "reference-full-refinance",
+      "reserve-and-sweep"
+    ],
+    "metrics": {
+      "sourcesMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "payoffMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "distributionMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 3
+      },
+      "retainedCashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "closingResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "unfulfilledDistributionMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "fundingGapMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "netLeverage": {
+        "unit": "dimensionless exact rational",
+        "denominator": 3
+      },
+      "suppliedCovenantHeadroom": {
+        "unit": "dimensionless exact rational",
+        "denominator": 1
+      },
+      "netLeverageStatus": {
+        "unit": "tagged leverage definition status",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged recapitalization outcome",
+        "denominator": 1
+      },
+      "debtSchedule": {
+        "unit": "debt schedule object",
+        "denominator": 1
+      },
+      "debtSchedule.periods.0.facilities.0.interestPaidMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "debtSchedule.periods.0.facilities.0.sweepPrincipalPaidMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "debtSchedule.periods.0.facilities.0.closingPrincipalMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "debtSchedule.periods.0.closingCashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "0c391d858286e108ae61c50a7ae292280825fb9285d7ebc1a8bfbc7810e6b411",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M27",
+      "algorithmVersion": "recapitalization-1.0.0",
+      "unitlessOutcomes": {
+        "duplicate-payoff": {
+          "errorCode": "DUPLICATE_PAYOFF",
+          "field": "id"
+        }
+      }
+    }
+  },
+  {
+    "id": "purchase-allocation-2026-12-04",
+    "modelDefinitionId": "model-purchase-price-allocation",
+    "producer": "gefi_quant.purchase_allocation.purchase_allocation",
+    "fixtureSha256": "b2ceb8ad6826e12d7425118f9cfcf78c08b4a10980c01ac26fe6c90918a9bd1c",
+    "protocolDigest": "53b8a29380d3f0204663c5261c6b138bd671662a4ab9bca59a16e85bc7f5aa16",
+    "population": [
+      "bargain-review",
+      "half-even-eight-month-life",
+      "life-without-policy",
+      "mid-month-amortization-start",
+      "noncontrolling-and-previous-interest",
+      "reference-allocation",
+      "unresolved-fair-value"
+    ],
+    "metrics": {
+      "considerationMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "measurementTotalMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "netIdentifiableAssetsMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "goodwillMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 3
+      },
+      "allocationResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "signedResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "bargainAmountRequiringReviewMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "transactionExpenseExcludedFromConsiderationMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "amortizationByMonthMinor": {
+        "unit": "USD posted minor units per month",
+        "denominator": 2
+      },
+      "assets.0.amortizationResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "assets.0.schedule.0.date": {
+        "unit": "ISO month-end date",
+        "denominator": 1
+      },
+      "assets.0.schedule.2.closingBookMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "unresolvedValuationIds": {
+        "unit": "valuation identifier list",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged purchase-allocation outcome",
+        "denominator": 3
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "780e9af1c659ee77c94f5243a76b9af6d956e92c1495bcc1cdeffa70e9643ed6",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M28",
+      "algorithmVersion": "purchase-allocation-1.0.0",
+      "unitlessOutcomes": {
+        "mid-month-amortization-start": {
+          "errorCode": "PPA_POLICY_DATE",
+          "field": "policy"
+        },
+        "life-without-policy": {
+          "errorCode": "UNRESOLVED_USEFUL_LIFE_POLICY",
+          "field": "technology"
+        }
+      }
+    }
+  },
+  {
+    "id": "purchase-allocation-stepup-2026-12-04",
+    "modelDefinitionId": "model-purchase-price-allocation",
+    "producer": "gefi_quant.purchase_allocation_stepup.purchase_allocation_stepup",
+    "fixtureSha256": "edc661cc4e72d78049a79a390b1b47a0b9220d468f9f59b0428b14740305d85c",
+    "protocolDigest": "60afd7fdc5ffee4a736ce7ab15429cfc4d158f7d599a41f6a8d0c1b4ac0c9954",
+    "population": [
+      "bargain-allocation-blocks",
+      "book-above-fair-value",
+      "book-equity-mismatch",
+      "missing-book-perimeter",
+      "missing-book-value",
+      "reference-stepup",
+      "shorter-book-life"
+    ],
+    "metrics": {
+      "computationStatus": {
+        "unit": "tagged step-up outcome",
+        "denominator": 3
+      },
+      "bookNetIdentifiableMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "fairValueNetAdjustmentMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "goodwillBridgeResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "chargeBridgeResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "months": {
+        "unit": "monthly comparison rows",
+        "denominator": 1
+      },
+      "months.0.standaloneBookChargeMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "months.0.incrementalChargeMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 3
+      },
+      "months.1.incrementalChargeMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "months.2.incrementalChargeMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "months.2.cumulativeIncrementalChargeMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "unresolvedBookIds": {
+        "unit": "book identifier list",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "913838460e35eaff21cd6ecbc784286d31198b253f7975f40cff63294abdc34f",
+    "unitBinding": {
+      "inputPath": "/allocation",
+      "resultPath": "",
+      "experimentId": "GF-M28",
+      "algorithmVersion": "purchase-allocation-stepup-1.0.0",
+      "unitlessOutcomes": {
+        "book-equity-mismatch": {
+          "errorCode": "TARGET_BOOK_EQUITY_RECONCILIATION",
+          "field": "bookEquityMinor"
+        },
+        "missing-book-perimeter": {
+          "errorCode": "BOOK_PERIMETER_REQUIRED",
+          "field": "bookAssets_bookLiabilities"
+        }
+      }
+    }
+  },
+  {
+    "id": "growth-equity-2026-12-04",
+    "modelDefinitionId": "model-growth-equity-model",
+    "producer": "gefi_quant.growth_equity.growth_equity",
+    "fixtureSha256": "7433a86833a0f8bd4efe10bb3b8507395646b576179b46bbd33104f4e7b9c6fa",
+    "protocolDigest": "6115061cec451dcaf2df91d4bc6a93682e16b2b1a889b24ab1a2ec828b1fdd18",
+    "population": [
+      "exit-above-conversion-point",
+      "exit-not-after-entry",
+      "investor-fees-dilute-return",
+      "issuer-fees-exceed-cash",
+      "preference-protects-low-exit",
+      "reference-primary-and-secondary",
+      "secondary-exceeds-common"
+    ],
+    "metrics": {
+      "issuerClosingCashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "secondarySellerProceedsMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "postRoundUnits": {
+        "unit": "common units",
+        "denominator": 1
+      },
+      "investorAsConvertedOwnership": {
+        "unit": "dimensionless exact rational",
+        "denominator": 1
+      },
+      "remainingCommonDilutionFraction": {
+        "unit": "dimensionless exact rational",
+        "denominator": 1
+      },
+      "investorExitProceedsMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 4
+      },
+      "investorMoic": {
+        "unit": "dimensionless exact rational",
+        "denominator": 3
+      },
+      "exitWaterfall.classes.0.election": {
+        "unit": "tagged preference election",
+        "denominator": 2
+      },
+      "exitWaterfall.classes.2.payoutMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "investorIrr.annualRate": {
+        "unit": "annual ratio (ACT/365F)",
+        "denominator": 2
+      },
+      "fundingResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged growth-equity outcome",
+        "denominator": 1
+      },
+      "issuerFundingGapMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "85db4a954cf37176978bd6c69c9d880c3d93cc3fe7071b2f1a97360f29ebf905",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M29",
+      "algorithmVersion": "growth-equity-1.0.0",
+      "unitlessOutcomes": {
+        "secondary-exceeds-common": {
+          "errorCode": "GROWTH_SHARE_DOMAIN",
+          "field": "units"
+        },
+        "exit-not-after-entry": {
+          "errorCode": "GROWTH_PERIOD_BASIS",
+          "field": "capitalizationBasis"
+        }
+      }
+    }
+  },
+  {
+    "id": "ipo-2026-12-04",
+    "modelDefinitionId": "model-ipo-model",
+    "producer": "gefi_quant.ipo.ipo",
+    "fixtureSha256": "f5e6e7c96b221a86acc218f2f3b3addc843fbddb8592f251de169f7f8fca2692",
+    "protocolDigest": "5c4754554d3bccc620880183c51cce9376e85387b087af539dbd24297cbd01ed",
+    "population": [
+      "descending-price-points",
+      "fractional-conversion",
+      "half-even-underwriting-fee",
+      "issuer-fixed-fee-gap",
+      "reference-conversion-shoe-range",
+      "secondary-oversale",
+      "two-for-one-split"
+    ],
+    "metrics": {
+      "preOfferingCommonShares": {
+        "unit": "common shares",
+        "denominator": 2
+      },
+      "postOfferingCommonShares": {
+        "unit": "common shares",
+        "denominator": 1
+      },
+      "publicOwnership": {
+        "unit": "dimensionless exact rational",
+        "denominator": 2
+      },
+      "retainedExistingShares": {
+        "unit": "common shares",
+        "denominator": 1
+      },
+      "priceSensitivity.0.issuerUnderwritingMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "priceSensitivity.0.issuerNetProceedsMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "priceSensitivity.1.sellerNetProceedsMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "priceSensitivity.1.proceedsResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "priceSensitivity.0.computationStatus": {
+        "unit": "tagged IPO price-point outcome",
+        "denominator": 1
+      },
+      "priceSensitivity.0.issuerFundingGapMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "priceSensitivity.1.computationStatus": {
+        "unit": "tagged IPO price-point outcome",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 3
+      }
+    },
+    "archivedObservationsSha256": "6bc3266c0dccd1c7adb9067acd8f1cdaf18697133d4597b9f98cdba1a476958b",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M30",
+      "algorithmVersion": "ipo-1.0.0",
+      "unitlessOutcomes": {
+        "fractional-conversion": {
+          "errorCode": "UNRESOLVED_OR_FRACTIONAL_CONVERSION",
+          "field": "security"
+        },
+        "secondary-oversale": {
+          "errorCode": "IPO_SHARE_DOMAIN",
+          "field": "shares"
+        },
+        "descending-price-points": {
+          "errorCode": "IPO_PRICE_ORDER",
+          "field": "pricePointsMinor"
+        }
+      }
+    }
+  },
+  {
+    "id": "startup-2026-12-04",
+    "modelDefinitionId": "model-startup-financial-model",
+    "producer": "gefi_quant.startup.startup_model",
+    "fixtureSha256": "75453c834d37f59fd3fa396c0b91a64dfdc16f3d7f39e03bcd984b0ffb36ccae",
+    "protocolDigest": "587b860f11d929d7eeca42487d99958329af1149698eefd3207602111bd42d49",
+    "population": [
+      "debt-policy-unsupported",
+      "higher-churn",
+      "no-hire",
+      "raised-threshold",
+      "reference-cohorts-hire-equity",
+      "stale-source-blocked"
+    ],
+    "metrics": {
+      "periods.0.activeCustomers": {
+        "unit": "customers",
+        "denominator": 1
+      },
+      "periods.0.hiringCostMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "periods.0.netIncomeMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "periods.0.closingCashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "periods.1.cohorts.0.customers": {
+        "unit": "customers",
+        "denominator": 1
+      },
+      "periods.1.receiptsMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "periods.1.closingEquityMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "periods.1.balanceSheetResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "periods.1.closingCashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "periods.1.activeCustomers": {
+        "unit": "customers",
+        "denominator": 1
+      },
+      "periods.1.netIncomeMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "additionalFundingToThresholdMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "projection.thresholdCrossing.date": {
+        "unit": "ISO calendar date",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "96d884bcbc8970e899e269f359f5726bc604033615253dd39224d5c51585e478",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M31",
+      "algorithmVersion": "startup-1.0.0",
+      "unitlessOutcomes": {
+        "stale-source-blocked": {
+          "errorCode": "STALE_INPUT",
+          "field": "sourceObservedOn"
+        },
+        "debt-policy-unsupported": {
+          "errorCode": "UNSUPPORTED_STARTUP_POLICY",
+          "field": "policy"
+        }
+      }
+    }
+  },
+  {
+    "id": "financed-startup-2026-12-04",
+    "modelDefinitionId": "model-startup-financial-model",
+    "producer": "gefi_quant.financed_startup.financed_startup_model",
+    "fixtureSha256": "2e95e1620f12b64fbb3050b67cadf9a134938cb630a557d34beba25b9538f021",
+    "protocolDigest": "c540c691b3801b446874758f88dc0ea602ae5101ab5b76b3b7eebdb37e658a77",
+    "population": [
+      "missing-period-actions",
+      "reference-borrowing-accrual-amortization",
+      "small-draw-missed-amortization",
+      "spread-adds-to-reference",
+      "unresolved-settlement-policy",
+      "zero-reference-rate"
+    ],
+    "metrics": {
+      "periods.0.interestExpenseMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 3
+      },
+      "periods.0.closingCashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "periods.1.interestExpenseMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "periods.2.interestExpenseMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "periods.2.closingCashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 3
+      },
+      "periods.2.closingDebtPrincipalMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "periods.2.closingEquityMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 3
+      },
+      "periods.2.balanceSheetResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged financed-startup outcome",
+        "denominator": 2
+      },
+      "blockedPeriodIndex": {
+        "unit": "period index",
+        "denominator": 1
+      },
+      "computedHorizonMonths": {
+        "unit": "months",
+        "denominator": 1
+      },
+      "periods.1.closingDebtPrincipalMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "periods.1.debtFundingShortfallMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "875d118e3344fa9cb5a05290fc1c91da0b327b27140277909bbebb612e24da19",
+    "unitBinding": {
+      "inputPath": "/operating",
+      "resultPath": "",
+      "experimentId": "GF-M31",
+      "algorithmVersion": "financed-startup-1.0.0",
+      "unitlessOutcomes": {
+        "unresolved-settlement-policy": {
+          "errorCode": "UNRESOLVED_DEBT_SETTLEMENT_POLICY",
+          "field": "debtSettlementPolicy"
+        },
+        "missing-period-actions": {
+          "errorCode": "ONE_DEBT_ACTION_SET_PER_PERIOD_REQUIRED",
+          "field": "debtActionsByPeriod"
+        }
+      }
+    }
+  },
+  {
+    "id": "vc-valuation-2026-12-04",
+    "modelDefinitionId": "model-vc-method-valuation",
+    "producer": "gefi_quant.vc_valuation.vc_valuation",
+    "fixtureSha256": "b55dc831329ad93654732eff5d0d6530f76ce3c059e551d01e926214039a9af2",
+    "protocolDigest": "a460c280eb1b6074ab63d2ee2732bcb9958f99bb3d94308f62b70f00026c9a45",
+    "population": [
+      "annual-rate-target",
+      "dilution-after-exit",
+      "full-future-dilution",
+      "moic-with-day-count",
+      "net-debt-bridge",
+      "ownership-above-one",
+      "reference-two-round-dilution"
+    ],
+    "metrics": {
+      "exitEnterpriseValueExactMinor": {
+        "unit": "USD exact rational minor units",
+        "denominator": 1
+      },
+      "retention": {
+        "unit": "dimensionless exact rational",
+        "denominator": 1
+      },
+      "impliedPostMoneyMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 3
+      },
+      "impliedPreMoneyMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 4
+      },
+      "requiredCurrentOwnership": {
+        "unit": "dimensionless exact rational",
+        "denominator": 1
+      },
+      "requiredExitOwnership": {
+        "unit": "dimensionless exact rational",
+        "denominator": 1
+      },
+      "targetProceedsResidualExactMinor": {
+        "unit": "USD exact rational minor units",
+        "denominator": 1
+      },
+      "feasibility": {
+        "unit": "tagged ownership feasibility",
+        "denominator": 2
+      },
+      "exitEquityValueExactMinor": {
+        "unit": "USD exact rational minor units",
+        "denominator": 1
+      },
+      "targetMoic": {
+        "unit": "dimensionless exact rational",
+        "denominator": 1
+      },
+      "impliedPostMoneyExactMinor": {
+        "unit": "USD exact rational minor units",
+        "denominator": 1
+      },
+      "prePlusInvestmentResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged VC valuation outcome",
+        "denominator": 1
+      },
+      "reason": {
+        "unit": "tagged undefined-valuation reason",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "b0d8acee3690f8a9e69aa6059cb5de265f035dbd78396a17779c1c2f760671dc",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M32",
+      "algorithmVersion": "vc-valuation-1.0.0",
+      "unitlessOutcomes": {
+        "dilution-after-exit": {
+          "errorCode": "DILUTION_DATE_ORDER",
+          "field": "date"
+        },
+        "moic-with-day-count": {
+          "errorCode": "TARGET_TERMS_REQUIRED",
+          "field": "target"
+        }
+      }
+    }
   }
 ]

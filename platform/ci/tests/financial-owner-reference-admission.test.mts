@@ -178,7 +178,8 @@ test("binds treasury to root money units and complete archived observations", ()
 test("binds the GF-M85/86/87/88 model identities and GF-M91 root money units", () => {
   const report = envelope();
   const admitted = validateOwnerReferenceReport(report, source);
-  const counts = Object.fromEntries(admitted.filter(row => row.profile.endsWith("2026-12-04"))
+  const session02 = ["wallet-risk", "depeg-monitor", "defi-protocol-risk", "underwriting-pricing", "monte-carlo"].map(name => `${name}-2026-12-04`);
+  const counts = Object.fromEntries(admitted.filter(row => session02.includes(row.profile))
     .map(row => [row.profile, [row.observations.length, Object.values(row.metrics).reduce((sum, metric) => sum + metric.matched, 0)]]));
   assert.deepEqual(counts, { "wallet-risk-2026-12-04": [10, 30], "depeg-monitor-2026-12-04": [14, 37],
     "defi-protocol-risk-2026-12-04": [6, 23], "underwriting-pricing-2026-12-04": [6, 19], "monte-carlo-2026-12-04": [8, 27] });
@@ -211,4 +212,62 @@ test("binds the GF-M85/86/87/88 model identities and GF-M91 root money units", (
   const forbidden = pricing.observations.find(row => row.id === "forbidden-factor")!;
   forbidden.observed!.errorCode = "REPLACED";
   assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/);
+});
+
+test("binds the Session 03 GF-M25..M32 and GF-M77..M84 studies to model identity and money context", () => {
+  const report = envelope();
+  const admitted = validateOwnerReferenceReport(report, source);
+  const session03 = ["credit-memo-facts", "lp-report-facts", "scenario-comparison", "disclosure-facts", "ecl", "irrbb",
+    "deposit-behavior", "basel-rwa", "spin-off", "carve-out", "recapitalization", "purchase-allocation",
+    "purchase-allocation-stepup", "growth-equity", "ipo", "startup", "financed-startup", "vc-valuation"].map(name => `${name}-2026-12-04`);
+  const counts = Object.fromEntries(admitted.filter(row => session03.includes(row.profile))
+    .map(row => [row.profile, [row.observations.length, Object.values(row.metrics).reduce((sum, metric) => sum + metric.matched, 0)]]));
+  assert.deepEqual(counts, {
+    "credit-memo-facts-2026-12-04": [8, 25], "lp-report-facts-2026-12-04": [6, 23], "scenario-comparison-2026-12-04": [6, 25],
+    "disclosure-facts-2026-12-04": [5, 24], "ecl-2026-12-04": [8, 25], "irrbb-2026-12-04": [6, 22],
+    "deposit-behavior-2026-12-04": [7, 23], "basel-rwa-2026-12-04": [8, 25], "spin-off-2026-12-04": [6, 24],
+    "carve-out-2026-12-04": [7, 22], "recapitalization-2026-12-04": [6, 23], "purchase-allocation-2026-12-04": [7, 24],
+    "purchase-allocation-stepup-2026-12-04": [7, 23], "growth-equity-2026-12-04": [7, 25], "ipo-2026-12-04": [7, 22],
+    "startup-2026-12-04": [6, 19], "financed-startup-2026-12-04": [6, 24], "vc-valuation-2026-12-04": [7, 24],
+  });
+
+  for (const profileId of session03) {
+    const profile = report.profiles.find(row => row.profile === profileId)!;
+    const computed = profile.observations.find(row => row.observed?.model && row.observed.computationStatus !== "blocked")!;
+    const version = computed.observed!.modelVersion;
+    computed.observed!.modelVersion = "substituted-1.0.0";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /model_binding_mismatch/, profileId);
+    computed.observed!.modelVersion = version;
+    const rejected = profile.observations.find(row => row.observed?.errorCode)!;
+    const code = rejected.observed!.errorCode;
+    rejected.observed!.errorCode = "REPLACED";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/, profileId);
+    rejected.observed!.errorCode = code;
+  }
+
+  // Money context is bound wherever the producer's input carries it, including nested contexts.
+  for (const [profileId, context] of [["ecl-2026-12-04", (c: Case) => c.input!], ["spin-off-2026-12-04", (c: Case) => c.input!],
+    ["lp-report-facts-2026-12-04", (c: Case) => c.input!.performance as Record<string, unknown>],
+    ["carve-out-2026-12-04", (c: Case) => c.input!.separation as Record<string, unknown>],
+    ["purchase-allocation-stepup-2026-12-04", (c: Case) => c.input!.allocation as Record<string, unknown>],
+    ["financed-startup-2026-12-04", (c: Case) => c.input!.operating as Record<string, unknown>]] as const) {
+    const profile = report.profiles.find(row => row.profile === profileId)!;
+    const computed = profile.observations.find(row => row.observed?.model && row.observed.computationStatus !== "blocked")!;
+    const digits = computed.observed!.minorDigits;
+    computed.observed!.minorDigits = 3;
+    assert.throws(() => validateOwnerReferenceReport(report, source), /numerical_unit_mismatch/, profileId);
+    computed.observed!.minorDigits = digits;
+    const money = context(computed);
+    const currency = money.currency;
+    money.currency = currency === "EUR" ? "USD" : "EUR";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /numerical_unit_mismatch/, profileId);
+    money.currency = currency;
+  }
+  for (const profileId of ["credit-memo-facts-2026-12-04", "ecl-2026-12-04", "basel-rwa-2026-12-04"]) {
+    const blocked = report.profiles.find(row => row.profile === profileId)!.observations.find(row => row.id === "proof-required-blocked")!;
+    blocked.observed!.computationStatus = "passed";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/, profileId);
+    blocked.observed!.computationStatus = "blocked";
+  }
+  assert.deepEqual(validateOwnerReferenceReport(report, source).length, plans.length);
 });

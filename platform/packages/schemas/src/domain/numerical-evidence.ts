@@ -19,7 +19,8 @@ export type NumericalComponent = {
 
 export type NumericalContextPath = "" | "/cash" | "/operating" | "/performance"
   | "/allocation" | "/transaction" | "/forecast/transaction" | "/baseForecast/transaction"
-  | "/sensitivity/baseForecast/transaction" | "/stepup/allocation" | "/input" | "/result" | "/market" | "/quoteArtifact";
+  | "/sensitivity/baseForecast/transaction" | "/stepup/allocation" | "/input" | "/result" | "/market" | "/quoteArtifact"
+  | "/separation";
 
 const MoneyUnit = z.object({ currency: z.string().regex(/^[A-Z]{3}$/u), minorDigits: z.number().int().min(0).max(6) });
 export function numericalContext(input: unknown, path: NumericalContextPath): unknown {
