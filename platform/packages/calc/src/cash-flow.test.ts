@@ -43,11 +43,12 @@ describe("exact calendar cash numerical conventions", () => {
   it("collects and passes the independent Python reference and invariant suite", () => {
     const quant = fileURLToPath(new URL("../../../services/quant-engine/", import.meta.url));
     const result = spawnSync(process.env.GEFI_PYTHON ?? "python3", ["-m", "unittest", "discover", "-s", `${quant}tests`, "-v"], {
-      env: { ...process.env, PYTHONPATH: quant, PYTHONDONTWRITEBYTECODE: "1" }, encoding: "utf8", timeout: 30_000,
+      env: { ...process.env, PYTHONPATH: quant, PYTHONDONTWRITEBYTECODE: "1" }, encoding: "utf8", timeout: 90_000,
     });
+    expect(result.error, result.stdout + result.stderr).toBeUndefined();
     expect(result.status, result.stdout + result.stderr).toBe(0);
     expect(result.stderr + result.stdout).toMatch(/Ran [1-9][0-9]* tests/);
-  }, 35_000); // The collected Python suite also replays native workbook artifacts; its process remains bounded to 30s.
+  }, 95_000); // The collected Python suite (~1000 tests, ~28s on a CI runner) also replays native workbook artifacts; its process remains bounded to 90s.
 
   it("rejects missing inputs, noncanonical/nonfinite amounts and invalid domains", () => {
     const base = cases[0].input;
