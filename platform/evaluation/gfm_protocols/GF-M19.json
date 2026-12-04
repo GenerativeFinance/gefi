@@ -1,0 +1,107 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 02 (s02)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M19",
+  "issue": 132,
+  "modelDefinitionId": "model-liquidation-valuation",
+  "engine": "gefi_quant.liquidation",
+  "population": {
+    "study": "liquidation-2026-12-04",
+    "inputSha256": "b8f8d54b841acef6cce5590d24ddc4cffce5a0042a10681edbed908cd2b55e66",
+    "caseIds": [
+      "reference-seniority",
+      "contested-senior-reserved",
+      "equal-rank-largest-remainder",
+      "exhausted-estate-funding-gap",
+      "interim-gap-half-even-recoveries",
+      "surplus-retained",
+      "unresolved-priority-blocks",
+      "realisation-after-distribution",
+      "negative-priority",
+      "unsupported-priority-policy"
+    ],
+    "perturbationGrid": {
+      "recoveryScalePpm": [
+        500000,
+        750000,
+        1000000
+      ],
+      "appliesTo": "every computed reference case; each asset recoveryPpm is multiplied by the scale (distressed 0.5, intermediate 0.75, supplied orderly 1.0)"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of liquidation-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 47,
+      "description": "Every hand-derived check of the frozen liquidation reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "allocation-residual-max",
+      "metricId": "allocation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max |max(netEstateCash,0) - (sum paid + sum reserved + retained residual)| over every computed case and grid point, recomputed outside the engine"
+    },
+    {
+      "id": "overpaid-claim-count",
+      "metricId": "overpaid-claim-count",
+      "unit": "claims",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "claims whose paid plus reserved amount exceeds the allowed claim, over every computed case and grid point"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "scenario-recovery-dispersion",
+      "unit": "ratio",
+      "method": "max minus min of total cash recovery (sum paid / sum allowed) across the recovery grid for reference-seniority"
+    },
+    {
+      "metricId": "valuation-sensitivity",
+      "unit": "USD minor units",
+      "method": "net estate cash change from scale 1.0 to 0.75 for reference-seniority"
+    },
+    {
+      "metricId": "unresolved-input-count",
+      "unit": "inputs",
+      "method": "sum of unresolvedPriorityCount, contested claims and blocked cases over the reference population"
+    }
+  ]
+}
