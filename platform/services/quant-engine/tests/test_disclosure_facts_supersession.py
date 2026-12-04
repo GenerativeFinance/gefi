@@ -159,8 +159,14 @@ class SupersessionThroughDrafts(unittest.TestCase):
         self.assertEqual(len(replay("disclosure-facts-supersession-2026-12-04")), 7)
 
     def test_revision_must_match_the_archive(self):
-        with self.assertRaises(AssertionError):
+        # A revision naming a version the archive never recorded is refused by the guard itself,
+        # before the complete-observation comparison.
+        with self.assertRaisesRegex(AssertionError, "matches no archived observation"):
             replay("disclosure-facts-2026-12-04", ("disclosure-facts-0.9.0", "disclosure-facts-1.1.0"))
+        # A stale revision on a study already recorded at the current version is refused too, even
+        # though its complete observations would otherwise match.
+        with self.assertRaisesRegex(AssertionError, "matches no archived observation"):
+            replay("disclosure-facts-supersession-2026-12-04", ("disclosure-facts-1.0.0", "disclosure-facts-1.1.0"))
 
 
 if __name__ == "__main__":

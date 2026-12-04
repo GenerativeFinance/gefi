@@ -58,9 +58,14 @@ Frozen evidence:
 - The correction is a new study, `disclosure-facts-supersession-2026-12-04`:
   7 hand-derived cases and 34 checks, recorded at `5369ea9` and admitted to the
   owner gate.
-- The GF-M80 experiment registered as protocol v1 on #407 keeps its 1.0.0 head
-  rule. A rerun on 1.1.0 needs a new protocol version and a new attempt; it does
-  not replace the v1 result.
+- GF-M80 protocol v1 on #407 takes its producer version from this plan
+  (`gfm-experiment-admission.mts` `producerIdentity`). After both changes merge,
+  v1 is admitted against the 1.1.0 module bytes as `disclosure-facts-1_1_0`; no new
+  protocol version is needed. Running #407's `gfm_experiments.py GF-M80` at
+  `5748e9a` with the 1.0.0 and the 1.1.0 module gives identical metrics, criterion
+  outcomes and status (`passed`), because its frozen cases and perturbations have
+  no draft between approved versions. #407's evidence table still lists 1.0.0 and
+  needs that row updated when the two meet.
 
 ## Evidence
 
@@ -73,6 +78,10 @@ Frozen evidence:
   and its memo/report/scenario policy invariants.
 - `tests/*-facts-observed.json` / `scenario-comparison-observed.json`: the
   actual outputs, recorded by `record_model_evidence.py`.
+  `tests/disclosure-facts-observed.json` (recorded at `329de32`) is now a
+  historical disclosure-facts-1.0.0 record. Re-running its two cases on 1.1.0
+  differs only in `modelVersion`. It is kept, not re-recorded, and no test
+  replays it.
 
 ## Not established
 
