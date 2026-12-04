@@ -8,21 +8,38 @@ const wranglerRequire = createRequire(require.resolve("wrangler/package.json"));
 const { Miniflare, Response, convertV4MiniflareOptions } = wranglerRequire("miniflare");
 const { build } = wranglerRequire("esbuild");
 const bundle = async name => (await build({ entryPoints: [`workers/${name}/src/index.ts`], bundle: true, write: false, format: "esm", platform: "browser", target: "es2022" })).outputFiles[0].text;
+const apiScript = await bundle("api");
+const authScript = await bundle("auth");
+const signingKey = "fixture-edge-signing-key-32-characters-minimum";
+const apiWorker = (name, bindings, services, region = "us") => ({
+  name, modules: true, script: apiScript, compatibilityDate: "2026-04-01", compatibilityFlags: ["nodejs_compat"],
+  bindings: {
+    WORKER_REGION: region, SITE_PUBLIC_URL: "https://gefi.io", AUTH_USER_AUDIENCE: `gefi-api:user:${bindings.ENVIRONMENT}`,
+    FEDERATION_INTERNAL_TOKEN: "service-secret", ...bindings,
+  },
+  serviceBindings: { AUTH: `auth-${bindings.ENVIRONMENT}`, ...services },
+  d1Databases: { DB: `auth-runtime-${region}` }, r2Buckets: ["ARTIFACTS"],
+});
 let providerStatus = 200;
+let providerCalls = 0;
+const authWorker = environment => ({
+  name: `auth-${environment}`, modules: true, script: authScript, compatibilityDate: "2026-12-01",
+  bindings: { GITHUB_OAUTH_CLIENT_ID: `fixture-app-${environment}`, GITHUB_OAUTH_CLIENT_SECRET: "test-secret", AUTH_USER_AUDIENCE: `gefi-api:user:${environment}` },
+  outboundService: async req => {
+    assert.equal(req.url, `https://api.github.com/applications/fixture-app-${environment}/token`);
+    assert.equal(req.method, "POST");
+    providerCalls++;
+    return new Response(JSON.stringify({ app: { client_id: `fixture-app-${environment}` }, user: { id: 123, type: "User" } }), { status: providerStatus, headers: { "Content-Type": "application/json" } });
+  },
+});
 // Miniflare 5 exposes the supported converter for the v4-style test fixture.
 const mf = new Miniflare(convertV4MiniflareOptions({ workers: [
-  { name: "api", modules: true, script: await bundle("api"), compatibilityDate: "2026-04-01", compatibilityFlags: ["nodejs_compat"],
-    bindings: { FEDERATION_PUBLIC_REFERENCE_MODE:"true", WORKER_REGION: "us", ENVIRONMENT: "dev", API_PUBLIC_URL: "http://localhost:8787", SITE_PUBLIC_URL: "http://localhost:8788", AUTH_USER_AUDIENCE: "gefi-api:user:dev", FEDERATION_INTERNAL_TOKEN: "service-secret" },
-    serviceBindings: { AUTH: "auth" }, d1Databases: ["DB"], r2Buckets: ["ARTIFACTS"],
-  },
-  { name: "auth", modules: true, script: await bundle("auth"), compatibilityDate: "2026-12-01",
-    bindings: { GITHUB_OAUTH_CLIENT_ID: "our-app", GITHUB_OAUTH_CLIENT_SECRET: "test-secret", AUTH_USER_AUDIENCE: "gefi-api:user:dev" },
-    outboundService: async req => {
-      assert.equal(req.url, "https://api.github.com/applications/our-app/token");
-      assert.equal(req.method, "POST");
-      return new Response(JSON.stringify({ app: { client_id: "our-app" }, user: { id: 123, type: "User" } }), { status: providerStatus, headers: { "Content-Type": "application/json" } });
-    },
-  },
+  apiWorker("api", { FEDERATION_PUBLIC_REFERENCE_MODE: "true", ENVIRONMENT: "dev", API_PUBLIC_URL: "http://localhost:8787" }),
+  apiWorker("edge", { ENVIRONMENT: "prod", API_PUBLIC_URL: "https://api.gefi.io", INTERNAL_SIGNING_KEY: signingKey }, { REGIONAL_EU: "eu" }),
+  apiWorker("edge-without-eu", { ENVIRONMENT: "prod", API_PUBLIC_URL: "https://api.gefi.io", INTERNAL_SIGNING_KEY: signingKey }),
+  apiWorker("eu", { ENVIRONMENT: "prod", API_PUBLIC_URL: "https://eu.api.gefi.io", INTERNAL_SIGNING_KEY: signingKey }, {}, "eu"),
+  authWorker("dev"),
+  authWorker("prod"),
 ] }));
 let checks = 0;
 const path = "/v1/federation/rounds/r1";
@@ -34,13 +51,67 @@ async function check(route, token, status, method = "GET", body, secret) {
   const res = await call(route, token, method, body, secret);
   assert.equal(res.status, status, `${method} ${route}: ${await res.text()}`); checks++;
 }
-try {
-  const db = await mf.getD1Database("DB", "api");
+async function migrate(db) {
   for (const file of ["0001_init_auth.sql", "0002_init_marketplace.sql", "0003_init_federation.sql", "0004_immutable_contribution_artifacts.sql"]) {
     const sql = await readFile(`workers/api/migrations/${file}`, "utf8");
     // D1 exec expects statements on individual lines.
     for(const statement of sql.replace(/--[^\n]*/g, "").replace(/\s+/g, " ").split(/;(?=\s*(?:CREATE|INSERT|ALTER|DROP|PRAGMA|$))/i).filter(s=>s.trim()))await db.prepare(statement.trim()).run();
   }
+}
+
+async function checkRegionalAuth() {
+  const db = await mf.getD1Database("DB", "eu");
+  await migrate(db);
+  await db.exec([
+    "INSERT INTO tenants (id,slug,display_name,jurisdiction,entity_type,status,created_at,updated_at) VALUES ('eu-member','eu-member','EU Member','eu','institutional','active',1,1);",
+    "INSERT INTO users (id,auth0_sub,email,primary_tenant_id,jurisdiction,created_at) VALUES ('eu-user','github|123','eu@example.test','eu-member','eu',1);",
+    `INSERT INTO memberships (tenant_id,user_id,jurisdiction,roles_json,created_at) VALUES ('eu-member','eu-user','eu','["admin"]',1);`,
+  ].join("\n"));
+  const edge = await mf.getWorker("edge");
+  const disconnected = await mf.getWorker("edge-without-eu");
+  const regional = await mf.getWorker("eu");
+  const headers = { Authorization: "Bearer gho_valid" };
+  const target = "https://api.gefi.io/v1/auth/me?region=eu";
+  const direct = await regional.fetch("https://eu.api.gefi.io/v1/auth/me", { headers });
+  assert.equal(direct.status, 401);
+  assert.equal((await direct.json()).error, "edge_jwt_required");
+  checks++;
+
+  const forwarded = await edge.fetch(target, { headers });
+  assert.equal(forwarded.status, 200);
+  assert.equal(forwarded.headers.get("X-Gefi-Forwarded"), "true");
+  assert.equal((await forwarded.json()).user.tenant_id, "eu-member");
+  checks++;
+
+  const local = await disconnected.fetch("https://api.gefi.io/v1/auth/me?region=us", { headers });
+  assert.equal(local.status, 200);
+  assert.equal((await local.json()).user.tenant_id, "a");
+  checks++;
+
+  const callsBeforeOutage = providerCalls;
+  const unavailable = await disconnected.fetch(target, { headers });
+  assert.equal(unavailable.status, 503);
+  assert.equal((await unavailable.json()).error, "region_unavailable");
+  assert.equal(providerCalls, callsBeforeOutage);
+  checks++;
+
+  const serviceAsUser = await edge.fetch(target, { headers: { Authorization: "Bearer service-secret" } });
+  assert.equal(serviceAsUser.status, 401);
+  assert.equal((await serviceAsUser.json()).error, "auth_invalid");
+  assert.equal(providerCalls, callsBeforeOutage);
+  checks++;
+
+  providerStatus = 503;
+  const providerOutage = await edge.fetch(target, { headers });
+  assert.equal(providerOutage.status, 503);
+  assert.equal((await providerOutage.json()).error, "auth_unavailable");
+  providerStatus = 200;
+  checks++;
+}
+
+try {
+  const db = await mf.getD1Database("DB", "api");
+  await migrate(db);
   await db.exec([
     "INSERT INTO tenants (id,slug,display_name,jurisdiction,entity_type,status,created_at,updated_at) VALUES ('owner','owner','Owner','us','institutional','active',1,1),('a','a','A','us','data_provider','active',1,1),('b','b','B','us','data_provider','active',1,1);",
     "INSERT INTO users (id,auth0_sub,email,primary_tenant_id,jurisdiction,created_at) VALUES ('u1','github|123','a@example.test','a','us',1);",
@@ -49,6 +120,7 @@ try {
     "INSERT INTO federation_rounds (id,model_id,jurisdiction,round_number,status,secure_aggregation,dp_noise_multiplier,created_at,updated_at) VALUES ('r1','m1','us',1,'collect',0,0,1,1);",
     `INSERT INTO federation_participants (id,round_id,tenant_id,jurisdiction,status,invited_at,node_token_hash) VALUES ('p1','r1','a','us','accepted',1,'${createHash("sha256").update("participant-secret").digest("hex")}');`,
   ].join("\n"));
+  await checkRegionalAuth();
   await check(path, "gho_valid", 200);
   await check("/v1/auth/me", "gho_valid", 200);
   await check(path, "service-secret", 401);
