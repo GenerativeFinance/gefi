@@ -133,3 +133,22 @@ test("rejects an experiment result attached to another model, a stale source, a 
   assert.throws(() => experimentCoverage({ ...input, experimentResultIds: input.referenceResultIds }), /coverage_scope_mismatch/);
   assert.throws(() => experimentCoverage({ ...input, referenceResultIds: input.experimentResultIds }), /coverage_scope_mismatch/);
 });
+
+test("shows each attempt's replay apart from its outcome and rejects a replay of another attempt", async () => {
+  const input = await fixture();
+  const current = input.evidence.get(input.context, input.experimentResultIds[1]);
+  const receiptId = current.artifacts[0].receiptId;
+  const replay = { experimentId: "GF-M38", resultId: current.id, receiptId, classification: "exact_reproduction" as const, wallClockMetrics: [],
+    retrieval: { artifactDigestVerified: true as const, sha256: "a".repeat(64), bytes: 10 },
+    receipt: { mode: "exact_replay" as const, status: "passed" as const, requestAttemptId: "GF-M38-replay-1", originalReceiptId: receiptId,
+      originalAttemptId: String(current.attemptId), newAttemptId: "GF-M38-replay-1", manifestId: current.manifestId, engineDigest: "d".repeat(64),
+      inputMatch: true, outputMatch: true, outputDigest: "a".repeat(64), reason: "exact_output_digest_match", limitations: [] } };
+  const coverage = experimentCoverage({ ...input, replays: { [current.id]: replay } });
+  const model = coverage.models.find(m => m.experimentId === "GF-M38")!;
+  assert.equal(model.experiment!.current.replay.state, "exact_reproduction");
+  // The earlier attempt was not replayed in this run, and says so; its failed outcome is unchanged.
+  assert.deepEqual(model.experiment!.attempts.map(a => [a.status, a.replay]), [["failed", "not_replayed"], ["passed", "exact_reproduction"]]);
+  assert.deepEqual([coverage.totals.replayExact, coverage.totals.replayExceptWallClock, coverage.totals.notReplayed], [1, 0, 0]);
+  assert.throws(() => experimentCoverage({ ...input, replays: { [current.id]: { ...replay, receipt: { ...replay.receipt, originalAttemptId: "GF-M38-attempt-1" } } } }),
+    /coverage_replay_mismatch/);
+});

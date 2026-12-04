@@ -4,6 +4,7 @@ import type { ManifestRepository } from "../packages/schemas/src/domain/manifest
 import { validateRegistry } from "../packages/schemas/src/domain/models.ts";
 import { NUMERICAL_CONFORMANCE_SCOPE } from "../packages/schemas/src/domain/numerical-evidence.ts";
 import { GFM_SCOPE } from "./gfm-experiment-admission.mts";
+import type { GfmReplay } from "./gfm-replay.mts";
 
 /**
  * Coverage view for #73/#81: model -> producer version -> protocol -> attempt -> result -> artifacts, built only from
@@ -27,6 +28,8 @@ export type CoverageInput = {
   experimentResultIds: readonly string[];
   /** Registration facts read from each experiment's protocol file. */
   protocols: Record<string, { registeredBy: string; registeredAt: string; issue: number }>;
+  /** Replay of each experiment result's report in this run (#91), by result id. Absent means not replayed. */
+  replays?: Record<string, GfmReplay>;
 };
 
 type Status = ExperimentResult["wire"]["status"];
@@ -94,7 +97,19 @@ export function experimentCoverage(input: CoverageInput) {
       },
       artifacts: artifacts(input, result),
       environment: { digest: result.environmentDigest, source: manifest.body.sourceRevision, sourceDigest: manifest.body.sourceDigest },
+      replay: replayOf(result),
     };
+  }
+  // Retrieval and replay of the report are facts about the evidence, separate from the experiment outcome.
+  function replayOf(result: ExperimentResult) {
+    const replay = input.replays?.[result.id];
+    if (!replay) return { state: "not_replayed" as const };
+    if (replay.receipt.originalAttemptId !== result.attemptId || !result.artifacts.some(a => a.receiptId === replay.receiptId)) {
+      throw new Error(`coverage_replay_mismatch:${result.id}`);
+    }
+    return { state: replay.classification, mode: replay.receipt.mode, status: replay.receipt.status, reason: replay.receipt.reason,
+      outputMatch: replay.receipt.outputMatch, newAttemptId: replay.receipt.newAttemptId, wallClockMetrics: replay.wallClockMetrics,
+      retrieval: replay.retrieval };
   }
   for (const id of input.experimentResultIds) {
     const attempt = attemptOf(id);
@@ -119,8 +134,8 @@ export function experimentCoverage(input: CoverageInput) {
       referenceStudies: studies,
       experiment: latest ? {
         protocol: latest.protocol, measurement: latest.measurement, status: latest.result.status,
-        current: { attempt: latest.attempt, result: latest.result, artifacts: latest.artifacts, environment: latest.environment },
-        attempts: attempts.map(a => ({ attempt: a.attempt, resultId: a.result.id, status: a.result.status })),
+        current: { attempt: latest.attempt, result: latest.result, artifacts: latest.artifacts, environment: latest.environment, replay: latest.replay },
+        attempts: attempts.map(a => ({ attempt: a.attempt, resultId: a.result.id, status: a.result.status, replay: a.replay.state })),
       } : null,
       admittedVersion: { status: "not_admitted" as const, reason: "requires_registry_model_version_activation" as const },
       availability: {
@@ -142,6 +157,9 @@ export function experimentCoverage(input: CoverageInput) {
       experimentBlocked: count("experiment_blocked"),
       referenceStudiesOnly: count("reference_studies_only"), noAdmittedEvidence: count("no_admitted_evidence"),
       admittedVersions: 0,
+      replayExact: models.filter(model => model.experiment?.current.replay.state === "exact_reproduction").length,
+      replayExceptWallClock: models.filter(model => model.experiment?.current.replay.state === "reproduced_except_wall_clock").length,
+      notReplayed: models.filter(model => model.experiment?.current.replay.state === "not_replayed").length,
     },
     models,
     sharedComponents,

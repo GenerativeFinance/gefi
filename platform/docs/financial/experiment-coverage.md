@@ -37,6 +37,26 @@ Each catalogue model is listed with five separate facts. None of them implies an
 - Show units exactly as given. Do not convert or round money: the values are the reported metrics, in the protocol's units.
 - Never show a proof or privacy claim. `proof.state` is `not_run`.
 
+## Retrieval and replay (#72/#91)
+
+The financial tier replays each admitted experiment report in the same run, through the existing replay lifecycle (`ReplayRepository`, `ci/gfm-replay.mts`). `experiment.current.replay` reports it, separately from the outcome:
+
+| `replay.state` | Meaning |
+|---|---|
+| `exact_reproduction` | The stored report bytes matched the receipt digest. A fresh execution gave identical bytes: `mode: exact_replay`, `status: passed`, a new attempt whose parent is the original attempt |
+| `reproduced_except_wall_clock` | The protocol registers a wall-clock metric (GF-M88 `simulation-runtime`, GF-M89 `calibration-runtime`), so exact reproduction is not claimed. The report was rerun as `mode: approximate_rerun`, `status: inconclusive`, a new derived run. Every value except the named `wallClockMetrics` was identical |
+| `not_replayed` | No replay of this attempt in this run (for example an earlier attempt) |
+
+A replay never changes an experiment's outcome. The gate fails on any of these, because they make the evidence invalid or incomplete rather than a scientific result:
+- the stored bytes are unavailable or do not match the receipt;
+- the protocol or measurement module changed since the manifest was frozen;
+- a deterministic report did not reproduce, or a value outside the declared wall-clock metrics changed;
+- the replay was blocked, for example because the producer bytes, environment or source differ.
+
+`WALL_CLOCK_METRICS` must equal the metrics whose protocol `method` says wall-clock, and none of them may be a criterion.
+
+Display rule: show `replay.state` as a reproducibility fact. `exact_reproduction` is not a proof, and `reproduced_except_wall_clock` is not a failure.
+
 ## Identity fields for activation (#81)
 
 `experiment.current` and `producer` carry the identities Session 01 re-checks before an activation:
