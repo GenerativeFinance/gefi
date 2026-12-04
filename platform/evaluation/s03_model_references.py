@@ -38,6 +38,10 @@ DIGESTS = {
         "59112f5fe889a3cf7606072b9365cebff0a64eddb9ce382ae7980dd9fe70daf7",
         "9b5cfdf5fff81578af65f61277ce0dc99855fb8dcb389e88fd74c09740bf22d6",
     ),
+    "disclosure-facts-supersession-2026-12-04": (
+        "921945ec73266cef1ce26bf8c6f0d5d89c2c21b10d0fb177db7c7a3c42610fcd",
+        "479540f8bde81505445af0a65cb3d9e59a3b66b9ed497ca092a1cc0290af890d",
+    ),
     "ecl-2026-12-04": (
         "52d5aa18e15df116e914263c61a8e5e495edadc60db89ec7c92bad18e6048939",
         "85e01f9e24e40e2e28dcbfecd3763e5cb4ff353f6460c9a3d0e22ae719fa849b",
