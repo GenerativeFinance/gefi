@@ -1,0 +1,199 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 02 (s02)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid. Each case's experience window (2025-01-01 to 2026-01-01, ACT/365F, end exclusive) is the in-sample estimation data of its own indication; there is no time- or customer-separated holdout with realised outcomes",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M91",
+  "issue": 203,
+  "modelDefinitionId": "model-underwriting-pricing-engine",
+  "engine": "gefi_quant.underwriting_pricing",
+  "population": {
+    "study": "underwriting-pricing-2026-12-04",
+    "inputSha256": "7e14c8fd821fd1e1defbd09cf20a8c9102e287cb3c886f07e95b0975b25f25b4",
+    "caseIds": [
+      "reference-experience",
+      "zero-claim-cell",
+      "no-losses",
+      "forbidden-factor",
+      "coverage-mismatch",
+      "proof-required-blocked"
+    ],
+    "perturbationGrid": {
+      "exposureUnitsScale": {
+        "values": [
+          1,
+          2,
+          4
+        ],
+        "appliesTo": "reference-experience and zero-claim-cell: every policy exposureUnits multiplied by the value, claims unchanged; 6 points"
+      },
+      "largeLossThresholdMinor": {
+        "values": [
+          "10000",
+          "20000",
+          "50000"
+        ],
+        "appliesTo": "reference-experience largeLoss.thresholdMinor replaced; 3 points"
+      },
+      "credibilityK": {
+        "values": [
+          "1",
+          "3",
+          "10"
+        ],
+        "appliesTo": "reference-experience credibility.k replaced; 3 points"
+      },
+      "quoteEndExclusive": {
+        "values": [
+          "2026-02-01",
+          "2026-07-01",
+          "2027-01-01"
+        ],
+        "appliesTo": "reference-experience quote (cell A, 1 exposure unit, start 2026-01-01) with endExclusive replaced (31, 181 and 365 days); 3 points"
+      },
+      "forbiddenFactorInjection": {
+        "factor": [
+          "gender",
+          "ethnicity",
+          "religion"
+        ],
+        "placement": [
+          "ratingFactors_and_cells",
+          "cells_only"
+        ],
+        "cellValue": "injected",
+        "appliesTo": "reference-experience: ratingFactors_and_cells appends the factor to ratingPolicy.ratingFactors and adds {factor: cellValue} to every cell; cells_only adds it to every cell factors only; 6 points"
+      }
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation and independent exact recomputation",
+    "source": "reference text and checks of underwriting-pricing-2026-12-04-inputs.json written before the engine was run; exact-rational recomputation from the inputs, outside the engine, of ACT/365F earned exposure, developed and capped losses, n/(n+k) credibility, the loading formula and half-even posting. No predictive baseline exists because no outcome data is available"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 19,
+      "description": "Every hand-derived check of the frozen underwriting-pricing-2026-12-04 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "exposure-normalisation-residual-max",
+      "metricId": "exposure-normalisation-residual-max",
+      "unit": "exposure years",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max |engine - recomputed| earned exposure, where recomputed = sum over policies of exposureUnits * overlap days of [start, endExclusive) with the experience window / 365, per cell and for the portfolio, and quote exposureYears = units * days / 365; over every computed case and grid point"
+    },
+    {
+      "id": "premium-decomposition-residual-max",
+      "metricId": "premium-decomposition-residual-max",
+      "unit": "USD minor units per exposure year",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over technical-indication cells of |sum of components - technicalRatePerExposureYearMinor|, |variableExpense - rate * variableRatio|, |riskMargin - rate * riskMarginRatio|, |fixedExpense - fixedPerExposureYearMinor| and |largeLossLoad - cappedCredibilityRiskPremium * recomputed load|, using input ratios; over every computed case and grid point"
+    },
+    {
+      "id": "technical-rate-recompute-mismatch-count",
+      "metricId": "technical-rate-recompute-mismatch-count",
+      "unit": "values",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per-claim ultimate/capped/excess amounts, excluded claim ids, cell technical rates, quote raw premium and half-even posted premium that differ from independent recomputation: ultimate = incurred * ldf; capped = min(ultimate, threshold); load = sum excess / sum capped; Z = n / (n + k); rate = (cred pp * (1 + load) + fixed) / (1 - variable - margin); cells with no earned exposure or a portfolio without losses must be unavailable, never priced; over every computed case and grid point"
+    },
+    {
+      "id": "forbidden-feature-policy-violation-count",
+      "metricId": "forbidden-feature-policy-violation-count",
+      "unit": "grid points",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "forbiddenFactorInjection points (and reference cases) where a factor listed in ratingPolicy.forbiddenFactors appears in ratingFactors or cell factors but the engine returns a priced output or rejects with a code other than FORBIDDEN_RATING_FACTOR. Covers exact factor names only; proxy features are not detected"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "exposure-change-rate-sensitivity",
+      "unit": "USD minor units per exposure year",
+      "method": "cell A technical rate at exposureUnitsScale 2 minus at scale 1, reference-experience"
+    },
+    {
+      "metricId": "large-loss-threshold-sensitivity",
+      "unit": "USD minor units per exposure year",
+      "method": "cell A technical rate at threshold 50000 minus at 10000, reference-experience"
+    },
+    {
+      "metricId": "credibility-k-sensitivity",
+      "unit": "USD minor units per exposure year",
+      "method": "cell A technical rate at k 10 minus at k 1, reference-experience"
+    },
+    {
+      "metricId": "large-loss-load-share",
+      "unit": "ratio",
+      "method": "recomputed largeLossLoad / technical rate for cell A of reference-experience"
+    },
+    {
+      "metricId": "holdout-deviance",
+      "unit": "deviance units",
+      "method": "Poisson frequency and gamma severity deviance on a time- and customer-separated holdout",
+      "availability": "unavailable: no real policy and claims portfolio with a separated holdout is permitted or available; the frozen study has no realised outcomes"
+    },
+    {
+      "metricId": "loss-ratio-calibration",
+      "unit": "ratio",
+      "method": "realised loss / indicated premium by predicted-rate band on a later cohort",
+      "availability": "unavailable: requires realised losses of a time-separated cohort; none are available"
+    },
+    {
+      "metricId": "tail-error",
+      "unit": "USD minor units",
+      "method": "error of large-loss load versus realised large losses on a holdout",
+      "availability": "unavailable: requires real large-loss outcomes; none are available"
+    },
+    {
+      "metricId": "subgroup-performance",
+      "unit": "ratio",
+      "method": "calibration and error by customer subgroup, including permitted protected-attribute review",
+      "availability": "unavailable: requires real customer-separated cohorts and permitted subgroup attributes; none are available"
+    },
+    {
+      "metricId": "out-of-time-rate-stability",
+      "unit": "ratio",
+      "method": "relative change of cell rates between successive time-separated experience periods",
+      "availability": "unavailable: requires multiple real experience periods; the synthetic sensitivities above are not a stability estimate"
+    },
+    {
+      "metricId": "actuarial-review-findings",
+      "unit": "findings",
+      "method": "findings of a qualified actuarial review before any rate promotion",
+      "availability": "unavailable: no actuarial review has been performed; outputs remain technical indications, not approved or filed rates"
+    }
+  ]
+}
