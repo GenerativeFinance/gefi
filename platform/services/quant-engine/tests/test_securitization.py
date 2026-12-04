@@ -1,0 +1,139 @@
+import copy
+import json
+from pathlib import Path
+import random
+import unittest
+
+from gefi_quant.cash import NumericalError
+from gefi_quant.securitization import model_securitization, stress_securitization
+from record_model_evidence import assert_subset
+
+CASES = json.loads(Path(__file__).with_name("securitization-fixtures.json").read_text())["cases"]
+
+
+def _int(row, key):
+    return int(row.get(key, "0"))
+
+
+class SecuritizationTests(unittest.TestCase):
+    def test_hand_solvable_deals(self):
+        for case in CASES:
+            with self.subTest(case=case["id"]):
+                assert_subset(case["expected"], model_securitization(case["input"]), 0)
+
+    def test_trigger_boundary_equal_passes_one_minor_over_fails(self):
+        config = copy.deepcopy(CASES[0]["input"])
+        config["tranches"][0]["openingBalanceMinor"] = "750"  # 900 / 750 == 1.2 exactly
+        config["tranches"][1]["openingBalanceMinor"] = "150"
+        first = model_securitization(config)["periods"][0]
+        self.assertEqual(first["triggerTests"][0]["state"], "passed")
+        self.assertIsNone(first["diversion"])
+        config["tranches"][0]["openingBalanceMinor"] = "751"
+        config["tranches"][1]["openingBalanceMinor"] = "149"
+        first = model_securitization(config)["periods"][0]
+        self.assertEqual(first["triggerTests"][0]["state"], "failed")
+        self.assertEqual(first["diversion"]["cause"], "A_OC")
+
+    def test_interest_coverage_diverts_junior_interest(self):
+        config = copy.deepcopy(CASES[0]["input"])
+        config["triggers"] = [{"id": "B_IC", "kind": "interest_coverage", "trancheId": "B", "thresholdPpm": 2_000_000}]
+        first = model_securitization(config)["periods"][0]
+        # after fees 85 / (35 + 20) < 2.0: the test fails at B, so A and B are paid, then turbo.
+        self.assertEqual(first["triggerTests"][0]["state"], "failed")
+        self.assertEqual(first["diversion"]["divertedToPrincipalMinor"], "30")
+        self.assertEqual(first["reserve"]["depositMinor"], "0")
+
+    def test_invalid_pool_and_contract_terms_fail(self):
+        mutations = [
+            lambda c: c["pool"]["periods"][2]["recoveries"].append({"defaultPeriodIndex": 1, "amountMinor": "151"}),
+            lambda c: c["pool"]["periods"][1]["recoveries"].append({"defaultPeriodIndex": 1, "amountMinor": "1"}),
+            lambda c: c["pool"]["periods"][0].update(scheduledPrincipalMinor="1001"),
+            lambda c: c["pool"]["periods"][1].update(date="2028-01-01"),
+            lambda c: c["tranches"][1].update(priority=1),
+            lambda c: c["tranches"][1].update(openingBalanceMinor="301"),
+            lambda c: c.update(waterfallVersion="pro_rata"),
+            lambda c: c["reserve"].update(openingMinor="21"),
+            lambda c: c["triggers"][0].update(trancheId="Z"),
+            lambda c: c.pop("fees"),
+        ]
+        for i, mutate in enumerate(mutations):
+            config = copy.deepcopy(CASES[0]["input"])
+            mutate(config)
+            with self.subTest(mutation=i), self.assertRaises(NumericalError):
+                model_securitization(config)
+
+    def test_proof_required_is_blocked(self):
+        config = copy.deepcopy(CASES[0]["input"])
+        config["requestedAssurance"] = "proof_required"
+        result = model_securitization(config)
+        self.assertEqual((result["computationStatus"], result["code"]), ("blocked", "UNSUPPORTED_CAPABILITY"))
+
+    def test_seeded_conservation_priority_reserve_and_recovery_invariants(self):
+        rng = random.Random(50)
+        for trial in range(100):
+            opening = rng.randint(1_000, 100_000)
+            balance, periods, defaults = opening, [], []
+            months = rng.randint(1, 8)
+            for i in range(months):
+                d = rng.randint(0, balance // 5)
+                s = rng.randint(0, (balance - d) // 3)
+                p = rng.randint(0, (balance - d - s) // 4)
+                if i == months - 1:
+                    s = balance - d - p
+                recs = []
+                for j, amount in enumerate(defaults):
+                    if amount and rng.random() < 0.5:
+                        take = rng.randint(0, amount)
+                        defaults[j] -= take
+                        recs.append({"defaultPeriodIndex": j, "amountMinor": str(take)})
+                periods.append({"date": f"{2028 + i}-01-01", "interestMinor": str(rng.randint(0, balance // 8)),
+                                "scheduledPrincipalMinor": str(s), "prepaymentMinor": str(p), "defaultMinor": str(d),
+                                "recoveries": recs})
+                defaults.append(d)
+                balance -= d + s + p
+            notes = rng.randint(opening // 2, opening)
+            senior = rng.randint(0, notes)
+            config = {"currency": "EUR", "minorDigits": 2, "closingDate": "2027-01-01",
+                      "waterfallVersion": "sequential_pay_oc_ic_turbo_v1", "dayCountConvention": "actual_365_fixed",
+                      "fees": {"servicingFeePpmAnnual": rng.randint(0, 20_000), "trusteeFeeMinorPerPeriod": str(rng.randint(0, 50))},
+                      "reserve": {"openingMinor": "0", "targetMinor": str(rng.randint(0, 500))},
+                      "tranches": [{"id": "A", "priority": 1, "openingBalanceMinor": str(senior), "couponPpmAnnual": rng.randint(0, 90_000)},
+                                   {"id": "B", "priority": 2, "openingBalanceMinor": str(notes - senior), "couponPpmAnnual": rng.randint(0, 150_000)}],
+                      "triggers": [{"id": "OC", "kind": "overcollateralization", "trancheId": "A", "thresholdPpm": rng.randint(900_000, 1_400_000)}],
+                      "requestedAssurance": "none",
+                      "pool": {"kind": "explicit_schedule", "openingBalanceMinor": str(opening), "periods": periods}}
+            result = model_securitization(config)
+            target = int(config["reserve"]["targetMinor"])
+            for period in result["periods"]:
+                self.assertEqual(period["conservationResidualMinor"], "0")
+                self.assertLessEqual(int(period["reserve"]["closingMinor"]), target)
+                a, b = period["tranches"]
+                if _int(b, "principalPaidMinor"):
+                    self.assertEqual(a["closingBalanceMinor"], "0", trial)
+                notes_left = int(a["closingBalanceMinor"]) + int(b["closingBalanceMinor"])
+                self.assertLessEqual(notes_left, int(period["pool"]["endingBalanceMinor"]))
+            for row, opening_note in zip(result["tranches"], (senior, notes - senior)):
+                self.assertEqual(int(row["principalPaidMinor"]) + int(row["closingBalanceMinor"])
+                                 + int(row["writedownMinor"]), opening_note)
+                self.assertLessEqual(int(row["writedownReimbursedMinor"]), int(row["writedownMinor"]))
+
+    def test_stress_scenarios_are_deterministic_and_monotone_in_defaults(self):
+        config = copy.deepcopy(CASES[0]["input"])
+        config["pool"] = {"kind": "constant_rate_projection", "openingBalanceMinor": "1000000", "periodCount": 12,
+                          "periodDays": 30, "couponPpmAnnual": 80_000, "scheduledAmortisationPpm": 50_000,
+                          "prepaymentPpm": 10_000, "defaultPpm": 5_000, "recoveryRatePpm": 400_000, "recoveryLagPeriods": 3}
+        config["tranches"] = [{"id": "A", "priority": 1, "openingBalanceMinor": "800000", "couponPpmAnnual": 40_000},
+                              {"id": "B", "priority": 2, "openingBalanceMinor": "150000", "couponPpmAnnual": 90_000}]
+        config["reserve"] = {"openingMinor": "0", "targetMinor": "5000"}
+        config["scenarios"] = [{"id": f"x{m}", "defaultMultiplierPpm": m * 1_000_000, "prepaymentMultiplierPpm": 1_000_000,
+                                "recoveryRatePpm": 400_000} for m in (1, 4, 10)]
+        first = stress_securitization(config)
+        self.assertEqual(first, stress_securitization(copy.deepcopy(config)))
+        losses = [int(s["tranches"][1]["writedownMinor"]) for s in first["scenarios"]]
+        self.assertEqual(losses, sorted(losses))
+        self.assertGreater(losses[-1], losses[0])
+        self.assertEqual(first["stressInterpretation"], "caller_declared_joint_shock_not_estimated_correlation")
+
+
+if __name__ == "__main__":
+    unittest.main()
