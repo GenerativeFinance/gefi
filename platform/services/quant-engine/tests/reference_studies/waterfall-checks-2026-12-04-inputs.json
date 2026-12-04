@@ -1,0 +1,762 @@
+{
+  "profile": "waterfall-checks-2026-12-04",
+  "module": "waterfall_checks",
+  "entry": "check_waterfall",
+  "cases": [
+    {
+      "id": "nonparticipating-1x-declared",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "preferred",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "exhaust",
+            "proceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "type": "preference_exhausted"
+          },
+          {
+            "id": "convert",
+            "proceedsMinor": {
+              "numerator": "200",
+              "denominator": "1"
+            },
+            "type": "conversion_decision_change"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "checkOutcome",
+          "expected": "all_declared_checks_satisfied"
+        },
+        {
+          "path": "breakpointErrors.0.bracket",
+          "expected": {
+            "loMinor": "99",
+            "hiMinor": "100"
+          }
+        },
+        {
+          "path": "breakpointErrors.0.errorBoundMinor",
+          "expected": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "breakpointErrors.1.bracket",
+          "expected": {
+            "loMinor": "200",
+            "hiMinor": "201"
+          }
+        },
+        {
+          "path": "breakpointErrors.1.status",
+          "expected": "within_tolerance"
+        },
+        {
+          "path": "recoveries.4.classes.1.election",
+          "expected": "converted_common"
+        },
+        {
+          "path": "recoveries.4.classes.1.recoveryMultiple",
+          "expected": {
+            "numerator": "2",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "recoveries.4.classes.0.recoveryMultiple",
+          "expected": null
+        }
+      ],
+      "reference": "Pref 100 on 100/200 shares: claim met at 100 -> [99,100]; P/2>100 iff P>200 (tie keeps pref) -> [200,201]; farthest end 1 <= tol 1; at 400 converted 200 on 100 invested = 2x."
+    },
+    {
+      "id": "non-integer-declared-threshold",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "preferred",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "70",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "exhaust",
+            "proceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "type": "preference_exhausted"
+          },
+          {
+            "id": "convert",
+            "proceedsMinor": {
+              "numerator": "1700",
+              "denominator": "7"
+            },
+            "type": "conversion_decision_change"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "breakpointErrors.1.bracket",
+          "expected": {
+            "loMinor": "242",
+            "hiMinor": "243"
+          }
+        },
+        {
+          "path": "breakpointErrors.1.distanceMinor",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "breakpointErrors.1.errorBoundMinor",
+          "expected": {
+            "numerator": "6",
+            "denominator": "7"
+          }
+        },
+        {
+          "path": "recoveries.3.classes.1.recoveryExactMinor",
+          "expected": {
+            "numerator": "2100",
+            "denominator": "17"
+          }
+        },
+        {
+          "path": "recoveries.3.classes.1.recoveryMultiple",
+          "expected": {
+            "numerator": "21",
+            "denominator": "17"
+          }
+        },
+        {
+          "path": "recoveries.3.classes.1.recoveryMinor",
+          "expected": "124"
+        },
+        {
+          "path": "recoveries.3.classes.0.recoveryMinor",
+          "expected": "176"
+        },
+        {
+          "path": "checkOutcome",
+          "expected": "all_declared_checks_satisfied"
+        }
+      ],
+      "reference": "70P/170>100 iff P>1700/7=242 6/7 in [242,243], bound max(6/7,1/7)=6/7; at 300: 2100/17=123.53 (21/17x) and 3000/17=176.47, largest remainder 124/176."
+    },
+    {
+      "id": "misdeclared-conversion-outside-tolerance",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "preferred",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "70",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "exhaust",
+            "proceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "type": "preference_exhausted"
+          },
+          {
+            "id": "convert",
+            "proceedsMinor": {
+              "numerator": "250",
+              "denominator": "1"
+            },
+            "type": "conversion_decision_change"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "breakpointErrors.1.status",
+          "expected": "outside_tolerance"
+        },
+        {
+          "path": "breakpointErrors.1.distanceMinor",
+          "expected": {
+            "numerator": "7",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "breakpointErrors.1.errorBoundMinor",
+          "expected": {
+            "numerator": "8",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "checkOutcome",
+          "expected": "checks_violated"
+        }
+      ],
+      "reference": "Wrong hand value 250 vs true switch 1700/7 in [242,243]: distance 250-243=7, farthest end 250-242=8 > tol 1."
+    },
+    {
+      "id": "participating-cap-at-equality",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "preferred",
+              "kind": "participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": 3000000,
+              "conversionRight": "elect_common"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "1000",
+          "stepMinor": "200"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "exhaust",
+            "proceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "type": "preference_exhausted"
+          },
+          {
+            "id": "cap",
+            "proceedsMinor": {
+              "numerator": "500",
+              "denominator": "1"
+            },
+            "type": "cap_reached"
+          },
+          {
+            "id": "convert",
+            "proceedsMinor": {
+              "numerator": "600",
+              "denominator": "1"
+            },
+            "type": "conversion_decision_change"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "breakpointErrors.1.bracket",
+          "expected": {
+            "loMinor": "499",
+            "hiMinor": "500"
+          }
+        },
+        {
+          "path": "breakpointErrors.2.bracket",
+          "expected": {
+            "loMinor": "600",
+            "hiMinor": "601"
+          }
+        },
+        {
+          "path": "recoveries.3.classes.1.election",
+          "expected": "preference"
+        },
+        {
+          "path": "recoveries.3.classes.1.recoveryMultiple",
+          "expected": {
+            "numerator": "3",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "invariantChecks.3.status",
+          "expected": "all_satisfied"
+        },
+        {
+          "path": "checkOutcome",
+          "expected": "all_declared_checks_satisfied"
+        }
+      ],
+      "reference": "100+(P-100)/2 hits cap 300 at P=500; at P=600 payout 300 equals the cap (permitted), P/2>300 iff P>600."
+    },
+    {
+      "id": "equal-rank-tie-order-independent",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "b",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "never"
+            },
+            {
+              "id": "a",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "never"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "202",
+          "stepMinor": "101"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "exhaust",
+            "proceedsMinor": {
+              "numerator": "200",
+              "denominator": "1"
+            },
+            "type": "preference_exhausted"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "recoveries.1.classes.0.recoveryExactMinor",
+          "expected": {
+            "numerator": "101",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "recoveries.1.classes.0.recoveryMinor",
+          "expected": "51"
+        },
+        {
+          "path": "recoveries.1.classes.1.recoveryMinor",
+          "expected": "50"
+        },
+        {
+          "path": "recoveries.1.classes.1.recoveryMultiple",
+          "expected": {
+            "numerator": "101",
+            "denominator": "200"
+          }
+        },
+        {
+          "path": "invariantChecks.1.status",
+          "expected": "all_satisfied"
+        },
+        {
+          "path": "breakpointErrors.0.bracket",
+          "expected": {
+            "loMinor": "199",
+            "hiMinor": "200"
+          }
+        }
+      ],
+      "reference": "Equal-rank claims 100/100 at P=101: 101/2 each (multiple 101/200); half-unit tie to id a (51/50) in either class order; both claims met at 200."
+    },
+    {
+      "id": "declared-outside-grid-unavailable",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "preferred",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "exhaust",
+            "proceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "type": "preference_exhausted"
+          },
+          {
+            "id": "convert",
+            "proceedsMinor": {
+              "numerator": "200",
+              "denominator": "1"
+            },
+            "type": "conversion_decision_change"
+          },
+          {
+            "id": "beyond",
+            "proceedsMinor": {
+              "numerator": "500",
+              "denominator": "1"
+            },
+            "type": "slope_change"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "breakpointErrors.2.status",
+          "expected": "unavailable_outside_grid"
+        },
+        {
+          "path": "breakpointErrors.2.errorBoundMinor",
+          "expected": null
+        },
+        {
+          "path": "checkOutcome",
+          "expected": "checks_incomplete"
+        }
+      ],
+      "reference": "Grid ends at 400, so a declared value at 500 cannot be assessed; the 100 and 200 declarations still match."
+    },
+    {
+      "id": "undeclared-breakpoints-not-located",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "preferred",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "cap",
+            "proceedsMinor": {
+              "numerator": "300",
+              "denominator": "1"
+            },
+            "type": "cap_reached"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "breakpointErrors.0.status",
+          "expected": "not_located"
+        },
+        {
+          "path": "summary.unexpectedBreakpoints",
+          "expected": 2
+        },
+        {
+          "path": "unexpectedBreakpoints.1.types",
+          "expected": [
+            "conversion_decision_change"
+          ]
+        },
+        {
+          "path": "checkOutcome",
+          "expected": "checks_violated"
+        }
+      ],
+      "reference": "A non-participating stack has no cap, so a declared cap is not located; the exhaustion (100) and conversion (200) breakpoints are then unexpected."
+    },
+    {
+      "id": "invalid-zero-denominator",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "preferred",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "exhaust",
+            "proceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "type": "preference_exhausted"
+          },
+          {
+            "id": "convert",
+            "proceedsMinor": {
+              "numerator": "200",
+              "denominator": "0"
+            },
+            "type": "conversion_decision_change"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INVALID_RATIO"
+        },
+        {
+          "path": "field",
+          "expected": "declaredBreakpoints.1.proceedsMinor.denominator"
+        }
+      ],
+      "reference": "A declared breakpoint 200/0 is not a rational number."
+    }
+  ]
+}
