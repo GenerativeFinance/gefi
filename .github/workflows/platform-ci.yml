@@ -319,6 +319,9 @@ jobs:
             platform/ci-results/financial-conformance/receipt-status-projection.json
             platform/ci-results/financial-conformance/owner-queue.json
             platform/ci-results/financial-conformance/owner-queue-extended-2026-12-03.json
+            platform/ci-results/financial-conformance/experiment-coverage.json
+            platform/ci-results/financial-conformance/gfm-experiment-*.json
+            platform/ci-results/financial-conformance/gfm-admissions/*.json
           if-no-files-found: error
           retention-days: 7
 
