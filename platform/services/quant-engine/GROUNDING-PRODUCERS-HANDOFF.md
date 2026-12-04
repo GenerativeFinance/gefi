@@ -26,6 +26,42 @@ Ratios and relative changes are compared exactly. Their display text is
 half-even at the declared places and tagged `rounded_half_even_<n>dp` when
 inexact.
 
+## GF-M80 revision: disclosure-facts-1.1.0 (#192)
+
+1.0.0 rejected the chain approved v1 <- draft v2 <- approved v3 with
+`APPROVED_HEAD_REQUIRED`. It counted a version as superseded only when an
+approved version named it directly, so v1 stayed a second head. 1.1.0 changes
+the rule:
+
+- Every version reachable from an approved version is superseded, including
+  through drafts. The head is v3 and the restatement base is v1, the nearest
+  earlier approved version. The draft is listed in `ignoredDraftVersionIds` and
+  cited nowhere.
+- A draft still supersedes nothing: drafts above an approved head leave that
+  head in place.
+- Two unsuperseded approved versions in one period (a fork) remain
+  `APPROVED_HEAD_REQUIRED`. Missing, cross-period and self links remain
+  `SUPERSESSION_CHAIN`.
+- Supersession cycles are rejected as `SUPERSESSION_CYCLE` wherever they occur.
+  This includes a cycle among drafts only, which 1.0.0 accepted.
+
+Where 1.0.0 selected a head, 1.1.0 selects the same head and base on every
+acyclic input. `tests/test_disclosure_facts_supersession.py` checks this
+against a verbatim copy of the 1.0.0 rule on 4000 seeded version forests.
+Limitation texts are unchanged, so payload digests are unchanged.
+
+Frozen evidence:
+- `disclosure-facts-2026-12-04` (1.0.0) is kept byte-identical. It replays under
+  a declared revision (`reference_study.replay(name, revision)`,
+  `evaluation/s03_model_references.py` `REVISIONS`): only `modelVersion` may
+  differ. The owner gate binds 1.1.0.
+- The correction is a new study, `disclosure-facts-supersession-2026-12-04`:
+  7 hand-derived cases and 34 checks, recorded at `5369ea9` and admitted to the
+  owner gate.
+- The GF-M80 experiment registered as protocol v1 on #407 keeps its 1.0.0 head
+  rule. A rerun on 1.1.0 needs a new protocol version and a new attempt; it does
+  not replace the v1 result.
+
 ## Evidence
 
 - 19 Python test methods across 4 suites. The 11 fixture cases have
