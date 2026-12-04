@@ -1,0 +1,49 @@
+# GF-M77–M80 engine-side grounding producers (Session 03)
+
+Refs #189, #190, #191, #192. Session 01's unpublished branches
+`codex/s01/189-credit-memo` … `codex/s01/192-disclosure-drafter` own the API,
+citation planner, durable review and export workflow. Their policies state that
+financial figures, reconciliation residuals and delta semantics come from
+Session 03 engines. These modules are those engines. They generate no language,
+call no model provider and change no API, DB or UI.
+
+Each module returns the existing model metadata (`experimentStatus:not_run`,
+`assurance:unsupported_complete_workload`). `requestedAssurance:proof_required`
+returns `blocked`/`UNSUPPORTED_CAPABILITY`. Each module also returns one or more
+`GroundingPayload` projections (`gefi_quant.grounding`): decimal-string facts
+with unit, currency, basis, severity, missing reason and qualifiers.
+`domain_digest` is the Python twin of the TypeScript `digest(domain, value)` for
+string/integer data.
+
+| Issue | Function | What the engine computes |
+|---|---|---|
+| #189 GF-M77 | `credit_memo_facts.credit_memo_facts` | Exact minor-unit identities. `reconciliation_residual` is the sum of absolute identity residuals, or null if any input is missing or contradictory. Off-period documents are excluded with `period_mismatch` markers. Contradictory same-basis values are kept side by side as critical. Covenants are exact ratios with headroom; a breach is tagged `adverse`+`covenant_breached` (critical). Forecast basis is never relabelled historical. |
+| #190 GF-M78 | `lp_report_facts.lp_report_facts` | Projects `fund_performance` (GF-M40) gross/net series. Investor allocations must reconcile exactly to the net fund totals. `performance_metric` facts carry exactly one gross/net and one realised/unrealised label; TVPI and IRR are `realised_plus_unrealised`. Fact IDs embed the mark snapshot, so citations to superseded marks cannot resolve. A mark correction is a critical fact. Investor scope exposes only that investor. |
+| #191 GF-M79 | `scenario_comparison.scenario_comparison` | One comparison manifest digest. Runs must share semantics, period, horizon and currency; incomplete runs are blocked. Deltas: `delta_absolute`, `delta_percentage_point` for percent metrics (never both), and relative `delta_percent`, which is null with `zero_baseline` or `sign_change_or_negative_baseline`. Every non-null delta has a direction qualifier; sign reversals are critical. The engine reports threshold crossings and the contributor `attribution_residual`; a missing decomposition stays unavailable. |
+| #192 GF-M80 | `disclosure_facts.disclosure_facts` | Takes the approved head version per period; drafts are never cited. Restatements against the nearest earlier approved version are critical. The engine reports period-over-period changes, SHA-256 digests of prior-filing paragraphs, and stated quantities checked against current comparatives (`restated_since_filing`). A heuristic `instructionLikeText` flag marks hostile text, which is kept as untrusted data and never followed. |
+
+Ratios and relative changes are compared exactly. Their display text is
+half-even at the declared places and tagged `rounded_half_even_<n>dp` when
+inexact.
+
+## Evidence
+
+- 19 Python test methods across 4 suites. The 11 fixture cases have
+  hand-computed expectations; the LP IRR is checked against the closed form
+  `(100/110)^(365/364)-1`.
+- `tests/grounding-payload-crosscheck-observed.json`: all 14 produced payloads
+  pass Session 01's actual Zod `GroundingPayload` schema
+  (`c9911f9`, copied verbatim into `tests/grounding_payload_crosscheck.mjs`)
+  and its memo/report/scenario policy invariants.
+- `tests/*-facts-observed.json` / `scenario-comparison-observed.json`: the
+  actual outputs, recorded by `record_model_evidence.py`.
+
+## Not established
+
+There is no language generation or provider, no permitted dataset, no
+preregistered split, baseline or thresholds, no reviewer correction rate, and no
+human comprehension or legal applicability assessment. These synthetic fixtures
+are not memo, report, narrative or disclosure quality evidence. GF-M77–M80 stay
+`not_run` and the catalogue entries stay planned. The remaining integration gates
+are #81, #73 and #67, wiring the Session 01 source adapters to these functions,
+and the shared UI.
