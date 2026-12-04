@@ -1,0 +1,608 @@
+{
+  "profile": "sentiment-signal-2026-12-04",
+  "module": "sentiment_signal",
+  "entry": "sentiment_signal",
+  "cases": [
+    {
+      "id": "syndicated_duplicate_counted_once",
+      "input": {
+        "decisionTime": "2026-03-02T14:00:00Z",
+        "horizonDays": 5,
+        "lookbackHours": 96,
+        "maxStaleHours": 48,
+        "agreementThreshold": "0.6",
+        "issuerIds": [
+          "AAA"
+        ],
+        "documents": [
+          {
+            "documentId": "d1",
+            "issuerIds": [
+              "AAA"
+            ],
+            "sourceId": "wire",
+            "kind": "news",
+            "firstPublishedAt": "2026-03-02T09:00:00Z",
+            "versions": [
+              {
+                "versionId": "v1",
+                "publishedAt": "2026-03-02T09:00:00Z",
+                "text": "Acme beats estimates."
+              }
+            ],
+            "license": {
+              "licensed": true
+            }
+          },
+          {
+            "documentId": "d2",
+            "issuerIds": [
+              "AAA"
+            ],
+            "sourceId": "portal",
+            "kind": "news",
+            "firstPublishedAt": "2026-03-02T10:00:00Z",
+            "versions": [
+              {
+                "versionId": "v1",
+                "publishedAt": "2026-03-02T10:00:00Z",
+                "text": "ACME beats   estimates!"
+              }
+            ],
+            "license": {
+              "licensed": true
+            }
+          },
+          {
+            "documentId": "d3",
+            "issuerIds": [
+              "AAA"
+            ],
+            "sourceId": "desk",
+            "kind": "news",
+            "firstPublishedAt": "2026-03-02T11:00:00Z",
+            "versions": [
+              {
+                "versionId": "v1",
+                "publishedAt": "2026-03-02T11:00:00Z",
+                "text": "Acme cautious on margins"
+              }
+            ],
+            "license": {
+              "licensed": true
+            }
+          }
+        ],
+        "labels": [
+          {
+            "documentId": "d1",
+            "versionId": "v1",
+            "label": "positive",
+            "score": "0.8",
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          },
+          {
+            "documentId": "d2",
+            "versionId": "v1",
+            "label": "positive",
+            "score": "0.6",
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          },
+          {
+            "documentId": "d3",
+            "versionId": "v1",
+            "label": "positive",
+            "score": "0.4",
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "signals.0.signalExact.numerator",
+          "expected": "3"
+        },
+        {
+          "path": "signals.0.signalExact.denominator",
+          "expected": "5"
+        },
+        {
+          "path": "signals.0.signal",
+          "expected": 0.6,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "signals.0.clusterCount",
+          "expected": 2
+        },
+        {
+          "path": "labelAudit.ignoredDuplicateMember",
+          "expected": 1
+        },
+        {
+          "path": "signals.0.flags",
+          "expected": []
+        }
+      ],
+      "reference": "d1/d2 normalise to \"acme beats estimates\" -> one cluster, rep d1 (0.8); d3 0.4; mean (0.8+0.4)/2 = 3/5; d2 label ignored"
+    },
+    {
+      "id": "post_decision_edit_ignored",
+      "input": {
+        "decisionTime": "2026-03-02T14:00:00Z",
+        "horizonDays": 5,
+        "lookbackHours": 96,
+        "maxStaleHours": 48,
+        "agreementThreshold": "0.6",
+        "issuerIds": [
+          "AAA"
+        ],
+        "documents": [
+          {
+            "documentId": "d1",
+            "issuerIds": [
+              "AAA"
+            ],
+            "sourceId": "wire",
+            "kind": "news",
+            "firstPublishedAt": "2026-03-02T09:00:00Z",
+            "versions": [
+              {
+                "versionId": "v1",
+                "publishedAt": "2026-03-02T09:00:00Z",
+                "text": "Acme cautious"
+              },
+              {
+                "versionId": "v2",
+                "publishedAt": "2026-03-02T16:00:00Z",
+                "text": "Acme bullish"
+              }
+            ],
+            "license": {
+              "licensed": true
+            }
+          }
+        ],
+        "labels": [
+          {
+            "documentId": "d1",
+            "versionId": "v1",
+            "label": "negative",
+            "score": "-0.4",
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          },
+          {
+            "documentId": "d1",
+            "versionId": "v2",
+            "label": "positive",
+            "score": "0.9",
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "signals.0.signalExact.numerator",
+          "expected": "-2"
+        },
+        {
+          "path": "signals.0.signalExact.denominator",
+          "expected": "5"
+        },
+        {
+          "path": "labelAudit.ignoredNonSelectedVersion",
+          "expected": 1
+        },
+        {
+          "path": "clusters.0.selectedVersions.0.laterVersionsWithheld",
+          "expected": 1
+        }
+      ],
+      "reference": "v2 published 16:00Z > decision 14:00Z so v1 (-0.4) is selected; signal -2/5; v2 label ignored, 1 version withheld"
+    },
+    {
+      "id": "stale_and_contradictory",
+      "input": {
+        "decisionTime": "2026-03-02T14:00:00Z",
+        "horizonDays": 5,
+        "lookbackHours": 96,
+        "maxStaleHours": 48,
+        "agreementThreshold": "0.6",
+        "issuerIds": [
+          "AAA"
+        ],
+        "documents": [
+          {
+            "documentId": "d1",
+            "issuerIds": [
+              "AAA"
+            ],
+            "sourceId": "wire",
+            "kind": "news",
+            "firstPublishedAt": "2026-02-28T10:00:00Z",
+            "versions": [
+              {
+                "versionId": "v1",
+                "publishedAt": "2026-02-28T10:00:00Z",
+                "text": "Acme wins order"
+              }
+            ],
+            "license": {
+              "licensed": true
+            }
+          },
+          {
+            "documentId": "d2",
+            "issuerIds": [
+              "AAA"
+            ],
+            "sourceId": "wire",
+            "kind": "news",
+            "firstPublishedAt": "2026-02-28T11:00:00Z",
+            "versions": [
+              {
+                "versionId": "v1",
+                "publishedAt": "2026-02-28T11:00:00Z",
+                "text": "Acme loses client"
+              }
+            ],
+            "license": {
+              "licensed": true
+            }
+          }
+        ],
+        "labels": [
+          {
+            "documentId": "d1",
+            "versionId": "v1",
+            "label": "positive",
+            "score": "0.6",
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          },
+          {
+            "documentId": "d2",
+            "versionId": "v1",
+            "label": "negative",
+            "score": "-0.2",
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "signals.0.signalExact.numerator",
+          "expected": "1"
+        },
+        {
+          "path": "signals.0.signalExact.denominator",
+          "expected": "5"
+        },
+        {
+          "path": "signals.0.flags",
+          "expected": [
+            "stale",
+            "contradictory"
+          ]
+        },
+        {
+          "path": "signals.0.agreementExact.numerator",
+          "expected": "1"
+        },
+        {
+          "path": "signals.0.agreementExact.denominator",
+          "expected": "2"
+        }
+      ],
+      "reference": "mean (0.6-0.2)/2 = 1/5; newest 02-28 11:00Z is 51h old > 48h -> stale; 1 pos 1 neg, agreement 1/2 < 0.6 -> contradictory"
+    },
+    {
+      "id": "excluded_documents_no_sources",
+      "input": {
+        "decisionTime": "2026-03-02T14:00:00Z",
+        "horizonDays": 5,
+        "lookbackHours": 96,
+        "maxStaleHours": 48,
+        "agreementThreshold": "0.6",
+        "issuerIds": [
+          "AAA",
+          "BBB"
+        ],
+        "documents": [
+          {
+            "documentId": "d1",
+            "issuerIds": [
+              "AAA"
+            ],
+            "sourceId": "wire",
+            "kind": "news",
+            "firstPublishedAt": "2026-03-02T09:00:00Z",
+            "versions": [
+              {
+                "versionId": "v1",
+                "publishedAt": "2026-03-02T09:00:00Z",
+                "text": "Acme note"
+              }
+            ],
+            "license": {
+              "licensed": false
+            }
+          },
+          {
+            "documentId": "d2",
+            "issuerIds": [
+              "BBB"
+            ],
+            "sourceId": "wire",
+            "kind": "news",
+            "firstPublishedAt": "2026-03-03T09:00:00Z",
+            "versions": [
+              {
+                "versionId": "v1",
+                "publishedAt": "2026-03-03T09:00:00Z",
+                "text": "Beta tomorrow"
+              }
+            ],
+            "license": {
+              "licensed": true
+            }
+          }
+        ],
+        "labels": [],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "signals.0.status",
+          "expected": "no_sources"
+        },
+        {
+          "path": "signals.0.signal",
+          "expected": null
+        },
+        {
+          "path": "signals.1.status",
+          "expected": "no_sources"
+        },
+        {
+          "path": "excludedDocuments.0.reason",
+          "expected": "unlicensed"
+        },
+        {
+          "path": "excludedDocuments.1.reason",
+          "expected": "not_yet_published"
+        }
+      ],
+      "reference": "d1 unlicensed and d2 first published 2026-03-03 after the decision: both excluded, so AAA and BBB have no sources"
+    },
+    {
+      "id": "invalid_offset_decision_time",
+      "input": {
+        "decisionTime": "2026-03-02T14:00:00+00:00",
+        "horizonDays": 5,
+        "lookbackHours": 96,
+        "maxStaleHours": 48,
+        "agreementThreshold": "0.6",
+        "issuerIds": [
+          "AAA"
+        ],
+        "documents": [
+          {
+            "documentId": "d1",
+            "issuerIds": [
+              "AAA"
+            ],
+            "sourceId": "wire",
+            "kind": "news",
+            "firstPublishedAt": "2026-03-02T09:00:00Z",
+            "versions": [
+              {
+                "versionId": "v1",
+                "publishedAt": "2026-03-02T09:00:00Z",
+                "text": "Acme beats estimates."
+              }
+            ],
+            "license": {
+              "licensed": true
+            }
+          },
+          {
+            "documentId": "d2",
+            "issuerIds": [
+              "AAA"
+            ],
+            "sourceId": "portal",
+            "kind": "news",
+            "firstPublishedAt": "2026-03-02T10:00:00Z",
+            "versions": [
+              {
+                "versionId": "v1",
+                "publishedAt": "2026-03-02T10:00:00Z",
+                "text": "ACME beats   estimates!"
+              }
+            ],
+            "license": {
+              "licensed": true
+            }
+          },
+          {
+            "documentId": "d3",
+            "issuerIds": [
+              "AAA"
+            ],
+            "sourceId": "desk",
+            "kind": "news",
+            "firstPublishedAt": "2026-03-02T11:00:00Z",
+            "versions": [
+              {
+                "versionId": "v1",
+                "publishedAt": "2026-03-02T11:00:00Z",
+                "text": "Acme cautious on margins"
+              }
+            ],
+            "license": {
+              "licensed": true
+            }
+          }
+        ],
+        "labels": [
+          {
+            "documentId": "d1",
+            "versionId": "v1",
+            "label": "positive",
+            "score": "0.8",
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          },
+          {
+            "documentId": "d2",
+            "versionId": "v1",
+            "label": "positive",
+            "score": "0.6",
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          },
+          {
+            "documentId": "d3",
+            "versionId": "v1",
+            "label": "positive",
+            "score": "0.4",
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "NON_UTC_TIMESTAMP"
+        },
+        {
+          "path": "field",
+          "expected": "decisionTime"
+        }
+      ],
+      "reference": "+00:00 offset is not the required Z suffix"
+    },
+    {
+      "id": "invalid_score_range",
+      "input": {
+        "decisionTime": "2026-03-02T14:00:00Z",
+        "horizonDays": 5,
+        "lookbackHours": 96,
+        "maxStaleHours": 48,
+        "agreementThreshold": "0.6",
+        "issuerIds": [
+          "AAA"
+        ],
+        "documents": [
+          {
+            "documentId": "d1",
+            "issuerIds": [
+              "AAA"
+            ],
+            "sourceId": "wire",
+            "kind": "news",
+            "firstPublishedAt": "2026-03-02T09:00:00Z",
+            "versions": [
+              {
+                "versionId": "v1",
+                "publishedAt": "2026-03-02T09:00:00Z",
+                "text": "Acme beats estimates."
+              }
+            ],
+            "license": {
+              "licensed": true
+            }
+          },
+          {
+            "documentId": "d2",
+            "issuerIds": [
+              "AAA"
+            ],
+            "sourceId": "portal",
+            "kind": "news",
+            "firstPublishedAt": "2026-03-02T10:00:00Z",
+            "versions": [
+              {
+                "versionId": "v1",
+                "publishedAt": "2026-03-02T10:00:00Z",
+                "text": "ACME beats   estimates!"
+              }
+            ],
+            "license": {
+              "licensed": true
+            }
+          },
+          {
+            "documentId": "d3",
+            "issuerIds": [
+              "AAA"
+            ],
+            "sourceId": "desk",
+            "kind": "news",
+            "firstPublishedAt": "2026-03-02T11:00:00Z",
+            "versions": [
+              {
+                "versionId": "v1",
+                "publishedAt": "2026-03-02T11:00:00Z",
+                "text": "Acme cautious on margins"
+              }
+            ],
+            "license": {
+              "licensed": true
+            }
+          }
+        ],
+        "labels": [
+          {
+            "documentId": "d1",
+            "versionId": "v1",
+            "label": "positive",
+            "score": "1.5",
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          },
+          {
+            "documentId": "d2",
+            "versionId": "v1",
+            "label": "positive",
+            "score": "0.6",
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          },
+          {
+            "documentId": "d3",
+            "versionId": "v1",
+            "label": "positive",
+            "score": "0.4",
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "SCORE_RANGE"
+        },
+        {
+          "path": "field",
+          "expected": "labels.score"
+        }
+      ],
+      "reference": "score 1.5 lies outside [-1, 1]"
+    }
+  ]
+}

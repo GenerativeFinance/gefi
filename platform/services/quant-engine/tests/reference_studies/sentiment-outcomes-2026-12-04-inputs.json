@@ -1,0 +1,1604 @@
+{
+  "profile": "sentiment-outcomes-2026-12-04",
+  "module": "sentiment_outcomes",
+  "entry": "sentiment_net_outcomes",
+  "cases": [
+    {
+      "id": "sign_exclude_flagged_flat_book",
+      "input": {
+        "signal": {
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": "0.6",
+          "issuerIds": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE"
+          ],
+          "documents": [
+            {
+              "documentId": "s1",
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T09:00:00Z",
+                  "text": "Acme beats"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s2",
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T10:00:00Z",
+                  "text": "Beta misses"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s3",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T11:00:00Z",
+                  "text": "Gamma wins order"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s4",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T12:00:00Z",
+                  "text": "Gamma loses client"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s5",
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-02-27T10:00:00Z",
+                  "text": "Delta steady"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            }
+          ],
+          "labels": [
+            {
+              "documentId": "s1",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.8",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s2",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.4",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s3",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.6",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s4",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.2",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s5",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.1",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "forwardReturns": [
+          {
+            "issuerId": "AAA",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.05"
+          },
+          {
+            "issuerId": "BBB",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "-0.02"
+          },
+          {
+            "issuerId": "CCC",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.03"
+          },
+          {
+            "issuerId": "DDD",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.01"
+          },
+          {
+            "issuerId": "EEE",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.04"
+          }
+        ],
+        "positionRule": {
+          "kind": "sign",
+          "grossCap": "1"
+        },
+        "costRate": "0.001",
+        "previousPositions": null,
+        "flaggedIssuerPolicy": "exclude",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "netOutcome.grossReturnExact.numerator",
+          "expected": "7"
+        },
+        {
+          "path": "netOutcome.grossReturnExact.denominator",
+          "expected": "200"
+        },
+        {
+          "path": "netOutcome.costExact.numerator",
+          "expected": "1"
+        },
+        {
+          "path": "netOutcome.costExact.denominator",
+          "expected": "1000"
+        },
+        {
+          "path": "netOutcome.netReturnExact.numerator",
+          "expected": "17"
+        },
+        {
+          "path": "netOutcome.netReturnExact.denominator",
+          "expected": "500"
+        },
+        {
+          "path": "netOutcome.netReturn",
+          "expected": 0.034,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "counts.flaggedExcluded",
+          "expected": 2
+        },
+        {
+          "path": "counts.noSignal",
+          "expected": 1
+        }
+      ],
+      "reference": "AAA +1/2, BBB -1/2 (CCC contradictory, DDD stale excluded, EEE no signal); gross .025+.01=.035; turnover 1 x .001; net .034"
+    },
+    {
+      "id": "sign_with_previous_positions",
+      "input": {
+        "signal": {
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": "0.6",
+          "issuerIds": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE"
+          ],
+          "documents": [
+            {
+              "documentId": "s1",
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T09:00:00Z",
+                  "text": "Acme beats"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s2",
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T10:00:00Z",
+                  "text": "Beta misses"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s3",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T11:00:00Z",
+                  "text": "Gamma wins order"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s4",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T12:00:00Z",
+                  "text": "Gamma loses client"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s5",
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-02-27T10:00:00Z",
+                  "text": "Delta steady"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            }
+          ],
+          "labels": [
+            {
+              "documentId": "s1",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.8",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s2",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.4",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s3",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.6",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s4",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.2",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s5",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.1",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "forwardReturns": [
+          {
+            "issuerId": "AAA",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.05"
+          },
+          {
+            "issuerId": "BBB",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "-0.02"
+          },
+          {
+            "issuerId": "CCC",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.03"
+          },
+          {
+            "issuerId": "DDD",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.01"
+          },
+          {
+            "issuerId": "EEE",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.04"
+          }
+        ],
+        "positionRule": {
+          "kind": "sign",
+          "grossCap": "1"
+        },
+        "costRate": "0.001",
+        "previousPositions": [
+          {
+            "issuerId": "AAA",
+            "weight": "0.5"
+          },
+          {
+            "issuerId": "BBB",
+            "weight": "-0.25"
+          }
+        ],
+        "flaggedIssuerPolicy": "exclude",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "netOutcome.turnoverExact.numerator",
+          "expected": "1"
+        },
+        {
+          "path": "netOutcome.turnoverExact.denominator",
+          "expected": "4"
+        },
+        {
+          "path": "netOutcome.netReturnExact.numerator",
+          "expected": "139"
+        },
+        {
+          "path": "netOutcome.netReturnExact.denominator",
+          "expected": "4000"
+        }
+      ],
+      "reference": "turnover |.5-.5|+|-.5+.25| = .25; cost .00025; net .035-.00025 = 139/4000"
+    },
+    {
+      "id": "sign_include_flagged_cap_2",
+      "input": {
+        "signal": {
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": "0.6",
+          "issuerIds": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE"
+          ],
+          "documents": [
+            {
+              "documentId": "s1",
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T09:00:00Z",
+                  "text": "Acme beats"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s2",
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T10:00:00Z",
+                  "text": "Beta misses"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s3",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T11:00:00Z",
+                  "text": "Gamma wins order"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s4",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T12:00:00Z",
+                  "text": "Gamma loses client"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s5",
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-02-27T10:00:00Z",
+                  "text": "Delta steady"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            }
+          ],
+          "labels": [
+            {
+              "documentId": "s1",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.8",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s2",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.4",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s3",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.6",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s4",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.2",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s5",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.1",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "forwardReturns": [
+          {
+            "issuerId": "AAA",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.05"
+          },
+          {
+            "issuerId": "BBB",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "-0.02"
+          },
+          {
+            "issuerId": "CCC",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.03"
+          },
+          {
+            "issuerId": "DDD",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.01"
+          },
+          {
+            "issuerId": "EEE",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.04"
+          }
+        ],
+        "positionRule": {
+          "kind": "sign",
+          "grossCap": "2"
+        },
+        "costRate": "0.001",
+        "previousPositions": null,
+        "flaggedIssuerPolicy": "include",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "positions.2.weightExact.numerator",
+          "expected": "1"
+        },
+        {
+          "path": "positions.2.weightExact.denominator",
+          "expected": "2"
+        },
+        {
+          "path": "netOutcome.grossReturnExact.numerator",
+          "expected": "11"
+        },
+        {
+          "path": "netOutcome.grossReturnExact.denominator",
+          "expected": "200"
+        },
+        {
+          "path": "netOutcome.netReturnExact.numerator",
+          "expected": "53"
+        },
+        {
+          "path": "netOutcome.netReturnExact.denominator",
+          "expected": "1000"
+        },
+        {
+          "path": "counts.flaggedIncluded",
+          "expected": 2
+        }
+      ],
+      "reference": "signs +,-,+,+ scaled to gross 2 -> +-1/2; gross .025+.01+.015+.005=.055; turnover 2 x .001; net .053"
+    },
+    {
+      "id": "rank_include_demeaned",
+      "input": {
+        "signal": {
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": "0.6",
+          "issuerIds": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE"
+          ],
+          "documents": [
+            {
+              "documentId": "s1",
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T09:00:00Z",
+                  "text": "Acme beats"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s2",
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T10:00:00Z",
+                  "text": "Beta misses"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s3",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T11:00:00Z",
+                  "text": "Gamma wins order"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s4",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T12:00:00Z",
+                  "text": "Gamma loses client"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s5",
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-02-27T10:00:00Z",
+                  "text": "Delta steady"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            }
+          ],
+          "labels": [
+            {
+              "documentId": "s1",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.8",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s2",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.4",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s3",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.6",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s4",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.2",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s5",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.1",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "forwardReturns": [
+          {
+            "issuerId": "AAA",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.05"
+          },
+          {
+            "issuerId": "BBB",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "-0.02"
+          },
+          {
+            "issuerId": "CCC",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.03"
+          },
+          {
+            "issuerId": "DDD",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.01"
+          },
+          {
+            "issuerId": "EEE",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.04"
+          }
+        ],
+        "positionRule": {
+          "kind": "rank",
+          "grossCap": "1"
+        },
+        "costRate": "0.002",
+        "previousPositions": null,
+        "flaggedIssuerPolicy": "include",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "positions.0.weightExact.numerator",
+          "expected": "3"
+        },
+        {
+          "path": "positions.0.weightExact.denominator",
+          "expected": "8"
+        },
+        {
+          "path": "positions.3.weightExact.numerator",
+          "expected": "-1"
+        },
+        {
+          "path": "positions.3.weightExact.denominator",
+          "expected": "8"
+        },
+        {
+          "path": "netOutcome.grossReturnExact.numerator",
+          "expected": "23"
+        },
+        {
+          "path": "netOutcome.grossReturnExact.denominator",
+          "expected": "800"
+        },
+        {
+          "path": "netOutcome.netReturnExact.numerator",
+          "expected": "107"
+        },
+        {
+          "path": "netOutcome.netReturnExact.denominator",
+          "expected": "4000"
+        },
+        {
+          "path": "netOutcome.netExposureExact.numerator",
+          "expected": "0"
+        },
+        {
+          "path": "netOutcome.netExposureExact.denominator",
+          "expected": "1"
+        }
+      ],
+      "reference": "ranks 4,1,3,2 minus 2.5 = 1.5,-1.5,.5,-.5 over 4 -> 3/8,-3/8,1/8,-1/8; gross .02875; cost .002; net .02675"
+    },
+    {
+      "id": "all_flagged_excluded_flat",
+      "input": {
+        "signal": {
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 1,
+          "agreementThreshold": "0.6",
+          "issuerIds": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE"
+          ],
+          "documents": [
+            {
+              "documentId": "s1",
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T09:00:00Z",
+                  "text": "Acme beats"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s2",
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T10:00:00Z",
+                  "text": "Beta misses"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s3",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T11:00:00Z",
+                  "text": "Gamma wins order"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s4",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T12:00:00Z",
+                  "text": "Gamma loses client"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s5",
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-02-27T10:00:00Z",
+                  "text": "Delta steady"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            }
+          ],
+          "labels": [
+            {
+              "documentId": "s1",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.8",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s2",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.4",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s3",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.6",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s4",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.2",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s5",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.1",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "forwardReturns": [
+          {
+            "issuerId": "AAA",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.05"
+          },
+          {
+            "issuerId": "BBB",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "-0.02"
+          },
+          {
+            "issuerId": "CCC",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.03"
+          },
+          {
+            "issuerId": "DDD",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.01"
+          },
+          {
+            "issuerId": "EEE",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.04"
+          }
+        ],
+        "positionRule": {
+          "kind": "rank",
+          "grossCap": "1"
+        },
+        "costRate": "0.001",
+        "previousPositions": [
+          {
+            "issuerId": "AAA",
+            "weight": "0.4"
+          }
+        ],
+        "flaggedIssuerPolicy": "exclude",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "positionStatus",
+          "expected": "flat_constant_ranks"
+        },
+        {
+          "path": "counts.eligible",
+          "expected": 0
+        },
+        {
+          "path": "netOutcome.grossReturnExact.numerator",
+          "expected": "0"
+        },
+        {
+          "path": "netOutcome.grossReturnExact.denominator",
+          "expected": "1"
+        },
+        {
+          "path": "netOutcome.netReturnExact.numerator",
+          "expected": "-1"
+        },
+        {
+          "path": "netOutcome.netReturnExact.denominator",
+          "expected": "2500"
+        }
+      ],
+      "reference": "maxStaleHours 1 flags every signal stale; excluded -> flat; unwinding AAA .4 at .001 costs .0004"
+    },
+    {
+      "id": "missing_return_unavailable",
+      "input": {
+        "signal": {
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": "0.6",
+          "issuerIds": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE"
+          ],
+          "documents": [
+            {
+              "documentId": "s1",
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T09:00:00Z",
+                  "text": "Acme beats"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s2",
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T10:00:00Z",
+                  "text": "Beta misses"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s3",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T11:00:00Z",
+                  "text": "Gamma wins order"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s4",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T12:00:00Z",
+                  "text": "Gamma loses client"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s5",
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-02-27T10:00:00Z",
+                  "text": "Delta steady"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            }
+          ],
+          "labels": [
+            {
+              "documentId": "s1",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.8",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s2",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.4",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s3",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.6",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s4",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.2",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s5",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.1",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "forwardReturns": [
+          {
+            "issuerId": "BBB",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "-0.02"
+          },
+          {
+            "issuerId": "CCC",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.03"
+          },
+          {
+            "issuerId": "DDD",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.01"
+          },
+          {
+            "issuerId": "EEE",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.04"
+          }
+        ],
+        "positionRule": {
+          "kind": "sign",
+          "grossCap": "1"
+        },
+        "costRate": "0.001",
+        "previousPositions": null,
+        "flaggedIssuerPolicy": "exclude",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "unavailable_missing_forward_returns"
+        },
+        {
+          "path": "netOutcome.missingReturnIssuers",
+          "expected": [
+            "AAA"
+          ]
+        },
+        {
+          "path": "netOutcome.netReturnExact",
+          "expected": null
+        },
+        {
+          "path": "netOutcome.costExact.numerator",
+          "expected": "1"
+        },
+        {
+          "path": "netOutcome.costExact.denominator",
+          "expected": "1000"
+        }
+      ],
+      "reference": "AAA holds +1/2 but has no forward return, so gross and net are unavailable; turnover 1 x .001 is still known"
+    },
+    {
+      "id": "look_ahead_window",
+      "input": {
+        "signal": {
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": "0.6",
+          "issuerIds": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE"
+          ],
+          "documents": [
+            {
+              "documentId": "s1",
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T09:00:00Z",
+                  "text": "Acme beats"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s2",
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T10:00:00Z",
+                  "text": "Beta misses"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s3",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T11:00:00Z",
+                  "text": "Gamma wins order"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s4",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T12:00:00Z",
+                  "text": "Gamma loses client"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s5",
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-02-27T10:00:00Z",
+                  "text": "Delta steady"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            }
+          ],
+          "labels": [
+            {
+              "documentId": "s1",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.8",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s2",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.4",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s3",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.6",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s4",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.2",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s5",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.1",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "forwardReturns": [
+          {
+            "issuerId": "AAA",
+            "windowStart": "2026-03-02T14:00:00Z",
+            "windowEnd": "2026-03-07T14:00:00Z",
+            "return": "0.05"
+          },
+          {
+            "issuerId": "BBB",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "-0.02"
+          },
+          {
+            "issuerId": "CCC",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.03"
+          },
+          {
+            "issuerId": "DDD",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.01"
+          },
+          {
+            "issuerId": "EEE",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.04"
+          }
+        ],
+        "positionRule": {
+          "kind": "sign",
+          "grossCap": "1"
+        },
+        "costRate": "0.001",
+        "previousPositions": null,
+        "flaggedIssuerPolicy": "exclude",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "LOOK_AHEAD"
+        },
+        {
+          "path": "field",
+          "expected": "forwardReturns.windowStart"
+        }
+      ],
+      "reference": "AAA window starts at the 14:00Z decision time, not strictly after it"
+    }
+  ]
+}
