@@ -119,7 +119,7 @@ def account(weights: list, returns: list, cost: Fraction, first: int):
         abs_exposure += abs(w)
         net_exposure += w
         previous = w
-        rows.append({"t": t + 1, "weight": w, "gross": gross, "cost": charge, "net": net, "netCurve": net_curve})
+        rows.append({"t": t + 1, "weight": w, "trade": trade, "gross": gross, "cost": charge, "net": net, "netCurve": net_curve})
     n = len(rows)
     return {
         "rows": rows,
@@ -145,3 +145,64 @@ def compound(rows, when, start, end):
 def summary(acc):
     return {k: dec(acc[k]) for k in ("grossReturn", "netReturn", "maxDrawdown", "turnover",
                                      "averageAbsoluteExposure", "averageNetExposure")} | {"intervals": acc["intervals"]}
+
+
+def break_even_cost(intervals, cap_bps: int = 10_000):
+    """Cost rate per unit turnover at which compounded net return crosses zero.
+
+    `intervals` are (factor_without_cost, turnover, extra_multiplier) where the
+    net factor is extra * (factor - rate * turnover) for trend-style accounting.
+    Net return is non-increasing in the rate, so bisection on floats is sound;
+    the result is a reported diagnostic with its declared tolerance, not exact.
+    """
+    def net(rate):
+        value = 1.0
+        for base, trade, extra in intervals:
+            f = extra * (base - rate * trade)
+            if f <= 0:
+                return -1.0
+            value *= f
+        return value - 1
+
+    if net(0.0) <= 0:
+        return {"status": "no_positive_return_before_costs", "breakEvenBps": None}
+    hi = cap_bps / 10_000
+    if net(hi) > 0:
+        return {"status": "above_declared_cap", "breakEvenBps": None, "capBps": cap_bps}
+    lo = 0.0
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if net(mid) > 0 else (lo, mid)
+    return {"status": "computed", "breakEvenBps": round((lo + hi) / 2 * 10_000, 6),
+            "method": "float_bisection_monotone_in_cost", "toleranceBps": "1e-6"}
+
+
+def cost_grid(values, field="costGridBps"):
+    if not isinstance(values, list) or not 1 <= len(values) <= 40:
+        raise NumericalError("GRID_LIMIT", field)
+    out = [integer(v, 0, 10_000, field) for v in values]
+    if out != sorted(set(out)):
+        raise NumericalError("GRID_ORDER", field)
+    return out
+
+
+def walk_forward_summary(folds, windows, return_key):
+    """Aggregate retained folds; compounding only when test windows are ordered and disjoint.
+
+    windows[i] is fold i's inclusive (first, last) test date.
+    """
+    usable = [f for f in folds if f[return_key] is not None]
+    losing = sum(1 for f in usable if Fraction(f[return_key]) < 0)
+    selections = {repr(sorted(f["selected"].items())) for f in folds}
+    ordered = all(a[1] < b[0] for a, b in zip(windows, windows[1:]))
+    compounded = None
+    if ordered and usable:
+        value = Fraction(1)
+        for f in usable:
+            value *= 1 + Fraction(f[return_key])
+        compounded = dec(value - 1)
+    return {"folds": len(folds), "foldsWithTestReturn": len(usable), "losingFolds": losing,
+            "losingFoldShare": None if not usable else dec(Fraction(losing, len(usable))),
+            "distinctSelections": len(selections),
+            "compoundedTestNetReturn": compounded,
+            "compounding": "ordered_disjoint_test_windows" if ordered else "not_compounded_overlapping_or_unordered"}

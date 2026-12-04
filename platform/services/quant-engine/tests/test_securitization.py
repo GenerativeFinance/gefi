@@ -134,6 +134,72 @@ class SecuritizationTests(unittest.TestCase):
         self.assertGreater(losses[-1], losses[0])
         self.assertEqual(first["stressInterpretation"], "caller_declared_joint_shock_not_estimated_correlation")
 
+    def test_pro_rata_shares_then_permanent_sequential_lock(self):
+        rng = random.Random(162)
+        for trial in range(60):
+            config = copy.deepcopy(CASES[3]["input"])
+            config.pop("investorPricing")
+            a, b = rng.randint(100, 5000), rng.randint(100, 5000)
+            opening = a + b + rng.randint(0, 2000)
+            balance, periods = opening, []
+            for i in range(6):
+                d = rng.randint(0, balance // 6)
+                s_ = balance - d if i == 5 else rng.randint(0, (balance - d) // 3)
+                periods.append({"date": f"{2028 + i}-01-01", "interestMinor": "0", "scheduledPrincipalMinor": str(s_),
+                                "prepaymentMinor": "0", "defaultMinor": str(d), "recoveries": []})
+                balance -= d + s_
+            config["tranches"][0]["openingBalanceMinor"], config["tranches"][1]["openingBalanceMinor"] = str(a), str(b)
+            config["triggers"][0]["thresholdPpm"] = rng.randint(1, 300_000)
+            config["pool"] = {"kind": "explicit_schedule", "openingBalanceMinor": str(opening), "periods": periods}
+            result = model_securitization(config)
+            locked = False
+            for period in result["periods"]:
+                locked = locked or period["triggerTests"][0]["state"] == "failed"
+                self.assertEqual(period["principalMode"], "sequential" if locked else "pro_rata", trial)
+                ta, tb = period["tranches"]
+                pa, pb = int(ta["principalPaidMinor"]), int(tb["principalPaidMinor"])
+                oa, ob = int(ta["openingBalanceMinor"]), int(tb["openingBalanceMinor"])
+                if period["principalMode"] == "pro_rata" and oa + ob:
+                    paid = pa + pb
+                    self.assertLessEqual(abs(pa * (oa + ob) - paid * oa), oa + ob, trial)
+                elif pb:
+                    self.assertEqual(ta["closingBalanceMinor"], "0", trial)
+                self.assertEqual(period["conservationResidualMinor"], "0")
+
+    def test_cumulative_loss_boundary_and_v1_unchanged(self):
+        config = copy.deepcopy(CASES[3]["input"])
+        config["triggers"][0]["thresholdPpm"] = 150_000  # 150 / 1000 exactly: a loss trigger fails only above
+        result = model_securitization(config)
+        self.assertEqual(result["periods"][1]["triggerTests"][0]["state"], "passed")
+        self.assertEqual(result["periods"][1]["principalMode"], "pro_rata")
+        v1 = copy.deepcopy(CASES[0]["input"])
+        self.assertEqual(model_securitization(v1)["tranches"][0]["realisedYield"]["status"], "unavailable")
+
+    def test_realised_yield_closed_form_outstanding_and_bad_prices(self):
+        config = copy.deepcopy(CASES[3]["input"])
+        config["waterfallVersion"] = "sequential_pay_oc_ic_turbo_v1"
+        config["triggers"] = []
+        config["tranches"] = [{"id": "A", "priority": 1, "openingBalanceMinor": "1000", "couponPpmAnnual": 0}]
+        config["pool"] = {"kind": "explicit_schedule", "openingBalanceMinor": "1000", "periods": [
+            {"date": "2028-01-01", "interestMinor": "0", "scheduledPrincipalMinor": "1000", "prepaymentMinor": "0",
+             "defaultMinor": "0", "recoveries": []}]}
+        config["investorPricing"] = {"settlementDate": "2027-01-01", "purchasePricesMinor": {"A": "900"}}
+        y = model_securitization(config)["tranches"][0]["realisedYield"]
+        self.assertEqual(y["status"], "unique")
+        self.assertAlmostEqual(y["annualRate"], 1 / 9, places=11)  # 1000 / 900 - 1 over 365 days
+        partial = copy.deepcopy(config)
+        partial["pool"]["periods"][0]["scheduledPrincipalMinor"] = "400"
+        y = model_securitization(partial)["tranches"][0]["realisedYield"]
+        self.assertEqual((y["status"], y["reason"]), ("unavailable", "OUTSTANDING_CLAIM_AT_HORIZON"))
+        for mutate in (lambda c: c["investorPricing"]["purchasePricesMinor"].update(Z="1"),
+                       lambda c: c["investorPricing"]["purchasePricesMinor"].update(A="0"),
+                       lambda c: c["investorPricing"].update(settlementDate="2028-01-01"),
+                       lambda c: c["investorPricing"].update(settlementDate="2026-12-31")):
+            bad = copy.deepcopy(config)
+            mutate(bad)
+            with self.assertRaises(NumericalError):
+                model_securitization(bad)
+
 
 if __name__ == "__main__":
     unittest.main()
