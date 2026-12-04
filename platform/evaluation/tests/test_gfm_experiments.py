@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import gfm_experiments as gfm
 
-EXPERIMENTS = ['GF-M19', 'GF-M20', 'GF-M21', 'GF-M22', 'GF-M23', 'GF-M24']
+EXPERIMENTS = gfm.experiments()
 
 
 class GfmExperimentTests(unittest.TestCase):
