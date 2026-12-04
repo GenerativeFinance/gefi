@@ -572,6 +572,9 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
         ${stored.source_revision}, ${stored.native_binary_sha256}, ${stored.driver_sha256}, 7, ${stored.event},
         ${JSON.stringify({ ...(record as object), observationId: "9".repeat(64), observationSequence: 7 })}::jsonb, ${stored.record_digest}, ${user}, now())`;
     await expect(insert({ ...stored.record, costMicros: "1" })).rejects.toMatchObject({ code: "23514" });
+    for (const field of ["costMicros", "gpuUsage", "perAttemptCpuSeconds", "executionIdentitySource"]) {
+      await expect(insert({ ...stored.record, [field]: undefined })).rejects.toMatchObject({ code: "23514" });
+    }
     await expect(insert({ ...stored.record, execution: { ...stored.record.execution, fence: stored.fence + 1 } }, stored.fence + 1)).rejects.toMatchObject({ code: "23503" });
     await expect(admin.begin(async tx => {
       await tx`insert into domain_job_observations

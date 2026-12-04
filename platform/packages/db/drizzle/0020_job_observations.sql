@@ -43,7 +43,8 @@ ALTER TABLE domain_job_attempt_bindings ADD CONSTRAINT domain_job_attempt_bindin
   AND starts_with(id, project_id || ':') AND starts_with(job_id, project_id || ':')
 );
 --> statement-breakpoint
-ALTER TABLE domain_job_observations ADD CONSTRAINT domain_job_observation_shape CHECK (
+-- IS TRUE: a missing JSON key yields NULL, which a plain CHECK would accept.
+ALTER TABLE domain_job_observations ADD CONSTRAINT domain_job_observation_shape CHECK ((
   event IN ('worker_ready', 'native_operation_observed', 'supervisor_shutdown') AND observation_sequence >= 0 AND fence > 0
   AND id ~ '^[a-f0-9]{64}$' AND record_digest ~ '^[a-f0-9]{64}$' AND source_revision ~ '^[a-f0-9]{40}$'
   AND native_binary_sha256 ~ '^[a-f0-9]{64}$' AND driver_sha256 ~ '^[a-f0-9]{64}$'
@@ -58,7 +59,7 @@ ALTER TABLE domain_job_observations ADD CONSTRAINT domain_job_observation_shape 
   -- Unmeasured per-attempt CPU, GPU and cost stay explicitly unavailable.
   AND record->'perAttemptCpuSeconds' = 'null'::jsonb AND record->'costMicros' = 'null'::jsonb
   AND record->'gpuUsage' = 'null'::jsonb
-);
+) IS TRUE);
 --> statement-breakpoint
 CREATE FUNCTION gefi_job_attempt_binding() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
