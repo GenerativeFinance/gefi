@@ -1,0 +1,111 @@
+name: Publish fork Pages preview
+
+on:
+  workflow_run:
+    workflows: [Build fork Pages preview]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  select:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      pulls: ${{ steps.target.outputs.pulls }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 platform/infra/pages/select-target.py
+
+  publish:
+    needs: select
+    if: needs.select.outputs.pulls != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        pr: ${{ fromJSON(needs.select.outputs.pulls) }}
+    concurrency:
+      group: gefi-pages-fork-${{ matrix.pr }}
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+      statuses: write
+    env:
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      MIRROR_BRANCH: pages-fork-pr-${{ matrix.pr }}
+      PREVIEW_URL: https://pages-fork-pr-${{ matrix.pr }}.gefi-pr-previews.pages.dev
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pages-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/gefi-pages-artifact
+          digest-mismatch: error
+      - name: Stage the prebuilt artifact under site/ on an orphan branch
+        id: stage
+        run: python3 platform/infra/pages/stage-fork.py
+      - name: Recheck the open PR and its head after entering the queue
+        id: fresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 platform/infra/pages/select-target.py
+      - name: Push the isolated preview branch
+        id: push
+        if: contains(fromJSON(steps.fresh.outputs.pulls), matrix.pr)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -C "$RUNNER_TEMP/gefi-preview-branch" -c core.hooksPath=/dev/null \
+            -c credential.helper= -c 'credential.https://github.com.helper=!gh auth git-credential' \
+            push --force "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$MIRROR_BRANCH"
+      - name: Verify Cloudflare serves this artifact, the landing page and the dashboard
+        if: steps.push.outcome == 'success'
+        env:
+          MARKER: ${{ steps.stage.outputs.marker }}
+        run: |
+          for attempt in {1..70}; do
+            value="$(curl --silent --fail --max-filesize 128 --max-time 8 "$PREVIEW_URL$MARKER" || true)"
+            if [[ "$value" == "$HEAD_SHA" ]]; then
+              node platform/infra/pages/smoke.mjs "$PREVIEW_URL"
+              exit 0
+            fi
+            sleep 8
+          done
+          echo "::error::Pages did not serve the new preview artifact."
+          exit 1
+      - name: Attach the result to the original pull request head
+        if: always() && (steps.push.outcome == 'success' || failure())
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [[ "$STATE" == success ]]; then
+            target="$PREVIEW_URL"
+            echo "[Landing]($target/) · [Dashboard]($target/home)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            STATE=failure
+            target="$RUN_URL"
+          fi
+          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f state="$STATE" \
+            -f context='Cloudflare Pages / fork preview' -f target_url="$target" \
+            -f description='Landing page and dashboard deployment'
