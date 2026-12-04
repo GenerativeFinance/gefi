@@ -52,13 +52,24 @@ The experiment runner's own digest is in the manifest parameters (`experimentRun
 
 ## Coverage at the integration candidate
 
-At the current candidate the totals are:
+`python ci/run.py financial` at `33f825f` (clean tree, local):
 
-- 92 catalogue models.
-- 41 with an admitted experiment result, all `experiment_passed` on their current (first) attempt.
-- 0 admitted versions.
-- The rest are `reference_studies_only` or `no_admitted_evidence`.
+| Total | Count |
+|---|---|
+| Catalogue models | 92 |
+| `experiment_passed` (current attempt = first attempt) | 41 |
+| `experiment_failed` / `inconclusive` / `blocked` / `not_run` | 0 |
+| `reference_studies_only` | 19 |
+| `no_admitted_evidence` | 32 |
+| Admitted versions | 0 |
+| Shared components (`cashflow-core`) | 1 |
 
-The financial tier recomputes the exact totals and reports them in `summary.json` as `experimentCoverage`.
+`summary.json` reports these totals as `experimentCoverage`, recomputed on every run.
 
-Start with GF-M38 (#113): runway producer `runway-1.0.0`, reference study `runway-2026-12-04`, protocol `GF-M38` `v1`, attempt `GF-M38-attempt-1`, result `GF-M38-result-1`.
+Start with GF-M38 (#113):
+
+- Producer `gefi_quant/runway.py`, version `runway-1.0.0`, manifest `modelVersionId` `runway-1_0_0`.
+- Reference study `runway-2026-12-04`: `passed`.
+- Protocol `GF-M38` `v1`, registered by Session 03, measured by `gfm_s03_venture.py`.
+- Attempt `GF-M38-attempt-1` and result `GF-M38-result-1`: `passed`.
+- Availability `planned`/`unavailable` until Session 01 activates a version.
