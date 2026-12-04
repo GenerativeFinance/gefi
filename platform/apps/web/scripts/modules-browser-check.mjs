@@ -18,20 +18,69 @@ try {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(base + "/marketplace");
     let region = page.getByRole("region", { name: "Connected module demo" });
-    await region
-      .getByRole("searchbox", { name: "Search demo catalogue" })
-      .fill("absent-model");
-    await region
-      .getByRole("heading", { name: "No matching descriptors" })
-      .waitFor();
+    const catalogue = region.getByRole("searchbox", {
+      name: "Search demo catalogue",
+    });
+    const draftAction = region.getByRole("button", {
+      name: "Keep license-use draft",
+    });
+    // Matching query: the selected descriptor is a result and keeps its actions.
+    await catalogue.fill("atlas cash");
+    await region.getByRole("status").filter({ hasText: "1 of 6" }).waitFor();
+    assert.equal(await draftAction.count(), 1);
+    // Zero-result query, repeated: no action is offered for the excluded selection.
+    for (const query of ["absent-model", "no-matching-model-xyz"]) {
+      await catalogue.fill(query);
+      await region
+        .getByRole("heading", { name: "No matching descriptors" })
+        .waitFor();
+      assert.equal(await draftAction.count(), 0);
+      assert.equal(
+        await region
+          .getByRole("link", { name: "Inspect this exact model capability" })
+          .count(),
+        0,
+      );
+      await region
+        .getByRole("region", {
+          name: "Selected descriptor outside these results",
+        })
+        .waitFor();
+    }
     await region
       .getByRole("button", { name: "Clear catalogue search" })
       .click();
+    assert.equal(await catalogue.inputValue(), "");
     assert.equal(
-      await region
-        .getByRole("searchbox", { name: "Search demo catalogue" })
-        .inputValue(),
-      "",
+      await page.evaluate(() => document.activeElement?.getAttribute("type")),
+      "search",
+    );
+    // A class filter that excludes the selection hides its actions; selecting a result opens it.
+    await region.getByLabel("Model class").selectOption("predictive");
+    assert.equal(await draftAction.count(), 0);
+    await region
+      .getByRole("button", { name: /SME 12-month default classifier/ })
+      .click();
+    await region
+      .getByRole("heading", { name: "SME 12-month default classifier v0.5" })
+      .waitFor();
+    assert.equal(await draftAction.count(), 1);
+    // Explicit return restores the original selection as a result.
+    await region.getByLabel("Model class").selectOption("");
+    await region
+      .getByRole("button", { name: /Atlas cash-flow & runway/ })
+      .click();
+    await catalogue.fill("no-matching-model-xyz");
+    await region
+      .getByRole("button", { name: /^Return to Atlas cash-flow & runway/ })
+      .click();
+    assert.equal(await catalogue.inputValue(), "");
+    await region
+      .getByRole("heading", { name: /^Atlas cash-flow & runway v/ })
+      .waitFor();
+    assert.match(
+      await page.evaluate(() => document.activeElement?.textContent ?? ""),
+      /^Atlas cash-flow & runway v/,
     );
     await region
       .getByRole("button", { name: "Keep license-use draft" })
@@ -150,11 +199,35 @@ try {
       .click();
     await page.goto(base + "/learn?guide=runway");
     region = page.getByRole("region", { name: "Connected module demo" });
-    await region
-      .getByRole("searchbox", { name: "Search task guides" })
-      .fill("no-guide");
+    const guideSearch = region.getByRole("searchbox", {
+      name: "Search task guides",
+    });
+    const demoStep = region.getByRole("link", {
+      name: "Open the supported demo step",
+    });
+    await guideSearch.fill("no-guide");
     await region.getByRole("heading", { name: "No matching guides" }).waitFor();
+    assert.equal(await demoStep.count(), 0);
+    assert.equal(
+      await region.getByRole("button", { name: "Mark read in this session" }).count(),
+      0,
+    );
+    // A non-empty search that excludes the open guide also withholds its actions.
+    await guideSearch.fill("metadata");
+    await region
+      .getByRole("region", { name: "Open guide outside these results" })
+      .waitFor();
+    assert.equal(await demoStep.count(), 0);
+    await region
+      .getByRole("button", { name: "Return to Calculate and inspect a runway demo" })
+      .click();
+    assert.equal(await guideSearch.inputValue(), "");
+    await guideSearch.fill("no-guide");
     await region.getByRole("button", { name: "Clear guide search" }).click();
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.getAttribute("type")),
+      "search",
+    );
     await region
       .getByRole("link", { name: "Open the supported demo step" })
       .click();
