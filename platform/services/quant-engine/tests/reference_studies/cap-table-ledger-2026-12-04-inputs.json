@@ -1,0 +1,602 @@
+{
+  "profile": "cap-table-ledger-2026-12-04",
+  "module": "cap_table_ledger",
+  "entry": "preview_events",
+  "cases": [
+    {
+      "id": "exercise_then_round",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 7,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "proposedEvents": [
+          {
+            "id": "e3",
+            "date": "2026-04-15",
+            "type": "round",
+            "payload": {
+              "investor": "vc",
+              "preMoneyMinor": "12000",
+              "investmentMinor": "3000",
+              "poolTopupShares": "0",
+              "poolTiming": "post_money",
+              "pricingBasis": "known_fully_diluted_including_unallocated"
+            }
+          },
+          {
+            "id": "e2",
+            "date": "2026-04-10",
+            "type": "exercise",
+            "payload": {
+              "awardId": "opt1",
+              "shares": "50"
+            }
+          }
+        ],
+        "asOfDate": "2026-04-30",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "status",
+          "expected": "preview_not_committed"
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed_provisional"
+        },
+        {
+          "path": "eventsToApply.0.id",
+          "expected": "e2"
+        },
+        {
+          "path": "holders.2.holder",
+          "expected": "founder"
+        },
+        {
+          "path": "holders.2.outstandingOwnership.delta",
+          "expected": {
+            "numerator": "-7",
+            "denominator": "30"
+          }
+        },
+        {
+          "path": "holders.2.knownFullyDilutedOwnership.delta",
+          "expected": {
+            "numerator": "-3",
+            "denominator": "20"
+          }
+        },
+        {
+          "path": "holders.3.outstandingOwnership.after",
+          "expected": {
+            "numerator": "2",
+            "denominator": "9"
+          }
+        },
+        {
+          "path": "unallocatedPoolOwnership.delta",
+          "expected": {
+            "numerator": "-1",
+            "denominator": "60"
+          }
+        },
+        {
+          "path": "holders.1.optionExerciseCostMinor.delta",
+          "expected": "-500"
+        },
+        {
+          "path": "totals.cashRaisedAndExerciseMinor.delta",
+          "expected": "3500"
+        },
+        {
+          "path": "totals.knownFullyDilutedShares.after",
+          "expected": "1500"
+        }
+      ],
+      "reference": "exercise 50 at 10 (+500); round price 12000/1200 = 10 -> vc 300; founder 900/1350-900/1000 = -7/30, 900/1500-900/1200 = -3/20; vc 300/1350 = 2/9; pool 100/1500-100/1200 = -1/60; emp cost 1000->500."
+    },
+    {
+      "id": "already_applied_only",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 7,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "proposedEvents": [
+          {
+            "id": "e1",
+            "date": "2026-02-01",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "alice",
+              "shares": "100"
+            }
+          }
+        ],
+        "asOfDate": "2026-04-30",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "no_new_events"
+        },
+        {
+          "path": "skippedEvents.0.status",
+          "expected": "already_applied"
+        },
+        {
+          "path": "totals.outstandingShares.delta",
+          "expected": "0"
+        },
+        {
+          "path": "holders.0.outstandingOwnership.delta",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "e1 is identical to approved history, so nothing is applied and every delta is 0."
+    },
+    {
+      "id": "issuance_as_round",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 7,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "proposedEvents": [
+          {
+            "id": "conv1",
+            "date": "2026-04-01",
+            "type": "round",
+            "payload": {
+              "investor": "safe1",
+              "preMoneyMinor": "30000",
+              "investmentMinor": "3000",
+              "poolTopupShares": "0",
+              "poolTiming": "post_money",
+              "pricingBasis": "known_fully_diluted_including_unallocated"
+            }
+          }
+        ],
+        "asOfDate": "2026-04-30",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "holders.3.holder",
+          "expected": "safe1"
+        },
+        {
+          "path": "holders.3.outstandingShares.after",
+          "expected": "120"
+        },
+        {
+          "path": "holders.3.knownFullyDilutedOwnership.after",
+          "expected": {
+            "numerator": "1",
+            "denominator": "11"
+          }
+        },
+        {
+          "path": "totals.cashRaisedAndExerciseMinor.delta",
+          "expected": "3000"
+        }
+      ],
+      "reference": "issue 120 at 25: preMoney 25*1200 = 30000, investment 120*25 = 3000 -> 120 shares, 120/1320 = 1/11."
+    },
+    {
+      "id": "conflicting_transfers",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 7,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "proposedEvents": [
+          {
+            "id": "t1",
+            "date": "2026-04-02",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "bob",
+              "shares": "600"
+            }
+          },
+          {
+            "id": "t2",
+            "date": "2026-04-02",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "carol",
+              "shares": "600"
+            }
+          }
+        ],
+        "asOfDate": "2026-04-30",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "rejected_slice1_validation"
+        },
+        {
+          "path": "rejection.code",
+          "expected": "INSUFFICIENT_SHARES"
+        },
+        {
+          "path": "rejection.field",
+          "expected": "founder"
+        },
+        {
+          "path": "totals",
+          "expected": null
+        }
+      ],
+      "reference": "founder 900 - 600 = 300 < 600 for the second transfer -> slice-1 rejection, no deltas."
+    },
+    {
+      "id": "event_id_conflict",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 7,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "proposedEvents": [
+          {
+            "id": "e1",
+            "date": "2026-02-01",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "alice",
+              "shares": "101"
+            }
+          }
+        ],
+        "asOfDate": "2026-04-30",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "EVENT_ID_CONFLICT"
+        },
+        {
+          "path": "field",
+          "expected": "e1"
+        }
+      ],
+      "reference": "id e1 reused with 101 instead of the approved 100 shares."
+    },
+    {
+      "id": "invalid_ledger_version",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": "7",
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "proposedEvents": [
+          {
+            "id": "e2",
+            "date": "2026-04-10",
+            "type": "exercise",
+            "payload": {
+              "awardId": "opt1",
+              "shares": "50"
+            }
+          }
+        ],
+        "asOfDate": "2026-04-30",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INVALID_INTEGER"
+        },
+        {
+          "path": "field",
+          "expected": "ledger.version"
+        }
+      ],
+      "reference": "ledger version must be a JSON integer, not the string \"7\"."
+    },
+    {
+      "id": "proof_required_blocked",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 7,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "proposedEvents": [
+          {
+            "id": "e2",
+            "date": "2026-04-10",
+            "type": "exercise",
+            "payload": {
+              "awardId": "opt1",
+              "shares": "50"
+            }
+          }
+        ],
+        "asOfDate": "2026-04-30",
+        "requestedAssurance": "proof_required"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        },
+        {
+          "path": "experimentStatus",
+          "expected": "not_run"
+        }
+      ],
+      "reference": "complete-workload proof is unsupported, so proof_required blocks."
+    }
+  ]
+}
