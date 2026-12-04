@@ -1,4 +1,4 @@
-import type { Hono } from "hono";
+import type { Context, Hono } from "hono";
 import type { Repository } from "@gefi/db";
 import { Id } from "@gefi/schemas/domain/common";
 import { validateRegistry } from "@gefi/schemas/domain/models";
@@ -8,8 +8,11 @@ import type { AppEnv } from "./index.js";
 import { resolveProjectGrants } from "./project-admission.js";
 import { createRegistryModelVersions } from "./registry-model-versions.js";
 import { cashRunService, type CashRunOptions } from "./cash-runs.js";
+import { AccessError } from "./authorization.js";
+import { ActivationRejected, createModelActivations } from "./model-activations.js";
 
 const catalogueDefinitions = validateRegistry(catalogue);
+const resolveDefinition = (id: string) => catalogueDefinitions.find(item => item.id === id);
 
 export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Repository, cash?: CashRunOptions) {
   app.get("/v1/projects/:projectId/model-registry/:view?", async c => {
@@ -24,26 +27,35 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
     const scope = { tenantId: principal.organizationId, projectId };
     const registry = createRegistryModelVersions(repository, principal, {
       resolveGrants: resolveProjectGrants,
-      resolveDefinition: id => catalogueDefinitions.find(item => item.id === id),
+      resolveDefinition,
       // Catalogue experiments stay subject to a separate full-model approval.
       approveImplementation: () => false,
     });
+    const activations = createModelActivations(repository, principal, { resolveGrants: resolveProjectGrants, resolveDefinition });
     try {
       if (!view) {
         const versions = await registry.versions(scope, definitionId);
+        const active = await activations.project(scope);
+        // Catalogue availability is shared and unchanged; project availability comes only from active activations.
         return c.json({ definitions: catalogueDefinitions.filter(item => definitionId === undefined || item.id === definitionId)
-          .map(({ id, slug, experimentId, name, availability }) => ({ id, slug, experimentId, name, availability })), versions });
+          .map(({ id, slug, experimentId, name, availability }) => {
+            const capabilities = [...new Set(active.filter(item => item.definitionId === id).map(item => item.capability))].sort();
+            return { id, slug, experimentId, name, availability,
+              projectAvailability: capabilities.length ? "implemented" : availability, activeCapabilities: capabilities };
+          }), versions, activations: active });
       }
       const model = await registry.inspect(scope, view);
       if (capability) {
         if (!definitionId) return c.json({ error: "invalid_model_registry_identity" }, 400);
-        return c.json(await registry.capability(scope, definitionId, view, capability));
+        const resolved = await activations.inspect(scope, view, { definitionId, capability });
+        return c.json(resolved.capability);
       }
+      const { activations: modelActivations } = await activations.inspect(scope, view);
       const service = cash && cashRunService(repository, principal.organizationId, cash);
       const component = service && model.source && model.evidenceStatus === "bound" &&
         model.source.sourceRevision === cash!.producer.sourceRevision && model.source.sourceDigest === cash!.producer.engineDigest &&
         (await service.discover(principal, projectId)).contexts.some(context => context.registryVersionId === view);
-      return c.json({ ...model, exactCash: component ? { status: "available", profile: "deterministic_calendar_cash" } :
+      return c.json({ ...model, activations: modelActivations, exactCash: component ? { status: "available", profile: "deterministic_calendar_cash" } :
         { status: "blocked", reason: model.source ? "cash_context_unavailable" : "accepted_implementation_evidence_unavailable" } });
     } catch (error) {
       if (error instanceof Error && error.message === "not_found") return c.json({ error: "not_found" }, 404);
@@ -51,4 +63,35 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
       return c.json({ error: "model_registry_integrity_unavailable" }, 503);
     }
   });
+
+  const activationRoute = (handler: (input: {
+    scope: { tenantId: string; projectId: string }; versionId: string; activationId?: string; key: string; body: unknown;
+    service: ReturnType<typeof createModelActivations>;
+  }) => Promise<unknown>, status: 200 | 201) => async (c: Context<AppEnv>) => {
+    const principal = c.get("principal");
+    if (!principal || repository.kind !== "postgres") return c.json({ error: "model_registry_unavailable" }, 503);
+    const parsed = z.object({ projectId: Id, versionId: Id, activationId: z.uuid().optional() }).safeParse(c.req.param());
+    if (!parsed.success) return c.json({ error: "invalid_model_registry_identity" }, 400);
+    c.header("Cache-Control", "private, no-store");
+    const body = await c.req.json().catch(() => undefined);
+    const service = createModelActivations(repository, principal, { resolveGrants: resolveProjectGrants, resolveDefinition });
+    try {
+      return c.json(await handler({ scope: { tenantId: principal.organizationId, projectId: parsed.data.projectId },
+        versionId: parsed.data.versionId, activationId: parsed.data.activationId, key: c.req.header("Idempotency-Key") ?? "", body, service }), status);
+    } catch (error) {
+      if (error instanceof AccessError) return c.json({ error: error.message }, error.status as 403);
+      if (error instanceof ActivationRejected) return c.json({ error: error.message, reason: error.reason }, 409);
+      if (error instanceof z.ZodError) return c.json({ error: "invalid_model_activation" }, 400);
+      if (error instanceof Error) {
+        if (error.message === "not_found") return c.json({ error: "not_found" }, 404);
+        if (error.message === "idempotency_key_required") return c.json({ error: error.message }, 400);
+        if (["idempotency_conflict", "activation_exists"].includes(error.message)) return c.json({ error: error.message }, 409);
+      }
+      return c.json({ error: "model_registry_integrity_unavailable" }, 503);
+    }
+  };
+  app.post("/v1/projects/:projectId/model-registry/:versionId/activations", activationRoute(
+    ({ service, scope, versionId, key, body }) => service.activate(scope, versionId, key, body), 201));
+  app.post("/v1/projects/:projectId/model-registry/:versionId/activations/:activationId/revocations", activationRoute(
+    ({ service, scope, versionId, activationId, body }) => service.revoke(scope, versionId, activationId!, body), 200));
 }
