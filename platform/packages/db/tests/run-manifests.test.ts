@@ -261,12 +261,22 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
       capabilities: ["deterministic"], acceptedEvidenceIds: [history[1].id],
     };
     await expect(repository.append(scope, { ...model, engine: { ...artifact, sha256: "a".repeat(64) } })).rejects.toThrow("model_version_evidence_unavailable");
+    await expect(repository.append(scope, { ...model, environment: { ...artifact, sha256: "a".repeat(64) } }))
+      .rejects.toThrow("model_version_evidence_unavailable");
+    const sourceRestricted = createRegistryModelVersions(primary, principal, {
+      ...registryServices, approveSource: (_scope, _version, source) => source.sourceRevision === "e".repeat(40),
+    });
+    await expect(sourceRestricted.append(scope, model)).rejects.toThrow("model_version_source_not_approved");
     await expect(repository.append(scope, { ...model, acceptedEvidenceIds: [history[0].id] })).rejects.toThrow("model_version_evidence_unavailable");
     await expect(repository.append(otherScope, model)).rejects.toThrow("model_version_evidence_unavailable");
     const race = await Promise.allSettled([repository.append(scope, model), peer.append(scope, model)]);
     expect(race.filter(item => item.status === "fulfilled")).toHaveLength(1);
     expect(race.filter(item => item.status === "rejected")).toHaveLength(1);
     await expect(peer.get(scope, model.id)).resolves.toEqual(model);
+    await expect(peer.inspect(scope, model.id)).resolves.toMatchObject({ evidenceStatus: "bound",
+      source: { sourceRevision: baseBody.sourceRevision, environmentDigest: baseBody.environmentDigest } });
+    await expect(sourceRestricted.capability(scope, definition.id, model.id, "deterministic"))
+      .resolves.toMatchObject({ status: "blocked", reason: "accepted_implementation_evidence_unavailable" });
     await expect(peer.capability(scope, definition.id, model.id, "deterministic")).resolves.toMatchObject({ status: "available" });
     await expect(peer.capability(scope, definition.id, model.id, "genuine_proof")).resolves.toMatchObject({ status: "blocked" });
     const pending = createRegistryModelVersions(primary, principal, { ...registryServices, approveImplementation: () => false });

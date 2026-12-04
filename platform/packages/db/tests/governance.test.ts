@@ -5,6 +5,9 @@ import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import { postgresRepository } from '../src/repository';
+import { buildManifest } from "../../schemas/src/domain/manifests.js";
+import { digest } from "../../schemas/src/domain/common.js";
+import { createDurableGovernanceAdapter } from "../../../apps/api/src/governance-evidence.js";
 import { createApp } from '../../../apps/api/src/index';
 import type { GovernanceObservation, GovernanceAdapter } from '../../../apps/api/src/governance';
 import type { ApiSecurity } from '../../../apps/api/src/authorization';
@@ -176,6 +179,112 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
     it('rejects a release inserted without required independent decisions in PostgreSQL', async () => {
         const r = await review();
         await expect(db`insert into release_authorizations(organization_id,review_id,idempotency_key,input_hash,action,environment,status,reason,artifact_digest,monitoring_policy_digest,authorized_by) values(${org},${r.id},'unreviewed-sql',${sha('unreviewed')},'promote','research','authorized','Bypass attempt',${sha(JSON.stringify({synthetic:'fixture artifact bytes'}))},${observation.monitoringPolicyDigest},${users[2]})`).rejects.toMatchObject({code:'23514'});
+    });
+
+    it('binds reviews to current authorized durable receipts, dataset rights and independent assurance', async () => {
+        const scope = { tenantId: org, projectId: 'research' };
+        const artifactContent = JSON.stringify({ synthetic: 'fixture artifact bytes' });
+        const proofId = randomUUID();
+        const proofContent = '{"fixture":"independent proof receipt"}';
+        const engine = { id: 'engine', sha256: sha('engine'), mediaType: 'application/octet-stream', bytes: 6 };
+        const environment = { id: 'environment', sha256: sha('environment'), mediaType: 'application/json', bytes: 11 };
+        const datasets = [{ datasetId: 'dataset', snapshotId: 'snapshot', snapshotDigest: sha('snapshot'),
+            schemaDigest: sha('schema'), policyDigest: sha('rights') }];
+        const parameters = { modelId: model, modelVersion: 1 };
+        const source = 'a'.repeat(40);
+        const manifest = await buildManifest({ schemaVersion: 'gefi.domain.v1', scope, modelDefinitionId: 'runway',
+            modelVersionId: 'admitted-v1', sourceRevision: source, sourceDigest: engine.sha256,
+            engine, environmentDigest: environment.sha256, parameters, datasets, transforms: [], numericalSemanticsId: 'fixture',
+            policies: [sha('rules')], requestedAssurance: 'genuine_proof', ceilings: {
+                cpuSeconds: 1, memoryBytes: 1024, wallSeconds: 2, artifactBytes: 4096, gpuCount: 0, spendingMicros: '0',
+            },
+        });
+        const now = new Date(), stamp = now.toISOString();
+        const common = { organizationId: org, projectId: scope.projectId, manifestId: manifest.manifestId, createdAt: now };
+        const plan = { schemaVersion: 'gefi.domain.v1', id: 'evaluation', version: 'v1', scope, manifestId: manifest.manifestId,
+            criteria: [{ id: 'criterion', metricId: 'reconciled', unit: 'boolean', operator: 'eq', threshold: 1, description: 'Reconciliation' }],
+            requiredArtifactRoles: ['evaluation'], requiredSuite: false };
+        const qualification = await digest('criteria', plan.criteria);
+        const configuration = await digest('configuration', parameters);
+        await repo.transaction(org, async state => {
+            state.artifacts.push({ id: proofId, organizationId: org, modelId: model, modelVersion: 1, kind: 'export',
+                content: proofContent, sha256: sha(proofContent), createdBy: users[0], mediaType: 'application/json', createdAt: now });
+            state.runManifests.push({ organizationId: org, projectId: scope.projectId, createdAt: now, id: manifest.manifestId, manifest });
+            const resultAttempt = { id: 'attempt', runId: 'review-run', manifestId: manifest.manifestId, parentAttemptId: null, createdAt: stamp };
+            state.runAttempts.push({ ...common, id: 'research:attempt', parentAttemptId: null, runId: 'review-run', attempt: resultAttempt });
+            for (const [id, artifactKey, content] of [['evaluation-receipt', artifact, artifactContent], ['proof-receipt', proofId, proofContent]]) {
+                const receipt = { id, scope, runId: 'review-run', attemptId: 'attempt', manifestId: manifest.manifestId, modelVersionId: 'admitted-v1',
+                    artifact: { id: artifactKey, sha256: sha(content), mediaType: 'application/json', bytes: Buffer.byteLength(content) }, createdAt: stamp };
+                state.runOutputs.push({ ...common, id: 'research:' + id, runId: 'review-run', attemptId: 'research:attempt', receipt });
+            }
+            state.experimentPlans.push({ ...common, id: 'research:evaluation:v1', plan });
+            state.experimentResults.push({ ...common, id: 'research:result', planId: 'research:evaluation:v1',
+                attemptId: 'research:attempt', runId: 'review-run',
+                result: { schemaVersion: 'gefi.domain.v1', id: 'result', experimentId: plan.id, experimentVersion: plan.version, scope,
+                    wire: { schemaVersion: 'gefi.contracts.v1', runId: 'review-run', status: 'passed', sourceRevision: source },
+                    manifestId: manifest.manifestId, attemptId: 'attempt', parentAttemptId: null, environmentDigest: environment.sha256,
+                    configurationDigest: configuration, criteriaDigest: qualification, dataVersions: ['snapshot'],
+                    metrics: [{ id: 'reconciled', value: 1, unit: 'boolean', interval: null, denominator: null }],
+                    artifacts: [{ role: 'evaluation', receiptId: 'evaluation-receipt' }], suite: null,
+                    processExitCode: 0, startedAt: stamp, completedAt: stamp, limitations: ['Test evidence only'],
+                    states: { computation: 'passed', proof: 'not_run', privacy: 'not_run', review: 'unreviewed' },
+                },
+            });
+            state.registryModelVersions.push({ organizationId: org, projectId: scope.projectId, createdAt: now, id: 'research:admitted-v1', definitionId: 'runway', versionTag: 'v1',
+                body: { schemaVersion: 'gefi.domain.v1', id: 'admitted-v1', definitionId: 'runway', version: 'v1', engine,
+                    environment, configuration: { id: 'config', sha256: configuration, mediaType: 'application/json', bytes: 3 },
+                    capabilities: ['deterministic'], acceptedEvidenceIds: ['result'] },
+            });
+        });
+        let datasetAccess = true;
+        let proof: 'full_workload' | 'numeric_statement_only' = 'numeric_statement_only';
+        let experimentId = 'evaluation';
+        let proofStatus: 'passed' | 'failed' = 'passed';
+        const connected = createDurableGovernanceAdapter({
+            currentPolicy: (_state, actor) => datasetAccess && users.slice(0, 3).some(id => id === actor.userId) ?
+                { scope, manifestId: manifest.manifestId, datasets, experimentId, experimentVersion: 'v1',
+                    policyDigest: sha('policy'), monitoringPolicyDigest: sha('monitor'), environments: ['research'] } : undefined,
+            acceptedProof: () => ({ workload: proof, receiptId: 'proof-receipt', status: proofStatus }),
+        });
+        const instance = createApp(repo, org, security, undefined, connected);
+        async function submit() {
+            const response = await request(0, '/governance/reviews', 'POST', { modelId: model, artifactId: artifact,
+                intendedUse: 'Policy-bound research', reviewerIds: [users[1]], reason: 'Review evidence' }, 'fixture', instance);
+            expect(response.status).toBe(201);
+            return (await response.json()).review;
+        }
+        async function detail(id: string) {
+            return (await request(1, `/governance/reviews/${id}`, 'GET', undefined, 'fixture', instance)).json();
+        }
+        const approve = (id: string) => request(1, `/governance/reviews/${id}/decisions`, 'POST',
+            { decision: 'approve', reason: 'Read scoped bytes' }, 'fixture', instance);
+
+        const numeric = await submit();
+        expect((await detail(numeric.id)).observation).toMatchObject({ proof: { status: 'blocked' }, evaluation: { status: 'passed' } });
+        expect((await approve(numeric.id)).status).toBe(503);
+        proof = 'full_workload';
+        proofStatus = 'failed';
+        const failed = await submit();
+        expect((await detail(failed.id)).observation.proof.status).toBe('failed');
+        proofStatus = 'passed';
+        experimentId = 'other-experiment';
+        const noEvaluation = await submit();
+        expect((await detail(noEvaluation.id)).observation).toMatchObject({ proof: { status: 'passed' }, evaluation: { status: 'not_run' } });
+        expect((await approve(noEvaluation.id)).status).toBe(503);
+        experimentId = 'evaluation';
+        const good = await submit();
+        expect((await approve(good.id)).status).toBe(200);
+        const authorized = await request(2, '/governance/releases', 'POST', release(good.id), 'durable-evidence-release', instance);
+        expect(authorized.status).toBe(202);
+        expect(await authorized.json()).toMatchObject({ executionState: 'not_executed' });
+        experimentId = 'other-experiment';
+        expect((await detail(good.id)).effectiveStatus).toBe('stale');
+        datasetAccess = false;
+        for (const suffix of ['', `/artifacts/${artifact}`]) {
+            expect((await request(1, `/governance/reviews/${good.id}${suffix}`, 'GET', undefined, 'fixture', instance)).status).toBe(403);
+        }
+        const recorded = await db`select kind from governance_events where review_id=${good.id} and kind='decision.recorded'`;
+        expect(recorded).toHaveLength(1);
     });
     it('enforces immutable decision/release history in PostgreSQL', async () => {
         await expect(db `update governance_events set reason='rewrite'`).rejects.toMatchObject({ code: '23514' });

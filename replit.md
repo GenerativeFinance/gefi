@@ -1,7 +1,9 @@
-# GeFi.io — agent project notes
+# Archived GeFi Jekyll and Replit project notes
 
-This file is the canonical agent-facing context for the GeFi.io project.
-Keep it short, opinionated, and current.
+These notes describe the historical Jekyll implementation. For current website deployment,
+use the [Cloudflare Pages operations guide](platform/infra/pages/README.md). For product
+development, use the [canonical platform README](platform/README.md). The hosting and
+deployment commands recorded below are historical.
 
 ## What this repo is
 

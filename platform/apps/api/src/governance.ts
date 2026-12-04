@@ -8,15 +8,16 @@ import { canonical } from './contributions.js';
 const hash = (v: unknown) => createHash('sha256').update(canonical(v)).digest('hex');
 const digest = z.string().regex(/^[0-9a-f]{64}$/), reason = z.string().trim().min(1).max(2048);
 const evidence = z.object({ status: z.enum(['passed', 'failed', 'blocked', 'not_run', 'inconclusive']), artifactDigest: digest.nullable() }).strict();
-const observationSchema = z.object({ supported: z.boolean(), manifestDigest: digest.nullable(), datasetDigests: z.array(digest).max(64), policyDigest: digest, proof: evidence, evaluation: evidence, monitoringPolicyDigest: digest, allowedEnvironments: z.array(z.enum(['research', 'paper'])).max(2) }).strict();
+const observationSchema = z.object({ supported: z.boolean(), manifestDigest: digest.nullable(), datasetDigests: z.array(digest).max(64), policyDigest: digest, proof: evidence, evaluation: evidence, monitoringPolicyDigest: digest, allowedEnvironments: z.array(z.enum(['research', 'paper'])).max(2), evidenceIdentity: digest.optional() }).strict();
 /** Internal adapter only. Session 02 remains authority for #72/#73 wire contracts. */
 export type GovernanceObservation = z.infer<typeof observationSchema>;
+export type GovernanceSubject = {
+    modelId: string;
+    artifactId: string;
+    intendedUse: string;
+};
 export interface GovernanceAdapter {
-    inspect(state: MemoryStore, subject: {
-        modelId: string;
-        artifactId: string;
-        intendedUse: string;
-    }): GovernanceObservation;
+    inspect(state: MemoryStore, subject: GovernanceSubject, actor: Principal): GovernanceObservation;
 }
 const unavailable: GovernanceAdapter = { inspect: () => ({ supported: false, manifestDigest: null, datasetDigests: [], policyDigest: hash('unconfigured'), proof: { status: 'blocked', artifactDigest: null }, evaluation: { status: 'blocked', artifactDigest: null }, monitoringPolicyDigest: hash('unconfigured'), allowedEnvironments: [] }) };
 const createSchema = z.object({ modelId: z.string().uuid(), artifactId: z.string().uuid(), intendedUse: z.string().trim().min(1).max(256), reviewerIds: z.array(z.string().uuid()).min(1).max(10), reason }).strict();
@@ -47,25 +48,22 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         state.auditEvents.push({ id: randomUUID(), organizationId: review.organizationId, actorId: actor.userId, kind: `governance.${kind}`, subjectType: 'governance_review', subjectId: review.id, payload: { eventId: row.id }, createdAt: row.createdAt });
         return row;
     };
-    function scope(state: MemoryStore, subject: {
-        modelId: string;
-        artifactId: string;
-        intendedUse: string;
-    }) {
+    function scope(state: MemoryStore, subject: GovernanceSubject, actor: Principal) {
         const model = state.models.find(m => m.id === subject.modelId), artifact = state.artifacts.find(a => a.id === subject.artifactId && a.modelId === subject.modelId);
         if (!model || !artifact)
             throw new AccessError(403, 'owned_artifact_required');
         let observation: GovernanceObservation;
         try {
-            observation = observationSchema.parse(adapter.inspect(state, subject));
+            observation = observationSchema.parse(adapter.inspect(state, subject, actor));
         }
-        catch {
+        catch (error) {
+            if (error instanceof AccessError) throw error;
             throw new AccessError(503, 'evidence_adapter_unavailable');
         }
         return { modelId: subject.modelId, artifactId: subject.artifactId, intendedUse: subject.intendedUse, modelVersion: model.version, artifactModelVersion: artifact.modelVersion, artifactDigest: artifact.sha256, observation };
     }
-    function assess(state: MemoryStore, review: GovernanceReview) {
-        const current = scope(state, { modelId: review.modelId, artifactId: review.artifactId, intendedUse: String(review.scope.intendedUse) });
+    function assess(state: MemoryStore, review: GovernanceReview, actor: Principal) {
+        const current = scope(state, { modelId: review.modelId, artifactId: review.artifactId, intendedUse: String(review.scope.intendedUse) }, actor);
         const events = state.governanceEvents.filter(e => e.reviewId === review.id);
         const stale = hash(current) !== review.scopeHash || current.artifactModelVersion !== current.modelVersion;
         const blocked = !current.observation.supported || !current.observation.manifestDigest || [current.observation.proof, current.observation.evaluation].some(e => e.status !== 'passed' || !e.artifactDigest);
@@ -92,17 +90,17 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         const input = createSchema.parse(await c.req.json());
         if (new Set(input.reviewerIds).size !== input.reviewerIds.length || input.reviewerIds.includes(actor.userId) || input.reviewerIds.some(id => !state.users.some(u => u.id === id && !u.disabledAt) || !state.memberships.some(m => m.userId === id && m.organizationId === actor.organizationId && canReview({ role: m.role } as Principal))))
             throw new AccessError(403, 'independent_current_reviewers_required');
-        const binding = scope(state, input);
+        const binding = scope(state, input, actor);
         if (binding.modelVersion !== binding.artifactModelVersion)
             return { body: { error: 'stale_artifact' }, status: 409 };
         const row: GovernanceReview = { id: randomUUID(), organizationId: actor.organizationId, modelId: input.modelId, artifactId: input.artifactId, scopeHash: hash(binding), scope: binding, requestedBy: actor.userId, reviewerIds: input.reviewerIds, reason: input.reason, createdAt: new Date() };
         state.governanceReviews.push(row);
         event(state, row, actor, 'review.requested', input.reason);
-        return { body: { review: row, effectiveStatus: assess(state, row).status }, status: 201 };
+        return { body: { review: row, effectiveStatus: assess(state, row, actor).status }, status: 201 };
     }));
     app.get('/v1/governance/reviews/:id', c => run(c, async (state, actor) => {
-        const review = find(state, c.req.param('id')!, actor), assessment = assess(state, review);
-        return { body: { review, effectiveStatus: assessment.status, events: assessment.events, openFindings: assessment.unresolved, releases: state.releaseAuthorizations.filter(r => r.reviewId === review.id).map(r => ({ ...r, currentlyEffective: r.status === 'authorized' && assessment.status === 'approved', executionState: 'not_executed' })) }, status: 200 };
+        const review = find(state, c.req.param('id')!, actor), assessment = assess(state, review, actor);
+        return { body: { review, effectiveStatus: assessment.status, observation: assessment.current.observation, events: assessment.events, openFindings: assessment.unresolved, releases: state.releaseAuthorizations.filter(r => r.reviewId === review.id).map(r => ({ ...r, currentlyEffective: r.status === 'authorized' && assessment.status === 'approved', executionState: 'not_executed' })) }, status: 200 };
     }));
     app.get('/v1/governance/reviews/:id/artifacts/:artifactId', async (c) => {
         try {
@@ -111,6 +109,11 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
                 const artifact = state.artifacts.find(a => a.id === c.req.param('artifactId') && a.id === review.artifactId);
                 if (!artifact || actor.role === 'support')
                     throw new AccessError(403, 'review_artifact_scope_required');
+                const current = scope(state, { modelId: review.modelId, artifactId: review.artifactId, intendedUse: String(review.scope.intendedUse) }, actor);
+                if (!current.observation.supported) throw new AccessError(403, 'review_artifact_scope_required');
+                if (createHash('sha256').update(artifact.content).digest('hex') !== artifact.sha256) {
+                    throw new AccessError(503, 'review_artifact_integrity_failed');
+                }
                 return c.body(artifact.content, 200, { 'Content-Type': artifact.mediaType, 'X-Content-SHA256': artifact.sha256, 'Cache-Control': 'private, no-store' });
             });
         }
@@ -124,7 +127,7 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         const review = find(state, c.req.param('id')!, actor), input = decisionSchema.parse(await c.req.json());
         if (actor.userId === review.requestedBy || !review.reviewerIds.includes(actor.userId) || !canReview(actor))
             throw new AccessError(403, 'assigned_independent_reviewer_required');
-        const assessment = assess(state, review), prior = assessment.events.find(e => e.kind === 'decision.recorded' && e.actorId === actor.userId);
+        const assessment = assess(state, review, actor), prior = assessment.events.find(e => e.kind === 'decision.recorded' && e.actorId === actor.userId);
         if (prior)
             return { body: prior.payload.decision === input.decision ? { decision: prior, effectiveStatus: assessment.status } : { error: 'immutable_decision' }, status: prior.payload.decision === input.decision ? 200 : 409 };
         if (input.decision === 'approve' && ['blocked', 'stale', 'findings_open', 'rejected'].includes(assessment.status)) {
@@ -132,7 +135,7 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
             return { body: { error: `review_${assessment.status}`, eventId: blocked.id }, status: assessment.status === 'blocked' ? 503 : 409 };
         }
         const recorded = event(state, review, actor, 'decision.recorded', input.reason, { decision: input.decision, scopeHash: review.scopeHash });
-        return { body: { decision: recorded, effectiveStatus: assess(state, review).status }, status: 200 };
+        return { body: { decision: recorded, effectiveStatus: assess(state, review, actor).status }, status: 200 };
     }));
     app.post('/v1/governance/reviews/:id/findings', c => run(c, async (state, actor) => {
         const review = find(state, c.req.param('id')!, actor), input = findingSchema.parse(await c.req.json());
@@ -156,15 +159,15 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         const input = releaseSchema.parse(await c.req.json()), review = find(state, input.reviewId, actor), key = c.req.header('Idempotency-Key');
         if (!key || !/^[A-Za-z0-9:_-]{1,128}$/.test(key))
             return { body: { error: 'idempotency_key_required' }, status: 400 };
-        const identity = hash(input), assessment = assess(state, review), previous = state.releaseAuthorizations.find(r => r.idempotencyKey === key);
+        if (actor.userId === review.requestedBy || review.reviewerIds.includes(actor.userId))
+            throw new AccessError(403, 'independent_release_authorizer_required');
+        const identity = hash(input), assessment = assess(state, review, actor), previous = state.releaseAuthorizations.find(r => r.idempotencyKey === key);
         if (previous) {
             if (previous.inputHash !== identity)
                 return { body: { error: 'idempotency_conflict' }, status: 409 };
             return { body: { authorization: previous, currentlyEffective: previous.status === 'authorized' && assessment.status === 'approved', executionState: 'not_executed' }, status: previous.status === 'blocked' ? 503 : assessment.status === 'approved' ? 202 : 409 };
         }
-        if (actor.userId === review.requestedBy || review.reviewerIds.includes(actor.userId))
-            throw new AccessError(403, 'independent_release_authorizer_required');
-        const target = input.targetId && state.releaseAuthorizations.find(r => r.id === input.targetId && r.status === 'authorized' && r.artifactDigest === assessment.current.artifactDigest);
+        const target = input.targetId && state.releaseAuthorizations.find(r => r.id === input.targetId && r.reviewId === review.id && r.status === 'authorized' && r.artifactDigest === assessment.current.artifactDigest);
         const targetValid = input.action === 'promote' && input.environment === 'research' && !input.targetId || !!target && (input.action === 'promote' ? target.environment === 'research' && input.environment === 'paper' : target.environment === input.environment);
         const allowed = assessment.status === 'approved' && input.environment !== 'live' && assessment.current.observation.allowedEnvironments.includes(input.environment) && targetValid;
         const row = { id: randomUUID(), organizationId: actor.organizationId, reviewId: review.id, idempotencyKey: key, inputHash: identity, action: input.action, environment: input.environment, status: allowed ? 'authorized' : 'blocked', reason: allowed ? input.reason : `release_gate:${assessment.status}:${input.environment}:${targetValid ? 'target_valid' : 'target_invalid'}`, artifactDigest: assessment.current.artifactDigest, monitoringPolicyDigest: assessment.current.observation.monitoringPolicyDigest, targetId: input.targetId, authorizedBy: actor.userId, createdAt: new Date() };

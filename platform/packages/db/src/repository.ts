@@ -41,8 +41,13 @@ const tables = {
   experimentPlans: "domain_experiment_plans", experimentResults: "domain_experiment_results",
   registryModelVersions: "domain_model_versions",
   durableJobs: "domain_jobs", durableJobEvents: "domain_job_events",
+  cashRuns: "domain_cash_runs",
+  domainProjects: "domain_projects", projectGrants: "domain_project_grants",
+  datasetProviderGrants: "domain_dataset_provider_grants", cashPolicies: "domain_cash_policies",
+  datasets: "domain_datasets", datasetPolicies: "domain_dataset_policies", datasetSnapshots: "domain_dataset_snapshots",
 } as const;
 type Key = keyof typeof tables;
+const projectAuthority = new Set<Key>(["domainProjects", "projectGrants", "datasetProviderGrants", "cashPolicies"]);
 type Row = Record<string, unknown> & { id: string };
 const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
 const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
@@ -74,6 +79,9 @@ export function postgresRepository(connectionString: string): Repository {
         const before = structuredClone(state);
         const value = await work(state);
         for (const [key, table] of Object.entries(tables) as [Key, string][]) {
+          if (projectAuthority.has(key) && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
+            throw new Error("project_authority_requires_operator_repository");
+          }
           if ((key === "users" || key === "memberships" || key === "billingProducts" || key === "modelPrivacyPolicies") && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
             throw new Error(key === "billingProducts" ? "billing_catalog_requires_dedicated_repository" : "identity_administration_requires_dedicated_repository");
           }
