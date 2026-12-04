@@ -1,0 +1,182 @@
+import copy
+import math
+import unittest
+from fractions import Fraction as F
+from harness import Sample
+from backtest import rolling_origin, verify_manifest, point_in_time_prices, execute_trades, compare_forecasts, seed_dispersion, diebold_mariano
+
+
+def day(d, h=0):
+    return '2024-01-%02dT%02d:00:00Z' % (d, h)
+
+
+SAMPLES = [Sample('d%d' % d, 'syn', day(d), day(d), day(d + 2), 'v-ok', (float(d),), float(d)) for d in range(1, 11)]
+VINTAGES = {'v-ok': '2023-12-31T00:00:00Z', 'v-late': day(7)}
+
+
+def spec(**change):
+    s = dict(id='rolling-synthetic', version='v1', firstOrigin=day(6), endOrigins=day(9), stepSeconds=86400, window='expanding',
+             windowSeconds=None, horizonSeconds=2 * 86400, embargoSeconds=86400, minTrain=2)
+    s.update(change)
+    return s
+
+
+class RollingOriginTests(unittest.TestCase):
+    def test_hand_purged_embargoed_expanding_folds(self):
+        m = rolling_origin(SAMPLES, VINTAGES, spec())
+        f = m['folds']
+        self.assertEqual(len(f), 3)
+        # origin Jan 6: label_end + 1d <= Jan 6 -> decisions up to Jan 3; Jan 4/5 purged
+        self.assertEqual((f[0]['train'], f[0]['purged'], f[0]['test']), (['d1', 'd2', 'd3'], ['d4', 'd5'], ['d6']))
+        self.assertEqual((f[2]['train'], f[2]['test']), (['d1', 'd2', 'd3', 'd4', 'd5'], ['d8']))
+        self.assertEqual(m['readyFolds'], 3)
+        for fold in f:  # no training label reaches into the test window
+            self.assertTrue(set(fold['train']).isdisjoint(fold['test'] + fold['purged']))
+
+    def test_manifest_is_order_independent_and_replayable(self):
+        m = rolling_origin(SAMPLES, VINTAGES, spec())
+        self.assertEqual(m, rolling_origin(list(reversed(SAMPLES)), VINTAGES, spec()))
+        self.assertTrue(verify_manifest(SAMPLES, VINTAGES, spec(), m))
+        forged = copy.deepcopy(m); forged['folds'][0]['train'].append('d6')
+        with self.assertRaisesRegex(ValueError, 'forged'):
+            verify_manifest(SAMPLES, VINTAGES, spec(), forged)
+        self.assertNotEqual(m['manifestDigest'], rolling_origin(SAMPLES, VINTAGES, spec(embargoSeconds=0))['manifestDigest'])
+
+    def test_sliding_window_insufficient_training_stays_visible(self):
+        f = rolling_origin(SAMPLES, VINTAGES, spec(window='sliding', windowSeconds=2 * 86400))['folds']
+        self.assertEqual((f[0]['train'], f[0]['status']), ([], 'insufficient_training'))
+
+    def test_leakage_fixtures_rejected(self):
+        late = SAMPLES[:5] + [Sample('rev', 'syn', day(6), day(6), day(8), 'v-late', (1.,), 1.)]
+        cases = [(late, 'revised-vintage'),
+                 (SAMPLES + [Sample('fut', 'syn', day(6), day(7), day(8), 'v-ok', (1.,), 1.)], 'future feature'),
+                 (SAMPLES + [Sample('long', 'syn', day(6), day(6), day(9), 'v-ok', (1.,), 1.)], 'horizon'),
+                 (SAMPLES + [Sample('gone', 'syn', day(6), day(6), day(7), 'v-ok', (1.,), 1., day(5))], 'delisting'),
+                 (SAMPLES + [Sample('x', 'syn', day(6), day(6), day(7), 'v-none', (1.,), 1.)], 'undeclared vintage')]
+        for rows, message in cases:
+            with self.assertRaisesRegex(ValueError, message):
+                rolling_origin(rows, VINTAGES, spec())
+        with self.assertRaisesRegex(ValueError, 'windowSeconds'):
+            rolling_origin(SAMPLES, VINTAGES, spec(windowSeconds=86400))
+
+
+PRICES = [('2024-01-01', '100'), ('2024-01-02', '102'), ('2024-01-03', '51'), ('2024-01-04', '52')]
+ACTIONS = [dict(id='split', type='split', exDate='2024-01-03', announcedAt='2024-01-01T00:00:00Z', value='2'),
+           dict(id='div', type='cash_dividend', exDate='2024-01-04', announcedAt='2024-01-02T00:00:00Z', value='1.02')]
+
+
+class CorporateActionTests(unittest.TestCase):
+    def test_hand_split_then_dividend_back_adjustment(self):
+        r = point_in_time_prices(PRICES, ACTIONS, '2024-01-04T21:00:00Z')
+        # split halves pre-ex closes; dividend factor 1 - 1.02/51 = 0.98 on closes before Jan 4
+        self.assertEqual([v for _, v in r['adjusted']], [F(49), F(4998, 100), F(4998, 100), F(52)])
+        self.assertEqual([a['factor'] for a in r['applied']], ['1/2', '49/50'])
+
+    def test_future_actions_never_applied(self):
+        r = point_in_time_prices(PRICES, ACTIONS, '2024-01-03T12:00:00Z')
+        self.assertEqual([v for _, v in r['adjusted']], [F(50), F(51), F(51), F(52)])
+        self.assertEqual(r['ignored'], [{'id': 'div', 'reason': 'not known at decision time'}])
+        late = [dict(ACTIONS[0], announcedAt='2024-01-03T00:00:00Z')]
+        with self.assertRaisesRegex(ValueError, 'announced after ex-date'):
+            point_in_time_prices(PRICES, [dict(ACTIONS[0], announcedAt='2024-01-04T00:00:00Z')], '2024-01-05T00:00:00Z')
+        self.assertEqual(point_in_time_prices(PRICES, late, '2024-01-02T23:00:00Z')['applied'], [])
+
+
+BARS = {'X': [dict(date='2024-01-0%d' % (i + 1), mid=m, volume='1000') for i, m in enumerate(['100', '101', '103', '104', '110'])]}
+MODEL = dict(id='declared-costs-v1', feeBps='1', halfSpreadBps='5', impactBpsPerParticipation='100', latencyBars=1,
+             fundingBpsAnnual='360', borrowBpsAnnual='720')
+
+
+class ExecutionTests(unittest.TestCase):
+    def test_hand_long_trade_costs(self):
+        r = execute_trades([dict(id='L', asset='X', direction='long', quantity='10', entrySignal=0, exitSignal=2)], BARS, MODEL)
+        t = r['trades'][0]
+        # fills at bars 1 and 3: notional 1010 + 1040 = 2050
+        self.assertEqual((t['fillBars'], t['grossAtSignal'], t['latency']), ([1, 3], '30', '0'))
+        self.assertEqual((F(t['fees']), F(t['spread_slippage']), F(t['funding_borrow'])), (F('0.205'), F('1.23'), F('0.202')))
+        self.assertEqual(F(t['net']), F('28.363'))
+        self.assertEqual(r['harnessReconciliation']['net'], '28.363')
+
+    def test_short_trade_latency_borrow_and_unfilled(self):
+        trades = [dict(id='S', asset='X', direction='short', quantity='10', entrySignal=1, exitSignal=3),
+                  dict(id='late', asset='X', direction='long', quantity='1', entrySignal=1, exitSignal=4)]
+        r = execute_trades(trades, BARS, MODEL)
+        t = r['trades'][0]
+        # ideal -10*(104-101) = -30; filled -10*(110-103) = -70; borrow 1030*.072*2/360
+        self.assertEqual((t['grossAtSignal'], t['latency'], F(t['funding_borrow'])), ('-30', '40', F('0.412')))
+        self.assertEqual(r['unfilled'], [{'id': 'late', 'reason': 'fill bar beyond available data'}])
+        total = r['totals']
+        self.assertEqual(F(total['net']), F(total['grossAtSignal']) - sum(F(total[k]) for k in ('fees', 'spread_slippage', 'funding_borrow', 'latency')))
+
+    def test_invalid_cost_model_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'non-negative'):
+            execute_trades([], BARS, dict(MODEL, feeBps='-1'))
+        with self.assertRaisesRegex(ValueError, 'exit must follow'):
+            execute_trades([dict(id='z', asset='X', direction='long', quantity='1', entrySignal=2, exitSignal=2)], BARS, MODEL)
+
+
+def rows(forecasts=(1, 2, 3, 5), baseline=(2, 3, 4, 5)):
+    out = []
+    for i, (a, f, b) in enumerate(zip((1, 2, 3, 4), forecasts, baseline)):
+        out.append(dict(id='r%d' % i, at=day(i + 1), fold=i // 2, regime='calm' if i < 2 else 'stressed', actual=float(a),
+                        forecast=None if f is None else float(f), baseline=float(b), interval=None, quantiles=None))
+    out[0]['interval'] = (0.5, 1.5); out[3]['interval'] = (4.5, 6.0)
+    out[3]['quantiles'] = {'0.9': 3.0}; out[0]['quantiles'] = {'0.9': 2.0}
+    return out
+
+
+COMPARE = dict(protocolDigest='p' * 64, loss='squared', unit='USD', horizon='one day', baselineId='naive', intervalLevel=0.9,
+               blockLength=1, bootstrapReps=1000, seed=7, dmLags=0, tailLevel=0.5, worstK=2, proofStatus='verified')
+
+
+class ComparisonTests(unittest.TestCase):
+    def test_hand_losses_dm_tails_and_calibration(self):
+        r = compare_forecasts(rows(), COMPARE)
+        self.assertEqual((r['pooled']['modelLoss'], r['pooled']['baselineLoss']), (0.25, 1.0))
+        # d = [-1,-1,-1,0]; mean -.75; gamma0 = .1875; stat = -.75/sqrt(.1875/4) = -2*sqrt(3)
+        self.assertAlmostEqual(r['dieboldMariano']['statistic'], -2 * math.sqrt(3), places=12)
+        self.assertEqual(r['status'], 'passed')
+        self.assertLess(r['bootstrap']['upper'], 0)
+        self.assertEqual(r['tails']['expectedShortfall'], {'level': 0.5, 'count': 2, 'modelLoss': 0.5})
+        self.assertEqual(r['tails']['worst'][0]['id'], 'r3')
+        self.assertEqual((r['calibration']['intervalCoverage'], r['calibration']['intervalRows']), (0.5, 2))
+        self.assertAlmostEqual(r['calibration']['pinballLoss']['0.9'], 0.5)  # (.9*1 + .1*1)/2
+        self.assertEqual(r['byRegime']['stressed']['modelLoss'], 0.5)
+        self.assertEqual(r['unit'], 'USD^2')
+        self.assertEqual(r['failureCases'], [])
+
+    def test_bootstrap_is_seeded_and_replayable(self):
+        self.assertEqual(compare_forecasts(rows(), COMPARE)['bootstrap'], compare_forecasts(rows(), COMPARE)['bootstrap'])
+
+    def test_poor_inconclusive_and_incomplete_are_not_overridden_by_proof(self):
+        failed = compare_forecasts(rows(forecasts=(2, 3, 4, 5), baseline=(1, 2, 3, 5)), COMPARE)
+        self.assertEqual(failed['status'], 'failed')
+        self.assertEqual([c['id'] for c in failed['failureCases']], ['r0', 'r1'])
+        mixed = compare_forecasts(rows(forecasts=(1, 3, 3, 6), baseline=(2, 2, 4, 4)), COMPARE)
+        self.assertEqual(mixed['status'], 'inconclusive')
+        missing = compare_forecasts(rows(forecasts=(1, None, 3, 5)), COMPARE)
+        self.assertEqual((missing['status'], missing['population']['missingForecasts'], missing['population']['denominator']), ('incomplete', ['r1'], 4))
+        for r in (failed, mixed, missing):
+            self.assertEqual((r['proofStatus'], r['proofOverridesStatus']), ('verified', False))
+
+    def test_validation(self):
+        bad = rows(); bad[1]['id'] = 'r0'
+        with self.assertRaisesRegex(ValueError, 'duplicate'):
+            compare_forecasts(bad, COMPARE)
+        bad = rows(); bad[0]['actual'] = float('nan')
+        with self.assertRaisesRegex(ValueError, 'finite'):
+            compare_forecasts(bad, COMPARE)
+        with self.assertRaisesRegex(ValueError, 'bootstrapReps'):
+            compare_forecasts(rows(), dict(COMPARE, bootstrapReps=10))
+        self.assertEqual(diebold_mariano([1.0, 1.0], 0)['reason'], 'zero_variance')
+
+    def test_seed_dispersion(self):
+        r = seed_dispersion({2: 3.0, 1: 1.0}, 'mse')
+        self.assertEqual((r['seeds'], r['mean'], r['min'], r['max']), ([1, 2], 2.0, 1.0, 3.0))
+        self.assertAlmostEqual(r['sampleStdev'], math.sqrt(2))
+        with self.assertRaisesRegex(ValueError, 'two distinct'):
+            seed_dispersion({1: 1.0}, 'mse')
+
+
+if __name__ == '__main__':
+    unittest.main()
