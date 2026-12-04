@@ -31,6 +31,32 @@ describe("persistence selection", () => {
       await Promise.all([runtime.repository.close(), runtime.readiness.close()]);
     }
   });
+  it("registers the transport dispatch route only with credentials distinct from job workers", async () => {
+    const resolveGrants = () => ({ projectIds: [], permissions: [] });
+    const env = { GEFI_MODE: "demo", DATABASE_URL: "postgres://fixture.invalid/isolated_test",
+      GEFI_ORGANIZATION_ID: "00000000-0000-4000-8000-000000000010" };
+    const security = { mode: "authenticated" as const, audience: "fixture", verifyIdentity: async () => null };
+    const jobs = { credentials: [{ subject: "github|1", token: "a".repeat(64) }],
+      jobs: { resolveGrants, capacity: { cpuSlots: 1, memoryBytes: 1048576, gpuCount: 0 },
+        approveRun: () => false, executionStopped: () => false, exposureReceiptIds: () => [] },
+      artifacts: { resolveGrants, checkBindings: () => false, readPermittedArtifact: async () => new Uint8Array() } };
+    expect(() => createRuntime(env, security, undefined, undefined, undefined, undefined, jobs, undefined,
+      { credentials: [{ subject: "github|2", token: "a".repeat(64) }] })).toThrow("transport_dispatch_credentials_must_be_distinct");
+    const runtime = createRuntime(env, security, undefined, undefined, undefined, undefined, jobs, undefined,
+      { credentials: [{ subject: "github|2", token: "b".repeat(64) }] });
+    try {
+      const grant = "/internal/v1/transport-grants/00000000-0000-4000-8000-000000000020";
+      const unauthorized = await runtime.app.request(grant, { method: "POST", headers: { authorization: `Bearer ${"a".repeat(64)}` } });
+      expect(unauthorized.status).toBe(401);
+      expect(await unauthorized.json()).toEqual({ error: "transport_unauthorized" });
+      expect(unauthorized.headers.get("Cache-Control")).toBe("private, no-store");
+      const invalid = await runtime.app.request(grant, { method: "POST", headers: { authorization: `Bearer ${"b".repeat(64)}` },
+        body: JSON.stringify({ command: "record_outcome", attemptNumber: 1, attemptNonce: "c".repeat(64), outcome: "lease_expired_unknown", detailCode: "x" }) });
+      expect(invalid.status).toBe(422);
+    } finally {
+      await Promise.all([runtime.repository.close(), runtime.readiness.close()]);
+    }
+  });
   it("allows memory only through an explicit demo configuration", async () => {
     const runtime = createRuntime({ GEFI_MODE: "demo" });
     expect(runtime.repository.kind).toBe("memory");

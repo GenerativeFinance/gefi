@@ -109,3 +109,68 @@ operation key and artifact digest. It includes only the matching possible
 or disclosed release with durable possible-disclosure history. This
 records exposure attribution and leaves supplier admission, accounting and
 release authority with the existing owner ledger.
+
+## Job lifecycle observations (#84)
+
+Migration 0020 adds two append-only tables. A PostgreSQL trigger and
+foreign keys tie each one to the job reservation.
+
+- `domain_job_attempt_bindings`: `reserve` writes one row per reserved
+  attempt in the same transaction. The row holds the attempt number, the
+  worker subject, the fence and the reservation event revision. Recovery,
+  cancellation and completion later clear the subject from `domain_jobs`.
+  The binding keeps the exact tuple that held each earlier attempt.
+  Attempts reserved before migration 0020 have no binding, so their
+  observations are refused with `job_attempt_binding_unavailable`.
+- `domain_job_observations`: Session 04's trusted-host supervisor records,
+  in the shape `services/zk-verifier/job-conformance/measurements.py`
+  normalizes. A composite foreign key binds each record to the binding's
+  `(attempt, worker subject, fence)`. A CHECK keeps `perAttemptCpuSeconds`,
+  `costMicros` and `gpuUsage` JSON `null`.
+
+| Route | Who | Result |
+|---|---|---|
+| `POST /v1/projects/:projectId/jobs/:jobId/observations` | owner/admin/developer with project permission `jobs:recover` | Body `{observations: [1..256 records]}`, applied atomically. `201` if any record was new, `200` if all were replays. Returns `{jobId, accepted[], duplicates[], authority}`. |
+| `GET /v1/projects/:projectId/jobs/:jobId/observations` | any role except reviewer/support, with `jobs:read` | Every reserved attempt with `attemptId`, `attempt`, `workerSubject`, `fence`, `reservedAt`, its observations (with `recordDigest`, `recordedBy`, `recordedAt`) and a summary. |
+
+Ingestion recomputes `observationId` and must reproduce the
+`measurements.py` locator exactly: sha256 over sorted, compact ASCII JSON
+of the execution tuple, source revision, binary and driver digests, and
+sequence. `apps/api/src/fixtures/native-observations.golden.*` pins that
+equality.
+
+Responses:
+
+| Condition | Response |
+|---|---|
+| Same id, same record | Duplicate; nothing is written. |
+| Same id, changed record | `409 conflicting_duplicate_observation` |
+| Different source, binary or driver for the same attempt | `409 attempt_source_binding_conflict` |
+| Subject or fence differs from the binding | `409 job_observation_binding_mismatch` |
+| Record scoped to another tenant, project or job | `422 job_observation_scope_mismatch` |
+| Recomputed `observationId` differs | `422 job_observation_identity_mismatch` |
+
+Observations need no live lease or current fence, so supervisor evidence
+can arrive after SIGKILL, recovery or completion.
+
+Summaries take per-process maxima of resident-lifetime user/system CPU and
+the peak of observed and wait4 RSS. They never take sums, so replay order
+and duplicates do not change them. Per-attempt CPU, GPU and cost stay `null`.
+
+**Authority.** Observations are evidence only. Nothing in job admission,
+reservation, heartbeat, measurement, cancellation, recovery, completion,
+exposure, capacity or the privacy ledger reads these tables.
+
+- A `supervisor_shutdown` record with `reaped: true` does not confirm stop.
+  Only `JobServices.executionStopped` does.
+- The response field `authority` is `evidence_only_no_acceptance_or_executionStopped_authority`.
+- The worker `observe` command and its cumulative `measurements` are unchanged.
+
+**Limits.**
+
+- `jobs:recover` holders can append records. The content hash is not
+  remote attestation.
+- A distinct trusted-host credential and a production supervisor binding
+  remain Session 04 and operator work.
+- The supervisor's 64-entry observation ring means `observationSequence` is
+  a snapshot index. Records evicted before delivery are absent, not zero.

@@ -42,6 +42,10 @@ const tables = {
   registryModelVersions: "domain_model_versions",
   modelActivations: "domain_model_activations", modelActivationRevocations: "domain_model_activation_revocations",
   durableJobs: "domain_jobs", durableJobEvents: "domain_job_events",
+  jobAttemptBindings: "domain_job_attempt_bindings", jobObservations: "domain_job_observations",
+  // Outcomes precede attempts: opening attempt n+1 records the unknown outcome of an expired attempt n first.
+  transportDispatchGrants: "transport_dispatch_grants", transportDispatchOutcomes: "transport_dispatch_outcomes",
+  transportDispatchAttempts: "transport_dispatch_attempts",
   cashRuns: "domain_cash_runs", cashReviews: "domain_cash_reviews", cashReviewDecisions: "domain_cash_review_decisions",
   domainProjects: "domain_projects", projectGrants: "domain_project_grants",
   datasetProviderGrants: "domain_dataset_provider_grants", cashPolicies: "domain_cash_policies",
@@ -51,6 +55,7 @@ type Key = keyof typeof tables;
 const projectAuthority = new Set<Key>(["domainProjects", "projectGrants", "datasetProviderGrants", "cashPolicies"]);
 type Row = Record<string, unknown> & { id: string };
 const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
+const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts"]);
 const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
 
 export function postgresRepository(connectionString: string): Repository {
@@ -93,6 +98,7 @@ export function postgresRepository(connectionString: string): Repository {
             if (old.get(row.id) === JSON.stringify(row)) continue;
             // No destructive snapshot replacement: only changed/new rows are written.
             if (old.has(row.id)) {
+              if (appendOnly.has(key)) throw new Error("transport_dispatch_append_only");
               if (key === "roundOperations" || key === "billingOperations" || key === "durableJobs" || key === "protectedPrivacyScopes") {
                 const previous = JSON.parse(old.get(row.id)!) as { revision: number };
                 const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and organization_id = ${tenantId} and revision = ${previous.revision} returning id`;

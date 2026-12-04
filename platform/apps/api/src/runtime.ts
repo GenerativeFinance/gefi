@@ -1,5 +1,6 @@
 import type { CashRunOptions } from "./cash-runs.js";
 import { registerJobWorkerRoutes, type JobWorkerOptions } from "./job-worker-routes.js";
+import { registerTransportDispatchRoutes, type TransportDispatchRouteOptions } from "./transport-dispatch-routes.js";
 import { createMemoryStore, memoryRepository, postgresRepository } from "@gefi/db";
 import type { BillingOptions } from "./billing.js";
 import type { GovernanceAdapter } from "./governance.js";
@@ -20,6 +21,7 @@ export function createRuntime(
   numericVerifier?: NumericVerifierOptions,
   jobs?: JobWorkerOptions,
   cash?: CashRunOptions,
+  transport?: TransportDispatchRouteOptions,
 ) {
   const config = readRuntimeConfig(env);
   requireSupportedRuntime(config);
@@ -54,6 +56,13 @@ export function createRuntime(
     if (numericVerifier && jobs.credentials.some(worker => worker.token === numericVerifier.serviceToken ||
       worker.token === numericVerifier.admissionToken)) throw new Error("job_worker_verifier_credentials_must_be_distinct");
     registerJobWorkerRoutes(app, repository, tenantId, jobs);
+  }
+  if (transport) {
+    if (!tenantId) throw new Error("Transport dispatch requires authenticated PostgreSQL");
+    const reserved = new Set([...(jobs?.credentials.map(worker => worker.token) ?? []),
+      ...(numericVerifier ? [numericVerifier.serviceToken, numericVerifier.admissionToken] : [])]);
+    if (transport.credentials.some(entry => reserved.has(entry.token))) throw new Error("transport_dispatch_credentials_must_be_distinct");
+    registerTransportDispatchRoutes(app, repository, tenantId, transport);
   }
   const verifier = numericVerifier && tenantId ? createGenuineVerifier(repository, tenantId, numericVerifier) : undefined;
   if (verifier) registerVerifierAdmissionBroker(app, verifier);
