@@ -1,9 +1,10 @@
 import copy
 import math
+import random
 import unittest
 from fractions import Fraction as F
 from harness import Sample
-from backtest import rolling_origin, verify_manifest, point_in_time_prices, execute_trades, compare_forecasts, seed_dispersion, diebold_mariano
+from backtest import rolling_origin, verify_manifest, point_in_time_prices, execute_trades, compare_forecasts, seed_dispersion, diebold_mariano, cluster_robust_t
 
 
 def day(d, h=0):
@@ -176,6 +177,76 @@ class ComparisonTests(unittest.TestCase):
         self.assertAlmostEqual(r['sampleStdev'], math.sqrt(2))
         with self.assertRaisesRegex(ValueError, 'two distinct'):
             seed_dispersion({1: 1.0}, 'mse')
+
+
+def panel(entities, origins, seed, effect_sd=1.0, noise_sd=0.3, cluster=True):
+    """Null panel: loss difference = entity effect + noise, expected difference 0 over the entity population."""
+    rng, out = random.Random(seed), []
+    for e in range(entities):
+        a = rng.gauss(0, effect_sd)
+        for t in range(origins):
+            row = dict(id='e%03d@%d' % (e, t), at=day(t + 1), fold=t, regime='n', actual=0.0,
+                       forecast=10.0 + a + rng.gauss(0, noise_sd), baseline=10.0, interval=None, quantiles=None)
+            if cluster:
+                row['cluster'] = 'e%03d' % e
+            out.append(row)
+    return out
+
+
+PANEL = dict(COMPARE, loss='absolute', blockLength=4, bootstrapReps=200, dmLags=4)
+
+
+class PanelComparisonTests(unittest.TestCase):
+    """#86 follow-up from ENG-28 (#87): panel rows must be resampled by cluster, not as one time series."""
+
+    def test_cluster_known_answers(self):
+        r = rows()
+        for row, c in zip(r, ('a', 'a', 'b', 'b')):
+            row['cluster'] = c
+        out = compare_forecasts(r, COMPARE)
+        # d = [-1,-1,-1,0]: cluster sums a = -2 (2 rows), b = -1 (2 rows). Replicates are aa -> -1, bb -> -0.5,
+        # ab -> -0.75, so every replicate mean is below zero.
+        self.assertEqual((out['status'], out['resampling'], out['dieboldMariano']), ('passed', 'cluster', None))
+        self.assertEqual((out['bootstrap']['lower'], out['bootstrap']['upper'], out['bootstrap']['clusters']), (-1.0, -0.5, 2))
+        # m = -3/4; residual sums a = -2 + 3/2 = -1/2, b = -1 + 3/2 = 1/2; V = 2/1 * (1/4 + 1/4) / 16 = 1/16; t = -3.
+        self.assertAlmostEqual(out['clusterRobustT']['statistic'], -3.0, places=12)
+        # d = [-1,-1,-3] in clusters a, a, b: m = -5/3, residual sums 4/3 and -4/3, V = 2 * (32/9) / 9, t = -15/8.
+        self.assertAlmostEqual(cluster_robust_t([-1.0, -1.0, -3.0], ['a', 'a', 'b'])['statistic'], -15 / 8, places=12)
+        self.assertEqual(cluster_robust_t([1.0, 2.0], ['a', 'a'])['reason'], 'fewer_than_two_clusters')
+
+    def test_one_cluster_is_inconclusive_and_rows_must_agree(self):
+        r = rows()
+        for row in r:
+            row['cluster'] = 'only'
+        out = compare_forecasts(r, COMPARE)
+        self.assertEqual((out['status'], out['bootstrap']), ('inconclusive', None))
+        mixed = rows()
+        mixed[0]['cluster'] = 'a'
+        with self.assertRaisesRegex(ValueError, 'every row or on none'):
+            compare_forecasts(mixed, COMPARE)
+        r[1]['cluster'] = ''
+        with self.assertRaisesRegex(ValueError, 'non-empty'):
+            compare_forecasts(r, COMPARE)
+
+    def test_without_cluster_the_output_is_unchanged_except_a_shared_timestamp_note(self):
+        out = compare_forecasts(rows(), COMPARE)
+        self.assertNotIn('resampling', out)
+        self.assertEqual(out['limitations'], ['bootstrap and DM assume a stationary loss differential',
+                                              'synthetic fixtures; no model experiment advanced'])
+        shared = compare_forecasts(panel(3, 2, 0, cluster=False), PANEL)
+        self.assertIn('share a timestamp', shared['limitations'][-1])
+
+    def test_null_panel_decision_rates(self):
+        # Expected difference 0 by construction; a 95% interval should be decisive about 5% of the time.
+        sims, block, cluster = 60, 0, 0
+        for seed in range(sims):
+            block += compare_forecasts(panel(30, 6, seed, cluster=False), dict(PANEL, seed=seed))['status'] in ('passed', 'failed')
+            cluster += compare_forecasts(panel(30, 6, seed), dict(PANEL, seed=seed))['status'] in ('passed', 'failed')
+        # Seeded, so deterministic: 7/60 cluster and 35/60 moving-block decisions. Over 400 seeds the rates are
+        # 0.0675 and 0.49: the percentile cluster interval is slightly liberal with 30 clusters, while the
+        # moving-block interval on panel rows is far too narrow.
+        self.assertLessEqual(cluster / sims, 0.15)
+        self.assertGreaterEqual(block / sims, 0.25)
 
 
 if __name__ == '__main__':

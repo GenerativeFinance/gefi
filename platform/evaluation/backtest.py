@@ -12,6 +12,10 @@ cost bookkeeping, holdout ledger) without changing it:
 * `compare_forecasts` — same-population model-vs-baseline losses, Diebold-
   Mariano with Newey-West variance, seeded moving-block bootstrap, folds,
   regimes, tails, interval/quantile calibration and explicit failure cases.
+  Panel rows (many entities, each scored at several origins) carry an optional
+  `cluster`; the interval then resamples whole clusters and a cluster-robust t
+  statistic replaces Diebold-Mariano (#86 follow-up, measured in
+  tests/test_backtest.py).
 * `seed_dispersion` — spread of one metric across distinct seeds.
 
 Fixtures are synthetic. No catalogue model experiment, trading strategy,
@@ -262,6 +266,52 @@ def block_bootstrap(diff: list[float], block: int, reps: int, seed: int, level: 
     return {"lower": means[lo_i], "upper": means[hi_i], "level": level, "blockLength": block, "replications": reps, "seed": seed}
 
 
+def cluster_bootstrap(diff: list[float], clusters: list[str], reps: int, seed: int, level: float):
+    """Percentile interval for the pooled mean difference, resampling whole clusters with replacement.
+
+    Each replicate draws as many clusters as were observed and takes the ratio mean (sum of drawn
+    differences / number of drawn rows), so it targets the same pooled mean as the point estimate.
+    """
+    groups = {}
+    for d, c in zip(diff, clusters):
+        groups.setdefault(c, []).append(d)
+    keys = sorted(groups)
+    if len(keys) < 2:
+        return None
+    sums, sizes = [math.fsum(groups[k]) for k in keys], [len(groups[k]) for k in keys]
+    rng = random.Random(seed)
+    means = []
+    for _ in range(reps):
+        pick = [rng.randrange(len(keys)) for _ in keys]
+        means.append(math.fsum(sums[i] for i in pick) / sum(sizes[i] for i in pick))
+    means.sort()
+    lo_i = max(0, math.floor((1 - level) / 2 * reps))
+    hi_i = min(reps - 1, math.ceil((1 + level) / 2 * reps) - 1)
+    return {"lower": means[lo_i], "upper": means[hi_i], "level": level, "clusters": len(keys), "replications": reps, "seed": seed}
+
+
+def cluster_robust_t(diff: list[float], clusters: list[str]):
+    """Mean difference over its cluster-robust standard error, with the G / (G - 1) small-sample factor."""
+    n, groups = len(diff), {}
+    if n < 2:
+        return None
+    m = math.fsum(diff) / n
+    for d, c in zip(diff, clusters):
+        groups[c] = groups.get(c, 0.0) + (d - m)
+    g = len(groups)
+    if g < 2:
+        return {"meanDifference": m, "statistic": None, "pValue": None, "clusters": g, "reason": "fewer_than_two_clusters"}
+    var = g / (g - 1) * math.fsum(s * s for s in groups.values()) / (n * n)
+    if var <= 0:
+        return {"meanDifference": m, "statistic": None, "pValue": None, "clusters": g, "reason": "zero_variance"}
+    stat = m / math.sqrt(var)
+    return {"meanDifference": m, "statistic": stat, "pValue": _normal_two_sided(stat), "clusters": g,
+            "kind": "cluster_robust_t", "smallSampleFactor": "G/(G-1)", "reference": "normal"}
+
+
+ROW_FIELDS = "id at fold regime actual forecast baseline interval quantiles"
+
+
 def compare_forecasts(rows: list[dict], spec: dict):
     _keys(spec, "protocolDigest loss unit horizon baselineId intervalLevel blockLength bootstrapReps seed dmLags tailLevel worstK proofStatus", "spec")
     if spec["loss"] not in ("squared", "absolute"):
@@ -273,8 +323,14 @@ def compare_forecasts(rows: list[dict], spec: dict):
     reps = _int(spec["bootstrapReps"], 100, "bootstrapReps")
     seed, lags, worst = _int(spec["seed"], 0, "seed"), _int(spec["dmLags"], 0, "dmLags"), _int(spec["worstK"], 1, "worstK")
     ids, data, missing = set(), [], []
+    clustered = {"cluster" in r for r in rows}
+    if len(clustered) > 1:
+        raise ValueError("cluster: give it on every row or on none")
+    clustered = clustered == {True}
     for r in rows:
-        _keys(r, "id at fold regime actual forecast baseline interval quantiles", "row")
+        _keys(r, ROW_FIELDS + (" cluster" if clustered else ""), "row")
+        if clustered and not (isinstance(r["cluster"], str) and r["cluster"]):
+            raise ValueError(f"{r['id']}: cluster must be a non-empty string")
         if r["id"] in ids:
             raise ValueError("duplicate evaluation row")
         ids.add(r["id"])
@@ -300,12 +356,19 @@ def compare_forecasts(rows: list[dict], spec: dict):
                            "meanDifference": math.fsum(diff[i] for i in idx) / len(idx)}
         return out
 
-    dm = diebold_mariano(diff, lags)
-    interval = block_bootstrap(diff, block, reps, seed, 0.95) if len(diff) >= 2 else None
+    if clustered:
+        labels = [r["cluster"] for r in rs]
+        dm, robust = None, cluster_robust_t(diff, labels)
+        interval = cluster_bootstrap(diff, labels, reps, seed, 0.95) if len(diff) >= 2 else None
+        too_few = "fewer than two clusters or paired observations"
+    else:
+        dm = diebold_mariano(diff, lags)
+        interval = block_bootstrap(diff, block, reps, seed, 0.95) if len(diff) >= 2 else None
+        too_few = "fewer than two paired observations"
     if missing:
         status, reason = "incomplete", "missing forecasts remain in the evaluation population"
     elif interval is None:
-        status, reason = "inconclusive", "fewer than two paired observations"
+        status, reason = "inconclusive", too_few
     elif interval["upper"] < 0:
         status, reason = "passed", "bootstrap interval of loss difference below zero"
     elif interval["lower"] > 0:
@@ -323,7 +386,14 @@ def compare_forecasts(rows: list[dict], spec: dict):
                 raise ValueError(f"{r['id']}: quantile level outside (0, 1)")
             e = r["actual"] - v
             pinball.setdefault(q, []).append(max(tau * e, (tau - 1) * e))
-    return {"status": status, "statusReason": reason, "proofStatus": spec["proofStatus"],
+    limitations = ["bootstrap and DM assume a stationary loss differential", "synthetic fixtures; no model experiment advanced"]
+    if clustered:
+        limitations = ["cluster bootstrap and cluster-robust t assume independent clusters; few clusters make both unreliable",
+                       "synthetic fixtures; no model experiment advanced"]
+    elif len({r["at"] for r in rs}) < len(rs):
+        limitations.append("several rows share a timestamp: the moving-block bootstrap and DM treat them as one serial "
+                           "sequence, which understates uncertainty for panels; give every row a cluster")
+    out = {"status": status, "statusReason": reason, "proofStatus": spec["proofStatus"],
             "proofOverridesStatus": False, "protocolDigest": spec["protocolDigest"], "baselineId": spec["baselineId"],
             "unit": spec["unit"] + ("^2" if spec["loss"] == "squared" else ""), "horizon": spec["horizon"],
             "population": {"evaluated": len(rs), "missingForecasts": missing, "denominator": len(rs) + len(missing)},
@@ -335,7 +405,10 @@ def compare_forecasts(rows: list[dict], spec: dict):
             "calibration": {"intervalCoverage": sum(covered) / len(covered) if covered else None, "intervalRows": len(covered),
                             "pinballLoss": {q: math.fsum(v) / len(v) for q, v in sorted(pinball.items())}},
             "failureCases": [{"id": rs[i]["id"], "regime": rs[i]["regime"], "excessLoss": diff[i]} for i in order if diff[i] > 0][:worst],
-            "limitations": ["bootstrap and DM assume a stationary loss differential", "synthetic fixtures; no model experiment advanced"]}
+            "limitations": limitations}
+    if clustered:
+        out.update(resampling="cluster", clusterRobustT=robust)
+    return out
 
 
 def seed_dispersion(results: dict[int, float], metric: str):
