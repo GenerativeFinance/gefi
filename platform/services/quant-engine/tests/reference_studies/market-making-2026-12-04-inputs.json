@@ -1,0 +1,160 @@
+{
+  "profile": "market-making-2026-12-04",
+  "module": "market_making",
+  "entry": "market_making",
+  "cases": [
+    {
+      "id": "first-quotes-and-fill",
+      "input": {
+        "instrumentId": "synthetic",
+        "tickSize": "0.01",
+        "quoteSize": 1,
+        "inventoryLimit": 2,
+        "riskAversion": "0.1",
+        "volatility": "1",
+        "liquidityK": "1.5",
+        "horizonSeconds": "10",
+        "markoutSeconds": "1",
+        "initialCash": "0",
+        "initialInventory": 0,
+        "events": [
+          {
+            "seq": 1,
+            "time": "0",
+            "type": "mid",
+            "price": "100"
+          },
+          {
+            "seq": 2,
+            "time": "1",
+            "type": "trade",
+            "price": "101.2",
+            "side": "buy",
+            "quantity": 1
+          },
+          {
+            "seq": 3,
+            "time": "2",
+            "type": "mid",
+            "price": "100.5"
+          }
+        ],
+        "variants": [
+          {
+            "id": "touch",
+            "cancelLatencySeconds": "0",
+            "fillPolicy": "touch"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "t=0: r=100, delta=1+20ln(16/15)=2.29077 => bid 98.85, ask 101.15. Buy aggressor at 101.20 lifts ask 101.15: inventory -1, cash +101.15; spread capture 1.15 vs mid 100; final mark 101.15-100.5 = 0.65; inventory P&L -0.5; markout mid 100.5 => adverse 0.5.",
+      "checks": [
+        {
+          "path": "variants.0.quotes.0.price.value",
+          "expected": 98.85
+        },
+        {
+          "path": "variants.0.quotes.1.price.value",
+          "expected": 101.15
+        },
+        {
+          "path": "variants.0.finalInventory",
+          "expected": -1
+        },
+        {
+          "path": "variants.0.finalCash.exact",
+          "expected": {
+            "numerator": "2023",
+            "denominator": "20"
+          }
+        },
+        {
+          "path": "variants.0.pnl.total.exact",
+          "expected": {
+            "numerator": "13",
+            "denominator": "20"
+          }
+        },
+        {
+          "path": "variants.0.pnl.spreadCapture.exact",
+          "expected": {
+            "numerator": "23",
+            "denominator": "20"
+          }
+        },
+        {
+          "path": "variants.0.pnl.inventory.exact",
+          "expected": {
+            "numerator": "-1",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "variants.0.pnl.adverseSelectionCost.exact",
+          "expected": {
+            "numerator": "1",
+            "denominator": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "through-policy-no-touch-fill",
+      "input": {
+        "instrumentId": "synthetic",
+        "tickSize": "0.01",
+        "quoteSize": 1,
+        "inventoryLimit": 2,
+        "riskAversion": "0.1",
+        "volatility": "1",
+        "liquidityK": "1.5",
+        "horizonSeconds": "10",
+        "markoutSeconds": "1",
+        "initialCash": "0",
+        "initialInventory": 0,
+        "events": [
+          {
+            "seq": 1,
+            "time": "0",
+            "type": "mid",
+            "price": "100"
+          },
+          {
+            "seq": 2,
+            "time": "1",
+            "type": "trade",
+            "price": "101.15",
+            "side": "buy",
+            "quantity": 1
+          },
+          {
+            "seq": 3,
+            "time": "2",
+            "type": "mid",
+            "price": "100.5"
+          }
+        ],
+        "variants": [
+          {
+            "id": "through",
+            "cancelLatencySeconds": "0",
+            "fillPolicy": "through"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Trade exactly at the ask does not fill under the through policy.",
+      "checks": [
+        {
+          "path": "variants.0.finalInventory",
+          "expected": 0
+        },
+        {
+          "path": "variants.0.fills",
+          "expected": []
+        }
+      ]
+    }
+  ]
+}
