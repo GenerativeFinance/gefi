@@ -10,7 +10,7 @@ from fractions import Fraction
 import math
 
 from .cash import NumericalError, day
-from .directional_common import dec, dates
+from .directional_common import break_even_cost, cost_grid, dec, dates, walk_forward_summary
 from .reference_common import blocked, decimal, fields, identity, integer, metadata
 
 MODEL, VERSION = "GF-M52", "cross-sectional-reversion-1.0.0"
@@ -179,7 +179,7 @@ def _simulate(c, when, rows, lookback, hold):
             next_form = t + hold
     pending = {r["tradeIndex"]: r for r in rebalances}
     for t in range(n):
-        trade_cost = Fraction(0)
+        trade_cost = trade = Fraction(0)
         if t in pending:
             target = pending[t]["target"]
             trade = sum(abs(target.get(a, 0) - held.get(a, 0)) for a in target.keys() | held.keys())
@@ -205,7 +205,7 @@ def _simulate(c, when, rows, lookback, hold):
         max_dd = max(max_dd, 1 - curve / peak)
         for a in out:
             held.pop(a)  # delisting proceeds move to cash at the delisting return
-        dated.append({"date": when[t + 1], "grossReturn": gross, "borrowFee": fee, "tradeCost": trade_cost,
+        dated.append({"date": when[t + 1], "grossReturn": gross, "borrowFee": fee, "tradeCost": trade_cost, "turnover": trade,
                       "netReturn": factor - 1, "netExposure": sum(held.values()),
                       "researchEquity": curve, "delisted": out})
     ics = [r["rankIc"] for r in rebalances if r["rankIc"] is not None]
@@ -340,3 +340,43 @@ def _walk_forward(c, when, rows):
                       "trainNetReturn": dec(scores[best]), "testNetReturn": dec(test - 1),
                       "trainEnd": when[train_end], "testEnd": when[test_end]})
     return {"status": "computed", "selection": "train_net_return_then_candidate_order", "folds": folds}
+
+
+SENSITIVITY_VERSION = "cross-sectional-reversion-sensitivity-1.0.0"
+
+
+def reversion_cost_sensitivity(c: dict) -> dict:
+    """Trading-cost x borrow-fee grid, break-even trading cost and walk-forward aggregation."""
+    fields(c, FIELDS + " costGridBps borrowFeeGridBps", "reversionCostSensitivity")
+    base = {k: v for k, v in c.items() if k not in ("costGridBps", "borrowFeeGridBps")}
+    meta = metadata(c, MODEL, SENSITIVITY_VERSION)
+    if c["requestedAssurance"] == "proof_required":
+        return blocked(meta)
+    if c["neutralisation"] != "group_demeaned_dollar_neutral_per_group":
+        raise NumericalError("NEUTRALISATION_POLICY", "neutralisation")
+    costs, fees = cost_grid(c["costGridBps"]), cost_grid(c["borrowFeeGridBps"], "borrowFeeGridBps")
+    if len(costs) * len(fees) > 100:
+        raise NumericalError("GRID_LIMIT", "costGridBps x borrowFeeGridBps")
+    when, rows = _panel(c)
+    lookback = integer(c["lookbackDates"], 1, 260, "lookbackDates")
+    hold = integer(c["holdingDates"], 1, 260, "holdingDates")
+    cells = []
+    for bps in costs:
+        for fee in fees:
+            run = _simulate({**base, "costBpsPerUnitTurnover": bps, "borrowFeeBpsPerDate": fee}, when, rows, lookback, hold)
+            cells.append({"costBpsPerUnitTurnover": bps, "borrowFeeBpsPerDate": fee, "netReturn": dec(run["netReturn"]),
+                          "maxDrawdown": dec(run["maxDrawdown"]), "turnover": dec(run["turnover"])})
+    declared = _simulate({**base, "costBpsPerUnitTurnover": 0}, when, rows, lookback, hold)
+    intervals = [(1.0, float(d["turnover"]), float(1 + d["grossReturn"] - d["borrowFee"])) for d in declared["dated"]]
+    full = cross_sectional_reversion(base)
+    summary = {"status": "not_requested"}
+    if full["walkForward"]["status"] == "computed":
+        folds = full["walkForward"]["folds"]
+        windows = [(when[when.index(f["trainEnd"]) + 1], f["testEnd"]) for f in folds]
+        summary = walk_forward_summary(folds, windows, "testNetReturn")
+    return {**meta, "computationStatus": "computed", "baseModelVersion": VERSION,
+            "grid": cells, "breakEvenTradingCost": {**break_even_cost(intervals),
+                                                    "atBorrowFeeBpsPerDate": c["borrowFeeBpsPerDate"]},
+            "walkForwardSummary": summary, "interpretation": "descriptive_sensitivity_no_threshold_selected",
+            "limitations": ["Costs are linear in turnover; market impact and borrow recalls are not modelled.",
+                            "Distinct fold selections indicate parameter instability; no stability threshold is chosen."]}

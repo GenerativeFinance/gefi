@@ -23,3 +23,15 @@ the #81/#73/#67 gates remain with their owning sessions.
 For #158–#161, what is left needs authorized data (held-out transactions,
 rolling-origin history), a reviewed accounting/tax policy pack, or the owner
 contracts and shared UI, so this slot did not add work there.
+
+## Slice 2 (claimed after #166–#204 were all claimed by other sessions)
+
+| Issue | Addition | New evidence |
+|---|---|---|
+| #162 | `securitization-1.1.0`: `pro_rata_until_trigger_v1`, `cumulative_net_loss` trigger, realised tranche yield from supplied prices | 1 hand deal, 3 methods |
+| #163 | `trend_cost_sensitivity`: cost grid, break-even cost, walk-forward fold aggregation | 1 hand case, 3 methods |
+| #164 | `reversion_cost_sensitivity`: cost × borrow-fee grid, break-even trading cost, fold aggregation | 1 hand case, 2 methods |
+| #165 | `breakout_sensitivity`: confirmation × horizon × cost grid, break-even cost, no-signal baseline | 1 hand case, 3 methods |
+
+Full quant-engine suite on this branch (current main plus slice 2): 1007 tests, all
+passing. Every experiment is still `not_run`.

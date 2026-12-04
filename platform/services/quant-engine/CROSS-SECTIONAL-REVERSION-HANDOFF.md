@@ -44,3 +44,19 @@ selection unaffected by test-period data; policy/assurance boundaries.
 No real universe, borrow data or delisting history is connected; no IC, spread or
 half-life result is claimed. GF-M52 stays `not_run`; complete-workload proof
 unsupported. #81/#73/#67 remain integration gates.
+
+## Slice 2 — cross-sectional-reversion-sensitivity-1.0.0 (Session 08)
+
+`reversion_cost_sensitivity` adds `costGridBps` × `borrowFeeGridBps` (each
+strictly increasing, at most 100 cells) to a reversion configuration. It
+reports net return, drawdown and turnover per cell. The break-even trading
+cost is computed at the declared borrow fee, from per-date (turnover, gross −
+fee) factors, by the shared monotone bisection. Walk-forward folds are
+aggregated as in GF-M51, using test windows (trainEnd, testEnd]. Dated rows
+now also expose per-date `turnover`; this is an additive output field, and the
+engine's cash arithmetic is unchanged.
+
+Evidence: a hand case (the merged borrow-constrained panel; (1 − r) × 1.04995 = 1
+gives 475.73694 bps; all four grid cells hand-multiplied) and 2 methods
+(break-even bracketing by engine reruns; monotonicity in borrow fee; grid
+limit). Descriptive only; GF-M52 stays `not_run`.

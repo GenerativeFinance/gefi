@@ -1,0 +1,225 @@
+{
+  "model": "GF-M52",
+  "references": "independent hand calculation: (1-r)(1+0.05-0.00005)=1; see CROSS-SECTIONAL-REVERSION-HANDOFF.md (slice 2)",
+  "cases": [
+    {
+      "id": "borrow_constrained_case_break_even_cost",
+      "input": {
+        "returnPolicy": "total_return_adjusted_simple_single_currency",
+        "lookbackDates": 1,
+        "holdingDates": 1,
+        "signalToTradeLagDates": 1,
+        "minimumGroupSize": 2,
+        "costBpsPerUnitTurnover": 10,
+        "borrowFeeBpsPerDate": 1,
+        "neutralisation": "group_demeaned_dollar_neutral_per_group",
+        "halfLife": null,
+        "walkForward": null,
+        "requestedAssurance": "none",
+        "panel": [
+          {
+            "date": "2027-03-01",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G1",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "size": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G1",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "size": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G2",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": false,
+                "factorLoadings": {
+                  "size": "2"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G2",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "size": "0"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-03-02",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G1",
+                "status": "active",
+                "returnSincePrior": "0.10",
+                "borrowable": true,
+                "factorLoadings": {
+                  "size": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G1",
+                "status": "active",
+                "returnSincePrior": "-0.10",
+                "borrowable": true,
+                "factorLoadings": {
+                  "size": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G2",
+                "status": "active",
+                "returnSincePrior": "0.02",
+                "borrowable": false,
+                "factorLoadings": {
+                  "size": "2"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G2",
+                "status": "active",
+                "returnSincePrior": "0.00",
+                "borrowable": true,
+                "factorLoadings": {
+                  "size": "0"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-03-03",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G1",
+                "status": "active",
+                "returnSincePrior": "0.05",
+                "borrowable": true,
+                "factorLoadings": {}
+              },
+              {
+                "id": "B",
+                "group": "G1",
+                "status": "active",
+                "returnSincePrior": "0.00",
+                "borrowable": true,
+                "factorLoadings": {}
+              },
+              {
+                "id": "C",
+                "group": "G2",
+                "status": "active",
+                "returnSincePrior": "0.00",
+                "borrowable": false,
+                "factorLoadings": {}
+              },
+              {
+                "id": "D",
+                "group": "G2",
+                "status": "active",
+                "returnSincePrior": "0.00",
+                "borrowable": true,
+                "factorLoadings": {}
+              }
+            ]
+          },
+          {
+            "date": "2027-03-04",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G1",
+                "status": "active",
+                "returnSincePrior": "-0.05",
+                "borrowable": true,
+                "factorLoadings": {}
+              },
+              {
+                "id": "B",
+                "group": "G1",
+                "status": "active",
+                "returnSincePrior": "0.05",
+                "borrowable": true,
+                "factorLoadings": {}
+              },
+              {
+                "id": "C",
+                "group": "G2",
+                "status": "active",
+                "returnSincePrior": "0.01",
+                "borrowable": false,
+                "factorLoadings": {}
+              },
+              {
+                "id": "D",
+                "group": "G2",
+                "status": "active",
+                "returnSincePrior": "0.02",
+                "borrowable": true,
+                "factorLoadings": {}
+              }
+            ]
+          }
+        ],
+        "costGridBps": [
+          0,
+          10
+        ],
+        "borrowFeeGridBps": [
+          0,
+          1
+        ]
+      },
+      "expected": {
+        "grid": [
+          {
+            "costBpsPerUnitTurnover": 0,
+            "borrowFeeBpsPerDate": 0,
+            "netReturn": "0.050000000000"
+          },
+          {
+            "costBpsPerUnitTurnover": 0,
+            "borrowFeeBpsPerDate": 1,
+            "netReturn": "0.049950000000"
+          },
+          {
+            "costBpsPerUnitTurnover": 10,
+            "borrowFeeBpsPerDate": 0,
+            "netReturn": "0.048950000000"
+          },
+          {
+            "costBpsPerUnitTurnover": 10,
+            "borrowFeeBpsPerDate": 1,
+            "netReturn": "0.048900050000"
+          }
+        ],
+        "breakEvenTradingCost": {
+          "status": "computed",
+          "breakEvenBps": 475.73694,
+          "atBorrowFeeBpsPerDate": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "scope": "partial_numerical_fixture_evidence",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "dcec034f615110ff17a3cfea0317deebc39bc745",
+  "pythonVersion": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "floatAbsoluteTolerance": 0.0,
+  "moneyToleranceMinor": "0",
+  "cases": [
+    {
+      "id": "positive_gross_break_even_21_over_110",
+      "input": {
+        "priceAdjustmentPolicy": "explicit_roll_closes",
+        "bars": [
+          {
+            "date": "2027-03-01",
+            "contractId": "F1",
+            "close": "100",
+            "rollFromClose": null
+          },
+          {
+            "date": "2027-03-02",
+            "contractId": "F1",
+            "close": "110",
+            "rollFromClose": null
+          },
+          {
+            "date": "2027-03-03",
+            "contractId": "F1",
+            "close": "121",
+            "rollFromClose": null
+          },
+          {
+            "date": "2027-03-04",
+            "contractId": "F1",
+            "close": "133.1",
+            "rollFromClose": null
+          }
+        ],
+        "parameters": {
+          "rule": "time_series_momentum",
+          "fastBars": 1,
+          "slowBars": 1
+        },
+        "executionLagBars": 1,
+        "exposurePolicy": "long_short_unit",
+        "breakoutHoldPolicy": "hold_until_opposite",
+        "costBpsPerUnitTurnover": 10,
+        "regimes": [],
+        "sensitivityGrid": [],
+        "walkForward": {
+          "selectionCriterion": "train_net_return_then_grid_order",
+          "candidates": [
+            {
+              "rule": "time_series_momentum",
+              "fastBars": 1,
+              "slowBars": 1
+            }
+          ],
+          "folds": [
+            {
+              "id": "f1",
+              "trainStart": "2027-03-01",
+              "trainEnd": "2027-03-02",
+              "testStart": "2027-03-03",
+              "testEnd": "2027-03-03"
+            },
+            {
+              "id": "f2",
+              "trainStart": "2027-03-01",
+              "trainEnd": "2027-03-03",
+              "testStart": "2027-03-04",
+              "testEnd": "2027-03-04"
+            }
+          ]
+        },
+        "requestedAssurance": "none",
+        "costGridBps": [
+          0,
+          10,
+          2000
+        ]
+      },
+      "expected": {
+        "costGrid": [
+          {
+            "costBpsPerUnitTurnover": 0,
+            "grossReturn": "0.210000000000",
+            "netReturn": "0.210000000000",
+            "turnover": "1.000000000000"
+          },
+          {
+            "costBpsPerUnitTurnover": 10,
+            "netReturn": "0.208900000000"
+          },
+          {
+            "costBpsPerUnitTurnover": 2000,
+            "netReturn": "-0.010000000000"
+          }
+        ],
+        "breakEvenCost": {
+          "status": "computed",
+          "breakEvenBps": 1909.090909
+        },
+        "walkForwardSummary": {
+          "folds": 2,
+          "losingFolds": 0,
+          "losingFoldShare": "0.000000000000",
+          "distinctSelections": 1,
+          "compoundedTestNetReturn": "0.208900000000",
+          "compounding": "ordered_disjoint_test_windows"
+        },
+        "interpretation": "descriptive_sensitivity_no_threshold_selected"
+      },
+      "observed": {
+        "model": "GF-M51",
+        "modelVersion": "trend-cost-sensitivity-1.0.0",
+        "configurationSha256": "746dc8d57fc0b25fe5c5bb11a11c304e8900c3d42f5f8e532ba2469638e92751",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "baseModelVersion": "trend-following-1.0.0",
+        "parameters": {
+          "rule": "time_series_momentum",
+          "fastBars": 1,
+          "slowBars": 1
+        },
+        "costGrid": [
+          {
+            "costBpsPerUnitTurnover": 0,
+            "grossReturn": "0.210000000000",
+            "netReturn": "0.210000000000",
+            "maxDrawdown": "0.000000000000",
+            "turnover": "1.000000000000",
+            "averageAbsoluteExposure": "0.666666666667",
+            "averageNetExposure": "0.666666666667",
+            "intervals": 3
+          },
+          {
+            "costBpsPerUnitTurnover": 10,
+            "grossReturn": "0.210000000000",
+            "netReturn": "0.208900000000",
+            "maxDrawdown": "0.000000000000",
+            "turnover": "1.000000000000",
+            "averageAbsoluteExposure": "0.666666666667",
+            "averageNetExposure": "0.666666666667",
+            "intervals": 3
+          },
+          {
+            "costBpsPerUnitTurnover": 2000,
+            "grossReturn": "0.210000000000",
+            "netReturn": "-0.010000000000",
+            "maxDrawdown": "0.100000000000",
+            "turnover": "1.000000000000",
+            "averageAbsoluteExposure": "0.666666666667",
+            "averageNetExposure": "0.666666666667",
+            "intervals": 3
+          }
+        ],
+        "breakEvenCost": {
+          "status": "computed",
+          "breakEvenBps": 1909.090909,
+          "method": "float_bisection_monotone_in_cost",
+          "toleranceBps": "1e-6"
+        },
+        "walkForwardSummary": {
+          "folds": 2,
+          "foldsWithTestReturn": 2,
+          "losingFolds": 0,
+          "losingFoldShare": "0.000000000000",
+          "distinctSelections": 1,
+          "compoundedTestNetReturn": "0.208900000000",
+          "compounding": "ordered_disjoint_test_windows"
+        },
+        "interpretation": "descriptive_sensitivity_no_threshold_selected",
+        "limitations": [
+          "Break-even cost uses the same lagged positions; slippage that varies with size is not modelled.",
+          "A positive break-even on synthetic or in-sample bars is not evidence of future returns."
+        ]
+      },
+      "executionWallSeconds": 0.0011111489999962032
+    }
+  ]
+}
