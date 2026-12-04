@@ -23,7 +23,7 @@ def main():
     args = parser.parse_args()
     root = Path(subprocess.check_output(['git','rev-parse','--show-toplevel'],cwd=HERE,text=True).strip())
     source = subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
-    files = [HERE/p for p in ['role.py','pilot.py','configuration_gate.py','tests/test_policy.py','tests/test_transport_config.py']]
+    files = [HERE/p for p in ['role.py','pilot.py','configuration_gate.py','tests/test_policy.py','tests/test_transport_config.py','tests/test_recipient_trust.py']]
     if sys.flags.optimize or subprocess.check_output(['git','status','--porcelain','--',*[str(f.relative_to(root)) for f in files]],cwd=root,text=True).strip():
         raise SystemExit('committed source and enabled assertions required')
     args.out.mkdir(parents=True,exist_ok=False)
@@ -33,7 +33,7 @@ def main():
     result = unittest.TextTestRunner(stream=stream,verbosity=2).run(tests)
     (args.out/'tests.txt').write_text(stream.getvalue())
     (args.out/'tls-observations.json').write_text(json.dumps(test_transport_config.TLS_OBSERVATIONS,indent=2)+'\n')
-    if not result.wasSuccessful() or result.skipped or result.testsRun != 12:
+    if not result.wasSuccessful() or result.skipped or result.testsRun != 15:
         raise SystemExit('public configuration/TLS gate failed; retained actual transcript')
     # A named public transport fixture, with no native-proof claim attached.
     existing = run(bytes(128),args.out/'existing-transport.json')
