@@ -1,10 +1,14 @@
+import { registerProjectModelRoutes } from "./project-model-routes.js";
+import { registerProjectEvidenceRoutes } from "./project-evidence-routes.js";
+import { registerCashRoutes } from "./cash-routes.js";
+import type { CashRunOptions } from "./cash-runs.js";
 import {registerBillingRoutes,type BillingOptions} from "./billing.js";
 import {registerGovernanceRoutes,type GovernanceAdapter} from "./governance.js";
 import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, type ApiSecurity, type Principal } from "./authorization.js";
+import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, isProjectEvidenceRoute, type ApiSecurity, type Principal } from "./authorization.js";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { randomUUID } from "node:crypto";
@@ -39,6 +43,7 @@ export function createApp(
   governance?: GovernanceAdapter,
   billing?: BillingOptions,
   checkReadiness?: () => Promise<Readiness>,
+  cash?: CashRunOptions,
 ) {
   const repository = "transaction" in source ? source : memoryRepository(source);
   tenantId = tenantId?.toLowerCase() ?? null;
@@ -50,7 +55,10 @@ export function createApp(
   const verificationPolicy = { allowSimulation: demo && (security?.mode === "demo" || process.env.GEFI_MODE === "demo") };
   const app = new Hono<AppEnv>();
 
-  app.use("*", cors({ origin: ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"] }));
+  app.use("*", cors({
+    origin: ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"],
+    exposeHeaders: ["ETag", "X-Content-SHA256"],
+  }));
   app.use("/v1/federation/*",bodyLimit({maxSize:16*1024,onError:c=>c.json({error:"federation_payload_too_large"},413)}));
   app.use("/v1/governance/*",bodyLimit({maxSize:64*1024,onError:c=>c.json({error:"governance_payload_too_large"},413)}));
   app.use("/v1/billing/*",bodyLimit({maxSize:64*1024,onError:c=>c.json({error:"billing_payload_too_large"},413)}));
@@ -69,6 +77,9 @@ export function createApp(
     }catch{console.error("tool rejection audit unavailable");}
   });
   app.use("/v1/*", async (c, next) => {
+    if (c.req.path === "/v1/auth/me" || c.req.path === "/v1/projects") {
+      c.header("Cache-Control", "private, no-store");
+    }
     try {
       if(c.req.method==='POST'&&c.req.path==='/v1/billing/webhook'){await next();return;}
       let delegated=false;
@@ -86,7 +97,7 @@ export function createApp(
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
@@ -196,6 +207,7 @@ export function createApp(
 
   // --- Calculations (Track A) ---
   app.post("/v1/models/:modelId/calculations", async (c) => {
+    if (!demo) return c.json({ error: "exact_cash_context_required" }, 409);
     const store = c.get("store");
     const modelId = c.req.param("modelId");
     const raw = await c.req.json();
@@ -231,6 +243,7 @@ export function createApp(
   });
 
   app.post("/v1/models/:modelId/validations", async (c) => {
+    if (!demo) return c.json({ error: "exact_cash_context_required" }, 409);
     const store = c.get("store");
     const modelId = c.req.param("modelId");
     if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
@@ -246,6 +259,9 @@ export function createApp(
   app.use("/v1/ai/*", bodyLimit({maxSize:256*1024,onError:(c)=>c.json({error:"tool_payload_too_large"},413)}));
   registerBillingRoutes(app,repository,tenantId,billing);
   registerGovernanceRoutes(app,repository,tenantId,governance);
+  registerCashRoutes(app, repository, tenantId, cash);
+  registerProjectModelRoutes(app, repository, cash);
+  registerProjectEvidenceRoutes(app, repository);
   registerToolRoutes(app, demo, tenantId);
 
   // --- Federated learning control plane ---
@@ -435,7 +451,11 @@ export function createApp(
     return c.json({ ...budget, epsilonReserved: store.budgetReservations.filter(r => r.modelId === budget.modelId && r.status === "reserved").reduce((sum, r) => sum + r.epsilon, 0) });
   });
 
-  app.get("/v1/audit", (c) => c.json({ items: c.get("store").auditEvents.slice(-100) }));
+  app.get("/v1/audit", (c) => {
+    // Cash runs carry project permissions and current dataset rights.
+    const items = c.get("store").auditEvents.filter(event => event.subjectType !== "cash_run").slice(-100);
+    return c.json({ items }, 200, { "Cache-Control": "private, no-store" });
+  });
 
   return app;
 }

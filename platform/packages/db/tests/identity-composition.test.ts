@@ -59,6 +59,9 @@ describe.skipIf(!url)('merged identity Worker and canonical PostgreSQL compositi
   finally{await db`insert into memberships(organization_id,user_id,role) values(${orgA},${userA},'developer')`;}
  });
  it('serves authenticated PostgreSQL through the actual Node entry point and private socket', async () => {
+  await db`insert into domain_projects(organization_id,id) values(${orgA},'node-project-a'),(${orgB},'node-project-b')`;
+  await db`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values
+    (${orgA},'node-project-a',${userA},ARRAY['runs:read']),(${orgB},'node-project-b',${userB},ARRAY['models:read'])`;
   const directory = await mkdtemp(join(tmpdir(), 'gefi-id-'));
   const socket = join(directory, 'auth.sock');
   const relay = createServer(async (incoming, outgoing) => {
@@ -104,10 +107,28 @@ describe.skipIf(!url)('merged identity Worker and canonical PostgreSQL compositi
    const owned = await get('/v1/models', 'gho_userA');
    expect(owned.status).toBe(200);
    expect((await owned.json()).items.map((model: { id: string }) => model.id)).toEqual([modelA]);
+   const unauthenticated = await get('/v1/projects');
+   expect(unauthenticated.status).toBe(401);
+   expect(unauthenticated.headers.get('cache-control')).toBe('private, no-store');
+   expect((await get('/v1/projects', 'gho_userB')).status).toBe(403);
+   const identity = await get('/v1/auth/me', 'gho_userA');
+   expect(identity.headers.get('cache-control')).toBe('private, no-store');
+   expect(await identity.json()).toMatchObject({ organizationId: orgA, userId: userA, roles: ['developer'] });
+   const projects = await get('/v1/projects', 'gho_userA');
+   expect(projects.headers.get('cache-control')).toBe('private, no-store');
+   expect(await projects.json()).toEqual({ organizationId: orgA, projectIds: ['node-project-a'] });
+   await db`update domain_project_grants set revoked_at=now() where organization_id=${orgA} and user_id=${userA}`;
+   const afterRevocation = await get('/v1/projects', 'gho_userA');
+   expect(afterRevocation.status).toBe(200);
+   expect(await afterRevocation.json()).toEqual({ organizationId: orgA, projectIds: [] });
+   expired = true;
+   expect((await get('/v1/projects', 'gho_userA')).status).toBe(401);
+   expired = false;
    expect(await (await get('/ready')).json()).toMatchObject({ storage: 'postgres', productionReady: false,
     proofVerification: 'unavailable', dependencies: { identity: 'ready', postgres: 'ready' } });
    configured = false;
    expect((await get('/v1/models', 'gho_userA')).status).toBe(503);
+   expect((await get('/v1/projects', 'gho_userA')).status).toBe(503);
    expect(await (await get('/ready')).json()).toMatchObject({ ok: false, dependencies: { identity: 'unavailable' } });
   } finally {
    if (child.exitCode === null) {

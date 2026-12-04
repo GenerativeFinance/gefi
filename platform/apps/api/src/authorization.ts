@@ -10,7 +10,7 @@ export type ApiSecurity = { mode: "demo" } | {
   checkAvailability?: () => Promise<void>;
 };
 export class AccessError extends Error {
-  constructor(public status: 401 | 403 | 503, message: string) { super(message); }
+  constructor(public status: 401 | 403 | 404 | 503, message: string) { super(message); }
 }
 const envelope = z.object({
   active: z.literal(true), credential_type: z.literal("user"),
@@ -36,6 +36,17 @@ export function currentPrincipal(state: MemoryStore, subject: string, organizati
   if (!user || !membership || !["owner","admin","analyst","developer","regulator","viewer","reviewer","support"].includes(membership.role)) throw new AccessError(403,"membership_required");
   return { userId:user.id,organizationId:membership.organizationId,subject,email:user.email,role:membership.role };
 }
+export function isCashRoute(method: string, path: string) {
+  return method === "POST" && (path === "/v1/financial/cash-runs" || path === "/v1/ai/tools/project_cash") ||
+    method === "GET" && (path === "/v1/financial/cash-runs" || path === "/v1/financial/cash-projects" ||
+      /^\/v1\/financial\/(cash-projects\/[^/]+\/contexts|cash-runs\/[^/]+(\/artifact)?)$/.test(path));
+}
+
+export function isProjectEvidenceRoute(method: string, path: string) {
+  return method === "GET" && (/^\/v1\/projects\/[^/]+\/model-registry(?:\/[^/]+)?$/.test(path) ||
+    /^\/v1\/projects\/[^/]+\/(runs|attempts|receipts|experiments|evidence)\/[^/]+(?:\/(artifact|publication))?$/.test(path));
+}
+
 /** Complete allowlist for today's canonical routes. New feature modules must declare policy. */
 export function authorizeRoute(principal: Principal, method: string, path: string): void {
   const governanceRead=method==='GET'&&/^\/v1\/governance\/reviews\/[^/]+(?:\/artifacts\/[^/]+)?$/.test(path);
@@ -44,12 +55,17 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if(governanceRead||(principal.role==='reviewer'&&governanceReview))return;
     throw new AccessError(403,'permission_denied');
   }
+  if (isProjectEvidenceRoute(method, path)) return;
+  if (isCashRoute(method, path)) {
+    if (method === "GET" || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
   if(method==='GET'&&path==='/v1/entitlements')return;
   if((method==='POST'&&path==='/v1/billing/checkout'||method==='GET'&&['/v1/billing/summary','/v1/billing/products'].includes(path))&&['owner','admin'].includes(principal.role))return;
   if(governanceRead||governanceReview)return;
   if(method==='POST'&&path==='/v1/governance/reviews'&&['owner','admin','analyst','developer'].includes(principal.role))return;
   if(method==='POST'&&path==='/v1/governance/releases'&&['owner','admin'].includes(principal.role))return;
-  if (method === "GET" && /^\/v1\/(auth\/me|models|audit|artifacts\/[^/]+|ai\/changes\/[^/]+|calculations\/[^/]+|models\/[^/]+\/privacy-budget|federation\/rounds\/[^/]+)$/.test(path)) return;
+  if (method === "GET" && /^\/v1\/(auth\/me|projects|models|audit|artifacts\/[^/]+|ai\/changes\/[^/]+|calculations\/[^/]+|models\/[^/]+\/privacy-budget|federation\/rounds\/[^/]+)$/.test(path)) return;
   if (method === "POST" && /^\/v1\/federation\/rounds\/[^/]+\/updates$/.test(path)) throw new AccessError(403,"participant_credentials_required");
   const modelMutation = /^\/v1\/(models|models\/[^/]+\/(scenarios|calculations|validations)|ai\/tools\/[^/]+|ai\/changes\/[^/]+\/(review|apply|cancel))$/.test(path);
   const federationMutation = /^\/v1\/federation\/rounds(?:\/[^/]+\/(aggregate|proofs\/verify))?$/.test(path);

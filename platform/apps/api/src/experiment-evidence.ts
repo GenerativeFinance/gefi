@@ -1,7 +1,7 @@
 import type { MemoryStore, Repository } from "@gefi/db";
 import { authorize, digest, immutable, type Admission, type Scope } from "@gefi/schemas/domain/common";
 import { ExperimentPlan, ExperimentResult, evaluate } from "@gefi/schemas/domain/evidence";
-import { Attempt, OutputReceipt, RunManifest } from "@gefi/schemas/domain/manifests";
+import { Attempt, OutputReceipt, RunManifest, verifyManifest } from "@gefi/schemas/domain/manifests";
 import { createDomainAccess, scopedDomainId, type VerifiedDomainPrincipal } from "./domain-access.js";
 import { createRunManifestRepository, type RunManifestServices } from "./run-manifests.js";
 
@@ -60,7 +60,7 @@ export function createExperimentEvidenceRepository(
           plan, createdAt: new Date(),
         });
         return criteriaDigest;
-      });
+      }, plan.scope.projectId);
     },
     ingest(input: unknown) {
       const result = immutable(ExperimentResult.parse(input));
@@ -106,10 +106,10 @@ export function createExperimentEvidenceRepository(
           runId: attemptId ? wire.runId : null, attemptId, createdAt: new Date(), result,
         });
         return result;
-      });
+      }, result.scope.projectId);
     },
     get(scope: Scope, id: string) {
-      return transaction(async (state, access) => immutable(priorResult(state, access, scope, id)));
+      return transaction(async (state, access) => immutable(priorResult(state, access, scope, id)), scope.projectId);
     },
     history(scope: Scope, experimentId: string) {
       return transaction(async (state, access) => {
@@ -118,7 +118,23 @@ export function createExperimentEvidenceRepository(
           .map(row => ExperimentResult.parse(row.result))
           .filter(result => result.experimentId === experimentId)
           .map(result => immutable(result));
-      });
+      }, scope.projectId);
+    },
+    publication(scope: Scope, id: string, allow: NonNullable<RunManifestServices["approveArtifactRead"]>) {
+      return transaction(async (state, access, actor) => {
+        authorize(access, scope, "evidence:publish");
+        const result = priorResult(state, access, scope, id);
+        const manifest = await verifyManifest(priorManifest(state, access, scope, result.manifestId));
+        if (!await allow(state, actor, manifest)) throw new Error("publication_use_denied");
+        // Publish the observed outcome and source identities; parameters, diagnostics,
+        // raw samples and artifact references are governed by their scoped read paths.
+        return immutable({
+          resultId: result.id, experimentId: result.experimentId, experimentVersion: result.experimentVersion,
+          manifestId: result.manifestId, attemptId: result.attemptId, sourceRevision: result.wire.sourceRevision,
+          status: result.wire.status, computation: result.states.computation, proof: result.states.proof,
+          privacy: result.states.privacy, review: result.states.review,
+        });
+      }, scope.projectId);
     },
     async retrieveArtifact(scope: Scope, id: string, role: string) {
       const { scope: authorizedScope, receiptId } = await transaction(async (state, access) => {
@@ -126,12 +142,12 @@ export function createExperimentEvidenceRepository(
         const reference = result.artifacts.find(artifact => artifact.role === role);
         if (!reference) throw new Error("not_found");
         return { scope: result.scope, receiptId: reference.receiptId };
-      });
+      }, scope.projectId);
       const artifact = await runs.retrieve(authorizedScope, receiptId);
       await transaction(async (state, access) => {
         authorize(access, authorizedScope, "runs:read");
         priorResult(state, access, authorizedScope, id);
-      });
+      }, authorizedScope.projectId);
       return artifact;
     },
   };
