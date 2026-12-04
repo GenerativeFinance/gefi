@@ -17,6 +17,24 @@ import numpy as np
 PROTOCOL_VERSION = "gefi-fl-v0.1"
 
 
+def simulation_mechanism() -> Dict:
+    """Describe the executed public fixture; this does not authorize release."""
+    return {
+        "profile": "public-seeded-participant-gradient-simulation-v1",
+        "data_scope": "public_synthetic",
+        "participant_gradient": "mean_of_example_gradients_with_joint_weight_bias_l2_clip",
+        "clipping_norm_offset": 1e-12,
+        "perturbation": "participant_local_seeded_numpy_normal_after_clipping",
+        "randomness": "single_shared_public_seeded_generator_masks_then_participant_noise",
+        "aggregation": "equal_client_mean_of_model_deltas",
+        "sample_weighted": False,
+        "masking": "single_process_centered_masks_cancel_in_mean",
+        "accountant_profile_executed": False,
+        "epsilon_spent": None,
+        "production_release": "blocked_sampler_unavailable",
+    }
+
+
 @dataclass
 class PrivacyParams:
     clip_norm: float = 1.0
@@ -152,6 +170,7 @@ def run_round(num_clients: int = 3, min_cohort: int = 3, seed: int = 42, *, simu
         "update_commitments": commitments,
         "aggregate_commitment": aggregate_commitment,
         "privacy": asdict(privacy),
+        "mechanism": simulation_mechanism(),
         "simulation": True,
         "proof_verified": False,
         "private_aggregation": False,
