@@ -178,7 +178,8 @@ test("binds treasury to root money units and complete archived observations", ()
 test("binds the GF-M85/86/87/88 model identities and GF-M91 root money units", () => {
   const report = envelope();
   const admitted = validateOwnerReferenceReport(report, source);
-  const counts = Object.fromEntries(admitted.filter(row => row.profile.endsWith("2026-12-04"))
+  const session02 = ["wallet-risk", "depeg-monitor", "defi-protocol-risk", "underwriting-pricing", "monte-carlo"].map(name => `${name}-2026-12-04`);
+  const counts = Object.fromEntries(admitted.filter(row => session02.includes(row.profile))
     .map(row => [row.profile, [row.observations.length, Object.values(row.metrics).reduce((sum, metric) => sum + metric.matched, 0)]]));
   assert.deepEqual(counts, { "wallet-risk-2026-12-04": [10, 30], "depeg-monitor-2026-12-04": [14, 37],
     "defi-protocol-risk-2026-12-04": [6, 23], "underwriting-pricing-2026-12-04": [6, 19], "monte-carlo-2026-12-04": [8, 27] });
@@ -211,4 +212,39 @@ test("binds the GF-M85/86/87/88 model identities and GF-M91 root money units", (
   const forbidden = pricing.observations.find(row => row.id === "forbidden-factor")!;
   forbidden.observed!.errorCode = "REPLACED";
   assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/);
+});
+
+test("binds the GF-M19..GF-M24 transaction model identities and root money units", () => {
+  const report = envelope();
+  const admitted = validateOwnerReferenceReport(report, source);
+  const names = ["liquidation", "real-options", "merger", "accretion-dilution", "lbo", "mbo"].map(name => `${name}-2026-12-04`);
+  const counts = Object.fromEntries(admitted.filter(row => names.includes(row.profile))
+    .map(row => [row.profile, [row.observations.length, Object.values(row.metrics).reduce((sum, metric) => sum + metric.matched, 0)]]));
+  assert.deepEqual(counts, { "liquidation-2026-12-04": [10, 47], "real-options-2026-12-04": [10, 37], "merger-2026-12-04": [9, 45],
+    "accretion-dilution-2026-12-04": [8, 33], "lbo-2026-12-04": [7, 34], "mbo-2026-12-04": [9, 27] });
+
+  for (const profileId of names) {
+    const profile = report.profiles.find(row => row.profile === profileId)!;
+    const computed = profile.observations.find(row => row.observed?.model)!;
+    const model = computed.observed!.model;
+    computed.observed!.model = "GF-M00";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /model_binding_mismatch/);
+    computed.observed!.model = model;
+    const rejected = profile.observations.find(row => row.observed?.errorCode)!;
+    const code = rejected.observed!.errorCode;
+    rejected.observed!.errorCode = "REPLACED";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/);
+    rejected.observed!.errorCode = code;
+  }
+
+  // GF-M19/20/21 bind root money units; GF-M22 binds its nested transaction to the result root.
+  for (const [profileId, caseId] of [["liquidation-2026-12-04", "reference-seniority"], ["merger-2026-12-04", "cash-deal"],
+    ["real-options-2026-12-04", "zero-vol-delay"], ["accretion-dilution-2026-12-04", "stub-period-dilution"]]) {
+    const profile = report.profiles.find(row => row.profile === profileId)!;
+    const row = profile.observations.find(item => item.id === caseId)!;
+    row.observed!.currency = "EUR";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /numerical_unit_mismatch/);
+    row.observed!.currency = "USD";
+  }
+  validateOwnerReferenceReport(report, source);
 });
