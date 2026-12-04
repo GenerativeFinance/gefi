@@ -1,0 +1,366 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { createServer as reservePort } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const organizationA = "10000000-0000-4000-8000-000000000001";
+const organizationB = "10000000-0000-4000-8000-000000000002";
+const identities = {
+  first: {
+    organizationId: organizationA,
+    userId: "20000000-0000-4000-8000-000000000001",
+    roles: ["analyst"],
+  },
+  second: {
+    organizationId: organizationB,
+    userId: "20000000-0000-4000-8000-000000000002",
+    roles: ["viewer"],
+  },
+};
+const project = `project-${"a".repeat(120)}`;
+const firstProjects = ["alpha", project];
+let projects = firstProjects;
+let projectMode = "normal";
+let holdProjects = false;
+const held = Promise.withResolvers();
+const release = Promise.withResolvers();
+const disconnected = Promise.withResolvers();
+const calls = [];
+
+function json(response, status, body) {
+  response.writeHead(status, { "content-type": "application/json" });
+  response.end(JSON.stringify(body));
+}
+
+const upstream = createServer(async (request, response) => {
+  const token = request.headers.authorization;
+  calls.push({
+    path: request.url,
+    token,
+    claimedRole: request.headers["x-role"],
+  });
+  if (token === "Bearer expired")
+    return json(response, 401, { error: "unauthorized" });
+  if (token === "Bearer revoked")
+    return json(response, 403, { error: "membership_required" });
+  const identity =
+    token === "Bearer first"
+      ? identities.first
+      : token === "Bearer second"
+        ? identities.second
+        : null;
+  if (!identity) return json(response, 401, { error: "unauthorized" });
+  if (request.url === "/v1/auth/me")
+    return json(response, 200, { ...identity, email: "private@example.test" });
+  if (request.url !== "/v1/projects")
+    return json(response, 500, { error: "unexpected_path" });
+  if (projectMode === "missing")
+    return response.writeHead(404).end("Not Found");
+  if (projectMode === "membership_lost")
+    return json(response, 404, { error: "not_found" });
+  if (projectMode === "malformed")
+    return json(response, 200, {
+      organizationId: identity.organizationId,
+      projectIds: ["outside/path"],
+    });
+  if (holdProjects) {
+    holdProjects = false;
+    response.once("close", disconnected.resolve);
+    held.resolve();
+    await release.promise;
+  }
+  if (response.destroyed) return;
+  json(response, 200, {
+    organizationId:
+      projectMode === "wrong_organization"
+        ? organizationB
+        : identity.organizationId,
+    projectIds: identity === identities.first ? projects : ["alpha", "beta"],
+  });
+});
+upstream.listen(0, "127.0.0.1");
+await once(upstream, "listening");
+const reservation = reservePort().listen(0, "127.0.0.1");
+await once(reservation, "listening");
+const { port } = reservation.address();
+await new Promise((resolve) => reservation.close(resolve));
+const base = `http://127.0.0.1:${port}`;
+const endpoint = `${base}/api/workspace/access`;
+const require = createRequire(import.meta.url);
+const next = spawn(
+  process.execPath,
+  [
+    require.resolve("next/dist/bin/next"),
+    "start",
+    "-H",
+    "127.0.0.1",
+    "-p",
+    String(port),
+  ],
+  {
+    cwd: fileURLToPath(new URL("..", import.meta.url)),
+    env: {
+      ...process.env,
+      GEFI_MODE: "demo",
+      API_INTERNAL_URL: `http://127.0.0.1:${upstream.address().port}`,
+      NEXT_TELEMETRY_DISABLED: "1",
+    },
+    stdio: ["ignore", "pipe", "pipe"],
+  },
+);
+let log = "";
+for (const stream of [next.stdout, next.stderr])
+  stream.on("data", (chunk) => {
+    log += chunk;
+  });
+
+const extension = await mkdtemp(join(tmpdir(), "gefi-workspace-zoom-"));
+let context;
+try {
+  let ready = false;
+  for (let i = 0; i < 80 && next.exitCode === null; i++) {
+    try {
+      ready =
+        (await fetch(endpoint, { signal: AbortSignal.timeout(700) })).status ===
+        401;
+    } catch {
+      // The production server is still starting.
+    }
+    if (ready) break;
+    await wait(100);
+  }
+  assert.ok(ready, log);
+
+  const verified = await fetch(`${endpoint}?project=foreign`, {
+    headers: { authorization: "Bearer first", "x-role": "owner" },
+  });
+  assert.equal(verified.headers.get("cache-control"), "private, no-store");
+  assert.deepEqual(await verified.json(), {
+    ...identities.first,
+    projectIds: firstProjects,
+  });
+  assert.deepEqual(calls.splice(0), [
+    { path: "/v1/auth/me", token: "Bearer first", claimedRole: undefined },
+    { path: "/v1/projects", token: "Bearer first", claimedRole: undefined },
+  ]);
+
+  await writeFile(
+    join(extension, "manifest.json"),
+    JSON.stringify({
+      manifest_version: 3,
+      name: "Workspace test zoom",
+      version: "1.0",
+      background: { service_worker: "worker.js" },
+    }),
+  );
+  await writeFile(
+    join(extension, "worker.js"),
+    "chrome.runtime.onInstalled.addListener(() => {});",
+  );
+  context = await chromium.launchPersistentContext("", {
+    executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
+    timeout: 30_000,
+    viewport: null,
+    args: [
+      "--window-size=1440,1000",
+      `--disable-extensions-except=${extension}`,
+      `--load-extension=${extension}`,
+    ],
+  });
+  let token = null;
+  await context.route(endpoint, (route) =>
+    route.continue({
+      headers: {
+        ...route.request().headers(),
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+    }),
+  );
+  const page = context.pages()[0];
+  const status = page.getByRole("status");
+  const refresh = page.getByRole("button", { name: "Check access again" });
+  const select = page.getByRole("combobox", { name: "Project" });
+  const shown = (pattern) => status.filter({ hasText: pattern }).waitFor();
+  const options = () => select.locator("option").allTextContents();
+
+  await page.goto(`${base}/workspace`);
+  await page.getByRole("link", { name: "Open authorized workspace" }).click();
+  await shown(/current browser session is required/);
+  assert.deepEqual(calls, []);
+  assert.deepEqual(await options(), ["Select a project"]);
+
+  token = "first";
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await refresh.focus();
+    await page.keyboard.press("Enter");
+    await shown(/Choose an authorized project/);
+    await page.keyboard.press("Tab");
+    assert.equal(
+      await select.evaluate((element) => element === document.activeElement),
+      true,
+    );
+    await select.press("a");
+    await shown(/Active project alpha/);
+    assert.equal(
+      await select.evaluate((element) => element === document.activeElement),
+      true,
+    );
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await select.selectOption("");
+    await shown(/Choose an authorized project/);
+  }
+  await select.selectOption(project);
+  await shown(/Active project project-/);
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+
+  projects = ["alpha"];
+  await refresh.click();
+  await shown(/previous project is no longer available/);
+  assert.deepEqual(await options(), ["Select a project", "alpha"]);
+  for (const [mode, message] of [
+    ["missing", /service is unavailable/],
+    ["wrong_organization", /service is unavailable/],
+    ["malformed", /service is unavailable/],
+    ["membership_lost", /does not have workspace access/],
+  ]) {
+    projectMode = mode;
+    await refresh.click();
+    await shown(message);
+    assert.deepEqual(await options(), ["Select a project"]);
+    assert.equal(await page.getByText(organizationA).count(), 0);
+  }
+  projectMode = "normal";
+  projects = [];
+  await refresh.click();
+  await shown(/no authorized projects/);
+  projects = firstProjects;
+  await refresh.click();
+  await shown(/Choose an authorized project/);
+
+  for (const [authenticator, message] of [
+    ["expired", /current browser session/],
+    ["revoked", /does not have workspace access/],
+  ]) {
+    await select.selectOption("alpha");
+    await shown(/Active project alpha/);
+    token = authenticator;
+    await refresh.click();
+    await shown(message);
+    assert.deepEqual(await options(), ["Select a project"]);
+    token = "first";
+    await refresh.click();
+    await shown(/Choose an authorized project/);
+  }
+
+  holdProjects = true;
+  await select.selectOption("alpha");
+  await Promise.race([
+    held.promise,
+    wait(4000).then(() =>
+      assert.fail("The older request never reached discovery"),
+    ),
+  ]);
+  await shown(/Checking workspace access/);
+  assert.equal(await page.getByText(organizationA).count(), 0);
+  token = "second";
+  await refresh.click();
+  await shown(/previous project is no longer available/);
+  await Promise.race([
+    disconnected.promise,
+    wait(2000).then(() => assert.fail("The older request was not cancelled")),
+  ]);
+  release.resolve();
+  assert.equal(await page.getByText(organizationA).count(), 0);
+  await page.getByText(organizationB).waitFor();
+  assert.deepEqual(await options(), ["Select a project", "alpha", "beta"]);
+  assert.equal(await select.inputValue(), "");
+
+  await select.selectOption("beta");
+  await shown(/Active project beta/);
+  await page.reload();
+  await shown(/Choose an authorized project/);
+  assert.equal(await select.inputValue(), "");
+  token = "revoked";
+  // Exercise the restoration handler even when Chromium declines to use its cache.
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    ),
+  );
+  await shown(/does not have workspace access/);
+  assert.equal(await page.getByText(organizationB).count(), 0);
+  token = "second";
+
+  const zoomPage = await context.newPage();
+  await zoomPage.goto(`${base}/workspace/access`);
+  await zoomPage.getByText(organizationB).waitFor();
+  const worker =
+    context.serviceWorkers()[0] ??
+    (await context.waitForEvent("serviceworker"));
+  const before = await zoomPage.evaluate(() => ({
+    width: innerWidth,
+    dpr: devicePixelRatio,
+  }));
+  assert.ok(before.width >= 1000);
+  assert.equal(
+    await worker.evaluate(async () => {
+      const [tab] = await chrome.tabs.query({
+        active: true,
+        lastFocusedWindow: true,
+      });
+      await chrome.tabs.setZoom(tab.id, 2);
+      return chrome.tabs.getZoom(tab.id);
+    }),
+    2,
+  );
+  await zoomPage.waitForFunction(
+    (dpr) => devicePixelRatio === dpr * 2,
+    before.dpr,
+  );
+  const zoomSelect = zoomPage.getByRole("combobox", { name: "Project" });
+  await zoomSelect.focus();
+  await zoomSelect.press("a");
+  await zoomPage
+    .getByRole("status")
+    .filter({ hasText: "Active project alpha" })
+    .waitFor();
+  assert.equal(
+    await zoomSelect.evaluate((element) => element === document.activeElement),
+    true,
+  );
+  assert.ok(
+    await zoomPage.evaluate(
+      (width) =>
+        Math.abs(innerWidth - width / 2) <= 1 &&
+        document.documentElement.scrollWidth <= innerWidth,
+      before.width,
+    ),
+  );
+  console.log(
+    "Workspace access verified through the production web proxy with a synthetic upstream at 1440px, 768px, 390px and native 200% zoom.",
+  );
+} finally {
+  release.resolve();
+  await context?.close();
+  await rm(extension, { recursive: true, force: true });
+  next.kill();
+  upstream.closeAllConnections();
+  await new Promise((resolve) => upstream.close(resolve));
+}

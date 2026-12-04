@@ -73,3 +73,13 @@ Public local credentials/storage/grants require deployment provisioning before
 production use. All success stays numeric_statement_only/applicationBinding:not_proven;
 private Packet/key transport, validated sampling and financial/payment approval
 remain separate. Production privacy release stays blocked_sampler_unavailable.
+
+## Evidence measurement handoff
+
+Each trusted host execution now retains source, the actual selected native executable hash (normal or bounded genuine-work fixture) and the driver hash with the exact tenant/project/job/attempt/worker/fence tuple. `measurements.py` maps the existing Rust supervisor observations into evidence records with a per-execution observation sequence, PID/key context, lifecycle event and native operation ID. This is an offline evidence projection, not a proof serializer, accepted interface or additional ledger. It cannot supply `executionStopped` or promote accepted state.
+
+Configured per-process virtual address space, observed `/proc` VmHWM and wait4 peak RSS are separate fields. wait4 user/system CPU belongs to that resident key process lifetime, including setup and earlier native operations. Native operation wall time excludes setup; it is not an attempt CPU measurement. Per-attempt CPU, cost and GPU usage remain null. Setup-only replacement processes and failed attempts retain their own initialization/exit events. Previous attempts are preserved separately, even with reused OS PIDs.
+
+Evidence records deduplicate by source/executable/driver/execution/sequence identity and reject changed payloads at the same observation identity. Reordered records reconcile deterministically, retaining observed maxima rather than adding duplicate lifetime counters. A reused execution tuple with another source binding rejects. This projection relies on the trusted host's retained report; its content hash is not remote attestation or evidence of container-wide isolation.
+
+The existing required Linux/PostgreSQL launcher runs six mapping methods and maps the five actual native executions. It replays all real records twice in reverse order and requires identical records/attempt summaries. Outputs include `measurement-records.json` and `measurement-tests.txt`, hashed by the existing receipt. Session01 owns any durable observation ingestion/idempotency policy; Session02 owns stable contract/canonical promotion. No new owner migration or mutable acceptance state is created.

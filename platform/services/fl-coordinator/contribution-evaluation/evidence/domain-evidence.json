@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "gefi.domain.v1",
+  "experimentId": "contribution-sensitivity",
+  "experimentVersion": "v1",
+  "attemptId": "attempt-public-v1",
+  "status": "passed",
+  "sourceRevision": "3c495703ea7772fe6bb7921f6ed7028726cb51e0",
+  "manifestId": "53556345cb0ce3c2dd1587aec3c36dc7c80e37d2d2565730226dfe28d85a19a0",
+  "parentAttemptId": null,
+  "environmentDigest": "e5373ae8bceb64a83c2bd8031a6e8f93c58507e6ff7bca6395c5f1c0ae45a1a9",
+  "dataVersions": [
+    "public-synthetic-v1"
+  ],
+  "configurationDigest": "a1eb37f64af3aae3b57e015bc01c28c942b3dc17c120e7e02c0d222707d97bd2",
+  "criteria": [
+    {
+      "id": "exact-game-efficiency",
+      "metricId": "max-efficiency-residual",
+      "unit": "synthetic_target^2",
+      "operator": "lte",
+      "threshold": 1e-10,
+      "description": "Exact Shapley allocations sum to fixed-predictor grand-coalition improvement within float tolerance"
+    },
+    {
+      "id": "count-independent-score",
+      "metricId": "count-manipulation-score-delta",
+      "unit": "synthetic_target^2",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "This uniform fixed-predictor game does not use unverified sample counts"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "max-efficiency-residual",
+      "value": 4.440892098500626e-16,
+      "unit": "synthetic_target^2",
+      "denominator": 5,
+      "interval": null
+    },
+    {
+      "id": "count-manipulation-score-delta",
+      "value": 0,
+      "unit": "synthetic_target^2",
+      "denominator": 3,
+      "interval": null
+    },
+    {
+      "id": "heldout-a",
+      "value": 2.0483119093561806,
+      "unit": "synthetic_target^2",
+      "denominator": 96,
+      "interval": [
+        1.6741703491336948,
+        2.4224534695786666
+      ]
+    },
+    {
+      "id": "heldout-b",
+      "value": 2.271338535340883,
+      "unit": "synthetic_target^2",
+      "denominator": 96,
+      "interval": [
+        1.846918485476277,
+        2.6957585852054886
+      ]
+    },
+    {
+      "id": "heldout-c",
+      "value": -1.8130797173216138,
+      "unit": "synthetic_target^2",
+      "denominator": 96,
+      "interval": [
+        -2.270903386772261,
+        -1.3552560478709665
+      ]
+    }
+  ],
+  "states": {
+    "computation": "passed",
+    "proof": "not_run",
+    "privacy": "not_run",
+    "review": "unreviewed"
+  },
+  "limitations": [
+    "Public synthetic fixed predictors; no training, retraining Shapley, financial dataset or measured economic value.",
+    "Coalition value is baseline MSE minus uniform-ensemble MSE; identities change the game and are not Sybil resistant.",
+    "Sample-weight shares use unverified declared counts and are allocation references, not quality or payment approval.",
+    "Bootstrap normal intervals condition on fixed predictors and IID synthetic rows; no multiplicity, selection or regime correction.",
+    "Access and query accounting are local research controls, not durable admission or a private-data disclosure mechanism.",
+    "Proof, DP, production privacy, economic value and live payout are not established.",
+    "Manifest/evidence repositories are the existing in-memory research implementations. Declared resource ceilings are not OS-enforced memory limits."
+  ],
+  "artifacts": [
+    {
+      "role": "research-report",
+      "sha256": "695339e507078d0a49a760f3c74549b850316f80cc81767a8f9f20f4719d463f"
+    },
+    {
+      "role": "test-summary",
+      "sha256": "614583e202a33f0d80222d828c9186f6cda38aafeeb5547cc271df308039c805"
+    }
+  ]
+}

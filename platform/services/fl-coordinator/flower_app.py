@@ -23,10 +23,8 @@ def run_with_flower_or_fallback(num_clients: int = 3, *, simulation: bool = Fals
     """Public simulation only; importing Flower does not establish isolation."""
     result = run_round(num_clients=num_clients, simulation=simulation)
     result["flower_available"] = HAS_FLWR
-    if HAS_FLWR:
-        result["strategy"] = "flwr.server.strategy.FedAvg"
-    else:
-        result["strategy"] = "numpy_fedavg_fallback"
+    result["strategy"] = "numpy_equal_client_mean"
+    result["flower_strategy_executed"] = False
     return result
 
 
