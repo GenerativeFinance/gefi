@@ -98,6 +98,11 @@ class CalendarSpreadTests(unittest.TestCase):
                 calendar_spread(c)
             self.assertEqual(ctx.exception.code, code)
 
+    def test_model_identity_is_not_overwritten_by_pricing_model(self):
+        for config, pricing in ((futures(), "cost_of_carry_continuous"), (options(), "black76_per_expiry_volatility")):
+            r = calendar_spread(config)
+            self.assertEqual((r["model"], r["modelVersion"], r["pricingModel"]), ("GF-M63", "calendar-spread-1.0.1", pricing))
+
     def test_proof_required_blocked(self):
         c = futures(); c["requestedAssurance"] = "proof_required"
         self.assertEqual(calendar_spread(c)["code"], "UNSUPPORTED_CAPABILITY")
