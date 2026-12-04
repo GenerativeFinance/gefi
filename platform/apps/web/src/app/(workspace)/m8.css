@@ -188,3 +188,5 @@
 .app .report-dialog::backdrop { background: rgb(5 8 18 / 80%); }
 
 .app .wrap-json { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Buttons that name long immutable identifiers (run and review UUIDs) wrap instead of widening the page. */
+.app .btn.wrap { white-space: normal; height: auto; text-align: left; overflow-wrap: anywhere; }

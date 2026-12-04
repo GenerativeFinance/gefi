@@ -1,0 +1,28 @@
+import Link from "next/link";
+import { AuthorizedCashReview } from "@/components/m8/authorized-cash-review";
+import { Shell } from "@/components/m8/shell";
+
+export const metadata = { title: "Authorized cash result review — GeFi" };
+
+// Connects the owner's scoped cash routes (#415) and project model registry (#416).
+export default function AuthorizedCashReviewPage() {
+  return (
+    <Shell active="review" crumbs={["Reviews", "Authorized cash result"]} role="Project member">
+      <div className="ph">
+        <div>
+          <h1>Authorized cash result review</h1>
+          <p>
+            Open a recorded exact cash run in a project you are authorized for, request an independent review, and
+            download only the approved bytes. The owner API decides access on every request; the browser re-verifies
+            each SHA-256.
+          </p>
+        </div>
+      </div>
+      <p className="sm mu">
+        An approved review attests the exact recorded result bytes only. It is not a proof, a model evaluation or a
+        deployment promotion. <Link href="/reviews">Return to the demo review packet</Link>
+      </p>
+      <AuthorizedCashReview />
+    </Shell>
+  );
+}
