@@ -48,3 +48,13 @@ against a seasonal-naive bootstrap baseline. It builds on `rolling_origin`, `com
 
 Every attempt is retained under `results/eng28/`. Results, limitations and commands are in
 `ENG-28-CASHFLOW-GENERATOR.md`. The bounded tests are `tests/test_cashflow_generator_experiment.py`.
+
+Follow-ups built only from the retained attempts (no generator run, no re-scoring, no registered criterion changed):
+- `eng28_posthoc.py` writes post-hoc analysis `eng28-posthoc-1`. It reproduces the stored secondary comparison exactly, then repeats it with `cluster = entity` (#86 cluster resampling). The output is `results/eng28/posthoc/eng28-posthoc-1-clustered-secondary.json`.
+- `eng28_failure_report.py` writes descriptive report `eng28-failure-report-1`. It covers where the generator lost to the baseline, where its intervals were too narrow, and the evidence on zero-cash outcomes, with entity-cluster intervals. The outputs are `results/eng28/posthoc/eng28-failure-report-1.json` and `ENG-28-FAILURE-CASES.md`.
+- `eng28_handoff.py` writes the Session 02 handoff `eng28-snapshot-1.0.0` under `results/eng28/handoff/`. It contains:
+  - snapshot records with stable ids, `eventTime`, `availableAt` and `vintageId`;
+  - the research split with train / validation / test / context / excluded parts;
+  - per-unit conditioning history at each origin, plus every excluded unit with its registered reason;
+  - a manifest of 14 checks, including that every history record was available by its unit's origin.
+- Tests for all three: `tests/test_eng28_handoff.py`.
