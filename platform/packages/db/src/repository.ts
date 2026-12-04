@@ -40,6 +40,7 @@ const tables = {
   runManifests: "domain_run_manifests", runAttempts: "domain_run_attempts", runOutputs: "domain_run_outputs",
   experimentPlans: "domain_experiment_plans", experimentResults: "domain_experiment_results",
   registryModelVersions: "domain_model_versions",
+  modelActivations: "domain_model_activations", modelActivationRevocations: "domain_model_activation_revocations",
   durableJobs: "domain_jobs", durableJobEvents: "domain_job_events",
   cashRuns: "domain_cash_runs", cashReviews: "domain_cash_reviews", cashReviewDecisions: "domain_cash_review_decisions",
   domainProjects: "domain_projects", projectGrants: "domain_project_grants",

@@ -117,6 +117,8 @@ export type MemoryStore = {
   cashRuns: CashRunRow[];
   cashReviews: CashReviewRow[];
   cashReviewDecisions: CashReviewDecisionRow[];
+  modelActivations: ModelActivationRow[];
+  modelActivationRevocations: ModelActivationRevocationRow[];
   domainProjects: DomainProjectRow[];
   projectGrants: ProjectGrantRow[];
   datasetProviderGrants: DatasetProviderGrantRow[];
@@ -179,6 +181,8 @@ export function createMemoryStore(): MemoryStore {
   cashRuns: [],
   cashReviews: [],
   cashReviewDecisions: [],
+  modelActivations: [],
+  modelActivationRevocations: [],
   domainProjects: [],
   projectGrants: [],
   datasetProviderGrants: [],
@@ -344,6 +348,35 @@ export type CashReviewDecisionRow = {
   reviewId: string;
   actorId: string;
   decision: "approve" | "reject";
+  reason: string;
+  createdAt: Date;
+};
+
+/** One approved, project-scoped capability activation bound to one catalogue experiment result. */
+export type ModelActivationRow = {
+  id: string;
+  organizationId: string;
+  projectId: string;
+  definitionId: string;
+  versionId: string;
+  capability: string;
+  experimentId: string;
+  resultId: string;
+  record: unknown;
+  recordDigest: string;
+  approvedBy: string;
+  reason: string;
+  idempotencyKey: string;
+  inputHash: string;
+  createdAt: Date;
+};
+
+export type ModelActivationRevocationRow = {
+  id: string;
+  organizationId: string;
+  projectId: string;
+  activationId: string;
+  revokedBy: string;
   reason: string;
   createdAt: Date;
 };

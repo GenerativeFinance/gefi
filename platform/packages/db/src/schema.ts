@@ -564,6 +564,43 @@ export const domainCashReviewDecisions = pgTable("domain_cash_review_decisions",
     foreignColumns: [domainCashReviews.organizationId, domainCashReviews.projectId, domainCashReviews.id] }),
 ]);
 
+export const domainModelActivations = pgTable("domain_model_activations", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  definitionId: text("definition_id").notNull(),
+  versionId: text("version_id").notNull(),
+  capability: text("capability").notNull(),
+  experimentId: text("experiment_id").notNull(),
+  resultId: text("result_id").notNull(),
+  record: jsonb("record").notNull(),
+  recordDigest: text("record_digest").notNull(),
+  approvedBy: uuid("approved_by").notNull().references(() => users.id),
+  reason: text("reason").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_model_activation_idempotency").on(table.organizationId, table.approvedBy, table.idempotencyKey),
+  unique("domain_model_activation_scope").on(table.organizationId, table.projectId, table.id),
+  foreignKey({ name: "domain_model_activation_version", columns: [table.organizationId, table.versionId], foreignColumns: [domainModelVersions.organizationId, domainModelVersions.id] }),
+  foreignKey({ name: "domain_model_activation_result", columns: [table.organizationId, table.resultId], foreignColumns: [domainExperimentResults.organizationId, domainExperimentResults.id] }),
+]);
+
+export const domainModelActivationRevocations = pgTable("domain_model_activation_revocations", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  activationId: uuid("activation_id").notNull(),
+  revokedBy: uuid("revoked_by").notNull().references(() => users.id),
+  reason: text("reason").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_model_activation_revoked_once").on(table.activationId),
+  foreignKey({ name: "domain_model_activation_revocation_scope", columns: [table.organizationId, table.projectId, table.activationId],
+    foreignColumns: [domainModelActivations.organizationId, domainModelActivations.projectId, domainModelActivations.id] }),
+]);
+
 const datasetScope = () => ({
   id: text("id").notNull(),
   organizationId: uuid("organization_id").notNull().references(() => organizations.id),
