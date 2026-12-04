@@ -4,6 +4,7 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.deposit_behavior import deposit_behavior
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("deposit-behavior-fixtures.json").read_text())["cases"]
 PANEL = CASES[0]["input"]
@@ -53,3 +54,6 @@ class DepositBehaviorTests(unittest.TestCase):
         c = copy.deepcopy(PANEL)
         c["requestedAssurance"] = "proof_required"
         self.assertEqual(deposit_behavior(c)["code"], "UNSUPPORTED_CAPABILITY")
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('deposit-behavior-2026-12-04')), 7)

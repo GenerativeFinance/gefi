@@ -5,6 +5,7 @@ from gefi_quant.cash import NumericalError
 from gefi_quant.grounding import domain_digest
 from gefi_quant.scenario_comparison import scenario_comparison
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("scenario-comparison-fixtures.json").read_text())["cases"]
 
@@ -77,3 +78,6 @@ class ScenarioComparisonTests(unittest.TestCase):
         c = copy.deepcopy(CASES[0]["input"])
         c["requestedAssurance"] = "proof_required"
         self.assertEqual(scenario_comparison(c)["code"], "UNSUPPORTED_CAPABILITY")
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('scenario-comparison-2026-12-04')), 6)

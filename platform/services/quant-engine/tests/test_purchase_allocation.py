@@ -4,6 +4,7 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.purchase_allocation import purchase_allocation
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(
     Path(__file__).with_name("purchase-allocation-fixtures.json").read_text()
@@ -41,3 +42,6 @@ class PPATests(unittest.TestCase):
             mutate(c)
             with self.assertRaises(NumericalError):
                 purchase_allocation(c)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('purchase-allocation-2026-12-04')), 7)

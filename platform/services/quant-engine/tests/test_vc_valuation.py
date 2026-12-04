@@ -6,6 +6,7 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.vc_valuation import vc_valuation
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("vc-valuation-fixtures.json").read_text())[
     "cases"
@@ -48,6 +49,10 @@ class VCTests(unittest.TestCase):
         config["exitDate"] = "2028-01-02"
         with self.assertRaisesRegex(NumericalError, "WHOLE_365_DAY_YEARS_REQUIRED"):
             vc_valuation(config)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('vc-valuation-2026-12-04')), 7)
+
 
 
 if __name__ == "__main__":

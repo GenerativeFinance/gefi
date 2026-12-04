@@ -3,6 +3,7 @@ from pathlib import Path
 from gefi_quant.growth_equity import growth_equity
 from gefi_quant.cash import NumericalError
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("growth-equity-fixtures.json").read_text())[
     "cases"
@@ -36,3 +37,6 @@ class GrowthEquityTests(unittest.TestCase):
         c["primaryPreference"]["conversionRight"] = "maybe"
         with self.assertRaises(NumericalError):
             growth_equity(c)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('growth-equity-2026-12-04')), 7)

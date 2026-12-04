@@ -1,0 +1,564 @@
+{
+  "profile": "recapitalization-2026-12-04",
+  "module": "recapitalization",
+  "entry": "recapitalization",
+  "cases": [
+    {
+      "id": "reference-full-refinance",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "closingDate": "2026-01-01",
+        "openingCashMinor": "20",
+        "equityInjectionMinor": "0",
+        "requestedDistributionMinor": "100",
+        "transactionFeesMinor": "5",
+        "oldFacilities": [
+          {
+            "id": "old",
+            "principalMinor": "100",
+            "accruedInterestMinor": "5",
+            "prepaymentFeeMinor": "5"
+          }
+        ],
+        "proposedDebt": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "0",
+          "reserveCashMinor": "0",
+          "sweepPpm": 0,
+          "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "200",
+              "openingPrincipalMinor": "200",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "none",
+              "prepayAllowed": true,
+              "maturityDate": "2030-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/365F",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 100000
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "operatingCashFlowMinor": "50",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "0",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ]
+        },
+        "covenantEbitdaMinor": "50",
+        "maxNetLeveragePpm": "4000000"
+      },
+      "reference": "Sources 20 cash + 0 equity + 200 new = 220; payoff 100+5+5=110; mandatory 110+5 fees=115; no gap; distribution min(100, 220-115-0)=100; retained 5; residual 220-115-100-5=0. Net leverage (200-5)/50=39/10; headroom 4-39/10=1/10. Debt year 2026 (365 days, ACT/365F, 10%): interest 200*0.1=20; cash 5+50-20=35.",
+      "checks": [
+        {
+          "path": "sourcesMinor",
+          "expected": "220"
+        },
+        {
+          "path": "payoffMinor",
+          "expected": "110"
+        },
+        {
+          "path": "distributionMinor",
+          "expected": "100"
+        },
+        {
+          "path": "retainedCashMinor",
+          "expected": "5"
+        },
+        {
+          "path": "closingResidualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "netLeverage",
+          "expected": {
+            "numerator": "39",
+            "denominator": "10"
+          }
+        },
+        {
+          "path": "suppliedCovenantHeadroom",
+          "expected": {
+            "numerator": "1",
+            "denominator": "10"
+          }
+        },
+        {
+          "path": "debtSchedule.periods.0.facilities.0.interestPaidMinor",
+          "expected": "20"
+        },
+        {
+          "path": "debtSchedule.periods.0.closingCashMinor",
+          "expected": "35"
+        }
+      ]
+    },
+    {
+      "id": "distribution-capped",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "closingDate": "2026-01-01",
+        "openingCashMinor": "20",
+        "equityInjectionMinor": "0",
+        "requestedDistributionMinor": "1000",
+        "transactionFeesMinor": "5",
+        "oldFacilities": [
+          {
+            "id": "old",
+            "principalMinor": "100",
+            "accruedInterestMinor": "5",
+            "prepaymentFeeMinor": "5"
+          }
+        ],
+        "proposedDebt": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "0",
+          "reserveCashMinor": "0",
+          "sweepPpm": 0,
+          "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "200",
+              "openingPrincipalMinor": "200",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "none",
+              "prepayAllowed": true,
+              "maturityDate": "2030-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/365F",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 100000
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "operatingCashFlowMinor": "50",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "0",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ]
+        },
+        "covenantEbitdaMinor": "50",
+        "maxNetLeveragePpm": "4000000"
+      },
+      "reference": "Requested 1000 is capped at the excess 220-115=105; unfulfilled 895; retained 0; leverage 200/50=4.",
+      "checks": [
+        {
+          "path": "distributionMinor",
+          "expected": "105"
+        },
+        {
+          "path": "unfulfilledDistributionMinor",
+          "expected": "895"
+        },
+        {
+          "path": "netLeverage",
+          "expected": {
+            "numerator": "4",
+            "denominator": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reserve-and-sweep",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "closingDate": "2026-01-01",
+        "openingCashMinor": "20",
+        "equityInjectionMinor": "0",
+        "requestedDistributionMinor": "100",
+        "transactionFeesMinor": "5",
+        "oldFacilities": [
+          {
+            "id": "old",
+            "principalMinor": "100",
+            "accruedInterestMinor": "5",
+            "prepaymentFeeMinor": "5"
+          }
+        ],
+        "proposedDebt": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "0",
+          "reserveCashMinor": "10",
+          "sweepPpm": 1000000,
+          "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "200",
+              "openingPrincipalMinor": "200",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "none",
+              "prepayAllowed": true,
+              "maturityDate": "2030-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/365F",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 100000
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "operatingCashFlowMinor": "50",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "0",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ]
+        },
+        "covenantEbitdaMinor": "50",
+        "maxNetLeveragePpm": "4000000"
+      },
+      "reference": "Reserve 10 caps distribution at min(100, 105-10)=95, retaining 10. Year-end cash 10+50-20=40; full sweep of 40-10=30 reduces principal 200 to 170 and leaves cash at the 10 reserve.",
+      "checks": [
+        {
+          "path": "distributionMinor",
+          "expected": "95"
+        },
+        {
+          "path": "debtSchedule.periods.0.facilities.0.sweepPrincipalPaidMinor",
+          "expected": "30"
+        },
+        {
+          "path": "debtSchedule.periods.0.facilities.0.closingPrincipalMinor",
+          "expected": "170"
+        }
+      ]
+    },
+    {
+      "id": "insufficient-refinancing",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "closingDate": "2026-01-01",
+        "openingCashMinor": "20",
+        "equityInjectionMinor": "0",
+        "requestedDistributionMinor": "100",
+        "transactionFeesMinor": "5",
+        "oldFacilities": [
+          {
+            "id": "old",
+            "principalMinor": "100",
+            "accruedInterestMinor": "5",
+            "prepaymentFeeMinor": "5"
+          }
+        ],
+        "proposedDebt": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "0",
+          "reserveCashMinor": "0",
+          "sweepPpm": 0,
+          "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "80",
+              "openingPrincipalMinor": "80",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "none",
+              "prepayAllowed": true,
+              "maturityDate": "2030-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/365F",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 100000
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "operatingCashFlowMinor": "50",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "0",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ]
+        },
+        "covenantEbitdaMinor": "50",
+        "maxNetLeveragePpm": "4000000"
+      },
+      "reference": "New debt 80: sources 100 < mandatory 115, gap 15; no distribution (unfulfilled 100), retained 0; residual 100+15-115=0; no debt schedule. Leverage still defined: 80/50=8/5.",
+      "checks": [
+        {
+          "path": "fundingGapMinor",
+          "expected": "15"
+        },
+        {
+          "path": "closingResidualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "computationStatus",
+          "expected": "blocked_insufficient_refinancing"
+        },
+        {
+          "path": "debtSchedule",
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "nonpositive-ebitda",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "closingDate": "2026-01-01",
+        "openingCashMinor": "20",
+        "equityInjectionMinor": "0",
+        "requestedDistributionMinor": "100",
+        "transactionFeesMinor": "5",
+        "oldFacilities": [
+          {
+            "id": "old",
+            "principalMinor": "100",
+            "accruedInterestMinor": "5",
+            "prepaymentFeeMinor": "5"
+          }
+        ],
+        "proposedDebt": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "0",
+          "reserveCashMinor": "0",
+          "sweepPpm": 0,
+          "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "200",
+              "openingPrincipalMinor": "200",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "none",
+              "prepayAllowed": true,
+              "maturityDate": "2030-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/365F",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 100000
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "operatingCashFlowMinor": "50",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "0",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ]
+        },
+        "covenantEbitdaMinor": "0",
+        "maxNetLeveragePpm": "4000000"
+      },
+      "reference": "Supplied EBITDA 0: net debt / EBITDA is undefined, so no leverage or headroom is reported.",
+      "checks": [
+        {
+          "path": "netLeverage",
+          "expected": null
+        },
+        {
+          "path": "netLeverageStatus",
+          "expected": "undefined_nonpositive_ebitda"
+        }
+      ]
+    },
+    {
+      "id": "duplicate-payoff",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "closingDate": "2026-01-01",
+        "openingCashMinor": "20",
+        "equityInjectionMinor": "0",
+        "requestedDistributionMinor": "100",
+        "transactionFeesMinor": "5",
+        "oldFacilities": [
+          {
+            "id": "old",
+            "principalMinor": "100",
+            "accruedInterestMinor": "5",
+            "prepaymentFeeMinor": "5"
+          },
+          {
+            "id": "old",
+            "principalMinor": "100",
+            "accruedInterestMinor": "5",
+            "prepaymentFeeMinor": "5"
+          }
+        ],
+        "proposedDebt": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "0",
+          "reserveCashMinor": "0",
+          "sweepPpm": 0,
+          "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "200",
+              "openingPrincipalMinor": "200",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "none",
+              "prepayAllowed": true,
+              "maturityDate": "2030-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/365F",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 100000
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "operatingCashFlowMinor": "50",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "0",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ]
+        },
+        "covenantEbitdaMinor": "50",
+        "maxNetLeveragePpm": "4000000"
+      },
+      "reference": "The same old facility listed twice would double-count its payoff.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "DUPLICATE_PAYOFF"
+        },
+        {
+          "path": "field",
+          "expected": "id"
+        }
+      ]
+    }
+  ]
+}

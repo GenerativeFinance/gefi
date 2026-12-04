@@ -5,6 +5,7 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.ecl import ecl
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("ecl-fixtures.json").read_text())["cases"]
 IFRS9, CECL = CASES[0]["input"], CASES[1]["input"]
@@ -96,3 +97,6 @@ class EclTests(unittest.TestCase):
         c = copy.deepcopy(IFRS9)
         c["requestedAssurance"] = "proof_required"
         self.assertEqual(ecl(c)["code"], "UNSUPPORTED_CAPABILITY")
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('ecl-2026-12-04')), 8)

@@ -4,6 +4,7 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.lp_report_facts import lp_report_facts
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("lp-report-facts-fixtures.json").read_text())["cases"]
 
@@ -69,3 +70,6 @@ class LpReportFactsTests(unittest.TestCase):
         c = copy.deepcopy(CASES[0]["input"])
         c["requestedAssurance"] = "proof_required"
         self.assertEqual(lp_report_facts(c)["code"], "UNSUPPORTED_CAPABILITY")
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('lp-report-facts-2026-12-04')), 6)

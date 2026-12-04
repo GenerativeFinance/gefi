@@ -4,6 +4,7 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.basel_rwa import basel_rwa, irb_corporate_risk_weight
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("basel-rwa-fixtures.json").read_text())["cases"]
 BOOK = CASES[0]["input"]
@@ -64,3 +65,6 @@ class BaselRwaTests(unittest.TestCase):
         c = copy.deepcopy(BOOK)
         c["exposures"][2]["ltv"] = None
         self.assertEqual(basel_rwa(c)["unresolvedClassifications"], [{"exposureId": "mortgage-75", "exposureClass": "residential_mortgage", "reason": "ltv_missing"}])
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('basel-rwa-2026-12-04')), 8)

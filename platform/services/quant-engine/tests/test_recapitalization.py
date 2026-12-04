@@ -3,6 +3,7 @@ from pathlib import Path
 from gefi_quant.recapitalization import recapitalization
 from gefi_quant.cash import NumericalError
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(
     Path(__file__).with_name("recapitalization-fixtures.json").read_text()
@@ -40,3 +41,6 @@ class RecapTests(unittest.TestCase):
             r["debtSchedule"]["periods"][0]["facilities"][0]["closingPrincipalMinor"],
             "250",
         )
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('recapitalization-2026-12-04')), 6)

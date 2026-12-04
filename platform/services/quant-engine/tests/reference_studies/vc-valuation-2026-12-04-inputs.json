@@ -1,0 +1,358 @@
+{
+  "profile": "vc-valuation-2026-12-04",
+  "module": "vc_valuation",
+  "entry": "vc_valuation",
+  "cases": [
+    {
+      "id": "reference-two-round-dilution",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "exitDate": "2030-12-31",
+        "investmentMinor": "100",
+        "exitMetricMinor": "1000",
+        "metricBasis": "revenue",
+        "exitMultiplePpm": 10000000,
+        "exitNetDebtMinor": "0",
+        "equityPolicy": "enterprise_less_net_debt_floor_zero",
+        "target": {
+          "kind": "moic",
+          "valuePpm": 10000000,
+          "dayCount": "not_applicable"
+        },
+        "dilutionRounds": [
+          {
+            "date": "2027-01-01",
+            "dilutionPpm": 200000
+          },
+          {
+            "date": "2028-01-01",
+            "dilutionPpm": 250000
+          }
+        ]
+      },
+      "reference": "Exit EV 1000 revenue * 10x = 10000, no net debt. Retention (1-0.2)(1-0.25) = 3/5. Target 10x: post = 10000*3/5/10 = 600, pre 600-100 = 500; current ownership 100/600 = 1/6, at exit 1/6*3/5 = 1/10; investor exit proceeds 10000/10 = 1000 = 100*10, residual 0.",
+      "checks": [
+        {
+          "path": "exitEnterpriseValueExactMinor",
+          "expected": {
+            "numerator": "10000",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "retention",
+          "expected": {
+            "numerator": "3",
+            "denominator": "5"
+          }
+        },
+        {
+          "path": "impliedPostMoneyMinor",
+          "expected": "600"
+        },
+        {
+          "path": "impliedPreMoneyMinor",
+          "expected": "500"
+        },
+        {
+          "path": "requiredCurrentOwnership",
+          "expected": {
+            "numerator": "1",
+            "denominator": "6"
+          }
+        },
+        {
+          "path": "requiredExitOwnership",
+          "expected": {
+            "numerator": "1",
+            "denominator": "10"
+          }
+        },
+        {
+          "path": "targetProceedsResidualExactMinor",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "feasibility",
+          "expected": "feasible"
+        }
+      ]
+    },
+    {
+      "id": "net-debt-bridge",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "exitDate": "2030-12-31",
+        "investmentMinor": "100",
+        "exitMetricMinor": "1000",
+        "metricBasis": "revenue",
+        "exitMultiplePpm": 10000000,
+        "exitNetDebtMinor": "2500",
+        "equityPolicy": "enterprise_less_net_debt_floor_zero",
+        "target": {
+          "kind": "moic",
+          "valuePpm": 10000000,
+          "dayCount": "not_applicable"
+        },
+        "dilutionRounds": [
+          {
+            "date": "2027-01-01",
+            "dilutionPpm": 200000
+          },
+          {
+            "date": "2028-01-01",
+            "dilutionPpm": 250000
+          }
+        ]
+      },
+      "reference": "Equity 10000-2500 = 7500; post 7500*3/5/10 = 450, pre 350.",
+      "checks": [
+        {
+          "path": "exitEquityValueExactMinor",
+          "expected": {
+            "numerator": "7500",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "impliedPostMoneyMinor",
+          "expected": "450"
+        },
+        {
+          "path": "impliedPreMoneyMinor",
+          "expected": "350"
+        }
+      ]
+    },
+    {
+      "id": "annual-rate-target",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "exitDate": "2030-12-31",
+        "investmentMinor": "100",
+        "exitMetricMinor": "1000",
+        "metricBasis": "revenue",
+        "exitMultiplePpm": 10000000,
+        "exitNetDebtMinor": "0",
+        "equityPolicy": "enterprise_less_net_debt_floor_zero",
+        "target": {
+          "kind": "annual_rate",
+          "valuePpm": 200000,
+          "dayCount": "ACT/365F_whole_years"
+        },
+        "dilutionRounds": [
+          {
+            "date": "2027-01-01",
+            "dilutionPpm": 200000
+          },
+          {
+            "date": "2028-01-01",
+            "dilutionPpm": 250000
+          }
+        ]
+      },
+      "reference": "2026-01-01 to 2030-12-31 = 1825 days = 5*365; 20% annual -> 1.2^5 = 7776/3125. Post = 6000*3125/7776 = 390625/162 = 2411.27 -> 2411 (half-even), pre 2311.",
+      "checks": [
+        {
+          "path": "targetMoic",
+          "expected": {
+            "numerator": "7776",
+            "denominator": "3125"
+          }
+        },
+        {
+          "path": "impliedPostMoneyExactMinor",
+          "expected": {
+            "numerator": "390625",
+            "denominator": "162"
+          }
+        },
+        {
+          "path": "impliedPostMoneyMinor",
+          "expected": "2411"
+        },
+        {
+          "path": "impliedPreMoneyMinor",
+          "expected": "2311"
+        },
+        {
+          "path": "prePlusInvestmentResidualMinor",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "full-future-dilution",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "exitDate": "2030-12-31",
+        "investmentMinor": "100",
+        "exitMetricMinor": "1000",
+        "metricBasis": "revenue",
+        "exitMultiplePpm": 10000000,
+        "exitNetDebtMinor": "0",
+        "equityPolicy": "enterprise_less_net_debt_floor_zero",
+        "target": {
+          "kind": "moic",
+          "valuePpm": 10000000,
+          "dayCount": "not_applicable"
+        },
+        "dilutionRounds": [
+          {
+            "date": "2027-01-01",
+            "dilutionPpm": 200000
+          },
+          {
+            "date": "2028-01-01",
+            "dilutionPpm": 1000000
+          }
+        ]
+      },
+      "reference": "A 100% dilution round leaves zero retention: no implied valuation.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "undefined"
+        },
+        {
+          "path": "reason",
+          "expected": "full_future_dilution"
+        }
+      ]
+    },
+    {
+      "id": "ownership-above-one",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "exitDate": "2030-12-31",
+        "investmentMinor": "700",
+        "exitMetricMinor": "1000",
+        "metricBasis": "revenue",
+        "exitMultiplePpm": 10000000,
+        "exitNetDebtMinor": "0",
+        "equityPolicy": "enterprise_less_net_debt_floor_zero",
+        "target": {
+          "kind": "moic",
+          "valuePpm": 10000000,
+          "dayCount": "not_applicable"
+        },
+        "dilutionRounds": [
+          {
+            "date": "2027-01-01",
+            "dilutionPpm": 200000
+          },
+          {
+            "date": "2028-01-01",
+            "dilutionPpm": 250000
+          }
+        ]
+      },
+      "reference": "Post stays 600; investing 700 would need 7/6 ownership; pre 600-700 = -100.",
+      "checks": [
+        {
+          "path": "feasibility",
+          "expected": "infeasible_ownership_above_one"
+        },
+        {
+          "path": "impliedPreMoneyMinor",
+          "expected": "-100"
+        }
+      ]
+    },
+    {
+      "id": "dilution-after-exit",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "exitDate": "2030-12-31",
+        "investmentMinor": "100",
+        "exitMetricMinor": "1000",
+        "metricBasis": "revenue",
+        "exitMultiplePpm": 10000000,
+        "exitNetDebtMinor": "0",
+        "equityPolicy": "enterprise_less_net_debt_floor_zero",
+        "target": {
+          "kind": "moic",
+          "valuePpm": 10000000,
+          "dayCount": "not_applicable"
+        },
+        "dilutionRounds": [
+          {
+            "date": "2027-01-01",
+            "dilutionPpm": 200000
+          },
+          {
+            "date": "2031-01-01",
+            "dilutionPpm": 250000
+          }
+        ]
+      },
+      "reference": "Dilution rounds must fall strictly between valuation and exit dates.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "DILUTION_DATE_ORDER"
+        },
+        {
+          "path": "field",
+          "expected": "date"
+        }
+      ]
+    },
+    {
+      "id": "moic-with-day-count",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "exitDate": "2030-12-31",
+        "investmentMinor": "100",
+        "exitMetricMinor": "1000",
+        "metricBasis": "revenue",
+        "exitMultiplePpm": 10000000,
+        "exitNetDebtMinor": "0",
+        "equityPolicy": "enterprise_less_net_debt_floor_zero",
+        "target": {
+          "kind": "moic",
+          "valuePpm": 10000000,
+          "dayCount": "ACT/365F"
+        },
+        "dilutionRounds": [
+          {
+            "date": "2027-01-01",
+            "dilutionPpm": 200000
+          },
+          {
+            "date": "2028-01-01",
+            "dilutionPpm": 250000
+          }
+        ]
+      },
+      "reference": "A MOIC target takes no day count; the term combination is unresolved.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "TARGET_TERMS_REQUIRED"
+        },
+        {
+          "path": "field",
+          "expected": "target"
+        }
+      ]
+    }
+  ]
+}

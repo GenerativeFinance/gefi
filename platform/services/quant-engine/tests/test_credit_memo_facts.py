@@ -5,6 +5,7 @@ from gefi_quant.cash import NumericalError
 from gefi_quant.credit_memo_facts import credit_memo_facts
 from gefi_quant.grounding import domain_digest
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("credit-memo-facts-fixtures.json").read_text())["cases"]
 
@@ -80,3 +81,6 @@ class CreditMemoFactsTests(unittest.TestCase):
         c["requestedAssurance"] = "proof_required"
         r = credit_memo_facts(c)
         self.assertEqual((r["computationStatus"], r["code"]), ("blocked", "UNSUPPORTED_CAPABILITY"))
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('credit-memo-facts-2026-12-04')), 8)

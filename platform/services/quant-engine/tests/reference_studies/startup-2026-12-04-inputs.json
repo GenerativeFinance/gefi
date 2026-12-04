@@ -1,0 +1,388 @@
+{
+  "profile": "startup-2026-12-04",
+  "module": "startup",
+  "entry": "startup_model",
+  "cases": [
+    {
+      "id": "reference-cohorts-hire-equity",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "openingCashMinor": "1000",
+        "thresholdMinor": "100",
+        "openingInvoices": [],
+        "openingCustomers": 10,
+        "monthlyPriceMinor": "100",
+        "churnPpm": 100000,
+        "grossMarginPpm": 750000,
+        "collectionDelayDays": 15,
+        "periods": [
+          {
+            "leads": 4,
+            "conversionPpm": 500000,
+            "operatingExpenseMinor": "100"
+          },
+          {
+            "leads": 4,
+            "conversionPpm": 500000,
+            "operatingExpenseMinor": "100"
+          }
+        ],
+        "hires": [
+          {
+            "id": "engineer",
+            "startDate": "2026-01-16",
+            "endExclusive": null,
+            "monthlyCostMinor": "310"
+          }
+        ],
+        "funding": [
+          {
+            "id": "round",
+            "date": "2026-01-15",
+            "amountMinor": "500"
+          }
+        ],
+        "scenarioId": "base",
+        "sourceObservedOn": "2026-01-01",
+        "maxAgeDays": 0,
+        "stalePolicy": "block",
+        "contractPolicy": "monthly_postpaid_no_deferred_revenue",
+        "financingPolicy": "equity_only_no_debt"
+      },
+      "reference": "Jan: 10 opening + round(4*50%)=2 new = 12 active, revenue 1200, COGS 25% = 300, opex 100, engineer from Jan 16: 310*16/31 = 160; NI 1200-300-100-160 = 640. Revenue collected Jan31+15 = Feb 15, so Jan receipts 0; cash 1000+500 equity-300-100-160 = 940. Feb: opening cohort 10*0.9 = 9, Jan cohort 1.8 -> 2, new 2 -> 13; NI 1300-325-100-310 = 565; receipts 1200; equity 1000+640+500+565 = 2705 = cash 1405 + AR 1300.",
+      "checks": [
+        {
+          "path": "periods.0.activeCustomers",
+          "expected": 12
+        },
+        {
+          "path": "periods.0.hiringCostMinor",
+          "expected": "160"
+        },
+        {
+          "path": "periods.0.netIncomeMinor",
+          "expected": "640"
+        },
+        {
+          "path": "periods.0.closingCashMinor",
+          "expected": "940"
+        },
+        {
+          "path": "periods.1.cohorts.0.customers",
+          "expected": 9
+        },
+        {
+          "path": "periods.1.receiptsMinor",
+          "expected": "1200"
+        },
+        {
+          "path": "periods.1.closingEquityMinor",
+          "expected": "2705"
+        },
+        {
+          "path": "periods.1.balanceSheetResidualMinor",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "no-hire",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "openingCashMinor": "1000",
+        "thresholdMinor": "100",
+        "openingInvoices": [],
+        "openingCustomers": 10,
+        "monthlyPriceMinor": "100",
+        "churnPpm": 100000,
+        "grossMarginPpm": 750000,
+        "collectionDelayDays": 15,
+        "periods": [
+          {
+            "leads": 4,
+            "conversionPpm": 500000,
+            "operatingExpenseMinor": "100"
+          },
+          {
+            "leads": 4,
+            "conversionPpm": 500000,
+            "operatingExpenseMinor": "100"
+          }
+        ],
+        "hires": [],
+        "funding": [
+          {
+            "id": "round",
+            "date": "2026-01-15",
+            "amountMinor": "500"
+          }
+        ],
+        "scenarioId": "base",
+        "sourceObservedOn": "2026-01-01",
+        "maxAgeDays": 0,
+        "stalePolicy": "block",
+        "contractPolicy": "monthly_postpaid_no_deferred_revenue",
+        "financingPolicy": "equity_only_no_debt"
+      },
+      "reference": "Without the engineer: Jan NI 1200-300-100 = 800, cash 1000+500-400 = 1100; Feb cash 1100+1200-325-100 = 1875.",
+      "checks": [
+        {
+          "path": "periods.0.netIncomeMinor",
+          "expected": "800"
+        },
+        {
+          "path": "periods.1.closingCashMinor",
+          "expected": "1875"
+        }
+      ]
+    },
+    {
+      "id": "higher-churn",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "openingCashMinor": "1000",
+        "thresholdMinor": "100",
+        "openingInvoices": [],
+        "openingCustomers": 10,
+        "monthlyPriceMinor": "100",
+        "churnPpm": 500000,
+        "grossMarginPpm": 750000,
+        "collectionDelayDays": 15,
+        "periods": [
+          {
+            "leads": 4,
+            "conversionPpm": 500000,
+            "operatingExpenseMinor": "100"
+          },
+          {
+            "leads": 4,
+            "conversionPpm": 500000,
+            "operatingExpenseMinor": "100"
+          }
+        ],
+        "hires": [
+          {
+            "id": "engineer",
+            "startDate": "2026-01-16",
+            "endExclusive": null,
+            "monthlyCostMinor": "310"
+          }
+        ],
+        "funding": [
+          {
+            "id": "round",
+            "date": "2026-01-15",
+            "amountMinor": "500"
+          }
+        ],
+        "scenarioId": "base",
+        "sourceObservedOn": "2026-01-01",
+        "maxAgeDays": 0,
+        "stalePolicy": "block",
+        "contractPolicy": "monthly_postpaid_no_deferred_revenue",
+        "financingPolicy": "equity_only_no_debt"
+      },
+      "reference": "Churn 50% applies from Feb: opening 10 -> 5, Jan cohort 2 -> 1, plus 2 new = 8 active; revenue 800, COGS 200; NI 800-200-100-310 = 190; cash 940+1200-200-100-310 = 1530.",
+      "checks": [
+        {
+          "path": "periods.1.activeCustomers",
+          "expected": 8
+        },
+        {
+          "path": "periods.1.netIncomeMinor",
+          "expected": "190"
+        },
+        {
+          "path": "periods.1.closingCashMinor",
+          "expected": "1530"
+        }
+      ]
+    },
+    {
+      "id": "raised-threshold",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "openingCashMinor": "1000",
+        "thresholdMinor": "1000",
+        "openingInvoices": [],
+        "openingCustomers": 10,
+        "monthlyPriceMinor": "100",
+        "churnPpm": 100000,
+        "grossMarginPpm": 750000,
+        "collectionDelayDays": 15,
+        "periods": [
+          {
+            "leads": 4,
+            "conversionPpm": 500000,
+            "operatingExpenseMinor": "100"
+          },
+          {
+            "leads": 4,
+            "conversionPpm": 500000,
+            "operatingExpenseMinor": "100"
+          }
+        ],
+        "hires": [
+          {
+            "id": "engineer",
+            "startDate": "2026-01-16",
+            "endExclusive": null,
+            "monthlyCostMinor": "310"
+          }
+        ],
+        "funding": [
+          {
+            "id": "round",
+            "date": "2026-01-15",
+            "amountMinor": "500"
+          }
+        ],
+        "scenarioId": "base",
+        "sourceObservedOn": "2026-01-01",
+        "maxAgeDays": 0,
+        "stalePolicy": "block",
+        "contractPolicy": "monthly_postpaid_no_deferred_revenue",
+        "financingPolicy": "equity_only_no_debt"
+      },
+      "reference": "Cash path 1000, +500 Jan 15 = 1500, Jan 31 -560 = 940, Feb 15 +1200 = 2140, Feb 28 -735 = 1405; first point below 1000 is Jan 31; minimum 940 needs 1000-940 = 60 more.",
+      "checks": [
+        {
+          "path": "additionalFundingToThresholdMinor",
+          "expected": "60"
+        },
+        {
+          "path": "projection.thresholdCrossing.date",
+          "expected": "2026-01-31"
+        }
+      ]
+    },
+    {
+      "id": "stale-source-blocked",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "openingCashMinor": "1000",
+        "thresholdMinor": "100",
+        "openingInvoices": [],
+        "openingCustomers": 10,
+        "monthlyPriceMinor": "100",
+        "churnPpm": 100000,
+        "grossMarginPpm": 750000,
+        "collectionDelayDays": 15,
+        "periods": [
+          {
+            "leads": 4,
+            "conversionPpm": 500000,
+            "operatingExpenseMinor": "100"
+          },
+          {
+            "leads": 4,
+            "conversionPpm": 500000,
+            "operatingExpenseMinor": "100"
+          }
+        ],
+        "hires": [
+          {
+            "id": "engineer",
+            "startDate": "2026-01-16",
+            "endExclusive": null,
+            "monthlyCostMinor": "310"
+          }
+        ],
+        "funding": [
+          {
+            "id": "round",
+            "date": "2026-01-15",
+            "amountMinor": "500"
+          }
+        ],
+        "scenarioId": "base",
+        "sourceObservedOn": "2025-12-31",
+        "maxAgeDays": 0,
+        "stalePolicy": "block",
+        "contractPolicy": "monthly_postpaid_no_deferred_revenue",
+        "financingPolicy": "equity_only_no_debt"
+      },
+      "reference": "Source observed 1 day before start exceeds maxAgeDays 0 under the block policy.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "STALE_INPUT"
+        },
+        {
+          "path": "field",
+          "expected": "sourceObservedOn"
+        }
+      ]
+    },
+    {
+      "id": "debt-policy-unsupported",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "openingCashMinor": "1000",
+        "thresholdMinor": "100",
+        "openingInvoices": [],
+        "openingCustomers": 10,
+        "monthlyPriceMinor": "100",
+        "churnPpm": 100000,
+        "grossMarginPpm": 750000,
+        "collectionDelayDays": 15,
+        "periods": [
+          {
+            "leads": 4,
+            "conversionPpm": 500000,
+            "operatingExpenseMinor": "100"
+          },
+          {
+            "leads": 4,
+            "conversionPpm": 500000,
+            "operatingExpenseMinor": "100"
+          }
+        ],
+        "hires": [
+          {
+            "id": "engineer",
+            "startDate": "2026-01-16",
+            "endExclusive": null,
+            "monthlyCostMinor": "310"
+          }
+        ],
+        "funding": [
+          {
+            "id": "round",
+            "date": "2026-01-15",
+            "amountMinor": "500"
+          }
+        ],
+        "scenarioId": "base",
+        "sourceObservedOn": "2026-01-01",
+        "maxAgeDays": 0,
+        "stalePolicy": "block",
+        "contractPolicy": "monthly_postpaid_no_deferred_revenue",
+        "financingPolicy": "automatic_debt"
+      },
+      "reference": "Only the equity-only financing policy is supported here.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "UNSUPPORTED_STARTUP_POLICY"
+        },
+        {
+          "path": "field",
+          "expected": "policy"
+        }
+      ]
+    }
+  ]
+}

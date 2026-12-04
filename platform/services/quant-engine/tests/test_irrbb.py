@@ -5,6 +5,7 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.irrbb import irrbb
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("irrbb-fixtures.json").read_text())["cases"]
 BOOK = CASES[0]["input"]
@@ -76,3 +77,6 @@ class IrrbbTests(unittest.TestCase):
         c = copy.deepcopy(BOOK)
         c["requestedAssurance"] = "proof_required"
         self.assertEqual(irrbb(c)["code"], "UNSUPPORTED_CAPABILITY")
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('irrbb-2026-12-04')), 6)

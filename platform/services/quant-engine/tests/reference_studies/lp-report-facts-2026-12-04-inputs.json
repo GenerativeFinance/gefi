@@ -1,0 +1,611 @@
+{
+  "profile": "lp-report-facts-2026-12-04",
+  "module": "lp_report_facts",
+  "entry": "lp_report_facts",
+  "cases": [
+    {
+      "id": "reference-fund-scope",
+      "input": {
+        "requestedAssurance": "none",
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "investorScope": "fund",
+        "markSnapshot": {
+          "id": "marks-v1",
+          "supersededId": null,
+          "supersededNetResidualValueMinor": null
+        },
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "30",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "80",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "20",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "investors": [
+          {
+            "id": "lp-a",
+            "paidInMinor": "66",
+            "distributedMinor": "12",
+            "residualValueMinor": "48"
+          },
+          {
+            "id": "lp-b",
+            "paidInMinor": "44",
+            "distributedMinor": "8",
+            "residualValueMinor": "32"
+          }
+        ],
+        "ratioPlaces": 6
+      },
+      "reference": "Gross: paid 100, distributed 30, NAV 90 minor -> TVPI 120/100=1.2. Net: paid 110, distributed 20, NAV 80 -> DPI 2/11=0.181818(18), TVPI 10/11=0.909091 (6dp half-even). Allocations 66+44=110, 12+8=20, 48+32=80 reconcile exactly. Facts: gross series #0-5, gross IRR #6, net series #7-12, net IRR #13, residual #14.",
+      "checks": [
+        {
+          "path": "reconciliationStatus",
+          "expected": "engine_reconciled"
+        },
+        {
+          "path": "allocationResidualsMinor",
+          "expected": {
+            "paidIn": "0",
+            "distributed": "0",
+            "residualValue": "0"
+          }
+        },
+        {
+          "path": "markCorrectionMinor",
+          "expected": null
+        },
+        {
+          "path": "groundingPayload.facts.5.value",
+          "expected": "1.2"
+        },
+        {
+          "path": "groundingPayload.facts.10.value",
+          "expected": "0.181818"
+        },
+        {
+          "path": "groundingPayload.facts.12.id",
+          "expected": "tvpi-fund-net-marks-v1"
+        },
+        {
+          "path": "groundingPayload.facts.12.value",
+          "expected": "0.909091"
+        },
+        {
+          "path": "groundingPayload.facts.14.value",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "investor-scope",
+      "input": {
+        "requestedAssurance": "none",
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "investorScope": "lp-a",
+        "markSnapshot": {
+          "id": "marks-v1",
+          "supersededId": null,
+          "supersededNetResidualValueMinor": null
+        },
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "30",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "80",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "20",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "investors": [
+          {
+            "id": "lp-a",
+            "paidInMinor": "66",
+            "distributedMinor": "12",
+            "residualValueMinor": "48"
+          },
+          {
+            "id": "lp-b",
+            "paidInMinor": "44",
+            "distributedMinor": "8",
+            "residualValueMinor": "32"
+          }
+        ],
+        "ratioPlaces": 6
+      },
+      "reference": "Investor scope emits only the two fund IRRs (#0,#1) then lp-a net series: paid 66 minor = 0.66, TVPI (12+48)/66=10/11=0.909091 (#7).",
+      "checks": [
+        {
+          "path": "investorScope",
+          "expected": "lp-a"
+        },
+        {
+          "path": "groundingPayload.facts.2.id",
+          "expected": "paid_in-lp-a-net-marks-v1"
+        },
+        {
+          "path": "groundingPayload.facts.2.value",
+          "expected": "0.66"
+        },
+        {
+          "path": "groundingPayload.facts.7.value",
+          "expected": "0.909091"
+        }
+      ]
+    },
+    {
+      "id": "mark-correction",
+      "input": {
+        "requestedAssurance": "none",
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "investorScope": "fund",
+        "markSnapshot": {
+          "id": "marks-v2",
+          "supersededId": "marks-v1",
+          "supersededNetResidualValueMinor": "85"
+        },
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "30",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "80",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "20",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "investors": [
+          {
+            "id": "lp-a",
+            "paidInMinor": "66",
+            "distributedMinor": "12",
+            "residualValueMinor": "48"
+          },
+          {
+            "id": "lp-b",
+            "paidInMinor": "44",
+            "distributedMinor": "8",
+            "residualValueMinor": "32"
+          }
+        ],
+        "ratioPlaces": 6
+      },
+      "reference": "Superseded net NAV 85 vs current 80: correction 80-85=-5 minor = -0.05, critical fact after the residual (#15); fact ids carry marks-v2.",
+      "checks": [
+        {
+          "path": "markCorrectionMinor",
+          "expected": "-5"
+        },
+        {
+          "path": "groundingPayload.facts.14.id",
+          "expected": "reconciliation-residual-marks-v2"
+        },
+        {
+          "path": "groundingPayload.facts.15.value",
+          "expected": "-0.05"
+        },
+        {
+          "path": "groundingPayload.facts.15.severity",
+          "expected": "critical"
+        }
+      ]
+    },
+    {
+      "id": "allocation-mismatch",
+      "input": {
+        "requestedAssurance": "none",
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "investorScope": "fund",
+        "markSnapshot": {
+          "id": "marks-v1",
+          "supersededId": null,
+          "supersededNetResidualValueMinor": null
+        },
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "30",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "80",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "20",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "investors": [
+          {
+            "id": "lp-a",
+            "paidInMinor": "66",
+            "distributedMinor": "13",
+            "residualValueMinor": "48"
+          },
+          {
+            "id": "lp-b",
+            "paidInMinor": "44",
+            "distributedMinor": "8",
+            "residualValueMinor": "32"
+          }
+        ],
+        "ratioPlaces": 6
+      },
+      "reference": "lp-a distributed 13: 13+8=21 vs net 20 -> residual 1 minor = 0.01, reconciliation failed.",
+      "checks": [
+        {
+          "path": "allocationResidualsMinor",
+          "expected": {
+            "paidIn": "0",
+            "distributed": "1",
+            "residualValue": "0"
+          }
+        },
+        {
+          "path": "reconciliationStatus",
+          "expected": "failed"
+        },
+        {
+          "path": "groundingPayload.facts.14.value",
+          "expected": "0.01"
+        }
+      ]
+    },
+    {
+      "id": "unknown-investor-scope",
+      "input": {
+        "requestedAssurance": "none",
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "investorScope": "lp-z",
+        "markSnapshot": {
+          "id": "marks-v1",
+          "supersededId": null,
+          "supersededNetResidualValueMinor": null
+        },
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "30",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "80",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "20",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "investors": [
+          {
+            "id": "lp-a",
+            "paidInMinor": "66",
+            "distributedMinor": "12",
+            "residualValueMinor": "48"
+          },
+          {
+            "id": "lp-b",
+            "paidInMinor": "44",
+            "distributedMinor": "8",
+            "residualValueMinor": "32"
+          }
+        ],
+        "ratioPlaces": 6
+      },
+      "reference": "Scope must be fund or a supplied investor.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INVESTOR_SCOPE_UNKNOWN"
+        },
+        {
+          "path": "field",
+          "expected": "lp-z"
+        }
+      ]
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "requestedAssurance": "proof_required",
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "investorScope": "fund",
+        "markSnapshot": {
+          "id": "marks-v1",
+          "supersededId": null,
+          "supersededNetResidualValueMinor": null
+        },
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "30",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "80",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "20",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "investors": [
+          {
+            "id": "lp-a",
+            "paidInMinor": "66",
+            "distributedMinor": "12",
+            "residualValueMinor": "48"
+          },
+          {
+            "id": "lp-b",
+            "paidInMinor": "44",
+            "distributedMinor": "8",
+            "residualValueMinor": "32"
+          }
+        ],
+        "ratioPlaces": 6
+      },
+      "reference": "Complete-workload proof is unsupported.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ]
+    }
+  ]
+}
