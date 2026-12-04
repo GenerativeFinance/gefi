@@ -15,11 +15,22 @@ function activeProject(state: MemoryStore, actor: Principal, projectId: string) 
 const activeGrant = (grant: { revokedAt: Date | null; expiresAt: Date | null }, now: Date) =>
   grant.revokedAt === null && (grant.expiresAt === null || grant.expiresAt > now);
 
+function currentProjectGrants(state: MemoryStore, actor: Principal, projectId?: string) {
+  const now = new Date();
+  return state.projectGrants.filter(grant => grant.organizationId === actor.organizationId && grant.userId === actor.userId &&
+    (projectId === undefined || grant.projectId === projectId) && activeGrant(grant, now) && activeProject(state, actor, grant.projectId));
+}
+
+export function discoverProjectIds(state: MemoryStore, actor: Principal): string[] {
+  return currentProjectGrants(state, actor)
+    .filter(grant => grant.permissions.length > 0)
+    .map(grant => grant.projectId)
+    .sort();
+}
+
 /** The shared Admission format applies each permission to every returned project. */
 export const resolveProjectGrants: DomainGrants = (state, actor, projectId) => {
-  const now = new Date();
-  const rows = state.projectGrants.filter(grant => grant.organizationId === actor.organizationId && grant.userId === actor.userId &&
-    (projectId === undefined || grant.projectId === projectId) && activeGrant(grant, now) && activeProject(state, actor, grant.projectId));
+  const rows = currentProjectGrants(state, actor, projectId);
   return {
     projectIds: rows.map(row => row.projectId),
     permissions: (rows[0]?.permissions ?? []).filter(permission => rows.every(row => row.permissions.includes(permission))),

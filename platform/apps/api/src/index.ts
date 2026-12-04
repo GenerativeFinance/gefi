@@ -77,6 +77,9 @@ export function createApp(
     }catch{console.error("tool rejection audit unavailable");}
   });
   app.use("/v1/*", async (c, next) => {
+    if (c.req.path === "/v1/auth/me" || c.req.path === "/v1/projects") {
+      c.header("Cache-Control", "private, no-store");
+    }
     try {
       if(c.req.method==='POST'&&c.req.path==='/v1/billing/webhook'){await next();return;}
       let delegated=false;

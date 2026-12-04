@@ -1,8 +1,34 @@
 # Authorized project and evidence reads
 
-Use the canonical user bearer and the same-origin control proxy. Project IDs
-come from `GET /v1/projects` in the configured organization. A read always
-resolves current membership and project grants from PostgreSQL.
+The workspace's same-origin `GET /api/workspace/access` forwards the inbound
+user bearer to `GET /v1/auth/me` and `GET /v1/projects`. Both API reads use
+`Cache-Control: private, no-store`. Send the credential as an Authorization
+header through the trusted browser session relay. The proxy does not issue a
+credential or convert cookies into one.
+
+`GET /v1/projects` returns the configured organization and its current grants:
+
+```json
+{"organizationId":"00000000-0000-4000-8000-000000000010","projectIds":["project-a"]}
+```
+
+Membership, role and grant reads for discovery run in the same tenant
+transaction. Project selection and organization or role fields supplied by
+callers cannot grant access. Projects with expired, revoked or empty grants,
+and archived projects, are omitted. A member with no eligible projects receives
+`200` and an empty `projectIds` array. Individual resources still require
+their own permission. Discovery uses PostgreSQL and works with the cash producer
+disabled.
+
+Missing, invalid, expired or revoked credentials return
+`401 {"error":"unauthorized"}`. A missing current membership or a role that
+cannot use the workspace returns `403`. The workspace clears private context
+when the proxy conveys the denial. Verifier outages fail with `503`.
+The Node runtime remains loopback-bound. Deployment requires the trusted
+identity socket and a provisioned organization, the browser session relay,
+and the matching migration history through 0017. Apply the read-only journal
+grants described in [Persistence](../persistence.md) when using a separate
+database role.
 
 | Request under `/v1/projects/:projectId` | Purpose |
 | --- | --- |

@@ -2,10 +2,9 @@ import type { Hono } from "hono";
 import type { Repository } from "@gefi/db";
 import { Digest, Id } from "@gefi/schemas/domain/common";
 import type { AppEnv } from "./index.js";
-import { createDomainAccess } from "./domain-access.js";
 import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
 import { createExperimentEvidenceRepository } from "./experiment-evidence.js";
-import { currentCashManifestPolicy, resolveProjectGrants } from "./project-admission.js";
+import { currentCashManifestPolicy, discoverProjectIds, resolveProjectGrants } from "./project-admission.js";
 import { createRunManifestRepository, type RunManifestServices } from "./run-manifests.js";
 import { z } from "zod";
 
@@ -32,17 +31,10 @@ export function projectEvidenceServices(repository: Repository): RunManifestServ
 
 export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Repository) {
   const services = projectEvidenceServices(repository);
-  app.get("/v1/projects", async c => {
+  app.get("/v1/projects", c => {
     const principal = c.get("principal");
     if (!principal || repository.kind !== "postgres") return c.json({ error: "project_access_unavailable" }, 503);
-    const tx = createDomainAccess(repository, principal, resolveProjectGrants);
-    c.header("Cache-Control", "private, no-store");
-    try {
-      return c.json({ organizationId: principal.organizationId, projectIds: await tx(async (_state, access) => [...access.projectIds].sort()) });
-    } catch (error) {
-      if (error instanceof Error && error.message === "not_found") return c.json({ error: "not_found" }, 404);
-      throw error;
-    }
+    return c.json({ organizationId: principal.organizationId, projectIds: discoverProjectIds(c.get("store"), principal) });
   });
 
   app.get("/v1/projects/:projectId/:resource/:resourceId/:view?", async c => {

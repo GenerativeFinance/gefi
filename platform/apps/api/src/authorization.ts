@@ -44,7 +44,7 @@ export function isCashRoute(method: string, path: string) {
 
 export function isProjectEvidenceRoute(method: string, path: string) {
   return method === "GET" && (/^\/v1\/projects\/[^/]+\/model-registry(?:\/[^/]+)?$/.test(path) ||
-    /^\/v1\/projects(?:\/[^/]+\/(runs|attempts|receipts|experiments|evidence)\/[^/]+(?:\/(artifact|publication))?)?$/.test(path));
+    /^\/v1\/projects\/[^/]+\/(runs|attempts|receipts|experiments|evidence)\/[^/]+(?:\/(artifact|publication))?$/.test(path));
 }
 
 /** Complete allowlist for today's canonical routes. New feature modules must declare policy. */
@@ -65,7 +65,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   if(governanceRead||governanceReview)return;
   if(method==='POST'&&path==='/v1/governance/reviews'&&['owner','admin','analyst','developer'].includes(principal.role))return;
   if(method==='POST'&&path==='/v1/governance/releases'&&['owner','admin'].includes(principal.role))return;
-  if (method === "GET" && /^\/v1\/(auth\/me|models|audit|artifacts\/[^/]+|ai\/changes\/[^/]+|calculations\/[^/]+|models\/[^/]+\/privacy-budget|federation\/rounds\/[^/]+)$/.test(path)) return;
+  if (method === "GET" && /^\/v1\/(auth\/me|projects|models|audit|artifacts\/[^/]+|ai\/changes\/[^/]+|calculations\/[^/]+|models\/[^/]+\/privacy-budget|federation\/rounds\/[^/]+)$/.test(path)) return;
   if (method === "POST" && /^\/v1\/federation\/rounds\/[^/]+\/updates$/.test(path)) throw new AccessError(403,"participant_credentials_required");
   const modelMutation = /^\/v1\/(models|models\/[^/]+\/(scenarios|calculations|validations)|ai\/tools\/[^/]+|ai\/changes\/[^/]+\/(review|apply|cancel))$/.test(path);
   const federationMutation = /^\/v1\/federation\/rounds(?:\/[^/]+\/(aggregate|proofs\/verify))?$/.test(path);

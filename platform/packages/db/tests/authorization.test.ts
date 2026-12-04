@@ -29,6 +29,14 @@ describe.skipIf(!url)("canonical authorization against PostgreSQL",()=>{
    await admin`insert into organizations(id,name,slug) values(${orgA},'A','a'),(${orgB},'B','b')`;
    await admin`insert into users(id,email,display_name,identity_subject) values(${userA},'a@example.test','A','github|1'),(${userB},'b@example.test','B','github|2')`;
    await admin`insert into memberships(organization_id,user_id,role) values(${orgA},${userA},'analyst'),(${orgB},${userB},'owner')`;
+   await admin`insert into domain_projects(organization_id,id,archived_at) values
+     (${orgA},'shared',null),(${orgB},'shared',null),(${orgA},'project-alpha',null),(${orgB},'project-beta',null),
+     (${orgA},'empty',null),(${orgA},'expired',null),(${orgA},'archived',now()),(${orgA},'unassigned',null)`;
+   await admin`insert into domain_project_grants(organization_id,project_id,user_id,permissions,expires_at) values
+     (${orgA},'shared',${userA},ARRAY['models:read'],null),(${orgB},'shared',${userB},ARRAY['runs:read'],null),
+     (${orgA},'project-alpha',${userA},ARRAY['runs:read'],null),(${orgB},'project-beta',${userB},ARRAY['models:read'],null),
+     (${orgA},'empty',${userA},ARRAY[]::text[],null),(${orgA},'expired',${userA},ARRAY['runs:read'],now()),
+     (${orgA},'archived',${userA},ARRAY['runs:read'],null)`;
    await admin`insert into models(id,organization_id,name) values(${modelA},${orgA},'A'),(${modelB},${orgB},'B')`;
    await admin`insert into model_versions(model_id,version,content_hash) values(${modelA},1,${'a'.repeat(64)}),(${modelB},1,${'b'.repeat(64)})`;
    await admin`insert into training_rounds(id,model_id,model_version_hash,protocol_version,privacy) values(${roundA},${modelA},${'a'.repeat(64)},'fixture','{}'),(${roundB},${modelB},${'b'.repeat(64)},'fixture','{}')`;
@@ -48,6 +56,38 @@ describe.skipIf(!url)("canonical authorization against PostgreSQL",()=>{
    expect((await request(orgA,'/ai/tools/export_model','POST',{modelId:modelB,format:'json'})).status).toBe(404);
    expect((await request(orgA,'/models','POST',{organizationId:orgB,name:'forged',role:'owner'})).status).toBe(404);
    expect((await request(orgB,'/models','GET',undefined,'gho_B')).status).toBe(200);
+ });
+ it("discovers only the current user's active projects within the configured tenant", async () => {
+   const a = await request(orgA, `/projects?organizationId=${orgB}&userId=${userB}`);
+   expect(a.status).toBe(200);
+   expect(a.headers.get("cache-control")).toBe("private, no-store");
+   expect(await a.json()).toEqual({ organizationId: orgA, projectIds: ["project-alpha", "shared"] });
+   const b = await request(orgB, "/projects", "GET", undefined, "gho_B");
+   expect(b.status).toBe(200);
+   expect(await b.json()).toEqual({ organizationId: orgB, projectIds: ["project-beta", "shared"] });
+   const foreign = await request(orgB, "/projects");
+   expect(foreign.status).toBe(403);
+   expect(await foreign.json()).toEqual({ error: "membership_required" });
+ });
+ it("rechecks revoked project grants and workspace role before returning discovery", async () => {
+   try {
+     await admin`update domain_project_grants set revoked_at=now()
+       where organization_id=${orgA} and user_id=${userA} and project_id='project-alpha'`;
+     const afterRevocation = await request(orgA, "/projects");
+     expect(afterRevocation.status).toBe(200);
+     expect(await afterRevocation.json()).toEqual({ organizationId: orgA, projectIds: ["shared"] });
+     await admin`update memberships set role='reviewer' where organization_id=${orgA} and user_id=${userA}`;
+     for (const path of ["/auth/me", "/projects"]) {
+       const denied = await request(orgA, path);
+       expect(denied.status).toBe(403);
+       expect(denied.headers.get("cache-control")).toBe("private, no-store");
+       expect(await denied.json()).toEqual({ error: "permission_denied" });
+     }
+   } finally {
+     await admin`update memberships set role='analyst' where organization_id=${orgA} and user_id=${userA}`;
+     await admin`update domain_project_grants set revoked_at=null
+       where organization_id=${orgA} and user_id=${userA} and project_id='project-alpha'`;
+   }
  });
  it('ignores forged identity roles and denies user credentials at the participant audience',async()=>{
    expect((await request(orgA,`/federation/rounds/${roundA}/aggregate`,'POST',{})).status).toBe(403);
