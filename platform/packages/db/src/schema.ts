@@ -548,6 +548,69 @@ export const domainJobObservations = pgTable("domain_job_observations", {
       domainJobAttemptBindings.workerSubject, domainJobAttemptBindings.fence] }),
 ]);
 
+/**
+ * Immutable dispatch grant for one public transport release to one pinned recipient (#79/#76).
+ * A grant only exists once its privacy release is already charged as possible or disclosed.
+ */
+export const transportDispatchGrants = pgTable("transport_dispatch_grants", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  scopeId: uuid("scope_id").notNull(),
+  releaseId: uuid("release_id").notNull(),
+  grantKey: text("grant_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  binding: jsonb("binding").notNull(),
+  bindingHash: text("binding_hash").notNull(),
+  artifactDigest: text("artifact_digest").notNull(),
+  recipientFingerprint: text("recipient_fingerprint").notNull(),
+  workerSubject: text("worker_subject").notNull(),
+  maxAttempts: integer("max_attempts").notNull(),
+  issuedBy: uuid("issued_by").notNull().references(() => users.id),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("transport_dispatch_grant_key").on(table.releaseId, table.grantKey),
+  unique("transport_dispatch_grant_owner").on(table.id, table.organizationId, table.releaseId),
+  foreignKey({ name: "transport_dispatch_grant_release", columns: [table.releaseId, table.organizationId, table.scopeId],
+    foreignColumns: [privacyReleases.id, privacyReleases.organizationId, privacyReleases.scopeId] }),
+]);
+
+/** One immutable row per send attempt; the attempt number is the fence. */
+export const transportDispatchAttempts = pgTable("transport_dispatch_attempts", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  grantId: uuid("grant_id").notNull(),
+  releaseId: uuid("release_id").notNull(),
+  attemptNumber: integer("attempt_number").notNull(),
+  nonceHash: text("nonce_hash").notNull(),
+  transportEpoch: text("transport_epoch").notNull(),
+  openedBy: text("opened_by").notNull(),
+  leaseUntil: timestamp("lease_until", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("transport_dispatch_attempt_fence").on(table.grantId, table.attemptNumber),
+  unique("transport_dispatch_attempt_nonce").on(table.nonceHash),
+  unique("transport_dispatch_attempt_owner").on(table.id, table.organizationId, table.grantId),
+  foreignKey({ name: "transport_dispatch_attempt_grant", columns: [table.grantId, table.organizationId, table.releaseId],
+    foreignColumns: [transportDispatchGrants.id, transportDispatchGrants.organizationId, transportDispatchGrants.releaseId] }),
+]);
+
+/** At most one immutable outcome per attempt. Outcomes never confirm, cancel or refund the release. */
+export const transportDispatchOutcomes = pgTable("transport_dispatch_outcomes", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  grantId: uuid("grant_id").notNull(),
+  attemptId: uuid("attempt_id").notNull(),
+  outcome: text("outcome").notNull(),
+  detailCode: text("detail_code").notNull(),
+  recordedBy: text("recorded_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("transport_dispatch_outcome_attempt").on(table.attemptId),
+  foreignKey({ name: "transport_dispatch_outcome_owner", columns: [table.attemptId, table.organizationId, table.grantId],
+    foreignColumns: [transportDispatchAttempts.id, transportDispatchAttempts.organizationId, transportDispatchAttempts.grantId] }),
+]);
+
 export const domainCashRuns = pgTable("domain_cash_runs", {
   id: uuid("id").primaryKey(),
   organizationId: uuid("organization_id").notNull().references(() => organizations.id),
