@@ -1,0 +1,10 @@
+{
+  "scope": "producer payload shape and Session 01 policy invariants only; not memo/report/narrative/disclosure quality",
+  "consumerSchemaSource": "GenerativeFinance/gefi codex/s01/192-disclosure-drafter@c9911f9d726502bd3eb3fa494d4e40bde4ccd8fb platform/apps/api/src/generative/grounding.ts",
+  "zodVersion": "4.6.7",
+  "nodeVersion": "v22.23.5",
+  "payloadsChecked": 14,
+  "failures": 0,
+  "checks": ["GroundingPayload.safeParse", "single delta kind per fact", "direction qualifier matches sign", "percentage_point/percent units", "adverse/covenant_breached severity critical", "performance_metric gross|net and realised|unrealised labels"],
+  "experimentStatus": "not_run"
+}

@@ -1,0 +1,406 @@
+{
+  "model": "GF-M77",
+  "scope": "hand-computed synthetic fixtures; not memo-quality evidence",
+  "cases": [
+    {
+      "id": "reconciled-covenants-pass",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "ratioPlaces": 6,
+        "identities": [
+          {
+            "id": "ebitda-bridge",
+            "basis": "historical",
+            "total": "ebitda",
+            "components": [
+              {
+                "metric": "revenue",
+                "sign": 1
+              },
+              {
+                "metric": "opex",
+                "sign": -1
+              }
+            ]
+          }
+        ],
+        "covenants": [
+          {
+            "id": "max-leverage",
+            "basis": "historical",
+            "numerator": "net_debt",
+            "denominator": "ebitda",
+            "comparison": "max",
+            "threshold": "3.5"
+          },
+          {
+            "id": "interest-cover",
+            "basis": "historical",
+            "numerator": "ebitda",
+            "denominator": "interest",
+            "comparison": "min",
+            "threshold": "4"
+          }
+        ],
+        "documents": [
+          {
+            "id": "audited-fs",
+            "version": "v1",
+            "role": "financials",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-12-31"
+            },
+            "basis": "historical",
+            "lines": [
+              {
+                "metric": "revenue",
+                "amountMinor": "100000000"
+              },
+              {
+                "metric": "opex",
+                "amountMinor": "60000000"
+              },
+              {
+                "metric": "ebitda",
+                "amountMinor": "40000000"
+              },
+              {
+                "metric": "net_debt",
+                "amountMinor": "120000000"
+              },
+              {
+                "metric": "interest",
+                "amountMinor": "8000000"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "computationStatus": "computed",
+        "reconciliationStatus": "engine_reconciled",
+        "contradictions": [],
+        "covenants": [
+          {
+            "id": "max-leverage",
+            "status": "passed",
+            "ratio": {
+              "numerator": "3",
+              "denominator": "1"
+            },
+            "headroom": {
+              "numerator": "1",
+              "denominator": "2"
+            }
+          },
+          {
+            "id": "interest-cover",
+            "status": "passed",
+            "ratio": {
+              "numerator": "5",
+              "denominator": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "contradiction-offperiod-forecast-breach",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "ratioPlaces": 6,
+        "identities": [
+          {
+            "id": "ebitda-bridge",
+            "basis": "historical",
+            "total": "ebitda",
+            "components": [
+              {
+                "metric": "revenue",
+                "sign": 1
+              },
+              {
+                "metric": "opex",
+                "sign": -1
+              }
+            ]
+          }
+        ],
+        "covenants": [
+          {
+            "id": "max-leverage",
+            "basis": "historical",
+            "numerator": "net_debt",
+            "denominator": "ebitda",
+            "comparison": "max",
+            "threshold": "3.5"
+          },
+          {
+            "id": "interest-cover",
+            "basis": "historical",
+            "numerator": "ebitda",
+            "denominator": "interest",
+            "comparison": "min",
+            "threshold": "4"
+          },
+          {
+            "id": "plan-leverage",
+            "basis": "forecast",
+            "numerator": "net_debt",
+            "denominator": "ebitda",
+            "comparison": "max",
+            "threshold": "3.5"
+          }
+        ],
+        "documents": [
+          {
+            "id": "audited-fs",
+            "version": "v1",
+            "role": "financials",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-12-31"
+            },
+            "basis": "historical",
+            "lines": [
+              {
+                "metric": "revenue",
+                "amountMinor": "100000000"
+              },
+              {
+                "metric": "opex",
+                "amountMinor": "60000000"
+              },
+              {
+                "metric": "ebitda",
+                "amountMinor": "40000000"
+              },
+              {
+                "metric": "net_debt",
+                "amountMinor": "120000000"
+              },
+              {
+                "metric": "interest",
+                "amountMinor": "8000000"
+              }
+            ]
+          },
+          {
+            "id": "mgmt-accounts",
+            "version": "v1",
+            "role": "deal_file",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-12-31"
+            },
+            "basis": "historical",
+            "lines": [
+              {
+                "metric": "ebitda",
+                "amountMinor": "42000000"
+              }
+            ]
+          },
+          {
+            "id": "q3-pack",
+            "version": "v1",
+            "role": "financials",
+            "period": {
+              "start": "2026-07-01",
+              "end": "2026-09-30"
+            },
+            "basis": "historical",
+            "lines": [
+              {
+                "metric": "ebitda",
+                "amountMinor": "9000000"
+              }
+            ]
+          },
+          {
+            "id": "plan-2026",
+            "version": "v1",
+            "role": "valuation",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-12-31"
+            },
+            "basis": "forecast",
+            "lines": [
+              {
+                "metric": "ebitda",
+                "amountMinor": "30000000"
+              },
+              {
+                "metric": "net_debt",
+                "amountMinor": "120000000"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "reconciliationStatus": "unavailable",
+        "contradictions": [
+          {
+            "basis": "historical",
+            "metric": "ebitda",
+            "values": [
+              {
+                "documentId": "audited-fs",
+                "amountMinor": "40000000"
+              },
+              {
+                "documentId": "mgmt-accounts",
+                "amountMinor": "42000000"
+              }
+            ]
+          }
+        ],
+        "covenants": [
+          {
+            "id": "max-leverage",
+            "status": "undetermined",
+            "reason": "contradictory_source_values"
+          },
+          {
+            "id": "interest-cover",
+            "status": "undetermined",
+            "reason": "contradictory_source_values"
+          },
+          {
+            "id": "plan-leverage",
+            "status": "breached",
+            "ratio": {
+              "numerator": "4",
+              "denominator": "1"
+            },
+            "headroom": {
+              "numerator": "-1",
+              "denominator": "2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "identity-failure-rounded-ratio",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "ratioPlaces": 6,
+        "identities": [
+          {
+            "id": "ebitda-bridge",
+            "basis": "historical",
+            "total": "ebitda",
+            "components": [
+              {
+                "metric": "revenue",
+                "sign": 1
+              },
+              {
+                "metric": "opex",
+                "sign": -1
+              }
+            ]
+          }
+        ],
+        "covenants": [
+          {
+            "id": "max-leverage",
+            "basis": "historical",
+            "numerator": "net_debt",
+            "denominator": "ebitda",
+            "comparison": "max",
+            "threshold": "3.5"
+          },
+          {
+            "id": "interest-cover",
+            "basis": "historical",
+            "numerator": "ebitda",
+            "denominator": "interest",
+            "comparison": "min",
+            "threshold": "4"
+          }
+        ],
+        "documents": [
+          {
+            "id": "audited-fs",
+            "version": "v1",
+            "role": "financials",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-12-31"
+            },
+            "basis": "historical",
+            "lines": [
+              {
+                "metric": "revenue",
+                "amountMinor": "100000000"
+              },
+              {
+                "metric": "opex",
+                "amountMinor": "61000000"
+              },
+              {
+                "metric": "ebitda",
+                "amountMinor": "40000000"
+              },
+              {
+                "metric": "net_debt",
+                "amountMinor": "120000000"
+              },
+              {
+                "metric": "interest",
+                "amountMinor": "9000000"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "reconciliationStatus": "failed",
+        "identities": [
+          {
+            "id": "ebitda-bridge",
+            "status": "failed",
+            "residualMinor": "1000000"
+          }
+        ],
+        "covenants": [
+          {
+            "id": "max-leverage",
+            "status": "passed"
+          },
+          {
+            "id": "interest-cover",
+            "status": "passed",
+            "ratio": {
+              "numerator": "40",
+              "denominator": "9"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
