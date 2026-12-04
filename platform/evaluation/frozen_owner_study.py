@@ -23,7 +23,7 @@ def study_split(protocol, samples):
 
 
 def frozen_report(profile, input_digest, archive_digest, units, make_split, experiment_id, producer,
-                  *, require_exact_archive=True):
+                  *, require_exact_archive=True, revision=None):
     if not __debug__:
         raise RuntimeError("required owner reference checks need Python assertions")
     source = (STUDIES / f"{profile}-inputs.json").read_bytes()
@@ -34,7 +34,8 @@ def frozen_report(profile, input_digest, archive_digest, units, make_split, expe
     cases = spec["cases"]
     protocol, manifest = make_split(cases)
     # Models with library-dependent diagnostics still run every pinned independent check.
-    rows = replay(profile) if require_exact_archive else execute(spec)
+    # A declared producer version revision replays the unchanged archive with only modelVersion mapped.
+    rows = replay(profile, revision) if require_exact_archive else execute(spec)
     counts = Counter(check["path"] for row in rows for check in row["checks"])
     if len(rows) != len(cases) or set(counts) != set(units):
         raise ValueError("reference criteria were not fully covered")
