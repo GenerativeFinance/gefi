@@ -75,7 +75,7 @@ The experiment runner's own digest is in the manifest parameters (`experimentRun
 
 ## Coverage at the integration candidate
 
-`python ci/run.py financial` at `33f825f` (clean tree, local):
+`python ci/run.py financial` at `a50d0a1` (clean tree, local):
 
 | Total | Count |
 |---|---|
@@ -86,6 +86,7 @@ The experiment runner's own digest is in the manifest parameters (`experimentRun
 | `no_admitted_evidence` | 32 |
 | Admitted versions | 0 |
 | Shared components (`cashflow-core`), listed under `sharedComponents` | 1 |
+| Replay `exact_reproduction` / `reproduced_except_wall_clock` / `not_replayed` | 39 / 2 / 0 |
 
 `summary.json` reports `totals` as `experimentCoverage` on every run, including `sharedComponents` and the replay counts (`replayExact`, `replayExceptWallClock`, `notReplayed`). `admittedVersions` is always 0 in this view: it never infers an admitted version.
 
