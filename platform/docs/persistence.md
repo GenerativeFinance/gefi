@@ -102,6 +102,21 @@ SQL/journal directory with the API. Deployments must coordinate API and database
 versions: an older API refuses a database containing newer migrations until a
 separate reviewed compatibility policy supports that combination.
 
+In addition to its scoped application-table privileges, the API database role needs
+read-only migration-history access. The migration administrator must grant this
+before startup, including after restoring into a new database (replace `gefi_api`
+with the actual application or restore-validation role):
+
+```sql
+GRANT USAGE ON SCHEMA drizzle TO gefi_api;
+GRANT SELECT ON TABLE drizzle.__drizzle_migrations TO gefi_api;
+```
+
+Do not grant journal writes, schema creation or migration ownership to the API.
+The PostgreSQL fixture verifies that an application-table reader fails the new
+prerequisite without these two grants, passes after them, and cannot update the
+journal. Backup/restore operators need their separately controlled privileges.
+
 Journal identity does not inspect every live table/trigger definition or prove that
 an administrator has not altered schema objects after migration. Restrict schema
 and migration administration, preserve custom constraints, and retain the existing

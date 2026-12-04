@@ -185,4 +185,32 @@ describe.skipIf(!url)("PostgreSQL durable runtime (dedicated *_test database)", 
     await assertPostgresMigrations(url!);
     expect(await sql`select id, hash, created_at from drizzle.__drizzle_migrations order by id`).toEqual(history);
   });
+
+  it("requires only read-only journal grants for a restricted application role", async () => {
+    const role = `gefi_api_${randomUUID().replaceAll("-", "")}`;
+    const password = randomUUID(); // Generated disposable fixture credential, not a deployment secret.
+    const connection = new URL(url!);
+    connection.username = role; connection.password = password;
+    // CREATE ROLE's PASSWORD clause requires a SQL literal, not a prepared parameter.
+    // Both interpolated values are generated UUIDs, with no caller-controlled SQL.
+    await sql.unsafe(`create role "${role}" login password '${password}'`);
+    const restricted = postgres(connection.toString());
+    const repository = postgresRepository(connection.toString());
+    try {
+      await sql`grant usage on schema public to ${sql(role)}`;
+      await sql`grant select on all tables in schema public to ${sql(role)}`;
+      await repository.transaction(tenant, async state => { expect(state.organizations).toHaveLength(1); });
+      await expect(assertPostgresMigrations(connection.toString())).rejects.toMatchObject({ code: "42501" });
+      await sql`grant usage on schema drizzle to ${sql(role)}`;
+      await expect(assertPostgresMigrations(connection.toString())).rejects.toMatchObject({ code: "42501" });
+      await sql`grant select on table drizzle.__drizzle_migrations to ${sql(role)}`;
+      await assertPostgresMigrations(connection.toString());
+      await expect(restricted`update drizzle.__drizzle_migrations set hash=hash`).rejects.toMatchObject({ code: "42501" });
+      await expect(restricted`create table drizzle.api_must_not_create(id int)`).rejects.toMatchObject({ code: "42501" });
+    } finally {
+      await repository.close(); await restricted.end();
+      await sql`drop owned by ${sql(role)}`;
+      await sql`drop role ${sql(role)}`;
+    }
+  });
 });
