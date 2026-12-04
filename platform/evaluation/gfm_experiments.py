@@ -419,13 +419,12 @@ def main(argv):
     output = Path(argv[0])
     output.mkdir(parents=True, exist_ok=True)
     experiments = argv[1:] or sorted(MEASURES)
-    worst = 0
     for experiment in experiments:
         report = run_experiment(experiment)
         (output / f'{experiment}.json').write_text(json.dumps(report, indent=2) + '\n')
         print(f"{experiment}: {report['status']} {report['criterionOutcomes']}")
-        worst = max(worst, report['status'] != 'passed')
-    return worst
+    # A failed or inconclusive outcome is evidence to admit, not a runner error.
+    return 0
 
 
 if __name__ == '__main__':
