@@ -1,0 +1,4812 @@
+{
+  "profile": "boosted-alpha-2026-12-04",
+  "module": "boosted_alpha",
+  "entry": "boosted_alpha",
+  "cases": [
+    {
+      "id": "single-stump-unit-learning-rate",
+      "input": {
+        "featureSchema": [
+          {
+            "name": "x",
+            "unit": "zscore",
+            "maxAvailabilityLagDays": 5
+          }
+        ],
+        "target": {
+          "name": "fwd_return",
+          "unit": "return_fraction",
+          "horizonDays": 1
+        },
+        "rows": [
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "0",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "2",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "0",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "2",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "0",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "2",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "0",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "2",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "0",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "2",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "0",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "2",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "0",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "2",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "0",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "2",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "0",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "2",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "0",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "2",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "0",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "2",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "0",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "2",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "0",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "2",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "0",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "2",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "0",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "2",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "0",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "2",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "0",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "2",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "0",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "2",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "0",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "2",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "0",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "2",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "0",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "2",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "0",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "2",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "0",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "2",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "0",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "2",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          }
+        ],
+        "missingValuePolicy": "exclude_row",
+        "embargoDays": 0,
+        "baseline": "training_mean",
+        "requestedAssurance": "none",
+        "folds": [
+          {
+            "id": "f1",
+            "trainEnd": "2026-01-08",
+            "validationStart": "2026-01-06",
+            "validationEnd": "2026-01-06",
+            "testStart": "2026-01-10",
+            "testEnd": "2026-01-12"
+          }
+        ],
+        "hyperparameterGrid": {
+          "learningRate": [
+            "1"
+          ],
+          "nRounds": [
+            1
+          ]
+        }
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed_provisional"
+        },
+        {
+          "path": "folds.0.model.base",
+          "expected": 1.0,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.model.stumps.0.threshold",
+          "expected": 0.5,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.holdout.mse",
+          "expected": 0.0,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.holdout.baseline.mse",
+          "expected": 1.0,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.holdout.rankIc.mean",
+          "expected": 1.0,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.outerSplit.candidates",
+          "expected": 32
+        },
+        {
+          "path": "folds.0.outerSplit.labelOverlapPurged",
+          "expected": 4
+        },
+        {
+          "path": "folds.0.outerSplit.retained",
+          "expected": 28
+        },
+        {
+          "path": "folds.0.innerSplit.labelOverlapPurged",
+          "expected": 12
+        },
+        {
+          "path": "folds.0.innerSplit.retained",
+          "expected": 12
+        }
+      ],
+      "reference": "label=2x, x=0/1 balanced: base 1, residuals -1/+1 split at .5, lr 1 -> exact fit; baseline 1 vs 0/2 -> MSE 1; outer d<=8 (32), day 8 label [9,10] hits test span [10,14] -> 4 purged; inner: validation day 6 span [6,8] purges days 4,5,7 (12), keeps days 1-3 (12)."
+    },
+    {
+      "id": "half-learning-rate-two-rounds",
+      "input": {
+        "featureSchema": [
+          {
+            "name": "x",
+            "unit": "zscore",
+            "maxAvailabilityLagDays": 5
+          }
+        ],
+        "target": {
+          "name": "fwd_return",
+          "unit": "return_fraction",
+          "horizonDays": 1
+        },
+        "rows": [
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "0",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "2",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "0",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "2",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "0",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "2",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "0",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "2",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "0",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "2",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "0",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "2",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "0",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "2",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "0",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "2",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "0",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "2",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "0",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "2",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "0",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "2",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "0",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "2",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "0",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "2",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "0",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "2",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "0",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "2",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "0",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "2",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "0",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "2",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "0",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "2",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "0",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "2",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "0",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "2",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "0",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "2",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "0",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "2",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "0",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "2",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "0",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "2",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          }
+        ],
+        "missingValuePolicy": "exclude_row",
+        "embargoDays": 0,
+        "baseline": "training_mean",
+        "requestedAssurance": "none",
+        "folds": [
+          {
+            "id": "f1",
+            "trainEnd": "2026-01-08",
+            "validationStart": "2026-01-06",
+            "validationEnd": "2026-01-06",
+            "testStart": "2026-01-10",
+            "testEnd": "2026-01-12"
+          }
+        ],
+        "hyperparameterGrid": {
+          "learningRate": [
+            "0.5"
+          ],
+          "nRounds": [
+            2
+          ]
+        }
+      },
+      "checks": [
+        {
+          "path": "folds.0.trainingFit.mse",
+          "expected": 0.0625,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.holdout.mse",
+          "expected": 0.0625,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.model.roundsFitted",
+          "expected": 2
+        }
+      ],
+      "reference": "lr .5: preds .5/1.5 (residual .5), round 2 adds .25 -> .25/1.75, residual .25, MSE .0625 on train and test."
+    },
+    {
+      "id": "grid-selection",
+      "input": {
+        "featureSchema": [
+          {
+            "name": "x",
+            "unit": "zscore",
+            "maxAvailabilityLagDays": 5
+          }
+        ],
+        "target": {
+          "name": "fwd_return",
+          "unit": "return_fraction",
+          "horizonDays": 1
+        },
+        "rows": [
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "0",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "2",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "0",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "2",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "0",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "2",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "0",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "2",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "0",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "2",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "0",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "2",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "0",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "2",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "0",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "2",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "0",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "2",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "0",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "2",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "0",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "2",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "0",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "2",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "0",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "2",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "0",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "2",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "0",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "2",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "0",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "2",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "0",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "2",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "0",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "2",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "0",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "2",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "0",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "2",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "0",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "2",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "0",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "2",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "0",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "2",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "0",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "2",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          }
+        ],
+        "missingValuePolicy": "exclude_row",
+        "embargoDays": 0,
+        "baseline": "training_mean",
+        "requestedAssurance": "none",
+        "folds": [
+          {
+            "id": "f1",
+            "trainEnd": "2026-01-08",
+            "validationStart": "2026-01-06",
+            "validationEnd": "2026-01-06",
+            "testStart": "2026-01-10",
+            "testEnd": "2026-01-12"
+          }
+        ],
+        "hyperparameterGrid": {
+          "learningRate": [
+            "0.5",
+            "1"
+          ],
+          "nRounds": [
+            2,
+            1
+          ]
+        }
+      },
+      "checks": [
+        {
+          "path": "folds.0.search.searchTrialCount",
+          "expected": 4
+        },
+        {
+          "path": "folds.0.search.selected.learningRate",
+          "expected": "1"
+        },
+        {
+          "path": "folds.0.search.selected.nRounds",
+          "expected": 1
+        },
+        {
+          "path": "searchTrialsTotal",
+          "expected": 4
+        }
+      ],
+      "reference": "2x2 grid = 4 trials; lr 1 gives validation MSE 0 at 1 and 2 rounds (lr .5: .25, .0625) -> tie to fewer rounds: (1, 1)."
+    },
+    {
+      "id": "missing-values-excluded",
+      "input": {
+        "featureSchema": [
+          {
+            "name": "x",
+            "unit": "zscore",
+            "maxAvailabilityLagDays": 5
+          }
+        ],
+        "target": {
+          "name": "fwd_return",
+          "unit": "return_fraction",
+          "horizonDays": 1
+        },
+        "rows": [
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": null
+            },
+            "featureAvailableAt": {
+              "x": null
+            },
+            "label": "0",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": null,
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "0",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "2",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "0",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "2",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "0",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "2",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "0",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "2",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "0",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "2",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "0",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "2",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "0",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "2",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "0",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "2",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "0",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "2",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "0",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "2",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "0",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "2",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "0",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "2",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "0",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "2",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "0",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "2",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "0",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "2",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "0",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "2",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "0",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "2",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "0",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "2",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "0",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "2",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "0",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "2",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "0",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "2",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "0",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "2",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "0",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "2",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          }
+        ],
+        "missingValuePolicy": "exclude_row",
+        "embargoDays": 0,
+        "baseline": "training_mean",
+        "requestedAssurance": "none",
+        "folds": [
+          {
+            "id": "f1",
+            "trainEnd": "2026-01-08",
+            "validationStart": "2026-01-06",
+            "validationEnd": "2026-01-06",
+            "testStart": "2026-01-10",
+            "testEnd": "2026-01-12"
+          }
+        ],
+        "hyperparameterGrid": {
+          "learningRate": [
+            "1"
+          ],
+          "nRounds": [
+            1
+          ]
+        }
+      },
+      "checks": [
+        {
+          "path": "dataQuality.rowsEligible",
+          "expected": 46
+        },
+        {
+          "path": "dataQuality.rowsExcluded",
+          "expected": 2
+        },
+        {
+          "path": "dataQuality.excludedReasonCounts.missing_label",
+          "expected": 1
+        },
+        {
+          "path": "folds.0.outerSplit.candidates",
+          "expected": 30
+        }
+      ],
+      "reference": "48 rows, day-1 rows A (null x) and B (null label) excluded -> 46 eligible; outer candidates 8 days x 4 - 2 = 30."
+    },
+    {
+      "id": "insufficient-rows-unavailable",
+      "input": {
+        "featureSchema": [
+          {
+            "name": "x",
+            "unit": "zscore",
+            "maxAvailabilityLagDays": 5
+          }
+        ],
+        "target": {
+          "name": "fwd_return",
+          "unit": "return_fraction",
+          "horizonDays": 1
+        },
+        "rows": [
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "0",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "2",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "0",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "2",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "0",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "2",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "0",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "2",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "0",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "2",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "0",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "2",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "0",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "2",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "0",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "2",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "0",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "2",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "0",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "2",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "0",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "2",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "0",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "2",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "0",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "2",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "0",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "2",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "0",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "2",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "0",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "2",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "0",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "2",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "0",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "2",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "0",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "2",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "0",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "2",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "0",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "2",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "0",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "2",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "0",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "2",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "0",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "2",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          }
+        ],
+        "missingValuePolicy": "exclude_row",
+        "embargoDays": 0,
+        "baseline": "training_mean",
+        "requestedAssurance": "none",
+        "folds": [
+          {
+            "id": "f1",
+            "trainEnd": "2026-01-08",
+            "validationStart": "2026-01-06",
+            "validationEnd": "2026-01-06",
+            "testStart": "2026-01-20",
+            "testEnd": "2026-01-25"
+          }
+        ],
+        "hyperparameterGrid": {
+          "learningRate": [
+            "1"
+          ],
+          "nRounds": [
+            1
+          ]
+        }
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "unavailable_insufficient_rows"
+        },
+        {
+          "path": "folds.0.status",
+          "expected": "unavailable_insufficient_rows"
+        },
+        {
+          "path": "folds.0.holdout",
+          "expected": null
+        },
+        {
+          "path": "searchTrialsTotal",
+          "expected": 0
+        }
+      ],
+      "reference": "Test window days 20-25 holds no rows -> fold unavailable, null metrics, no search trials."
+    },
+    {
+      "id": "invalid-label-horizon",
+      "input": {
+        "featureSchema": [
+          {
+            "name": "x",
+            "unit": "zscore",
+            "maxAvailabilityLagDays": 5
+          }
+        ],
+        "target": {
+          "name": "fwd_return",
+          "unit": "return_fraction",
+          "horizonDays": 1
+        },
+        "rows": [
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "0",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "2",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "0",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "2",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "0",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "2",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "0",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "2",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "0",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "2",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "0",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "2",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "0",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "2",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "0",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "2",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "0",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "2",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "0",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "2",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "0",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "2",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "0",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "2",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "0",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "2",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "0",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "2",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "0",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "2",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "0",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "2",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "0",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "2",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "0",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "2",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "0",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "2",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "0",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "2",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "0",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "2",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "0",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "2",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "0",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "2",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "0",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "2",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          }
+        ],
+        "missingValuePolicy": "exclude_row",
+        "embargoDays": 0,
+        "baseline": "training_mean",
+        "requestedAssurance": "none",
+        "folds": [
+          {
+            "id": "f1",
+            "trainEnd": "2026-01-08",
+            "validationStart": "2026-01-06",
+            "validationEnd": "2026-01-06",
+            "testStart": "2026-01-10",
+            "testEnd": "2026-01-12"
+          }
+        ],
+        "hyperparameterGrid": {
+          "learningRate": [
+            "1"
+          ],
+          "nRounds": [
+            1
+          ]
+        }
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "LABEL_HORIZON"
+        },
+        {
+          "path": "field",
+          "expected": "rows[0].labelEnd"
+        }
+      ],
+      "reference": "labelEnd - labelStart = 5 - 2 = 3 days != horizonDays 1 -> LABEL_HORIZON."
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "featureSchema": [
+          {
+            "name": "x",
+            "unit": "zscore",
+            "maxAvailabilityLagDays": 5
+          }
+        ],
+        "target": {
+          "name": "fwd_return",
+          "unit": "return_fraction",
+          "horizonDays": 1
+        },
+        "rows": [
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "0",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "2",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "0",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-01",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-01"
+            },
+            "label": "2",
+            "labelStart": "2026-01-02",
+            "labelEnd": "2026-01-03"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "0",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "2",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "0",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-02",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-02"
+            },
+            "label": "2",
+            "labelStart": "2026-01-03",
+            "labelEnd": "2026-01-04"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "0",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "2",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "0",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-03",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-03"
+            },
+            "label": "2",
+            "labelStart": "2026-01-04",
+            "labelEnd": "2026-01-05"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "0",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "2",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "0",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-04",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-04"
+            },
+            "label": "2",
+            "labelStart": "2026-01-05",
+            "labelEnd": "2026-01-06"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "0",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "2",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "0",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-05",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-05"
+            },
+            "label": "2",
+            "labelStart": "2026-01-06",
+            "labelEnd": "2026-01-07"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "0",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "2",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "0",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-06",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-06"
+            },
+            "label": "2",
+            "labelStart": "2026-01-07",
+            "labelEnd": "2026-01-08"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "0",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "2",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "0",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-07",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-07"
+            },
+            "label": "2",
+            "labelStart": "2026-01-08",
+            "labelEnd": "2026-01-09"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "0",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "2",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "0",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-08",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-08"
+            },
+            "label": "2",
+            "labelStart": "2026-01-09",
+            "labelEnd": "2026-01-10"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "0",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "2",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "0",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-09",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-09"
+            },
+            "label": "2",
+            "labelStart": "2026-01-10",
+            "labelEnd": "2026-01-11"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "0",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "2",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "0",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-10",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-10"
+            },
+            "label": "2",
+            "labelStart": "2026-01-11",
+            "labelEnd": "2026-01-12"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "0",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "2",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "0",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-11",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-11"
+            },
+            "label": "2",
+            "labelStart": "2026-01-12",
+            "labelEnd": "2026-01-13"
+          },
+          {
+            "assetId": "A",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "0",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "B",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "2",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "C",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "0"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "0",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          },
+          {
+            "assetId": "D",
+            "decisionDate": "2026-01-12",
+            "features": {
+              "x": "1"
+            },
+            "featureAvailableAt": {
+              "x": "2026-01-12"
+            },
+            "label": "2",
+            "labelStart": "2026-01-13",
+            "labelEnd": "2026-01-14"
+          }
+        ],
+        "missingValuePolicy": "exclude_row",
+        "embargoDays": 0,
+        "baseline": "training_mean",
+        "requestedAssurance": "proof_required",
+        "folds": [
+          {
+            "id": "f1",
+            "trainEnd": "2026-01-08",
+            "validationStart": "2026-01-06",
+            "validationEnd": "2026-01-06",
+            "testStart": "2026-01-10",
+            "testEnd": "2026-01-12"
+          }
+        ],
+        "hyperparameterGrid": {
+          "learningRate": [
+            "1"
+          ],
+          "nRounds": [
+            1
+          ]
+        }
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "reference": "Complete-workload proof is unsupported -> blocked."
+    }
+  ]
+}
