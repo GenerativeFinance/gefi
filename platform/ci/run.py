@@ -232,7 +232,7 @@ def typescript():
     return write_report("typescript", checks)
 
 
-def run_python_suite(folder, pattern):
+def run_python_suite(folder, pattern, extra_paths=()):
     # Federation and quant-engine expose different modules named gefi_quant.
     # unittest discovery must give each suite its own Python import state.
     worker = """import json, sys, unittest
@@ -251,7 +251,7 @@ sys.exit(0 if result.wasSuccessful() else 1)
     with tempfile.TemporaryDirectory(prefix="gefi-python-suite-") as directory:
         report = Path(directory) / "result.json"
         code, _ = execute([sys.executable, "-c", worker, str(report), str(folder), pattern,
-                           str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
+                           *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
         try:
             value = json.loads(report.read_text())
         except (OSError, ValueError):
@@ -265,13 +265,18 @@ def python_tests():
         ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
         ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py"),
+        # GF-M61..M68 numerical invariants (relative-value and trading-research
+        # producers). Arithmetic checks only; not predictive or investment evidence.
+        ("python-relative-value-model-tests", ROOT / "services/quant-engine/tests", "test_m6[1-8]_*.py", (ROOT / "services/quant-engine",)),
+        # GF-M42..M45 follow-on adapters over the merged project-finance producers.
+        ("python-project-finance-adapter-tests", ROOT / "services/quant-engine/tests", "test_m4[2-5]_*.py", (ROOT / "services/quant-engine",)),
     )
     checks = []
-    for name, folder, pattern in groups:
+    for name, folder, pattern, *extra in groups:
         if not folder.is_dir():
             checks.append({"name": name, "status": "blocked", "counts": counts(0, 0)})
             continue
-        code, value = run_python_suite(folder, pattern)
+        code, value = run_python_suite(folder, pattern, *extra)
         checks.append({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value})
     return write_report("python", checks)
 
