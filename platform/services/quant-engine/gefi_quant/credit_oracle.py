@@ -10,6 +10,7 @@ from decimal import Decimal, localcontext
 from fractions import Fraction as F
 from .cash import NumericalError, amount, day, integer, format_money
 from .reference_common import fields, identity, metadata, blocked, posted
+from .glm_fit import fit_multinomial
 from .forecast_common import number, rows, choice, text, mean, registration, evaluation_meta, utc, add_months
 
 VERSION = 'credit-oracle-1.0.0'
@@ -133,6 +134,26 @@ def average_precision(pairs):
     return ap
 
 
+def _label_checks(r, i, window, evaluated):
+    """Shared label/leakage rules; returns the origination date, or None while the label window is open."""
+    origination = day(r['originationDate'], f'rows.{i}.originationDate')
+    observed = day(r['featuresObservedBy'], f'rows.{i}.featuresObservedBy')
+    if type(r['defaulted']) is not bool:
+        raise NumericalError('INPUT_FIELDS', f'rows.{i}.defaulted')
+    end = add_months(origination, window)
+    if r['defaulted']:
+        when = day(r['defaultDate'], f'rows.{i}.defaultDate')
+        if observed >= when:
+            raise NumericalError('POST_DEFAULT_FEATURE', f'rows.{i}.featuresObservedBy')
+        if not origination < when <= end:
+            raise NumericalError('LABEL_WINDOW', f'rows.{i}.defaultDate')
+    elif r['defaultDate'] is not None:
+        raise NumericalError('LABEL_WINDOW', f'rows.{i}.defaultDate')
+    if observed > origination:
+        raise NumericalError('FEATURE_AFTER_DECISION', f'rows.{i}.featuresObservedBy')
+    return None if end > evaluated else origination
+
+
 def evaluate_scorecard(c):
     fields(c, 'registration labelWindowMonths evaluationDate calibrationEdges approvalCutoffs rows', 'evaluation')
     window = integer(c['labelWindowMonths'], 1, 120, 'labelWindowMonths')
@@ -149,26 +170,12 @@ def evaluate_scorecard(c):
         seen.add(r['loanId'])
         identity(r['lenderId']); identity(r['group'])
         choice(r['cohort'], ('train', 'test'), f'rows.{i}.cohort')
-        origination = day(r['originationDate'], f'rows.{i}.originationDate')
-        observed = day(r['featuresObservedBy'], f'rows.{i}.featuresObservedBy')
         try:
             pd = number(r['pd'], f'rows.{i}.pd', 0, 1)
         except NumericalError as error:
             raise NumericalError('INVALID_PROBABILITY', f'rows.{i}.pd') from error
-        if type(r['defaulted']) is not bool:
-            raise NumericalError('INPUT_FIELDS', f'rows.{i}.defaulted')
-        end = add_months(origination, window)
-        if r['defaulted']:
-            when = day(r['defaultDate'], f'rows.{i}.defaultDate')
-            if observed >= when:
-                raise NumericalError('POST_DEFAULT_FEATURE', f'rows.{i}.featuresObservedBy')
-            if not origination < when <= end:
-                raise NumericalError('LABEL_WINDOW', f'rows.{i}.defaultDate')
-        elif r['defaultDate'] is not None:
-            raise NumericalError('LABEL_WINDOW', f'rows.{i}.defaultDate')
-        if observed > origination:
-            raise NumericalError('FEATURE_AFTER_DECISION', f'rows.{i}.featuresObservedBy')
-        if end > evaluated:
+        origination = _label_checks(r, i, window, evaluated)
+        if origination is None:
             immature += 1
             continue
         data.append({'lender': r['lenderId'], 'cohort': r['cohort'], 'origination': origination, 'pd': pd, 'y': int(r['defaulted']), 'group': r['group']})
@@ -209,3 +216,55 @@ def evaluate_scorecard(c):
             'byLender': {g: summary([d for d in test if d['lender'] == g]) for g in sorted({d['lender'] for d in test})},
             'separateTests': ['reason-code fidelity', 'manual escalation'],
             'scope': 'discrimination and calibration of supplied PDs; not fairness or approval-policy endorsement'}
+
+
+def fit_scorecard(c):
+    """Fit the logistic scorecard that `score_borrower` consumes, from matured, leakage-checked training loans."""
+    fields(c, 'id version horizonMonths defaultDefinition features ridge maxIterations tolerance evaluationDate rows requestedAssurance', 'fitScorecard')
+    meta = metadata(c, 'GF-M06', VERSION)
+    if c['requestedAssurance'] == 'proof_required':
+        return blocked(meta)
+    identity(c['id'], 'id'); identity(c['version'], 'version'); identity(c['defaultDefinition'], 'defaultDefinition')
+    window = integer(c['horizonMonths'], 1, 120, 'horizonMonths')
+    evaluated = day(c['evaluationDate'], 'evaluationDate')
+    ridge = float(number(c['ridge'], 'ridge', 0, 1000))
+    tolerance = float(number(c['tolerance'], 'tolerance', F(1, 10 ** 15), F(1, 100)))
+    iterations = integer(c['maxIterations'], 1, 200, 'maxIterations')
+    spec = rows(c['features'], 'features', 30, 1)
+    names = []
+    for i, f in enumerate(spec):
+        fields(f, 'name required', f'features.{i}')
+        if identity(f['name'], f'features.{i}.name') in names or type(f['required']) is not bool:
+            raise NumericalError('DUPLICATE_FEATURE', f'features.{i}')
+        names.append(f['name'])
+    xs, ys, immature, seen, lenders = [], [], 0, set(), set()
+    for i, r in enumerate(rows(c['rows'], 'rows', 200000, 2)):
+        fields(r, 'loanId lenderId originationDate featuresObservedBy defaulted defaultDate features', f'rows.{i}')
+        if identity(r['loanId'], f'rows.{i}.loanId') in seen:
+            raise NumericalError('DUPLICATE_LOAN', f'rows.{i}.loanId')
+        seen.add(r['loanId'])
+        lenders.add(identity(r['lenderId'], f'rows.{i}.lenderId'))
+        if _label_checks(r, i, window, evaluated) is None:
+            immature += 1
+            continue
+        if not isinstance(r['features'], dict) or set(r['features']) != set(names):
+            raise NumericalError('TRAINING_FEATURES', f'rows.{i}.features')
+        xs.append([float(number(r['features'][n], f'rows.{i}.features.{n}')) for n in names])
+        ys.append(int(r['defaulted']))
+    fit = fit_multinomial(xs, ys, 1, ridge, iterations, tolerance)
+    coef, se = fit['coefficients'][0], fit['standardErrors'][0]
+    usable = fit['status'] == 'converged' and all(abs(v) <= 100 for v in coef)
+    card = None if not usable else {
+        'id': c['id'], 'version': c['version'], 'intercept': text(F(coef[0])), 'horizonMonths': window,
+        'defaultDefinition': c['defaultDefinition'],
+        'features': [{'name': n, 'coefficient': text(F(b)), 'reference': text(F(m)), 'required': f['required'], 'postOutcome': False}
+                     for n, b, m, f in zip(names, coef[1:], fit['means'], spec)]}
+    n = len(ys)
+    return {**meta, 'computationStatus': 'completed' if usable else 'unavailable', 'fitStatus': fit['status'],
+            'unavailableReason': None if usable else ('NOT_CONVERGED' if fit['status'] != 'converged' else 'COEFFICIENT_RANGE'),
+            'iterations': fit['iterations'], 'trainingRows': n, 'defaults': sum(ys), 'immatureExcluded': immature, 'lenders': sorted(lenders),
+            'trainingLogLoss': text(F(-fit['logLikelihood'] / n)),
+            'standardErrors': None if se is None else {'intercept': text(F(se[0])), **{nm: text(F(e)) for nm, e in zip(names, se[1:])}},
+            'scorecard': card,
+            'limitations': ['ridge applies on the training-standardised scale', 'standard errors use the penalised information',
+                            'in-sample fit only; out-of-time and lender-separated evaluation is evaluate_scorecard']}

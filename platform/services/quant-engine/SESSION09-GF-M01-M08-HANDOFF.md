@@ -93,3 +93,27 @@ The full quant-engine suite collects 293 methods (243 before this session) with 
 - Licensed or permitted datasets are required for any statistical execution.
 - The shared UI is not yet built.
 - All six experiments stay `not_run`. Complete-workload proofs are unsupported.
+
+## Follow-up: estimating scorecard and hazard coefficients (#119, #121)
+
+`glm_fit.fit_multinomial` fits a ridge-penalised multinomial logit by Newton's method with step halving. Binary logistic regression is the single-event case.
+
+- **Standardisation:** features are standardised using the training rows only. The ridge penalty applies on that standardised scale and never to the intercepts.
+- **Raw-scale outputs:** coefficients and standard errors are mapped back to the raw feature scale. The standard errors come from the inverse penalised information.
+- **Fit status:** the result reports whether the fit `converged`, hit the iteration cap (`not_converged`) or `diverged`. A singular information matrix is reported as `separation_or_singular` rather than raised.
+
+### `credit_oracle.fit_scorecard` (GF-M06)
+
+- **Training rows:** the rows pass the same label and leakage checks as `evaluate_scorecard`. A feature observed after the decision date or after a default is rejected, a default outside the label window is rejected, and loans whose label window has not yet elapsed are excluded and counted.
+- **Output:** a converged fit returns a `scorecard` that `score_borrower` accepts directly, with each feature's reference value set to its training mean. A fit that does not converge, or whose coefficients fall outside the scorecard's ±100 range, returns `unavailable` with no scorecard.
+- **Known answer:** with one binary feature the fit reproduces the closed-form estimates, an intercept of ln(1/3) and a slope of ln 3. The slope's standard error matches √(4/3 + 1).
+- **Other tests:** coefficients from a 3000-loan simulated set are recovered within four standard errors. Perfect separation is reported, not fitted, and a ridge penalty makes it converge.
+
+### `mortgage_hazard.fit_hazards` (GF-M08)
+
+- **Observations:** each loan-month whose status is current, default or prepaid is one multinomial observation. Censored months have no observed outcome, so they are excluded and counted. History records must be in consecutive months, and any status after a terminal event is rejected. Every outcome class must appear at least once.
+- **Output:** a converged fit returns a `model` that `project_mortgage` accepts directly. Terms not included in the fit are set to zero.
+- **Known answer:** on grouped data the fit reproduces the closed-form intercept ln(1/8) and LTV effect ln 4. The fitted model then projects month-1 default and prepay hazards of 2/8 each.
+- **Other tests:** coefficients from a simulated 400-loan panel are recovered within four standard errors.
+
+Both fits are in-sample only. Out-of-sample assessment stays with the existing `evaluate_*` helpers, and both experiments remain `not_run`.
