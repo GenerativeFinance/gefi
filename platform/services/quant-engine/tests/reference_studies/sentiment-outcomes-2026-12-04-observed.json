@@ -1,0 +1,5486 @@
+{
+  "profile": "sentiment-outcomes-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "e87542b9ec35487c55bc8122c2f062f7124738ef",
+  "sourceTreeSha256": "22d4787c97a3f56239c177050d987b675b6d54ba9edbf72c4dd3d3c19b7b12cb",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "d6a599bb3464a413b4ca395c00104d4b181c5bcafb6b80f11210207182d90aa9",
+  "moduleSha256": "055fbeab8e60a712cf22685491fa6d454905b59940b32d9ec8cd14c9239a336e",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_sentiment_outcomes.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 15,
+  "logSha256": "1fd8084f6afa6416c475a6e0e279344191b06b56a70a59d72b7ba50c9ecc149b",
+  "cases": [
+    {
+      "id": "sign_exclude_flagged_flat_book",
+      "input": {
+        "signal": {
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": "0.6",
+          "issuerIds": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE"
+          ],
+          "documents": [
+            {
+              "documentId": "s1",
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T09:00:00Z",
+                  "text": "Acme beats"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s2",
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T10:00:00Z",
+                  "text": "Beta misses"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s3",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T11:00:00Z",
+                  "text": "Gamma wins order"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s4",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T12:00:00Z",
+                  "text": "Gamma loses client"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s5",
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-02-27T10:00:00Z",
+                  "text": "Delta steady"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            }
+          ],
+          "labels": [
+            {
+              "documentId": "s1",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.8",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s2",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.4",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s3",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.6",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s4",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.2",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s5",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.1",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "forwardReturns": [
+          {
+            "issuerId": "AAA",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.05"
+          },
+          {
+            "issuerId": "BBB",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "-0.02"
+          },
+          {
+            "issuerId": "CCC",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.03"
+          },
+          {
+            "issuerId": "DDD",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.01"
+          },
+          {
+            "issuerId": "EEE",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.04"
+          }
+        ],
+        "positionRule": {
+          "kind": "sign",
+          "grossCap": "1"
+        },
+        "costRate": "0.001",
+        "previousPositions": null,
+        "flaggedIssuerPolicy": "exclude",
+        "requestedAssurance": "none"
+      },
+      "reference": "AAA +1/2, BBB -1/2 (CCC contradictory, DDD stale excluded, EEE no signal); gross .025+.01=.035; turnover 1 x .001; net .034",
+      "checks": [
+        {
+          "path": "netOutcome.grossReturnExact.numerator",
+          "expected": "7"
+        },
+        {
+          "path": "netOutcome.grossReturnExact.denominator",
+          "expected": "200"
+        },
+        {
+          "path": "netOutcome.costExact.numerator",
+          "expected": "1"
+        },
+        {
+          "path": "netOutcome.costExact.denominator",
+          "expected": "1000"
+        },
+        {
+          "path": "netOutcome.netReturnExact.numerator",
+          "expected": "17"
+        },
+        {
+          "path": "netOutcome.netReturnExact.denominator",
+          "expected": "500"
+        },
+        {
+          "path": "netOutcome.netReturn",
+          "expected": 0.034,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "counts.flaggedExcluded",
+          "expected": 2
+        },
+        {
+          "path": "counts.noSignal",
+          "expected": 1
+        }
+      ],
+      "observed": {
+        "model": "GF-M72",
+        "modelVersion": "sentiment-outcomes-1.0.0",
+        "configurationSha256": "3f399adce4b4a930e6c5ca0afe8c7362753838766b1a620c3092e1f9936c7a56",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "inference": "caller_supplied_labels_only",
+        "decisionTime": "2026-03-02T14:00:00Z",
+        "horizonDays": 5,
+        "units": {
+          "weight": "fraction of capital, signed (short < 0)",
+          "grossCap": "sum of |weight|, fraction of capital",
+          "forwardReturn": "simple return over horizonDays as decimal fraction",
+          "grossReturn": "sum of weight x forward return, fraction of capital",
+          "turnover": "sum of |weight - previous weight|, fraction of capital",
+          "costRate": "proportional cost per unit of traded notional",
+          "cost": "costRate x turnover, fraction of capital",
+          "netReturn": "grossReturn - cost, fraction of capital",
+          "horizonDays": "days of 24 hours"
+        },
+        "positionRule": {
+          "kind": "sign",
+          "grossCap": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "scaling": "sign_scaled_to_gross_cap"
+        },
+        "costRate": {
+          "numerator": "1",
+          "denominator": "1000"
+        },
+        "flaggedIssuerPolicy": "exclude",
+        "previousPositionsBasis": "none_declared_assumed_flat",
+        "positionStatus": "positioned",
+        "positions": [
+          {
+            "issuerId": "AAA",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "4",
+              "denominator": "5"
+            },
+            "flags": [],
+            "eligibility": "eligible",
+            "score": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "weight": 0.5,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "contributionExact": {
+              "numerator": "1",
+              "denominator": "40"
+            }
+          },
+          {
+            "issuerId": "BBB",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "flags": [],
+            "eligibility": "eligible",
+            "score": {
+              "numerator": "-1",
+              "denominator": "1"
+            },
+            "weightExact": {
+              "numerator": "-1",
+              "denominator": "2"
+            },
+            "weight": -0.5,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "forwardReturnExact": {
+              "numerator": "-1",
+              "denominator": "50"
+            },
+            "contributionExact": {
+              "numerator": "1",
+              "denominator": "100"
+            }
+          },
+          {
+            "issuerId": "CCC",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "flags": [
+              "contradictory"
+            ],
+            "eligibility": "excluded_flagged",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "3",
+              "denominator": "100"
+            },
+            "contributionExact": null
+          },
+          {
+            "issuerId": "DDD",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "flags": [
+              "stale"
+            ],
+            "eligibility": "excluded_flagged",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "100"
+            },
+            "contributionExact": null
+          },
+          {
+            "issuerId": "EEE",
+            "signalStatus": "no_sources",
+            "signalExact": null,
+            "flags": [
+              "no_sources"
+            ],
+            "eligibility": "excluded_no_signal",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "25"
+            },
+            "contributionExact": null
+          }
+        ],
+        "counts": {
+          "declaredIssuers": 5,
+          "withSignal": 4,
+          "noSignal": 1,
+          "flagged": 2,
+          "flaggedIncluded": 0,
+          "flaggedExcluded": 2,
+          "eligible": 2,
+          "zeroScore": 0,
+          "positioned": 2
+        },
+        "netOutcome": {
+          "status": "computed_provisional",
+          "missingReturnIssuers": [],
+          "grossExposureExact": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "netExposureExact": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "turnover": 1.0,
+          "turnoverExact": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "cost": 0.001,
+          "costExact": {
+            "numerator": "1",
+            "denominator": "1000"
+          },
+          "grossReturn": 0.035,
+          "grossReturnExact": {
+            "numerator": "7",
+            "denominator": "200"
+          },
+          "netReturn": 0.034,
+          "netReturnExact": {
+            "numerator": "17",
+            "denominator": "500"
+          }
+        },
+        "permittedUse": "research_signal_only_not_investment_advice",
+        "base": {
+          "model": "GF-M72",
+          "modelVersion": "sentiment-signal-1.0.0",
+          "configurationSha256": "78fbb139bf647da82afc35b73354563424a4ca880c2c13f5a76fc6021d1bd6e0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "computed_provisional",
+          "inference": "caller_supplied_labels_only",
+          "classifier": {
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          },
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": {
+            "numerator": "3",
+            "denominator": "5"
+          },
+          "units": {
+            "timestamps": "ISO-8601 UTC, whole seconds, Z suffix",
+            "score": "caller classifier score in [-1,1], dimensionless",
+            "signal": "equal-weighted mean of cluster-representative scores in [-1,1]",
+            "agreement": "fraction of included clusters carrying the majority label",
+            "weight": "fraction of issuer signal",
+            "lookbackHours": "hours",
+            "maxStaleHours": "hours",
+            "horizonDays": "days of 24 hours",
+            "forwardReturn": "simple return as decimal fraction",
+            "informationCoefficient": "Spearman rank correlation",
+            "attributionCoverage": "fraction of declared issuers",
+            "f1": "fraction"
+          },
+          "permittedUse": "research_signal_only_not_investment_advice",
+          "signals": [
+            {
+              "issuerId": "AAA",
+              "status": "computed_provisional",
+              "signal": 0.8,
+              "signalExact": {
+                "numerator": "4",
+                "denominator": "5"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 0,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "positive"
+              ],
+              "flags": [],
+              "newestClusterFirstPublishedAt": "2026-03-02T09:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:786e658b729b8faa5347e004",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s1"
+                  ],
+                  "representative": {
+                    "documentId": "s1",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "BBB",
+              "status": "computed_provisional",
+              "signal": -0.4,
+              "signalExact": {
+                "numerator": "-2",
+                "denominator": "5"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 1,
+                "neutral": 0,
+                "positive": 0
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "negative"
+              ],
+              "flags": [],
+              "newestClusterFirstPublishedAt": "2026-03-02T10:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:16046f4b2bb6b960abcc1312",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s2"
+                  ],
+                  "representative": {
+                    "documentId": "s2",
+                    "versionId": "v1"
+                  },
+                  "label": "negative",
+                  "score": {
+                    "numerator": "-2",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "CCC",
+              "status": "computed_provisional",
+              "signal": 0.2,
+              "signalExact": {
+                "numerator": "1",
+                "denominator": "5"
+              },
+              "clusterCount": 2,
+              "labelCounts": {
+                "negative": 1,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 0.5,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "majorityLabels": [
+                "negative",
+                "positive"
+              ],
+              "flags": [
+                "contradictory"
+              ],
+              "newestClusterFirstPublishedAt": "2026-03-02T12:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:dc6426c8b8bcc4c49b5ae565",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s4"
+                  ],
+                  "representative": {
+                    "documentId": "s4",
+                    "versionId": "v1"
+                  },
+                  "label": "negative",
+                  "score": {
+                    "numerator": "-1",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "2"
+                  }
+                },
+                {
+                  "clusterId": "cluster:f4edba979b3f548286800188",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s3"
+                  ],
+                  "representative": {
+                    "documentId": "s3",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "3",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "2"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "DDD",
+              "status": "computed_provisional",
+              "signal": 0.1,
+              "signalExact": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 0,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "positive"
+              ],
+              "flags": [
+                "stale"
+              ],
+              "newestClusterFirstPublishedAt": "2026-02-27T10:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:1ea574a0712d29a0ebaffe3a",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s5"
+                  ],
+                  "representative": {
+                    "documentId": "s5",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "1",
+                    "denominator": "10"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "EEE",
+              "status": "no_sources",
+              "signal": null,
+              "signalExact": null,
+              "clusterCount": 0,
+              "agreement": null,
+              "majorityLabels": [],
+              "flags": [
+                "no_sources"
+              ],
+              "attribution": [],
+              "horizonDays": 5
+            }
+          ],
+          "clusters": [
+            {
+              "clusterId": "cluster:16046f4b2bb6b960abcc1312",
+              "textSha256": "16046f4b2bb6b960abcc131274378d7ea5705ad94b34b26ab7e8b175c496514d",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "representativeDocumentId": "s2",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s2",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:1ea574a0712d29a0ebaffe3a",
+              "textSha256": "1ea574a0712d29a0ebaffe3abed67f9ceb42dd7c5349214e8487f02f84fd8369",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "representativeDocumentId": "s5",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s5",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:786e658b729b8faa5347e004",
+              "textSha256": "786e658b729b8faa5347e0046a79e3387a4f989eea9eef6e0243305c6df52104",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "representativeDocumentId": "s1",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s1",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:dc6426c8b8bcc4c49b5ae565",
+              "textSha256": "dc6426c8b8bcc4c49b5ae565afa2aee7007830a126c46d9fbc63a89a2149f0ca",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "representativeDocumentId": "s4",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s4",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:f4edba979b3f548286800188",
+              "textSha256": "f4edba979b3f548286800188942e1d8aa0134e00978e20bd27dbddce5a630783",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "representativeDocumentId": "s3",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s3",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            }
+          ],
+          "excludedDocuments": [],
+          "labelAudit": {
+            "supplied": 5,
+            "used": 5,
+            "ignoredNonSelectedVersion": 0,
+            "ignoredExcludedDocument": 0,
+            "ignoredDuplicateMember": 0
+          }
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "sign_with_previous_positions",
+      "input": {
+        "signal": {
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": "0.6",
+          "issuerIds": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE"
+          ],
+          "documents": [
+            {
+              "documentId": "s1",
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T09:00:00Z",
+                  "text": "Acme beats"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s2",
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T10:00:00Z",
+                  "text": "Beta misses"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s3",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T11:00:00Z",
+                  "text": "Gamma wins order"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s4",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T12:00:00Z",
+                  "text": "Gamma loses client"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s5",
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-02-27T10:00:00Z",
+                  "text": "Delta steady"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            }
+          ],
+          "labels": [
+            {
+              "documentId": "s1",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.8",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s2",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.4",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s3",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.6",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s4",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.2",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s5",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.1",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "forwardReturns": [
+          {
+            "issuerId": "AAA",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.05"
+          },
+          {
+            "issuerId": "BBB",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "-0.02"
+          },
+          {
+            "issuerId": "CCC",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.03"
+          },
+          {
+            "issuerId": "DDD",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.01"
+          },
+          {
+            "issuerId": "EEE",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.04"
+          }
+        ],
+        "positionRule": {
+          "kind": "sign",
+          "grossCap": "1"
+        },
+        "costRate": "0.001",
+        "previousPositions": [
+          {
+            "issuerId": "AAA",
+            "weight": "0.5"
+          },
+          {
+            "issuerId": "BBB",
+            "weight": "-0.25"
+          }
+        ],
+        "flaggedIssuerPolicy": "exclude",
+        "requestedAssurance": "none"
+      },
+      "reference": "turnover |.5-.5|+|-.5+.25| = .25; cost .00025; net .035-.00025 = 139/4000",
+      "checks": [
+        {
+          "path": "netOutcome.turnoverExact.numerator",
+          "expected": "1"
+        },
+        {
+          "path": "netOutcome.turnoverExact.denominator",
+          "expected": "4"
+        },
+        {
+          "path": "netOutcome.netReturnExact.numerator",
+          "expected": "139"
+        },
+        {
+          "path": "netOutcome.netReturnExact.denominator",
+          "expected": "4000"
+        }
+      ],
+      "observed": {
+        "model": "GF-M72",
+        "modelVersion": "sentiment-outcomes-1.0.0",
+        "configurationSha256": "96f3361f9aa0b6dcfee11ad6b09c70d3f905a9d23f59fb819b16f6afd4781032",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "inference": "caller_supplied_labels_only",
+        "decisionTime": "2026-03-02T14:00:00Z",
+        "horizonDays": 5,
+        "units": {
+          "weight": "fraction of capital, signed (short < 0)",
+          "grossCap": "sum of |weight|, fraction of capital",
+          "forwardReturn": "simple return over horizonDays as decimal fraction",
+          "grossReturn": "sum of weight x forward return, fraction of capital",
+          "turnover": "sum of |weight - previous weight|, fraction of capital",
+          "costRate": "proportional cost per unit of traded notional",
+          "cost": "costRate x turnover, fraction of capital",
+          "netReturn": "grossReturn - cost, fraction of capital",
+          "horizonDays": "days of 24 hours"
+        },
+        "positionRule": {
+          "kind": "sign",
+          "grossCap": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "scaling": "sign_scaled_to_gross_cap"
+        },
+        "costRate": {
+          "numerator": "1",
+          "denominator": "1000"
+        },
+        "flaggedIssuerPolicy": "exclude",
+        "previousPositionsBasis": "declared",
+        "positionStatus": "positioned",
+        "positions": [
+          {
+            "issuerId": "AAA",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "4",
+              "denominator": "5"
+            },
+            "flags": [],
+            "eligibility": "eligible",
+            "score": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "weight": 0.5,
+            "previousWeightExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "contributionExact": {
+              "numerator": "1",
+              "denominator": "40"
+            }
+          },
+          {
+            "issuerId": "BBB",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "flags": [],
+            "eligibility": "eligible",
+            "score": {
+              "numerator": "-1",
+              "denominator": "1"
+            },
+            "weightExact": {
+              "numerator": "-1",
+              "denominator": "2"
+            },
+            "weight": -0.5,
+            "previousWeightExact": {
+              "numerator": "-1",
+              "denominator": "4"
+            },
+            "tradeExact": {
+              "numerator": "1",
+              "denominator": "4"
+            },
+            "forwardReturnExact": {
+              "numerator": "-1",
+              "denominator": "50"
+            },
+            "contributionExact": {
+              "numerator": "1",
+              "denominator": "100"
+            }
+          },
+          {
+            "issuerId": "CCC",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "flags": [
+              "contradictory"
+            ],
+            "eligibility": "excluded_flagged",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "3",
+              "denominator": "100"
+            },
+            "contributionExact": null
+          },
+          {
+            "issuerId": "DDD",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "flags": [
+              "stale"
+            ],
+            "eligibility": "excluded_flagged",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "100"
+            },
+            "contributionExact": null
+          },
+          {
+            "issuerId": "EEE",
+            "signalStatus": "no_sources",
+            "signalExact": null,
+            "flags": [
+              "no_sources"
+            ],
+            "eligibility": "excluded_no_signal",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "25"
+            },
+            "contributionExact": null
+          }
+        ],
+        "counts": {
+          "declaredIssuers": 5,
+          "withSignal": 4,
+          "noSignal": 1,
+          "flagged": 2,
+          "flaggedIncluded": 0,
+          "flaggedExcluded": 2,
+          "eligible": 2,
+          "zeroScore": 0,
+          "positioned": 2
+        },
+        "netOutcome": {
+          "status": "computed_provisional",
+          "missingReturnIssuers": [],
+          "grossExposureExact": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "netExposureExact": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "turnover": 0.25,
+          "turnoverExact": {
+            "numerator": "1",
+            "denominator": "4"
+          },
+          "cost": 0.00025,
+          "costExact": {
+            "numerator": "1",
+            "denominator": "4000"
+          },
+          "grossReturn": 0.035,
+          "grossReturnExact": {
+            "numerator": "7",
+            "denominator": "200"
+          },
+          "netReturn": 0.03475,
+          "netReturnExact": {
+            "numerator": "139",
+            "denominator": "4000"
+          }
+        },
+        "permittedUse": "research_signal_only_not_investment_advice",
+        "base": {
+          "model": "GF-M72",
+          "modelVersion": "sentiment-signal-1.0.0",
+          "configurationSha256": "78fbb139bf647da82afc35b73354563424a4ca880c2c13f5a76fc6021d1bd6e0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "computed_provisional",
+          "inference": "caller_supplied_labels_only",
+          "classifier": {
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          },
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": {
+            "numerator": "3",
+            "denominator": "5"
+          },
+          "units": {
+            "timestamps": "ISO-8601 UTC, whole seconds, Z suffix",
+            "score": "caller classifier score in [-1,1], dimensionless",
+            "signal": "equal-weighted mean of cluster-representative scores in [-1,1]",
+            "agreement": "fraction of included clusters carrying the majority label",
+            "weight": "fraction of issuer signal",
+            "lookbackHours": "hours",
+            "maxStaleHours": "hours",
+            "horizonDays": "days of 24 hours",
+            "forwardReturn": "simple return as decimal fraction",
+            "informationCoefficient": "Spearman rank correlation",
+            "attributionCoverage": "fraction of declared issuers",
+            "f1": "fraction"
+          },
+          "permittedUse": "research_signal_only_not_investment_advice",
+          "signals": [
+            {
+              "issuerId": "AAA",
+              "status": "computed_provisional",
+              "signal": 0.8,
+              "signalExact": {
+                "numerator": "4",
+                "denominator": "5"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 0,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "positive"
+              ],
+              "flags": [],
+              "newestClusterFirstPublishedAt": "2026-03-02T09:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:786e658b729b8faa5347e004",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s1"
+                  ],
+                  "representative": {
+                    "documentId": "s1",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "BBB",
+              "status": "computed_provisional",
+              "signal": -0.4,
+              "signalExact": {
+                "numerator": "-2",
+                "denominator": "5"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 1,
+                "neutral": 0,
+                "positive": 0
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "negative"
+              ],
+              "flags": [],
+              "newestClusterFirstPublishedAt": "2026-03-02T10:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:16046f4b2bb6b960abcc1312",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s2"
+                  ],
+                  "representative": {
+                    "documentId": "s2",
+                    "versionId": "v1"
+                  },
+                  "label": "negative",
+                  "score": {
+                    "numerator": "-2",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "CCC",
+              "status": "computed_provisional",
+              "signal": 0.2,
+              "signalExact": {
+                "numerator": "1",
+                "denominator": "5"
+              },
+              "clusterCount": 2,
+              "labelCounts": {
+                "negative": 1,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 0.5,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "majorityLabels": [
+                "negative",
+                "positive"
+              ],
+              "flags": [
+                "contradictory"
+              ],
+              "newestClusterFirstPublishedAt": "2026-03-02T12:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:dc6426c8b8bcc4c49b5ae565",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s4"
+                  ],
+                  "representative": {
+                    "documentId": "s4",
+                    "versionId": "v1"
+                  },
+                  "label": "negative",
+                  "score": {
+                    "numerator": "-1",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "2"
+                  }
+                },
+                {
+                  "clusterId": "cluster:f4edba979b3f548286800188",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s3"
+                  ],
+                  "representative": {
+                    "documentId": "s3",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "3",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "2"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "DDD",
+              "status": "computed_provisional",
+              "signal": 0.1,
+              "signalExact": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 0,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "positive"
+              ],
+              "flags": [
+                "stale"
+              ],
+              "newestClusterFirstPublishedAt": "2026-02-27T10:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:1ea574a0712d29a0ebaffe3a",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s5"
+                  ],
+                  "representative": {
+                    "documentId": "s5",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "1",
+                    "denominator": "10"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "EEE",
+              "status": "no_sources",
+              "signal": null,
+              "signalExact": null,
+              "clusterCount": 0,
+              "agreement": null,
+              "majorityLabels": [],
+              "flags": [
+                "no_sources"
+              ],
+              "attribution": [],
+              "horizonDays": 5
+            }
+          ],
+          "clusters": [
+            {
+              "clusterId": "cluster:16046f4b2bb6b960abcc1312",
+              "textSha256": "16046f4b2bb6b960abcc131274378d7ea5705ad94b34b26ab7e8b175c496514d",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "representativeDocumentId": "s2",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s2",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:1ea574a0712d29a0ebaffe3a",
+              "textSha256": "1ea574a0712d29a0ebaffe3abed67f9ceb42dd7c5349214e8487f02f84fd8369",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "representativeDocumentId": "s5",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s5",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:786e658b729b8faa5347e004",
+              "textSha256": "786e658b729b8faa5347e0046a79e3387a4f989eea9eef6e0243305c6df52104",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "representativeDocumentId": "s1",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s1",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:dc6426c8b8bcc4c49b5ae565",
+              "textSha256": "dc6426c8b8bcc4c49b5ae565afa2aee7007830a126c46d9fbc63a89a2149f0ca",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "representativeDocumentId": "s4",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s4",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:f4edba979b3f548286800188",
+              "textSha256": "f4edba979b3f548286800188942e1d8aa0134e00978e20bd27dbddce5a630783",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "representativeDocumentId": "s3",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s3",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            }
+          ],
+          "excludedDocuments": [],
+          "labelAudit": {
+            "supplied": 5,
+            "used": 5,
+            "ignoredNonSelectedVersion": 0,
+            "ignoredExcludedDocument": 0,
+            "ignoredDuplicateMember": 0
+          }
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "sign_include_flagged_cap_2",
+      "input": {
+        "signal": {
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": "0.6",
+          "issuerIds": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE"
+          ],
+          "documents": [
+            {
+              "documentId": "s1",
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T09:00:00Z",
+                  "text": "Acme beats"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s2",
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T10:00:00Z",
+                  "text": "Beta misses"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s3",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T11:00:00Z",
+                  "text": "Gamma wins order"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s4",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T12:00:00Z",
+                  "text": "Gamma loses client"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s5",
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-02-27T10:00:00Z",
+                  "text": "Delta steady"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            }
+          ],
+          "labels": [
+            {
+              "documentId": "s1",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.8",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s2",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.4",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s3",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.6",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s4",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.2",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s5",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.1",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "forwardReturns": [
+          {
+            "issuerId": "AAA",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.05"
+          },
+          {
+            "issuerId": "BBB",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "-0.02"
+          },
+          {
+            "issuerId": "CCC",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.03"
+          },
+          {
+            "issuerId": "DDD",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.01"
+          },
+          {
+            "issuerId": "EEE",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.04"
+          }
+        ],
+        "positionRule": {
+          "kind": "sign",
+          "grossCap": "2"
+        },
+        "costRate": "0.001",
+        "previousPositions": null,
+        "flaggedIssuerPolicy": "include",
+        "requestedAssurance": "none"
+      },
+      "reference": "signs +,-,+,+ scaled to gross 2 -> +-1/2; gross .025+.01+.015+.005=.055; turnover 2 x .001; net .053",
+      "checks": [
+        {
+          "path": "positions.2.weightExact.numerator",
+          "expected": "1"
+        },
+        {
+          "path": "positions.2.weightExact.denominator",
+          "expected": "2"
+        },
+        {
+          "path": "netOutcome.grossReturnExact.numerator",
+          "expected": "11"
+        },
+        {
+          "path": "netOutcome.grossReturnExact.denominator",
+          "expected": "200"
+        },
+        {
+          "path": "netOutcome.netReturnExact.numerator",
+          "expected": "53"
+        },
+        {
+          "path": "netOutcome.netReturnExact.denominator",
+          "expected": "1000"
+        },
+        {
+          "path": "counts.flaggedIncluded",
+          "expected": 2
+        }
+      ],
+      "observed": {
+        "model": "GF-M72",
+        "modelVersion": "sentiment-outcomes-1.0.0",
+        "configurationSha256": "52855b04bcd7a0bbec80d26c1b832ff90b9d6216a331c57896ef75428acdeb45",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "inference": "caller_supplied_labels_only",
+        "decisionTime": "2026-03-02T14:00:00Z",
+        "horizonDays": 5,
+        "units": {
+          "weight": "fraction of capital, signed (short < 0)",
+          "grossCap": "sum of |weight|, fraction of capital",
+          "forwardReturn": "simple return over horizonDays as decimal fraction",
+          "grossReturn": "sum of weight x forward return, fraction of capital",
+          "turnover": "sum of |weight - previous weight|, fraction of capital",
+          "costRate": "proportional cost per unit of traded notional",
+          "cost": "costRate x turnover, fraction of capital",
+          "netReturn": "grossReturn - cost, fraction of capital",
+          "horizonDays": "days of 24 hours"
+        },
+        "positionRule": {
+          "kind": "sign",
+          "grossCap": {
+            "numerator": "2",
+            "denominator": "1"
+          },
+          "scaling": "sign_scaled_to_gross_cap"
+        },
+        "costRate": {
+          "numerator": "1",
+          "denominator": "1000"
+        },
+        "flaggedIssuerPolicy": "include",
+        "previousPositionsBasis": "none_declared_assumed_flat",
+        "positionStatus": "positioned",
+        "positions": [
+          {
+            "issuerId": "AAA",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "4",
+              "denominator": "5"
+            },
+            "flags": [],
+            "eligibility": "eligible",
+            "score": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "weight": 0.5,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "contributionExact": {
+              "numerator": "1",
+              "denominator": "40"
+            }
+          },
+          {
+            "issuerId": "BBB",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "flags": [],
+            "eligibility": "eligible",
+            "score": {
+              "numerator": "-1",
+              "denominator": "1"
+            },
+            "weightExact": {
+              "numerator": "-1",
+              "denominator": "2"
+            },
+            "weight": -0.5,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "forwardReturnExact": {
+              "numerator": "-1",
+              "denominator": "50"
+            },
+            "contributionExact": {
+              "numerator": "1",
+              "denominator": "100"
+            }
+          },
+          {
+            "issuerId": "CCC",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "flags": [
+              "contradictory"
+            ],
+            "eligibility": "eligible",
+            "score": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "weight": 0.5,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "forwardReturnExact": {
+              "numerator": "3",
+              "denominator": "100"
+            },
+            "contributionExact": {
+              "numerator": "3",
+              "denominator": "200"
+            }
+          },
+          {
+            "issuerId": "DDD",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "flags": [
+              "stale"
+            ],
+            "eligibility": "eligible",
+            "score": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "weight": 0.5,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "100"
+            },
+            "contributionExact": {
+              "numerator": "1",
+              "denominator": "200"
+            }
+          },
+          {
+            "issuerId": "EEE",
+            "signalStatus": "no_sources",
+            "signalExact": null,
+            "flags": [
+              "no_sources"
+            ],
+            "eligibility": "excluded_no_signal",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "25"
+            },
+            "contributionExact": null
+          }
+        ],
+        "counts": {
+          "declaredIssuers": 5,
+          "withSignal": 4,
+          "noSignal": 1,
+          "flagged": 2,
+          "flaggedIncluded": 2,
+          "flaggedExcluded": 0,
+          "eligible": 4,
+          "zeroScore": 0,
+          "positioned": 4
+        },
+        "netOutcome": {
+          "status": "computed_provisional",
+          "missingReturnIssuers": [],
+          "grossExposureExact": {
+            "numerator": "2",
+            "denominator": "1"
+          },
+          "netExposureExact": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "turnover": 2.0,
+          "turnoverExact": {
+            "numerator": "2",
+            "denominator": "1"
+          },
+          "cost": 0.002,
+          "costExact": {
+            "numerator": "1",
+            "denominator": "500"
+          },
+          "grossReturn": 0.055,
+          "grossReturnExact": {
+            "numerator": "11",
+            "denominator": "200"
+          },
+          "netReturn": 0.053,
+          "netReturnExact": {
+            "numerator": "53",
+            "denominator": "1000"
+          }
+        },
+        "permittedUse": "research_signal_only_not_investment_advice",
+        "base": {
+          "model": "GF-M72",
+          "modelVersion": "sentiment-signal-1.0.0",
+          "configurationSha256": "78fbb139bf647da82afc35b73354563424a4ca880c2c13f5a76fc6021d1bd6e0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "computed_provisional",
+          "inference": "caller_supplied_labels_only",
+          "classifier": {
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          },
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": {
+            "numerator": "3",
+            "denominator": "5"
+          },
+          "units": {
+            "timestamps": "ISO-8601 UTC, whole seconds, Z suffix",
+            "score": "caller classifier score in [-1,1], dimensionless",
+            "signal": "equal-weighted mean of cluster-representative scores in [-1,1]",
+            "agreement": "fraction of included clusters carrying the majority label",
+            "weight": "fraction of issuer signal",
+            "lookbackHours": "hours",
+            "maxStaleHours": "hours",
+            "horizonDays": "days of 24 hours",
+            "forwardReturn": "simple return as decimal fraction",
+            "informationCoefficient": "Spearman rank correlation",
+            "attributionCoverage": "fraction of declared issuers",
+            "f1": "fraction"
+          },
+          "permittedUse": "research_signal_only_not_investment_advice",
+          "signals": [
+            {
+              "issuerId": "AAA",
+              "status": "computed_provisional",
+              "signal": 0.8,
+              "signalExact": {
+                "numerator": "4",
+                "denominator": "5"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 0,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "positive"
+              ],
+              "flags": [],
+              "newestClusterFirstPublishedAt": "2026-03-02T09:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:786e658b729b8faa5347e004",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s1"
+                  ],
+                  "representative": {
+                    "documentId": "s1",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "BBB",
+              "status": "computed_provisional",
+              "signal": -0.4,
+              "signalExact": {
+                "numerator": "-2",
+                "denominator": "5"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 1,
+                "neutral": 0,
+                "positive": 0
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "negative"
+              ],
+              "flags": [],
+              "newestClusterFirstPublishedAt": "2026-03-02T10:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:16046f4b2bb6b960abcc1312",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s2"
+                  ],
+                  "representative": {
+                    "documentId": "s2",
+                    "versionId": "v1"
+                  },
+                  "label": "negative",
+                  "score": {
+                    "numerator": "-2",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "CCC",
+              "status": "computed_provisional",
+              "signal": 0.2,
+              "signalExact": {
+                "numerator": "1",
+                "denominator": "5"
+              },
+              "clusterCount": 2,
+              "labelCounts": {
+                "negative": 1,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 0.5,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "majorityLabels": [
+                "negative",
+                "positive"
+              ],
+              "flags": [
+                "contradictory"
+              ],
+              "newestClusterFirstPublishedAt": "2026-03-02T12:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:dc6426c8b8bcc4c49b5ae565",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s4"
+                  ],
+                  "representative": {
+                    "documentId": "s4",
+                    "versionId": "v1"
+                  },
+                  "label": "negative",
+                  "score": {
+                    "numerator": "-1",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "2"
+                  }
+                },
+                {
+                  "clusterId": "cluster:f4edba979b3f548286800188",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s3"
+                  ],
+                  "representative": {
+                    "documentId": "s3",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "3",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "2"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "DDD",
+              "status": "computed_provisional",
+              "signal": 0.1,
+              "signalExact": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 0,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "positive"
+              ],
+              "flags": [
+                "stale"
+              ],
+              "newestClusterFirstPublishedAt": "2026-02-27T10:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:1ea574a0712d29a0ebaffe3a",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s5"
+                  ],
+                  "representative": {
+                    "documentId": "s5",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "1",
+                    "denominator": "10"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "EEE",
+              "status": "no_sources",
+              "signal": null,
+              "signalExact": null,
+              "clusterCount": 0,
+              "agreement": null,
+              "majorityLabels": [],
+              "flags": [
+                "no_sources"
+              ],
+              "attribution": [],
+              "horizonDays": 5
+            }
+          ],
+          "clusters": [
+            {
+              "clusterId": "cluster:16046f4b2bb6b960abcc1312",
+              "textSha256": "16046f4b2bb6b960abcc131274378d7ea5705ad94b34b26ab7e8b175c496514d",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "representativeDocumentId": "s2",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s2",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:1ea574a0712d29a0ebaffe3a",
+              "textSha256": "1ea574a0712d29a0ebaffe3abed67f9ceb42dd7c5349214e8487f02f84fd8369",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "representativeDocumentId": "s5",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s5",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:786e658b729b8faa5347e004",
+              "textSha256": "786e658b729b8faa5347e0046a79e3387a4f989eea9eef6e0243305c6df52104",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "representativeDocumentId": "s1",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s1",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:dc6426c8b8bcc4c49b5ae565",
+              "textSha256": "dc6426c8b8bcc4c49b5ae565afa2aee7007830a126c46d9fbc63a89a2149f0ca",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "representativeDocumentId": "s4",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s4",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:f4edba979b3f548286800188",
+              "textSha256": "f4edba979b3f548286800188942e1d8aa0134e00978e20bd27dbddce5a630783",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "representativeDocumentId": "s3",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s3",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            }
+          ],
+          "excludedDocuments": [],
+          "labelAudit": {
+            "supplied": 5,
+            "used": 5,
+            "ignoredNonSelectedVersion": 0,
+            "ignoredExcludedDocument": 0,
+            "ignoredDuplicateMember": 0
+          }
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "rank_include_demeaned",
+      "input": {
+        "signal": {
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": "0.6",
+          "issuerIds": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE"
+          ],
+          "documents": [
+            {
+              "documentId": "s1",
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T09:00:00Z",
+                  "text": "Acme beats"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s2",
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T10:00:00Z",
+                  "text": "Beta misses"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s3",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T11:00:00Z",
+                  "text": "Gamma wins order"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s4",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T12:00:00Z",
+                  "text": "Gamma loses client"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s5",
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-02-27T10:00:00Z",
+                  "text": "Delta steady"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            }
+          ],
+          "labels": [
+            {
+              "documentId": "s1",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.8",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s2",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.4",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s3",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.6",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s4",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.2",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s5",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.1",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "forwardReturns": [
+          {
+            "issuerId": "AAA",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.05"
+          },
+          {
+            "issuerId": "BBB",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "-0.02"
+          },
+          {
+            "issuerId": "CCC",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.03"
+          },
+          {
+            "issuerId": "DDD",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.01"
+          },
+          {
+            "issuerId": "EEE",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.04"
+          }
+        ],
+        "positionRule": {
+          "kind": "rank",
+          "grossCap": "1"
+        },
+        "costRate": "0.002",
+        "previousPositions": null,
+        "flaggedIssuerPolicy": "include",
+        "requestedAssurance": "none"
+      },
+      "reference": "ranks 4,1,3,2 minus 2.5 = 1.5,-1.5,.5,-.5 over 4 -> 3/8,-3/8,1/8,-1/8; gross .02875; cost .002; net .02675",
+      "checks": [
+        {
+          "path": "positions.0.weightExact.numerator",
+          "expected": "3"
+        },
+        {
+          "path": "positions.0.weightExact.denominator",
+          "expected": "8"
+        },
+        {
+          "path": "positions.3.weightExact.numerator",
+          "expected": "-1"
+        },
+        {
+          "path": "positions.3.weightExact.denominator",
+          "expected": "8"
+        },
+        {
+          "path": "netOutcome.grossReturnExact.numerator",
+          "expected": "23"
+        },
+        {
+          "path": "netOutcome.grossReturnExact.denominator",
+          "expected": "800"
+        },
+        {
+          "path": "netOutcome.netReturnExact.numerator",
+          "expected": "107"
+        },
+        {
+          "path": "netOutcome.netReturnExact.denominator",
+          "expected": "4000"
+        },
+        {
+          "path": "netOutcome.netExposureExact.numerator",
+          "expected": "0"
+        },
+        {
+          "path": "netOutcome.netExposureExact.denominator",
+          "expected": "1"
+        }
+      ],
+      "observed": {
+        "model": "GF-M72",
+        "modelVersion": "sentiment-outcomes-1.0.0",
+        "configurationSha256": "c1181a1614c7fd6706b2ff3ad0ffe5da0d6a2b86b0448887a06612c3f1554681",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "inference": "caller_supplied_labels_only",
+        "decisionTime": "2026-03-02T14:00:00Z",
+        "horizonDays": 5,
+        "units": {
+          "weight": "fraction of capital, signed (short < 0)",
+          "grossCap": "sum of |weight|, fraction of capital",
+          "forwardReturn": "simple return over horizonDays as decimal fraction",
+          "grossReturn": "sum of weight x forward return, fraction of capital",
+          "turnover": "sum of |weight - previous weight|, fraction of capital",
+          "costRate": "proportional cost per unit of traded notional",
+          "cost": "costRate x turnover, fraction of capital",
+          "netReturn": "grossReturn - cost, fraction of capital",
+          "horizonDays": "days of 24 hours"
+        },
+        "positionRule": {
+          "kind": "rank",
+          "grossCap": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "scaling": "demeaned_average_tie_rank_scaled_to_gross_cap"
+        },
+        "costRate": {
+          "numerator": "1",
+          "denominator": "500"
+        },
+        "flaggedIssuerPolicy": "include",
+        "previousPositionsBasis": "none_declared_assumed_flat",
+        "positionStatus": "positioned",
+        "positions": [
+          {
+            "issuerId": "AAA",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "4",
+              "denominator": "5"
+            },
+            "flags": [],
+            "eligibility": "eligible",
+            "score": {
+              "numerator": "3",
+              "denominator": "2"
+            },
+            "weightExact": {
+              "numerator": "3",
+              "denominator": "8"
+            },
+            "weight": 0.375,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "3",
+              "denominator": "8"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "contributionExact": {
+              "numerator": "3",
+              "denominator": "160"
+            }
+          },
+          {
+            "issuerId": "BBB",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "flags": [],
+            "eligibility": "eligible",
+            "score": {
+              "numerator": "-3",
+              "denominator": "2"
+            },
+            "weightExact": {
+              "numerator": "-3",
+              "denominator": "8"
+            },
+            "weight": -0.375,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "3",
+              "denominator": "8"
+            },
+            "forwardReturnExact": {
+              "numerator": "-1",
+              "denominator": "50"
+            },
+            "contributionExact": {
+              "numerator": "3",
+              "denominator": "400"
+            }
+          },
+          {
+            "issuerId": "CCC",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "flags": [
+              "contradictory"
+            ],
+            "eligibility": "eligible",
+            "score": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "weightExact": {
+              "numerator": "1",
+              "denominator": "8"
+            },
+            "weight": 0.125,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "1",
+              "denominator": "8"
+            },
+            "forwardReturnExact": {
+              "numerator": "3",
+              "denominator": "100"
+            },
+            "contributionExact": {
+              "numerator": "3",
+              "denominator": "800"
+            }
+          },
+          {
+            "issuerId": "DDD",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "flags": [
+              "stale"
+            ],
+            "eligibility": "eligible",
+            "score": {
+              "numerator": "-1",
+              "denominator": "2"
+            },
+            "weightExact": {
+              "numerator": "-1",
+              "denominator": "8"
+            },
+            "weight": -0.125,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "1",
+              "denominator": "8"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "100"
+            },
+            "contributionExact": {
+              "numerator": "-1",
+              "denominator": "800"
+            }
+          },
+          {
+            "issuerId": "EEE",
+            "signalStatus": "no_sources",
+            "signalExact": null,
+            "flags": [
+              "no_sources"
+            ],
+            "eligibility": "excluded_no_signal",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "25"
+            },
+            "contributionExact": null
+          }
+        ],
+        "counts": {
+          "declaredIssuers": 5,
+          "withSignal": 4,
+          "noSignal": 1,
+          "flagged": 2,
+          "flaggedIncluded": 2,
+          "flaggedExcluded": 0,
+          "eligible": 4,
+          "zeroScore": 0,
+          "positioned": 4
+        },
+        "netOutcome": {
+          "status": "computed_provisional",
+          "missingReturnIssuers": [],
+          "grossExposureExact": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "netExposureExact": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "turnover": 1.0,
+          "turnoverExact": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "cost": 0.002,
+          "costExact": {
+            "numerator": "1",
+            "denominator": "500"
+          },
+          "grossReturn": 0.02875,
+          "grossReturnExact": {
+            "numerator": "23",
+            "denominator": "800"
+          },
+          "netReturn": 0.02675,
+          "netReturnExact": {
+            "numerator": "107",
+            "denominator": "4000"
+          }
+        },
+        "permittedUse": "research_signal_only_not_investment_advice",
+        "base": {
+          "model": "GF-M72",
+          "modelVersion": "sentiment-signal-1.0.0",
+          "configurationSha256": "78fbb139bf647da82afc35b73354563424a4ca880c2c13f5a76fc6021d1bd6e0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "computed_provisional",
+          "inference": "caller_supplied_labels_only",
+          "classifier": {
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          },
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": {
+            "numerator": "3",
+            "denominator": "5"
+          },
+          "units": {
+            "timestamps": "ISO-8601 UTC, whole seconds, Z suffix",
+            "score": "caller classifier score in [-1,1], dimensionless",
+            "signal": "equal-weighted mean of cluster-representative scores in [-1,1]",
+            "agreement": "fraction of included clusters carrying the majority label",
+            "weight": "fraction of issuer signal",
+            "lookbackHours": "hours",
+            "maxStaleHours": "hours",
+            "horizonDays": "days of 24 hours",
+            "forwardReturn": "simple return as decimal fraction",
+            "informationCoefficient": "Spearman rank correlation",
+            "attributionCoverage": "fraction of declared issuers",
+            "f1": "fraction"
+          },
+          "permittedUse": "research_signal_only_not_investment_advice",
+          "signals": [
+            {
+              "issuerId": "AAA",
+              "status": "computed_provisional",
+              "signal": 0.8,
+              "signalExact": {
+                "numerator": "4",
+                "denominator": "5"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 0,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "positive"
+              ],
+              "flags": [],
+              "newestClusterFirstPublishedAt": "2026-03-02T09:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:786e658b729b8faa5347e004",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s1"
+                  ],
+                  "representative": {
+                    "documentId": "s1",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "BBB",
+              "status": "computed_provisional",
+              "signal": -0.4,
+              "signalExact": {
+                "numerator": "-2",
+                "denominator": "5"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 1,
+                "neutral": 0,
+                "positive": 0
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "negative"
+              ],
+              "flags": [],
+              "newestClusterFirstPublishedAt": "2026-03-02T10:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:16046f4b2bb6b960abcc1312",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s2"
+                  ],
+                  "representative": {
+                    "documentId": "s2",
+                    "versionId": "v1"
+                  },
+                  "label": "negative",
+                  "score": {
+                    "numerator": "-2",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "CCC",
+              "status": "computed_provisional",
+              "signal": 0.2,
+              "signalExact": {
+                "numerator": "1",
+                "denominator": "5"
+              },
+              "clusterCount": 2,
+              "labelCounts": {
+                "negative": 1,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 0.5,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "majorityLabels": [
+                "negative",
+                "positive"
+              ],
+              "flags": [
+                "contradictory"
+              ],
+              "newestClusterFirstPublishedAt": "2026-03-02T12:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:dc6426c8b8bcc4c49b5ae565",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s4"
+                  ],
+                  "representative": {
+                    "documentId": "s4",
+                    "versionId": "v1"
+                  },
+                  "label": "negative",
+                  "score": {
+                    "numerator": "-1",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "2"
+                  }
+                },
+                {
+                  "clusterId": "cluster:f4edba979b3f548286800188",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s3"
+                  ],
+                  "representative": {
+                    "documentId": "s3",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "3",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "2"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "DDD",
+              "status": "computed_provisional",
+              "signal": 0.1,
+              "signalExact": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 0,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "positive"
+              ],
+              "flags": [
+                "stale"
+              ],
+              "newestClusterFirstPublishedAt": "2026-02-27T10:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:1ea574a0712d29a0ebaffe3a",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s5"
+                  ],
+                  "representative": {
+                    "documentId": "s5",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "1",
+                    "denominator": "10"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "EEE",
+              "status": "no_sources",
+              "signal": null,
+              "signalExact": null,
+              "clusterCount": 0,
+              "agreement": null,
+              "majorityLabels": [],
+              "flags": [
+                "no_sources"
+              ],
+              "attribution": [],
+              "horizonDays": 5
+            }
+          ],
+          "clusters": [
+            {
+              "clusterId": "cluster:16046f4b2bb6b960abcc1312",
+              "textSha256": "16046f4b2bb6b960abcc131274378d7ea5705ad94b34b26ab7e8b175c496514d",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "representativeDocumentId": "s2",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s2",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:1ea574a0712d29a0ebaffe3a",
+              "textSha256": "1ea574a0712d29a0ebaffe3abed67f9ceb42dd7c5349214e8487f02f84fd8369",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "representativeDocumentId": "s5",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s5",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:786e658b729b8faa5347e004",
+              "textSha256": "786e658b729b8faa5347e0046a79e3387a4f989eea9eef6e0243305c6df52104",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "representativeDocumentId": "s1",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s1",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:dc6426c8b8bcc4c49b5ae565",
+              "textSha256": "dc6426c8b8bcc4c49b5ae565afa2aee7007830a126c46d9fbc63a89a2149f0ca",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "representativeDocumentId": "s4",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s4",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:f4edba979b3f548286800188",
+              "textSha256": "f4edba979b3f548286800188942e1d8aa0134e00978e20bd27dbddce5a630783",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "representativeDocumentId": "s3",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s3",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            }
+          ],
+          "excludedDocuments": [],
+          "labelAudit": {
+            "supplied": 5,
+            "used": 5,
+            "ignoredNonSelectedVersion": 0,
+            "ignoredExcludedDocument": 0,
+            "ignoredDuplicateMember": 0
+          }
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "all_flagged_excluded_flat",
+      "input": {
+        "signal": {
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 1,
+          "agreementThreshold": "0.6",
+          "issuerIds": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE"
+          ],
+          "documents": [
+            {
+              "documentId": "s1",
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T09:00:00Z",
+                  "text": "Acme beats"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s2",
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T10:00:00Z",
+                  "text": "Beta misses"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s3",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T11:00:00Z",
+                  "text": "Gamma wins order"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s4",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T12:00:00Z",
+                  "text": "Gamma loses client"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s5",
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-02-27T10:00:00Z",
+                  "text": "Delta steady"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            }
+          ],
+          "labels": [
+            {
+              "documentId": "s1",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.8",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s2",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.4",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s3",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.6",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s4",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.2",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s5",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.1",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "forwardReturns": [
+          {
+            "issuerId": "AAA",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.05"
+          },
+          {
+            "issuerId": "BBB",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "-0.02"
+          },
+          {
+            "issuerId": "CCC",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.03"
+          },
+          {
+            "issuerId": "DDD",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.01"
+          },
+          {
+            "issuerId": "EEE",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.04"
+          }
+        ],
+        "positionRule": {
+          "kind": "rank",
+          "grossCap": "1"
+        },
+        "costRate": "0.001",
+        "previousPositions": [
+          {
+            "issuerId": "AAA",
+            "weight": "0.4"
+          }
+        ],
+        "flaggedIssuerPolicy": "exclude",
+        "requestedAssurance": "none"
+      },
+      "reference": "maxStaleHours 1 flags every signal stale; excluded -> flat; unwinding AAA .4 at .001 costs .0004",
+      "checks": [
+        {
+          "path": "positionStatus",
+          "expected": "flat_constant_ranks"
+        },
+        {
+          "path": "counts.eligible",
+          "expected": 0
+        },
+        {
+          "path": "netOutcome.grossReturnExact.numerator",
+          "expected": "0"
+        },
+        {
+          "path": "netOutcome.grossReturnExact.denominator",
+          "expected": "1"
+        },
+        {
+          "path": "netOutcome.netReturnExact.numerator",
+          "expected": "-1"
+        },
+        {
+          "path": "netOutcome.netReturnExact.denominator",
+          "expected": "2500"
+        }
+      ],
+      "observed": {
+        "model": "GF-M72",
+        "modelVersion": "sentiment-outcomes-1.0.0",
+        "configurationSha256": "3122f07c6c8bd33f0391e2c229f4e7395039cc504addc41af6cb60e1cee3f99a",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "inference": "caller_supplied_labels_only",
+        "decisionTime": "2026-03-02T14:00:00Z",
+        "horizonDays": 5,
+        "units": {
+          "weight": "fraction of capital, signed (short < 0)",
+          "grossCap": "sum of |weight|, fraction of capital",
+          "forwardReturn": "simple return over horizonDays as decimal fraction",
+          "grossReturn": "sum of weight x forward return, fraction of capital",
+          "turnover": "sum of |weight - previous weight|, fraction of capital",
+          "costRate": "proportional cost per unit of traded notional",
+          "cost": "costRate x turnover, fraction of capital",
+          "netReturn": "grossReturn - cost, fraction of capital",
+          "horizonDays": "days of 24 hours"
+        },
+        "positionRule": {
+          "kind": "rank",
+          "grossCap": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "scaling": "demeaned_average_tie_rank_scaled_to_gross_cap"
+        },
+        "costRate": {
+          "numerator": "1",
+          "denominator": "1000"
+        },
+        "flaggedIssuerPolicy": "exclude",
+        "previousPositionsBasis": "declared",
+        "positionStatus": "flat_constant_ranks",
+        "positions": [
+          {
+            "issuerId": "AAA",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "4",
+              "denominator": "5"
+            },
+            "flags": [
+              "stale"
+            ],
+            "eligibility": "excluded_flagged",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "tradeExact": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "contributionExact": null
+          },
+          {
+            "issuerId": "BBB",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "flags": [
+              "stale"
+            ],
+            "eligibility": "excluded_flagged",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "-1",
+              "denominator": "50"
+            },
+            "contributionExact": null
+          },
+          {
+            "issuerId": "CCC",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "flags": [
+              "stale",
+              "contradictory"
+            ],
+            "eligibility": "excluded_flagged",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "3",
+              "denominator": "100"
+            },
+            "contributionExact": null
+          },
+          {
+            "issuerId": "DDD",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "flags": [
+              "stale"
+            ],
+            "eligibility": "excluded_flagged",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "100"
+            },
+            "contributionExact": null
+          },
+          {
+            "issuerId": "EEE",
+            "signalStatus": "no_sources",
+            "signalExact": null,
+            "flags": [
+              "no_sources"
+            ],
+            "eligibility": "excluded_no_signal",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "25"
+            },
+            "contributionExact": null
+          }
+        ],
+        "counts": {
+          "declaredIssuers": 5,
+          "withSignal": 4,
+          "noSignal": 1,
+          "flagged": 4,
+          "flaggedIncluded": 0,
+          "flaggedExcluded": 4,
+          "eligible": 0,
+          "zeroScore": 0,
+          "positioned": 0
+        },
+        "netOutcome": {
+          "status": "computed_provisional",
+          "missingReturnIssuers": [],
+          "grossExposureExact": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "netExposureExact": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "turnover": 0.4,
+          "turnoverExact": {
+            "numerator": "2",
+            "denominator": "5"
+          },
+          "cost": 0.0004,
+          "costExact": {
+            "numerator": "1",
+            "denominator": "2500"
+          },
+          "grossReturn": 0.0,
+          "grossReturnExact": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "netReturn": -0.0004,
+          "netReturnExact": {
+            "numerator": "-1",
+            "denominator": "2500"
+          }
+        },
+        "permittedUse": "research_signal_only_not_investment_advice",
+        "base": {
+          "model": "GF-M72",
+          "modelVersion": "sentiment-signal-1.0.0",
+          "configurationSha256": "e0c5b0b7d6ca8d5a9a52cdab00e0d48776a470d258b0c4c4b7a71a0402450448",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "computed_provisional",
+          "inference": "caller_supplied_labels_only",
+          "classifier": {
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          },
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 1,
+          "agreementThreshold": {
+            "numerator": "3",
+            "denominator": "5"
+          },
+          "units": {
+            "timestamps": "ISO-8601 UTC, whole seconds, Z suffix",
+            "score": "caller classifier score in [-1,1], dimensionless",
+            "signal": "equal-weighted mean of cluster-representative scores in [-1,1]",
+            "agreement": "fraction of included clusters carrying the majority label",
+            "weight": "fraction of issuer signal",
+            "lookbackHours": "hours",
+            "maxStaleHours": "hours",
+            "horizonDays": "days of 24 hours",
+            "forwardReturn": "simple return as decimal fraction",
+            "informationCoefficient": "Spearman rank correlation",
+            "attributionCoverage": "fraction of declared issuers",
+            "f1": "fraction"
+          },
+          "permittedUse": "research_signal_only_not_investment_advice",
+          "signals": [
+            {
+              "issuerId": "AAA",
+              "status": "computed_provisional",
+              "signal": 0.8,
+              "signalExact": {
+                "numerator": "4",
+                "denominator": "5"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 0,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "positive"
+              ],
+              "flags": [
+                "stale"
+              ],
+              "newestClusterFirstPublishedAt": "2026-03-02T09:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:786e658b729b8faa5347e004",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s1"
+                  ],
+                  "representative": {
+                    "documentId": "s1",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "BBB",
+              "status": "computed_provisional",
+              "signal": -0.4,
+              "signalExact": {
+                "numerator": "-2",
+                "denominator": "5"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 1,
+                "neutral": 0,
+                "positive": 0
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "negative"
+              ],
+              "flags": [
+                "stale"
+              ],
+              "newestClusterFirstPublishedAt": "2026-03-02T10:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:16046f4b2bb6b960abcc1312",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s2"
+                  ],
+                  "representative": {
+                    "documentId": "s2",
+                    "versionId": "v1"
+                  },
+                  "label": "negative",
+                  "score": {
+                    "numerator": "-2",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "CCC",
+              "status": "computed_provisional",
+              "signal": 0.2,
+              "signalExact": {
+                "numerator": "1",
+                "denominator": "5"
+              },
+              "clusterCount": 2,
+              "labelCounts": {
+                "negative": 1,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 0.5,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "majorityLabels": [
+                "negative",
+                "positive"
+              ],
+              "flags": [
+                "stale",
+                "contradictory"
+              ],
+              "newestClusterFirstPublishedAt": "2026-03-02T12:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:dc6426c8b8bcc4c49b5ae565",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s4"
+                  ],
+                  "representative": {
+                    "documentId": "s4",
+                    "versionId": "v1"
+                  },
+                  "label": "negative",
+                  "score": {
+                    "numerator": "-1",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "2"
+                  }
+                },
+                {
+                  "clusterId": "cluster:f4edba979b3f548286800188",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s3"
+                  ],
+                  "representative": {
+                    "documentId": "s3",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "3",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "2"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "DDD",
+              "status": "computed_provisional",
+              "signal": 0.1,
+              "signalExact": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 0,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "positive"
+              ],
+              "flags": [
+                "stale"
+              ],
+              "newestClusterFirstPublishedAt": "2026-02-27T10:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:1ea574a0712d29a0ebaffe3a",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s5"
+                  ],
+                  "representative": {
+                    "documentId": "s5",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "1",
+                    "denominator": "10"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "EEE",
+              "status": "no_sources",
+              "signal": null,
+              "signalExact": null,
+              "clusterCount": 0,
+              "agreement": null,
+              "majorityLabels": [],
+              "flags": [
+                "no_sources"
+              ],
+              "attribution": [],
+              "horizonDays": 5
+            }
+          ],
+          "clusters": [
+            {
+              "clusterId": "cluster:16046f4b2bb6b960abcc1312",
+              "textSha256": "16046f4b2bb6b960abcc131274378d7ea5705ad94b34b26ab7e8b175c496514d",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "representativeDocumentId": "s2",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s2",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:1ea574a0712d29a0ebaffe3a",
+              "textSha256": "1ea574a0712d29a0ebaffe3abed67f9ceb42dd7c5349214e8487f02f84fd8369",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "representativeDocumentId": "s5",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s5",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:786e658b729b8faa5347e004",
+              "textSha256": "786e658b729b8faa5347e0046a79e3387a4f989eea9eef6e0243305c6df52104",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "representativeDocumentId": "s1",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s1",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:dc6426c8b8bcc4c49b5ae565",
+              "textSha256": "dc6426c8b8bcc4c49b5ae565afa2aee7007830a126c46d9fbc63a89a2149f0ca",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "representativeDocumentId": "s4",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s4",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:f4edba979b3f548286800188",
+              "textSha256": "f4edba979b3f548286800188942e1d8aa0134e00978e20bd27dbddce5a630783",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "representativeDocumentId": "s3",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s3",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            }
+          ],
+          "excludedDocuments": [],
+          "labelAudit": {
+            "supplied": 5,
+            "used": 5,
+            "ignoredNonSelectedVersion": 0,
+            "ignoredExcludedDocument": 0,
+            "ignoredDuplicateMember": 0
+          }
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "missing_return_unavailable",
+      "input": {
+        "signal": {
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": "0.6",
+          "issuerIds": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE"
+          ],
+          "documents": [
+            {
+              "documentId": "s1",
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T09:00:00Z",
+                  "text": "Acme beats"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s2",
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T10:00:00Z",
+                  "text": "Beta misses"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s3",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T11:00:00Z",
+                  "text": "Gamma wins order"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s4",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T12:00:00Z",
+                  "text": "Gamma loses client"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s5",
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-02-27T10:00:00Z",
+                  "text": "Delta steady"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            }
+          ],
+          "labels": [
+            {
+              "documentId": "s1",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.8",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s2",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.4",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s3",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.6",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s4",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.2",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s5",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.1",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "forwardReturns": [
+          {
+            "issuerId": "BBB",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "-0.02"
+          },
+          {
+            "issuerId": "CCC",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.03"
+          },
+          {
+            "issuerId": "DDD",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.01"
+          },
+          {
+            "issuerId": "EEE",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.04"
+          }
+        ],
+        "positionRule": {
+          "kind": "sign",
+          "grossCap": "1"
+        },
+        "costRate": "0.001",
+        "previousPositions": null,
+        "flaggedIssuerPolicy": "exclude",
+        "requestedAssurance": "none"
+      },
+      "reference": "AAA holds +1/2 but has no forward return, so gross and net are unavailable; turnover 1 x .001 is still known",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "unavailable_missing_forward_returns"
+        },
+        {
+          "path": "netOutcome.missingReturnIssuers",
+          "expected": [
+            "AAA"
+          ]
+        },
+        {
+          "path": "netOutcome.netReturnExact",
+          "expected": null
+        },
+        {
+          "path": "netOutcome.costExact.numerator",
+          "expected": "1"
+        },
+        {
+          "path": "netOutcome.costExact.denominator",
+          "expected": "1000"
+        }
+      ],
+      "observed": {
+        "model": "GF-M72",
+        "modelVersion": "sentiment-outcomes-1.0.0",
+        "configurationSha256": "1f19877277a46bf96e92595a1bc82d1514596021e27519c6c3aac02e9da9fa3f",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "unavailable_missing_forward_returns",
+        "inference": "caller_supplied_labels_only",
+        "decisionTime": "2026-03-02T14:00:00Z",
+        "horizonDays": 5,
+        "units": {
+          "weight": "fraction of capital, signed (short < 0)",
+          "grossCap": "sum of |weight|, fraction of capital",
+          "forwardReturn": "simple return over horizonDays as decimal fraction",
+          "grossReturn": "sum of weight x forward return, fraction of capital",
+          "turnover": "sum of |weight - previous weight|, fraction of capital",
+          "costRate": "proportional cost per unit of traded notional",
+          "cost": "costRate x turnover, fraction of capital",
+          "netReturn": "grossReturn - cost, fraction of capital",
+          "horizonDays": "days of 24 hours"
+        },
+        "positionRule": {
+          "kind": "sign",
+          "grossCap": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "scaling": "sign_scaled_to_gross_cap"
+        },
+        "costRate": {
+          "numerator": "1",
+          "denominator": "1000"
+        },
+        "flaggedIssuerPolicy": "exclude",
+        "previousPositionsBasis": "none_declared_assumed_flat",
+        "positionStatus": "positioned",
+        "positions": [
+          {
+            "issuerId": "AAA",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "4",
+              "denominator": "5"
+            },
+            "flags": [],
+            "eligibility": "eligible",
+            "score": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "weight": 0.5,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "forwardReturnExact": null,
+            "contributionExact": null
+          },
+          {
+            "issuerId": "BBB",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "flags": [],
+            "eligibility": "eligible",
+            "score": {
+              "numerator": "-1",
+              "denominator": "1"
+            },
+            "weightExact": {
+              "numerator": "-1",
+              "denominator": "2"
+            },
+            "weight": -0.5,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "forwardReturnExact": {
+              "numerator": "-1",
+              "denominator": "50"
+            },
+            "contributionExact": {
+              "numerator": "1",
+              "denominator": "100"
+            }
+          },
+          {
+            "issuerId": "CCC",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "flags": [
+              "contradictory"
+            ],
+            "eligibility": "excluded_flagged",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "3",
+              "denominator": "100"
+            },
+            "contributionExact": null
+          },
+          {
+            "issuerId": "DDD",
+            "signalStatus": "computed_provisional",
+            "signalExact": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "flags": [
+              "stale"
+            ],
+            "eligibility": "excluded_flagged",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "100"
+            },
+            "contributionExact": null
+          },
+          {
+            "issuerId": "EEE",
+            "signalStatus": "no_sources",
+            "signalExact": null,
+            "flags": [
+              "no_sources"
+            ],
+            "eligibility": "excluded_no_signal",
+            "score": null,
+            "weightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": 0.0,
+            "previousWeightExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "tradeExact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "forwardReturnExact": {
+              "numerator": "1",
+              "denominator": "25"
+            },
+            "contributionExact": null
+          }
+        ],
+        "counts": {
+          "declaredIssuers": 5,
+          "withSignal": 4,
+          "noSignal": 1,
+          "flagged": 2,
+          "flaggedIncluded": 0,
+          "flaggedExcluded": 2,
+          "eligible": 2,
+          "zeroScore": 0,
+          "positioned": 2
+        },
+        "netOutcome": {
+          "status": "unavailable_missing_forward_returns",
+          "missingReturnIssuers": [
+            "AAA"
+          ],
+          "grossExposureExact": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "netExposureExact": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "turnover": 1.0,
+          "turnoverExact": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "cost": 0.001,
+          "costExact": {
+            "numerator": "1",
+            "denominator": "1000"
+          },
+          "grossReturn": null,
+          "grossReturnExact": null,
+          "netReturn": null,
+          "netReturnExact": null
+        },
+        "permittedUse": "research_signal_only_not_investment_advice",
+        "base": {
+          "model": "GF-M72",
+          "modelVersion": "sentiment-signal-1.0.0",
+          "configurationSha256": "78fbb139bf647da82afc35b73354563424a4ca880c2c13f5a76fc6021d1bd6e0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "computed_provisional",
+          "inference": "caller_supplied_labels_only",
+          "classifier": {
+            "classifierId": "clf",
+            "classifierVersion": "1.0.0"
+          },
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": {
+            "numerator": "3",
+            "denominator": "5"
+          },
+          "units": {
+            "timestamps": "ISO-8601 UTC, whole seconds, Z suffix",
+            "score": "caller classifier score in [-1,1], dimensionless",
+            "signal": "equal-weighted mean of cluster-representative scores in [-1,1]",
+            "agreement": "fraction of included clusters carrying the majority label",
+            "weight": "fraction of issuer signal",
+            "lookbackHours": "hours",
+            "maxStaleHours": "hours",
+            "horizonDays": "days of 24 hours",
+            "forwardReturn": "simple return as decimal fraction",
+            "informationCoefficient": "Spearman rank correlation",
+            "attributionCoverage": "fraction of declared issuers",
+            "f1": "fraction"
+          },
+          "permittedUse": "research_signal_only_not_investment_advice",
+          "signals": [
+            {
+              "issuerId": "AAA",
+              "status": "computed_provisional",
+              "signal": 0.8,
+              "signalExact": {
+                "numerator": "4",
+                "denominator": "5"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 0,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "positive"
+              ],
+              "flags": [],
+              "newestClusterFirstPublishedAt": "2026-03-02T09:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:786e658b729b8faa5347e004",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s1"
+                  ],
+                  "representative": {
+                    "documentId": "s1",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "BBB",
+              "status": "computed_provisional",
+              "signal": -0.4,
+              "signalExact": {
+                "numerator": "-2",
+                "denominator": "5"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 1,
+                "neutral": 0,
+                "positive": 0
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "negative"
+              ],
+              "flags": [],
+              "newestClusterFirstPublishedAt": "2026-03-02T10:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:16046f4b2bb6b960abcc1312",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s2"
+                  ],
+                  "representative": {
+                    "documentId": "s2",
+                    "versionId": "v1"
+                  },
+                  "label": "negative",
+                  "score": {
+                    "numerator": "-2",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "CCC",
+              "status": "computed_provisional",
+              "signal": 0.2,
+              "signalExact": {
+                "numerator": "1",
+                "denominator": "5"
+              },
+              "clusterCount": 2,
+              "labelCounts": {
+                "negative": 1,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 0.5,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "majorityLabels": [
+                "negative",
+                "positive"
+              ],
+              "flags": [
+                "contradictory"
+              ],
+              "newestClusterFirstPublishedAt": "2026-03-02T12:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:dc6426c8b8bcc4c49b5ae565",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s4"
+                  ],
+                  "representative": {
+                    "documentId": "s4",
+                    "versionId": "v1"
+                  },
+                  "label": "negative",
+                  "score": {
+                    "numerator": "-1",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "2"
+                  }
+                },
+                {
+                  "clusterId": "cluster:f4edba979b3f548286800188",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s3"
+                  ],
+                  "representative": {
+                    "documentId": "s3",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "3",
+                    "denominator": "5"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "2"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "DDD",
+              "status": "computed_provisional",
+              "signal": 0.1,
+              "signalExact": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "clusterCount": 1,
+              "labelCounts": {
+                "negative": 0,
+                "neutral": 0,
+                "positive": 1
+              },
+              "agreement": 1.0,
+              "agreementExact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "majorityLabels": [
+                "positive"
+              ],
+              "flags": [
+                "stale"
+              ],
+              "newestClusterFirstPublishedAt": "2026-02-27T10:00:00Z",
+              "horizonDays": 5,
+              "attribution": [
+                {
+                  "clusterId": "cluster:1ea574a0712d29a0ebaffe3a",
+                  "sourceIds": [
+                    "wire"
+                  ],
+                  "documentIds": [
+                    "s5"
+                  ],
+                  "representative": {
+                    "documentId": "s5",
+                    "versionId": "v1"
+                  },
+                  "label": "positive",
+                  "score": {
+                    "numerator": "1",
+                    "denominator": "10"
+                  },
+                  "weight": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "issuerId": "EEE",
+              "status": "no_sources",
+              "signal": null,
+              "signalExact": null,
+              "clusterCount": 0,
+              "agreement": null,
+              "majorityLabels": [],
+              "flags": [
+                "no_sources"
+              ],
+              "attribution": [],
+              "horizonDays": 5
+            }
+          ],
+          "clusters": [
+            {
+              "clusterId": "cluster:16046f4b2bb6b960abcc1312",
+              "textSha256": "16046f4b2bb6b960abcc131274378d7ea5705ad94b34b26ab7e8b175c496514d",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "representativeDocumentId": "s2",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s2",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:1ea574a0712d29a0ebaffe3a",
+              "textSha256": "1ea574a0712d29a0ebaffe3abed67f9ceb42dd7c5349214e8487f02f84fd8369",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "representativeDocumentId": "s5",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s5",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:786e658b729b8faa5347e004",
+              "textSha256": "786e658b729b8faa5347e0046a79e3387a4f989eea9eef6e0243305c6df52104",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "representativeDocumentId": "s1",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s1",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:dc6426c8b8bcc4c49b5ae565",
+              "textSha256": "dc6426c8b8bcc4c49b5ae565afa2aee7007830a126c46d9fbc63a89a2149f0ca",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "representativeDocumentId": "s4",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s4",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            },
+            {
+              "clusterId": "cluster:f4edba979b3f548286800188",
+              "textSha256": "f4edba979b3f548286800188942e1d8aa0134e00978e20bd27dbddce5a630783",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "representativeDocumentId": "s3",
+              "duplicateDocumentIds": [],
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceIds": [
+                "wire"
+              ],
+              "status": "included",
+              "selectedVersions": [
+                {
+                  "documentId": "s3",
+                  "versionId": "v1",
+                  "laterVersionsWithheld": 0
+                }
+              ]
+            }
+          ],
+          "excludedDocuments": [],
+          "labelAudit": {
+            "supplied": 5,
+            "used": 5,
+            "ignoredNonSelectedVersion": 0,
+            "ignoredExcludedDocument": 0,
+            "ignoredDuplicateMember": 0
+          }
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "look_ahead_window",
+      "input": {
+        "signal": {
+          "decisionTime": "2026-03-02T14:00:00Z",
+          "horizonDays": 5,
+          "lookbackHours": 96,
+          "maxStaleHours": 48,
+          "agreementThreshold": "0.6",
+          "issuerIds": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE"
+          ],
+          "documents": [
+            {
+              "documentId": "s1",
+              "issuerIds": [
+                "AAA"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T09:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T09:00:00Z",
+                  "text": "Acme beats"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s2",
+              "issuerIds": [
+                "BBB"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T10:00:00Z",
+                  "text": "Beta misses"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s3",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T11:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T11:00:00Z",
+                  "text": "Gamma wins order"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s4",
+              "issuerIds": [
+                "CCC"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-03-02T12:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-03-02T12:00:00Z",
+                  "text": "Gamma loses client"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            },
+            {
+              "documentId": "s5",
+              "issuerIds": [
+                "DDD"
+              ],
+              "sourceId": "wire",
+              "kind": "news",
+              "firstPublishedAt": "2026-02-27T10:00:00Z",
+              "versions": [
+                {
+                  "versionId": "v1",
+                  "publishedAt": "2026-02-27T10:00:00Z",
+                  "text": "Delta steady"
+                }
+              ],
+              "license": {
+                "licensed": true
+              }
+            }
+          ],
+          "labels": [
+            {
+              "documentId": "s1",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.8",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s2",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.4",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s3",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.6",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s4",
+              "versionId": "v1",
+              "label": "negative",
+              "score": "-0.2",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            },
+            {
+              "documentId": "s5",
+              "versionId": "v1",
+              "label": "positive",
+              "score": "0.1",
+              "classifierId": "clf",
+              "classifierVersion": "1.0.0"
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "forwardReturns": [
+          {
+            "issuerId": "AAA",
+            "windowStart": "2026-03-02T14:00:00Z",
+            "windowEnd": "2026-03-07T14:00:00Z",
+            "return": "0.05"
+          },
+          {
+            "issuerId": "BBB",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "-0.02"
+          },
+          {
+            "issuerId": "CCC",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.03"
+          },
+          {
+            "issuerId": "DDD",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.01"
+          },
+          {
+            "issuerId": "EEE",
+            "windowStart": "2026-03-02T15:00:00Z",
+            "windowEnd": "2026-03-07T15:00:00Z",
+            "return": "0.04"
+          }
+        ],
+        "positionRule": {
+          "kind": "sign",
+          "grossCap": "1"
+        },
+        "costRate": "0.001",
+        "previousPositions": null,
+        "flaggedIssuerPolicy": "exclude",
+        "requestedAssurance": "none"
+      },
+      "reference": "AAA window starts at the 14:00Z decision time, not strictly after it",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "LOOK_AHEAD"
+        },
+        {
+          "path": "field",
+          "expected": "forwardReturns.windowStart"
+        }
+      ],
+      "observed": {
+        "errorCode": "LOOK_AHEAD",
+        "field": "forwardReturns.windowStart"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

@@ -1,0 +1,4038 @@
+{
+  "profile": "strategy-construction-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "e87542b9ec35487c55bc8122c2f062f7124738ef",
+  "sourceTreeSha256": "22d4787c97a3f56239c177050d987b675b6d54ba9edbf72c4dd3d3c19b7b12cb",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "41ac05f17f3b6d0f84af7e9b1b5218cbc52e6fb3da8e139667e8e58744e91262",
+  "moduleSha256": "44cc482db23082de5290df61bbfa84f1336bf8f63fbe093420542780e1227b16",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_strategy_construction.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 12,
+  "logSha256": "c8a50153b486306bcc47021a0dd4bf02865f852fb6d848f7395b5906e3c86090",
+  "cases": [
+    {
+      "id": "base_targets",
+      "input": {
+        "decisionDate": "2026-12-01",
+        "signalPolicy": {
+          "horizonDays": 20,
+          "maxSignalAgeDays": 5
+        },
+        "signals": [
+          {
+            "assetId": "A",
+            "score": "0.6",
+            "asOf": "2026-11-30",
+            "horizonDays": 20
+          },
+          {
+            "assetId": "B",
+            "score": "-0.2",
+            "asOf": "2026-12-01",
+            "horizonDays": 20
+          },
+          {
+            "assetId": "C",
+            "score": "0.5",
+            "asOf": "2026-12-01",
+            "horizonDays": 10
+          },
+          {
+            "assetId": "D",
+            "score": "0.9",
+            "asOf": "2026-11-20",
+            "horizonDays": 20
+          }
+        ],
+        "portfolio": {
+          "currency": "USD",
+          "navMinor": "1000000",
+          "positions": [
+            {
+              "assetId": "A",
+              "priceMinor": "3000",
+              "lotSize": 10,
+              "currentShares": "60"
+            },
+            {
+              "assetId": "B",
+              "priceMinor": "7000",
+              "lotSize": 1,
+              "currentShares": "0"
+            },
+            {
+              "assetId": "C",
+              "priceMinor": "2000",
+              "lotSize": 1,
+              "currentShares": "0"
+            },
+            {
+              "assetId": "D",
+              "priceMinor": "4000",
+              "lotSize": 1,
+              "currentShares": "25"
+            }
+          ]
+        },
+        "riskModel": {
+          "modelId": "synthetic-vol",
+          "version": "v1",
+          "annualisedVol": {
+            "A": "0.2",
+            "B": "0.1",
+            "C": "0.3",
+            "D": "0.25"
+          }
+        },
+        "targetGross": "1",
+        "constraints": {
+          "lower": {
+            "A": "-0.5",
+            "B": "-0.5",
+            "C": "0",
+            "D": "0"
+          },
+          "upper": {
+            "A": "0.5",
+            "B": "0.5",
+            "C": "0",
+            "D": "0"
+          },
+          "maxGross": "1",
+          "minNet": "-0.2",
+          "maxNet": "0.2"
+        },
+        "costModel": {
+          "modelId": "synthetic-cost",
+          "version": "v1",
+          "proportionalRate": "0.001",
+          "impactCoefficient": "0.1",
+          "advShares": {
+            "A": "400",
+            "B": "228",
+            "C": "1000",
+            "D": "100"
+          }
+        },
+        "objective": {
+          "alphaScale": "0.1",
+          "riskAversion": "1"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "score/vol 3,-2 -> w .6/-.4; clip A to .5; .5e6/3000=166.7 sh -> 16 lots=160; -.4e6/7000=-57.1 -> -57; cash 1e6-480000+399000=919000.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed_provisional"
+        },
+        {
+          "path": "targets.0.targetShares",
+          "expected": 160
+        },
+        {
+          "path": "targets.1.targetShares",
+          "expected": -57
+        },
+        {
+          "path": "residualCashMinor",
+          "expected": {
+            "numerator": "919000",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-construction-1.0.0",
+        "configurationSha256": "da099f60f17cb2f46c1f8e719cde9df04e223389b0ab8a2c165ca6b5232d152d",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "units": {
+          "weights": "fraction_of_navMinor_signed",
+          "score": "caller_signal_units",
+          "annualisedVol": "fraction_per_year",
+          "signalAge": "calendar_days",
+          "horizon": "calendar_days",
+          "shares": "shares_signed",
+          "priceMinor": "minor_currency_units_per_share",
+          "money": "minor_currency_units_exact_rational",
+          "advShares": "shares_per_day",
+          "proportionalRate": "fraction_of_trade_notional",
+          "impactCoefficient": "fraction_of_trade_notional_at_participation_1; impact=k*price*|q|*sqrt(|q|/adv)",
+          "turnover": "one_way_fraction_of_navMinor",
+          "expectedAlpha": "fraction_of_navMinor (sum w*score*alphaScale)",
+          "riskTerm": "riskAversion*sum((w*annualisedVol)^2), diagonal_only_ignores_correlation",
+          "costTerm": "fraction_of_navMinor",
+          "objective": "dimensionless_declared_composite_not_a_forecast"
+        },
+        "stageVersions": {
+          "signalValidation": "signal-validation-1.0.0",
+          "riskScaling": "risk-scaling-1.0.0",
+          "constraints": "constraint-projection-1.0.0",
+          "sizing": "lot-sizing-1.0.0",
+          "costs": "cost-model-1.0.0"
+        },
+        "riskModel": {
+          "modelId": "synthetic-vol",
+          "version": "v1"
+        },
+        "costModel": {
+          "modelId": "synthetic-cost",
+          "version": "v1"
+        },
+        "constraintMethod": "deterministic_projection_heuristic_clip_then_proportional_gross_scale_not_optimiser",
+        "executionStatus": "not_executed_separate_authorised_system",
+        "computationStatus": "computed_provisional",
+        "stages": {
+          "signalValidation": {
+            "version": "signal-validation-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "portfolioHorizonDays": 20,
+            "maxSignalAgeDays": 5,
+            "assets": [
+              {
+                "assetId": "A",
+                "status": "valid",
+                "score": {
+                  "numerator": "3",
+                  "denominator": "5"
+                },
+                "ageDays": 1,
+                "signalHorizonDays": 20
+              },
+              {
+                "assetId": "B",
+                "status": "valid",
+                "score": {
+                  "numerator": "-1",
+                  "denominator": "5"
+                },
+                "ageDays": 0,
+                "signalHorizonDays": 20
+              },
+              {
+                "assetId": "C",
+                "status": "incompatible_horizon",
+                "score": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "ageDays": 0,
+                "signalHorizonDays": 10
+              },
+              {
+                "assetId": "D",
+                "status": "stale_signal",
+                "score": {
+                  "numerator": "9",
+                  "denominator": "10"
+                },
+                "ageDays": 11,
+                "signalHorizonDays": 20
+              }
+            ]
+          },
+          "riskScaling": {
+            "version": "risk-scaling-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "targetGross": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "assets": [
+              {
+                "assetId": "A",
+                "status": "eligible",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "scoreOverVol": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "rawWeight": {
+                  "numerator": "3",
+                  "denominator": "5"
+                }
+              },
+              {
+                "assetId": "B",
+                "status": "eligible",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "scoreOverVol": {
+                  "numerator": "-2",
+                  "denominator": "1"
+                },
+                "rawWeight": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                }
+              },
+              {
+                "assetId": "C",
+                "status": "excluded_incompatible_horizon",
+                "annualisedVol": {
+                  "numerator": "3",
+                  "denominator": "10"
+                },
+                "scoreOverVol": null,
+                "rawWeight": null
+              },
+              {
+                "assetId": "D",
+                "status": "excluded_stale_signal",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "4"
+                },
+                "scoreOverVol": null,
+                "rawWeight": null
+              }
+            ]
+          },
+          "constraints": {
+            "version": "constraint-projection-1.0.0",
+            "status": "feasible",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "grossScaleFactor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "explanations": [],
+            "residuals": {
+              "grossSlack": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "netLowerSlack": {
+                "numerator": "3",
+                "denominator": "10"
+              },
+              "netUpperSlack": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "gross": {
+                "numerator": "9",
+                "denominator": "10"
+              },
+              "net": {
+                "numerator": "1",
+                "denominator": "10"
+              }
+            },
+            "maxGross": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "netBand": [
+              {
+                "numerator": "-1",
+                "denominator": "5"
+              },
+              {
+                "numerator": "1",
+                "denominator": "5"
+              }
+            ],
+            "assets": [
+              {
+                "assetId": "A",
+                "fixedAtZeroByExclusion": false,
+                "lower": {
+                  "numerator": "-1",
+                  "denominator": "2"
+                },
+                "upper": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "clippedWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "constrainedWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                }
+              },
+              {
+                "assetId": "B",
+                "fixedAtZeroByExclusion": false,
+                "lower": {
+                  "numerator": "-1",
+                  "denominator": "2"
+                },
+                "upper": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "clippedWeight": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                },
+                "constrainedWeight": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                }
+              },
+              {
+                "assetId": "C",
+                "fixedAtZeroByExclusion": true,
+                "lower": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "upper": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "clippedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "constrainedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              {
+                "assetId": "D",
+                "fixedAtZeroByExclusion": true,
+                "lower": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "upper": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "clippedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "constrainedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              }
+            ]
+          },
+          "sizing": {
+            "version": "lot-sizing-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rounding": "toward_zero_whole_lots",
+            "roundingBreaches": [],
+            "residualCashMinor": {
+              "numerator": "919000",
+              "denominator": "1"
+            },
+            "budgetIdentityResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "finalGross": {
+              "numerator": "879",
+              "denominator": "1000"
+            },
+            "finalNet": {
+              "numerator": "81",
+              "denominator": "1000"
+            },
+            "grossWithinMax": true,
+            "assets": [
+              {
+                "assetId": "A",
+                "lotSize": 10,
+                "targetShares": 160,
+                "targetExposureMinor": {
+                  "numerator": "480000",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "12",
+                  "denominator": "25"
+                }
+              },
+              {
+                "assetId": "B",
+                "lotSize": 1,
+                "targetShares": -57,
+                "targetExposureMinor": {
+                  "numerator": "-399000",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "-399",
+                  "denominator": "1000"
+                }
+              },
+              {
+                "assetId": "C",
+                "lotSize": 1,
+                "targetShares": 0,
+                "targetExposureMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              {
+                "assetId": "D",
+                "lotSize": 1,
+                "targetShares": 0,
+                "targetExposureMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              }
+            ]
+          },
+          "costs": {
+            "version": "cost-model-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "40749",
+              "denominator": "1"
+            },
+            "totalCostMinor": {
+              "numerator": "40749",
+              "denominator": "1"
+            },
+            "formula": "abs(q)*price*proportionalRate + impactCoefficient*price*abs(q)*sqrt(abs(q)/advShares)",
+            "assets": [
+              {
+                "assetId": "A",
+                "currentShares": 60,
+                "tradeShares": 100,
+                "tradeNotionalMinor": {
+                  "numerator": "300000",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "300",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "15000",
+                  "denominator": "1"
+                },
+                "costMinor": {
+                  "numerator": "15300",
+                  "denominator": "1"
+                },
+                "sqrtExactness": "exact_rational"
+              },
+              {
+                "assetId": "B",
+                "currentShares": 0,
+                "tradeShares": -57,
+                "tradeNotionalMinor": {
+                  "numerator": "399000",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "399",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "19950",
+                  "denominator": "1"
+                },
+                "costMinor": {
+                  "numerator": "20349",
+                  "denominator": "1"
+                },
+                "sqrtExactness": "exact_rational"
+              },
+              {
+                "assetId": "C",
+                "currentShares": 0,
+                "tradeShares": 0,
+                "tradeNotionalMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "costMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "sqrtExactness": "exact_rational"
+              },
+              {
+                "assetId": "D",
+                "currentShares": 25,
+                "tradeShares": -25,
+                "tradeNotionalMinor": {
+                  "numerator": "100000",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "5000",
+                  "denominator": "1"
+                },
+                "costMinor": {
+                  "numerator": "5100",
+                  "denominator": "1"
+                },
+                "sqrtExactness": "exact_rational"
+              }
+            ]
+          }
+        },
+        "positionChanges": [
+          {
+            "assetId": "A",
+            "rawWeight": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "clipDelta": {
+              "numerator": "-1",
+              "denominator": "10"
+            },
+            "grossScaleDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "lotRoundingDelta": {
+              "numerator": "-1",
+              "denominator": "50"
+            },
+            "finalWeight": {
+              "numerator": "12",
+              "denominator": "25"
+            },
+            "rawToFinalDelta": {
+              "numerator": "-3",
+              "denominator": "25"
+            },
+            "reason": "eligible"
+          },
+          {
+            "assetId": "B",
+            "rawWeight": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "clipDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "grossScaleDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "lotRoundingDelta": {
+              "numerator": "1",
+              "denominator": "1000"
+            },
+            "finalWeight": {
+              "numerator": "-399",
+              "denominator": "1000"
+            },
+            "rawToFinalDelta": {
+              "numerator": "1",
+              "denominator": "1000"
+            },
+            "reason": "eligible"
+          },
+          {
+            "assetId": "C",
+            "rawWeight": null,
+            "clipDelta": null,
+            "grossScaleDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "lotRoundingDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "finalWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rawToFinalDelta": null,
+            "reason": "excluded_incompatible_horizon"
+          },
+          {
+            "assetId": "D",
+            "rawWeight": null,
+            "clipDelta": null,
+            "grossScaleDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "lotRoundingDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "finalWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rawToFinalDelta": null,
+            "reason": "excluded_stale_signal"
+          }
+        ],
+        "targets": [
+          {
+            "assetId": "A",
+            "targetShares": 160,
+            "targetExposureMinor": {
+              "numerator": "480000",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "B",
+            "targetShares": -57,
+            "targetExposureMinor": {
+              "numerator": "-399000",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "C",
+            "targetShares": 0,
+            "targetExposureMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "D",
+            "targetShares": 0,
+            "targetExposureMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "residualCashMinor": {
+          "numerator": "919000",
+          "denominator": "1"
+        },
+        "objective": {
+          "expectedAlpha": {
+            "numerator": "1839",
+            "denominator": "50000"
+          },
+          "riskTerm": {
+            "numerator": "1080801",
+            "denominator": "100000000"
+          },
+          "costTerm": {
+            "numerator": "40749",
+            "denominator": "1000000"
+          },
+          "net": {
+            "numerator": "-1477701",
+            "denominator": "100000000"
+          },
+          "riskModelScope": "diagonal_volatility_only",
+          "weightsUsed": "final_post_lot_rounding"
+        },
+        "oneWayTurnover": {
+          "numerator": "799",
+          "denominator": "2000"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "costs_charged_once",
+      "input": {
+        "decisionDate": "2026-12-01",
+        "signalPolicy": {
+          "horizonDays": 20,
+          "maxSignalAgeDays": 5
+        },
+        "signals": [
+          {
+            "assetId": "A",
+            "score": "0.6",
+            "asOf": "2026-11-30",
+            "horizonDays": 20
+          },
+          {
+            "assetId": "B",
+            "score": "-0.2",
+            "asOf": "2026-12-01",
+            "horizonDays": 20
+          },
+          {
+            "assetId": "C",
+            "score": "0.5",
+            "asOf": "2026-12-01",
+            "horizonDays": 10
+          },
+          {
+            "assetId": "D",
+            "score": "0.9",
+            "asOf": "2026-11-20",
+            "horizonDays": 20
+          }
+        ],
+        "portfolio": {
+          "currency": "USD",
+          "navMinor": "1000000",
+          "positions": [
+            {
+              "assetId": "A",
+              "priceMinor": "3000",
+              "lotSize": 10,
+              "currentShares": "60"
+            },
+            {
+              "assetId": "B",
+              "priceMinor": "7000",
+              "lotSize": 1,
+              "currentShares": "0"
+            },
+            {
+              "assetId": "C",
+              "priceMinor": "2000",
+              "lotSize": 1,
+              "currentShares": "0"
+            },
+            {
+              "assetId": "D",
+              "priceMinor": "4000",
+              "lotSize": 1,
+              "currentShares": "25"
+            }
+          ]
+        },
+        "riskModel": {
+          "modelId": "synthetic-vol",
+          "version": "v1",
+          "annualisedVol": {
+            "A": "0.2",
+            "B": "0.1",
+            "C": "0.3",
+            "D": "0.25"
+          }
+        },
+        "targetGross": "1",
+        "constraints": {
+          "lower": {
+            "A": "-0.5",
+            "B": "-0.5",
+            "C": "0",
+            "D": "0"
+          },
+          "upper": {
+            "A": "0.5",
+            "B": "0.5",
+            "C": "0",
+            "D": "0"
+          },
+          "maxGross": "1",
+          "minNet": "-0.2",
+          "maxNet": "0.2"
+        },
+        "costModel": {
+          "modelId": "synthetic-cost",
+          "version": "v1",
+          "proportionalRate": "0.001",
+          "impactCoefficient": "0.1",
+          "advShares": {
+            "A": "400",
+            "B": "228",
+            "C": "1000",
+            "D": "100"
+          }
+        },
+        "objective": {
+          "alphaScale": "0.1",
+          "riskAversion": "1"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "A +100: 300+.1*3000*100*.5; B -57: 399+.1*7000*57*.5; D -25: 100+5000 -> 40749; turnover (300000+399000+100000)/1e6/2=.3995.",
+      "checks": [
+        {
+          "path": "stages.costs.totalCostMinor",
+          "expected": {
+            "numerator": "40749",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "stages.sizing.costChargedMinor",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "oneWayTurnover",
+          "expected": {
+            "numerator": "799",
+            "denominator": "2000"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-construction-1.0.0",
+        "configurationSha256": "da099f60f17cb2f46c1f8e719cde9df04e223389b0ab8a2c165ca6b5232d152d",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "units": {
+          "weights": "fraction_of_navMinor_signed",
+          "score": "caller_signal_units",
+          "annualisedVol": "fraction_per_year",
+          "signalAge": "calendar_days",
+          "horizon": "calendar_days",
+          "shares": "shares_signed",
+          "priceMinor": "minor_currency_units_per_share",
+          "money": "minor_currency_units_exact_rational",
+          "advShares": "shares_per_day",
+          "proportionalRate": "fraction_of_trade_notional",
+          "impactCoefficient": "fraction_of_trade_notional_at_participation_1; impact=k*price*|q|*sqrt(|q|/adv)",
+          "turnover": "one_way_fraction_of_navMinor",
+          "expectedAlpha": "fraction_of_navMinor (sum w*score*alphaScale)",
+          "riskTerm": "riskAversion*sum((w*annualisedVol)^2), diagonal_only_ignores_correlation",
+          "costTerm": "fraction_of_navMinor",
+          "objective": "dimensionless_declared_composite_not_a_forecast"
+        },
+        "stageVersions": {
+          "signalValidation": "signal-validation-1.0.0",
+          "riskScaling": "risk-scaling-1.0.0",
+          "constraints": "constraint-projection-1.0.0",
+          "sizing": "lot-sizing-1.0.0",
+          "costs": "cost-model-1.0.0"
+        },
+        "riskModel": {
+          "modelId": "synthetic-vol",
+          "version": "v1"
+        },
+        "costModel": {
+          "modelId": "synthetic-cost",
+          "version": "v1"
+        },
+        "constraintMethod": "deterministic_projection_heuristic_clip_then_proportional_gross_scale_not_optimiser",
+        "executionStatus": "not_executed_separate_authorised_system",
+        "computationStatus": "computed_provisional",
+        "stages": {
+          "signalValidation": {
+            "version": "signal-validation-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "portfolioHorizonDays": 20,
+            "maxSignalAgeDays": 5,
+            "assets": [
+              {
+                "assetId": "A",
+                "status": "valid",
+                "score": {
+                  "numerator": "3",
+                  "denominator": "5"
+                },
+                "ageDays": 1,
+                "signalHorizonDays": 20
+              },
+              {
+                "assetId": "B",
+                "status": "valid",
+                "score": {
+                  "numerator": "-1",
+                  "denominator": "5"
+                },
+                "ageDays": 0,
+                "signalHorizonDays": 20
+              },
+              {
+                "assetId": "C",
+                "status": "incompatible_horizon",
+                "score": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "ageDays": 0,
+                "signalHorizonDays": 10
+              },
+              {
+                "assetId": "D",
+                "status": "stale_signal",
+                "score": {
+                  "numerator": "9",
+                  "denominator": "10"
+                },
+                "ageDays": 11,
+                "signalHorizonDays": 20
+              }
+            ]
+          },
+          "riskScaling": {
+            "version": "risk-scaling-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "targetGross": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "assets": [
+              {
+                "assetId": "A",
+                "status": "eligible",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "scoreOverVol": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "rawWeight": {
+                  "numerator": "3",
+                  "denominator": "5"
+                }
+              },
+              {
+                "assetId": "B",
+                "status": "eligible",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "scoreOverVol": {
+                  "numerator": "-2",
+                  "denominator": "1"
+                },
+                "rawWeight": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                }
+              },
+              {
+                "assetId": "C",
+                "status": "excluded_incompatible_horizon",
+                "annualisedVol": {
+                  "numerator": "3",
+                  "denominator": "10"
+                },
+                "scoreOverVol": null,
+                "rawWeight": null
+              },
+              {
+                "assetId": "D",
+                "status": "excluded_stale_signal",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "4"
+                },
+                "scoreOverVol": null,
+                "rawWeight": null
+              }
+            ]
+          },
+          "constraints": {
+            "version": "constraint-projection-1.0.0",
+            "status": "feasible",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "grossScaleFactor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "explanations": [],
+            "residuals": {
+              "grossSlack": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "netLowerSlack": {
+                "numerator": "3",
+                "denominator": "10"
+              },
+              "netUpperSlack": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "gross": {
+                "numerator": "9",
+                "denominator": "10"
+              },
+              "net": {
+                "numerator": "1",
+                "denominator": "10"
+              }
+            },
+            "maxGross": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "netBand": [
+              {
+                "numerator": "-1",
+                "denominator": "5"
+              },
+              {
+                "numerator": "1",
+                "denominator": "5"
+              }
+            ],
+            "assets": [
+              {
+                "assetId": "A",
+                "fixedAtZeroByExclusion": false,
+                "lower": {
+                  "numerator": "-1",
+                  "denominator": "2"
+                },
+                "upper": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "clippedWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "constrainedWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                }
+              },
+              {
+                "assetId": "B",
+                "fixedAtZeroByExclusion": false,
+                "lower": {
+                  "numerator": "-1",
+                  "denominator": "2"
+                },
+                "upper": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "clippedWeight": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                },
+                "constrainedWeight": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                }
+              },
+              {
+                "assetId": "C",
+                "fixedAtZeroByExclusion": true,
+                "lower": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "upper": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "clippedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "constrainedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              {
+                "assetId": "D",
+                "fixedAtZeroByExclusion": true,
+                "lower": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "upper": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "clippedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "constrainedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              }
+            ]
+          },
+          "sizing": {
+            "version": "lot-sizing-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rounding": "toward_zero_whole_lots",
+            "roundingBreaches": [],
+            "residualCashMinor": {
+              "numerator": "919000",
+              "denominator": "1"
+            },
+            "budgetIdentityResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "finalGross": {
+              "numerator": "879",
+              "denominator": "1000"
+            },
+            "finalNet": {
+              "numerator": "81",
+              "denominator": "1000"
+            },
+            "grossWithinMax": true,
+            "assets": [
+              {
+                "assetId": "A",
+                "lotSize": 10,
+                "targetShares": 160,
+                "targetExposureMinor": {
+                  "numerator": "480000",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "12",
+                  "denominator": "25"
+                }
+              },
+              {
+                "assetId": "B",
+                "lotSize": 1,
+                "targetShares": -57,
+                "targetExposureMinor": {
+                  "numerator": "-399000",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "-399",
+                  "denominator": "1000"
+                }
+              },
+              {
+                "assetId": "C",
+                "lotSize": 1,
+                "targetShares": 0,
+                "targetExposureMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              {
+                "assetId": "D",
+                "lotSize": 1,
+                "targetShares": 0,
+                "targetExposureMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              }
+            ]
+          },
+          "costs": {
+            "version": "cost-model-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "40749",
+              "denominator": "1"
+            },
+            "totalCostMinor": {
+              "numerator": "40749",
+              "denominator": "1"
+            },
+            "formula": "abs(q)*price*proportionalRate + impactCoefficient*price*abs(q)*sqrt(abs(q)/advShares)",
+            "assets": [
+              {
+                "assetId": "A",
+                "currentShares": 60,
+                "tradeShares": 100,
+                "tradeNotionalMinor": {
+                  "numerator": "300000",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "300",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "15000",
+                  "denominator": "1"
+                },
+                "costMinor": {
+                  "numerator": "15300",
+                  "denominator": "1"
+                },
+                "sqrtExactness": "exact_rational"
+              },
+              {
+                "assetId": "B",
+                "currentShares": 0,
+                "tradeShares": -57,
+                "tradeNotionalMinor": {
+                  "numerator": "399000",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "399",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "19950",
+                  "denominator": "1"
+                },
+                "costMinor": {
+                  "numerator": "20349",
+                  "denominator": "1"
+                },
+                "sqrtExactness": "exact_rational"
+              },
+              {
+                "assetId": "C",
+                "currentShares": 0,
+                "tradeShares": 0,
+                "tradeNotionalMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "costMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "sqrtExactness": "exact_rational"
+              },
+              {
+                "assetId": "D",
+                "currentShares": 25,
+                "tradeShares": -25,
+                "tradeNotionalMinor": {
+                  "numerator": "100000",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "5000",
+                  "denominator": "1"
+                },
+                "costMinor": {
+                  "numerator": "5100",
+                  "denominator": "1"
+                },
+                "sqrtExactness": "exact_rational"
+              }
+            ]
+          }
+        },
+        "positionChanges": [
+          {
+            "assetId": "A",
+            "rawWeight": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "clipDelta": {
+              "numerator": "-1",
+              "denominator": "10"
+            },
+            "grossScaleDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "lotRoundingDelta": {
+              "numerator": "-1",
+              "denominator": "50"
+            },
+            "finalWeight": {
+              "numerator": "12",
+              "denominator": "25"
+            },
+            "rawToFinalDelta": {
+              "numerator": "-3",
+              "denominator": "25"
+            },
+            "reason": "eligible"
+          },
+          {
+            "assetId": "B",
+            "rawWeight": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "clipDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "grossScaleDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "lotRoundingDelta": {
+              "numerator": "1",
+              "denominator": "1000"
+            },
+            "finalWeight": {
+              "numerator": "-399",
+              "denominator": "1000"
+            },
+            "rawToFinalDelta": {
+              "numerator": "1",
+              "denominator": "1000"
+            },
+            "reason": "eligible"
+          },
+          {
+            "assetId": "C",
+            "rawWeight": null,
+            "clipDelta": null,
+            "grossScaleDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "lotRoundingDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "finalWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rawToFinalDelta": null,
+            "reason": "excluded_incompatible_horizon"
+          },
+          {
+            "assetId": "D",
+            "rawWeight": null,
+            "clipDelta": null,
+            "grossScaleDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "lotRoundingDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "finalWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rawToFinalDelta": null,
+            "reason": "excluded_stale_signal"
+          }
+        ],
+        "targets": [
+          {
+            "assetId": "A",
+            "targetShares": 160,
+            "targetExposureMinor": {
+              "numerator": "480000",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "B",
+            "targetShares": -57,
+            "targetExposureMinor": {
+              "numerator": "-399000",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "C",
+            "targetShares": 0,
+            "targetExposureMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "D",
+            "targetShares": 0,
+            "targetExposureMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "residualCashMinor": {
+          "numerator": "919000",
+          "denominator": "1"
+        },
+        "objective": {
+          "expectedAlpha": {
+            "numerator": "1839",
+            "denominator": "50000"
+          },
+          "riskTerm": {
+            "numerator": "1080801",
+            "denominator": "100000000"
+          },
+          "costTerm": {
+            "numerator": "40749",
+            "denominator": "1000000"
+          },
+          "net": {
+            "numerator": "-1477701",
+            "denominator": "100000000"
+          },
+          "riskModelScope": "diagonal_volatility_only",
+          "weightsUsed": "final_post_lot_rounding"
+        },
+        "oneWayTurnover": {
+          "numerator": "799",
+          "denominator": "2000"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "objective_decomposition",
+      "input": {
+        "decisionDate": "2026-12-01",
+        "signalPolicy": {
+          "horizonDays": 20,
+          "maxSignalAgeDays": 5
+        },
+        "signals": [
+          {
+            "assetId": "A",
+            "score": "0.6",
+            "asOf": "2026-11-30",
+            "horizonDays": 20
+          },
+          {
+            "assetId": "B",
+            "score": "-0.2",
+            "asOf": "2026-12-01",
+            "horizonDays": 20
+          },
+          {
+            "assetId": "C",
+            "score": "0.5",
+            "asOf": "2026-12-01",
+            "horizonDays": 10
+          },
+          {
+            "assetId": "D",
+            "score": "0.9",
+            "asOf": "2026-11-20",
+            "horizonDays": 20
+          }
+        ],
+        "portfolio": {
+          "currency": "USD",
+          "navMinor": "1000000",
+          "positions": [
+            {
+              "assetId": "A",
+              "priceMinor": "3000",
+              "lotSize": 10,
+              "currentShares": "60"
+            },
+            {
+              "assetId": "B",
+              "priceMinor": "7000",
+              "lotSize": 1,
+              "currentShares": "0"
+            },
+            {
+              "assetId": "C",
+              "priceMinor": "2000",
+              "lotSize": 1,
+              "currentShares": "0"
+            },
+            {
+              "assetId": "D",
+              "priceMinor": "4000",
+              "lotSize": 1,
+              "currentShares": "25"
+            }
+          ]
+        },
+        "riskModel": {
+          "modelId": "synthetic-vol",
+          "version": "v1",
+          "annualisedVol": {
+            "A": "0.2",
+            "B": "0.1",
+            "C": "0.3",
+            "D": "0.25"
+          }
+        },
+        "targetGross": "1",
+        "constraints": {
+          "lower": {
+            "A": "-0.5",
+            "B": "-0.5",
+            "C": "0",
+            "D": "0"
+          },
+          "upper": {
+            "A": "0.5",
+            "B": "0.5",
+            "C": "0",
+            "D": "0"
+          },
+          "maxGross": "1",
+          "minNet": "-0.2",
+          "maxNet": "0.2"
+        },
+        "costModel": {
+          "modelId": "synthetic-cost",
+          "version": "v1",
+          "proportionalRate": "0.001",
+          "impactCoefficient": "0.1",
+          "advShares": {
+            "A": "400",
+            "B": "228",
+            "C": "1000",
+            "D": "100"
+          }
+        },
+        "objective": {
+          "alphaScale": "0.1",
+          "riskAversion": "1"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "w .48/-.399: risk (.096)^2+(.0399)^2=.01080801; alpha .1*(.288+.0798)=.03678; net .03678-.01080801-.040749.",
+      "checks": [
+        {
+          "path": "objective.riskTerm",
+          "expected": {
+            "numerator": "1080801",
+            "denominator": "100000000"
+          }
+        },
+        {
+          "path": "objective.net",
+          "expected": {
+            "numerator": "-1477701",
+            "denominator": "100000000"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-construction-1.0.0",
+        "configurationSha256": "da099f60f17cb2f46c1f8e719cde9df04e223389b0ab8a2c165ca6b5232d152d",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "units": {
+          "weights": "fraction_of_navMinor_signed",
+          "score": "caller_signal_units",
+          "annualisedVol": "fraction_per_year",
+          "signalAge": "calendar_days",
+          "horizon": "calendar_days",
+          "shares": "shares_signed",
+          "priceMinor": "minor_currency_units_per_share",
+          "money": "minor_currency_units_exact_rational",
+          "advShares": "shares_per_day",
+          "proportionalRate": "fraction_of_trade_notional",
+          "impactCoefficient": "fraction_of_trade_notional_at_participation_1; impact=k*price*|q|*sqrt(|q|/adv)",
+          "turnover": "one_way_fraction_of_navMinor",
+          "expectedAlpha": "fraction_of_navMinor (sum w*score*alphaScale)",
+          "riskTerm": "riskAversion*sum((w*annualisedVol)^2), diagonal_only_ignores_correlation",
+          "costTerm": "fraction_of_navMinor",
+          "objective": "dimensionless_declared_composite_not_a_forecast"
+        },
+        "stageVersions": {
+          "signalValidation": "signal-validation-1.0.0",
+          "riskScaling": "risk-scaling-1.0.0",
+          "constraints": "constraint-projection-1.0.0",
+          "sizing": "lot-sizing-1.0.0",
+          "costs": "cost-model-1.0.0"
+        },
+        "riskModel": {
+          "modelId": "synthetic-vol",
+          "version": "v1"
+        },
+        "costModel": {
+          "modelId": "synthetic-cost",
+          "version": "v1"
+        },
+        "constraintMethod": "deterministic_projection_heuristic_clip_then_proportional_gross_scale_not_optimiser",
+        "executionStatus": "not_executed_separate_authorised_system",
+        "computationStatus": "computed_provisional",
+        "stages": {
+          "signalValidation": {
+            "version": "signal-validation-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "portfolioHorizonDays": 20,
+            "maxSignalAgeDays": 5,
+            "assets": [
+              {
+                "assetId": "A",
+                "status": "valid",
+                "score": {
+                  "numerator": "3",
+                  "denominator": "5"
+                },
+                "ageDays": 1,
+                "signalHorizonDays": 20
+              },
+              {
+                "assetId": "B",
+                "status": "valid",
+                "score": {
+                  "numerator": "-1",
+                  "denominator": "5"
+                },
+                "ageDays": 0,
+                "signalHorizonDays": 20
+              },
+              {
+                "assetId": "C",
+                "status": "incompatible_horizon",
+                "score": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "ageDays": 0,
+                "signalHorizonDays": 10
+              },
+              {
+                "assetId": "D",
+                "status": "stale_signal",
+                "score": {
+                  "numerator": "9",
+                  "denominator": "10"
+                },
+                "ageDays": 11,
+                "signalHorizonDays": 20
+              }
+            ]
+          },
+          "riskScaling": {
+            "version": "risk-scaling-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "targetGross": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "assets": [
+              {
+                "assetId": "A",
+                "status": "eligible",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "scoreOverVol": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "rawWeight": {
+                  "numerator": "3",
+                  "denominator": "5"
+                }
+              },
+              {
+                "assetId": "B",
+                "status": "eligible",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "scoreOverVol": {
+                  "numerator": "-2",
+                  "denominator": "1"
+                },
+                "rawWeight": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                }
+              },
+              {
+                "assetId": "C",
+                "status": "excluded_incompatible_horizon",
+                "annualisedVol": {
+                  "numerator": "3",
+                  "denominator": "10"
+                },
+                "scoreOverVol": null,
+                "rawWeight": null
+              },
+              {
+                "assetId": "D",
+                "status": "excluded_stale_signal",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "4"
+                },
+                "scoreOverVol": null,
+                "rawWeight": null
+              }
+            ]
+          },
+          "constraints": {
+            "version": "constraint-projection-1.0.0",
+            "status": "feasible",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "grossScaleFactor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "explanations": [],
+            "residuals": {
+              "grossSlack": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "netLowerSlack": {
+                "numerator": "3",
+                "denominator": "10"
+              },
+              "netUpperSlack": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "gross": {
+                "numerator": "9",
+                "denominator": "10"
+              },
+              "net": {
+                "numerator": "1",
+                "denominator": "10"
+              }
+            },
+            "maxGross": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "netBand": [
+              {
+                "numerator": "-1",
+                "denominator": "5"
+              },
+              {
+                "numerator": "1",
+                "denominator": "5"
+              }
+            ],
+            "assets": [
+              {
+                "assetId": "A",
+                "fixedAtZeroByExclusion": false,
+                "lower": {
+                  "numerator": "-1",
+                  "denominator": "2"
+                },
+                "upper": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "clippedWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "constrainedWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                }
+              },
+              {
+                "assetId": "B",
+                "fixedAtZeroByExclusion": false,
+                "lower": {
+                  "numerator": "-1",
+                  "denominator": "2"
+                },
+                "upper": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "clippedWeight": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                },
+                "constrainedWeight": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                }
+              },
+              {
+                "assetId": "C",
+                "fixedAtZeroByExclusion": true,
+                "lower": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "upper": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "clippedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "constrainedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              {
+                "assetId": "D",
+                "fixedAtZeroByExclusion": true,
+                "lower": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "upper": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "clippedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "constrainedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              }
+            ]
+          },
+          "sizing": {
+            "version": "lot-sizing-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rounding": "toward_zero_whole_lots",
+            "roundingBreaches": [],
+            "residualCashMinor": {
+              "numerator": "919000",
+              "denominator": "1"
+            },
+            "budgetIdentityResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "finalGross": {
+              "numerator": "879",
+              "denominator": "1000"
+            },
+            "finalNet": {
+              "numerator": "81",
+              "denominator": "1000"
+            },
+            "grossWithinMax": true,
+            "assets": [
+              {
+                "assetId": "A",
+                "lotSize": 10,
+                "targetShares": 160,
+                "targetExposureMinor": {
+                  "numerator": "480000",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "12",
+                  "denominator": "25"
+                }
+              },
+              {
+                "assetId": "B",
+                "lotSize": 1,
+                "targetShares": -57,
+                "targetExposureMinor": {
+                  "numerator": "-399000",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "-399",
+                  "denominator": "1000"
+                }
+              },
+              {
+                "assetId": "C",
+                "lotSize": 1,
+                "targetShares": 0,
+                "targetExposureMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              {
+                "assetId": "D",
+                "lotSize": 1,
+                "targetShares": 0,
+                "targetExposureMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              }
+            ]
+          },
+          "costs": {
+            "version": "cost-model-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "40749",
+              "denominator": "1"
+            },
+            "totalCostMinor": {
+              "numerator": "40749",
+              "denominator": "1"
+            },
+            "formula": "abs(q)*price*proportionalRate + impactCoefficient*price*abs(q)*sqrt(abs(q)/advShares)",
+            "assets": [
+              {
+                "assetId": "A",
+                "currentShares": 60,
+                "tradeShares": 100,
+                "tradeNotionalMinor": {
+                  "numerator": "300000",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "300",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "15000",
+                  "denominator": "1"
+                },
+                "costMinor": {
+                  "numerator": "15300",
+                  "denominator": "1"
+                },
+                "sqrtExactness": "exact_rational"
+              },
+              {
+                "assetId": "B",
+                "currentShares": 0,
+                "tradeShares": -57,
+                "tradeNotionalMinor": {
+                  "numerator": "399000",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "399",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "19950",
+                  "denominator": "1"
+                },
+                "costMinor": {
+                  "numerator": "20349",
+                  "denominator": "1"
+                },
+                "sqrtExactness": "exact_rational"
+              },
+              {
+                "assetId": "C",
+                "currentShares": 0,
+                "tradeShares": 0,
+                "tradeNotionalMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "costMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "sqrtExactness": "exact_rational"
+              },
+              {
+                "assetId": "D",
+                "currentShares": 25,
+                "tradeShares": -25,
+                "tradeNotionalMinor": {
+                  "numerator": "100000",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "5000",
+                  "denominator": "1"
+                },
+                "costMinor": {
+                  "numerator": "5100",
+                  "denominator": "1"
+                },
+                "sqrtExactness": "exact_rational"
+              }
+            ]
+          }
+        },
+        "positionChanges": [
+          {
+            "assetId": "A",
+            "rawWeight": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "clipDelta": {
+              "numerator": "-1",
+              "denominator": "10"
+            },
+            "grossScaleDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "lotRoundingDelta": {
+              "numerator": "-1",
+              "denominator": "50"
+            },
+            "finalWeight": {
+              "numerator": "12",
+              "denominator": "25"
+            },
+            "rawToFinalDelta": {
+              "numerator": "-3",
+              "denominator": "25"
+            },
+            "reason": "eligible"
+          },
+          {
+            "assetId": "B",
+            "rawWeight": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "clipDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "grossScaleDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "lotRoundingDelta": {
+              "numerator": "1",
+              "denominator": "1000"
+            },
+            "finalWeight": {
+              "numerator": "-399",
+              "denominator": "1000"
+            },
+            "rawToFinalDelta": {
+              "numerator": "1",
+              "denominator": "1000"
+            },
+            "reason": "eligible"
+          },
+          {
+            "assetId": "C",
+            "rawWeight": null,
+            "clipDelta": null,
+            "grossScaleDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "lotRoundingDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "finalWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rawToFinalDelta": null,
+            "reason": "excluded_incompatible_horizon"
+          },
+          {
+            "assetId": "D",
+            "rawWeight": null,
+            "clipDelta": null,
+            "grossScaleDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "lotRoundingDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "finalWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rawToFinalDelta": null,
+            "reason": "excluded_stale_signal"
+          }
+        ],
+        "targets": [
+          {
+            "assetId": "A",
+            "targetShares": 160,
+            "targetExposureMinor": {
+              "numerator": "480000",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "B",
+            "targetShares": -57,
+            "targetExposureMinor": {
+              "numerator": "-399000",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "C",
+            "targetShares": 0,
+            "targetExposureMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "D",
+            "targetShares": 0,
+            "targetExposureMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "residualCashMinor": {
+          "numerator": "919000",
+          "denominator": "1"
+        },
+        "objective": {
+          "expectedAlpha": {
+            "numerator": "1839",
+            "denominator": "50000"
+          },
+          "riskTerm": {
+            "numerator": "1080801",
+            "denominator": "100000000"
+          },
+          "costTerm": {
+            "numerator": "40749",
+            "denominator": "1000000"
+          },
+          "net": {
+            "numerator": "-1477701",
+            "denominator": "100000000"
+          },
+          "riskModelScope": "diagonal_volatility_only",
+          "weightsUsed": "final_post_lot_rounding"
+        },
+        "oneWayTurnover": {
+          "numerator": "799",
+          "denominator": "2000"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "gross_scaling",
+      "input": {
+        "decisionDate": "2026-12-01",
+        "signalPolicy": {
+          "horizonDays": 20,
+          "maxSignalAgeDays": 5
+        },
+        "signals": [
+          {
+            "assetId": "A",
+            "score": "0.6",
+            "asOf": "2026-11-30",
+            "horizonDays": 20
+          },
+          {
+            "assetId": "B",
+            "score": "-0.2",
+            "asOf": "2026-12-01",
+            "horizonDays": 20
+          },
+          {
+            "assetId": "C",
+            "score": "0.5",
+            "asOf": "2026-12-01",
+            "horizonDays": 10
+          },
+          {
+            "assetId": "D",
+            "score": "0.9",
+            "asOf": "2026-11-20",
+            "horizonDays": 20
+          }
+        ],
+        "portfolio": {
+          "currency": "USD",
+          "navMinor": "1000000",
+          "positions": [
+            {
+              "assetId": "A",
+              "priceMinor": "3000",
+              "lotSize": 10,
+              "currentShares": "60"
+            },
+            {
+              "assetId": "B",
+              "priceMinor": "7000",
+              "lotSize": 1,
+              "currentShares": "0"
+            },
+            {
+              "assetId": "C",
+              "priceMinor": "2000",
+              "lotSize": 1,
+              "currentShares": "0"
+            },
+            {
+              "assetId": "D",
+              "priceMinor": "4000",
+              "lotSize": 1,
+              "currentShares": "25"
+            }
+          ]
+        },
+        "riskModel": {
+          "modelId": "synthetic-vol",
+          "version": "v1",
+          "annualisedVol": {
+            "A": "0.2",
+            "B": "0.1",
+            "C": "0.3",
+            "D": "0.25"
+          }
+        },
+        "targetGross": "1",
+        "constraints": {
+          "lower": {
+            "A": "-0.5",
+            "B": "-0.5",
+            "C": "0",
+            "D": "0"
+          },
+          "upper": {
+            "A": "0.5",
+            "B": "0.5",
+            "C": "0",
+            "D": "0"
+          },
+          "maxGross": "0.6",
+          "minNet": "-0.2",
+          "maxNet": "0.2"
+        },
+        "costModel": {
+          "modelId": "synthetic-cost",
+          "version": "v1",
+          "proportionalRate": "0.001",
+          "impactCoefficient": "0.1",
+          "advShares": {
+            "A": "400",
+            "B": "228",
+            "C": "1000",
+            "D": "100"
+          }
+        },
+        "objective": {
+          "alphaScale": "0.1",
+          "riskAversion": "1"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "clipped gross .5+.4=.9 > maxGross .6 -> factor 2/3; B -.4*2/3=-4/15.",
+      "checks": [
+        {
+          "path": "stages.constraints.grossScaleFactor",
+          "expected": {
+            "numerator": "2",
+            "denominator": "3"
+          }
+        },
+        {
+          "path": "stages.constraints.assets.1.constrainedWeight",
+          "expected": {
+            "numerator": "-4",
+            "denominator": "15"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-construction-1.0.0",
+        "configurationSha256": "3a5b70bf64c022a7ed5ecae56ca756d2371bfab62104003db470a8bb03c19742",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "units": {
+          "weights": "fraction_of_navMinor_signed",
+          "score": "caller_signal_units",
+          "annualisedVol": "fraction_per_year",
+          "signalAge": "calendar_days",
+          "horizon": "calendar_days",
+          "shares": "shares_signed",
+          "priceMinor": "minor_currency_units_per_share",
+          "money": "minor_currency_units_exact_rational",
+          "advShares": "shares_per_day",
+          "proportionalRate": "fraction_of_trade_notional",
+          "impactCoefficient": "fraction_of_trade_notional_at_participation_1; impact=k*price*|q|*sqrt(|q|/adv)",
+          "turnover": "one_way_fraction_of_navMinor",
+          "expectedAlpha": "fraction_of_navMinor (sum w*score*alphaScale)",
+          "riskTerm": "riskAversion*sum((w*annualisedVol)^2), diagonal_only_ignores_correlation",
+          "costTerm": "fraction_of_navMinor",
+          "objective": "dimensionless_declared_composite_not_a_forecast"
+        },
+        "stageVersions": {
+          "signalValidation": "signal-validation-1.0.0",
+          "riskScaling": "risk-scaling-1.0.0",
+          "constraints": "constraint-projection-1.0.0",
+          "sizing": "lot-sizing-1.0.0",
+          "costs": "cost-model-1.0.0"
+        },
+        "riskModel": {
+          "modelId": "synthetic-vol",
+          "version": "v1"
+        },
+        "costModel": {
+          "modelId": "synthetic-cost",
+          "version": "v1"
+        },
+        "constraintMethod": "deterministic_projection_heuristic_clip_then_proportional_gross_scale_not_optimiser",
+        "executionStatus": "not_executed_separate_authorised_system",
+        "computationStatus": "computed_provisional",
+        "stages": {
+          "signalValidation": {
+            "version": "signal-validation-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "portfolioHorizonDays": 20,
+            "maxSignalAgeDays": 5,
+            "assets": [
+              {
+                "assetId": "A",
+                "status": "valid",
+                "score": {
+                  "numerator": "3",
+                  "denominator": "5"
+                },
+                "ageDays": 1,
+                "signalHorizonDays": 20
+              },
+              {
+                "assetId": "B",
+                "status": "valid",
+                "score": {
+                  "numerator": "-1",
+                  "denominator": "5"
+                },
+                "ageDays": 0,
+                "signalHorizonDays": 20
+              },
+              {
+                "assetId": "C",
+                "status": "incompatible_horizon",
+                "score": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "ageDays": 0,
+                "signalHorizonDays": 10
+              },
+              {
+                "assetId": "D",
+                "status": "stale_signal",
+                "score": {
+                  "numerator": "9",
+                  "denominator": "10"
+                },
+                "ageDays": 11,
+                "signalHorizonDays": 20
+              }
+            ]
+          },
+          "riskScaling": {
+            "version": "risk-scaling-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "targetGross": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "assets": [
+              {
+                "assetId": "A",
+                "status": "eligible",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "scoreOverVol": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "rawWeight": {
+                  "numerator": "3",
+                  "denominator": "5"
+                }
+              },
+              {
+                "assetId": "B",
+                "status": "eligible",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "scoreOverVol": {
+                  "numerator": "-2",
+                  "denominator": "1"
+                },
+                "rawWeight": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                }
+              },
+              {
+                "assetId": "C",
+                "status": "excluded_incompatible_horizon",
+                "annualisedVol": {
+                  "numerator": "3",
+                  "denominator": "10"
+                },
+                "scoreOverVol": null,
+                "rawWeight": null
+              },
+              {
+                "assetId": "D",
+                "status": "excluded_stale_signal",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "4"
+                },
+                "scoreOverVol": null,
+                "rawWeight": null
+              }
+            ]
+          },
+          "constraints": {
+            "version": "constraint-projection-1.0.0",
+            "status": "feasible",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "grossScaleFactor": {
+              "numerator": "2",
+              "denominator": "3"
+            },
+            "explanations": [],
+            "residuals": {
+              "grossSlack": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "netLowerSlack": {
+                "numerator": "4",
+                "denominator": "15"
+              },
+              "netUpperSlack": {
+                "numerator": "2",
+                "denominator": "15"
+              },
+              "gross": {
+                "numerator": "3",
+                "denominator": "5"
+              },
+              "net": {
+                "numerator": "1",
+                "denominator": "15"
+              }
+            },
+            "maxGross": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "netBand": [
+              {
+                "numerator": "-1",
+                "denominator": "5"
+              },
+              {
+                "numerator": "1",
+                "denominator": "5"
+              }
+            ],
+            "assets": [
+              {
+                "assetId": "A",
+                "fixedAtZeroByExclusion": false,
+                "lower": {
+                  "numerator": "-1",
+                  "denominator": "2"
+                },
+                "upper": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "clippedWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "constrainedWeight": {
+                  "numerator": "1",
+                  "denominator": "3"
+                }
+              },
+              {
+                "assetId": "B",
+                "fixedAtZeroByExclusion": false,
+                "lower": {
+                  "numerator": "-1",
+                  "denominator": "2"
+                },
+                "upper": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "clippedWeight": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                },
+                "constrainedWeight": {
+                  "numerator": "-4",
+                  "denominator": "15"
+                }
+              },
+              {
+                "assetId": "C",
+                "fixedAtZeroByExclusion": true,
+                "lower": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "upper": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "clippedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "constrainedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              {
+                "assetId": "D",
+                "fixedAtZeroByExclusion": true,
+                "lower": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "upper": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "clippedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "constrainedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              }
+            ]
+          },
+          "sizing": {
+            "version": "lot-sizing-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rounding": "toward_zero_whole_lots",
+            "roundingBreaches": [],
+            "residualCashMinor": {
+              "numerator": "936000",
+              "denominator": "1"
+            },
+            "budgetIdentityResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "finalGross": {
+              "numerator": "149",
+              "denominator": "250"
+            },
+            "finalNet": {
+              "numerator": "8",
+              "denominator": "125"
+            },
+            "grossWithinMax": true,
+            "assets": [
+              {
+                "assetId": "A",
+                "lotSize": 10,
+                "targetShares": 110,
+                "targetExposureMinor": {
+                  "numerator": "330000",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "33",
+                  "denominator": "100"
+                }
+              },
+              {
+                "assetId": "B",
+                "lotSize": 1,
+                "targetShares": -38,
+                "targetExposureMinor": {
+                  "numerator": "-266000",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "-133",
+                  "denominator": "500"
+                }
+              },
+              {
+                "assetId": "C",
+                "lotSize": 1,
+                "targetShares": 0,
+                "targetExposureMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              {
+                "assetId": "D",
+                "lotSize": 1,
+                "targetShares": 0,
+                "targetExposureMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "finalWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              }
+            ]
+          },
+          "costs": {
+            "version": "cost-model-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "2709838173154732833543453180872810787377329587113549",
+              "denominator": "125000000000000000000000000000000000000000000000"
+            },
+            "totalCostMinor": {
+              "numerator": "2709838173154732833543453180872810787377329587113549",
+              "denominator": "125000000000000000000000000000000000000000000000"
+            },
+            "formula": "abs(q)*price*proportionalRate + impactCoefficient*price*abs(q)*sqrt(abs(q)/advShares)",
+            "assets": [
+              {
+                "assetId": "A",
+                "currentShares": 60,
+                "tradeShares": 50,
+                "tradeNotionalMinor": {
+                  "numerator": "150000",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "13258252147247766082515831789465919486590673831659",
+                  "denominator": "2500000000000000000000000000000000000000000000"
+                },
+                "costMinor": {
+                  "numerator": "13633252147247766082515831789465919486590673831659",
+                  "denominator": "2500000000000000000000000000000000000000000000"
+                },
+                "sqrtExactness": "decimal_sqrt_50_significant_digits"
+              },
+              {
+                "assetId": "B",
+                "currentShares": 0,
+                "tradeShares": -38,
+                "tradeNotionalMinor": {
+                  "numerator": "266000",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "266",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "1357425565792344529417661591399514813047795895530599",
+                  "denominator": "125000000000000000000000000000000000000000000000"
+                },
+                "costMinor": {
+                  "numerator": "1390675565792344529417661591399514813047795895530599",
+                  "denominator": "125000000000000000000000000000000000000000000000"
+                },
+                "sqrtExactness": "decimal_sqrt_50_significant_digits"
+              },
+              {
+                "assetId": "C",
+                "currentShares": 0,
+                "tradeShares": 0,
+                "tradeNotionalMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "costMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "sqrtExactness": "exact_rational"
+              },
+              {
+                "assetId": "D",
+                "currentShares": 25,
+                "tradeShares": -25,
+                "tradeNotionalMinor": {
+                  "numerator": "100000",
+                  "denominator": "1"
+                },
+                "proportionalCostMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "impactCostMinor": {
+                  "numerator": "5000",
+                  "denominator": "1"
+                },
+                "costMinor": {
+                  "numerator": "5100",
+                  "denominator": "1"
+                },
+                "sqrtExactness": "exact_rational"
+              }
+            ]
+          }
+        },
+        "positionChanges": [
+          {
+            "assetId": "A",
+            "rawWeight": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "clipDelta": {
+              "numerator": "-1",
+              "denominator": "10"
+            },
+            "grossScaleDelta": {
+              "numerator": "-1",
+              "denominator": "6"
+            },
+            "lotRoundingDelta": {
+              "numerator": "-1",
+              "denominator": "300"
+            },
+            "finalWeight": {
+              "numerator": "33",
+              "denominator": "100"
+            },
+            "rawToFinalDelta": {
+              "numerator": "-27",
+              "denominator": "100"
+            },
+            "reason": "eligible"
+          },
+          {
+            "assetId": "B",
+            "rawWeight": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "clipDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "grossScaleDelta": {
+              "numerator": "2",
+              "denominator": "15"
+            },
+            "lotRoundingDelta": {
+              "numerator": "1",
+              "denominator": "1500"
+            },
+            "finalWeight": {
+              "numerator": "-133",
+              "denominator": "500"
+            },
+            "rawToFinalDelta": {
+              "numerator": "67",
+              "denominator": "500"
+            },
+            "reason": "eligible"
+          },
+          {
+            "assetId": "C",
+            "rawWeight": null,
+            "clipDelta": null,
+            "grossScaleDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "lotRoundingDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "finalWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rawToFinalDelta": null,
+            "reason": "excluded_incompatible_horizon"
+          },
+          {
+            "assetId": "D",
+            "rawWeight": null,
+            "clipDelta": null,
+            "grossScaleDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "lotRoundingDelta": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "finalWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rawToFinalDelta": null,
+            "reason": "excluded_stale_signal"
+          }
+        ],
+        "targets": [
+          {
+            "assetId": "A",
+            "targetShares": 110,
+            "targetExposureMinor": {
+              "numerator": "330000",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "B",
+            "targetShares": -38,
+            "targetExposureMinor": {
+              "numerator": "-266000",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "C",
+            "targetShares": 0,
+            "targetExposureMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "D",
+            "targetShares": 0,
+            "targetExposureMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "residualCashMinor": {
+          "numerator": "936000",
+          "denominator": "1"
+        },
+        "objective": {
+          "expectedAlpha": {
+            "numerator": "157",
+            "denominator": "6250"
+          },
+          "riskTerm": {
+            "numerator": "126589",
+            "denominator": "25000000"
+          },
+          "costTerm": {
+            "numerator": "2709838173154732833543453180872810787377329587113549",
+            "denominator": "125000000000000000000000000000000000000000000000000000"
+          },
+          "net": {
+            "numerator": "-202783173154732833543453180872810787377329587113549",
+            "denominator": "125000000000000000000000000000000000000000000000000000"
+          },
+          "riskModelScope": "diagonal_volatility_only",
+          "weightsUsed": "final_post_lot_rounding"
+        },
+        "oneWayTurnover": {
+          "numerator": "129",
+          "denominator": "500"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "infeasible_bounds",
+      "input": {
+        "decisionDate": "2026-12-01",
+        "signalPolicy": {
+          "horizonDays": 20,
+          "maxSignalAgeDays": 5
+        },
+        "signals": [
+          {
+            "assetId": "A",
+            "score": "0.6",
+            "asOf": "2026-11-30",
+            "horizonDays": 20
+          },
+          {
+            "assetId": "B",
+            "score": "-0.2",
+            "asOf": "2026-12-01",
+            "horizonDays": 20
+          },
+          {
+            "assetId": "C",
+            "score": "0.5",
+            "asOf": "2026-12-01",
+            "horizonDays": 10
+          },
+          {
+            "assetId": "D",
+            "score": "0.9",
+            "asOf": "2026-11-20",
+            "horizonDays": 20
+          }
+        ],
+        "portfolio": {
+          "currency": "USD",
+          "navMinor": "1000000",
+          "positions": [
+            {
+              "assetId": "A",
+              "priceMinor": "3000",
+              "lotSize": 10,
+              "currentShares": "60"
+            },
+            {
+              "assetId": "B",
+              "priceMinor": "7000",
+              "lotSize": 1,
+              "currentShares": "0"
+            },
+            {
+              "assetId": "C",
+              "priceMinor": "2000",
+              "lotSize": 1,
+              "currentShares": "0"
+            },
+            {
+              "assetId": "D",
+              "priceMinor": "4000",
+              "lotSize": 1,
+              "currentShares": "25"
+            }
+          ]
+        },
+        "riskModel": {
+          "modelId": "synthetic-vol",
+          "version": "v1",
+          "annualisedVol": {
+            "A": "0.2",
+            "B": "0.1",
+            "C": "0.3",
+            "D": "0.25"
+          }
+        },
+        "targetGross": "1",
+        "constraints": {
+          "lower": {
+            "A": "0.4",
+            "B": "-0.5",
+            "C": "0",
+            "D": "0"
+          },
+          "upper": {
+            "A": "0.5",
+            "B": "-0.4",
+            "C": "0",
+            "D": "0"
+          },
+          "maxGross": "0.6",
+          "minNet": "-0.2",
+          "maxNet": "0.2"
+        },
+        "costModel": {
+          "modelId": "synthetic-cost",
+          "version": "v1",
+          "proportionalRate": "0.001",
+          "impactCoefficient": "0.1",
+          "advShares": {
+            "A": "400",
+            "B": "228",
+            "C": "1000",
+            "D": "100"
+          }
+        },
+        "objective": {
+          "alphaScale": "0.1",
+          "riskAversion": "1"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "A>=.4 and B<=-.4 force gross >= .8 > maxGross .6; targets null, later stages not run.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "infeasible_constraints"
+        },
+        {
+          "path": "stages.constraints.explanations.0.code",
+          "expected": "bounds_imply_gross_above_max"
+        },
+        {
+          "path": "targets",
+          "expected": null
+        },
+        {
+          "path": "stages.costs.status",
+          "expected": "not_run_infeasible_constraints"
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-construction-1.0.0",
+        "configurationSha256": "1b2a688a9caaff514b1e94ea49b278e6c459365a4745fa87879b03572f0770df",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "units": {
+          "weights": "fraction_of_navMinor_signed",
+          "score": "caller_signal_units",
+          "annualisedVol": "fraction_per_year",
+          "signalAge": "calendar_days",
+          "horizon": "calendar_days",
+          "shares": "shares_signed",
+          "priceMinor": "minor_currency_units_per_share",
+          "money": "minor_currency_units_exact_rational",
+          "advShares": "shares_per_day",
+          "proportionalRate": "fraction_of_trade_notional",
+          "impactCoefficient": "fraction_of_trade_notional_at_participation_1; impact=k*price*|q|*sqrt(|q|/adv)",
+          "turnover": "one_way_fraction_of_navMinor",
+          "expectedAlpha": "fraction_of_navMinor (sum w*score*alphaScale)",
+          "riskTerm": "riskAversion*sum((w*annualisedVol)^2), diagonal_only_ignores_correlation",
+          "costTerm": "fraction_of_navMinor",
+          "objective": "dimensionless_declared_composite_not_a_forecast"
+        },
+        "stageVersions": {
+          "signalValidation": "signal-validation-1.0.0",
+          "riskScaling": "risk-scaling-1.0.0",
+          "constraints": "constraint-projection-1.0.0",
+          "sizing": "lot-sizing-1.0.0",
+          "costs": "cost-model-1.0.0"
+        },
+        "riskModel": {
+          "modelId": "synthetic-vol",
+          "version": "v1"
+        },
+        "costModel": {
+          "modelId": "synthetic-cost",
+          "version": "v1"
+        },
+        "constraintMethod": "deterministic_projection_heuristic_clip_then_proportional_gross_scale_not_optimiser",
+        "executionStatus": "not_executed_separate_authorised_system",
+        "computationStatus": "infeasible_constraints",
+        "targets": null,
+        "stages": {
+          "signalValidation": {
+            "version": "signal-validation-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "portfolioHorizonDays": 20,
+            "maxSignalAgeDays": 5,
+            "assets": [
+              {
+                "assetId": "A",
+                "status": "valid",
+                "score": {
+                  "numerator": "3",
+                  "denominator": "5"
+                },
+                "ageDays": 1,
+                "signalHorizonDays": 20
+              },
+              {
+                "assetId": "B",
+                "status": "valid",
+                "score": {
+                  "numerator": "-1",
+                  "denominator": "5"
+                },
+                "ageDays": 0,
+                "signalHorizonDays": 20
+              },
+              {
+                "assetId": "C",
+                "status": "incompatible_horizon",
+                "score": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "ageDays": 0,
+                "signalHorizonDays": 10
+              },
+              {
+                "assetId": "D",
+                "status": "stale_signal",
+                "score": {
+                  "numerator": "9",
+                  "denominator": "10"
+                },
+                "ageDays": 11,
+                "signalHorizonDays": 20
+              }
+            ]
+          },
+          "riskScaling": {
+            "version": "risk-scaling-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "targetGross": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "assets": [
+              {
+                "assetId": "A",
+                "status": "eligible",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "scoreOverVol": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "rawWeight": {
+                  "numerator": "3",
+                  "denominator": "5"
+                }
+              },
+              {
+                "assetId": "B",
+                "status": "eligible",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "scoreOverVol": {
+                  "numerator": "-2",
+                  "denominator": "1"
+                },
+                "rawWeight": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                }
+              },
+              {
+                "assetId": "C",
+                "status": "excluded_incompatible_horizon",
+                "annualisedVol": {
+                  "numerator": "3",
+                  "denominator": "10"
+                },
+                "scoreOverVol": null,
+                "rawWeight": null
+              },
+              {
+                "assetId": "D",
+                "status": "excluded_stale_signal",
+                "annualisedVol": {
+                  "numerator": "1",
+                  "denominator": "4"
+                },
+                "scoreOverVol": null,
+                "rawWeight": null
+              }
+            ]
+          },
+          "constraints": {
+            "version": "constraint-projection-1.0.0",
+            "status": "infeasible",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "grossScaleFactor": {
+              "numerator": "2",
+              "denominator": "3"
+            },
+            "explanations": [
+              {
+                "code": "bounds_imply_gross_above_max",
+                "provenInfeasible": true,
+                "minimumGrossFromBounds": {
+                  "numerator": "4",
+                  "denominator": "5"
+                },
+                "maxGross": {
+                  "numerator": "3",
+                  "denominator": "5"
+                }
+              },
+              {
+                "code": "bound_violated_after_gross_scaling",
+                "provenInfeasible": false,
+                "assetId": "A",
+                "weight": {
+                  "numerator": "1",
+                  "denominator": "3"
+                },
+                "lower": {
+                  "numerator": "2",
+                  "denominator": "5"
+                },
+                "upper": {
+                  "numerator": "1",
+                  "denominator": "2"
+                }
+              },
+              {
+                "code": "bound_violated_after_gross_scaling",
+                "provenInfeasible": false,
+                "assetId": "B",
+                "weight": {
+                  "numerator": "-4",
+                  "denominator": "15"
+                },
+                "lower": {
+                  "numerator": "-1",
+                  "denominator": "2"
+                },
+                "upper": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                }
+              }
+            ],
+            "residuals": {
+              "grossSlack": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "netLowerSlack": {
+                "numerator": "4",
+                "denominator": "15"
+              },
+              "netUpperSlack": {
+                "numerator": "2",
+                "denominator": "15"
+              },
+              "gross": {
+                "numerator": "3",
+                "denominator": "5"
+              },
+              "net": {
+                "numerator": "1",
+                "denominator": "15"
+              }
+            },
+            "maxGross": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "netBand": [
+              {
+                "numerator": "-1",
+                "denominator": "5"
+              },
+              {
+                "numerator": "1",
+                "denominator": "5"
+              }
+            ],
+            "assets": [
+              {
+                "assetId": "A",
+                "fixedAtZeroByExclusion": false,
+                "lower": {
+                  "numerator": "2",
+                  "denominator": "5"
+                },
+                "upper": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "clippedWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "constrainedWeight": {
+                  "numerator": "1",
+                  "denominator": "3"
+                }
+              },
+              {
+                "assetId": "B",
+                "fixedAtZeroByExclusion": false,
+                "lower": {
+                  "numerator": "-1",
+                  "denominator": "2"
+                },
+                "upper": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                },
+                "clippedWeight": {
+                  "numerator": "-2",
+                  "denominator": "5"
+                },
+                "constrainedWeight": {
+                  "numerator": "-4",
+                  "denominator": "15"
+                }
+              },
+              {
+                "assetId": "C",
+                "fixedAtZeroByExclusion": true,
+                "lower": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "upper": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "clippedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "constrainedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              {
+                "assetId": "D",
+                "fixedAtZeroByExclusion": true,
+                "lower": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "upper": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "clippedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "constrainedWeight": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              }
+            ]
+          },
+          "sizing": {
+            "version": "lot-sizing-1.0.0",
+            "status": "not_run_infeasible_constraints",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "assets": null
+          },
+          "costs": {
+            "version": "cost-model-1.0.0",
+            "status": "not_run_infeasible_constraints",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "assets": null
+          }
+        },
+        "positionChanges": null,
+        "objective": null,
+        "oneWayTurnover": null
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "no_eligible_signal",
+      "input": {
+        "decisionDate": "2026-12-01",
+        "signalPolicy": {
+          "horizonDays": 20,
+          "maxSignalAgeDays": 5
+        },
+        "signals": [
+          {
+            "assetId": "A",
+            "score": "0",
+            "asOf": "2026-11-30",
+            "horizonDays": 20
+          },
+          {
+            "assetId": "B",
+            "score": "0",
+            "asOf": "2026-12-01",
+            "horizonDays": 20
+          },
+          {
+            "assetId": "C",
+            "score": "0.5",
+            "asOf": "2026-12-01",
+            "horizonDays": 10
+          },
+          {
+            "assetId": "D",
+            "score": "0.9",
+            "asOf": "2026-11-20",
+            "horizonDays": 20
+          }
+        ],
+        "portfolio": {
+          "currency": "USD",
+          "navMinor": "1000000",
+          "positions": [
+            {
+              "assetId": "A",
+              "priceMinor": "3000",
+              "lotSize": 10,
+              "currentShares": "60"
+            },
+            {
+              "assetId": "B",
+              "priceMinor": "7000",
+              "lotSize": 1,
+              "currentShares": "0"
+            },
+            {
+              "assetId": "C",
+              "priceMinor": "2000",
+              "lotSize": 1,
+              "currentShares": "0"
+            },
+            {
+              "assetId": "D",
+              "priceMinor": "4000",
+              "lotSize": 1,
+              "currentShares": "25"
+            }
+          ]
+        },
+        "riskModel": {
+          "modelId": "synthetic-vol",
+          "version": "v1",
+          "annualisedVol": {
+            "A": "0.2",
+            "B": "0.1",
+            "C": "0.3",
+            "D": "0.25"
+          }
+        },
+        "targetGross": "1",
+        "constraints": {
+          "lower": {
+            "A": "-0.5",
+            "B": "-0.5",
+            "C": "0",
+            "D": "0"
+          },
+          "upper": {
+            "A": "0.5",
+            "B": "0.5",
+            "C": "0",
+            "D": "0"
+          },
+          "maxGross": "1",
+          "minNet": "-0.2",
+          "maxNet": "0.2"
+        },
+        "costModel": {
+          "modelId": "synthetic-cost",
+          "version": "v1",
+          "proportionalRate": "0.001",
+          "impactCoefficient": "0.1",
+          "advShares": {
+            "A": "400",
+            "B": "228",
+            "C": "1000",
+            "D": "100"
+          }
+        },
+        "objective": {
+          "alphaScale": "0.1",
+          "riskAversion": "1"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Only valid signals A,B have score 0 -> sum|score/vol|=0, no exposure to scale.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "unavailable_no_eligible_signal"
+        },
+        {
+          "path": "targets",
+          "expected": null
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-construction-1.0.0",
+        "configurationSha256": "8fda579fc661e6e98d557501320e933199063bce3e992d55f8c5d0d81f8d0e4f",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "units": {
+          "weights": "fraction_of_navMinor_signed",
+          "score": "caller_signal_units",
+          "annualisedVol": "fraction_per_year",
+          "signalAge": "calendar_days",
+          "horizon": "calendar_days",
+          "shares": "shares_signed",
+          "priceMinor": "minor_currency_units_per_share",
+          "money": "minor_currency_units_exact_rational",
+          "advShares": "shares_per_day",
+          "proportionalRate": "fraction_of_trade_notional",
+          "impactCoefficient": "fraction_of_trade_notional_at_participation_1; impact=k*price*|q|*sqrt(|q|/adv)",
+          "turnover": "one_way_fraction_of_navMinor",
+          "expectedAlpha": "fraction_of_navMinor (sum w*score*alphaScale)",
+          "riskTerm": "riskAversion*sum((w*annualisedVol)^2), diagonal_only_ignores_correlation",
+          "costTerm": "fraction_of_navMinor",
+          "objective": "dimensionless_declared_composite_not_a_forecast"
+        },
+        "stageVersions": {
+          "signalValidation": "signal-validation-1.0.0",
+          "riskScaling": "risk-scaling-1.0.0",
+          "constraints": "constraint-projection-1.0.0",
+          "sizing": "lot-sizing-1.0.0",
+          "costs": "cost-model-1.0.0"
+        },
+        "riskModel": {
+          "modelId": "synthetic-vol",
+          "version": "v1"
+        },
+        "costModel": {
+          "modelId": "synthetic-cost",
+          "version": "v1"
+        },
+        "constraintMethod": "deterministic_projection_heuristic_clip_then_proportional_gross_scale_not_optimiser",
+        "executionStatus": "not_executed_separate_authorised_system",
+        "computationStatus": "unavailable_no_eligible_signal",
+        "targets": null,
+        "stages": {
+          "signalValidation": {
+            "version": "signal-validation-1.0.0",
+            "status": "computed",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "portfolioHorizonDays": 20,
+            "maxSignalAgeDays": 5,
+            "assets": [
+              {
+                "assetId": "A",
+                "status": "valid",
+                "score": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "ageDays": 1,
+                "signalHorizonDays": 20
+              },
+              {
+                "assetId": "B",
+                "status": "valid",
+                "score": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "ageDays": 0,
+                "signalHorizonDays": 20
+              },
+              {
+                "assetId": "C",
+                "status": "incompatible_horizon",
+                "score": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "ageDays": 0,
+                "signalHorizonDays": 10
+              },
+              {
+                "assetId": "D",
+                "status": "stale_signal",
+                "score": {
+                  "numerator": "9",
+                  "denominator": "10"
+                },
+                "ageDays": 11,
+                "signalHorizonDays": 20
+              }
+            ]
+          },
+          "riskScaling": {
+            "version": "risk-scaling-1.0.0",
+            "status": "unavailable_no_eligible_signal_exposure",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "assets": [
+              {
+                "assetId": "A",
+                "status": "eligible",
+                "rawWeight": null
+              },
+              {
+                "assetId": "B",
+                "status": "eligible",
+                "rawWeight": null
+              },
+              {
+                "assetId": "C",
+                "status": "excluded_incompatible_horizon",
+                "rawWeight": null
+              },
+              {
+                "assetId": "D",
+                "status": "excluded_stale_signal",
+                "rawWeight": null
+              }
+            ]
+          },
+          "constraints": {
+            "version": "constraint-projection-1.0.0",
+            "status": "not_run_no_signal",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "assets": null
+          },
+          "sizing": {
+            "version": "lot-sizing-1.0.0",
+            "status": "not_run_no_signal",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "assets": null
+          },
+          "costs": {
+            "version": "cost-model-1.0.0",
+            "status": "not_run_no_signal",
+            "costChargedMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "assets": null
+          }
+        },
+        "positionChanges": null,
+        "objective": null,
+        "oneWayTurnover": null
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "signal_look_ahead",
+      "input": {
+        "decisionDate": "2026-12-01",
+        "signalPolicy": {
+          "horizonDays": 20,
+          "maxSignalAgeDays": 5
+        },
+        "signals": [
+          {
+            "assetId": "A",
+            "score": "0.6",
+            "asOf": "2026-12-02",
+            "horizonDays": 20
+          },
+          {
+            "assetId": "B",
+            "score": "-0.2",
+            "asOf": "2026-12-01",
+            "horizonDays": 20
+          },
+          {
+            "assetId": "C",
+            "score": "0.5",
+            "asOf": "2026-12-01",
+            "horizonDays": 10
+          },
+          {
+            "assetId": "D",
+            "score": "0.9",
+            "asOf": "2026-11-20",
+            "horizonDays": 20
+          }
+        ],
+        "portfolio": {
+          "currency": "USD",
+          "navMinor": "1000000",
+          "positions": [
+            {
+              "assetId": "A",
+              "priceMinor": "3000",
+              "lotSize": 10,
+              "currentShares": "60"
+            },
+            {
+              "assetId": "B",
+              "priceMinor": "7000",
+              "lotSize": 1,
+              "currentShares": "0"
+            },
+            {
+              "assetId": "C",
+              "priceMinor": "2000",
+              "lotSize": 1,
+              "currentShares": "0"
+            },
+            {
+              "assetId": "D",
+              "priceMinor": "4000",
+              "lotSize": 1,
+              "currentShares": "25"
+            }
+          ]
+        },
+        "riskModel": {
+          "modelId": "synthetic-vol",
+          "version": "v1",
+          "annualisedVol": {
+            "A": "0.2",
+            "B": "0.1",
+            "C": "0.3",
+            "D": "0.25"
+          }
+        },
+        "targetGross": "1",
+        "constraints": {
+          "lower": {
+            "A": "-0.5",
+            "B": "-0.5",
+            "C": "0",
+            "D": "0"
+          },
+          "upper": {
+            "A": "0.5",
+            "B": "0.5",
+            "C": "0",
+            "D": "0"
+          },
+          "maxGross": "1",
+          "minNet": "-0.2",
+          "maxNet": "0.2"
+        },
+        "costModel": {
+          "modelId": "synthetic-cost",
+          "version": "v1",
+          "proportionalRate": "0.001",
+          "impactCoefficient": "0.1",
+          "advShares": {
+            "A": "400",
+            "B": "228",
+            "C": "1000",
+            "D": "100"
+          }
+        },
+        "objective": {
+          "alphaScale": "0.1",
+          "riskAversion": "1"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Signal asOf 2026-12-02 is after decisionDate 2026-12-01.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "LOOK_AHEAD"
+        }
+      ],
+      "observed": {
+        "errorCode": "LOOK_AHEAD",
+        "field": "signals.asOf"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

@@ -1,0 +1,4027 @@
+{
+  "profile": "value-low-vol-analysis-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "e87542b9ec35487c55bc8122c2f062f7124738ef",
+  "sourceTreeSha256": "22d4787c97a3f56239c177050d987b675b6d54ba9edbf72c4dd3d3c19b7b12cb",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "c2805ddbd40f6f7bf59829b0ab7f5402c723b1c425a9a1790c712da8c7d11ca9",
+  "moduleSha256": "3e20b2ce3426d279d501e4afa7265356b6eb7823bf13aae996e7197cc16b768a",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_value_low_vol_analysis.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 11,
+  "logSha256": "8beb77089bdd0a00fd4f7b68356249fff5e20f9426c4fb8531475439df6eae2e",
+  "cases": [
+    {
+      "id": "stale_name_removed_exposures",
+      "input": {
+        "screen": {
+          "asOf": "2026-06-30",
+          "currency": "USD",
+          "priceBasis": "as_traded",
+          "maxFilingAgeDays": 200,
+          "returnFrequency": "daily",
+          "annualisationPeriods": 252,
+          "lookbackReturns": 4,
+          "volatilitySource": "realised",
+          "impliedVolatility": {
+            "targetTenorDays": 30,
+            "tenorToleranceDays": 2,
+            "maxQuoteAgeDays": 1
+          },
+          "selectionFraction": "0.5",
+          "securities": [
+            {
+              "id": "X",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "30000000",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "1100"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "1002"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "1000"
+                }
+              ]
+            },
+            {
+              "id": "Y",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "10000000",
+                  "sharesOutstanding": "2000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "500"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "505"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "500"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "505"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "500"
+                }
+              ]
+            },
+            {
+              "id": "Z",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "-1",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "1020"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "1020"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "1000"
+                }
+              ]
+            },
+            {
+              "id": "W",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "50000000",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-15",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-16",
+                  "priceMinor": "1001"
+                },
+                {
+                  "date": "2026-06-17",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-18",
+                  "priceMinor": "1001"
+                },
+                {
+                  "date": "2026-06-19",
+                  "priceMinor": "1000"
+                }
+              ]
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "maxPriceAgeDays": 5,
+        "requestedAssurance": "none",
+        "lookbackVariants": [],
+        "characteristics": {
+          "sourceId": "synthetic-chars-v1",
+          "asOf": "2026-06-30",
+          "securities": {
+            "X": {
+              "sector": "fin",
+              "logMarketCap": "21",
+              "beta": "1.2"
+            },
+            "Y": {
+              "sector": "tech",
+              "logMarketCap": "20",
+              "beta": "0.6"
+            },
+            "Z": {
+              "sector": "tech",
+              "logMarketCap": null,
+              "beta": "1.0"
+            },
+            "W": {
+              "sector": "fin",
+              "logMarketCap": "22",
+              "beta": "0.5"
+            }
+          }
+        }
+      },
+      "reference": "W last close 06-19, 11>5 days -> removed. Value {X} vs {X,Y}: fin 1-1/2, size 21-41/2=1/2, beta 1.2-.9=.3. Low vol {Y,Z} vs {X,Y,Z}: size 20-41/2 (Z missing), beta .8-2.8/3=-2/15; intersection {X}&{Y,Z} empty",
+      "checks": [
+        {
+          "path": "priceGate.removed",
+          "expected": [
+            "W"
+          ]
+        },
+        {
+          "path": "securities.3.priceStatus",
+          "expected": "stale_price"
+        },
+        {
+          "path": "securities.3.priceAgeDays",
+          "expected": 11
+        },
+        {
+          "path": "base.securities.3.valueRank",
+          "expected": 1
+        },
+        {
+          "path": "securities.0.valueRank",
+          "expected": 1
+        },
+        {
+          "path": "securities.0.valueSelected",
+          "expected": true
+        },
+        {
+          "path": "screens.value.selected",
+          "expected": 1
+        },
+        {
+          "path": "screens.lowVolatility.selected",
+          "expected": 2
+        },
+        {
+          "path": "screens.value.exclusionReasons",
+          "expected": {
+            "nonpositive_book_equity": 1,
+            "stale_price": 1
+          }
+        },
+        {
+          "path": "exposures.value.sector.activeShares",
+          "expected": {
+            "fin": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "tech": {
+              "numerator": "-1",
+              "denominator": "2"
+            }
+          }
+        },
+        {
+          "path": "exposures.value.sector.sectorActiveShare",
+          "expected": {
+            "numerator": "1",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "exposures.value.logMarketCap.difference",
+          "expected": {
+            "numerator": "1",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "exposures.value.beta.difference",
+          "expected": {
+            "numerator": "3",
+            "denominator": "10"
+          }
+        },
+        {
+          "path": "exposures.lowVolatility.logMarketCap.difference",
+          "expected": {
+            "numerator": "-1",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "exposures.lowVolatility.logMarketCap.missing",
+          "expected": {
+            "selection": 1,
+            "universe": 1
+          }
+        },
+        {
+          "path": "exposures.lowVolatility.beta.difference",
+          "expected": {
+            "numerator": "-2",
+            "denominator": "15"
+          }
+        },
+        {
+          "path": "exposures.intersection.status",
+          "expected": "unavailable_empty_selection"
+        }
+      ],
+      "observed": {
+        "model": "GF-M69",
+        "modelVersion": "value-low-vol-analysis-1.0.0",
+        "configurationSha256": "83231db574fe749d79fd5918c71ecbc4d167cbb633d0525aa957fc1c019d8f35",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "asOf": "2026-06-30",
+        "policy": {
+          "priceGate": "stale_price if asOf - latest close date on or before asOf > maxPriceAgeDays; removed from analysis",
+          "gatedRanking": "slice-1 rank order with removed names deleted (same key and id tie-break), re-numbered 1..n",
+          "gatedSelection": "top ceil(selectionFraction*eligible after gate) per screen",
+          "intersection": "gated value selection AND gated low-vol selection; universe = eligible in both screens",
+          "exposureWeights": "equal weights within selection and within eligible universe",
+          "missingCharacteristics": "counted per characteristic and excluded from that characteristic only; never imputed",
+          "sectorShares": "count / names with known sector; sectorActiveShare = sum|selection-universe| / 2",
+          "lookbackVariants": "slice-1 screen rerun with variant fields replaced, then the same price gate",
+          "spearman": "low-vol ranks re-ranked 1..m on names eligible in base and variant; null if m < 2",
+          "overlap": "|A intersect B| / |A union B|; null if both selections are empty",
+          "maxPriceAgeDays": 5,
+          "selectionFraction": "0.5"
+        },
+        "units": {
+          "sectorShares": "exact ratio of names with known sector",
+          "logMarketCap": "caller-declared, exact mean",
+          "beta": "caller-declared, dimensionless, exact mean",
+          "spearman": "Spearman rho, exact ratio",
+          "overlap": "Jaccard ratio of selected names, exact",
+          "priceAgeDays": "calendar days before asOf"
+        },
+        "base": {
+          "model": "GF-M69",
+          "modelVersion": "value-low-vol-1.0.0",
+          "configurationSha256": "3939bf876123dbb932d8f0800d65a812fec86af48679f0e6d2fb6501fda92603",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "computed_provisional",
+          "asOf": "2026-06-30",
+          "currency": "USD",
+          "policy": {
+            "filingSelection": "latest_publishedOn_lte_asOf_never_periodEnd",
+            "filingAgeBasis": "asOf_minus_periodEnd_days",
+            "shareAdjustment": "multiply_by_splitRatio_for_effectiveDate_in_(sharesAsOf,asOf]",
+            "priceAdjustment": "as_traded_close_divided_by_splitRatio_for_effectiveDate_in_(closeDate,asOf]",
+            "bookToPrice": "bookEquityMinor/(adjustedShares*adjustedPriceMinor); nonpositive book excluded, never ranked",
+            "realisedVolatility": "sample_stdev_n_minus_1_of_log_returns_times_sqrt_annualisationPeriods",
+            "ranking": "value: highest_bookToPrice_first; lowVolatility: lowest_first; ties by id ascending",
+            "selection": "top ceil(selectionFraction*eligible) per screen",
+            "volatilitySource": "realised",
+            "returnFrequency": "daily",
+            "annualisationPeriods": 252,
+            "lookbackReturns": 4,
+            "selectionFraction": "0.5",
+            "maxFilingAgeDays": 200
+          },
+          "units": {
+            "bookToPrice": "dimensionless exact ratio",
+            "adjustedShares": "shares on asOf basis",
+            "adjustedPriceMinor": "currency minor units per asOf-basis share",
+            "marketCapMinor": "currency minor units",
+            "volatility": "annualised decimal and percent",
+            "returns": "simple period return, exact ratio",
+            "turnover": "one-way fraction of portfolio, equal weights",
+            "rankStability": "Spearman rho, exact ratio"
+          },
+          "screens": {
+            "value": {
+              "status": "ranked",
+              "eligible": 3,
+              "selected": 2,
+              "excluded": 1,
+              "exclusionReasons": {
+                "nonpositive_book_equity": 1
+              }
+            },
+            "lowVolatility": {
+              "status": "ranked",
+              "eligible": 4,
+              "selected": 2,
+              "excluded": 0,
+              "exclusionReasons": {}
+            }
+          },
+          "comparable": 3,
+          "securities": [
+            {
+              "id": "X",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "1000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-30",
+              "adjustedPriceMinor": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "30000000",
+              "bookToPrice": {
+                "numerator": "3",
+                "denominator": "100"
+              },
+              "bookToPriceDecimal": 0.03,
+              "valueStatus": "eligible",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 1.2356325349178165,
+                "percent": 123.56325349178165,
+                "returns": 4,
+                "windowStart": "2026-06-24"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 1.2356325349178165,
+                "percent": 123.56325349178165
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": 2,
+              "valueSelected": true,
+              "lowVolRank": 4,
+              "lowVolSelected": false,
+              "agreement": "value_only"
+            },
+            {
+              "id": "Y",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "2000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-30",
+              "adjustedPriceMinor": {
+                "numerator": "500",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "10000000",
+              "bookToPrice": {
+                "numerator": "1",
+                "denominator": "100"
+              },
+              "bookToPriceDecimal": 0.01,
+              "valueStatus": "eligible",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 0.18239257729798924,
+                "percent": 18.239257729798926,
+                "returns": 4,
+                "windowStart": "2026-06-24"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 0.18239257729798924,
+                "percent": 18.239257729798926
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": 3,
+              "valueSelected": false,
+              "lowVolRank": 2,
+              "lowVolSelected": true,
+              "agreement": "low_vol_only"
+            },
+            {
+              "id": "Z",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "1000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-30",
+              "adjustedPriceMinor": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "-1",
+              "bookToPrice": null,
+              "bookToPriceDecimal": null,
+              "valueStatus": "nonpositive_book_equity",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 0.3629881541749695,
+                "percent": 36.29881541749695,
+                "returns": 4,
+                "windowStart": "2026-06-24"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 0.3629881541749695,
+                "percent": 36.29881541749695
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": null,
+              "valueSelected": false,
+              "lowVolRank": 3,
+              "lowVolSelected": false,
+              "agreement": "not_comparable"
+            },
+            {
+              "id": "W",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "1000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-19",
+              "adjustedPriceMinor": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "50000000",
+              "bookToPrice": {
+                "numerator": "1",
+                "denominator": "20"
+              },
+              "bookToPriceDecimal": 0.05,
+              "valueStatus": "eligible",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 0.018321143733954146,
+                "percent": 1.8321143733954146,
+                "returns": 4,
+                "windowStart": "2026-06-15"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 0.018321143733954146,
+                "percent": 1.8321143733954146
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": 1,
+              "valueSelected": true,
+              "lowVolRank": 1,
+              "lowVolSelected": true,
+              "agreement": "both"
+            }
+          ]
+        },
+        "characteristicsSource": {
+          "sourceId": "synthetic-chars-v1",
+          "asOf": "2026-06-30"
+        },
+        "priceGate": {
+          "maxPriceAgeDays": 5,
+          "removed": [
+            "W"
+          ],
+          "retained": 3
+        },
+        "screens": {
+          "value": {
+            "status": "ranked",
+            "eligible": 2,
+            "selected": 1,
+            "excluded": 2,
+            "exclusionReasons": {
+              "nonpositive_book_equity": 1,
+              "stale_price": 1
+            }
+          },
+          "lowVolatility": {
+            "status": "ranked",
+            "eligible": 3,
+            "selected": 2,
+            "excluded": 1,
+            "exclusionReasons": {
+              "stale_price": 1
+            }
+          },
+          "intersection": {
+            "comparable": 2,
+            "selected": []
+          }
+        },
+        "securities": [
+          {
+            "id": "X",
+            "latestCloseDate": "2026-06-30",
+            "priceAgeDays": 0,
+            "priceStatus": "fresh",
+            "inAnalysis": true,
+            "valueRank": 1,
+            "valueSelected": true,
+            "lowVolRank": 3,
+            "lowVolSelected": false,
+            "agreement": "value_only"
+          },
+          {
+            "id": "Y",
+            "latestCloseDate": "2026-06-30",
+            "priceAgeDays": 0,
+            "priceStatus": "fresh",
+            "inAnalysis": true,
+            "valueRank": 2,
+            "valueSelected": false,
+            "lowVolRank": 1,
+            "lowVolSelected": true,
+            "agreement": "low_vol_only"
+          },
+          {
+            "id": "Z",
+            "latestCloseDate": "2026-06-30",
+            "priceAgeDays": 0,
+            "priceStatus": "fresh",
+            "inAnalysis": true,
+            "valueRank": null,
+            "valueSelected": false,
+            "lowVolRank": 2,
+            "lowVolSelected": true,
+            "agreement": "not_comparable"
+          },
+          {
+            "id": "W",
+            "latestCloseDate": "2026-06-19",
+            "priceAgeDays": 11,
+            "priceStatus": "stale_price",
+            "inAnalysis": false,
+            "valueRank": null,
+            "valueSelected": false,
+            "lowVolRank": null,
+            "lowVolSelected": false,
+            "agreement": "removed_stale_price"
+          }
+        ],
+        "exposures": {
+          "value": {
+            "selectedCount": 1,
+            "universeCount": 2,
+            "status": "computed",
+            "sector": {
+              "status": "computed",
+              "selectionShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "tech": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "universeShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "tech": {
+                  "numerator": "1",
+                  "denominator": "2"
+                }
+              },
+              "activeShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "tech": {
+                  "numerator": "-1",
+                  "denominator": "2"
+                }
+              },
+              "sectorActiveShare": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            },
+            "logMarketCap": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "21",
+                "denominator": "1"
+              },
+              "universeMean": {
+                "numerator": "41",
+                "denominator": "2"
+              },
+              "difference": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            },
+            "beta": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "6",
+                "denominator": "5"
+              },
+              "universeMean": {
+                "numerator": "9",
+                "denominator": "10"
+              },
+              "difference": {
+                "numerator": "3",
+                "denominator": "10"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            }
+          },
+          "lowVolatility": {
+            "selectedCount": 2,
+            "universeCount": 3,
+            "status": "computed",
+            "sector": {
+              "status": "computed",
+              "selectionShares": {
+                "fin": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "tech": {
+                  "numerator": "1",
+                  "denominator": "1"
+                }
+              },
+              "universeShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "3"
+                },
+                "tech": {
+                  "numerator": "2",
+                  "denominator": "3"
+                }
+              },
+              "activeShares": {
+                "fin": {
+                  "numerator": "-1",
+                  "denominator": "3"
+                },
+                "tech": {
+                  "numerator": "1",
+                  "denominator": "3"
+                }
+              },
+              "sectorActiveShare": {
+                "numerator": "1",
+                "denominator": "3"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            },
+            "logMarketCap": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "universeMean": {
+                "numerator": "41",
+                "denominator": "2"
+              },
+              "difference": {
+                "numerator": "-1",
+                "denominator": "2"
+              },
+              "missing": {
+                "selection": 1,
+                "universe": 1
+              }
+            },
+            "beta": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "4",
+                "denominator": "5"
+              },
+              "universeMean": {
+                "numerator": "14",
+                "denominator": "15"
+              },
+              "difference": {
+                "numerator": "-2",
+                "denominator": "15"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            }
+          },
+          "intersection": {
+            "selectedCount": 0,
+            "universeCount": 2,
+            "status": "unavailable_empty_selection",
+            "sector": null,
+            "logMarketCap": null,
+            "beta": null
+          }
+        },
+        "lookbackSensitivity": []
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "age_equal_to_limit_retained",
+      "input": {
+        "screen": {
+          "asOf": "2026-06-30",
+          "currency": "USD",
+          "priceBasis": "as_traded",
+          "maxFilingAgeDays": 200,
+          "returnFrequency": "daily",
+          "annualisationPeriods": 252,
+          "lookbackReturns": 4,
+          "volatilitySource": "realised",
+          "impliedVolatility": {
+            "targetTenorDays": 30,
+            "tenorToleranceDays": 2,
+            "maxQuoteAgeDays": 1
+          },
+          "selectionFraction": "0.5",
+          "securities": [
+            {
+              "id": "X",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "30000000",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "1100"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "1002"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "1000"
+                }
+              ]
+            },
+            {
+              "id": "Y",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "10000000",
+                  "sharesOutstanding": "2000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "500"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "505"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "500"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "505"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "500"
+                }
+              ]
+            },
+            {
+              "id": "Z",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "-1",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "1020"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "1020"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "1000"
+                }
+              ]
+            },
+            {
+              "id": "W",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "50000000",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-15",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-16",
+                  "priceMinor": "1001"
+                },
+                {
+                  "date": "2026-06-17",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-18",
+                  "priceMinor": "1001"
+                },
+                {
+                  "date": "2026-06-19",
+                  "priceMinor": "1000"
+                }
+              ]
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "maxPriceAgeDays": 11,
+        "requestedAssurance": "none",
+        "lookbackVariants": [],
+        "characteristics": {
+          "sourceId": "synthetic-chars-v1",
+          "asOf": "2026-06-30",
+          "securities": {
+            "X": {
+              "sector": "fin",
+              "logMarketCap": "21",
+              "beta": "1.2"
+            },
+            "Y": {
+              "sector": "tech",
+              "logMarketCap": "20",
+              "beta": "0.6"
+            },
+            "Z": {
+              "sector": "tech",
+              "logMarketCap": null,
+              "beta": "1.0"
+            },
+            "W": {
+              "sector": "fin",
+              "logMarketCap": "22",
+              "beta": "0.5"
+            }
+          }
+        }
+      },
+      "reference": "age 11 not > 11: W kept; value W.05 X.03 Y.01 -> ceil(1.5)=2 {W,X}; low vol W<Y<Z<X -> {W,Y}; both = {W}; comparable W,X,Y",
+      "checks": [
+        {
+          "path": "priceGate.removed",
+          "expected": []
+        },
+        {
+          "path": "securities.3.priceStatus",
+          "expected": "fresh"
+        },
+        {
+          "path": "securities.3.valueRank",
+          "expected": 1
+        },
+        {
+          "path": "securities.0.valueRank",
+          "expected": 2
+        },
+        {
+          "path": "screens.value.selected",
+          "expected": 2
+        },
+        {
+          "path": "screens.intersection.selected",
+          "expected": [
+            "W"
+          ]
+        },
+        {
+          "path": "exposures.intersection.universeCount",
+          "expected": 3
+        }
+      ],
+      "observed": {
+        "model": "GF-M69",
+        "modelVersion": "value-low-vol-analysis-1.0.0",
+        "configurationSha256": "5967c5f71180d5acf0fbf4d701b866dbd944c46183235f08fd992159ba68dc29",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "asOf": "2026-06-30",
+        "policy": {
+          "priceGate": "stale_price if asOf - latest close date on or before asOf > maxPriceAgeDays; removed from analysis",
+          "gatedRanking": "slice-1 rank order with removed names deleted (same key and id tie-break), re-numbered 1..n",
+          "gatedSelection": "top ceil(selectionFraction*eligible after gate) per screen",
+          "intersection": "gated value selection AND gated low-vol selection; universe = eligible in both screens",
+          "exposureWeights": "equal weights within selection and within eligible universe",
+          "missingCharacteristics": "counted per characteristic and excluded from that characteristic only; never imputed",
+          "sectorShares": "count / names with known sector; sectorActiveShare = sum|selection-universe| / 2",
+          "lookbackVariants": "slice-1 screen rerun with variant fields replaced, then the same price gate",
+          "spearman": "low-vol ranks re-ranked 1..m on names eligible in base and variant; null if m < 2",
+          "overlap": "|A intersect B| / |A union B|; null if both selections are empty",
+          "maxPriceAgeDays": 11,
+          "selectionFraction": "0.5"
+        },
+        "units": {
+          "sectorShares": "exact ratio of names with known sector",
+          "logMarketCap": "caller-declared, exact mean",
+          "beta": "caller-declared, dimensionless, exact mean",
+          "spearman": "Spearman rho, exact ratio",
+          "overlap": "Jaccard ratio of selected names, exact",
+          "priceAgeDays": "calendar days before asOf"
+        },
+        "base": {
+          "model": "GF-M69",
+          "modelVersion": "value-low-vol-1.0.0",
+          "configurationSha256": "3939bf876123dbb932d8f0800d65a812fec86af48679f0e6d2fb6501fda92603",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "computed_provisional",
+          "asOf": "2026-06-30",
+          "currency": "USD",
+          "policy": {
+            "filingSelection": "latest_publishedOn_lte_asOf_never_periodEnd",
+            "filingAgeBasis": "asOf_minus_periodEnd_days",
+            "shareAdjustment": "multiply_by_splitRatio_for_effectiveDate_in_(sharesAsOf,asOf]",
+            "priceAdjustment": "as_traded_close_divided_by_splitRatio_for_effectiveDate_in_(closeDate,asOf]",
+            "bookToPrice": "bookEquityMinor/(adjustedShares*adjustedPriceMinor); nonpositive book excluded, never ranked",
+            "realisedVolatility": "sample_stdev_n_minus_1_of_log_returns_times_sqrt_annualisationPeriods",
+            "ranking": "value: highest_bookToPrice_first; lowVolatility: lowest_first; ties by id ascending",
+            "selection": "top ceil(selectionFraction*eligible) per screen",
+            "volatilitySource": "realised",
+            "returnFrequency": "daily",
+            "annualisationPeriods": 252,
+            "lookbackReturns": 4,
+            "selectionFraction": "0.5",
+            "maxFilingAgeDays": 200
+          },
+          "units": {
+            "bookToPrice": "dimensionless exact ratio",
+            "adjustedShares": "shares on asOf basis",
+            "adjustedPriceMinor": "currency minor units per asOf-basis share",
+            "marketCapMinor": "currency minor units",
+            "volatility": "annualised decimal and percent",
+            "returns": "simple period return, exact ratio",
+            "turnover": "one-way fraction of portfolio, equal weights",
+            "rankStability": "Spearman rho, exact ratio"
+          },
+          "screens": {
+            "value": {
+              "status": "ranked",
+              "eligible": 3,
+              "selected": 2,
+              "excluded": 1,
+              "exclusionReasons": {
+                "nonpositive_book_equity": 1
+              }
+            },
+            "lowVolatility": {
+              "status": "ranked",
+              "eligible": 4,
+              "selected": 2,
+              "excluded": 0,
+              "exclusionReasons": {}
+            }
+          },
+          "comparable": 3,
+          "securities": [
+            {
+              "id": "X",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "1000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-30",
+              "adjustedPriceMinor": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "30000000",
+              "bookToPrice": {
+                "numerator": "3",
+                "denominator": "100"
+              },
+              "bookToPriceDecimal": 0.03,
+              "valueStatus": "eligible",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 1.2356325349178165,
+                "percent": 123.56325349178165,
+                "returns": 4,
+                "windowStart": "2026-06-24"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 1.2356325349178165,
+                "percent": 123.56325349178165
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": 2,
+              "valueSelected": true,
+              "lowVolRank": 4,
+              "lowVolSelected": false,
+              "agreement": "value_only"
+            },
+            {
+              "id": "Y",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "2000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-30",
+              "adjustedPriceMinor": {
+                "numerator": "500",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "10000000",
+              "bookToPrice": {
+                "numerator": "1",
+                "denominator": "100"
+              },
+              "bookToPriceDecimal": 0.01,
+              "valueStatus": "eligible",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 0.18239257729798924,
+                "percent": 18.239257729798926,
+                "returns": 4,
+                "windowStart": "2026-06-24"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 0.18239257729798924,
+                "percent": 18.239257729798926
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": 3,
+              "valueSelected": false,
+              "lowVolRank": 2,
+              "lowVolSelected": true,
+              "agreement": "low_vol_only"
+            },
+            {
+              "id": "Z",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "1000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-30",
+              "adjustedPriceMinor": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "-1",
+              "bookToPrice": null,
+              "bookToPriceDecimal": null,
+              "valueStatus": "nonpositive_book_equity",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 0.3629881541749695,
+                "percent": 36.29881541749695,
+                "returns": 4,
+                "windowStart": "2026-06-24"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 0.3629881541749695,
+                "percent": 36.29881541749695
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": null,
+              "valueSelected": false,
+              "lowVolRank": 3,
+              "lowVolSelected": false,
+              "agreement": "not_comparable"
+            },
+            {
+              "id": "W",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "1000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-19",
+              "adjustedPriceMinor": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "50000000",
+              "bookToPrice": {
+                "numerator": "1",
+                "denominator": "20"
+              },
+              "bookToPriceDecimal": 0.05,
+              "valueStatus": "eligible",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 0.018321143733954146,
+                "percent": 1.8321143733954146,
+                "returns": 4,
+                "windowStart": "2026-06-15"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 0.018321143733954146,
+                "percent": 1.8321143733954146
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": 1,
+              "valueSelected": true,
+              "lowVolRank": 1,
+              "lowVolSelected": true,
+              "agreement": "both"
+            }
+          ]
+        },
+        "characteristicsSource": {
+          "sourceId": "synthetic-chars-v1",
+          "asOf": "2026-06-30"
+        },
+        "priceGate": {
+          "maxPriceAgeDays": 11,
+          "removed": [],
+          "retained": 4
+        },
+        "screens": {
+          "value": {
+            "status": "ranked",
+            "eligible": 3,
+            "selected": 2,
+            "excluded": 1,
+            "exclusionReasons": {
+              "nonpositive_book_equity": 1
+            }
+          },
+          "lowVolatility": {
+            "status": "ranked",
+            "eligible": 4,
+            "selected": 2,
+            "excluded": 0,
+            "exclusionReasons": {}
+          },
+          "intersection": {
+            "comparable": 3,
+            "selected": [
+              "W"
+            ]
+          }
+        },
+        "securities": [
+          {
+            "id": "X",
+            "latestCloseDate": "2026-06-30",
+            "priceAgeDays": 0,
+            "priceStatus": "fresh",
+            "inAnalysis": true,
+            "valueRank": 2,
+            "valueSelected": true,
+            "lowVolRank": 4,
+            "lowVolSelected": false,
+            "agreement": "value_only"
+          },
+          {
+            "id": "Y",
+            "latestCloseDate": "2026-06-30",
+            "priceAgeDays": 0,
+            "priceStatus": "fresh",
+            "inAnalysis": true,
+            "valueRank": 3,
+            "valueSelected": false,
+            "lowVolRank": 2,
+            "lowVolSelected": true,
+            "agreement": "low_vol_only"
+          },
+          {
+            "id": "Z",
+            "latestCloseDate": "2026-06-30",
+            "priceAgeDays": 0,
+            "priceStatus": "fresh",
+            "inAnalysis": true,
+            "valueRank": null,
+            "valueSelected": false,
+            "lowVolRank": 3,
+            "lowVolSelected": false,
+            "agreement": "not_comparable"
+          },
+          {
+            "id": "W",
+            "latestCloseDate": "2026-06-19",
+            "priceAgeDays": 11,
+            "priceStatus": "fresh",
+            "inAnalysis": true,
+            "valueRank": 1,
+            "valueSelected": true,
+            "lowVolRank": 1,
+            "lowVolSelected": true,
+            "agreement": "both"
+          }
+        ],
+        "exposures": {
+          "value": {
+            "selectedCount": 2,
+            "universeCount": 3,
+            "status": "computed",
+            "sector": {
+              "status": "computed",
+              "selectionShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "tech": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "universeShares": {
+                "fin": {
+                  "numerator": "2",
+                  "denominator": "3"
+                },
+                "tech": {
+                  "numerator": "1",
+                  "denominator": "3"
+                }
+              },
+              "activeShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "3"
+                },
+                "tech": {
+                  "numerator": "-1",
+                  "denominator": "3"
+                }
+              },
+              "sectorActiveShare": {
+                "numerator": "1",
+                "denominator": "3"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            },
+            "logMarketCap": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "43",
+                "denominator": "2"
+              },
+              "universeMean": {
+                "numerator": "21",
+                "denominator": "1"
+              },
+              "difference": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            },
+            "beta": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "17",
+                "denominator": "20"
+              },
+              "universeMean": {
+                "numerator": "23",
+                "denominator": "30"
+              },
+              "difference": {
+                "numerator": "1",
+                "denominator": "12"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            }
+          },
+          "lowVolatility": {
+            "selectedCount": 2,
+            "universeCount": 4,
+            "status": "computed",
+            "sector": {
+              "status": "computed",
+              "selectionShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "tech": {
+                  "numerator": "1",
+                  "denominator": "2"
+                }
+              },
+              "universeShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "tech": {
+                  "numerator": "1",
+                  "denominator": "2"
+                }
+              },
+              "activeShares": {
+                "fin": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "tech": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "sectorActiveShare": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            },
+            "logMarketCap": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "21",
+                "denominator": "1"
+              },
+              "universeMean": {
+                "numerator": "21",
+                "denominator": "1"
+              },
+              "difference": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 1
+              }
+            },
+            "beta": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "11",
+                "denominator": "20"
+              },
+              "universeMean": {
+                "numerator": "33",
+                "denominator": "40"
+              },
+              "difference": {
+                "numerator": "-11",
+                "denominator": "40"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            }
+          },
+          "intersection": {
+            "selectedCount": 1,
+            "universeCount": 3,
+            "status": "computed",
+            "sector": {
+              "status": "computed",
+              "selectionShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "tech": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "universeShares": {
+                "fin": {
+                  "numerator": "2",
+                  "denominator": "3"
+                },
+                "tech": {
+                  "numerator": "1",
+                  "denominator": "3"
+                }
+              },
+              "activeShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "3"
+                },
+                "tech": {
+                  "numerator": "-1",
+                  "denominator": "3"
+                }
+              },
+              "sectorActiveShare": {
+                "numerator": "1",
+                "denominator": "3"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            },
+            "logMarketCap": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "22",
+                "denominator": "1"
+              },
+              "universeMean": {
+                "numerator": "21",
+                "denominator": "1"
+              },
+              "difference": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            },
+            "beta": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "universeMean": {
+                "numerator": "23",
+                "denominator": "30"
+              },
+              "difference": {
+                "numerator": "-4",
+                "denominator": "15"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            }
+          }
+        },
+        "lookbackSensitivity": []
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "lookback_two_reorders_low_vol",
+      "input": {
+        "screen": {
+          "asOf": "2026-06-30",
+          "currency": "USD",
+          "priceBasis": "as_traded",
+          "maxFilingAgeDays": 200,
+          "returnFrequency": "daily",
+          "annualisationPeriods": 252,
+          "lookbackReturns": 4,
+          "volatilitySource": "realised",
+          "impliedVolatility": {
+            "targetTenorDays": 30,
+            "tenorToleranceDays": 2,
+            "maxQuoteAgeDays": 1
+          },
+          "selectionFraction": "0.5",
+          "securities": [
+            {
+              "id": "X",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "30000000",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "1100"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "1002"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "1000"
+                }
+              ]
+            },
+            {
+              "id": "Y",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "10000000",
+                  "sharesOutstanding": "2000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "500"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "505"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "500"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "505"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "500"
+                }
+              ]
+            },
+            {
+              "id": "Z",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "-1",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "1020"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "1020"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "1000"
+                }
+              ]
+            },
+            {
+              "id": "W",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "50000000",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-15",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-16",
+                  "priceMinor": "1001"
+                },
+                {
+                  "date": "2026-06-17",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-18",
+                  "priceMinor": "1001"
+                },
+                {
+                  "date": "2026-06-19",
+                  "priceMinor": "1000"
+                }
+              ]
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "maxPriceAgeDays": 5,
+        "requestedAssurance": "none",
+        "lookbackVariants": [
+          {
+            "lookbackReturns": 2,
+            "annualisationPeriods": 252,
+            "returnFrequency": "daily"
+          }
+        ],
+        "characteristics": {
+          "sourceId": "synthetic-chars-v1",
+          "asOf": "2026-06-30",
+          "securities": {
+            "X": {
+              "sector": "fin",
+              "logMarketCap": "21",
+              "beta": "1.2"
+            },
+            "Y": {
+              "sector": "tech",
+              "logMarketCap": "20",
+              "beta": "0.6"
+            },
+            "Z": {
+              "sector": "tech",
+              "logMarketCap": null,
+              "beta": "1.0"
+            },
+            "W": {
+              "sector": "fin",
+              "logMarketCap": "22",
+              "beta": "0.5"
+            }
+          }
+        }
+      },
+      "reference": "last 2 returns: X +-ln1.002 < Y ln1.01 < Z ln1.02; base Y1 Z2 X3 -> variant X1 Y2 Z3: d^2=1+1+4=6, rho=1-36/24=-1/2; {Y,Z}->{X,Y} 1/3; intersection {}->{X}: 0/1",
+      "checks": [
+        {
+          "path": "lookbackSensitivity.0.lowVolatility.spearman",
+          "expected": {
+            "numerator": "-1",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "lookbackSensitivity.0.lowVolatility.commonEligible",
+          "expected": 3
+        },
+        {
+          "path": "lookbackSensitivity.0.lowVolatility.selected",
+          "expected": [
+            "X",
+            "Y"
+          ]
+        },
+        {
+          "path": "lookbackSensitivity.0.lowVolatility.overlap",
+          "expected": {
+            "numerator": "1",
+            "denominator": "3"
+          }
+        },
+        {
+          "path": "lookbackSensitivity.0.lowVolatility.entering",
+          "expected": [
+            "X"
+          ]
+        },
+        {
+          "path": "lookbackSensitivity.0.lowVolatility.leaving",
+          "expected": [
+            "Z"
+          ]
+        },
+        {
+          "path": "lookbackSensitivity.0.intersection.overlap",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "lookbackSensitivity.0.intersection.entering",
+          "expected": [
+            "X"
+          ]
+        }
+      ],
+      "observed": {
+        "model": "GF-M69",
+        "modelVersion": "value-low-vol-analysis-1.0.0",
+        "configurationSha256": "60ee703adb0a250faa77fbbaae5fce2c97284f8c9be54ae2383a27da1491a02a",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "asOf": "2026-06-30",
+        "policy": {
+          "priceGate": "stale_price if asOf - latest close date on or before asOf > maxPriceAgeDays; removed from analysis",
+          "gatedRanking": "slice-1 rank order with removed names deleted (same key and id tie-break), re-numbered 1..n",
+          "gatedSelection": "top ceil(selectionFraction*eligible after gate) per screen",
+          "intersection": "gated value selection AND gated low-vol selection; universe = eligible in both screens",
+          "exposureWeights": "equal weights within selection and within eligible universe",
+          "missingCharacteristics": "counted per characteristic and excluded from that characteristic only; never imputed",
+          "sectorShares": "count / names with known sector; sectorActiveShare = sum|selection-universe| / 2",
+          "lookbackVariants": "slice-1 screen rerun with variant fields replaced, then the same price gate",
+          "spearman": "low-vol ranks re-ranked 1..m on names eligible in base and variant; null if m < 2",
+          "overlap": "|A intersect B| / |A union B|; null if both selections are empty",
+          "maxPriceAgeDays": 5,
+          "selectionFraction": "0.5"
+        },
+        "units": {
+          "sectorShares": "exact ratio of names with known sector",
+          "logMarketCap": "caller-declared, exact mean",
+          "beta": "caller-declared, dimensionless, exact mean",
+          "spearman": "Spearman rho, exact ratio",
+          "overlap": "Jaccard ratio of selected names, exact",
+          "priceAgeDays": "calendar days before asOf"
+        },
+        "base": {
+          "model": "GF-M69",
+          "modelVersion": "value-low-vol-1.0.0",
+          "configurationSha256": "3939bf876123dbb932d8f0800d65a812fec86af48679f0e6d2fb6501fda92603",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "computed_provisional",
+          "asOf": "2026-06-30",
+          "currency": "USD",
+          "policy": {
+            "filingSelection": "latest_publishedOn_lte_asOf_never_periodEnd",
+            "filingAgeBasis": "asOf_minus_periodEnd_days",
+            "shareAdjustment": "multiply_by_splitRatio_for_effectiveDate_in_(sharesAsOf,asOf]",
+            "priceAdjustment": "as_traded_close_divided_by_splitRatio_for_effectiveDate_in_(closeDate,asOf]",
+            "bookToPrice": "bookEquityMinor/(adjustedShares*adjustedPriceMinor); nonpositive book excluded, never ranked",
+            "realisedVolatility": "sample_stdev_n_minus_1_of_log_returns_times_sqrt_annualisationPeriods",
+            "ranking": "value: highest_bookToPrice_first; lowVolatility: lowest_first; ties by id ascending",
+            "selection": "top ceil(selectionFraction*eligible) per screen",
+            "volatilitySource": "realised",
+            "returnFrequency": "daily",
+            "annualisationPeriods": 252,
+            "lookbackReturns": 4,
+            "selectionFraction": "0.5",
+            "maxFilingAgeDays": 200
+          },
+          "units": {
+            "bookToPrice": "dimensionless exact ratio",
+            "adjustedShares": "shares on asOf basis",
+            "adjustedPriceMinor": "currency minor units per asOf-basis share",
+            "marketCapMinor": "currency minor units",
+            "volatility": "annualised decimal and percent",
+            "returns": "simple period return, exact ratio",
+            "turnover": "one-way fraction of portfolio, equal weights",
+            "rankStability": "Spearman rho, exact ratio"
+          },
+          "screens": {
+            "value": {
+              "status": "ranked",
+              "eligible": 3,
+              "selected": 2,
+              "excluded": 1,
+              "exclusionReasons": {
+                "nonpositive_book_equity": 1
+              }
+            },
+            "lowVolatility": {
+              "status": "ranked",
+              "eligible": 4,
+              "selected": 2,
+              "excluded": 0,
+              "exclusionReasons": {}
+            }
+          },
+          "comparable": 3,
+          "securities": [
+            {
+              "id": "X",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "1000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-30",
+              "adjustedPriceMinor": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "30000000",
+              "bookToPrice": {
+                "numerator": "3",
+                "denominator": "100"
+              },
+              "bookToPriceDecimal": 0.03,
+              "valueStatus": "eligible",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 1.2356325349178165,
+                "percent": 123.56325349178165,
+                "returns": 4,
+                "windowStart": "2026-06-24"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 1.2356325349178165,
+                "percent": 123.56325349178165
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": 2,
+              "valueSelected": true,
+              "lowVolRank": 4,
+              "lowVolSelected": false,
+              "agreement": "value_only"
+            },
+            {
+              "id": "Y",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "2000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-30",
+              "adjustedPriceMinor": {
+                "numerator": "500",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "10000000",
+              "bookToPrice": {
+                "numerator": "1",
+                "denominator": "100"
+              },
+              "bookToPriceDecimal": 0.01,
+              "valueStatus": "eligible",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 0.18239257729798924,
+                "percent": 18.239257729798926,
+                "returns": 4,
+                "windowStart": "2026-06-24"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 0.18239257729798924,
+                "percent": 18.239257729798926
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": 3,
+              "valueSelected": false,
+              "lowVolRank": 2,
+              "lowVolSelected": true,
+              "agreement": "low_vol_only"
+            },
+            {
+              "id": "Z",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "1000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-30",
+              "adjustedPriceMinor": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "-1",
+              "bookToPrice": null,
+              "bookToPriceDecimal": null,
+              "valueStatus": "nonpositive_book_equity",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 0.3629881541749695,
+                "percent": 36.29881541749695,
+                "returns": 4,
+                "windowStart": "2026-06-24"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 0.3629881541749695,
+                "percent": 36.29881541749695
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": null,
+              "valueSelected": false,
+              "lowVolRank": 3,
+              "lowVolSelected": false,
+              "agreement": "not_comparable"
+            },
+            {
+              "id": "W",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "1000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-19",
+              "adjustedPriceMinor": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "50000000",
+              "bookToPrice": {
+                "numerator": "1",
+                "denominator": "20"
+              },
+              "bookToPriceDecimal": 0.05,
+              "valueStatus": "eligible",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 0.018321143733954146,
+                "percent": 1.8321143733954146,
+                "returns": 4,
+                "windowStart": "2026-06-15"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 0.018321143733954146,
+                "percent": 1.8321143733954146
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": 1,
+              "valueSelected": true,
+              "lowVolRank": 1,
+              "lowVolSelected": true,
+              "agreement": "both"
+            }
+          ]
+        },
+        "characteristicsSource": {
+          "sourceId": "synthetic-chars-v1",
+          "asOf": "2026-06-30"
+        },
+        "priceGate": {
+          "maxPriceAgeDays": 5,
+          "removed": [
+            "W"
+          ],
+          "retained": 3
+        },
+        "screens": {
+          "value": {
+            "status": "ranked",
+            "eligible": 2,
+            "selected": 1,
+            "excluded": 2,
+            "exclusionReasons": {
+              "nonpositive_book_equity": 1,
+              "stale_price": 1
+            }
+          },
+          "lowVolatility": {
+            "status": "ranked",
+            "eligible": 3,
+            "selected": 2,
+            "excluded": 1,
+            "exclusionReasons": {
+              "stale_price": 1
+            }
+          },
+          "intersection": {
+            "comparable": 2,
+            "selected": []
+          }
+        },
+        "securities": [
+          {
+            "id": "X",
+            "latestCloseDate": "2026-06-30",
+            "priceAgeDays": 0,
+            "priceStatus": "fresh",
+            "inAnalysis": true,
+            "valueRank": 1,
+            "valueSelected": true,
+            "lowVolRank": 3,
+            "lowVolSelected": false,
+            "agreement": "value_only"
+          },
+          {
+            "id": "Y",
+            "latestCloseDate": "2026-06-30",
+            "priceAgeDays": 0,
+            "priceStatus": "fresh",
+            "inAnalysis": true,
+            "valueRank": 2,
+            "valueSelected": false,
+            "lowVolRank": 1,
+            "lowVolSelected": true,
+            "agreement": "low_vol_only"
+          },
+          {
+            "id": "Z",
+            "latestCloseDate": "2026-06-30",
+            "priceAgeDays": 0,
+            "priceStatus": "fresh",
+            "inAnalysis": true,
+            "valueRank": null,
+            "valueSelected": false,
+            "lowVolRank": 2,
+            "lowVolSelected": true,
+            "agreement": "not_comparable"
+          },
+          {
+            "id": "W",
+            "latestCloseDate": "2026-06-19",
+            "priceAgeDays": 11,
+            "priceStatus": "stale_price",
+            "inAnalysis": false,
+            "valueRank": null,
+            "valueSelected": false,
+            "lowVolRank": null,
+            "lowVolSelected": false,
+            "agreement": "removed_stale_price"
+          }
+        ],
+        "exposures": {
+          "value": {
+            "selectedCount": 1,
+            "universeCount": 2,
+            "status": "computed",
+            "sector": {
+              "status": "computed",
+              "selectionShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "tech": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "universeShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "tech": {
+                  "numerator": "1",
+                  "denominator": "2"
+                }
+              },
+              "activeShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "tech": {
+                  "numerator": "-1",
+                  "denominator": "2"
+                }
+              },
+              "sectorActiveShare": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            },
+            "logMarketCap": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "21",
+                "denominator": "1"
+              },
+              "universeMean": {
+                "numerator": "41",
+                "denominator": "2"
+              },
+              "difference": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            },
+            "beta": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "6",
+                "denominator": "5"
+              },
+              "universeMean": {
+                "numerator": "9",
+                "denominator": "10"
+              },
+              "difference": {
+                "numerator": "3",
+                "denominator": "10"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            }
+          },
+          "lowVolatility": {
+            "selectedCount": 2,
+            "universeCount": 3,
+            "status": "computed",
+            "sector": {
+              "status": "computed",
+              "selectionShares": {
+                "fin": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "tech": {
+                  "numerator": "1",
+                  "denominator": "1"
+                }
+              },
+              "universeShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "3"
+                },
+                "tech": {
+                  "numerator": "2",
+                  "denominator": "3"
+                }
+              },
+              "activeShares": {
+                "fin": {
+                  "numerator": "-1",
+                  "denominator": "3"
+                },
+                "tech": {
+                  "numerator": "1",
+                  "denominator": "3"
+                }
+              },
+              "sectorActiveShare": {
+                "numerator": "1",
+                "denominator": "3"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            },
+            "logMarketCap": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "universeMean": {
+                "numerator": "41",
+                "denominator": "2"
+              },
+              "difference": {
+                "numerator": "-1",
+                "denominator": "2"
+              },
+              "missing": {
+                "selection": 1,
+                "universe": 1
+              }
+            },
+            "beta": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "4",
+                "denominator": "5"
+              },
+              "universeMean": {
+                "numerator": "14",
+                "denominator": "15"
+              },
+              "difference": {
+                "numerator": "-2",
+                "denominator": "15"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            }
+          },
+          "intersection": {
+            "selectedCount": 0,
+            "universeCount": 2,
+            "status": "unavailable_empty_selection",
+            "sector": null,
+            "logMarketCap": null,
+            "beta": null
+          }
+        },
+        "lookbackSensitivity": [
+          {
+            "variant": {
+              "lookbackReturns": 2,
+              "annualisationPeriods": 252,
+              "returnFrequency": "daily"
+            },
+            "variantConfigurationSha256": "58d381ddb7c380b7491752a21dcdfe0cc9d834af76e88e93dd76322185f28978",
+            "lowVolatility": {
+              "eligible": 3,
+              "commonEligible": 3,
+              "selected": [
+                "X",
+                "Y"
+              ],
+              "spearman": {
+                "numerator": "-1",
+                "denominator": "2"
+              },
+              "spearmanStatus": "computed",
+              "overlap": {
+                "numerator": "1",
+                "denominator": "3"
+              },
+              "overlapStatus": "computed",
+              "entering": [
+                "X"
+              ],
+              "leaving": [
+                "Z"
+              ]
+            },
+            "intersection": {
+              "selected": [
+                "X"
+              ],
+              "overlap": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "overlapStatus": "computed",
+              "entering": [
+                "X"
+              ],
+              "leaving": []
+            }
+          }
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "weekly_variant_nothing_eligible",
+      "input": {
+        "screen": {
+          "asOf": "2026-06-30",
+          "currency": "USD",
+          "priceBasis": "as_traded",
+          "maxFilingAgeDays": 200,
+          "returnFrequency": "daily",
+          "annualisationPeriods": 252,
+          "lookbackReturns": 4,
+          "volatilitySource": "realised",
+          "impliedVolatility": {
+            "targetTenorDays": 30,
+            "tenorToleranceDays": 2,
+            "maxQuoteAgeDays": 1
+          },
+          "selectionFraction": "0.5",
+          "securities": [
+            {
+              "id": "X",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "30000000",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "1100"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "1002"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "1000"
+                }
+              ]
+            },
+            {
+              "id": "Y",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "10000000",
+                  "sharesOutstanding": "2000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "500"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "505"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "500"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "505"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "500"
+                }
+              ]
+            },
+            {
+              "id": "Z",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "-1",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "1020"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "1020"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "1000"
+                }
+              ]
+            },
+            {
+              "id": "W",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "50000000",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-15",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-16",
+                  "priceMinor": "1001"
+                },
+                {
+                  "date": "2026-06-17",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-18",
+                  "priceMinor": "1001"
+                },
+                {
+                  "date": "2026-06-19",
+                  "priceMinor": "1000"
+                }
+              ]
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "maxPriceAgeDays": 5,
+        "requestedAssurance": "none",
+        "lookbackVariants": [
+          {
+            "lookbackReturns": 4,
+            "annualisationPeriods": 52,
+            "returnFrequency": "weekly"
+          }
+        ],
+        "characteristics": {
+          "sourceId": "synthetic-chars-v1",
+          "asOf": "2026-06-30",
+          "securities": {
+            "X": {
+              "sector": "fin",
+              "logMarketCap": "21",
+              "beta": "1.2"
+            },
+            "Y": {
+              "sector": "tech",
+              "logMarketCap": "20",
+              "beta": "0.6"
+            },
+            "Z": {
+              "sector": "tech",
+              "logMarketCap": null,
+              "beta": "1.0"
+            },
+            "W": {
+              "sector": "fin",
+              "logMarketCap": "22",
+              "beta": "0.5"
+            }
+          }
+        }
+      },
+      "reference": "1-3 day gaps fail weekly spacing (5-10): no variant eligible names; overlap 0/2; both intersections empty -> null",
+      "checks": [
+        {
+          "path": "lookbackSensitivity.0.lowVolatility.spearman",
+          "expected": null
+        },
+        {
+          "path": "lookbackSensitivity.0.lowVolatility.spearmanStatus",
+          "expected": "insufficient_common_names"
+        },
+        {
+          "path": "lookbackSensitivity.0.lowVolatility.overlap",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "lookbackSensitivity.0.lowVolatility.leaving",
+          "expected": [
+            "Y",
+            "Z"
+          ]
+        },
+        {
+          "path": "lookbackSensitivity.0.intersection.overlapStatus",
+          "expected": "unavailable_empty_selections"
+        }
+      ],
+      "observed": {
+        "model": "GF-M69",
+        "modelVersion": "value-low-vol-analysis-1.0.0",
+        "configurationSha256": "0cb18f424fe578fca3da66b485f0bf9a432bfb8847db712996f9333011836c4d",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "asOf": "2026-06-30",
+        "policy": {
+          "priceGate": "stale_price if asOf - latest close date on or before asOf > maxPriceAgeDays; removed from analysis",
+          "gatedRanking": "slice-1 rank order with removed names deleted (same key and id tie-break), re-numbered 1..n",
+          "gatedSelection": "top ceil(selectionFraction*eligible after gate) per screen",
+          "intersection": "gated value selection AND gated low-vol selection; universe = eligible in both screens",
+          "exposureWeights": "equal weights within selection and within eligible universe",
+          "missingCharacteristics": "counted per characteristic and excluded from that characteristic only; never imputed",
+          "sectorShares": "count / names with known sector; sectorActiveShare = sum|selection-universe| / 2",
+          "lookbackVariants": "slice-1 screen rerun with variant fields replaced, then the same price gate",
+          "spearman": "low-vol ranks re-ranked 1..m on names eligible in base and variant; null if m < 2",
+          "overlap": "|A intersect B| / |A union B|; null if both selections are empty",
+          "maxPriceAgeDays": 5,
+          "selectionFraction": "0.5"
+        },
+        "units": {
+          "sectorShares": "exact ratio of names with known sector",
+          "logMarketCap": "caller-declared, exact mean",
+          "beta": "caller-declared, dimensionless, exact mean",
+          "spearman": "Spearman rho, exact ratio",
+          "overlap": "Jaccard ratio of selected names, exact",
+          "priceAgeDays": "calendar days before asOf"
+        },
+        "base": {
+          "model": "GF-M69",
+          "modelVersion": "value-low-vol-1.0.0",
+          "configurationSha256": "3939bf876123dbb932d8f0800d65a812fec86af48679f0e6d2fb6501fda92603",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "computed_provisional",
+          "asOf": "2026-06-30",
+          "currency": "USD",
+          "policy": {
+            "filingSelection": "latest_publishedOn_lte_asOf_never_periodEnd",
+            "filingAgeBasis": "asOf_minus_periodEnd_days",
+            "shareAdjustment": "multiply_by_splitRatio_for_effectiveDate_in_(sharesAsOf,asOf]",
+            "priceAdjustment": "as_traded_close_divided_by_splitRatio_for_effectiveDate_in_(closeDate,asOf]",
+            "bookToPrice": "bookEquityMinor/(adjustedShares*adjustedPriceMinor); nonpositive book excluded, never ranked",
+            "realisedVolatility": "sample_stdev_n_minus_1_of_log_returns_times_sqrt_annualisationPeriods",
+            "ranking": "value: highest_bookToPrice_first; lowVolatility: lowest_first; ties by id ascending",
+            "selection": "top ceil(selectionFraction*eligible) per screen",
+            "volatilitySource": "realised",
+            "returnFrequency": "daily",
+            "annualisationPeriods": 252,
+            "lookbackReturns": 4,
+            "selectionFraction": "0.5",
+            "maxFilingAgeDays": 200
+          },
+          "units": {
+            "bookToPrice": "dimensionless exact ratio",
+            "adjustedShares": "shares on asOf basis",
+            "adjustedPriceMinor": "currency minor units per asOf-basis share",
+            "marketCapMinor": "currency minor units",
+            "volatility": "annualised decimal and percent",
+            "returns": "simple period return, exact ratio",
+            "turnover": "one-way fraction of portfolio, equal weights",
+            "rankStability": "Spearman rho, exact ratio"
+          },
+          "screens": {
+            "value": {
+              "status": "ranked",
+              "eligible": 3,
+              "selected": 2,
+              "excluded": 1,
+              "exclusionReasons": {
+                "nonpositive_book_equity": 1
+              }
+            },
+            "lowVolatility": {
+              "status": "ranked",
+              "eligible": 4,
+              "selected": 2,
+              "excluded": 0,
+              "exclusionReasons": {}
+            }
+          },
+          "comparable": 3,
+          "securities": [
+            {
+              "id": "X",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "1000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-30",
+              "adjustedPriceMinor": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "30000000",
+              "bookToPrice": {
+                "numerator": "3",
+                "denominator": "100"
+              },
+              "bookToPriceDecimal": 0.03,
+              "valueStatus": "eligible",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 1.2356325349178165,
+                "percent": 123.56325349178165,
+                "returns": 4,
+                "windowStart": "2026-06-24"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 1.2356325349178165,
+                "percent": 123.56325349178165
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": 2,
+              "valueSelected": true,
+              "lowVolRank": 4,
+              "lowVolSelected": false,
+              "agreement": "value_only"
+            },
+            {
+              "id": "Y",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "2000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-30",
+              "adjustedPriceMinor": {
+                "numerator": "500",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "10000000",
+              "bookToPrice": {
+                "numerator": "1",
+                "denominator": "100"
+              },
+              "bookToPriceDecimal": 0.01,
+              "valueStatus": "eligible",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 0.18239257729798924,
+                "percent": 18.239257729798926,
+                "returns": 4,
+                "windowStart": "2026-06-24"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 0.18239257729798924,
+                "percent": 18.239257729798926
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": 3,
+              "valueSelected": false,
+              "lowVolRank": 2,
+              "lowVolSelected": true,
+              "agreement": "low_vol_only"
+            },
+            {
+              "id": "Z",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "1000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-30",
+              "adjustedPriceMinor": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "-1",
+              "bookToPrice": null,
+              "bookToPriceDecimal": null,
+              "valueStatus": "nonpositive_book_equity",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 0.3629881541749695,
+                "percent": 36.29881541749695,
+                "returns": 4,
+                "windowStart": "2026-06-24"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 0.3629881541749695,
+                "percent": 36.29881541749695
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": null,
+              "valueSelected": false,
+              "lowVolRank": 3,
+              "lowVolSelected": false,
+              "agreement": "not_comparable"
+            },
+            {
+              "id": "W",
+              "filing": {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "sharesAsOf": "2026-03-31",
+                "ageDays": 91
+              },
+              "filingsIgnoredPublishedAfterAsOf": 0,
+              "shareAdjustmentFactor": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "adjustedShares": {
+                "numerator": "1000000",
+                "denominator": "1"
+              },
+              "priceDate": "2026-06-19",
+              "adjustedPriceMinor": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "marketCapMinor": {
+                "numerator": "1000000000",
+                "denominator": "1"
+              },
+              "bookEquityMinor": "50000000",
+              "bookToPrice": {
+                "numerator": "1",
+                "denominator": "20"
+              },
+              "bookToPriceDecimal": 0.05,
+              "valueStatus": "eligible",
+              "realisedVolatility": {
+                "status": "computed",
+                "decimal": 0.018321143733954146,
+                "percent": 1.8321143733954146,
+                "returns": 4,
+                "windowStart": "2026-06-15"
+              },
+              "impliedVolatility": {
+                "status": "missing_implied_volatility",
+                "decimal": null,
+                "percent": null,
+                "observedOn": null,
+                "tenorDays": null
+              },
+              "screenVolatility": {
+                "decimal": 0.018321143733954146,
+                "percent": 1.8321143733954146
+              },
+              "lowVolStatus": "eligible",
+              "valueRank": 1,
+              "valueSelected": true,
+              "lowVolRank": 1,
+              "lowVolSelected": true,
+              "agreement": "both"
+            }
+          ]
+        },
+        "characteristicsSource": {
+          "sourceId": "synthetic-chars-v1",
+          "asOf": "2026-06-30"
+        },
+        "priceGate": {
+          "maxPriceAgeDays": 5,
+          "removed": [
+            "W"
+          ],
+          "retained": 3
+        },
+        "screens": {
+          "value": {
+            "status": "ranked",
+            "eligible": 2,
+            "selected": 1,
+            "excluded": 2,
+            "exclusionReasons": {
+              "nonpositive_book_equity": 1,
+              "stale_price": 1
+            }
+          },
+          "lowVolatility": {
+            "status": "ranked",
+            "eligible": 3,
+            "selected": 2,
+            "excluded": 1,
+            "exclusionReasons": {
+              "stale_price": 1
+            }
+          },
+          "intersection": {
+            "comparable": 2,
+            "selected": []
+          }
+        },
+        "securities": [
+          {
+            "id": "X",
+            "latestCloseDate": "2026-06-30",
+            "priceAgeDays": 0,
+            "priceStatus": "fresh",
+            "inAnalysis": true,
+            "valueRank": 1,
+            "valueSelected": true,
+            "lowVolRank": 3,
+            "lowVolSelected": false,
+            "agreement": "value_only"
+          },
+          {
+            "id": "Y",
+            "latestCloseDate": "2026-06-30",
+            "priceAgeDays": 0,
+            "priceStatus": "fresh",
+            "inAnalysis": true,
+            "valueRank": 2,
+            "valueSelected": false,
+            "lowVolRank": 1,
+            "lowVolSelected": true,
+            "agreement": "low_vol_only"
+          },
+          {
+            "id": "Z",
+            "latestCloseDate": "2026-06-30",
+            "priceAgeDays": 0,
+            "priceStatus": "fresh",
+            "inAnalysis": true,
+            "valueRank": null,
+            "valueSelected": false,
+            "lowVolRank": 2,
+            "lowVolSelected": true,
+            "agreement": "not_comparable"
+          },
+          {
+            "id": "W",
+            "latestCloseDate": "2026-06-19",
+            "priceAgeDays": 11,
+            "priceStatus": "stale_price",
+            "inAnalysis": false,
+            "valueRank": null,
+            "valueSelected": false,
+            "lowVolRank": null,
+            "lowVolSelected": false,
+            "agreement": "removed_stale_price"
+          }
+        ],
+        "exposures": {
+          "value": {
+            "selectedCount": 1,
+            "universeCount": 2,
+            "status": "computed",
+            "sector": {
+              "status": "computed",
+              "selectionShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "tech": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "universeShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "tech": {
+                  "numerator": "1",
+                  "denominator": "2"
+                }
+              },
+              "activeShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "tech": {
+                  "numerator": "-1",
+                  "denominator": "2"
+                }
+              },
+              "sectorActiveShare": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            },
+            "logMarketCap": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "21",
+                "denominator": "1"
+              },
+              "universeMean": {
+                "numerator": "41",
+                "denominator": "2"
+              },
+              "difference": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            },
+            "beta": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "6",
+                "denominator": "5"
+              },
+              "universeMean": {
+                "numerator": "9",
+                "denominator": "10"
+              },
+              "difference": {
+                "numerator": "3",
+                "denominator": "10"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            }
+          },
+          "lowVolatility": {
+            "selectedCount": 2,
+            "universeCount": 3,
+            "status": "computed",
+            "sector": {
+              "status": "computed",
+              "selectionShares": {
+                "fin": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "tech": {
+                  "numerator": "1",
+                  "denominator": "1"
+                }
+              },
+              "universeShares": {
+                "fin": {
+                  "numerator": "1",
+                  "denominator": "3"
+                },
+                "tech": {
+                  "numerator": "2",
+                  "denominator": "3"
+                }
+              },
+              "activeShares": {
+                "fin": {
+                  "numerator": "-1",
+                  "denominator": "3"
+                },
+                "tech": {
+                  "numerator": "1",
+                  "denominator": "3"
+                }
+              },
+              "sectorActiveShare": {
+                "numerator": "1",
+                "denominator": "3"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            },
+            "logMarketCap": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "universeMean": {
+                "numerator": "41",
+                "denominator": "2"
+              },
+              "difference": {
+                "numerator": "-1",
+                "denominator": "2"
+              },
+              "missing": {
+                "selection": 1,
+                "universe": 1
+              }
+            },
+            "beta": {
+              "status": "computed",
+              "selectionMean": {
+                "numerator": "4",
+                "denominator": "5"
+              },
+              "universeMean": {
+                "numerator": "14",
+                "denominator": "15"
+              },
+              "difference": {
+                "numerator": "-2",
+                "denominator": "15"
+              },
+              "missing": {
+                "selection": 0,
+                "universe": 0
+              }
+            }
+          },
+          "intersection": {
+            "selectedCount": 0,
+            "universeCount": 2,
+            "status": "unavailable_empty_selection",
+            "sector": null,
+            "logMarketCap": null,
+            "beta": null
+          }
+        },
+        "lookbackSensitivity": [
+          {
+            "variant": {
+              "lookbackReturns": 4,
+              "annualisationPeriods": 52,
+              "returnFrequency": "weekly"
+            },
+            "variantConfigurationSha256": "37321615ad2e2b141b28619b1fbcda814cd65cd108c0968eb322bb5c37e495c1",
+            "lowVolatility": {
+              "eligible": 0,
+              "commonEligible": 0,
+              "selected": [],
+              "spearman": null,
+              "spearmanStatus": "insufficient_common_names",
+              "overlap": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "overlapStatus": "computed",
+              "entering": [],
+              "leaving": [
+                "Y",
+                "Z"
+              ]
+            },
+            "intersection": {
+              "selected": [],
+              "overlap": null,
+              "overlapStatus": "unavailable_empty_selections",
+              "entering": [],
+              "leaving": []
+            }
+          }
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "characteristics_after_screen_as_of",
+      "input": {
+        "screen": {
+          "asOf": "2026-06-30",
+          "currency": "USD",
+          "priceBasis": "as_traded",
+          "maxFilingAgeDays": 200,
+          "returnFrequency": "daily",
+          "annualisationPeriods": 252,
+          "lookbackReturns": 4,
+          "volatilitySource": "realised",
+          "impliedVolatility": {
+            "targetTenorDays": 30,
+            "tenorToleranceDays": 2,
+            "maxQuoteAgeDays": 1
+          },
+          "selectionFraction": "0.5",
+          "securities": [
+            {
+              "id": "X",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "30000000",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "1100"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "1002"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "1000"
+                }
+              ]
+            },
+            {
+              "id": "Y",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "10000000",
+                  "sharesOutstanding": "2000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "500"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "505"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "500"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "505"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "500"
+                }
+              ]
+            },
+            {
+              "id": "Z",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "-1",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "1020"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "1020"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "1000"
+                }
+              ]
+            },
+            {
+              "id": "W",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "50000000",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-15",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-16",
+                  "priceMinor": "1001"
+                },
+                {
+                  "date": "2026-06-17",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-18",
+                  "priceMinor": "1001"
+                },
+                {
+                  "date": "2026-06-19",
+                  "priceMinor": "1000"
+                }
+              ]
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "maxPriceAgeDays": 5,
+        "requestedAssurance": "none",
+        "lookbackVariants": [],
+        "characteristics": {
+          "sourceId": "synthetic-chars-v1",
+          "asOf": "2026-07-01",
+          "securities": {
+            "X": {
+              "sector": "fin",
+              "logMarketCap": "21",
+              "beta": "1.2"
+            },
+            "Y": {
+              "sector": "tech",
+              "logMarketCap": "20",
+              "beta": "0.6"
+            },
+            "Z": {
+              "sector": "tech",
+              "logMarketCap": null,
+              "beta": "1.0"
+            },
+            "W": {
+              "sector": "fin",
+              "logMarketCap": "22",
+              "beta": "0.5"
+            }
+          }
+        }
+      },
+      "reference": "characteristics dated 07-01 are not known at screen asOf 06-30",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "LOOK_AHEAD"
+        },
+        {
+          "path": "field",
+          "expected": "characteristics.asOf"
+        }
+      ],
+      "observed": {
+        "errorCode": "LOOK_AHEAD",
+        "field": "characteristics.asOf"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof_required_blocked",
+      "input": {
+        "screen": {
+          "asOf": "2026-06-30",
+          "currency": "USD",
+          "priceBasis": "as_traded",
+          "maxFilingAgeDays": 200,
+          "returnFrequency": "daily",
+          "annualisationPeriods": 252,
+          "lookbackReturns": 4,
+          "volatilitySource": "realised",
+          "impliedVolatility": {
+            "targetTenorDays": 30,
+            "tenorToleranceDays": 2,
+            "maxQuoteAgeDays": 1
+          },
+          "selectionFraction": "0.5",
+          "securities": [
+            {
+              "id": "X",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "30000000",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "1100"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "1002"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "1000"
+                }
+              ]
+            },
+            {
+              "id": "Y",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "10000000",
+                  "sharesOutstanding": "2000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "500"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "505"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "500"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "505"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "500"
+                }
+              ]
+            },
+            {
+              "id": "Z",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "-1",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-24",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-25",
+                  "priceMinor": "1020"
+                },
+                {
+                  "date": "2026-06-26",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-29",
+                  "priceMinor": "1020"
+                },
+                {
+                  "date": "2026-06-30",
+                  "priceMinor": "1000"
+                }
+              ]
+            },
+            {
+              "id": "W",
+              "currency": "USD",
+              "corporateActions": [],
+              "impliedVolatility": null,
+              "filings": [
+                {
+                  "publishedOn": "2026-05-10",
+                  "periodEnd": "2026-03-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "50000000",
+                  "sharesOutstanding": "1000000",
+                  "sharesAsOf": "2026-03-31"
+                }
+              ],
+              "closes": [
+                {
+                  "date": "2026-06-15",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-16",
+                  "priceMinor": "1001"
+                },
+                {
+                  "date": "2026-06-17",
+                  "priceMinor": "1000"
+                },
+                {
+                  "date": "2026-06-18",
+                  "priceMinor": "1001"
+                },
+                {
+                  "date": "2026-06-19",
+                  "priceMinor": "1000"
+                }
+              ]
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "maxPriceAgeDays": 5,
+        "requestedAssurance": "proof_required",
+        "lookbackVariants": [],
+        "characteristics": {
+          "sourceId": "synthetic-chars-v1",
+          "asOf": "2026-06-30",
+          "securities": {
+            "X": {
+              "sector": "fin",
+              "logMarketCap": "21",
+              "beta": "1.2"
+            },
+            "Y": {
+              "sector": "tech",
+              "logMarketCap": "20",
+              "beta": "0.6"
+            },
+            "Z": {
+              "sector": "tech",
+              "logMarketCap": null,
+              "beta": "1.0"
+            },
+            "W": {
+              "sector": "fin",
+              "logMarketCap": "22",
+              "beta": "0.5"
+            }
+          }
+        }
+      },
+      "reference": "complete-workload proof is unsupported",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        },
+        {
+          "path": "experimentStatus",
+          "expected": "not_run"
+        }
+      ],
+      "observed": {
+        "model": "GF-M69",
+        "modelVersion": "value-low-vol-analysis-1.0.0",
+        "configurationSha256": "7b52e38de4656a9059ad43fdf0b71bd53cf3db45a9d77ed767e07b5cfc175f32",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

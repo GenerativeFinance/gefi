@@ -1,0 +1,1846 @@
+{
+  "profile": "risk-parity-realised-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "e87542b9ec35487c55bc8122c2f062f7124738ef",
+  "sourceTreeSha256": "22d4787c97a3f56239c177050d987b675b6d54ba9edbf72c4dd3d3c19b7b12cb",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "8537629b4b17ac6d69ae4bf70e4c6b10dd5a637fde6f1e244665cbe3a3f62724",
+  "moduleSha256": "9cf8f86d910e32aa99a71cc5f73542b225728ef5180e314dad0e97e32f7f9182",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_risk_parity_realised.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 9,
+  "logSha256": "fc352ab7bdf4cd4c4c7445a38d20b8f76964b25a85929057125f4680c708a2c5",
+  "cases": [
+    {
+      "id": "equal-weight-variance-drawdown",
+      "input": {
+        "allocation": {
+          "market": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "asOfDate": "2026-01-01",
+            "period": {
+              "start": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "returnType": "simple"
+            },
+            "covarianceAsOfDate": "2025-12-31",
+            "covariancePeriod": {
+              "start": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "returnType": "simple"
+            },
+            "returnUnit": "decimal_return",
+            "covarianceUnit": "decimal_return_squared",
+            "assetIds": [
+              "a",
+              "b"
+            ],
+            "assetCurrencies": [
+              "USD",
+              "USD"
+            ],
+            "expectedReturns": [
+              "0.1",
+              "0.2"
+            ],
+            "covarianceAssetIds": [
+              "a",
+              "b"
+            ],
+            "covariance": [
+              [
+                "0.04",
+                "0"
+              ],
+              [
+                "0",
+                "0.09"
+              ]
+            ],
+            "expectedReturnsSourceId": "supplied-mu-v1",
+            "covarianceSourceId": "supplied-cov-v1",
+            "ridge": "0"
+          },
+          "capitalMinor": "10000",
+          "riskBudgets": [
+            "0.5",
+            "0.5"
+          ],
+          "limits": {
+            "lower": [
+              "0",
+              "0"
+            ],
+            "upper": [
+              "1",
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": null,
+            "maxTurnover": null
+          },
+          "targetVolatility": null,
+          "maxLeverage": "2",
+          "solver": {
+            "maxIterations": 10000,
+            "tolerance": "0.00000000001"
+          },
+          "requestedAssurance": "none"
+        },
+        "realisedReturns": {
+          "sourceId": "synthetic-returns-v1",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "dates": [
+            "2026-01-31",
+            "2026-02-28",
+            "2026-03-31"
+          ],
+          "returns": [
+            [
+              "0.1",
+              "0.1"
+            ],
+            [
+              "-0.3",
+              "-0.1"
+            ],
+            [
+              "0.1",
+              "0.1"
+            ]
+          ],
+          "returnUnit": "decimal_simple_return_per_covariance_period"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "p=.1,-.2,.1; mean 0; var (.01+.04+.01)/2=.03; wealth 1.1,.88,.968 so drawdown .2; predicted .25*.04+.25*.09=.0325=13/400.",
+      "checks": [
+        {
+          "path": "baselines.equalWeight.realisedVariance",
+          "expected": {
+            "numerator": "3",
+            "denominator": "100"
+          }
+        },
+        {
+          "path": "baselines.equalWeight.maxDrawdown",
+          "expected": {
+            "numerator": "1",
+            "denominator": "5"
+          }
+        },
+        {
+          "path": "baselines.equalWeight.predictedVariance",
+          "expected": {
+            "numerator": "13",
+            "denominator": "400"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M70",
+        "modelVersion": "risk-parity-realised-1.0.0",
+        "configurationSha256": "c8f752fb0f1e73388f512256692f2f50f0043547b3f20e8539ddcec026679de3",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "baseModelVersion": "risk-parity-1.0.1",
+        "baseConfigurationSha256": "7fe5dc4d3fe1e7ee4743d407024a75bf5e6d955b14756bf8a11ec05dc088651b",
+        "baseComputationStatus": "computed_provisional",
+        "computationStatus": "computed_provisional",
+        "weightPolicy": "constant_weights_each_return_period_rebalancing_costs_not_charged",
+        "covarianceForPrediction": "original_before_ridge",
+        "returnsSourceId": "synthetic-returns-v1",
+        "evaluationDates": [
+          "2026-01-31",
+          "2026-02-28",
+          "2026-03-31"
+        ],
+        "units": {
+          "returns": "decimal simple return per covariance period",
+          "variance": "period return squared",
+          "volatility": "period return standard deviation (not annualised)",
+          "maxDrawdown": "fraction of running peak wealth",
+          "realisedRiskShares": "share of sample variance (may be negative)"
+        },
+        "proposal": {
+          "weights": [
+            {
+              "assetId": "a",
+              "weight": {
+                "numerator": "35355339059327378",
+                "denominator": "58925565098878963"
+              }
+            },
+            {
+              "assetId": "b",
+              "weight": {
+                "numerator": "23570226039551585",
+                "denominator": "58925565098878963"
+              }
+            }
+          ],
+          "periods": 3,
+          "portfolioReturns": [
+            {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            {
+              "numerator": "-129636243217533719",
+              "denominator": "589255650988789630"
+            },
+            {
+              "numerator": "1",
+              "denominator": "10"
+            }
+          ],
+          "cumulativeReturn": {
+            "numerator": "-3311616758556997769",
+            "denominator": "58925565098878963000"
+          },
+          "maxDrawdown": {
+            "numerator": "129636243217533719",
+            "denominator": "589255650988789630"
+          },
+          "predictedVariance": {
+            "numerator": "10000000000000000865474818005529561",
+            "denominator": "347222222222222253255523932395536900"
+          },
+          "predictedVolatility": 0.16970562748477142,
+          "status": "computed",
+          "meanReturn": {
+            "numerator": "-3928371006591931",
+            "denominator": "589255650988789630"
+          },
+          "realisedVariance": {
+            "numerator": "2962962962962963240351258110869427",
+            "denominator": "86805555555555563313880983098884225"
+          },
+          "realisedVolatility": 0.18475208614068026,
+          "realisedToPredictedVolatility": 1.0886621079036347,
+          "realisedVarianceContributions": [
+            {
+              "numerator": "2222222222222222438120185596335932",
+              "denominator": "86805555555555563313880983098884225"
+            },
+            {
+              "numerator": "148148148148148160446214502906699",
+              "denominator": "17361111111111112662776196619776845"
+            }
+          ],
+          "realisedRiskShares": [
+            {
+              "numerator": "70710678118654756",
+              "denominator": "94280904158206341"
+            },
+            {
+              "numerator": "23570226039551585",
+              "denominator": "94280904158206341"
+            }
+          ],
+          "contributionIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "baselines": {
+          "equalWeight": {
+            "weights": [
+              {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            ],
+            "periods": 3,
+            "portfolioReturns": [
+              {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              {
+                "numerator": "-1",
+                "denominator": "5"
+              },
+              {
+                "numerator": "1",
+                "denominator": "10"
+              }
+            ],
+            "cumulativeReturn": {
+              "numerator": "-4",
+              "denominator": "125"
+            },
+            "maxDrawdown": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "predictedVariance": {
+              "numerator": "13",
+              "denominator": "400"
+            },
+            "predictedVolatility": 0.18027756377319948,
+            "status": "computed",
+            "meanReturn": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "realisedVariance": {
+              "numerator": "3",
+              "denominator": "100"
+            },
+            "realisedVolatility": 0.17320508075688773,
+            "realisedToPredictedVolatility": 0.9607689228305227,
+            "realisedVarianceContributions": [
+              {
+                "numerator": "1",
+                "denominator": "50"
+              },
+              {
+                "numerator": "1",
+                "denominator": "100"
+              }
+            ],
+            "realisedRiskShares": [
+              {
+                "numerator": "2",
+                "denominator": "3"
+              },
+              {
+                "numerator": "1",
+                "denominator": "3"
+              }
+            ],
+            "contributionIdentityResidual": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "constrainedMinimumVariance": {
+            "status": "optimal",
+            "evaluation": {
+              "periods": 3,
+              "portfolioReturns": [
+                {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                {
+                  "numerator": "-31",
+                  "denominator": "130"
+                },
+                {
+                  "numerator": "1",
+                  "denominator": "10"
+                }
+              ],
+              "cumulativeReturn": {
+                "numerator": "-1021",
+                "denominator": "13000"
+              },
+              "maxDrawdown": {
+                "numerator": "31",
+                "denominator": "130"
+              },
+              "predictedVariance": {
+                "numerator": "9",
+                "denominator": "325"
+              },
+              "predictedVolatility": 0.16641005886756874,
+              "status": "computed",
+              "meanReturn": {
+                "numerator": "-1",
+                "denominator": "78"
+              },
+              "realisedVariance": {
+                "numerator": "484",
+                "denominator": "12675"
+              },
+              "realisedVolatility": 0.1954108603411041,
+              "realisedToPredictedVolatility": 1.1742731279039724,
+              "realisedVarianceContributions": [
+                {
+                  "numerator": "132",
+                  "denominator": "4225"
+                },
+                {
+                  "numerator": "88",
+                  "denominator": "12675"
+                }
+              ],
+              "realisedRiskShares": [
+                {
+                  "numerator": "9",
+                  "denominator": "11"
+                },
+                {
+                  "numerator": "2",
+                  "denominator": "11"
+                }
+              ],
+              "contributionIdentityResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          }
+        },
+        "limitations": [
+          "Gross weights are evaluated without financing or rebalancing costs (see risk-parity-costs-1.0.0)",
+          "Synthetic or caller-supplied returns; no permitted-data study or superiority claim"
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "equal-weight-risk-shares",
+      "input": {
+        "allocation": {
+          "market": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "asOfDate": "2026-01-01",
+            "period": {
+              "start": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "returnType": "simple"
+            },
+            "covarianceAsOfDate": "2025-12-31",
+            "covariancePeriod": {
+              "start": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "returnType": "simple"
+            },
+            "returnUnit": "decimal_return",
+            "covarianceUnit": "decimal_return_squared",
+            "assetIds": [
+              "a",
+              "b"
+            ],
+            "assetCurrencies": [
+              "USD",
+              "USD"
+            ],
+            "expectedReturns": [
+              "0.1",
+              "0.2"
+            ],
+            "covarianceAssetIds": [
+              "a",
+              "b"
+            ],
+            "covariance": [
+              [
+                "0.04",
+                "0"
+              ],
+              [
+                "0",
+                "0.09"
+              ]
+            ],
+            "expectedReturnsSourceId": "supplied-mu-v1",
+            "covarianceSourceId": "supplied-cov-v1",
+            "ridge": "0"
+          },
+          "capitalMinor": "10000",
+          "riskBudgets": [
+            "0.5",
+            "0.5"
+          ],
+          "limits": {
+            "lower": [
+              "0",
+              "0"
+            ],
+            "upper": [
+              "1",
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": null,
+            "maxTurnover": null
+          },
+          "targetVolatility": null,
+          "maxLeverage": "2",
+          "solver": {
+            "maxIterations": 10000,
+            "tolerance": "0.00000000001"
+          },
+          "requestedAssurance": "none"
+        },
+        "realisedReturns": {
+          "sourceId": "synthetic-returns-v1",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "dates": [
+            "2026-01-31",
+            "2026-02-28",
+            "2026-03-31"
+          ],
+          "returns": [
+            [
+              "0.1",
+              "0.1"
+            ],
+            [
+              "-0.3",
+              "-0.1"
+            ],
+            [
+              "0.1",
+              "0.1"
+            ]
+          ],
+          "returnUnit": "decimal_simple_return_per_covariance_period"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "cov(a,p)=.04, cov(b,p)=.02; contributions .02/.01 of var .03; shares 2/3, 1/3.",
+      "checks": [
+        {
+          "path": "baselines.equalWeight.realisedRiskShares.0",
+          "expected": {
+            "numerator": "2",
+            "denominator": "3"
+          }
+        },
+        {
+          "path": "baselines.equalWeight.contributionIdentityResidual",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M70",
+        "modelVersion": "risk-parity-realised-1.0.0",
+        "configurationSha256": "c8f752fb0f1e73388f512256692f2f50f0043547b3f20e8539ddcec026679de3",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "baseModelVersion": "risk-parity-1.0.1",
+        "baseConfigurationSha256": "7fe5dc4d3fe1e7ee4743d407024a75bf5e6d955b14756bf8a11ec05dc088651b",
+        "baseComputationStatus": "computed_provisional",
+        "computationStatus": "computed_provisional",
+        "weightPolicy": "constant_weights_each_return_period_rebalancing_costs_not_charged",
+        "covarianceForPrediction": "original_before_ridge",
+        "returnsSourceId": "synthetic-returns-v1",
+        "evaluationDates": [
+          "2026-01-31",
+          "2026-02-28",
+          "2026-03-31"
+        ],
+        "units": {
+          "returns": "decimal simple return per covariance period",
+          "variance": "period return squared",
+          "volatility": "period return standard deviation (not annualised)",
+          "maxDrawdown": "fraction of running peak wealth",
+          "realisedRiskShares": "share of sample variance (may be negative)"
+        },
+        "proposal": {
+          "weights": [
+            {
+              "assetId": "a",
+              "weight": {
+                "numerator": "35355339059327378",
+                "denominator": "58925565098878963"
+              }
+            },
+            {
+              "assetId": "b",
+              "weight": {
+                "numerator": "23570226039551585",
+                "denominator": "58925565098878963"
+              }
+            }
+          ],
+          "periods": 3,
+          "portfolioReturns": [
+            {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            {
+              "numerator": "-129636243217533719",
+              "denominator": "589255650988789630"
+            },
+            {
+              "numerator": "1",
+              "denominator": "10"
+            }
+          ],
+          "cumulativeReturn": {
+            "numerator": "-3311616758556997769",
+            "denominator": "58925565098878963000"
+          },
+          "maxDrawdown": {
+            "numerator": "129636243217533719",
+            "denominator": "589255650988789630"
+          },
+          "predictedVariance": {
+            "numerator": "10000000000000000865474818005529561",
+            "denominator": "347222222222222253255523932395536900"
+          },
+          "predictedVolatility": 0.16970562748477142,
+          "status": "computed",
+          "meanReturn": {
+            "numerator": "-3928371006591931",
+            "denominator": "589255650988789630"
+          },
+          "realisedVariance": {
+            "numerator": "2962962962962963240351258110869427",
+            "denominator": "86805555555555563313880983098884225"
+          },
+          "realisedVolatility": 0.18475208614068026,
+          "realisedToPredictedVolatility": 1.0886621079036347,
+          "realisedVarianceContributions": [
+            {
+              "numerator": "2222222222222222438120185596335932",
+              "denominator": "86805555555555563313880983098884225"
+            },
+            {
+              "numerator": "148148148148148160446214502906699",
+              "denominator": "17361111111111112662776196619776845"
+            }
+          ],
+          "realisedRiskShares": [
+            {
+              "numerator": "70710678118654756",
+              "denominator": "94280904158206341"
+            },
+            {
+              "numerator": "23570226039551585",
+              "denominator": "94280904158206341"
+            }
+          ],
+          "contributionIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "baselines": {
+          "equalWeight": {
+            "weights": [
+              {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            ],
+            "periods": 3,
+            "portfolioReturns": [
+              {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              {
+                "numerator": "-1",
+                "denominator": "5"
+              },
+              {
+                "numerator": "1",
+                "denominator": "10"
+              }
+            ],
+            "cumulativeReturn": {
+              "numerator": "-4",
+              "denominator": "125"
+            },
+            "maxDrawdown": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "predictedVariance": {
+              "numerator": "13",
+              "denominator": "400"
+            },
+            "predictedVolatility": 0.18027756377319948,
+            "status": "computed",
+            "meanReturn": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "realisedVariance": {
+              "numerator": "3",
+              "denominator": "100"
+            },
+            "realisedVolatility": 0.17320508075688773,
+            "realisedToPredictedVolatility": 0.9607689228305227,
+            "realisedVarianceContributions": [
+              {
+                "numerator": "1",
+                "denominator": "50"
+              },
+              {
+                "numerator": "1",
+                "denominator": "100"
+              }
+            ],
+            "realisedRiskShares": [
+              {
+                "numerator": "2",
+                "denominator": "3"
+              },
+              {
+                "numerator": "1",
+                "denominator": "3"
+              }
+            ],
+            "contributionIdentityResidual": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "constrainedMinimumVariance": {
+            "status": "optimal",
+            "evaluation": {
+              "periods": 3,
+              "portfolioReturns": [
+                {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                {
+                  "numerator": "-31",
+                  "denominator": "130"
+                },
+                {
+                  "numerator": "1",
+                  "denominator": "10"
+                }
+              ],
+              "cumulativeReturn": {
+                "numerator": "-1021",
+                "denominator": "13000"
+              },
+              "maxDrawdown": {
+                "numerator": "31",
+                "denominator": "130"
+              },
+              "predictedVariance": {
+                "numerator": "9",
+                "denominator": "325"
+              },
+              "predictedVolatility": 0.16641005886756874,
+              "status": "computed",
+              "meanReturn": {
+                "numerator": "-1",
+                "denominator": "78"
+              },
+              "realisedVariance": {
+                "numerator": "484",
+                "denominator": "12675"
+              },
+              "realisedVolatility": 0.1954108603411041,
+              "realisedToPredictedVolatility": 1.1742731279039724,
+              "realisedVarianceContributions": [
+                {
+                  "numerator": "132",
+                  "denominator": "4225"
+                },
+                {
+                  "numerator": "88",
+                  "denominator": "12675"
+                }
+              ],
+              "realisedRiskShares": [
+                {
+                  "numerator": "9",
+                  "denominator": "11"
+                },
+                {
+                  "numerator": "2",
+                  "denominator": "11"
+                }
+              ],
+              "contributionIdentityResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          }
+        },
+        "limitations": [
+          "Gross weights are evaluated without financing or rebalancing costs (see risk-parity-costs-1.0.0)",
+          "Synthetic or caller-supplied returns; no permitted-data study or superiority claim"
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "minimum-variance-return-path",
+      "input": {
+        "allocation": {
+          "market": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "asOfDate": "2026-01-01",
+            "period": {
+              "start": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "returnType": "simple"
+            },
+            "covarianceAsOfDate": "2025-12-31",
+            "covariancePeriod": {
+              "start": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "returnType": "simple"
+            },
+            "returnUnit": "decimal_return",
+            "covarianceUnit": "decimal_return_squared",
+            "assetIds": [
+              "a",
+              "b"
+            ],
+            "assetCurrencies": [
+              "USD",
+              "USD"
+            ],
+            "expectedReturns": [
+              "0.1",
+              "0.2"
+            ],
+            "covarianceAssetIds": [
+              "a",
+              "b"
+            ],
+            "covariance": [
+              [
+                "0.04",
+                "0"
+              ],
+              [
+                "0",
+                "0.09"
+              ]
+            ],
+            "expectedReturnsSourceId": "supplied-mu-v1",
+            "covarianceSourceId": "supplied-cov-v1",
+            "ridge": "0"
+          },
+          "capitalMinor": "10000",
+          "riskBudgets": [
+            "0.5",
+            "0.5"
+          ],
+          "limits": {
+            "lower": [
+              "0",
+              "0"
+            ],
+            "upper": [
+              "1",
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": null,
+            "maxTurnover": null
+          },
+          "targetVolatility": null,
+          "maxLeverage": "2",
+          "solver": {
+            "maxIterations": 10000,
+            "tolerance": "0.00000000001"
+          },
+          "requestedAssurance": "none"
+        },
+        "realisedReturns": {
+          "sourceId": "synthetic-returns-v1",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "dates": [
+            "2026-01-31",
+            "2026-02-28",
+            "2026-03-31"
+          ],
+          "returns": [
+            [
+              "0.1",
+              "0.1"
+            ],
+            [
+              "-0.3",
+              "-0.1"
+            ],
+            [
+              "0.1",
+              "0.1"
+            ]
+          ],
+          "returnUnit": "decimal_simple_return_per_covariance_period"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Min-variance 9/13,4/13: row 2 return 9/13*-.3+4/13*-.1=-3.1/13=-31/130.",
+      "checks": [
+        {
+          "path": "baselines.constrainedMinimumVariance.evaluation.portfolioReturns.1",
+          "expected": {
+            "numerator": "-31",
+            "denominator": "130"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M70",
+        "modelVersion": "risk-parity-realised-1.0.0",
+        "configurationSha256": "c8f752fb0f1e73388f512256692f2f50f0043547b3f20e8539ddcec026679de3",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "baseModelVersion": "risk-parity-1.0.1",
+        "baseConfigurationSha256": "7fe5dc4d3fe1e7ee4743d407024a75bf5e6d955b14756bf8a11ec05dc088651b",
+        "baseComputationStatus": "computed_provisional",
+        "computationStatus": "computed_provisional",
+        "weightPolicy": "constant_weights_each_return_period_rebalancing_costs_not_charged",
+        "covarianceForPrediction": "original_before_ridge",
+        "returnsSourceId": "synthetic-returns-v1",
+        "evaluationDates": [
+          "2026-01-31",
+          "2026-02-28",
+          "2026-03-31"
+        ],
+        "units": {
+          "returns": "decimal simple return per covariance period",
+          "variance": "period return squared",
+          "volatility": "period return standard deviation (not annualised)",
+          "maxDrawdown": "fraction of running peak wealth",
+          "realisedRiskShares": "share of sample variance (may be negative)"
+        },
+        "proposal": {
+          "weights": [
+            {
+              "assetId": "a",
+              "weight": {
+                "numerator": "35355339059327378",
+                "denominator": "58925565098878963"
+              }
+            },
+            {
+              "assetId": "b",
+              "weight": {
+                "numerator": "23570226039551585",
+                "denominator": "58925565098878963"
+              }
+            }
+          ],
+          "periods": 3,
+          "portfolioReturns": [
+            {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            {
+              "numerator": "-129636243217533719",
+              "denominator": "589255650988789630"
+            },
+            {
+              "numerator": "1",
+              "denominator": "10"
+            }
+          ],
+          "cumulativeReturn": {
+            "numerator": "-3311616758556997769",
+            "denominator": "58925565098878963000"
+          },
+          "maxDrawdown": {
+            "numerator": "129636243217533719",
+            "denominator": "589255650988789630"
+          },
+          "predictedVariance": {
+            "numerator": "10000000000000000865474818005529561",
+            "denominator": "347222222222222253255523932395536900"
+          },
+          "predictedVolatility": 0.16970562748477142,
+          "status": "computed",
+          "meanReturn": {
+            "numerator": "-3928371006591931",
+            "denominator": "589255650988789630"
+          },
+          "realisedVariance": {
+            "numerator": "2962962962962963240351258110869427",
+            "denominator": "86805555555555563313880983098884225"
+          },
+          "realisedVolatility": 0.18475208614068026,
+          "realisedToPredictedVolatility": 1.0886621079036347,
+          "realisedVarianceContributions": [
+            {
+              "numerator": "2222222222222222438120185596335932",
+              "denominator": "86805555555555563313880983098884225"
+            },
+            {
+              "numerator": "148148148148148160446214502906699",
+              "denominator": "17361111111111112662776196619776845"
+            }
+          ],
+          "realisedRiskShares": [
+            {
+              "numerator": "70710678118654756",
+              "denominator": "94280904158206341"
+            },
+            {
+              "numerator": "23570226039551585",
+              "denominator": "94280904158206341"
+            }
+          ],
+          "contributionIdentityResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "baselines": {
+          "equalWeight": {
+            "weights": [
+              {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            ],
+            "periods": 3,
+            "portfolioReturns": [
+              {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              {
+                "numerator": "-1",
+                "denominator": "5"
+              },
+              {
+                "numerator": "1",
+                "denominator": "10"
+              }
+            ],
+            "cumulativeReturn": {
+              "numerator": "-4",
+              "denominator": "125"
+            },
+            "maxDrawdown": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "predictedVariance": {
+              "numerator": "13",
+              "denominator": "400"
+            },
+            "predictedVolatility": 0.18027756377319948,
+            "status": "computed",
+            "meanReturn": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "realisedVariance": {
+              "numerator": "3",
+              "denominator": "100"
+            },
+            "realisedVolatility": 0.17320508075688773,
+            "realisedToPredictedVolatility": 0.9607689228305227,
+            "realisedVarianceContributions": [
+              {
+                "numerator": "1",
+                "denominator": "50"
+              },
+              {
+                "numerator": "1",
+                "denominator": "100"
+              }
+            ],
+            "realisedRiskShares": [
+              {
+                "numerator": "2",
+                "denominator": "3"
+              },
+              {
+                "numerator": "1",
+                "denominator": "3"
+              }
+            ],
+            "contributionIdentityResidual": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "constrainedMinimumVariance": {
+            "status": "optimal",
+            "evaluation": {
+              "periods": 3,
+              "portfolioReturns": [
+                {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                {
+                  "numerator": "-31",
+                  "denominator": "130"
+                },
+                {
+                  "numerator": "1",
+                  "denominator": "10"
+                }
+              ],
+              "cumulativeReturn": {
+                "numerator": "-1021",
+                "denominator": "13000"
+              },
+              "maxDrawdown": {
+                "numerator": "31",
+                "denominator": "130"
+              },
+              "predictedVariance": {
+                "numerator": "9",
+                "denominator": "325"
+              },
+              "predictedVolatility": 0.16641005886756874,
+              "status": "computed",
+              "meanReturn": {
+                "numerator": "-1",
+                "denominator": "78"
+              },
+              "realisedVariance": {
+                "numerator": "484",
+                "denominator": "12675"
+              },
+              "realisedVolatility": 0.1954108603411041,
+              "realisedToPredictedVolatility": 1.1742731279039724,
+              "realisedVarianceContributions": [
+                {
+                  "numerator": "132",
+                  "denominator": "4225"
+                },
+                {
+                  "numerator": "88",
+                  "denominator": "12675"
+                }
+              ],
+              "realisedRiskShares": [
+                {
+                  "numerator": "9",
+                  "denominator": "11"
+                },
+                {
+                  "numerator": "2",
+                  "denominator": "11"
+                }
+              ],
+              "contributionIdentityResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          }
+        },
+        "limitations": [
+          "Gross weights are evaluated without financing or rebalancing costs (see risk-parity-costs-1.0.0)",
+          "Synthetic or caller-supplied returns; no permitted-data study or superiority claim"
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "single-period-no-dispersion",
+      "input": {
+        "allocation": {
+          "market": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "asOfDate": "2026-01-01",
+            "period": {
+              "start": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "returnType": "simple"
+            },
+            "covarianceAsOfDate": "2025-12-31",
+            "covariancePeriod": {
+              "start": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "returnType": "simple"
+            },
+            "returnUnit": "decimal_return",
+            "covarianceUnit": "decimal_return_squared",
+            "assetIds": [
+              "a",
+              "b"
+            ],
+            "assetCurrencies": [
+              "USD",
+              "USD"
+            ],
+            "expectedReturns": [
+              "0.1",
+              "0.2"
+            ],
+            "covarianceAssetIds": [
+              "a",
+              "b"
+            ],
+            "covariance": [
+              [
+                "0.04",
+                "0"
+              ],
+              [
+                "0",
+                "0.09"
+              ]
+            ],
+            "expectedReturnsSourceId": "supplied-mu-v1",
+            "covarianceSourceId": "supplied-cov-v1",
+            "ridge": "0"
+          },
+          "capitalMinor": "10000",
+          "riskBudgets": [
+            "0.5",
+            "0.5"
+          ],
+          "limits": {
+            "lower": [
+              "0",
+              "0"
+            ],
+            "upper": [
+              "1",
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": null,
+            "maxTurnover": null
+          },
+          "targetVolatility": null,
+          "maxLeverage": "2",
+          "solver": {
+            "maxIterations": 10000,
+            "tolerance": "0.00000000001"
+          },
+          "requestedAssurance": "none"
+        },
+        "realisedReturns": {
+          "sourceId": "synthetic-returns-v1",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "dates": [
+            "2026-01-31"
+          ],
+          "returns": [
+            [
+              "0.1",
+              "0"
+            ]
+          ],
+          "returnUnit": "decimal_simple_return_per_covariance_period"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "One period: return .5*.1=.05; sample variance undefined with n-1=0.",
+      "checks": [
+        {
+          "path": "baselines.equalWeight.status",
+          "expected": "insufficient_returns_for_dispersion"
+        },
+        {
+          "path": "baselines.equalWeight.cumulativeReturn",
+          "expected": {
+            "numerator": "1",
+            "denominator": "20"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M70",
+        "modelVersion": "risk-parity-realised-1.0.0",
+        "configurationSha256": "8a6b6a2dc90111c7ee81bdbe0d188c491429c1f037d382de72609d266c409464",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "baseModelVersion": "risk-parity-1.0.1",
+        "baseConfigurationSha256": "7fe5dc4d3fe1e7ee4743d407024a75bf5e6d955b14756bf8a11ec05dc088651b",
+        "baseComputationStatus": "computed_provisional",
+        "computationStatus": "computed_provisional",
+        "weightPolicy": "constant_weights_each_return_period_rebalancing_costs_not_charged",
+        "covarianceForPrediction": "original_before_ridge",
+        "returnsSourceId": "synthetic-returns-v1",
+        "evaluationDates": [
+          "2026-01-31"
+        ],
+        "units": {
+          "returns": "decimal simple return per covariance period",
+          "variance": "period return squared",
+          "volatility": "period return standard deviation (not annualised)",
+          "maxDrawdown": "fraction of running peak wealth",
+          "realisedRiskShares": "share of sample variance (may be negative)"
+        },
+        "proposal": {
+          "weights": [
+            {
+              "assetId": "a",
+              "weight": {
+                "numerator": "35355339059327378",
+                "denominator": "58925565098878963"
+              }
+            },
+            {
+              "assetId": "b",
+              "weight": {
+                "numerator": "23570226039551585",
+                "denominator": "58925565098878963"
+              }
+            }
+          ],
+          "periods": 1,
+          "portfolioReturns": [
+            {
+              "numerator": "17677669529663689",
+              "denominator": "294627825494394815"
+            }
+          ],
+          "cumulativeReturn": {
+            "numerator": "17677669529663689",
+            "denominator": "294627825494394815"
+          },
+          "maxDrawdown": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "predictedVariance": {
+            "numerator": "10000000000000000865474818005529561",
+            "denominator": "347222222222222253255523932395536900"
+          },
+          "predictedVolatility": 0.16970562748477142,
+          "status": "insufficient_returns_for_dispersion",
+          "realisedVariance": null,
+          "realisedVolatility": null,
+          "realisedToPredictedVolatility": null,
+          "realisedRiskShares": null
+        },
+        "baselines": {
+          "equalWeight": {
+            "weights": [
+              {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            ],
+            "periods": 1,
+            "portfolioReturns": [
+              {
+                "numerator": "1",
+                "denominator": "20"
+              }
+            ],
+            "cumulativeReturn": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "maxDrawdown": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "predictedVariance": {
+              "numerator": "13",
+              "denominator": "400"
+            },
+            "predictedVolatility": 0.18027756377319948,
+            "status": "insufficient_returns_for_dispersion",
+            "realisedVariance": null,
+            "realisedVolatility": null,
+            "realisedToPredictedVolatility": null,
+            "realisedRiskShares": null
+          },
+          "constrainedMinimumVariance": {
+            "status": "optimal",
+            "evaluation": {
+              "periods": 1,
+              "portfolioReturns": [
+                {
+                  "numerator": "9",
+                  "denominator": "130"
+                }
+              ],
+              "cumulativeReturn": {
+                "numerator": "9",
+                "denominator": "130"
+              },
+              "maxDrawdown": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "predictedVariance": {
+                "numerator": "9",
+                "denominator": "325"
+              },
+              "predictedVolatility": 0.16641005886756874,
+              "status": "insufficient_returns_for_dispersion",
+              "realisedVariance": null,
+              "realisedVolatility": null,
+              "realisedToPredictedVolatility": null,
+              "realisedRiskShares": null
+            }
+          }
+        },
+        "limitations": [
+          "Gross weights are evaluated without financing or rebalancing costs (see risk-parity-costs-1.0.0)",
+          "Synthetic or caller-supplied returns; no permitted-data study or superiority claim"
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "infeasible-proposal-baselines-only",
+      "input": {
+        "allocation": {
+          "market": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "asOfDate": "2026-01-01",
+            "period": {
+              "start": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "returnType": "simple"
+            },
+            "covarianceAsOfDate": "2025-12-31",
+            "covariancePeriod": {
+              "start": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "returnType": "simple"
+            },
+            "returnUnit": "decimal_return",
+            "covarianceUnit": "decimal_return_squared",
+            "assetIds": [
+              "a",
+              "b"
+            ],
+            "assetCurrencies": [
+              "USD",
+              "USD"
+            ],
+            "expectedReturns": [
+              "0.1",
+              "0.2"
+            ],
+            "covarianceAssetIds": [
+              "a",
+              "b"
+            ],
+            "covariance": [
+              [
+                "0.04",
+                "0"
+              ],
+              [
+                "0",
+                "0.09"
+              ]
+            ],
+            "expectedReturnsSourceId": "supplied-mu-v1",
+            "covarianceSourceId": "supplied-cov-v1",
+            "ridge": "0"
+          },
+          "capitalMinor": "10000",
+          "riskBudgets": [
+            "0.5",
+            "0.5"
+          ],
+          "limits": {
+            "lower": [
+              "0",
+              "0"
+            ],
+            "upper": [
+              "0.5",
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": null,
+            "maxTurnover": null
+          },
+          "targetVolatility": null,
+          "maxLeverage": "2",
+          "solver": {
+            "maxIterations": 10000,
+            "tolerance": "0.00000000001"
+          },
+          "requestedAssurance": "none"
+        },
+        "realisedReturns": {
+          "sourceId": "synthetic-returns-v1",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "dates": [
+            "2026-01-31",
+            "2026-02-28",
+            "2026-03-31"
+          ],
+          "returns": [
+            [
+              "0.1",
+              "0.1"
+            ],
+            [
+              "-0.3",
+              "-0.1"
+            ],
+            [
+              "0.1",
+              "0.1"
+            ]
+          ],
+          "returnUnit": "decimal_simple_return_per_covariance_period"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Upper .5 on a excludes exact equal-risk weights .6/.4; baselines are still evaluated.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "proposal_not_available_baselines_only"
+        },
+        {
+          "path": "proposal",
+          "expected": null
+        }
+      ],
+      "observed": {
+        "model": "GF-M70",
+        "modelVersion": "risk-parity-realised-1.0.0",
+        "configurationSha256": "d946fcd9c6942092d606e1bc14bb9c020bba43aa477d15654b80fe8ab25e2c53",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "baseModelVersion": "risk-parity-1.0.1",
+        "baseConfigurationSha256": "7d8d5a5650f5cfe9e0cbbaf58bebe5e444fe32d9d7a1c4a96c9f3a9d4671360f",
+        "baseComputationStatus": "infeasible_exact_risk_budgets_under_limits",
+        "computationStatus": "proposal_not_available_baselines_only",
+        "weightPolicy": "constant_weights_each_return_period_rebalancing_costs_not_charged",
+        "covarianceForPrediction": "original_before_ridge",
+        "returnsSourceId": "synthetic-returns-v1",
+        "evaluationDates": [
+          "2026-01-31",
+          "2026-02-28",
+          "2026-03-31"
+        ],
+        "units": {
+          "returns": "decimal simple return per covariance period",
+          "variance": "period return squared",
+          "volatility": "period return standard deviation (not annualised)",
+          "maxDrawdown": "fraction of running peak wealth",
+          "realisedRiskShares": "share of sample variance (may be negative)"
+        },
+        "proposal": null,
+        "baselines": {
+          "equalWeight": {
+            "weights": [
+              {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            ],
+            "periods": 3,
+            "portfolioReturns": [
+              {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              {
+                "numerator": "-1",
+                "denominator": "5"
+              },
+              {
+                "numerator": "1",
+                "denominator": "10"
+              }
+            ],
+            "cumulativeReturn": {
+              "numerator": "-4",
+              "denominator": "125"
+            },
+            "maxDrawdown": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "predictedVariance": {
+              "numerator": "13",
+              "denominator": "400"
+            },
+            "predictedVolatility": 0.18027756377319948,
+            "status": "computed",
+            "meanReturn": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "realisedVariance": {
+              "numerator": "3",
+              "denominator": "100"
+            },
+            "realisedVolatility": 0.17320508075688773,
+            "realisedToPredictedVolatility": 0.9607689228305227,
+            "realisedVarianceContributions": [
+              {
+                "numerator": "1",
+                "denominator": "50"
+              },
+              {
+                "numerator": "1",
+                "denominator": "100"
+              }
+            ],
+            "realisedRiskShares": [
+              {
+                "numerator": "2",
+                "denominator": "3"
+              },
+              {
+                "numerator": "1",
+                "denominator": "3"
+              }
+            ],
+            "contributionIdentityResidual": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "constrainedMinimumVariance": {
+            "status": "optimal",
+            "evaluation": {
+              "periods": 3,
+              "portfolioReturns": [
+                {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                {
+                  "numerator": "-1",
+                  "denominator": "5"
+                },
+                {
+                  "numerator": "1",
+                  "denominator": "10"
+                }
+              ],
+              "cumulativeReturn": {
+                "numerator": "-4",
+                "denominator": "125"
+              },
+              "maxDrawdown": {
+                "numerator": "1",
+                "denominator": "5"
+              },
+              "predictedVariance": {
+                "numerator": "13",
+                "denominator": "400"
+              },
+              "predictedVolatility": 0.18027756377319948,
+              "status": "computed",
+              "meanReturn": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "realisedVariance": {
+                "numerator": "3",
+                "denominator": "100"
+              },
+              "realisedVolatility": 0.17320508075688773,
+              "realisedToPredictedVolatility": 0.9607689228305227,
+              "realisedVarianceContributions": [
+                {
+                  "numerator": "1",
+                  "denominator": "50"
+                },
+                {
+                  "numerator": "1",
+                  "denominator": "100"
+                }
+              ],
+              "realisedRiskShares": [
+                {
+                  "numerator": "2",
+                  "denominator": "3"
+                },
+                {
+                  "numerator": "1",
+                  "denominator": "3"
+                }
+              ],
+              "contributionIdentityResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          }
+        },
+        "limitations": [
+          "Gross weights are evaluated without financing or rebalancing costs (see risk-parity-costs-1.0.0)",
+          "Synthetic or caller-supplied returns; no permitted-data study or superiority claim"
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "reject-returns-at-covariance-cutoff",
+      "input": {
+        "allocation": {
+          "market": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "asOfDate": "2026-01-01",
+            "period": {
+              "start": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "returnType": "simple"
+            },
+            "covarianceAsOfDate": "2025-12-31",
+            "covariancePeriod": {
+              "start": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "returnType": "simple"
+            },
+            "returnUnit": "decimal_return",
+            "covarianceUnit": "decimal_return_squared",
+            "assetIds": [
+              "a",
+              "b"
+            ],
+            "assetCurrencies": [
+              "USD",
+              "USD"
+            ],
+            "expectedReturns": [
+              "0.1",
+              "0.2"
+            ],
+            "covarianceAssetIds": [
+              "a",
+              "b"
+            ],
+            "covariance": [
+              [
+                "0.04",
+                "0"
+              ],
+              [
+                "0",
+                "0.09"
+              ]
+            ],
+            "expectedReturnsSourceId": "supplied-mu-v1",
+            "covarianceSourceId": "supplied-cov-v1",
+            "ridge": "0"
+          },
+          "capitalMinor": "10000",
+          "riskBudgets": [
+            "0.5",
+            "0.5"
+          ],
+          "limits": {
+            "lower": [
+              "0",
+              "0"
+            ],
+            "upper": [
+              "1",
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": null,
+            "maxTurnover": null
+          },
+          "targetVolatility": null,
+          "maxLeverage": "2",
+          "solver": {
+            "maxIterations": 10000,
+            "tolerance": "0.00000000001"
+          },
+          "requestedAssurance": "none"
+        },
+        "realisedReturns": {
+          "sourceId": "synthetic-returns-v1",
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "dates": [
+            "2025-12-31",
+            "2026-02-28",
+            "2026-03-31"
+          ],
+          "returns": [
+            [
+              "0.1",
+              "0.1"
+            ],
+            [
+              "-0.3",
+              "-0.1"
+            ],
+            [
+              "0.1",
+              "0.1"
+            ]
+          ],
+          "returnUnit": "decimal_simple_return_per_covariance_period"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Covariance as of 2025-12-31; evaluation returns must be dated strictly later.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "LOOK_AHEAD"
+        }
+      ],
+      "observed": {
+        "errorCode": "LOOK_AHEAD",
+        "field": "realisedReturns.dates"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}
