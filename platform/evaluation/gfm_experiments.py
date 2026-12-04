@@ -371,6 +371,12 @@ def gf_m24(protocol, spec, run, observed):
 
 MEASURES = {'GF-M19': gf_m19, 'GF-M20': gf_m20, 'GF-M21': gf_m21, 'GF-M22': gf_m22, 'GF-M23': gf_m23, 'GF-M24': gf_m24}
 
+# Session 03 (s03) experiments, measured in gfm_s03_*.py against their own pre-registered protocols.
+from gfm_s03 import MEASURES as SESSION03_MEASURES  # noqa: E402
+if set(SESSION03_MEASURES) & set(MEASURES):
+    raise RuntimeError('Session 03 experiment ids overlap the Session 02 experiments')
+MEASURES.update(SESSION03_MEASURES)
+
 
 def evaluate(criteria, metrics):
     """Mirror of packages/schemas/src/domain/evidence.ts evaluate() for point metrics."""
