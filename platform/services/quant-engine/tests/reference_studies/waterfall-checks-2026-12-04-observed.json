@@ -1,0 +1,2866 @@
+{
+  "profile": "waterfall-checks-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "99019cc77fadd6f62a7abf4499e5f8b7aafb4366",
+  "sourceTreeSha256": "c014597b68de18ff5393f5bd9eb3769abf7b7a0356aa609e641a087438825722",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "98cb772c40ccc400b6500551d33e73b30385b8ff8167a6940075c8a8ea2886b4",
+  "moduleSha256": "8b2cacd1ca9a04504e794bc1be4e278ac13fb1af674159c515f7da95b1b8bd59",
+  "command": [
+    "/usr/local/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_waterfall_checks.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 14,
+  "logSha256": "b4cafd4144ea9f095cfbc50edf437ba5db224fafd89147938e4cd243b423deb2",
+  "cases": [
+    {
+      "id": "nonparticipating-1x-declared",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "preferred",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "exhaust",
+            "proceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "type": "preference_exhausted"
+          },
+          {
+            "id": "convert",
+            "proceedsMinor": {
+              "numerator": "200",
+              "denominator": "1"
+            },
+            "type": "conversion_decision_change"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "reference": "Pref 100 on 100/200 shares: claim met at 100 -> [99,100]; P/2>100 iff P>200 (tie keeps pref) -> [200,201]; farthest end 1 <= tol 1; at 400 converted 200 on 100 invested = 2x.",
+      "checks": [
+        {
+          "path": "checkOutcome",
+          "expected": "all_declared_checks_satisfied"
+        },
+        {
+          "path": "breakpointErrors.0.bracket",
+          "expected": {
+            "loMinor": "99",
+            "hiMinor": "100"
+          }
+        },
+        {
+          "path": "breakpointErrors.0.errorBoundMinor",
+          "expected": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "breakpointErrors.1.bracket",
+          "expected": {
+            "loMinor": "200",
+            "hiMinor": "201"
+          }
+        },
+        {
+          "path": "breakpointErrors.1.status",
+          "expected": "within_tolerance"
+        },
+        {
+          "path": "recoveries.4.classes.1.election",
+          "expected": "converted_common"
+        },
+        {
+          "path": "recoveries.4.classes.1.recoveryMultiple",
+          "expected": {
+            "numerator": "2",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "recoveries.4.classes.0.recoveryMultiple",
+          "expected": null
+        }
+      ],
+      "observed": {
+        "model": "GF-M35",
+        "modelVersion": "waterfall-checks-1.0.0",
+        "configurationSha256": "f56c03107b7e7e0a561a7628eaba7d272dc7d59c3001f94d801449e99073c927",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "checkOutcome": "all_declared_checks_satisfied",
+        "gridModelVersion": "waterfall-grid-1.0.0",
+        "baseModelVersion": "waterfall-1.0.0",
+        "conversionRule": "automatic_optimal",
+        "currency": "USD",
+        "minorDigits": 2,
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100",
+          "pointCount": 5
+        },
+        "breakpointToleranceMinor": "1",
+        "breakpointErrors": [
+          {
+            "id": "exhaust",
+            "type": "preference_exhausted",
+            "declaredProceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "status": "within_tolerance",
+            "bracket": {
+              "loMinor": "99",
+              "hiMinor": "100"
+            },
+            "searchStatus": "located_one_minor_unit",
+            "distanceMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "errorBoundMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "id": "convert",
+            "type": "conversion_decision_change",
+            "declaredProceedsMinor": {
+              "numerator": "200",
+              "denominator": "1"
+            },
+            "status": "within_tolerance",
+            "bracket": {
+              "loMinor": "200",
+              "hiMinor": "201"
+            },
+            "searchStatus": "located_one_minor_unit",
+            "distanceMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "errorBoundMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "unexpectedBreakpoints": [],
+        "continuityCounts": {
+          "continuous_within_one_minor_unit": 2
+        },
+        "recoveries": [
+          {
+            "proceedsMinor": "0",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "100",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "200",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "300",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "150",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "converted_common",
+                "recoveryExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "150",
+                "recoveryMultiple": {
+                  "numerator": "3",
+                  "denominator": "2"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "400",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "200",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "converted_common",
+                "recoveryExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "200",
+                "recoveryMultiple": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          }
+        ],
+        "invariantChecks": [
+          {
+            "proceedsMinor": "0",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "100",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "200",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "300",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "400",
+            "status": "all_satisfied",
+            "violations": []
+          }
+        ],
+        "marginalConservation": [
+          {
+            "startMinor": "0",
+            "endMinor": "99",
+            "status": "satisfied"
+          },
+          {
+            "startMinor": "100",
+            "endMinor": "200",
+            "status": "satisfied"
+          },
+          {
+            "startMinor": "201",
+            "endMinor": "400",
+            "status": "satisfied"
+          }
+        ],
+        "gridFindings": [],
+        "summary": {
+          "declaredBreakpoints": 2,
+          "breakpointStatusCounts": {
+            "within_tolerance": 2
+          },
+          "locatedBreakpoints": 2,
+          "unexpectedBreakpoints": 0,
+          "pointsChecked": 5,
+          "pointsWithViolations": 0,
+          "segmentsMarginalViolated": 0
+        },
+        "units": {
+          "proceeds": "USD integer minor units (10^-2 USD)",
+          "declaredProceedsMinor": "USD exact rational minor units, caller-declared hand solution",
+          "distanceMinor": "USD exact rational minor units from the declared value to the located bracket",
+          "errorBoundMinor": "USD exact rational minor units, farthest bracket end from the declared value",
+          "recoveryExactMinor": "USD exact rational minor units before slice-1 rounding",
+          "recoveryMinor": "USD integer minor units after slice-1 largest-remainder rounding",
+          "recoveryMultiple": "exact dimensionless ratio, exact payout / invested capital"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "non-integer-declared-threshold",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "preferred",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "70",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "exhaust",
+            "proceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "type": "preference_exhausted"
+          },
+          {
+            "id": "convert",
+            "proceedsMinor": {
+              "numerator": "1700",
+              "denominator": "7"
+            },
+            "type": "conversion_decision_change"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "reference": "70P/170>100 iff P>1700/7=242 6/7 in [242,243], bound max(6/7,1/7)=6/7; at 300: 2100/17=123.53 (21/17x) and 3000/17=176.47, largest remainder 124/176.",
+      "checks": [
+        {
+          "path": "breakpointErrors.1.bracket",
+          "expected": {
+            "loMinor": "242",
+            "hiMinor": "243"
+          }
+        },
+        {
+          "path": "breakpointErrors.1.distanceMinor",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "breakpointErrors.1.errorBoundMinor",
+          "expected": {
+            "numerator": "6",
+            "denominator": "7"
+          }
+        },
+        {
+          "path": "recoveries.3.classes.1.recoveryExactMinor",
+          "expected": {
+            "numerator": "2100",
+            "denominator": "17"
+          }
+        },
+        {
+          "path": "recoveries.3.classes.1.recoveryMultiple",
+          "expected": {
+            "numerator": "21",
+            "denominator": "17"
+          }
+        },
+        {
+          "path": "recoveries.3.classes.1.recoveryMinor",
+          "expected": "124"
+        },
+        {
+          "path": "recoveries.3.classes.0.recoveryMinor",
+          "expected": "176"
+        },
+        {
+          "path": "checkOutcome",
+          "expected": "all_declared_checks_satisfied"
+        }
+      ],
+      "observed": {
+        "model": "GF-M35",
+        "modelVersion": "waterfall-checks-1.0.0",
+        "configurationSha256": "42c3e463dcc93e4cfce3b5effb08d1fbead655eca78b7532606609e259a1bb4c",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "checkOutcome": "all_declared_checks_satisfied",
+        "gridModelVersion": "waterfall-grid-1.0.0",
+        "baseModelVersion": "waterfall-1.0.0",
+        "conversionRule": "automatic_optimal",
+        "currency": "USD",
+        "minorDigits": 2,
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100",
+          "pointCount": 5
+        },
+        "breakpointToleranceMinor": "1",
+        "breakpointErrors": [
+          {
+            "id": "exhaust",
+            "type": "preference_exhausted",
+            "declaredProceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "status": "within_tolerance",
+            "bracket": {
+              "loMinor": "99",
+              "hiMinor": "100"
+            },
+            "searchStatus": "located_one_minor_unit",
+            "distanceMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "errorBoundMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "id": "convert",
+            "type": "conversion_decision_change",
+            "declaredProceedsMinor": {
+              "numerator": "1700",
+              "denominator": "7"
+            },
+            "status": "within_tolerance",
+            "bracket": {
+              "loMinor": "242",
+              "hiMinor": "243"
+            },
+            "searchStatus": "located_one_minor_unit",
+            "distanceMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "errorBoundMinor": {
+              "numerator": "6",
+              "denominator": "7"
+            }
+          }
+        ],
+        "unexpectedBreakpoints": [],
+        "continuityCounts": {
+          "continuous_within_one_minor_unit": 2
+        },
+        "recoveries": [
+          {
+            "proceedsMinor": "0",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "100",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "200",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "300",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "3000",
+                  "denominator": "17"
+                },
+                "recoveryMinor": "176",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "converted_common",
+                "recoveryExactMinor": {
+                  "numerator": "2100",
+                  "denominator": "17"
+                },
+                "recoveryMinor": "124",
+                "recoveryMultiple": {
+                  "numerator": "21",
+                  "denominator": "17"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "400",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "4000",
+                  "denominator": "17"
+                },
+                "recoveryMinor": "235",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "converted_common",
+                "recoveryExactMinor": {
+                  "numerator": "2800",
+                  "denominator": "17"
+                },
+                "recoveryMinor": "165",
+                "recoveryMultiple": {
+                  "numerator": "28",
+                  "denominator": "17"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          }
+        ],
+        "invariantChecks": [
+          {
+            "proceedsMinor": "0",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "100",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "200",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "300",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "400",
+            "status": "all_satisfied",
+            "violations": []
+          }
+        ],
+        "marginalConservation": [
+          {
+            "startMinor": "0",
+            "endMinor": "99",
+            "status": "satisfied"
+          },
+          {
+            "startMinor": "100",
+            "endMinor": "242",
+            "status": "satisfied"
+          },
+          {
+            "startMinor": "243",
+            "endMinor": "400",
+            "status": "satisfied"
+          }
+        ],
+        "gridFindings": [],
+        "summary": {
+          "declaredBreakpoints": 2,
+          "breakpointStatusCounts": {
+            "within_tolerance": 2
+          },
+          "locatedBreakpoints": 2,
+          "unexpectedBreakpoints": 0,
+          "pointsChecked": 5,
+          "pointsWithViolations": 0,
+          "segmentsMarginalViolated": 0
+        },
+        "units": {
+          "proceeds": "USD integer minor units (10^-2 USD)",
+          "declaredProceedsMinor": "USD exact rational minor units, caller-declared hand solution",
+          "distanceMinor": "USD exact rational minor units from the declared value to the located bracket",
+          "errorBoundMinor": "USD exact rational minor units, farthest bracket end from the declared value",
+          "recoveryExactMinor": "USD exact rational minor units before slice-1 rounding",
+          "recoveryMinor": "USD integer minor units after slice-1 largest-remainder rounding",
+          "recoveryMultiple": "exact dimensionless ratio, exact payout / invested capital"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "misdeclared-conversion-outside-tolerance",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "preferred",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "70",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "exhaust",
+            "proceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "type": "preference_exhausted"
+          },
+          {
+            "id": "convert",
+            "proceedsMinor": {
+              "numerator": "250",
+              "denominator": "1"
+            },
+            "type": "conversion_decision_change"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "reference": "Wrong hand value 250 vs true switch 1700/7 in [242,243]: distance 250-243=7, farthest end 250-242=8 > tol 1.",
+      "checks": [
+        {
+          "path": "breakpointErrors.1.status",
+          "expected": "outside_tolerance"
+        },
+        {
+          "path": "breakpointErrors.1.distanceMinor",
+          "expected": {
+            "numerator": "7",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "breakpointErrors.1.errorBoundMinor",
+          "expected": {
+            "numerator": "8",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "checkOutcome",
+          "expected": "checks_violated"
+        }
+      ],
+      "observed": {
+        "model": "GF-M35",
+        "modelVersion": "waterfall-checks-1.0.0",
+        "configurationSha256": "c2369f81ccb965d0251d503d15f257a20112ebe5582dbf34b77e6d0948ed3fe9",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "checkOutcome": "checks_violated",
+        "gridModelVersion": "waterfall-grid-1.0.0",
+        "baseModelVersion": "waterfall-1.0.0",
+        "conversionRule": "automatic_optimal",
+        "currency": "USD",
+        "minorDigits": 2,
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100",
+          "pointCount": 5
+        },
+        "breakpointToleranceMinor": "1",
+        "breakpointErrors": [
+          {
+            "id": "exhaust",
+            "type": "preference_exhausted",
+            "declaredProceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "status": "within_tolerance",
+            "bracket": {
+              "loMinor": "99",
+              "hiMinor": "100"
+            },
+            "searchStatus": "located_one_minor_unit",
+            "distanceMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "errorBoundMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "id": "convert",
+            "type": "conversion_decision_change",
+            "declaredProceedsMinor": {
+              "numerator": "250",
+              "denominator": "1"
+            },
+            "status": "outside_tolerance",
+            "bracket": {
+              "loMinor": "242",
+              "hiMinor": "243"
+            },
+            "searchStatus": "located_one_minor_unit",
+            "distanceMinor": {
+              "numerator": "7",
+              "denominator": "1"
+            },
+            "errorBoundMinor": {
+              "numerator": "8",
+              "denominator": "1"
+            }
+          }
+        ],
+        "unexpectedBreakpoints": [],
+        "continuityCounts": {
+          "continuous_within_one_minor_unit": 2
+        },
+        "recoveries": [
+          {
+            "proceedsMinor": "0",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "100",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "200",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "300",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "3000",
+                  "denominator": "17"
+                },
+                "recoveryMinor": "176",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "converted_common",
+                "recoveryExactMinor": {
+                  "numerator": "2100",
+                  "denominator": "17"
+                },
+                "recoveryMinor": "124",
+                "recoveryMultiple": {
+                  "numerator": "21",
+                  "denominator": "17"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "400",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "4000",
+                  "denominator": "17"
+                },
+                "recoveryMinor": "235",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "converted_common",
+                "recoveryExactMinor": {
+                  "numerator": "2800",
+                  "denominator": "17"
+                },
+                "recoveryMinor": "165",
+                "recoveryMultiple": {
+                  "numerator": "28",
+                  "denominator": "17"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          }
+        ],
+        "invariantChecks": [
+          {
+            "proceedsMinor": "0",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "100",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "200",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "300",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "400",
+            "status": "all_satisfied",
+            "violations": []
+          }
+        ],
+        "marginalConservation": [
+          {
+            "startMinor": "0",
+            "endMinor": "99",
+            "status": "satisfied"
+          },
+          {
+            "startMinor": "100",
+            "endMinor": "242",
+            "status": "satisfied"
+          },
+          {
+            "startMinor": "243",
+            "endMinor": "400",
+            "status": "satisfied"
+          }
+        ],
+        "gridFindings": [],
+        "summary": {
+          "declaredBreakpoints": 2,
+          "breakpointStatusCounts": {
+            "outside_tolerance": 1,
+            "within_tolerance": 1
+          },
+          "locatedBreakpoints": 2,
+          "unexpectedBreakpoints": 0,
+          "pointsChecked": 5,
+          "pointsWithViolations": 0,
+          "segmentsMarginalViolated": 0
+        },
+        "units": {
+          "proceeds": "USD integer minor units (10^-2 USD)",
+          "declaredProceedsMinor": "USD exact rational minor units, caller-declared hand solution",
+          "distanceMinor": "USD exact rational minor units from the declared value to the located bracket",
+          "errorBoundMinor": "USD exact rational minor units, farthest bracket end from the declared value",
+          "recoveryExactMinor": "USD exact rational minor units before slice-1 rounding",
+          "recoveryMinor": "USD integer minor units after slice-1 largest-remainder rounding",
+          "recoveryMultiple": "exact dimensionless ratio, exact payout / invested capital"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "participating-cap-at-equality",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "preferred",
+              "kind": "participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": 3000000,
+              "conversionRight": "elect_common"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "1000",
+          "stepMinor": "200"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "exhaust",
+            "proceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "type": "preference_exhausted"
+          },
+          {
+            "id": "cap",
+            "proceedsMinor": {
+              "numerator": "500",
+              "denominator": "1"
+            },
+            "type": "cap_reached"
+          },
+          {
+            "id": "convert",
+            "proceedsMinor": {
+              "numerator": "600",
+              "denominator": "1"
+            },
+            "type": "conversion_decision_change"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "reference": "100+(P-100)/2 hits cap 300 at P=500; at P=600 payout 300 equals the cap (permitted), P/2>300 iff P>600.",
+      "checks": [
+        {
+          "path": "breakpointErrors.1.bracket",
+          "expected": {
+            "loMinor": "499",
+            "hiMinor": "500"
+          }
+        },
+        {
+          "path": "breakpointErrors.2.bracket",
+          "expected": {
+            "loMinor": "600",
+            "hiMinor": "601"
+          }
+        },
+        {
+          "path": "recoveries.3.classes.1.election",
+          "expected": "preference"
+        },
+        {
+          "path": "recoveries.3.classes.1.recoveryMultiple",
+          "expected": {
+            "numerator": "3",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "invariantChecks.3.status",
+          "expected": "all_satisfied"
+        },
+        {
+          "path": "checkOutcome",
+          "expected": "all_declared_checks_satisfied"
+        }
+      ],
+      "observed": {
+        "model": "GF-M35",
+        "modelVersion": "waterfall-checks-1.0.0",
+        "configurationSha256": "9c0eba53bb2c65c99f28a4ef4ca6dfd71634348bd8813a29e4d540c4a2aec1b1",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "checkOutcome": "all_declared_checks_satisfied",
+        "gridModelVersion": "waterfall-grid-1.0.0",
+        "baseModelVersion": "waterfall-1.0.0",
+        "conversionRule": "automatic_optimal",
+        "currency": "USD",
+        "minorDigits": 2,
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "1000",
+          "stepMinor": "200",
+          "pointCount": 6
+        },
+        "breakpointToleranceMinor": "1",
+        "breakpointErrors": [
+          {
+            "id": "exhaust",
+            "type": "preference_exhausted",
+            "declaredProceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "status": "within_tolerance",
+            "bracket": {
+              "loMinor": "99",
+              "hiMinor": "100"
+            },
+            "searchStatus": "located_one_minor_unit",
+            "distanceMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "errorBoundMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "id": "cap",
+            "type": "cap_reached",
+            "declaredProceedsMinor": {
+              "numerator": "500",
+              "denominator": "1"
+            },
+            "status": "within_tolerance",
+            "bracket": {
+              "loMinor": "499",
+              "hiMinor": "500"
+            },
+            "searchStatus": "located_one_minor_unit",
+            "distanceMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "errorBoundMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "id": "convert",
+            "type": "conversion_decision_change",
+            "declaredProceedsMinor": {
+              "numerator": "600",
+              "denominator": "1"
+            },
+            "status": "within_tolerance",
+            "bracket": {
+              "loMinor": "600",
+              "hiMinor": "601"
+            },
+            "searchStatus": "located_one_minor_unit",
+            "distanceMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "errorBoundMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "unexpectedBreakpoints": [],
+        "continuityCounts": {
+          "continuous_within_one_minor_unit": 3
+        },
+        "recoveries": [
+          {
+            "proceedsMinor": "0",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "200",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "50",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "150",
+                "recoveryMultiple": {
+                  "numerator": "3",
+                  "denominator": "2"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "400",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "150",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "250",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "250",
+                "recoveryMultiple": {
+                  "numerator": "5",
+                  "denominator": "2"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "600",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "300",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "300",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "300",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "300",
+                "recoveryMultiple": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "800",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "400",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "400",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "converted_common",
+                "recoveryExactMinor": {
+                  "numerator": "400",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "400",
+                "recoveryMultiple": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "1000",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "500",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "500",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "converted_common",
+                "recoveryExactMinor": {
+                  "numerator": "500",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "500",
+                "recoveryMultiple": {
+                  "numerator": "5",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          }
+        ],
+        "invariantChecks": [
+          {
+            "proceedsMinor": "0",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "200",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "400",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "600",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "800",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "1000",
+            "status": "all_satisfied",
+            "violations": []
+          }
+        ],
+        "marginalConservation": [
+          {
+            "startMinor": "0",
+            "endMinor": "99",
+            "status": "satisfied"
+          },
+          {
+            "startMinor": "100",
+            "endMinor": "499",
+            "status": "satisfied"
+          },
+          {
+            "startMinor": "500",
+            "endMinor": "600",
+            "status": "satisfied"
+          },
+          {
+            "startMinor": "601",
+            "endMinor": "1000",
+            "status": "satisfied"
+          }
+        ],
+        "gridFindings": [],
+        "summary": {
+          "declaredBreakpoints": 3,
+          "breakpointStatusCounts": {
+            "within_tolerance": 3
+          },
+          "locatedBreakpoints": 3,
+          "unexpectedBreakpoints": 0,
+          "pointsChecked": 6,
+          "pointsWithViolations": 0,
+          "segmentsMarginalViolated": 0
+        },
+        "units": {
+          "proceeds": "USD integer minor units (10^-2 USD)",
+          "declaredProceedsMinor": "USD exact rational minor units, caller-declared hand solution",
+          "distanceMinor": "USD exact rational minor units from the declared value to the located bracket",
+          "errorBoundMinor": "USD exact rational minor units, farthest bracket end from the declared value",
+          "recoveryExactMinor": "USD exact rational minor units before slice-1 rounding",
+          "recoveryMinor": "USD integer minor units after slice-1 largest-remainder rounding",
+          "recoveryMultiple": "exact dimensionless ratio, exact payout / invested capital"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "equal-rank-tie-order-independent",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "b",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "never"
+            },
+            {
+              "id": "a",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "never"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "202",
+          "stepMinor": "101"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "exhaust",
+            "proceedsMinor": {
+              "numerator": "200",
+              "denominator": "1"
+            },
+            "type": "preference_exhausted"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "reference": "Equal-rank claims 100/100 at P=101: 101/2 each (multiple 101/200); half-unit tie to id a (51/50) in either class order; both claims met at 200.",
+      "checks": [
+        {
+          "path": "recoveries.1.classes.0.recoveryExactMinor",
+          "expected": {
+            "numerator": "101",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "recoveries.1.classes.0.recoveryMinor",
+          "expected": "51"
+        },
+        {
+          "path": "recoveries.1.classes.1.recoveryMinor",
+          "expected": "50"
+        },
+        {
+          "path": "recoveries.1.classes.1.recoveryMultiple",
+          "expected": {
+            "numerator": "101",
+            "denominator": "200"
+          }
+        },
+        {
+          "path": "invariantChecks.1.status",
+          "expected": "all_satisfied"
+        },
+        {
+          "path": "breakpointErrors.0.bracket",
+          "expected": {
+            "loMinor": "199",
+            "hiMinor": "200"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M35",
+        "modelVersion": "waterfall-checks-1.0.0",
+        "configurationSha256": "238f1dcfea22f24b5e40386d434393b0dddeffcb1729e1fcdb844e2e23e31b9e",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "checkOutcome": "all_declared_checks_satisfied",
+        "gridModelVersion": "waterfall-grid-1.0.0",
+        "baseModelVersion": "waterfall-1.0.0",
+        "conversionRule": "automatic_optimal",
+        "currency": "USD",
+        "minorDigits": 2,
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "202",
+          "stepMinor": "101",
+          "pointCount": 3
+        },
+        "breakpointToleranceMinor": "1",
+        "breakpointErrors": [
+          {
+            "id": "exhaust",
+            "type": "preference_exhausted",
+            "declaredProceedsMinor": {
+              "numerator": "200",
+              "denominator": "1"
+            },
+            "status": "within_tolerance",
+            "bracket": {
+              "loMinor": "199",
+              "hiMinor": "200"
+            },
+            "searchStatus": "located_one_minor_unit",
+            "distanceMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "errorBoundMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "unexpectedBreakpoints": [],
+        "continuityCounts": {
+          "continuous_within_one_minor_unit": 1
+        },
+        "recoveries": [
+          {
+            "proceedsMinor": "0",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "a",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              },
+              {
+                "classId": "b",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              },
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "101",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "a",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "101",
+                  "denominator": "2"
+                },
+                "recoveryMinor": "51",
+                "recoveryMultiple": {
+                  "numerator": "101",
+                  "denominator": "200"
+                },
+                "recoveryMultipleStatus": "computed"
+              },
+              {
+                "classId": "b",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "101",
+                  "denominator": "2"
+                },
+                "recoveryMinor": "50",
+                "recoveryMultiple": {
+                  "numerator": "101",
+                  "denominator": "200"
+                },
+                "recoveryMultipleStatus": "computed"
+              },
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "202",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "a",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              },
+              {
+                "classId": "b",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              },
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "2",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              }
+            ]
+          }
+        ],
+        "invariantChecks": [
+          {
+            "proceedsMinor": "0",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "101",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "202",
+            "status": "all_satisfied",
+            "violations": []
+          }
+        ],
+        "marginalConservation": [
+          {
+            "startMinor": "0",
+            "endMinor": "199",
+            "status": "satisfied"
+          },
+          {
+            "startMinor": "200",
+            "endMinor": "202",
+            "status": "satisfied"
+          }
+        ],
+        "gridFindings": [],
+        "summary": {
+          "declaredBreakpoints": 1,
+          "breakpointStatusCounts": {
+            "within_tolerance": 1
+          },
+          "locatedBreakpoints": 1,
+          "unexpectedBreakpoints": 0,
+          "pointsChecked": 3,
+          "pointsWithViolations": 0,
+          "segmentsMarginalViolated": 0
+        },
+        "units": {
+          "proceeds": "USD integer minor units (10^-2 USD)",
+          "declaredProceedsMinor": "USD exact rational minor units, caller-declared hand solution",
+          "distanceMinor": "USD exact rational minor units from the declared value to the located bracket",
+          "errorBoundMinor": "USD exact rational minor units, farthest bracket end from the declared value",
+          "recoveryExactMinor": "USD exact rational minor units before slice-1 rounding",
+          "recoveryMinor": "USD integer minor units after slice-1 largest-remainder rounding",
+          "recoveryMultiple": "exact dimensionless ratio, exact payout / invested capital"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "declared-outside-grid-unavailable",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "preferred",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "exhaust",
+            "proceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "type": "preference_exhausted"
+          },
+          {
+            "id": "convert",
+            "proceedsMinor": {
+              "numerator": "200",
+              "denominator": "1"
+            },
+            "type": "conversion_decision_change"
+          },
+          {
+            "id": "beyond",
+            "proceedsMinor": {
+              "numerator": "500",
+              "denominator": "1"
+            },
+            "type": "slope_change"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "reference": "Grid ends at 400, so a declared value at 500 cannot be assessed; the 100 and 200 declarations still match.",
+      "checks": [
+        {
+          "path": "breakpointErrors.2.status",
+          "expected": "unavailable_outside_grid"
+        },
+        {
+          "path": "breakpointErrors.2.errorBoundMinor",
+          "expected": null
+        },
+        {
+          "path": "checkOutcome",
+          "expected": "checks_incomplete"
+        }
+      ],
+      "observed": {
+        "model": "GF-M35",
+        "modelVersion": "waterfall-checks-1.0.0",
+        "configurationSha256": "4a4543f9a0867fc71c2963af8efbe50278b8dd83cdd7b2ca83c4c77694cd0df5",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "checkOutcome": "checks_incomplete",
+        "gridModelVersion": "waterfall-grid-1.0.0",
+        "baseModelVersion": "waterfall-1.0.0",
+        "conversionRule": "automatic_optimal",
+        "currency": "USD",
+        "minorDigits": 2,
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100",
+          "pointCount": 5
+        },
+        "breakpointToleranceMinor": "1",
+        "breakpointErrors": [
+          {
+            "id": "exhaust",
+            "type": "preference_exhausted",
+            "declaredProceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "status": "within_tolerance",
+            "bracket": {
+              "loMinor": "99",
+              "hiMinor": "100"
+            },
+            "searchStatus": "located_one_minor_unit",
+            "distanceMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "errorBoundMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "id": "convert",
+            "type": "conversion_decision_change",
+            "declaredProceedsMinor": {
+              "numerator": "200",
+              "denominator": "1"
+            },
+            "status": "within_tolerance",
+            "bracket": {
+              "loMinor": "200",
+              "hiMinor": "201"
+            },
+            "searchStatus": "located_one_minor_unit",
+            "distanceMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "errorBoundMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "id": "beyond",
+            "type": "slope_change",
+            "declaredProceedsMinor": {
+              "numerator": "500",
+              "denominator": "1"
+            },
+            "status": "unavailable_outside_grid",
+            "bracket": null,
+            "searchStatus": null,
+            "distanceMinor": null,
+            "errorBoundMinor": null
+          }
+        ],
+        "unexpectedBreakpoints": [],
+        "continuityCounts": {
+          "continuous_within_one_minor_unit": 2
+        },
+        "recoveries": [
+          {
+            "proceedsMinor": "0",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "100",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "200",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "300",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "150",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "converted_common",
+                "recoveryExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "150",
+                "recoveryMultiple": {
+                  "numerator": "3",
+                  "denominator": "2"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "400",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "200",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "converted_common",
+                "recoveryExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "200",
+                "recoveryMultiple": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          }
+        ],
+        "invariantChecks": [
+          {
+            "proceedsMinor": "0",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "100",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "200",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "300",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "400",
+            "status": "all_satisfied",
+            "violations": []
+          }
+        ],
+        "marginalConservation": [
+          {
+            "startMinor": "0",
+            "endMinor": "99",
+            "status": "satisfied"
+          },
+          {
+            "startMinor": "100",
+            "endMinor": "200",
+            "status": "satisfied"
+          },
+          {
+            "startMinor": "201",
+            "endMinor": "400",
+            "status": "satisfied"
+          }
+        ],
+        "gridFindings": [],
+        "summary": {
+          "declaredBreakpoints": 3,
+          "breakpointStatusCounts": {
+            "unavailable_outside_grid": 1,
+            "within_tolerance": 2
+          },
+          "locatedBreakpoints": 2,
+          "unexpectedBreakpoints": 0,
+          "pointsChecked": 5,
+          "pointsWithViolations": 0,
+          "segmentsMarginalViolated": 0
+        },
+        "units": {
+          "proceeds": "USD integer minor units (10^-2 USD)",
+          "declaredProceedsMinor": "USD exact rational minor units, caller-declared hand solution",
+          "distanceMinor": "USD exact rational minor units from the declared value to the located bracket",
+          "errorBoundMinor": "USD exact rational minor units, farthest bracket end from the declared value",
+          "recoveryExactMinor": "USD exact rational minor units before slice-1 rounding",
+          "recoveryMinor": "USD integer minor units after slice-1 largest-remainder rounding",
+          "recoveryMultiple": "exact dimensionless ratio, exact payout / invested capital"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "undeclared-breakpoints-not-located",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "preferred",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "cap",
+            "proceedsMinor": {
+              "numerator": "300",
+              "denominator": "1"
+            },
+            "type": "cap_reached"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "reference": "A non-participating stack has no cap, so a declared cap is not located; the exhaustion (100) and conversion (200) breakpoints are then unexpected.",
+      "checks": [
+        {
+          "path": "breakpointErrors.0.status",
+          "expected": "not_located"
+        },
+        {
+          "path": "summary.unexpectedBreakpoints",
+          "expected": 2
+        },
+        {
+          "path": "unexpectedBreakpoints.1.types",
+          "expected": [
+            "conversion_decision_change"
+          ]
+        },
+        {
+          "path": "checkOutcome",
+          "expected": "checks_violated"
+        }
+      ],
+      "observed": {
+        "model": "GF-M35",
+        "modelVersion": "waterfall-checks-1.0.0",
+        "configurationSha256": "a3c9fae861a9fed472d77819e7ddd41e87c008edbc982513e8d8726a36d822e6",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "checkOutcome": "checks_violated",
+        "gridModelVersion": "waterfall-grid-1.0.0",
+        "baseModelVersion": "waterfall-1.0.0",
+        "conversionRule": "automatic_optimal",
+        "currency": "USD",
+        "minorDigits": 2,
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100",
+          "pointCount": 5
+        },
+        "breakpointToleranceMinor": "1",
+        "breakpointErrors": [
+          {
+            "id": "cap",
+            "type": "cap_reached",
+            "declaredProceedsMinor": {
+              "numerator": "300",
+              "denominator": "1"
+            },
+            "status": "not_located",
+            "bracket": null,
+            "searchStatus": null,
+            "distanceMinor": null,
+            "errorBoundMinor": null
+          }
+        ],
+        "unexpectedBreakpoints": [
+          {
+            "bracket": {
+              "loMinor": "99",
+              "hiMinor": "100"
+            },
+            "types": [
+              "preference_exhausted"
+            ]
+          },
+          {
+            "bracket": {
+              "loMinor": "200",
+              "hiMinor": "201"
+            },
+            "types": [
+              "conversion_decision_change"
+            ]
+          }
+        ],
+        "continuityCounts": {
+          "continuous_within_one_minor_unit": 2
+        },
+        "recoveries": [
+          {
+            "proceedsMinor": "0",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "100",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "0",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "200",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "preference",
+                "recoveryExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "100",
+                "recoveryMultiple": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "300",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "150",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "converted_common",
+                "recoveryExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "150",
+                "recoveryMultiple": {
+                  "numerator": "3",
+                  "denominator": "2"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          },
+          {
+            "proceedsMinor": "400",
+            "status": "computed",
+            "classes": [
+              {
+                "classId": "common",
+                "election": "common",
+                "recoveryExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "200",
+                "recoveryMultiple": null,
+                "recoveryMultipleStatus": "not_applicable_no_invested_capital"
+              },
+              {
+                "classId": "preferred",
+                "election": "converted_common",
+                "recoveryExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "recoveryMinor": "200",
+                "recoveryMultiple": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "recoveryMultipleStatus": "computed"
+              }
+            ]
+          }
+        ],
+        "invariantChecks": [
+          {
+            "proceedsMinor": "0",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "100",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "200",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "300",
+            "status": "all_satisfied",
+            "violations": []
+          },
+          {
+            "proceedsMinor": "400",
+            "status": "all_satisfied",
+            "violations": []
+          }
+        ],
+        "marginalConservation": [
+          {
+            "startMinor": "0",
+            "endMinor": "99",
+            "status": "satisfied"
+          },
+          {
+            "startMinor": "100",
+            "endMinor": "200",
+            "status": "satisfied"
+          },
+          {
+            "startMinor": "201",
+            "endMinor": "400",
+            "status": "satisfied"
+          }
+        ],
+        "gridFindings": [],
+        "summary": {
+          "declaredBreakpoints": 1,
+          "breakpointStatusCounts": {
+            "not_located": 1
+          },
+          "locatedBreakpoints": 2,
+          "unexpectedBreakpoints": 2,
+          "pointsChecked": 5,
+          "pointsWithViolations": 0,
+          "segmentsMarginalViolated": 0
+        },
+        "units": {
+          "proceeds": "USD integer minor units (10^-2 USD)",
+          "declaredProceedsMinor": "USD exact rational minor units, caller-declared hand solution",
+          "distanceMinor": "USD exact rational minor units from the declared value to the located bracket",
+          "errorBoundMinor": "USD exact rational minor units, farthest bracket end from the declared value",
+          "recoveryExactMinor": "USD exact rational minor units before slice-1 rounding",
+          "recoveryMinor": "USD integer minor units after slice-1 largest-remainder rounding",
+          "recoveryMultiple": "exact dimensionless ratio, exact payout / invested capital"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "invalid-zero-denominator",
+      "input": {
+        "waterfall": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "proceedsMinor": null,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "preferred",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            }
+          ]
+        },
+        "grid": {
+          "startMinor": "0",
+          "endMinor": "400",
+          "stepMinor": "100"
+        },
+        "breakpointSearch": {
+          "maxBisections": 64
+        },
+        "conversionRule": "automatic_optimal",
+        "declaredBreakpoints": [
+          {
+            "id": "exhaust",
+            "proceedsMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "type": "preference_exhausted"
+          },
+          {
+            "id": "convert",
+            "proceedsMinor": {
+              "numerator": "200",
+              "denominator": "0"
+            },
+            "type": "conversion_decision_change"
+          }
+        ],
+        "breakpointToleranceMinor": "1",
+        "requestedAssurance": "none"
+      },
+      "reference": "A declared breakpoint 200/0 is not a rational number.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INVALID_RATIO"
+        },
+        {
+          "path": "field",
+          "expected": "declaredBreakpoints.1.proceedsMinor.denominator"
+        }
+      ],
+      "observed": {
+        "errorCode": "INVALID_RATIO",
+        "field": "declaredBreakpoints.1.proceedsMinor.denominator"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

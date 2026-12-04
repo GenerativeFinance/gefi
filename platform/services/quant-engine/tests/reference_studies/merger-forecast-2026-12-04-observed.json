@@ -1,0 +1,4360 @@
+{
+  "profile": "merger-forecast-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "f2e1b5aab2d4bd04b91ca9dd7973e88ef1f3d874",
+  "sourceTreeSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "c7959f78490396db8df01eb5fa185ab621a6563198167b80d8f7f33824818b36",
+  "moduleSha256": "a79477f2f3a21a6e92efaf15cd2cd477bc2f75fb5ac274a57207aa5963834722",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_merger_forecast.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 5,
+  "logSha256": "394ff500ff857dd5abceb5d440de0d4115a25b779c67fe6f8990fbef2c4de937",
+  "cases": [
+    {
+      "id": "reference-three-report-postclose",
+      "input": {
+        "transaction": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-01-01",
+          "periodEndExclusive": "2026-02-01",
+          "closingDate": "2026-01-01",
+          "transactionPolicy": "new_100pct_acquisition_all_fees_expensed_no_tax_inference",
+          "buyer": {
+            "cashMinor": "500",
+            "otherAssetsMinor": "500",
+            "debtMinor": "200",
+            "otherLiabilitiesMinor": "100",
+            "equityMinor": "700",
+            "units": "100",
+            "unitPriceNumerator": "10",
+            "unitPriceDenominator": "1",
+            "fullPeriodNetIncomeMinor": "10",
+            "fullPeriodOperatingCashFlowMinor": "120"
+          },
+          "target": {
+            "bookAssetsMinor": "60",
+            "bookLiabilitiesMinor": "20",
+            "bookEquityMinor": "40",
+            "fullPeriodNetIncomeMinor": "40",
+            "fullPeriodOperatingCashFlowMinor": "60"
+          },
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 3,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "100",
+            "stockFairValueMinor": "50",
+            "contingentFairValueMinor": "20",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "5",
+            "deferredTaxLiabilityMinor": "10",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "taxBaseMinor": "0",
+                "amortizationPolicy": "straight_line_month_end",
+                "usefulLifeMonths": 3
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "20"
+              }
+            ]
+          },
+          "cashAssetIds": [],
+          "debtLiabilityIds": [
+            "debt"
+          ],
+          "newDebtMinor": "100",
+          "existingCashUseMinor": "10",
+          "financingFeesMinor": "5",
+          "afterTaxInterestRatePpmPerPeriod": 100000,
+          "afterTaxCashYieldPpmPerPeriod": 20000,
+          "fullPeriodAfterTaxSynergyMinor": "20",
+          "fullPeriodAfterTaxStepupAmortizationMinor": "10"
+        },
+        "stepup": {
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 3,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "100",
+            "stockFairValueMinor": "50",
+            "contingentFairValueMinor": "20",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "5",
+            "deferredTaxLiabilityMinor": "10",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "taxBaseMinor": "0",
+                "amortizationPolicy": "straight_line_month_end",
+                "usefulLifeMonths": 3
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "20"
+              }
+            ]
+          },
+          "bookAssets": [
+            {
+              "id": "technology",
+              "bookValueMinor": "60",
+              "remainingLifeMonths": 3,
+              "amortizationPolicy": "straight_line_month_end"
+            }
+          ],
+          "bookLiabilities": [
+            {
+              "id": "debt",
+              "bookValueMinor": "15"
+            }
+          ],
+          "bookDeferredTaxLiabilityMinor": "5",
+          "bookEquityMinor": "40",
+          "comparisonPolicy": "supplied_remaining_book_schedule_vs_fair_value_schedule"
+        },
+        "acquisitionDebt": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "0",
+          "reserveCashMinor": "0",
+          "sweepPpm": 0,
+          "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "100",
+              "openingPrincipalMinor": "100",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "none",
+              "prepayAllowed": true,
+              "maturityDate": "2027-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/365F",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 120000
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "30",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "30",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "40",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ]
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          }
+        ],
+        "forecastPolicy": "explicit_postclose_flows_existing_debt_in_standalone_no_new_draws"
+      },
+      "reference": "Closing: fees 5+5=10, uses 100+10=110 = sources 100 debt + 10 existing cash, retained 0; cash 500-10=490; equity 700+50-10=740. Fair charges round_half_even(100k/3) cumulative 33/67/100 -> 33/34/33 vs book 20/20/20 -> incremental 13/14/13. Report NI before financing 10+4+2-incremental = 3/2/3. Loan interest 100*12%*31/365=1.02->1, 70*12%*28/365=0.64->1, 40*12%*31/365=0.41->0; operating cash 12+8+2=22 each report. Report 1 NI 3-1-10 closing fees=-8; cash 490+22-1-30=481; report 2 cash 481+22-31=472; report 3 cash 472+22-40=454 and loan fully repaid.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed_provisional"
+        },
+        {
+          "path": "closing.closingBalanceSheet.cashMinor",
+          "expected": "490"
+        },
+        {
+          "path": "periods.0.incrementalPretaxAmortizationMinor",
+          "expected": "13"
+        },
+        {
+          "path": "periods.0.reportedNetIncomePostedMinor",
+          "expected": "-8"
+        },
+        {
+          "path": "periods.0.acquisitionInterestAccruedMinor",
+          "expected": "1"
+        },
+        {
+          "path": "periods.2.closingCashMinor",
+          "expected": "454"
+        },
+        {
+          "path": "periods.2.acquisitionDebtClosingMinor",
+          "expected": "0"
+        }
+      ],
+      "observed": {
+        "model": "GF-M21",
+        "modelVersion": "merger-forecast-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "purchaseAccountingStepup": {
+          "model": "GF-M28",
+          "modelVersion": "purchase-allocation-stepup-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "purchaseAllocation": {
+            "model": "GF-M28",
+            "modelVersion": "purchase-allocation-1.0.0",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "currency": "USD",
+            "minorDigits": 2,
+            "considerationMinor": "170",
+            "measurementTotalMinor": "170",
+            "netIdentifiableAssetsMinor": "70",
+            "signedResidualMinor": "100",
+            "goodwillMinor": "100",
+            "bargainAmountRequiringReviewMinor": "0",
+            "allocationResidualMinor": "0",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "schedule": [
+                  {
+                    "date": "2026-01-31",
+                    "chargeMinor": "33",
+                    "closingBookMinor": "67"
+                  },
+                  {
+                    "date": "2026-02-28",
+                    "chargeMinor": "34",
+                    "closingBookMinor": "33"
+                  },
+                  {
+                    "date": "2026-03-31",
+                    "chargeMinor": "33",
+                    "closingBookMinor": "0"
+                  }
+                ],
+                "amortizationResidualMinor": "0"
+              }
+            ],
+            "amortizationByMonthMinor": [
+              "33",
+              "34",
+              "33"
+            ],
+            "transactionExpenseExcludedFromConsiderationMinor": "5",
+            "unresolvedValuationIds": [],
+            "computationStatus": "computed_provisional",
+            "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+          },
+          "unresolvedBookIds": [],
+          "taxTreatment": "pre_tax_incremental_charges_no_tax_shield_inferred",
+          "computationStatus": "computed_provisional",
+          "bookNetIdentifiableMinor": "40",
+          "fairValueNetAdjustmentMinor": "30",
+          "goodwillBridgeResidualMinor": "0",
+          "months": [
+            {
+              "date": "2026-01-31",
+              "fairValueChargeMinor": "33",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "13",
+              "cumulativeIncrementalChargeMinor": "13"
+            },
+            {
+              "date": "2026-02-28",
+              "fairValueChargeMinor": "34",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "14",
+              "cumulativeIncrementalChargeMinor": "27"
+            },
+            {
+              "date": "2026-03-31",
+              "fairValueChargeMinor": "33",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "13",
+              "cumulativeIncrementalChargeMinor": "40"
+            }
+          ],
+          "assetBookSchedules": [
+            {
+              "id": "technology",
+              "schedule": [
+                {
+                  "date": "2026-01-31",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-02-28",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "20"
+                },
+                {
+                  "date": "2026-03-31",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "0"
+                }
+              ]
+            }
+          ],
+          "chargeBridgeResidualMinor": "0"
+        },
+        "forecastBalanceSheetStatus": "unavailable_working_capital_and_other_accrual_bridges_required",
+        "closing": {
+          "sourcesMinor": "110",
+          "cashUsesMinor": "110",
+          "retainedFinancingCashMinor": "0",
+          "sourcesUsesResidualMinor": "0",
+          "closingBalanceSheet": {
+            "cashMinor": "490",
+            "otherAssetsMinor": "700",
+            "debtMinor": "320",
+            "otherLiabilitiesMinor": "130",
+            "equityMinor": "740",
+            "residualMinor": "0"
+          },
+          "newUnitsExact": {
+            "numerator": "5",
+            "denominator": "1"
+          },
+          "closingUnitsExact": {
+            "numerator": "105",
+            "denominator": "1"
+          }
+        },
+        "computationStatus": "computed_provisional",
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "ownedPeriodFraction": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightedAverageUnitsExact": {
+              "numerator": "105",
+              "denominator": "1"
+            },
+            "standaloneBuyerNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "targetBookAmortizationIncludedMinor": "20",
+            "incrementalPretaxAmortizationMinor": "13",
+            "afterTaxIncrementalAmortizationExactMinor": {
+              "numerator": "13",
+              "denominator": "1"
+            },
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "postCloseSynergyExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "cashTaxShieldMinor": "0",
+            "postCloseOperatingCashBeforeAcquisitionDebtExactMinor": {
+              "numerator": "22",
+              "denominator": "1"
+            },
+            "postCloseOperatingCashPostedMinor": "22",
+            "lostCashYieldExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "reportedNetIncomeExactMinor": {
+              "numerator": "-8",
+              "denominator": "1"
+            },
+            "reportedNetIncomePostedMinor": "-8",
+            "postCloseNetIncomeExcludingAlreadyBookedClosingFeesExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "acquisitionInterestAccruedMinor": "1",
+            "acquisitionInterestPaidMinor": "1",
+            "afterTaxAcquisitionInterestExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "recurringAcquisitionFeesMinor": "0",
+            "closingFeesExpensedInReportMinor": "10",
+            "closingFeesPaidAgainMinor": "0",
+            "closingCashMinor": "481",
+            "cashRollforwardResidualMinor": "0",
+            "acquisitionDebtClosingMinor": "70",
+            "fundingShortfallMinor": "0"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "ownedPeriodFraction": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightedAverageUnitsExact": {
+              "numerator": "105",
+              "denominator": "1"
+            },
+            "standaloneBuyerNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "targetBookAmortizationIncludedMinor": "20",
+            "incrementalPretaxAmortizationMinor": "14",
+            "afterTaxIncrementalAmortizationExactMinor": {
+              "numerator": "14",
+              "denominator": "1"
+            },
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "postCloseSynergyExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "cashTaxShieldMinor": "0",
+            "postCloseOperatingCashBeforeAcquisitionDebtExactMinor": {
+              "numerator": "22",
+              "denominator": "1"
+            },
+            "postCloseOperatingCashPostedMinor": "22",
+            "lostCashYieldExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "reportedNetIncomeExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "reportedNetIncomePostedMinor": "1",
+            "postCloseNetIncomeExcludingAlreadyBookedClosingFeesExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "acquisitionInterestAccruedMinor": "1",
+            "acquisitionInterestPaidMinor": "1",
+            "afterTaxAcquisitionInterestExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "recurringAcquisitionFeesMinor": "0",
+            "closingFeesExpensedInReportMinor": "0",
+            "closingFeesPaidAgainMinor": "0",
+            "closingCashMinor": "472",
+            "cashRollforwardResidualMinor": "0",
+            "acquisitionDebtClosingMinor": "40",
+            "fundingShortfallMinor": "0"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "ownedPeriodFraction": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightedAverageUnitsExact": {
+              "numerator": "105",
+              "denominator": "1"
+            },
+            "standaloneBuyerNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "targetBookAmortizationIncludedMinor": "20",
+            "incrementalPretaxAmortizationMinor": "13",
+            "afterTaxIncrementalAmortizationExactMinor": {
+              "numerator": "13",
+              "denominator": "1"
+            },
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "postCloseSynergyExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "cashTaxShieldMinor": "0",
+            "postCloseOperatingCashBeforeAcquisitionDebtExactMinor": {
+              "numerator": "22",
+              "denominator": "1"
+            },
+            "postCloseOperatingCashPostedMinor": "22",
+            "lostCashYieldExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "reportedNetIncomeExactMinor": {
+              "numerator": "3",
+              "denominator": "1"
+            },
+            "reportedNetIncomePostedMinor": "3",
+            "postCloseNetIncomeExcludingAlreadyBookedClosingFeesExactMinor": {
+              "numerator": "3",
+              "denominator": "1"
+            },
+            "acquisitionInterestAccruedMinor": "0",
+            "acquisitionInterestPaidMinor": "0",
+            "afterTaxAcquisitionInterestExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "recurringAcquisitionFeesMinor": "0",
+            "closingFeesExpensedInReportMinor": "0",
+            "closingFeesPaidAgainMinor": "0",
+            "closingCashMinor": "454",
+            "cashRollforwardResidualMinor": "0",
+            "acquisitionDebtClosingMinor": "0",
+            "fundingShortfallMinor": "0"
+          }
+        ],
+        "uncomputedPeriodCount": 0,
+        "acquisitionDebtSchedule": {
+          "model": "GF-M48",
+          "modelVersion": "debt-1.0.0",
+          "experimentStatus": "not_run",
+          "computationStatus": "computed",
+          "fundingStatus": "covered",
+          "covenantStatus": "not_evaluated_definitions_required",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingCashMinor": "490",
+              "operatingCashFlowMinor": "22",
+              "drawsMinor": "0",
+              "cashPaidMinor": "31",
+              "closingCashMinor": "481",
+              "fundingShortfallMinor": "0",
+              "unpaidMandatoryMinor": "0",
+              "cashResidualMinor": "0",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "kind": "term",
+                  "priority": 0,
+                  "openingPrincipalMinor": "100",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "accruedInterestMinor": "1",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "1",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "30",
+                  "principalBeforePaymentMinor": "100",
+                  "maturityDate": "2027-01-01",
+                  "segments": [
+                    {
+                      "startDate": "2026-01-01",
+                      "endExclusive": "2026-02-01",
+                      "referenceRatePpm": 120000,
+                      "effectiveRatePpm": 120000,
+                      "yearFractionNumerator": "31",
+                      "yearFractionDenominator": "365"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "73",
+                    "denominator": "620",
+                    "unit": "annual_ratio"
+                  },
+                  "feesPaidMinor": "0",
+                  "interestPaidMinor": "1",
+                  "mandatoryPrincipalPaidMinor": "30",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "70",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "undrawnCapacityMinor": "30",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "remainingMaturityConcentrationMinor": {
+                "2027-01-01": "70"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_0",
+                  "date": "2026-01-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_0",
+                  "date": "2026-02-01",
+                  "amountMinor": "-31",
+                  "currency": "USD"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingCashMinor": "481",
+              "operatingCashFlowMinor": "22",
+              "drawsMinor": "0",
+              "cashPaidMinor": "31",
+              "closingCashMinor": "472",
+              "fundingShortfallMinor": "0",
+              "unpaidMandatoryMinor": "0",
+              "cashResidualMinor": "0",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "kind": "term",
+                  "priority": 0,
+                  "openingPrincipalMinor": "70",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "accruedInterestMinor": "1",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "1",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "30",
+                  "principalBeforePaymentMinor": "70",
+                  "maturityDate": "2027-01-01",
+                  "segments": [
+                    {
+                      "startDate": "2026-02-01",
+                      "endExclusive": "2026-03-01",
+                      "referenceRatePpm": 120000,
+                      "effectiveRatePpm": 120000,
+                      "yearFractionNumerator": "28",
+                      "yearFractionDenominator": "365"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "73",
+                    "denominator": "392",
+                    "unit": "annual_ratio"
+                  },
+                  "feesPaidMinor": "0",
+                  "interestPaidMinor": "1",
+                  "mandatoryPrincipalPaidMinor": "30",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "40",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "undrawnCapacityMinor": "60",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "remainingMaturityConcentrationMinor": {
+                "2027-01-01": "40"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_1",
+                  "date": "2026-02-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_1",
+                  "date": "2026-03-01",
+                  "amountMinor": "-31",
+                  "currency": "USD"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "openingCashMinor": "472",
+              "operatingCashFlowMinor": "22",
+              "drawsMinor": "0",
+              "cashPaidMinor": "40",
+              "closingCashMinor": "454",
+              "fundingShortfallMinor": "0",
+              "unpaidMandatoryMinor": "0",
+              "cashResidualMinor": "0",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "kind": "term",
+                  "priority": 0,
+                  "openingPrincipalMinor": "40",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "accruedInterestMinor": "0",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "0",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "40",
+                  "principalBeforePaymentMinor": "40",
+                  "maturityDate": "2027-01-01",
+                  "segments": [
+                    {
+                      "startDate": "2026-03-01",
+                      "endExclusive": "2026-04-01",
+                      "referenceRatePpm": 120000,
+                      "effectiveRatePpm": 120000,
+                      "yearFractionNumerator": "31",
+                      "yearFractionDenominator": "365"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "0",
+                    "denominator": "1",
+                    "unit": "annual_ratio"
+                  },
+                  "feesPaidMinor": "0",
+                  "interestPaidMinor": "0",
+                  "mandatoryPrincipalPaidMinor": "40",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "0",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "undrawnCapacityMinor": "100",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "remainingMaturityConcentrationMinor": {
+                "2027-01-01": "0"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_2",
+                  "date": "2026-03-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_2",
+                  "date": "2026-04-01",
+                  "amountMinor": "-40",
+                  "currency": "USD"
+                }
+              ]
+            }
+          ]
+        },
+        "assumptionsStatus": "supplied_postclose_standalone_flows_and_tax_effects_not_predicted_synergies"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "amortization-income-tax-shield",
+      "input": {
+        "transaction": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-01-01",
+          "periodEndExclusive": "2026-02-01",
+          "closingDate": "2026-01-01",
+          "transactionPolicy": "new_100pct_acquisition_all_fees_expensed_no_tax_inference",
+          "buyer": {
+            "cashMinor": "500",
+            "otherAssetsMinor": "500",
+            "debtMinor": "200",
+            "otherLiabilitiesMinor": "100",
+            "equityMinor": "700",
+            "units": "100",
+            "unitPriceNumerator": "10",
+            "unitPriceDenominator": "1",
+            "fullPeriodNetIncomeMinor": "10",
+            "fullPeriodOperatingCashFlowMinor": "120"
+          },
+          "target": {
+            "bookAssetsMinor": "60",
+            "bookLiabilitiesMinor": "20",
+            "bookEquityMinor": "40",
+            "fullPeriodNetIncomeMinor": "40",
+            "fullPeriodOperatingCashFlowMinor": "60"
+          },
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 3,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "100",
+            "stockFairValueMinor": "50",
+            "contingentFairValueMinor": "20",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "5",
+            "deferredTaxLiabilityMinor": "10",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "taxBaseMinor": "0",
+                "amortizationPolicy": "straight_line_month_end",
+                "usefulLifeMonths": 3
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "20"
+              }
+            ]
+          },
+          "cashAssetIds": [],
+          "debtLiabilityIds": [
+            "debt"
+          ],
+          "newDebtMinor": "100",
+          "existingCashUseMinor": "10",
+          "financingFeesMinor": "5",
+          "afterTaxInterestRatePpmPerPeriod": 100000,
+          "afterTaxCashYieldPpmPerPeriod": 20000,
+          "fullPeriodAfterTaxSynergyMinor": "20",
+          "fullPeriodAfterTaxStepupAmortizationMinor": "10"
+        },
+        "stepup": {
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 3,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "100",
+            "stockFairValueMinor": "50",
+            "contingentFairValueMinor": "20",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "5",
+            "deferredTaxLiabilityMinor": "10",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "taxBaseMinor": "0",
+                "amortizationPolicy": "straight_line_month_end",
+                "usefulLifeMonths": 3
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "20"
+              }
+            ]
+          },
+          "bookAssets": [
+            {
+              "id": "technology",
+              "bookValueMinor": "60",
+              "remainingLifeMonths": 3,
+              "amortizationPolicy": "straight_line_month_end"
+            }
+          ],
+          "bookLiabilities": [
+            {
+              "id": "debt",
+              "bookValueMinor": "15"
+            }
+          ],
+          "bookDeferredTaxLiabilityMinor": "5",
+          "bookEquityMinor": "40",
+          "comparisonPolicy": "supplied_remaining_book_schedule_vs_fair_value_schedule"
+        },
+        "acquisitionDebt": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "0",
+          "reserveCashMinor": "0",
+          "sweepPpm": 0,
+          "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "100",
+              "openingPrincipalMinor": "100",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "none",
+              "prepayAllowed": true,
+              "maturityDate": "2027-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/365F",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 120000
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "30",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "30",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "40",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ]
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 250000,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 250000,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 250000,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          }
+        ],
+        "forecastPolicy": "explicit_postclose_flows_existing_debt_in_standalone_no_new_draws"
+      },
+      "reference": "A 25% income amortization shield keeps 75% of incremental charges: 9.75/10.5/9.75. NI 16-9.75-1-10=-4.75 -> half-even -5; 16-10.5-1=4.5 -> half-even 4. No cash tax receipt is supplied, so cash is unchanged.",
+      "checks": [
+        {
+          "path": "periods.1.afterTaxIncrementalAmortizationExactMinor",
+          "expected": {
+            "numerator": "21",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "periods.0.reportedNetIncomePostedMinor",
+          "expected": "-5"
+        },
+        {
+          "path": "periods.1.reportedNetIncomePostedMinor",
+          "expected": "4"
+        }
+      ],
+      "observed": {
+        "model": "GF-M21",
+        "modelVersion": "merger-forecast-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "purchaseAccountingStepup": {
+          "model": "GF-M28",
+          "modelVersion": "purchase-allocation-stepup-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "purchaseAllocation": {
+            "model": "GF-M28",
+            "modelVersion": "purchase-allocation-1.0.0",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "currency": "USD",
+            "minorDigits": 2,
+            "considerationMinor": "170",
+            "measurementTotalMinor": "170",
+            "netIdentifiableAssetsMinor": "70",
+            "signedResidualMinor": "100",
+            "goodwillMinor": "100",
+            "bargainAmountRequiringReviewMinor": "0",
+            "allocationResidualMinor": "0",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "schedule": [
+                  {
+                    "date": "2026-01-31",
+                    "chargeMinor": "33",
+                    "closingBookMinor": "67"
+                  },
+                  {
+                    "date": "2026-02-28",
+                    "chargeMinor": "34",
+                    "closingBookMinor": "33"
+                  },
+                  {
+                    "date": "2026-03-31",
+                    "chargeMinor": "33",
+                    "closingBookMinor": "0"
+                  }
+                ],
+                "amortizationResidualMinor": "0"
+              }
+            ],
+            "amortizationByMonthMinor": [
+              "33",
+              "34",
+              "33"
+            ],
+            "transactionExpenseExcludedFromConsiderationMinor": "5",
+            "unresolvedValuationIds": [],
+            "computationStatus": "computed_provisional",
+            "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+          },
+          "unresolvedBookIds": [],
+          "taxTreatment": "pre_tax_incremental_charges_no_tax_shield_inferred",
+          "computationStatus": "computed_provisional",
+          "bookNetIdentifiableMinor": "40",
+          "fairValueNetAdjustmentMinor": "30",
+          "goodwillBridgeResidualMinor": "0",
+          "months": [
+            {
+              "date": "2026-01-31",
+              "fairValueChargeMinor": "33",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "13",
+              "cumulativeIncrementalChargeMinor": "13"
+            },
+            {
+              "date": "2026-02-28",
+              "fairValueChargeMinor": "34",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "14",
+              "cumulativeIncrementalChargeMinor": "27"
+            },
+            {
+              "date": "2026-03-31",
+              "fairValueChargeMinor": "33",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "13",
+              "cumulativeIncrementalChargeMinor": "40"
+            }
+          ],
+          "assetBookSchedules": [
+            {
+              "id": "technology",
+              "schedule": [
+                {
+                  "date": "2026-01-31",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-02-28",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "20"
+                },
+                {
+                  "date": "2026-03-31",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "0"
+                }
+              ]
+            }
+          ],
+          "chargeBridgeResidualMinor": "0"
+        },
+        "forecastBalanceSheetStatus": "unavailable_working_capital_and_other_accrual_bridges_required",
+        "closing": {
+          "sourcesMinor": "110",
+          "cashUsesMinor": "110",
+          "retainedFinancingCashMinor": "0",
+          "sourcesUsesResidualMinor": "0",
+          "closingBalanceSheet": {
+            "cashMinor": "490",
+            "otherAssetsMinor": "700",
+            "debtMinor": "320",
+            "otherLiabilitiesMinor": "130",
+            "equityMinor": "740",
+            "residualMinor": "0"
+          },
+          "newUnitsExact": {
+            "numerator": "5",
+            "denominator": "1"
+          },
+          "closingUnitsExact": {
+            "numerator": "105",
+            "denominator": "1"
+          }
+        },
+        "computationStatus": "computed_provisional",
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "ownedPeriodFraction": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightedAverageUnitsExact": {
+              "numerator": "105",
+              "denominator": "1"
+            },
+            "standaloneBuyerNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "targetBookAmortizationIncludedMinor": "20",
+            "incrementalPretaxAmortizationMinor": "13",
+            "afterTaxIncrementalAmortizationExactMinor": {
+              "numerator": "39",
+              "denominator": "4"
+            },
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "postCloseSynergyExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "cashTaxShieldMinor": "0",
+            "postCloseOperatingCashBeforeAcquisitionDebtExactMinor": {
+              "numerator": "22",
+              "denominator": "1"
+            },
+            "postCloseOperatingCashPostedMinor": "22",
+            "lostCashYieldExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "reportedNetIncomeExactMinor": {
+              "numerator": "-19",
+              "denominator": "4"
+            },
+            "reportedNetIncomePostedMinor": "-5",
+            "postCloseNetIncomeExcludingAlreadyBookedClosingFeesExactMinor": {
+              "numerator": "21",
+              "denominator": "4"
+            },
+            "acquisitionInterestAccruedMinor": "1",
+            "acquisitionInterestPaidMinor": "1",
+            "afterTaxAcquisitionInterestExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "recurringAcquisitionFeesMinor": "0",
+            "closingFeesExpensedInReportMinor": "10",
+            "closingFeesPaidAgainMinor": "0",
+            "closingCashMinor": "481",
+            "cashRollforwardResidualMinor": "0",
+            "acquisitionDebtClosingMinor": "70",
+            "fundingShortfallMinor": "0"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "ownedPeriodFraction": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightedAverageUnitsExact": {
+              "numerator": "105",
+              "denominator": "1"
+            },
+            "standaloneBuyerNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "targetBookAmortizationIncludedMinor": "20",
+            "incrementalPretaxAmortizationMinor": "14",
+            "afterTaxIncrementalAmortizationExactMinor": {
+              "numerator": "21",
+              "denominator": "2"
+            },
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "postCloseSynergyExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "cashTaxShieldMinor": "0",
+            "postCloseOperatingCashBeforeAcquisitionDebtExactMinor": {
+              "numerator": "22",
+              "denominator": "1"
+            },
+            "postCloseOperatingCashPostedMinor": "22",
+            "lostCashYieldExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "reportedNetIncomeExactMinor": {
+              "numerator": "9",
+              "denominator": "2"
+            },
+            "reportedNetIncomePostedMinor": "4",
+            "postCloseNetIncomeExcludingAlreadyBookedClosingFeesExactMinor": {
+              "numerator": "9",
+              "denominator": "2"
+            },
+            "acquisitionInterestAccruedMinor": "1",
+            "acquisitionInterestPaidMinor": "1",
+            "afterTaxAcquisitionInterestExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "recurringAcquisitionFeesMinor": "0",
+            "closingFeesExpensedInReportMinor": "0",
+            "closingFeesPaidAgainMinor": "0",
+            "closingCashMinor": "472",
+            "cashRollforwardResidualMinor": "0",
+            "acquisitionDebtClosingMinor": "40",
+            "fundingShortfallMinor": "0"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "ownedPeriodFraction": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightedAverageUnitsExact": {
+              "numerator": "105",
+              "denominator": "1"
+            },
+            "standaloneBuyerNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "targetBookAmortizationIncludedMinor": "20",
+            "incrementalPretaxAmortizationMinor": "13",
+            "afterTaxIncrementalAmortizationExactMinor": {
+              "numerator": "39",
+              "denominator": "4"
+            },
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "postCloseSynergyExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "cashTaxShieldMinor": "0",
+            "postCloseOperatingCashBeforeAcquisitionDebtExactMinor": {
+              "numerator": "22",
+              "denominator": "1"
+            },
+            "postCloseOperatingCashPostedMinor": "22",
+            "lostCashYieldExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "reportedNetIncomeExactMinor": {
+              "numerator": "25",
+              "denominator": "4"
+            },
+            "reportedNetIncomePostedMinor": "6",
+            "postCloseNetIncomeExcludingAlreadyBookedClosingFeesExactMinor": {
+              "numerator": "25",
+              "denominator": "4"
+            },
+            "acquisitionInterestAccruedMinor": "0",
+            "acquisitionInterestPaidMinor": "0",
+            "afterTaxAcquisitionInterestExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "recurringAcquisitionFeesMinor": "0",
+            "closingFeesExpensedInReportMinor": "0",
+            "closingFeesPaidAgainMinor": "0",
+            "closingCashMinor": "454",
+            "cashRollforwardResidualMinor": "0",
+            "acquisitionDebtClosingMinor": "0",
+            "fundingShortfallMinor": "0"
+          }
+        ],
+        "uncomputedPeriodCount": 0,
+        "acquisitionDebtSchedule": {
+          "model": "GF-M48",
+          "modelVersion": "debt-1.0.0",
+          "experimentStatus": "not_run",
+          "computationStatus": "computed",
+          "fundingStatus": "covered",
+          "covenantStatus": "not_evaluated_definitions_required",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingCashMinor": "490",
+              "operatingCashFlowMinor": "22",
+              "drawsMinor": "0",
+              "cashPaidMinor": "31",
+              "closingCashMinor": "481",
+              "fundingShortfallMinor": "0",
+              "unpaidMandatoryMinor": "0",
+              "cashResidualMinor": "0",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "kind": "term",
+                  "priority": 0,
+                  "openingPrincipalMinor": "100",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "accruedInterestMinor": "1",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "1",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "30",
+                  "principalBeforePaymentMinor": "100",
+                  "maturityDate": "2027-01-01",
+                  "segments": [
+                    {
+                      "startDate": "2026-01-01",
+                      "endExclusive": "2026-02-01",
+                      "referenceRatePpm": 120000,
+                      "effectiveRatePpm": 120000,
+                      "yearFractionNumerator": "31",
+                      "yearFractionDenominator": "365"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "73",
+                    "denominator": "620",
+                    "unit": "annual_ratio"
+                  },
+                  "feesPaidMinor": "0",
+                  "interestPaidMinor": "1",
+                  "mandatoryPrincipalPaidMinor": "30",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "70",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "undrawnCapacityMinor": "30",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "remainingMaturityConcentrationMinor": {
+                "2027-01-01": "70"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_0",
+                  "date": "2026-01-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_0",
+                  "date": "2026-02-01",
+                  "amountMinor": "-31",
+                  "currency": "USD"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingCashMinor": "481",
+              "operatingCashFlowMinor": "22",
+              "drawsMinor": "0",
+              "cashPaidMinor": "31",
+              "closingCashMinor": "472",
+              "fundingShortfallMinor": "0",
+              "unpaidMandatoryMinor": "0",
+              "cashResidualMinor": "0",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "kind": "term",
+                  "priority": 0,
+                  "openingPrincipalMinor": "70",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "accruedInterestMinor": "1",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "1",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "30",
+                  "principalBeforePaymentMinor": "70",
+                  "maturityDate": "2027-01-01",
+                  "segments": [
+                    {
+                      "startDate": "2026-02-01",
+                      "endExclusive": "2026-03-01",
+                      "referenceRatePpm": 120000,
+                      "effectiveRatePpm": 120000,
+                      "yearFractionNumerator": "28",
+                      "yearFractionDenominator": "365"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "73",
+                    "denominator": "392",
+                    "unit": "annual_ratio"
+                  },
+                  "feesPaidMinor": "0",
+                  "interestPaidMinor": "1",
+                  "mandatoryPrincipalPaidMinor": "30",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "40",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "undrawnCapacityMinor": "60",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "remainingMaturityConcentrationMinor": {
+                "2027-01-01": "40"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_1",
+                  "date": "2026-02-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_1",
+                  "date": "2026-03-01",
+                  "amountMinor": "-31",
+                  "currency": "USD"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "openingCashMinor": "472",
+              "operatingCashFlowMinor": "22",
+              "drawsMinor": "0",
+              "cashPaidMinor": "40",
+              "closingCashMinor": "454",
+              "fundingShortfallMinor": "0",
+              "unpaidMandatoryMinor": "0",
+              "cashResidualMinor": "0",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "kind": "term",
+                  "priority": 0,
+                  "openingPrincipalMinor": "40",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "accruedInterestMinor": "0",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "0",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "40",
+                  "principalBeforePaymentMinor": "40",
+                  "maturityDate": "2027-01-01",
+                  "segments": [
+                    {
+                      "startDate": "2026-03-01",
+                      "endExclusive": "2026-04-01",
+                      "referenceRatePpm": 120000,
+                      "effectiveRatePpm": 120000,
+                      "yearFractionNumerator": "31",
+                      "yearFractionDenominator": "365"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "0",
+                    "denominator": "1",
+                    "unit": "annual_ratio"
+                  },
+                  "feesPaidMinor": "0",
+                  "interestPaidMinor": "0",
+                  "mandatoryPrincipalPaidMinor": "40",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "0",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "undrawnCapacityMinor": "100",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "remainingMaturityConcentrationMinor": {
+                "2027-01-01": "0"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_2",
+                  "date": "2026-03-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_2",
+                  "date": "2026-04-01",
+                  "amountMinor": "-40",
+                  "currency": "USD"
+                }
+              ]
+            }
+          ]
+        },
+        "assumptionsStatus": "supplied_postclose_standalone_flows_and_tax_effects_not_predicted_synergies"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "lost-cash-yield",
+      "input": {
+        "transaction": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-01-01",
+          "periodEndExclusive": "2026-02-01",
+          "closingDate": "2026-01-01",
+          "transactionPolicy": "new_100pct_acquisition_all_fees_expensed_no_tax_inference",
+          "buyer": {
+            "cashMinor": "500",
+            "otherAssetsMinor": "500",
+            "debtMinor": "200",
+            "otherLiabilitiesMinor": "100",
+            "equityMinor": "700",
+            "units": "100",
+            "unitPriceNumerator": "10",
+            "unitPriceDenominator": "1",
+            "fullPeriodNetIncomeMinor": "10",
+            "fullPeriodOperatingCashFlowMinor": "120"
+          },
+          "target": {
+            "bookAssetsMinor": "60",
+            "bookLiabilitiesMinor": "20",
+            "bookEquityMinor": "40",
+            "fullPeriodNetIncomeMinor": "40",
+            "fullPeriodOperatingCashFlowMinor": "60"
+          },
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 3,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "100",
+            "stockFairValueMinor": "50",
+            "contingentFairValueMinor": "20",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "5",
+            "deferredTaxLiabilityMinor": "10",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "taxBaseMinor": "0",
+                "amortizationPolicy": "straight_line_month_end",
+                "usefulLifeMonths": 3
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "20"
+              }
+            ]
+          },
+          "cashAssetIds": [],
+          "debtLiabilityIds": [
+            "debt"
+          ],
+          "newDebtMinor": "100",
+          "existingCashUseMinor": "10",
+          "financingFeesMinor": "5",
+          "afterTaxInterestRatePpmPerPeriod": 100000,
+          "afterTaxCashYieldPpmPerPeriod": 20000,
+          "fullPeriodAfterTaxSynergyMinor": "20",
+          "fullPeriodAfterTaxStepupAmortizationMinor": "10"
+        },
+        "stepup": {
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 3,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "100",
+            "stockFairValueMinor": "50",
+            "contingentFairValueMinor": "20",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "5",
+            "deferredTaxLiabilityMinor": "10",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "taxBaseMinor": "0",
+                "amortizationPolicy": "straight_line_month_end",
+                "usefulLifeMonths": 3
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "20"
+              }
+            ]
+          },
+          "bookAssets": [
+            {
+              "id": "technology",
+              "bookValueMinor": "60",
+              "remainingLifeMonths": 3,
+              "amortizationPolicy": "straight_line_month_end"
+            }
+          ],
+          "bookLiabilities": [
+            {
+              "id": "debt",
+              "bookValueMinor": "15"
+            }
+          ],
+          "bookDeferredTaxLiabilityMinor": "5",
+          "bookEquityMinor": "40",
+          "comparisonPolicy": "supplied_remaining_book_schedule_vs_fair_value_schedule"
+        },
+        "acquisitionDebt": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "0",
+          "reserveCashMinor": "0",
+          "sweepPpm": 0,
+          "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "100",
+              "openingPrincipalMinor": "100",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "none",
+              "prepayAllowed": true,
+              "maturityDate": "2027-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/365F",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 120000
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "30",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "30",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "40",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ]
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 100000
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 100000
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 100000
+          }
+        ],
+        "forecastPolicy": "explicit_postclose_flows_existing_debt_in_standalone_no_new_draws"
+      },
+      "reference": "10% after-tax yield on 10 existing cash used = 1 per report, deducted from both income and cash: NI report 2 = 2-1-1 = 0; closing cash 454-3 = 451.",
+      "checks": [
+        {
+          "path": "periods.0.lostCashYieldExactMinor",
+          "expected": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "periods.1.reportedNetIncomePostedMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.2.closingCashMinor",
+          "expected": "451"
+        }
+      ],
+      "observed": {
+        "model": "GF-M21",
+        "modelVersion": "merger-forecast-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "purchaseAccountingStepup": {
+          "model": "GF-M28",
+          "modelVersion": "purchase-allocation-stepup-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "purchaseAllocation": {
+            "model": "GF-M28",
+            "modelVersion": "purchase-allocation-1.0.0",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "currency": "USD",
+            "minorDigits": 2,
+            "considerationMinor": "170",
+            "measurementTotalMinor": "170",
+            "netIdentifiableAssetsMinor": "70",
+            "signedResidualMinor": "100",
+            "goodwillMinor": "100",
+            "bargainAmountRequiringReviewMinor": "0",
+            "allocationResidualMinor": "0",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "schedule": [
+                  {
+                    "date": "2026-01-31",
+                    "chargeMinor": "33",
+                    "closingBookMinor": "67"
+                  },
+                  {
+                    "date": "2026-02-28",
+                    "chargeMinor": "34",
+                    "closingBookMinor": "33"
+                  },
+                  {
+                    "date": "2026-03-31",
+                    "chargeMinor": "33",
+                    "closingBookMinor": "0"
+                  }
+                ],
+                "amortizationResidualMinor": "0"
+              }
+            ],
+            "amortizationByMonthMinor": [
+              "33",
+              "34",
+              "33"
+            ],
+            "transactionExpenseExcludedFromConsiderationMinor": "5",
+            "unresolvedValuationIds": [],
+            "computationStatus": "computed_provisional",
+            "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+          },
+          "unresolvedBookIds": [],
+          "taxTreatment": "pre_tax_incremental_charges_no_tax_shield_inferred",
+          "computationStatus": "computed_provisional",
+          "bookNetIdentifiableMinor": "40",
+          "fairValueNetAdjustmentMinor": "30",
+          "goodwillBridgeResidualMinor": "0",
+          "months": [
+            {
+              "date": "2026-01-31",
+              "fairValueChargeMinor": "33",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "13",
+              "cumulativeIncrementalChargeMinor": "13"
+            },
+            {
+              "date": "2026-02-28",
+              "fairValueChargeMinor": "34",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "14",
+              "cumulativeIncrementalChargeMinor": "27"
+            },
+            {
+              "date": "2026-03-31",
+              "fairValueChargeMinor": "33",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "13",
+              "cumulativeIncrementalChargeMinor": "40"
+            }
+          ],
+          "assetBookSchedules": [
+            {
+              "id": "technology",
+              "schedule": [
+                {
+                  "date": "2026-01-31",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-02-28",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "20"
+                },
+                {
+                  "date": "2026-03-31",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "0"
+                }
+              ]
+            }
+          ],
+          "chargeBridgeResidualMinor": "0"
+        },
+        "forecastBalanceSheetStatus": "unavailable_working_capital_and_other_accrual_bridges_required",
+        "closing": {
+          "sourcesMinor": "110",
+          "cashUsesMinor": "110",
+          "retainedFinancingCashMinor": "0",
+          "sourcesUsesResidualMinor": "0",
+          "closingBalanceSheet": {
+            "cashMinor": "490",
+            "otherAssetsMinor": "700",
+            "debtMinor": "320",
+            "otherLiabilitiesMinor": "130",
+            "equityMinor": "740",
+            "residualMinor": "0"
+          },
+          "newUnitsExact": {
+            "numerator": "5",
+            "denominator": "1"
+          },
+          "closingUnitsExact": {
+            "numerator": "105",
+            "denominator": "1"
+          }
+        },
+        "computationStatus": "computed_provisional",
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "ownedPeriodFraction": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightedAverageUnitsExact": {
+              "numerator": "105",
+              "denominator": "1"
+            },
+            "standaloneBuyerNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "targetBookAmortizationIncludedMinor": "20",
+            "incrementalPretaxAmortizationMinor": "13",
+            "afterTaxIncrementalAmortizationExactMinor": {
+              "numerator": "13",
+              "denominator": "1"
+            },
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "postCloseSynergyExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "cashTaxShieldMinor": "0",
+            "postCloseOperatingCashBeforeAcquisitionDebtExactMinor": {
+              "numerator": "21",
+              "denominator": "1"
+            },
+            "postCloseOperatingCashPostedMinor": "21",
+            "lostCashYieldExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "reportedNetIncomeExactMinor": {
+              "numerator": "-9",
+              "denominator": "1"
+            },
+            "reportedNetIncomePostedMinor": "-9",
+            "postCloseNetIncomeExcludingAlreadyBookedClosingFeesExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "acquisitionInterestAccruedMinor": "1",
+            "acquisitionInterestPaidMinor": "1",
+            "afterTaxAcquisitionInterestExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "recurringAcquisitionFeesMinor": "0",
+            "closingFeesExpensedInReportMinor": "10",
+            "closingFeesPaidAgainMinor": "0",
+            "closingCashMinor": "480",
+            "cashRollforwardResidualMinor": "0",
+            "acquisitionDebtClosingMinor": "70",
+            "fundingShortfallMinor": "0"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "ownedPeriodFraction": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightedAverageUnitsExact": {
+              "numerator": "105",
+              "denominator": "1"
+            },
+            "standaloneBuyerNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "targetBookAmortizationIncludedMinor": "20",
+            "incrementalPretaxAmortizationMinor": "14",
+            "afterTaxIncrementalAmortizationExactMinor": {
+              "numerator": "14",
+              "denominator": "1"
+            },
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "postCloseSynergyExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "cashTaxShieldMinor": "0",
+            "postCloseOperatingCashBeforeAcquisitionDebtExactMinor": {
+              "numerator": "21",
+              "denominator": "1"
+            },
+            "postCloseOperatingCashPostedMinor": "21",
+            "lostCashYieldExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "reportedNetIncomeExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "reportedNetIncomePostedMinor": "0",
+            "postCloseNetIncomeExcludingAlreadyBookedClosingFeesExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "acquisitionInterestAccruedMinor": "1",
+            "acquisitionInterestPaidMinor": "1",
+            "afterTaxAcquisitionInterestExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "recurringAcquisitionFeesMinor": "0",
+            "closingFeesExpensedInReportMinor": "0",
+            "closingFeesPaidAgainMinor": "0",
+            "closingCashMinor": "470",
+            "cashRollforwardResidualMinor": "0",
+            "acquisitionDebtClosingMinor": "40",
+            "fundingShortfallMinor": "0"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "ownedPeriodFraction": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightedAverageUnitsExact": {
+              "numerator": "105",
+              "denominator": "1"
+            },
+            "standaloneBuyerNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "targetBookAmortizationIncludedMinor": "20",
+            "incrementalPretaxAmortizationMinor": "13",
+            "afterTaxIncrementalAmortizationExactMinor": {
+              "numerator": "13",
+              "denominator": "1"
+            },
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "postCloseSynergyExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "cashTaxShieldMinor": "0",
+            "postCloseOperatingCashBeforeAcquisitionDebtExactMinor": {
+              "numerator": "21",
+              "denominator": "1"
+            },
+            "postCloseOperatingCashPostedMinor": "21",
+            "lostCashYieldExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "reportedNetIncomeExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "reportedNetIncomePostedMinor": "2",
+            "postCloseNetIncomeExcludingAlreadyBookedClosingFeesExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "acquisitionInterestAccruedMinor": "0",
+            "acquisitionInterestPaidMinor": "0",
+            "afterTaxAcquisitionInterestExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "recurringAcquisitionFeesMinor": "0",
+            "closingFeesExpensedInReportMinor": "0",
+            "closingFeesPaidAgainMinor": "0",
+            "closingCashMinor": "451",
+            "cashRollforwardResidualMinor": "0",
+            "acquisitionDebtClosingMinor": "0",
+            "fundingShortfallMinor": "0"
+          }
+        ],
+        "uncomputedPeriodCount": 0,
+        "acquisitionDebtSchedule": {
+          "model": "GF-M48",
+          "modelVersion": "debt-1.0.0",
+          "experimentStatus": "not_run",
+          "computationStatus": "computed",
+          "fundingStatus": "covered",
+          "covenantStatus": "not_evaluated_definitions_required",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingCashMinor": "490",
+              "operatingCashFlowMinor": "21",
+              "drawsMinor": "0",
+              "cashPaidMinor": "31",
+              "closingCashMinor": "480",
+              "fundingShortfallMinor": "0",
+              "unpaidMandatoryMinor": "0",
+              "cashResidualMinor": "0",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "kind": "term",
+                  "priority": 0,
+                  "openingPrincipalMinor": "100",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "accruedInterestMinor": "1",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "1",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "30",
+                  "principalBeforePaymentMinor": "100",
+                  "maturityDate": "2027-01-01",
+                  "segments": [
+                    {
+                      "startDate": "2026-01-01",
+                      "endExclusive": "2026-02-01",
+                      "referenceRatePpm": 120000,
+                      "effectiveRatePpm": 120000,
+                      "yearFractionNumerator": "31",
+                      "yearFractionDenominator": "365"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "73",
+                    "denominator": "620",
+                    "unit": "annual_ratio"
+                  },
+                  "feesPaidMinor": "0",
+                  "interestPaidMinor": "1",
+                  "mandatoryPrincipalPaidMinor": "30",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "70",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "undrawnCapacityMinor": "30",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "remainingMaturityConcentrationMinor": {
+                "2027-01-01": "70"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_0",
+                  "date": "2026-01-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_0",
+                  "date": "2026-02-01",
+                  "amountMinor": "-31",
+                  "currency": "USD"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingCashMinor": "480",
+              "operatingCashFlowMinor": "21",
+              "drawsMinor": "0",
+              "cashPaidMinor": "31",
+              "closingCashMinor": "470",
+              "fundingShortfallMinor": "0",
+              "unpaidMandatoryMinor": "0",
+              "cashResidualMinor": "0",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "kind": "term",
+                  "priority": 0,
+                  "openingPrincipalMinor": "70",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "accruedInterestMinor": "1",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "1",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "30",
+                  "principalBeforePaymentMinor": "70",
+                  "maturityDate": "2027-01-01",
+                  "segments": [
+                    {
+                      "startDate": "2026-02-01",
+                      "endExclusive": "2026-03-01",
+                      "referenceRatePpm": 120000,
+                      "effectiveRatePpm": 120000,
+                      "yearFractionNumerator": "28",
+                      "yearFractionDenominator": "365"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "73",
+                    "denominator": "392",
+                    "unit": "annual_ratio"
+                  },
+                  "feesPaidMinor": "0",
+                  "interestPaidMinor": "1",
+                  "mandatoryPrincipalPaidMinor": "30",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "40",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "undrawnCapacityMinor": "60",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "remainingMaturityConcentrationMinor": {
+                "2027-01-01": "40"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_1",
+                  "date": "2026-02-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_1",
+                  "date": "2026-03-01",
+                  "amountMinor": "-31",
+                  "currency": "USD"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "openingCashMinor": "470",
+              "operatingCashFlowMinor": "21",
+              "drawsMinor": "0",
+              "cashPaidMinor": "40",
+              "closingCashMinor": "451",
+              "fundingShortfallMinor": "0",
+              "unpaidMandatoryMinor": "0",
+              "cashResidualMinor": "0",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "kind": "term",
+                  "priority": 0,
+                  "openingPrincipalMinor": "40",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "accruedInterestMinor": "0",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "0",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "40",
+                  "principalBeforePaymentMinor": "40",
+                  "maturityDate": "2027-01-01",
+                  "segments": [
+                    {
+                      "startDate": "2026-03-01",
+                      "endExclusive": "2026-04-01",
+                      "referenceRatePpm": 120000,
+                      "effectiveRatePpm": 120000,
+                      "yearFractionNumerator": "31",
+                      "yearFractionDenominator": "365"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "0",
+                    "denominator": "1",
+                    "unit": "annual_ratio"
+                  },
+                  "feesPaidMinor": "0",
+                  "interestPaidMinor": "0",
+                  "mandatoryPrincipalPaidMinor": "40",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "0",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "undrawnCapacityMinor": "100",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "remainingMaturityConcentrationMinor": {
+                "2027-01-01": "0"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_2",
+                  "date": "2026-03-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_2",
+                  "date": "2026-04-01",
+                  "amountMinor": "-40",
+                  "currency": "USD"
+                }
+              ]
+            }
+          ]
+        },
+        "assumptionsStatus": "supplied_postclose_standalone_flows_and_tax_effects_not_predicted_synergies"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "midmonth-close-partial-report",
+      "input": {
+        "transaction": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-01-01",
+          "periodEndExclusive": "2026-02-01",
+          "closingDate": "2026-01-16",
+          "transactionPolicy": "new_100pct_acquisition_all_fees_expensed_no_tax_inference",
+          "buyer": {
+            "cashMinor": "500",
+            "otherAssetsMinor": "500",
+            "debtMinor": "200",
+            "otherLiabilitiesMinor": "100",
+            "equityMinor": "700",
+            "units": "100",
+            "unitPriceNumerator": "10",
+            "unitPriceDenominator": "1",
+            "fullPeriodNetIncomeMinor": "10",
+            "fullPeriodOperatingCashFlowMinor": "120"
+          },
+          "target": {
+            "bookAssetsMinor": "60",
+            "bookLiabilitiesMinor": "20",
+            "bookEquityMinor": "40",
+            "fullPeriodNetIncomeMinor": "40",
+            "fullPeriodOperatingCashFlowMinor": "60"
+          },
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-16",
+            "amortizationStartDate": "2026-02-01",
+            "horizonMonths": 3,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "100",
+            "stockFairValueMinor": "50",
+            "contingentFairValueMinor": "20",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "5",
+            "deferredTaxLiabilityMinor": "10",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "taxBaseMinor": "0",
+                "amortizationPolicy": "straight_line_month_end",
+                "usefulLifeMonths": 3
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "20"
+              }
+            ]
+          },
+          "cashAssetIds": [],
+          "debtLiabilityIds": [
+            "debt"
+          ],
+          "newDebtMinor": "100",
+          "existingCashUseMinor": "10",
+          "financingFeesMinor": "5",
+          "afterTaxInterestRatePpmPerPeriod": 100000,
+          "afterTaxCashYieldPpmPerPeriod": 20000,
+          "fullPeriodAfterTaxSynergyMinor": "20",
+          "fullPeriodAfterTaxStepupAmortizationMinor": "10"
+        },
+        "stepup": {
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-16",
+            "amortizationStartDate": "2026-02-01",
+            "horizonMonths": 3,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "100",
+            "stockFairValueMinor": "50",
+            "contingentFairValueMinor": "20",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "5",
+            "deferredTaxLiabilityMinor": "10",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "taxBaseMinor": "0",
+                "amortizationPolicy": "straight_line_month_end",
+                "usefulLifeMonths": 3
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "20"
+              }
+            ]
+          },
+          "bookAssets": [
+            {
+              "id": "technology",
+              "bookValueMinor": "60",
+              "remainingLifeMonths": 3,
+              "amortizationPolicy": "straight_line_month_end"
+            }
+          ],
+          "bookLiabilities": [
+            {
+              "id": "debt",
+              "bookValueMinor": "15"
+            }
+          ],
+          "bookDeferredTaxLiabilityMinor": "5",
+          "bookEquityMinor": "40",
+          "comparisonPolicy": "supplied_remaining_book_schedule_vs_fair_value_schedule"
+        },
+        "acquisitionDebt": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "0",
+          "reserveCashMinor": "0",
+          "sweepPpm": 0,
+          "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "100",
+              "openingPrincipalMinor": "100",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "none",
+              "prepayAllowed": true,
+              "maturityDate": "2027-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/365F",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 120000
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-16",
+              "endExclusive": "2026-02-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "30",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "30",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "40",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ]
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "5",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "0",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          }
+        ],
+        "forecastPolicy": "explicit_postclose_flows_existing_debt_in_standalone_no_new_draws"
+      },
+      "reference": "Close 2026-01-16: owned 16 of 31 days; units 100+5*16/31=3180/31; synergy 2*16/31=32/31; no month-end charge in the owned window. NI 10+4+32/31-1 interest(100*12%*16/365=0.53->1)-10 fees = 125/31. Cash 12+8+32/31=652/31 -> 21; closing 490+21-1-30=480.",
+      "checks": [
+        {
+          "path": "periods.0.ownedPeriodFraction",
+          "expected": {
+            "numerator": "16",
+            "denominator": "31"
+          }
+        },
+        {
+          "path": "periods.0.weightedAverageUnitsExact",
+          "expected": {
+            "numerator": "3180",
+            "denominator": "31"
+          }
+        },
+        {
+          "path": "periods.0.reportedNetIncomeExactMinor",
+          "expected": {
+            "numerator": "125",
+            "denominator": "31"
+          }
+        },
+        {
+          "path": "periods.0.closingCashMinor",
+          "expected": "480"
+        }
+      ],
+      "observed": {
+        "model": "GF-M21",
+        "modelVersion": "merger-forecast-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "purchaseAccountingStepup": {
+          "model": "GF-M28",
+          "modelVersion": "purchase-allocation-stepup-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "purchaseAllocation": {
+            "model": "GF-M28",
+            "modelVersion": "purchase-allocation-1.0.0",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "currency": "USD",
+            "minorDigits": 2,
+            "considerationMinor": "170",
+            "measurementTotalMinor": "170",
+            "netIdentifiableAssetsMinor": "70",
+            "signedResidualMinor": "100",
+            "goodwillMinor": "100",
+            "bargainAmountRequiringReviewMinor": "0",
+            "allocationResidualMinor": "0",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "schedule": [
+                  {
+                    "date": "2026-02-28",
+                    "chargeMinor": "33",
+                    "closingBookMinor": "67"
+                  },
+                  {
+                    "date": "2026-03-31",
+                    "chargeMinor": "34",
+                    "closingBookMinor": "33"
+                  },
+                  {
+                    "date": "2026-04-30",
+                    "chargeMinor": "33",
+                    "closingBookMinor": "0"
+                  }
+                ],
+                "amortizationResidualMinor": "0"
+              }
+            ],
+            "amortizationByMonthMinor": [
+              "33",
+              "34",
+              "33"
+            ],
+            "transactionExpenseExcludedFromConsiderationMinor": "5",
+            "unresolvedValuationIds": [],
+            "computationStatus": "computed_provisional",
+            "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+          },
+          "unresolvedBookIds": [],
+          "taxTreatment": "pre_tax_incremental_charges_no_tax_shield_inferred",
+          "computationStatus": "computed_provisional",
+          "bookNetIdentifiableMinor": "40",
+          "fairValueNetAdjustmentMinor": "30",
+          "goodwillBridgeResidualMinor": "0",
+          "months": [
+            {
+              "date": "2026-02-28",
+              "fairValueChargeMinor": "33",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "13",
+              "cumulativeIncrementalChargeMinor": "13"
+            },
+            {
+              "date": "2026-03-31",
+              "fairValueChargeMinor": "34",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "14",
+              "cumulativeIncrementalChargeMinor": "27"
+            },
+            {
+              "date": "2026-04-30",
+              "fairValueChargeMinor": "33",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "13",
+              "cumulativeIncrementalChargeMinor": "40"
+            }
+          ],
+          "assetBookSchedules": [
+            {
+              "id": "technology",
+              "schedule": [
+                {
+                  "date": "2026-02-28",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-03-31",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "20"
+                },
+                {
+                  "date": "2026-04-30",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "0"
+                }
+              ]
+            }
+          ],
+          "chargeBridgeResidualMinor": "0"
+        },
+        "forecastBalanceSheetStatus": "unavailable_working_capital_and_other_accrual_bridges_required",
+        "closing": {
+          "sourcesMinor": "110",
+          "cashUsesMinor": "110",
+          "retainedFinancingCashMinor": "0",
+          "sourcesUsesResidualMinor": "0",
+          "closingBalanceSheet": {
+            "cashMinor": "490",
+            "otherAssetsMinor": "700",
+            "debtMinor": "320",
+            "otherLiabilitiesMinor": "130",
+            "equityMinor": "740",
+            "residualMinor": "0"
+          },
+          "newUnitsExact": {
+            "numerator": "5",
+            "denominator": "1"
+          },
+          "closingUnitsExact": {
+            "numerator": "105",
+            "denominator": "1"
+          }
+        },
+        "computationStatus": "computed_provisional",
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "ownedPeriodFraction": {
+              "numerator": "16",
+              "denominator": "31"
+            },
+            "weightedAverageUnitsExact": {
+              "numerator": "3180",
+              "denominator": "31"
+            },
+            "standaloneBuyerNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "5",
+            "targetPostCloseNetIncomeMinor": "4",
+            "targetBookAmortizationIncludedMinor": "0",
+            "incrementalPretaxAmortizationMinor": "0",
+            "afterTaxIncrementalAmortizationExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "postCloseSynergyExactMinor": {
+              "numerator": "32",
+              "denominator": "31"
+            },
+            "cashTaxShieldMinor": "0",
+            "postCloseOperatingCashBeforeAcquisitionDebtExactMinor": {
+              "numerator": "652",
+              "denominator": "31"
+            },
+            "postCloseOperatingCashPostedMinor": "21",
+            "lostCashYieldExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "reportedNetIncomeExactMinor": {
+              "numerator": "125",
+              "denominator": "31"
+            },
+            "reportedNetIncomePostedMinor": "4",
+            "postCloseNetIncomeExcludingAlreadyBookedClosingFeesExactMinor": {
+              "numerator": "280",
+              "denominator": "31"
+            },
+            "acquisitionInterestAccruedMinor": "1",
+            "acquisitionInterestPaidMinor": "1",
+            "afterTaxAcquisitionInterestExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "recurringAcquisitionFeesMinor": "0",
+            "closingFeesExpensedInReportMinor": "10",
+            "closingFeesPaidAgainMinor": "0",
+            "closingCashMinor": "480",
+            "cashRollforwardResidualMinor": "0",
+            "acquisitionDebtClosingMinor": "70",
+            "fundingShortfallMinor": "0"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "ownedPeriodFraction": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightedAverageUnitsExact": {
+              "numerator": "105",
+              "denominator": "1"
+            },
+            "standaloneBuyerNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "targetBookAmortizationIncludedMinor": "20",
+            "incrementalPretaxAmortizationMinor": "13",
+            "afterTaxIncrementalAmortizationExactMinor": {
+              "numerator": "13",
+              "denominator": "1"
+            },
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "postCloseSynergyExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "cashTaxShieldMinor": "0",
+            "postCloseOperatingCashBeforeAcquisitionDebtExactMinor": {
+              "numerator": "22",
+              "denominator": "1"
+            },
+            "postCloseOperatingCashPostedMinor": "22",
+            "lostCashYieldExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "reportedNetIncomeExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "reportedNetIncomePostedMinor": "2",
+            "postCloseNetIncomeExcludingAlreadyBookedClosingFeesExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "acquisitionInterestAccruedMinor": "1",
+            "acquisitionInterestPaidMinor": "1",
+            "afterTaxAcquisitionInterestExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "recurringAcquisitionFeesMinor": "0",
+            "closingFeesExpensedInReportMinor": "0",
+            "closingFeesPaidAgainMinor": "0",
+            "closingCashMinor": "471",
+            "cashRollforwardResidualMinor": "0",
+            "acquisitionDebtClosingMinor": "40",
+            "fundingShortfallMinor": "0"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "ownedPeriodFraction": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightedAverageUnitsExact": {
+              "numerator": "105",
+              "denominator": "1"
+            },
+            "standaloneBuyerNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "targetBookAmortizationIncludedMinor": "20",
+            "incrementalPretaxAmortizationMinor": "14",
+            "afterTaxIncrementalAmortizationExactMinor": {
+              "numerator": "14",
+              "denominator": "1"
+            },
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "postCloseSynergyExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "cashTaxShieldMinor": "0",
+            "postCloseOperatingCashBeforeAcquisitionDebtExactMinor": {
+              "numerator": "22",
+              "denominator": "1"
+            },
+            "postCloseOperatingCashPostedMinor": "22",
+            "lostCashYieldExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "reportedNetIncomeExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "reportedNetIncomePostedMinor": "2",
+            "postCloseNetIncomeExcludingAlreadyBookedClosingFeesExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "acquisitionInterestAccruedMinor": "0",
+            "acquisitionInterestPaidMinor": "0",
+            "afterTaxAcquisitionInterestExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "recurringAcquisitionFeesMinor": "0",
+            "closingFeesExpensedInReportMinor": "0",
+            "closingFeesPaidAgainMinor": "0",
+            "closingCashMinor": "453",
+            "cashRollforwardResidualMinor": "0",
+            "acquisitionDebtClosingMinor": "0",
+            "fundingShortfallMinor": "0"
+          }
+        ],
+        "uncomputedPeriodCount": 0,
+        "acquisitionDebtSchedule": {
+          "model": "GF-M48",
+          "modelVersion": "debt-1.0.0",
+          "experimentStatus": "not_run",
+          "computationStatus": "computed",
+          "fundingStatus": "covered",
+          "covenantStatus": "not_evaluated_definitions_required",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periods": [
+            {
+              "startDate": "2026-01-16",
+              "endExclusive": "2026-02-01",
+              "openingCashMinor": "490",
+              "operatingCashFlowMinor": "21",
+              "drawsMinor": "0",
+              "cashPaidMinor": "31",
+              "closingCashMinor": "480",
+              "fundingShortfallMinor": "0",
+              "unpaidMandatoryMinor": "0",
+              "cashResidualMinor": "0",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "kind": "term",
+                  "priority": 0,
+                  "openingPrincipalMinor": "100",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "accruedInterestMinor": "1",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "1",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "30",
+                  "principalBeforePaymentMinor": "100",
+                  "maturityDate": "2027-01-01",
+                  "segments": [
+                    {
+                      "startDate": "2026-01-16",
+                      "endExclusive": "2026-02-01",
+                      "referenceRatePpm": 120000,
+                      "effectiveRatePpm": 120000,
+                      "yearFractionNumerator": "16",
+                      "yearFractionDenominator": "365"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "73",
+                    "denominator": "320",
+                    "unit": "annual_ratio"
+                  },
+                  "feesPaidMinor": "0",
+                  "interestPaidMinor": "1",
+                  "mandatoryPrincipalPaidMinor": "30",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "70",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "undrawnCapacityMinor": "30",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "remainingMaturityConcentrationMinor": {
+                "2027-01-01": "70"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_0",
+                  "date": "2026-01-16",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_0",
+                  "date": "2026-02-01",
+                  "amountMinor": "-31",
+                  "currency": "USD"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "openingCashMinor": "480",
+              "operatingCashFlowMinor": "22",
+              "drawsMinor": "0",
+              "cashPaidMinor": "31",
+              "closingCashMinor": "471",
+              "fundingShortfallMinor": "0",
+              "unpaidMandatoryMinor": "0",
+              "cashResidualMinor": "0",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "kind": "term",
+                  "priority": 0,
+                  "openingPrincipalMinor": "70",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "accruedInterestMinor": "1",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "1",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "30",
+                  "principalBeforePaymentMinor": "70",
+                  "maturityDate": "2027-01-01",
+                  "segments": [
+                    {
+                      "startDate": "2026-02-01",
+                      "endExclusive": "2026-03-01",
+                      "referenceRatePpm": 120000,
+                      "effectiveRatePpm": 120000,
+                      "yearFractionNumerator": "28",
+                      "yearFractionDenominator": "365"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "73",
+                    "denominator": "392",
+                    "unit": "annual_ratio"
+                  },
+                  "feesPaidMinor": "0",
+                  "interestPaidMinor": "1",
+                  "mandatoryPrincipalPaidMinor": "30",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "40",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "undrawnCapacityMinor": "60",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "remainingMaturityConcentrationMinor": {
+                "2027-01-01": "40"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_1",
+                  "date": "2026-02-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_1",
+                  "date": "2026-03-01",
+                  "amountMinor": "-31",
+                  "currency": "USD"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "openingCashMinor": "471",
+              "operatingCashFlowMinor": "22",
+              "drawsMinor": "0",
+              "cashPaidMinor": "40",
+              "closingCashMinor": "453",
+              "fundingShortfallMinor": "0",
+              "unpaidMandatoryMinor": "0",
+              "cashResidualMinor": "0",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "kind": "term",
+                  "priority": 0,
+                  "openingPrincipalMinor": "40",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "accruedInterestMinor": "0",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "0",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "40",
+                  "principalBeforePaymentMinor": "40",
+                  "maturityDate": "2027-01-01",
+                  "segments": [
+                    {
+                      "startDate": "2026-03-01",
+                      "endExclusive": "2026-04-01",
+                      "referenceRatePpm": 120000,
+                      "effectiveRatePpm": 120000,
+                      "yearFractionNumerator": "31",
+                      "yearFractionDenominator": "365"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "0",
+                    "denominator": "1",
+                    "unit": "annual_ratio"
+                  },
+                  "feesPaidMinor": "0",
+                  "interestPaidMinor": "0",
+                  "mandatoryPrincipalPaidMinor": "40",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "0",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "undrawnCapacityMinor": "100",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "remainingMaturityConcentrationMinor": {
+                "2027-01-01": "0"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_2",
+                  "date": "2026-03-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_2",
+                  "date": "2026-04-01",
+                  "amountMinor": "-40",
+                  "currency": "USD"
+                }
+              ]
+            }
+          ]
+        },
+        "assumptionsStatus": "supplied_postclose_standalone_flows_and_tax_effects_not_predicted_synergies"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "first-report-funding-shortfall",
+      "input": {
+        "transaction": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-01-01",
+          "periodEndExclusive": "2026-02-01",
+          "closingDate": "2026-01-01",
+          "transactionPolicy": "new_100pct_acquisition_all_fees_expensed_no_tax_inference",
+          "buyer": {
+            "cashMinor": "500",
+            "otherAssetsMinor": "500",
+            "debtMinor": "200",
+            "otherLiabilitiesMinor": "100",
+            "equityMinor": "700",
+            "units": "100",
+            "unitPriceNumerator": "10",
+            "unitPriceDenominator": "1",
+            "fullPeriodNetIncomeMinor": "10",
+            "fullPeriodOperatingCashFlowMinor": "120"
+          },
+          "target": {
+            "bookAssetsMinor": "60",
+            "bookLiabilitiesMinor": "20",
+            "bookEquityMinor": "40",
+            "fullPeriodNetIncomeMinor": "40",
+            "fullPeriodOperatingCashFlowMinor": "60"
+          },
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 3,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "100",
+            "stockFairValueMinor": "50",
+            "contingentFairValueMinor": "20",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "5",
+            "deferredTaxLiabilityMinor": "10",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "taxBaseMinor": "0",
+                "amortizationPolicy": "straight_line_month_end",
+                "usefulLifeMonths": 3
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "20"
+              }
+            ]
+          },
+          "cashAssetIds": [],
+          "debtLiabilityIds": [
+            "debt"
+          ],
+          "newDebtMinor": "100",
+          "existingCashUseMinor": "10",
+          "financingFeesMinor": "5",
+          "afterTaxInterestRatePpmPerPeriod": 100000,
+          "afterTaxCashYieldPpmPerPeriod": 20000,
+          "fullPeriodAfterTaxSynergyMinor": "20",
+          "fullPeriodAfterTaxStepupAmortizationMinor": "10"
+        },
+        "stepup": {
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 3,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "100",
+            "stockFairValueMinor": "50",
+            "contingentFairValueMinor": "20",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "5",
+            "deferredTaxLiabilityMinor": "10",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "taxBaseMinor": "0",
+                "amortizationPolicy": "straight_line_month_end",
+                "usefulLifeMonths": 3
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "20"
+              }
+            ]
+          },
+          "bookAssets": [
+            {
+              "id": "technology",
+              "bookValueMinor": "60",
+              "remainingLifeMonths": 3,
+              "amortizationPolicy": "straight_line_month_end"
+            }
+          ],
+          "bookLiabilities": [
+            {
+              "id": "debt",
+              "bookValueMinor": "15"
+            }
+          ],
+          "bookDeferredTaxLiabilityMinor": "5",
+          "bookEquityMinor": "40",
+          "comparisonPolicy": "supplied_remaining_book_schedule_vs_fair_value_schedule"
+        },
+        "acquisitionDebt": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "0",
+          "reserveCashMinor": "0",
+          "sweepPpm": 0,
+          "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "100",
+              "openingPrincipalMinor": "100",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "none",
+              "prepayAllowed": true,
+              "maturityDate": "2027-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/365F",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 120000
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "30",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "30",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "40",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ]
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "-1000",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          }
+        ],
+        "forecastPolicy": "explicit_postclose_flows_existing_debt_in_standalone_no_new_draws"
+      },
+      "reference": "Operating cash -1000+8+2=-990 takes cash to 490-990=-500; interest 1 and principal 30 unpaid; shortfall 31 + reserve gap 500 = 531; debt schedule stops after report 1 so 2 reports are uncomputed.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked_debt_funding"
+        },
+        {
+          "path": "uncomputedPeriodCount",
+          "expected": 2
+        },
+        {
+          "path": "periods.0.fundingShortfallMinor",
+          "expected": "531"
+        }
+      ],
+      "observed": {
+        "model": "GF-M21",
+        "modelVersion": "merger-forecast-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "purchaseAccountingStepup": {
+          "model": "GF-M28",
+          "modelVersion": "purchase-allocation-stepup-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "purchaseAllocation": {
+            "model": "GF-M28",
+            "modelVersion": "purchase-allocation-1.0.0",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "currency": "USD",
+            "minorDigits": 2,
+            "considerationMinor": "170",
+            "measurementTotalMinor": "170",
+            "netIdentifiableAssetsMinor": "70",
+            "signedResidualMinor": "100",
+            "goodwillMinor": "100",
+            "bargainAmountRequiringReviewMinor": "0",
+            "allocationResidualMinor": "0",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "schedule": [
+                  {
+                    "date": "2026-01-31",
+                    "chargeMinor": "33",
+                    "closingBookMinor": "67"
+                  },
+                  {
+                    "date": "2026-02-28",
+                    "chargeMinor": "34",
+                    "closingBookMinor": "33"
+                  },
+                  {
+                    "date": "2026-03-31",
+                    "chargeMinor": "33",
+                    "closingBookMinor": "0"
+                  }
+                ],
+                "amortizationResidualMinor": "0"
+              }
+            ],
+            "amortizationByMonthMinor": [
+              "33",
+              "34",
+              "33"
+            ],
+            "transactionExpenseExcludedFromConsiderationMinor": "5",
+            "unresolvedValuationIds": [],
+            "computationStatus": "computed_provisional",
+            "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+          },
+          "unresolvedBookIds": [],
+          "taxTreatment": "pre_tax_incremental_charges_no_tax_shield_inferred",
+          "computationStatus": "computed_provisional",
+          "bookNetIdentifiableMinor": "40",
+          "fairValueNetAdjustmentMinor": "30",
+          "goodwillBridgeResidualMinor": "0",
+          "months": [
+            {
+              "date": "2026-01-31",
+              "fairValueChargeMinor": "33",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "13",
+              "cumulativeIncrementalChargeMinor": "13"
+            },
+            {
+              "date": "2026-02-28",
+              "fairValueChargeMinor": "34",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "14",
+              "cumulativeIncrementalChargeMinor": "27"
+            },
+            {
+              "date": "2026-03-31",
+              "fairValueChargeMinor": "33",
+              "standaloneBookChargeMinor": "20",
+              "incrementalChargeMinor": "13",
+              "cumulativeIncrementalChargeMinor": "40"
+            }
+          ],
+          "assetBookSchedules": [
+            {
+              "id": "technology",
+              "schedule": [
+                {
+                  "date": "2026-01-31",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "40"
+                },
+                {
+                  "date": "2026-02-28",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "20"
+                },
+                {
+                  "date": "2026-03-31",
+                  "chargeMinor": "20",
+                  "closingBookMinor": "0"
+                }
+              ]
+            }
+          ],
+          "chargeBridgeResidualMinor": "0"
+        },
+        "forecastBalanceSheetStatus": "unavailable_working_capital_and_other_accrual_bridges_required",
+        "closing": {
+          "sourcesMinor": "110",
+          "cashUsesMinor": "110",
+          "retainedFinancingCashMinor": "0",
+          "sourcesUsesResidualMinor": "0",
+          "closingBalanceSheet": {
+            "cashMinor": "490",
+            "otherAssetsMinor": "700",
+            "debtMinor": "320",
+            "otherLiabilitiesMinor": "130",
+            "equityMinor": "740",
+            "residualMinor": "0"
+          },
+          "newUnitsExact": {
+            "numerator": "5",
+            "denominator": "1"
+          },
+          "closingUnitsExact": {
+            "numerator": "105",
+            "denominator": "1"
+          }
+        },
+        "computationStatus": "blocked_debt_funding",
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "ownedPeriodFraction": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "weightedAverageUnitsExact": {
+              "numerator": "105",
+              "denominator": "1"
+            },
+            "standaloneBuyerNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "targetBookAmortizationIncludedMinor": "20",
+            "incrementalPretaxAmortizationMinor": "13",
+            "afterTaxIncrementalAmortizationExactMinor": {
+              "numerator": "13",
+              "denominator": "1"
+            },
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "postCloseSynergyExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "cashTaxShieldMinor": "0",
+            "postCloseOperatingCashBeforeAcquisitionDebtExactMinor": {
+              "numerator": "-990",
+              "denominator": "1"
+            },
+            "postCloseOperatingCashPostedMinor": "-990",
+            "lostCashYieldExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "reportedNetIncomeExactMinor": {
+              "numerator": "-8",
+              "denominator": "1"
+            },
+            "reportedNetIncomePostedMinor": "-8",
+            "postCloseNetIncomeExcludingAlreadyBookedClosingFeesExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "acquisitionInterestAccruedMinor": "1",
+            "acquisitionInterestPaidMinor": "0",
+            "afterTaxAcquisitionInterestExactMinor": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "recurringAcquisitionFeesMinor": "0",
+            "closingFeesExpensedInReportMinor": "10",
+            "closingFeesPaidAgainMinor": "0",
+            "closingCashMinor": "-500",
+            "cashRollforwardResidualMinor": "0",
+            "acquisitionDebtClosingMinor": "100",
+            "fundingShortfallMinor": "531"
+          }
+        ],
+        "uncomputedPeriodCount": 2,
+        "acquisitionDebtSchedule": {
+          "model": "GF-M48",
+          "modelVersion": "debt-1.0.0",
+          "experimentStatus": "not_run",
+          "computationStatus": "blocked",
+          "reason": "DEFAULT_OR_ARREARS_TERMS_REQUIRED",
+          "blockedPeriodIndex": 1,
+          "fundingStatus": "shortfall",
+          "covenantStatus": "not_evaluated_definitions_required",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "openingCashMinor": "490",
+              "operatingCashFlowMinor": "-990",
+              "drawsMinor": "0",
+              "cashPaidMinor": "0",
+              "closingCashMinor": "-500",
+              "fundingShortfallMinor": "531",
+              "unpaidMandatoryMinor": "31",
+              "cashResidualMinor": "0",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "kind": "term",
+                  "priority": 0,
+                  "openingPrincipalMinor": "100",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "accruedInterestMinor": "1",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "1",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "30",
+                  "principalBeforePaymentMinor": "100",
+                  "maturityDate": "2027-01-01",
+                  "segments": [
+                    {
+                      "startDate": "2026-01-01",
+                      "endExclusive": "2026-02-01",
+                      "referenceRatePpm": 120000,
+                      "effectiveRatePpm": 120000,
+                      "yearFractionNumerator": "31",
+                      "yearFractionDenominator": "365"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "73",
+                    "denominator": "620",
+                    "unit": "annual_ratio"
+                  },
+                  "feesPaidMinor": "0",
+                  "interestPaidMinor": "0",
+                  "mandatoryPrincipalPaidMinor": "0",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "100",
+                  "unpaidInterestMinor": "1",
+                  "unpaidFeesMinor": "0",
+                  "undrawnCapacityMinor": "0",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "remainingMaturityConcentrationMinor": {
+                "2027-01-01": "100"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_0",
+                  "date": "2026-01-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_0",
+                  "date": "2026-02-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                }
+              ]
+            }
+          ]
+        },
+        "assumptionsStatus": "supplied_postclose_standalone_flows_and_tax_effects_not_predicted_synergies"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "book-charge-context-mismatch",
+      "input": {
+        "transaction": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-01-01",
+          "periodEndExclusive": "2026-02-01",
+          "closingDate": "2026-01-01",
+          "transactionPolicy": "new_100pct_acquisition_all_fees_expensed_no_tax_inference",
+          "buyer": {
+            "cashMinor": "500",
+            "otherAssetsMinor": "500",
+            "debtMinor": "200",
+            "otherLiabilitiesMinor": "100",
+            "equityMinor": "700",
+            "units": "100",
+            "unitPriceNumerator": "10",
+            "unitPriceDenominator": "1",
+            "fullPeriodNetIncomeMinor": "10",
+            "fullPeriodOperatingCashFlowMinor": "120"
+          },
+          "target": {
+            "bookAssetsMinor": "60",
+            "bookLiabilitiesMinor": "20",
+            "bookEquityMinor": "40",
+            "fullPeriodNetIncomeMinor": "40",
+            "fullPeriodOperatingCashFlowMinor": "60"
+          },
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 3,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "100",
+            "stockFairValueMinor": "50",
+            "contingentFairValueMinor": "20",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "5",
+            "deferredTaxLiabilityMinor": "10",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "taxBaseMinor": "0",
+                "amortizationPolicy": "straight_line_month_end",
+                "usefulLifeMonths": 3
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "20"
+              }
+            ]
+          },
+          "cashAssetIds": [],
+          "debtLiabilityIds": [
+            "debt"
+          ],
+          "newDebtMinor": "100",
+          "existingCashUseMinor": "10",
+          "financingFeesMinor": "5",
+          "afterTaxInterestRatePpmPerPeriod": 100000,
+          "afterTaxCashYieldPpmPerPeriod": 20000,
+          "fullPeriodAfterTaxSynergyMinor": "20",
+          "fullPeriodAfterTaxStepupAmortizationMinor": "10"
+        },
+        "stepup": {
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 3,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "100",
+            "stockFairValueMinor": "50",
+            "contingentFairValueMinor": "20",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "5",
+            "deferredTaxLiabilityMinor": "10",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "taxBaseMinor": "0",
+                "amortizationPolicy": "straight_line_month_end",
+                "usefulLifeMonths": 3
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "20"
+              }
+            ]
+          },
+          "bookAssets": [
+            {
+              "id": "technology",
+              "bookValueMinor": "60",
+              "remainingLifeMonths": 3,
+              "amortizationPolicy": "straight_line_month_end"
+            }
+          ],
+          "bookLiabilities": [
+            {
+              "id": "debt",
+              "bookValueMinor": "15"
+            }
+          ],
+          "bookDeferredTaxLiabilityMinor": "5",
+          "bookEquityMinor": "40",
+          "comparisonPolicy": "supplied_remaining_book_schedule_vs_fair_value_schedule"
+        },
+        "acquisitionDebt": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "0",
+          "reserveCashMinor": "0",
+          "sweepPpm": 0,
+          "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "100",
+              "openingPrincipalMinor": "100",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "none",
+              "prepayAllowed": true,
+              "maturityDate": "2027-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/365F",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 120000
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "30",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "30",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "40",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ]
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "19",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          }
+        ],
+        "forecastPolicy": "explicit_postclose_flows_existing_debt_in_standalone_no_new_draws"
+      },
+      "reference": "Supplied target NI includes 19 of book amortization but the book schedule charges 20 in January.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "TARGET_BOOK_CHARGE_CONTEXT"
+        },
+        {
+          "path": "field",
+          "expected": "period"
+        }
+      ],
+      "observed": {
+        "errorCode": "TARGET_BOOK_CHARGE_CONTEXT",
+        "field": "period"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "new-draw-unsupported",
+      "input": {
+        "transaction": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-01-01",
+          "periodEndExclusive": "2026-02-01",
+          "closingDate": "2026-01-01",
+          "transactionPolicy": "new_100pct_acquisition_all_fees_expensed_no_tax_inference",
+          "buyer": {
+            "cashMinor": "500",
+            "otherAssetsMinor": "500",
+            "debtMinor": "200",
+            "otherLiabilitiesMinor": "100",
+            "equityMinor": "700",
+            "units": "100",
+            "unitPriceNumerator": "10",
+            "unitPriceDenominator": "1",
+            "fullPeriodNetIncomeMinor": "10",
+            "fullPeriodOperatingCashFlowMinor": "120"
+          },
+          "target": {
+            "bookAssetsMinor": "60",
+            "bookLiabilitiesMinor": "20",
+            "bookEquityMinor": "40",
+            "fullPeriodNetIncomeMinor": "40",
+            "fullPeriodOperatingCashFlowMinor": "60"
+          },
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 3,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "100",
+            "stockFairValueMinor": "50",
+            "contingentFairValueMinor": "20",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "5",
+            "deferredTaxLiabilityMinor": "10",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "taxBaseMinor": "0",
+                "amortizationPolicy": "straight_line_month_end",
+                "usefulLifeMonths": 3
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "20"
+              }
+            ]
+          },
+          "cashAssetIds": [],
+          "debtLiabilityIds": [
+            "debt"
+          ],
+          "newDebtMinor": "100",
+          "existingCashUseMinor": "10",
+          "financingFeesMinor": "5",
+          "afterTaxInterestRatePpmPerPeriod": 100000,
+          "afterTaxCashYieldPpmPerPeriod": 20000,
+          "fullPeriodAfterTaxSynergyMinor": "20",
+          "fullPeriodAfterTaxStepupAmortizationMinor": "10"
+        },
+        "stepup": {
+          "allocation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2026-01-01",
+            "amortizationStartDate": "2026-01-01",
+            "horizonMonths": 3,
+            "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+            "cashConsiderationMinor": "100",
+            "stockFairValueMinor": "50",
+            "contingentFairValueMinor": "20",
+            "noncontrollingFairValueMinor": "0",
+            "previousInterestFairValueMinor": "0",
+            "transactionExpenseMinor": "5",
+            "deferredTaxLiabilityMinor": "10",
+            "assets": [
+              {
+                "id": "technology",
+                "fairValueMinor": "100",
+                "taxBaseMinor": "0",
+                "amortizationPolicy": "straight_line_month_end",
+                "usefulLifeMonths": 3
+              }
+            ],
+            "liabilities": [
+              {
+                "id": "debt",
+                "fairValueMinor": "20"
+              }
+            ]
+          },
+          "bookAssets": [
+            {
+              "id": "technology",
+              "bookValueMinor": "60",
+              "remainingLifeMonths": 3,
+              "amortizationPolicy": "straight_line_month_end"
+            }
+          ],
+          "bookLiabilities": [
+            {
+              "id": "debt",
+              "bookValueMinor": "15"
+            }
+          ],
+          "bookDeferredTaxLiabilityMinor": "5",
+          "bookEquityMinor": "40",
+          "comparisonPolicy": "supplied_remaining_book_schedule_vs_fair_value_schedule"
+        },
+        "acquisitionDebt": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "0",
+          "reserveCashMinor": "0",
+          "sweepPpm": 0,
+          "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "100",
+              "openingPrincipalMinor": "100",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "none",
+              "prepayAllowed": true,
+              "maturityDate": "2027-01-01",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/365F",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 120000
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2026-02-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "1",
+                  "scheduledPrincipalMinor": "30",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "30",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2026-03-01",
+              "endExclusive": "2026-04-01",
+              "operatingCashFlowMinor": "0",
+              "actions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "40",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ]
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "buyerFullPeriodNetIncomeMinor": "10",
+            "buyerPostCloseNetIncomeMinor": "10",
+            "targetPostCloseNetIncomeMinor": "4",
+            "buyerPostCloseOperatingCashMinor": "12",
+            "targetPostCloseOperatingCashMinor": "8",
+            "targetBookAmortizationIncludedMinor": "20",
+            "fullPeriodAfterTaxSynergyMinor": "2",
+            "incomeInterestTaxShieldPpm": 0,
+            "incomeAmortizationTaxShieldPpm": 0,
+            "cashTaxShieldMinor": "0",
+            "afterTaxCashYieldPpmPerPeriod": 0
+          }
+        ],
+        "forecastPolicy": "explicit_postclose_flows_existing_debt_in_standalone_no_new_draws"
+      },
+      "reference": "The forecast policy admits no new acquisition-debt draws.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "UNSUPPORTED_FORECAST_NEW_DRAWS"
+        },
+        {
+          "path": "field",
+          "expected": "actions"
+        }
+      ],
+      "observed": {
+        "errorCode": "UNSUPPORTED_FORECAST_NEW_DRAWS",
+        "field": "actions"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

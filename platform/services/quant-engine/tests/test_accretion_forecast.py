@@ -7,6 +7,7 @@ from gefi_quant.accretion_forecast import (
 )
 from gefi_quant.cash import NumericalError
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(
     Path(__file__).with_name("accretion-forecast-fixtures.json").read_text()
@@ -118,3 +119,6 @@ class AccretionForecastTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(NumericalError, "SENSITIVITY_RESOURCE_LIMIT"):
             accretion_dilution_sensitivity(c)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('accretion-forecast-2026-12-04')), 7)

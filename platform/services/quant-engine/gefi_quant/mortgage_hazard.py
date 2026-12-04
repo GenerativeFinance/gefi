@@ -19,6 +19,7 @@ from decimal import Decimal, localcontext
 from fractions import Fraction as F
 from .cash import NumericalError, amount, integer, format_money, round_even
 from .reference_common import fields, identity, metadata, blocked, posted
+from .glm_fit import fit_multinomial
 from .forecast_common import number, rows, choice, text, mean, registration, evaluation_meta, utc
 
 VERSION = 'mortgage-hazard-1.0.0'
@@ -236,3 +237,73 @@ def evaluate_hazards(c):
             'integratedBrier': {'default': text(mean(b for b, _ in exact)), 'prepay': text(mean(b for _, b in exact)),
                                 'method': 'unweighted mean over declared horizons, complete-case; IPCW not implemented'},
             'cashFlowMaeMinor': text(mean(F(v) for v in flows)), 'cashFlowUnmatchedExcluded': unmatched}
+
+
+def fit_hazards(c):
+    """Estimate the competing-risk multinomial-logit model that `project_mortgage` consumes, from loan-month panels.
+
+    Each loan-month with status current (stay), default or prepaid is one at-risk
+    observation; censored months carry no observed outcome and are excluded and
+    counted. Nothing follows a terminal event.
+    """
+    fields(c, 'id version terms ridge maxIterations tolerance loans requestedAssurance', 'fitHazards')
+    meta = metadata(c, 'GF-M08', VERSION)
+    if c['requestedAssurance'] == 'proof_required':
+        return blocked(meta)
+    identity(c['id'], 'id'); identity(c['version'], 'version')
+    terms = rows(c['terms'], 'terms', 3, 1)
+    if len(set(terms)) != len(terms) or any(t not in TERMS[1:] for t in terms):
+        raise NumericalError('UNSUPPORTED_OPTION', 'terms')
+    terms = [t for t in TERMS[1:] if t in terms]
+    ridge = float(number(c['ridge'], 'ridge', 0, 1000))
+    tolerance = float(number(c['tolerance'], 'tolerance', F(1, 10 ** 15), F(1, 100)))
+    iterations = integer(c['maxIterations'], 1, 200, 'maxIterations')
+    code = {'current': 0, 'default': 1, 'prepaid': 2}
+    xs, ys, censored, seen, servicers, vintages = [], [], 0, set(), set(), set()
+    for i, ln in enumerate(rows(c['loans'], 'loans', 20000, 1)):
+        fields(ln, 'loanId servicerId vintage history', f'loans.{i}')
+        if identity(ln['loanId'], f'loans.{i}.loanId') in seen:
+            raise NumericalError('DUPLICATE_LOAN', f'loans.{i}.loanId')
+        seen.add(ln['loanId'])
+        servicers.add(identity(ln['servicerId'], f'loans.{i}.servicerId'))
+        if not isinstance(ln['vintage'], str) or not re.fullmatch(r'[0-9]{4}', ln['vintage']):
+            raise NumericalError('INVALID_PERIOD', f'loans.{i}.vintage')
+        vintages.add(ln['vintage'])
+        hist = rows(ln['history'], f'loans.{i}.history', 600, 1)
+        previous = None
+        for j, rec in enumerate(hist):
+            if not isinstance(rec, dict) or not {'period', 'status', *terms} <= set(rec) <= {'period', 'status', *TERMS[1:]}:
+                raise NumericalError('INPUT_FIELDS', f'loans.{i}.history.{j}')
+            index = _month_index(rec['period'], f'loans.{i}.history.{j}.period')
+            if previous is not None and index != previous + 1:
+                raise NumericalError('NON_CONSECUTIVE_PERIODS', f'loans.{i}.history.{j}')
+            previous = index
+            status = choice(rec['status'], ('current', 'default', 'prepaid', 'censored'), f'loans.{i}.history.{j}.status')
+            if j < len(hist) - 1 and status != 'current':
+                raise NumericalError('EVENT_AFTER_TERMINAL', f'loans.{i}.history.{j + 1}')
+            if status == 'censored':
+                censored += 1
+                continue
+            xs.append([float(number(rec[t], f'loans.{i}.history.{j}.{t}', -1000, 1000)) for t in terms])
+            ys.append(code[status])
+    counts = {name: ys.count(k) for name, k in code.items()}
+    if min(counts.values()) == 0:
+        raise NumericalError('EVENT_CLASS_ABSENT', 'loans.history.status')
+    fit = fit_multinomial(xs, ys, 2, ridge, iterations, tolerance)
+    usable = fit['status'] == 'converged' and all(abs(v) <= 50 for row in fit['coefficients'] for v in row)
+
+    def block(row):
+        values = dict(zip(['intercept'] + terms, row))
+        return {k: text(F(values.get(k, 0.0))) for k in TERMS}
+
+    model = None if not usable else {'id': c['id'], 'version': c['version'],
+                                     'default': block(fit['coefficients'][0]), 'prepay': block(fit['coefficients'][1])}
+    errors = None if fit['standardErrors'][0] is None else {
+        event: {k: text(F(v)) for k, v in zip(['intercept'] + terms, fit['standardErrors'][e])} for e, event in enumerate(('default', 'prepay'))}
+    return {**meta, 'computationStatus': 'completed' if usable else 'unavailable', 'fitStatus': fit['status'],
+            'unavailableReason': None if usable else ('NOT_CONVERGED' if fit['status'] != 'converged' else 'COEFFICIENT_RANGE'),
+            'iterations': fit['iterations'], 'loanMonths': len(ys), 'outcomeCounts': counts, 'censoredMonthsExcluded': censored,
+            'servicers': sorted(servicers), 'vintages': sorted(vintages), 'terms': terms,
+            'logLikelihood': text(F(fit['logLikelihood'])), 'standardErrors': errors, 'model': model,
+            'limitations': ['omitted terms are fixed at zero', 'ridge applies on the training-standardised scale',
+                            'in-sample fit; vintage/servicer/time-separated evaluation is evaluate_hazards']}

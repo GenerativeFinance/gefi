@@ -3,6 +3,7 @@ from pathlib import Path
 from gefi_quant.re_development import re_development
 from gefi_quant.cash import NumericalError
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(
     Path(__file__).with_name("re-development-fixtures.json").read_text()
@@ -33,3 +34,6 @@ class DevelopmentTests(unittest.TestCase):
         self.assertEqual(r["phaseBudgets"][0]["varianceMinor"], "300")
         self.assertEqual(r["computationStatus"], "blocked_funding")
         self.assertIsNone(r["developerIrr"])
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('re-development-2026-12-04')), 7)

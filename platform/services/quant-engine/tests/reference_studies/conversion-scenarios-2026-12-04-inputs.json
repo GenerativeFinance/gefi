@@ -1,0 +1,579 @@
+{
+  "profile": "conversion-scenarios-2026-12-04",
+  "module": "conversion_scenarios",
+  "entry": "compare_conversion_scenarios",
+  "cases": [
+    {
+      "id": "cap_to_discount_switch",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "200",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "a",
+            "kind": "pre_money_safe",
+            "principalMinor": "100",
+            "capMinor": "1000",
+            "discountPpm": 200000,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "cap_2000",
+            "rationale": "alternative reading requiring review",
+            "overrides": [
+              {
+                "target": "a",
+                "field": "capMinor",
+                "value": "2000"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "finalisationStatus",
+          "expected": "blocked_interpretation_review_required"
+        },
+        {
+          "path": "selectedScenarioId",
+          "expected": null
+        },
+        {
+          "path": "primary.conversion.instruments.0.bindingRule",
+          "expected": "cap"
+        },
+        {
+          "path": "scenarios.0.instrumentChanges.0.scenarioBindingRule",
+          "expected": "discounted_round"
+        },
+        {
+          "path": "scenarios.0.instrumentChanges.0.scenarioPrice",
+          "expected": {
+            "numerator": "8",
+            "denominator": "5"
+          }
+        },
+        {
+          "path": "scenarios.0.ownershipDeltas.instrument:a",
+          "expected": {
+            "numerator": "-11",
+            "denominator": "372"
+          }
+        },
+        {
+          "path": "scenarios.0.ownershipDeltas.baseCapitalization",
+          "expected": {
+            "numerator": "5",
+            "denominator": "186"
+          }
+        },
+        {
+          "path": "scenarios.0.ownershipDeltaResidual",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "Primary cap 1000/1000 = 1 < 2*0.8: 100 shares of 1200 (1/12). Cap 2000 -> price 2 > 8/5, shares 125/2 of 2325/2 (5/93); delta 5/93-1/12 = -11/372; base 80/93-5/6 = 5/186."
+    },
+    {
+      "id": "post_money_read_as_pre_money_with_simultaneous_safe",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "200",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "s",
+            "kind": "pre_money_safe",
+            "principalMinor": "100",
+            "capMinor": "1000",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          },
+          {
+            "id": "p",
+            "kind": "post_money_safe",
+            "principalMinor": "100",
+            "capMinor": "1000",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "p_pre_money",
+            "rationale": "alternative reading requiring review",
+            "overrides": [
+              {
+                "target": "p",
+                "field": "kind",
+                "value": "pre_money_safe"
+              },
+              {
+                "target": "p",
+                "field": "capitalizationPolicy",
+                "value": "base_excludes_all_conversions"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "primary.conversion.instruments.1.conversionPriceExactMinorPerShare",
+          "expected": {
+            "numerator": "9",
+            "denominator": "11"
+          }
+        },
+        {
+          "path": "primary.ownership.instrument:p",
+          "expected": {
+            "numerator": "11",
+            "denominator": "119"
+          }
+        },
+        {
+          "path": "scenarios.0.ownershipDeltas.instrument:s",
+          "expected": {
+            "numerator": "2",
+            "denominator": "1547"
+          }
+        },
+        {
+          "path": "scenarios.0.ownershipDeltas.instrument:p",
+          "expected": {
+            "numerator": "-24",
+            "denominator": "1547"
+          }
+        },
+        {
+          "path": "scenarios.0.ownershipDeltas.baseCapitalization",
+          "expected": {
+            "numerator": "20",
+            "denominator": "1547"
+          }
+        },
+        {
+          "path": "scenarios.0.divergence",
+          "expected": "divergent"
+        }
+      ],
+      "reference": "Post: T = 100 + (1000+T)/10 -> 2000/9, p price 9/11, total 11900/9 (s 9/119, p 11/119, base 90/119). Pre: 100+100 of 1300 (1/13 each, base 10/13); deltas over 1547: s +2, p -24, base +20."
+    },
+    {
+      "id": "kind_changed_without_denominator_policy_blocks",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "200",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "s",
+            "kind": "pre_money_safe",
+            "principalMinor": "100",
+            "capMinor": "1000",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          },
+          {
+            "id": "p",
+            "kind": "post_money_safe",
+            "principalMinor": "100",
+            "capMinor": "1000",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "p_kind_only",
+            "rationale": "alternative reading requiring review",
+            "overrides": [
+              {
+                "target": "p",
+                "field": "kind",
+                "value": "pre_money_safe"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "scenarios.0.computationStatus",
+          "expected": "blocked_unresolved_capitalization_or_custom_cycle"
+        },
+        {
+          "path": "scenarios.0.blockingField",
+          "expected": "p"
+        },
+        {
+          "path": "scenarios.0.deltaStatus",
+          "expected": "unavailable_scenario_blocked"
+        },
+        {
+          "path": "counts.unresolvedClauseCount",
+          "expected": 1
+        },
+        {
+          "path": "counts.blockedRuns",
+          "expected": 1
+        },
+        {
+          "path": "finalisationStatus",
+          "expected": "blocked_interpretation_review_required"
+        }
+      ],
+      "reference": "pre_money_safe with policy base_plus_all_conversions_excludes_new_money is not a supported pairing in conversion-1.0.0, so the alternative is blocked and one unresolved clause is counted."
+    },
+    {
+      "id": "note_day_count_readings",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2024-03-01",
+        "baseCapitalizationShares": "1000000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "634800",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "n",
+            "kind": "note_pre_money",
+            "principalMinor": "365000",
+            "capMinor": null,
+            "discountPpm": 0,
+            "issuedOn": "2024-02-28",
+            "annualInterestPpm": 100000,
+            "dayCount": "ACT/365F",
+            "maturityDate": "2025-02-28",
+            "interestTreatment": "simple_same_conversion_price",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "act360",
+            "rationale": "alternative reading requiring review",
+            "overrides": [
+              {
+                "target": "n",
+                "field": "dayCount",
+                "value": "ACT/360"
+              }
+            ]
+          },
+          {
+            "id": "actact",
+            "rationale": "alternative reading requiring review",
+            "overrides": [
+              {
+                "target": "n",
+                "field": "dayCount",
+                "value": "ACT/ACT_ISDA"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "primary.conversion.instruments.0.accruedInterestMinor",
+          "expected": "200"
+        },
+        {
+          "path": "scenarios.0.conversion.instruments.0.accruedInterestMinor",
+          "expected": "203"
+        },
+        {
+          "path": "scenarios.1.conversion.instruments.0.accruedInterestMinor",
+          "expected": "199"
+        },
+        {
+          "path": "primary.ownership.instrument:n",
+          "expected": {
+            "numerator": "913",
+            "denominator": "5000"
+          }
+        },
+        {
+          "path": "scenarios.1.ownershipDeltas.instrument:n",
+          "expected": {
+            "numerator": "-4087",
+            "denominator": "9999995000"
+          }
+        },
+        {
+          "path": "counts.divergentAlternatives",
+          "expected": 2
+        }
+      ],
+      "reference": "365000*0.1*2 days = 73000; /365 = 200; /360 = 202.78 -> 203; /366 (2024) = 199.45 -> 199. Price 1: shares = amount; totals 2000000, 2000003, 1999999."
+    },
+    {
+      "id": "identical_discount_reading",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "200",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "a",
+            "kind": "pre_money_safe",
+            "principalMinor": "100",
+            "capMinor": "1000",
+            "discountPpm": 200000,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "disc10",
+            "rationale": "alternative reading requiring review",
+            "overrides": [
+              {
+                "target": "a",
+                "field": "discountPpm",
+                "value": 100000
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "scenarios.0.divergence",
+          "expected": "numerically_identical"
+        },
+        {
+          "path": "scenarios.0.maxAbsOwnershipDelta",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "finalisationStatus",
+          "expected": "review_required_alternatives_numerically_identical"
+        },
+        {
+          "path": "scenarioSelection",
+          "expected": "not_selected_by_model"
+        }
+      ],
+      "reference": "Discount 10% gives 9/5, still above cap price 1000/1000 = 1, so cap binds in both readings and every delta is 0."
+    },
+    {
+      "id": "primary_qualified_financing_not_met",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "200",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "a",
+            "kind": "pre_money_safe",
+            "principalMinor": "100",
+            "capMinor": "1000",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "300"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "qf200",
+            "rationale": "alternative reading requiring review",
+            "overrides": [
+              {
+                "target": "a",
+                "field": "qualifiedFinancingMinimumMinor",
+                "value": "200"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "finalisationStatus",
+          "expected": "blocked_primary_terms"
+        },
+        {
+          "path": "primary.computationStatus",
+          "expected": "blocked_qualified_financing_not_met"
+        },
+        {
+          "path": "scenarios.0.deltaStatus",
+          "expected": "unavailable_primary_blocked"
+        },
+        {
+          "path": "scenarios.0.ownership.instrument:a",
+          "expected": {
+            "numerator": "1",
+            "denominator": "12"
+          }
+        }
+      ],
+      "reference": "New money 200 < declared minimum 300 blocks the primary; with minimum 200 the SAFE converts 100 shares of 1000+100+100 = 1/12, but no delta exists without a primary."
+    },
+    {
+      "id": "financing_fact_override_rejected",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "200",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "a",
+            "kind": "pre_money_safe",
+            "principalMinor": "100",
+            "capMinor": "1000",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "x",
+            "rationale": "alternative reading requiring review",
+            "overrides": [
+              {
+                "target": "a",
+                "field": "principalMinor",
+                "value": "200"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "SCENARIO_OVERRIDE_FIELD"
+        },
+        {
+          "path": "field",
+          "expected": "x.principalMinor"
+        }
+      ],
+      "reference": "Principal is a financing fact, not an interpretation; scenarios may only vary listed clause and capitalization fields."
+    }
+  ]
+}

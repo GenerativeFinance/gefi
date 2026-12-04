@@ -1,0 +1,1064 @@
+{
+  "profile": "fund-cash-stress-2026-12-04",
+  "module": "fund_cash_stress",
+  "entry": "fund_cash_stress",
+  "cases": [
+    {
+      "id": "defaulting-participant-half",
+      "input": {
+        "requestedAssurance": "none",
+        "base": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "investmentPeriodEndExclusive": "2030-01-01",
+          "recyclingEndExclusive": "2030-01-01",
+          "recyclingLimitMinor": "10",
+          "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+          "openingPolicy": "new_fund_zero_prior_activity",
+          "lps": [
+            {
+              "id": "lpA",
+              "commitmentMinor": "60",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "lpB",
+              "commitmentMinor": "40",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "50",
+              "recallCallMinor": "0",
+              "investmentsMinor": "40",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01"
+            },
+            {
+              "ordinaryCallMinor": "30",
+              "recallCallMinor": "0",
+              "investmentsMinor": "30",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "50",
+              "lpDistributionsMinor": "40",
+              "recallableLpDistributionsMinor": "10",
+              "retainedForRecyclingMinor": "10",
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "10",
+              "recycledInvestmentMinor": "10",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2029-01-01",
+              "endExclusive": "2030-01-01"
+            }
+          ]
+        },
+        "stresses": [
+          {
+            "id": "lpB-half",
+            "advanceInvestmentPeriods": 0,
+            "delayExitPeriods": 0,
+            "recyclingLimitMinor": null,
+            "fulfillmentOverrides": [
+              {
+                "lpId": "lpB",
+                "callFulfillmentPpm": 500000
+              }
+            ]
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "baseline.maxFundingGapMinor",
+          "expected": "0"
+        },
+        {
+          "path": "baseline.endingCashMinor",
+          "expected": "0"
+        },
+        {
+          "path": "baseline.endingUnfundedOriginalCommitmentMinor",
+          "expected": "20"
+        },
+        {
+          "path": "baselineReconciliation.status",
+          "expected": "passed"
+        },
+        {
+          "path": "stresses.0.status",
+          "expected": "computed"
+        },
+        {
+          "path": "stresses.0.axes",
+          "expected": [
+            "defaulting_participants"
+          ]
+        },
+        {
+          "path": "stresses.0.metrics.maxFundingGapMinor",
+          "expected": "16"
+        },
+        {
+          "path": "stresses.0.metrics.totalPaidMinor",
+          "expected": "64"
+        },
+        {
+          "path": "stresses.0.metrics.endingUnpaidCallsMinor",
+          "expected": "16"
+        },
+        {
+          "path": "stresses.0.metrics.endingUnfundedOriginalCommitmentMinor",
+          "expected": "36"
+        },
+        {
+          "path": "stresses.0.deltas.minClosingCashMinor",
+          "expected": "-16"
+        },
+        {
+          "path": "stresses.0.reconciliation.status",
+          "expected": "passed"
+        },
+        {
+          "path": "experimentStatus",
+          "expected": "not_run"
+        }
+      ],
+      "reference": "base: lpA 60/lpB 40; P0 call 50 inv 40 fee 5; P1 call 30 inv 30 fee 5; P2 receipt 50, LP dist 40 (recallable 10), retain 10; P3 inv 10 all recycled; limit 10. baseline cash 5,0,10,0, paid 80, unfunded 100-80=20. lpB pays half: P0 30+10=40, cash 40-45=-5; P1 calls 18/12 paid 18+6=24, cash -5+24-35=-16; P2 -16+50-40=-6 vs reserve 10 gap 16; P3 -16; paid 64, lpB unpaid 32-16=16, unfunded 100-64=36"
+    },
+    {
+      "id": "accelerated-deployment-one-period",
+      "input": {
+        "requestedAssurance": "none",
+        "base": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "investmentPeriodEndExclusive": "2030-01-01",
+          "recyclingEndExclusive": "2030-01-01",
+          "recyclingLimitMinor": "10",
+          "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+          "openingPolicy": "new_fund_zero_prior_activity",
+          "lps": [
+            {
+              "id": "lpA",
+              "commitmentMinor": "60",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "lpB",
+              "commitmentMinor": "40",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "50",
+              "recallCallMinor": "0",
+              "investmentsMinor": "40",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01"
+            },
+            {
+              "ordinaryCallMinor": "30",
+              "recallCallMinor": "0",
+              "investmentsMinor": "30",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "50",
+              "lpDistributionsMinor": "40",
+              "recallableLpDistributionsMinor": "10",
+              "retainedForRecyclingMinor": "10",
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "10",
+              "recycledInvestmentMinor": "10",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2029-01-01",
+              "endExclusive": "2030-01-01"
+            }
+          ]
+        },
+        "stresses": [
+          {
+            "id": "advance-1",
+            "advanceInvestmentPeriods": 1,
+            "delayExitPeriods": 0,
+            "recyclingLimitMinor": null,
+            "fulfillmentOverrides": []
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "stresses.0.status",
+          "expected": "computed"
+        },
+        {
+          "path": "stresses.0.shift.investmentCallItems",
+          "expected": 3
+        },
+        {
+          "path": "stresses.0.shift.clampedToFirstPeriodItems",
+          "expected": 1
+        },
+        {
+          "path": "stresses.0.metrics.pacing.0.calledMinor",
+          "expected": "80"
+        },
+        {
+          "path": "stresses.0.metrics.pacing.0.closingCashMinor",
+          "expected": "5"
+        },
+        {
+          "path": "stresses.0.metrics.pacing.1.closingCashMinor",
+          "expected": "0"
+        },
+        {
+          "path": "stresses.0.metrics.pacing.2.closingCashMinor",
+          "expected": "0"
+        },
+        {
+          "path": "stresses.0.deltas.maxFundingGapMinor",
+          "expected": "0"
+        }
+      ],
+      "reference": "base: lpA 60/lpB 40; P0 call 50 inv 40 fee 5; P1 call 30 inv 30 fee 5; P2 receipt 50, LP dist 40 (recallable 10), retain 10; P3 inv 10 all recycled; limit 10. advance 1: P0 bundle clamped, P1 bundle -> P0 (call 80 inv 70), P3 recycled bundle -> P2. cash P0 80-70-5=5, P1 5-5=0, P2 0+50-10-40=0, reserve 0+10-10=0, no gap"
+    },
+    {
+      "id": "accelerated-deployment-two-periods-infeasible",
+      "input": {
+        "requestedAssurance": "none",
+        "base": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "investmentPeriodEndExclusive": "2030-01-01",
+          "recyclingEndExclusive": "2030-01-01",
+          "recyclingLimitMinor": "10",
+          "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+          "openingPolicy": "new_fund_zero_prior_activity",
+          "lps": [
+            {
+              "id": "lpA",
+              "commitmentMinor": "60",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "lpB",
+              "commitmentMinor": "40",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "50",
+              "recallCallMinor": "0",
+              "investmentsMinor": "40",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01"
+            },
+            {
+              "ordinaryCallMinor": "30",
+              "recallCallMinor": "0",
+              "investmentsMinor": "30",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "50",
+              "lpDistributionsMinor": "40",
+              "recallableLpDistributionsMinor": "10",
+              "retainedForRecyclingMinor": "10",
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "10",
+              "recycledInvestmentMinor": "10",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2029-01-01",
+              "endExclusive": "2030-01-01"
+            }
+          ]
+        },
+        "stresses": [
+          {
+            "id": "advance-2",
+            "advanceInvestmentPeriods": 2,
+            "delayExitPeriods": 0,
+            "recyclingLimitMinor": null,
+            "fulfillmentOverrides": []
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "stresses.0.status",
+          "expected": "infeasible_stressed_plan"
+        },
+        {
+          "path": "stresses.0.errorCode",
+          "expected": "RECYCLING_SOURCE_EXHAUSTED"
+        },
+        {
+          "path": "stresses.0.metrics",
+          "expected": null
+        },
+        {
+          "path": "stresses.0.shift.clampedToFirstPeriodItems",
+          "expected": 2
+        },
+        {
+          "path": "liquidityRequirement.attainedBy",
+          "expected": [
+            "baseline"
+          ]
+        },
+        {
+          "path": "liquidityRequirement.excludedInfeasibleStressIds",
+          "expected": [
+            "advance-2"
+          ]
+        },
+        {
+          "path": "infeasibleStressCount",
+          "expected": 1
+        }
+      ],
+      "reference": "base: lpA 60/lpB 40; P0 call 50 inv 40 fee 5; P1 call 30 inv 30 fee 5; P2 receipt 50, LP dist 40 (recallable 10), retain 10; P3 inv 10 all recycled; limit 10. advance 2: P0 and P1 bundles clamp to P0; recycled 10 lands in P1 before the P2 retention, pool 0-10 < 0 -> slice 1 rejects; retained as infeasible, baseline gap 0 is the requirement"
+    },
+    {
+      "id": "delayed-exits-one-and-two",
+      "input": {
+        "requestedAssurance": "none",
+        "base": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "investmentPeriodEndExclusive": "2030-01-01",
+          "recyclingEndExclusive": "2030-01-01",
+          "recyclingLimitMinor": "10",
+          "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+          "openingPolicy": "new_fund_zero_prior_activity",
+          "lps": [
+            {
+              "id": "lpA",
+              "commitmentMinor": "60",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "lpB",
+              "commitmentMinor": "40",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "50",
+              "recallCallMinor": "0",
+              "investmentsMinor": "40",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01"
+            },
+            {
+              "ordinaryCallMinor": "30",
+              "recallCallMinor": "0",
+              "investmentsMinor": "30",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "50",
+              "lpDistributionsMinor": "40",
+              "recallableLpDistributionsMinor": "10",
+              "retainedForRecyclingMinor": "10",
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "10",
+              "recycledInvestmentMinor": "10",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2029-01-01",
+              "endExclusive": "2030-01-01"
+            }
+          ]
+        },
+        "stresses": [
+          {
+            "id": "delay-1",
+            "advanceInvestmentPeriods": 0,
+            "delayExitPeriods": 1,
+            "recyclingLimitMinor": null,
+            "fulfillmentOverrides": []
+          },
+          {
+            "id": "delay-2",
+            "advanceInvestmentPeriods": 0,
+            "delayExitPeriods": 2,
+            "recyclingLimitMinor": null,
+            "fulfillmentOverrides": []
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "stresses.0.status",
+          "expected": "computed"
+        },
+        {
+          "path": "stresses.0.metrics.pacing.2.distributedMinor",
+          "expected": "0"
+        },
+        {
+          "path": "stresses.0.metrics.pacing.3.distributedMinor",
+          "expected": "40"
+        },
+        {
+          "path": "stresses.0.metrics.pacing.2.closingCashMinor",
+          "expected": "0"
+        },
+        {
+          "path": "stresses.0.metrics.maxFundingGapMinor",
+          "expected": "0"
+        },
+        {
+          "path": "stresses.1.status",
+          "expected": "infeasible_stressed_plan"
+        },
+        {
+          "path": "stresses.1.errorCode",
+          "expected": "RECYCLING_SOURCE_EXHAUSTED"
+        },
+        {
+          "path": "stresses.1.shift.beyondTermExitItems",
+          "expected": 1
+        },
+        {
+          "path": "stresses.1.shift.droppedLpDistributionsMinor",
+          "expected": "40"
+        },
+        {
+          "path": "stresses.1.shift.droppedPortfolioDistributionsMinor",
+          "expected": "50"
+        }
+      ],
+      "reference": "base: lpA 60/lpB 40; P0 call 50 inv 40 fee 5; P1 call 30 inv 30 fee 5; P2 receipt 50, LP dist 40 (recallable 10), retain 10; P3 inv 10 all recycled; limit 10. delay 1: exit bundle P2 -> P3; P2 cash 0, P3 0+50-10-40=0, pool 10-10=0. delay 2: index 4 >= 4 periods, dropped (receipt 50, LP dist 40); P3 recycles 10 from an empty pool -> rejected"
+    },
+    {
+      "id": "recycling-limit-override",
+      "input": {
+        "requestedAssurance": "none",
+        "base": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "investmentPeriodEndExclusive": "2030-01-01",
+          "recyclingEndExclusive": "2030-01-01",
+          "recyclingLimitMinor": "10",
+          "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+          "openingPolicy": "new_fund_zero_prior_activity",
+          "lps": [
+            {
+              "id": "lpA",
+              "commitmentMinor": "60",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "lpB",
+              "commitmentMinor": "40",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "50",
+              "recallCallMinor": "0",
+              "investmentsMinor": "40",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01"
+            },
+            {
+              "ordinaryCallMinor": "30",
+              "recallCallMinor": "0",
+              "investmentsMinor": "30",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "50",
+              "lpDistributionsMinor": "40",
+              "recallableLpDistributionsMinor": "10",
+              "retainedForRecyclingMinor": "10",
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "10",
+              "recycledInvestmentMinor": "10",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2029-01-01",
+              "endExclusive": "2030-01-01"
+            }
+          ]
+        },
+        "stresses": [
+          {
+            "id": "limit-5",
+            "advanceInvestmentPeriods": 0,
+            "delayExitPeriods": 0,
+            "recyclingLimitMinor": "5",
+            "fulfillmentOverrides": []
+          },
+          {
+            "id": "limit-20",
+            "advanceInvestmentPeriods": 0,
+            "delayExitPeriods": 0,
+            "recyclingLimitMinor": "20",
+            "fulfillmentOverrides": []
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "stresses.0.status",
+          "expected": "infeasible_stressed_plan"
+        },
+        {
+          "path": "stresses.0.errorCode",
+          "expected": "RECYCLING_LIMIT"
+        },
+        {
+          "path": "stresses.1.status",
+          "expected": "computed"
+        },
+        {
+          "path": "stresses.1.metrics.recyclingHeadroomMinor",
+          "expected": "10"
+        },
+        {
+          "path": "baseline.recyclingHeadroomMinor",
+          "expected": "0"
+        },
+        {
+          "path": "stresses.1.deltas.cumulativeRecycledInvestmentMinor",
+          "expected": "0"
+        }
+      ],
+      "reference": "base: lpA 60/lpB 40; P0 call 50 inv 40 fee 5; P1 call 30 inv 30 fee 5; P2 receipt 50, LP dist 40 (recallable 10), retain 10; P3 inv 10 all recycled; limit 10. cumulative recycled 10 > limit 5 -> rejected; limit 20 leaves headroom 20-10=10; baseline headroom 10-10=0"
+    },
+    {
+      "id": "combined-acceleration-and-full-default",
+      "input": {
+        "requestedAssurance": "none",
+        "base": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "investmentPeriodEndExclusive": "2030-01-01",
+          "recyclingEndExclusive": "2030-01-01",
+          "recyclingLimitMinor": "10",
+          "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+          "openingPolicy": "new_fund_zero_prior_activity",
+          "lps": [
+            {
+              "id": "lpA",
+              "commitmentMinor": "60",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "lpB",
+              "commitmentMinor": "40",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "50",
+              "recallCallMinor": "0",
+              "investmentsMinor": "40",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01"
+            },
+            {
+              "ordinaryCallMinor": "30",
+              "recallCallMinor": "0",
+              "investmentsMinor": "30",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "50",
+              "lpDistributionsMinor": "40",
+              "recallableLpDistributionsMinor": "10",
+              "retainedForRecyclingMinor": "10",
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "10",
+              "recycledInvestmentMinor": "10",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2029-01-01",
+              "endExclusive": "2030-01-01"
+            }
+          ]
+        },
+        "stresses": [
+          {
+            "id": "advance-1-lpB-0",
+            "advanceInvestmentPeriods": 1,
+            "delayExitPeriods": 0,
+            "recyclingLimitMinor": null,
+            "fulfillmentOverrides": [
+              {
+                "lpId": "lpB",
+                "callFulfillmentPpm": 0
+              }
+            ]
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "stresses.0.axes",
+          "expected": [
+            "accelerated_deployment",
+            "defaulting_participants"
+          ]
+        },
+        {
+          "path": "stresses.0.metrics.pacing.0.paidMinor",
+          "expected": "48"
+        },
+        {
+          "path": "stresses.0.metrics.pacing.0.fundingGapMinor",
+          "expected": "27"
+        },
+        {
+          "path": "stresses.0.metrics.maxFundingGapMinor",
+          "expected": "32"
+        },
+        {
+          "path": "stresses.0.metrics.firstFundingGapPeriod",
+          "expected": "2026-01-01"
+        },
+        {
+          "path": "stresses.0.metrics.endingUnpaidCallsMinor",
+          "expected": "32"
+        },
+        {
+          "path": "stresses.0.metrics.endingUnfundedOriginalCommitmentMinor",
+          "expected": "52"
+        },
+        {
+          "path": "stresses.0.deltas.totalPaidMinor",
+          "expected": "-32"
+        },
+        {
+          "path": "liquidityRequirement.maxFundingGapMinor",
+          "expected": "32"
+        },
+        {
+          "path": "liquidityRequirement.attainedBy",
+          "expected": [
+            "advance-1-lpB-0"
+          ]
+        }
+      ],
+      "reference": "base: lpA 60/lpB 40; P0 call 50 inv 40 fee 5; P1 call 30 inv 30 fee 5; P2 receipt 50, LP dist 40 (recallable 10), retain 10; P3 inv 10 all recycled; limit 10. advance 1 then lpB pays 0: P0 call 80 -> 48/32, paid 48, cash 48-70-5=-27; P1 -32; P2 -32+50-10-40=-32, reserve 0; gap 32; unpaid 32; unfunded 100-48=52"
+    },
+    {
+      "id": "invalid-unknown-lp-override",
+      "input": {
+        "requestedAssurance": "none",
+        "base": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "investmentPeriodEndExclusive": "2030-01-01",
+          "recyclingEndExclusive": "2030-01-01",
+          "recyclingLimitMinor": "10",
+          "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+          "openingPolicy": "new_fund_zero_prior_activity",
+          "lps": [
+            {
+              "id": "lpA",
+              "commitmentMinor": "60",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "lpB",
+              "commitmentMinor": "40",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "50",
+              "recallCallMinor": "0",
+              "investmentsMinor": "40",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01"
+            },
+            {
+              "ordinaryCallMinor": "30",
+              "recallCallMinor": "0",
+              "investmentsMinor": "30",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "50",
+              "lpDistributionsMinor": "40",
+              "recallableLpDistributionsMinor": "10",
+              "retainedForRecyclingMinor": "10",
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "10",
+              "recycledInvestmentMinor": "10",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2029-01-01",
+              "endExclusive": "2030-01-01"
+            }
+          ]
+        },
+        "stresses": [
+          {
+            "id": "ghost",
+            "advanceInvestmentPeriods": 0,
+            "delayExitPeriods": 0,
+            "recyclingLimitMinor": null,
+            "fulfillmentOverrides": [
+              {
+                "lpId": "lpC",
+                "callFulfillmentPpm": 0
+              }
+            ]
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "UNKNOWN_LP"
+        }
+      ],
+      "reference": "lpC is not a base LP; overrides must name declared LPs"
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "requestedAssurance": "proof_required",
+        "base": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "investmentPeriodEndExclusive": "2030-01-01",
+          "recyclingEndExclusive": "2030-01-01",
+          "recyclingLimitMinor": "10",
+          "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+          "openingPolicy": "new_fund_zero_prior_activity",
+          "lps": [
+            {
+              "id": "lpA",
+              "commitmentMinor": "60",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "lpB",
+              "commitmentMinor": "40",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "50",
+              "recallCallMinor": "0",
+              "investmentsMinor": "40",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01"
+            },
+            {
+              "ordinaryCallMinor": "30",
+              "recallCallMinor": "0",
+              "investmentsMinor": "30",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "5",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "50",
+              "lpDistributionsMinor": "40",
+              "recallableLpDistributionsMinor": "10",
+              "retainedForRecyclingMinor": "10",
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "10",
+              "recycledInvestmentMinor": "10",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0",
+              "startDate": "2029-01-01",
+              "endExclusive": "2030-01-01"
+            }
+          ]
+        },
+        "stresses": [
+          {
+            "id": "lpB-half",
+            "advanceInvestmentPeriods": 0,
+            "delayExitPeriods": 0,
+            "recyclingLimitMinor": null,
+            "fulfillmentOverrides": [
+              {
+                "lpId": "lpB",
+                "callFulfillmentPpm": 500000
+              }
+            ]
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "reference": "complete-workload proof is unsupported; proof_required returns blocked"
+    }
+  ]
+}

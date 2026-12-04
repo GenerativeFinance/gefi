@@ -46,7 +46,7 @@ class TmExplainerTests(unittest.TestCase):
         # R1 sum over admitted T1..T3: 400000+400000+400000 = 1200000 minor = USD 12000.00 >= 10000.00;
         # T4 (300000) is withheld, so the reported 1200000 reconciles exactly. R2 count 3 >= 3.
         r = explain_alert(config())
-        self.assertEqual(r['modelVersion'], 'tm-explainer-1.0.0')
+        self.assertEqual(r['modelVersion'], 'tm-explainer-1.1.0')
         self.assertEqual(r['experimentStatus'], 'not_run')
         facts = {f['id']: f for f in r['facts']}
         self.assertEqual(facts['rule:R1']['values']['observed'], '1200000')
@@ -215,7 +215,7 @@ class TmExplainerTests(unittest.TestCase):
         self.assertEqual((r['computationStatus'], r['code']), ('blocked', 'UNSUPPORTED_CAPABILITY'))
         r = evaluate_grounding({'fixtures': [], 'requestedAssurance': 'proof_required'})
         self.assertEqual(r['code'], 'UNSUPPORTED_CAPABILITY')
-        self.assertEqual(r['modelVersion'], 'tm-explainer-1.0.0')
+        self.assertEqual(r['modelVersion'], 'tm-explainer-1.1.0')
 
     def test_inputs_not_mutated_and_output_deterministic(self):
         c = config(draft=draft(('Money laundering occurred.', ['rule:R1'])))
