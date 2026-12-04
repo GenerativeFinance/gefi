@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { DOMAIN_VERSION } from "../../packages/schemas/src/domain/common.ts";
 import type { ExperimentPlan } from "../../packages/schemas/src/domain/evidence.ts";
 import { GFM_ROLE, REGISTERED_EXPERIMENTS, SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, loadProtocols,
-  producerIdentity, producerVersionId, unavailableLimitations, validateReport, type ReferencePlan } from "../gfm-experiment-admission.mts";
+  measurementIdentity, producerIdentity, producerVersionId, unavailableLimitations, validateReport, type ReferencePlan } from "../gfm-experiment-admission.mts";
 
 const folder = new URL("../../evaluation/gfm_protocols/", import.meta.url).pathname;
 const protocols = loadProtocols(folder);
@@ -201,7 +201,7 @@ test("binds every experiment manifest to its producer module bytes and the admit
     mediaType: "text/x-python" });
   assert.equal(runway.modelVersionId, "runway-1_0_0");
   assert.deepEqual(runway.producer, { module: "gefi_quant.runway", path: "services/quant-engine/gefi_quant/runway.py", version: "runway-1.0.0",
-    entry: "gefi_quant.runway.plan_runway" });
+    entry: "gefi_quant.runway.plan_runway", additional: [] });
   for (const { protocol } of protocols) {
     const bound = await producerIdentity(protocol as never, plans, producerRoot);
     assert.ok(bound.producer.entry.startsWith(`${protocol.engine}.`), protocol.experimentId);
@@ -214,4 +214,45 @@ test("binds every experiment manifest to its producer module bytes and the admit
   await assert.rejects(producerIdentity({ ...protocol, modelDefinitionId: "model-merger" } as never, plans, producerRoot), /gfm_producer_unbound:GF-M38/);
   await assert.rejects(producerIdentity({ ...protocol, engine: "gefi_quant.debt" } as never, plans, producerRoot), /gfm_producer_unbound:GF-M38/);
   assert.throws(() => producerVersionId("runway 1.0"), /gfm_producer_version_invalid/);
+});
+
+test("binds a second producer the measure executes, and only through its own admitted plan", async () => {
+  const { protocol } = protocols.find(({ protocol }) => protocol.experimentId === "GF-M89")!;
+  const bound = await producerIdentity(protocol as never, plans, producerRoot);
+  const curve = readFileSync(`${producerRoot}gefi_quant/black_variance_curve.py`);
+  assert.equal(bound.producer.module, "gefi_quant.quote_iv");
+  assert.deepEqual(bound.producer.additional, [{ study: "black-variance-curve-2026-12-03", referencePlanId: "black-variance-curve-2026-12-03",
+    module: "gefi_quant.black_variance_curve", path: "services/quant-engine/gefi_quant/black_variance_curve.py", version: "black-term-variance-1.0.0",
+    entry: "gefi_quant.black_variance_curve.black_variance_curve", sha256: createHash("sha256").update(curve).digest("hex"), bytes: curve.length }]);
+  // GF-M92's earlier freeze declares no module: it runs through the primary engine and adds no producer.
+  const reserving = protocols.find(({ protocol }) => protocol.experimentId === "GF-M92")!.protocol;
+  assert.deepEqual((await producerIdentity(reserving as never, plans, producerRoot)).producer.additional, []);
+  const extra = (protocol as { population: { additionalStudies: object[] } }).population.additionalStudies[0];
+  const withExtra = (change: object) => ({ ...protocol, population: { ...protocol.population, additionalStudies: [{ ...extra, ...change }] } }) as never;
+  // A second producer without an admitted plan, with another entry, or named as the primary engine is not bound.
+  await assert.rejects(producerIdentity(withExtra({ study: "unknown" }), plans, producerRoot), /gfm_producer_unbound:GF-M89:unknown/);
+  await assert.rejects(producerIdentity(withExtra({ entry: "fit" }), plans, producerRoot), /gfm_producer_unbound:GF-M89/);
+  await assert.rejects(producerIdentity(withExtra({ module: "quote_iv" }), plans, producerRoot), /gfm_producer_unbound:GF-M89/);
+  await assert.rejects(producerIdentity(withExtra({ module: "../cash" }), plans, producerRoot), /gfm_producer_unbound:GF-M89/);
+});
+
+test("binds the measurement module and every evaluation file it imports, and refuses any change before execution", async () => {
+  const root = mkdtempSync(join(tmpdir(), "gfm-measure-"));
+  mkdirSync(join(root, "gfm_measures"));
+  writeFileSync(join(root, "gfm_measures/gf_m99.py"), "from gfm_common import metric\n");
+  writeFileSync(join(root, "gfm_common.py"), "def metric(): pass\n");
+  const sha = (file: string) => createHash("sha256").update(readFileSync(join(root, file))).digest("hex");
+  const declared = { module: "gfm_measures/gf_m99.py", sha256: sha("gfm_measures/gf_m99.py"),
+    dependencies: [{ module: "gfm_common.py", sha256: sha("gfm_common.py") }] };
+  assert.deepEqual(await measurementIdentity(declared, root, "GF-M99"), declared);
+  // A shared helper that changed after the runner identified it is a different measurement.
+  writeFileSync(join(root, "gfm_common.py"), "def metric(): return 1\n");
+  await assert.rejects(measurementIdentity(declared, root, "GF-M99"), /gfm_measurement_unbound:GF-M99/);
+  writeFileSync(join(root, "gfm_common.py"), "def metric(): pass\n");
+  // Paths outside evaluation/, duplicates, unsorted lists and a missing dependency list are not identities.
+  for (const bad of [{ ...declared, module: "../gfm_common.py" }, { ...declared, dependencies: [...declared.dependencies, ...declared.dependencies] },
+    { ...declared, dependencies: [{ module: "z.py", sha256: "0".repeat(64) }, ...declared.dependencies] }, { module: declared.module, sha256: declared.sha256 }]) {
+    await assert.rejects(measurementIdentity(bad as never, root, "GF-M99"), /gfm_measurement_unbound:GF-M99/);
+  }
+  await assert.rejects(measurementIdentity(undefined, root, "GF-M99"), /gfm_measurement_unbound:GF-M99/);
 });

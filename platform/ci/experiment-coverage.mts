@@ -104,7 +104,12 @@ export function experimentCoverage(input: CoverageInput) {
   function replayOf(result: ExperimentResult) {
     const replay = input.replays?.[result.id];
     if (!replay) return { state: "not_replayed" as const };
-    if (replay.receipt.originalAttemptId !== result.attemptId || !result.artifacts.some(a => a.receiptId === replay.receiptId)) {
+    // The replay must be of this attempt's own receipt, and its classification must be what its receipt supports.
+    const consistent = replay.classification === "exact_reproduction"
+      ? replay.receipt.mode === "exact_replay" && replay.receipt.status === "passed" && replay.receipt.outputMatch === true
+      : replay.receipt.mode === "approximate_rerun" && replay.receipt.status === "inconclusive" && replay.wallClockMetrics.length > 0;
+    if (replay.resultId !== result.id || replay.receipt.originalAttemptId !== result.attemptId || replay.receipt.originalReceiptId !== replay.receiptId
+        || !result.artifacts.some(a => a.receiptId === replay.receiptId) || !consistent) {
       throw new Error(`coverage_replay_mismatch:${result.id}`);
     }
     return { state: replay.classification, mode: replay.receipt.mode, status: replay.receipt.status, reason: replay.receipt.reason,
@@ -156,7 +161,9 @@ export function experimentCoverage(input: CoverageInput) {
       experimentInconclusive: count("experiment_inconclusive"), experimentNotRun: count("experiment_not_run"),
       experimentBlocked: count("experiment_blocked"),
       referenceStudiesOnly: count("reference_studies_only"), noAdmittedEvidence: count("no_admitted_evidence"),
+      /** Fixed at 0: this view never infers an admitted version; Session 01 activation records them. */
       admittedVersions: 0,
+      sharedComponents: sharedComponents.length,
       replayExact: models.filter(model => model.experiment?.current.replay.state === "exact_reproduction").length,
       replayExceptWallClock: models.filter(model => model.experiment?.current.replay.state === "reproduced_except_wall_clock").length,
       notReplayed: models.filter(model => model.experiment?.current.replay.state === "not_replayed").length,

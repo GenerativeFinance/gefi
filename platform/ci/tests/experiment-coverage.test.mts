@@ -152,3 +152,21 @@ test("shows each attempt's replay apart from its outcome and rejects a replay of
   assert.throws(() => experimentCoverage({ ...input, replays: { [current.id]: { ...replay, receipt: { ...replay.receipt, originalAttemptId: "GF-M38-attempt-1" } } } }),
     /coverage_replay_mismatch/);
 });
+
+test("rejects a replay whose classification its own receipt does not support", async () => {
+  const input = await fixture();
+  const current = input.evidence.get(input.context, input.experimentResultIds[1]);
+  const receiptId = current.artifacts[0].receiptId;
+  const receipt = { mode: "exact_replay" as const, status: "failed" as const, requestAttemptId: "GF-M38-replay-1", originalReceiptId: receiptId,
+    originalAttemptId: String(current.attemptId), newAttemptId: "GF-M38-replay-1", manifestId: current.manifestId, engineDigest: "d".repeat(64),
+    inputMatch: true, outputMatch: false, outputDigest: "b".repeat(64), reason: "output_digest_mismatch", limitations: [] };
+  const replay = { experimentId: "GF-M38", resultId: current.id, receiptId, classification: "exact_reproduction" as const, wallClockMetrics: [],
+    retrieval: { artifactDigestVerified: true as const, sha256: "a".repeat(64), bytes: 10 }, receipt };
+  // A failed exact replay labelled as reproduced, an approximate rerun labelled exact, or a replay of another receipt.
+  for (const bad of [replay, { ...replay, receipt: { ...receipt, mode: "approximate_rerun" as const, status: "inconclusive" as const, outputMatch: null } },
+    { ...replay, classification: "reproduced_except_wall_clock" as const, receipt: { ...receipt, mode: "approximate_rerun" as const, status: "inconclusive" as const } },
+    { ...replay, receipt: { ...receipt, status: "passed" as const, outputMatch: true, originalReceiptId: "other-receipt" } }]) {
+    assert.throws(() => experimentCoverage({ ...input, replays: { [current.id]: bad } }), /coverage_replay_mismatch/);
+  }
+  assert.equal(experimentCoverage(input).totals.sharedComponents, 0);
+});

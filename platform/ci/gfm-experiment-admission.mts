@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { DOMAIN_VERSION, bytesDigest, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
+import { DOMAIN_VERSION, bytesDigest, canonical, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
 import { evaluate, type EvidenceRepository, type ExperimentPlan, type ExperimentResult } from "../packages/schemas/src/domain/evidence.ts";
 import { buildManifest, type ManifestRepository, type RunManifest } from "../packages/schemas/src/domain/manifests.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
@@ -28,7 +28,9 @@ const UNAVAILABLE = /^unavailable: \S/;
 
 type Protocol = {
   experimentId: string; version: string; modelDefinitionId: string; declaredBeforeExecution: boolean; engine: string;
-  population: { study: string; inputSha256: string; caseIds: string[] };
+  population: { study: string; inputSha256: string; caseIds: string[];
+    /** Further frozen studies the measure executes. One with `module` runs a second producer, which is bound too. */
+    additionalStudies?: { study: string; module?: string; entry?: string }[] };
   criteria: ExperimentPlan["criteria"]; descriptiveMetrics: { metricId: string; unit: string; availability?: string }[];
   computeBounds: { wallSeconds: number; cpuSeconds: number; memoryBytes: number; gpuCount: number };
   dataSplit: { train: unknown[]; validation: unknown[] };
@@ -42,7 +44,22 @@ type Report = {
   environment?: { python?: string; implementation?: string };
   measurement?: Identity;
 };
-type Identity = { module: string; sha256: string };
+type Identity = { module: string; sha256: string; dependencies: { module: string; sha256: string }[] };
+
+const MODULE = /^[a-z0-9_]+(\/[a-z0-9_]+)*\.py$/;
+/** Re-hash the declared measurement module and every evaluation/ file it imports, before execution. */
+export async function measurementIdentity(declared: Identity | undefined, evaluationRoot: string, experimentId: string): Promise<Identity> {
+  const unbound = () => new Error(`gfm_measurement_unbound:${experimentId}`);
+  if (!declared || !MODULE.test(declared.module) || !Array.isArray(declared.dependencies)) throw unbound();
+  const files = [declared.module, ...declared.dependencies.map(d => d.module)];
+  if (!files.every(f => MODULE.test(f)) || new Set(files).size !== files.length
+      || JSON.stringify(declared.dependencies.map(d => d.module)) !== JSON.stringify(declared.dependencies.map(d => d.module).sort())) throw unbound();
+  const hash = async (module: string) => bytesDigest(readFileSync(join(evaluationRoot, module)));
+  const identity = { module: declared.module, sha256: await hash(declared.module),
+    dependencies: await Promise.all(declared.dependencies.map(async d => ({ module: d.module, sha256: await hash(d.module) }))) };
+  if (canonical(identity) !== canonical({ module: declared.module, sha256: declared.sha256, dependencies: declared.dependencies.map(d => ({ module: d.module, sha256: d.sha256 })) })) throw unbound();
+  return identity;
+}
 /** The producer version admitted for a frozen reference study (ci/financial-owner-reference-plans.json). */
 export type ReferencePlan = { id: string; modelDefinitionId: string; producer: string; unitBinding: { algorithmVersion: string } };
 
@@ -122,8 +139,25 @@ export async function producerIdentity(protocol: Protocol, plans: ReferencePlan[
   const version = plan.unitBinding.algorithmVersion;
   // Domain ids allow only [A-Za-z0-9_-]; the exact module and version strings are kept in `producer`.
   const engine = { id: producerEngineId(protocol.engine), sha256: await bytesDigest(bytes), bytes: bytes.length, mediaType: "text/x-python" };
+  // A second producer the measure executes (GF-M89's curve fitter) is bound like the primary one: its own admitted
+  // reference plan for the same definition, its version and its module bytes. Otherwise a criterion measured from its
+  // outputs would be attributed to the primary producer alone, and a change to it would leave the manifest unchanged.
+  const additional = [];
+  for (const extra of protocol.population.additionalStudies ?? []) {
+    if (extra.module === undefined) continue; // executed through the primary engine
+    const module = `gefi_quant.${extra.module}`;
+    const extraPlan = plans.find(p => p.id === extra.study);
+    if (!/^[a-z0-9_]+$/.test(extra.module) || module === protocol.engine || !extraPlan
+        || extraPlan.modelDefinitionId !== protocol.modelDefinitionId || extraPlan.producer !== `${module}.${extra.entry}`) {
+      throw new Error(`gfm_producer_unbound:${protocol.experimentId}:${extra.study}`);
+    }
+    const extraPath = `gefi_quant/${extra.module}.py`;
+    const extraBytes = readFileSync(join(producerRoot, extraPath));
+    additional.push({ study: extra.study, referencePlanId: extraPlan.id, module, path: `services/quant-engine/${extraPath}`,
+      version: extraPlan.unitBinding.algorithmVersion, entry: extraPlan.producer, sha256: await bytesDigest(extraBytes), bytes: extraBytes.length });
+  }
   return { engine, modelVersionId: producerVersionId(version), referencePlanId: plan.id,
-    producer: { module: protocol.engine, path: `services/quant-engine/${path}`, version, entry: plan.producer } };
+    producer: { module: protocol.engine, path: `services/quant-engine/${path}`, version, entry: plan.producer, additional } };
 }
 
 /** `gefi_quant.runway` -> `gefi_quant-runway`. */
@@ -149,10 +183,7 @@ export async function admitGfmExperiments(opts: {
   for (const { protocol, bytes } of loadProtocols(opts.protocols)) {
     const protocolSha256 = await bytesDigest(bytes);
     const producer = await producerIdentity(protocol, opts.referencePlans, opts.producerRoot);
-    const declared = declaredMeasures[protocol.experimentId];
-    if (!declared || !/^[a-z0-9_/]+\.py$/.test(declared.module)) throw new Error(`gfm_measurement_unbound:${protocol.experimentId}`);
-    const measurement = { module: declared.module, sha256: await bytesDigest(readFileSync(join(opts.evaluationRoot, declared.module))) };
-    if (measurement.sha256 !== declared.sha256) throw new Error(`gfm_measurement_unbound:${protocol.experimentId}`);
+    const measurement = await measurementIdentity(declaredMeasures[protocol.experimentId], opts.evaluationRoot, protocol.experimentId);
     const parameters = { scope: GFM_SCOPE, experimentId: protocol.experimentId, experimentVersion: protocol.version, protocolSha256,
       populationInputSha256: protocol.population.inputSha256, population: protocol.population.caseIds,
       referencePlanId: producer.referencePlanId, producer: producer.producer, experimentRunner: { sha256: opts.runner.sha256, bytes: opts.runner.bytes }, measurement };
@@ -178,7 +209,7 @@ export async function admitGfmExperiments(opts: {
     const report = JSON.parse(bytes.toString("utf8")) as Report;
     const status = validateReport(report, protocol, protocolSha256, plan, opts.pythonVersion);
     // The report must have been measured by the code identified before execution.
-    if (report.measurement?.module !== measurement.module || report.measurement.sha256 !== measurement.sha256) {
+    if (canonical(report.measurement ?? null) !== canonical(measurement)) {
       throw new Error(`gfm_measurement_mismatch:${protocol.experimentId}`);
     }
     const completedAt = new Date().toISOString();

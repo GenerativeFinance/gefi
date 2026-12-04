@@ -17,7 +17,7 @@ Each catalogue model is listed with five separate facts. None of them implies an
 | `referenceStudies[]` | Frozen hand-derived reference studies replayed for the producer: arithmetic conformance, each with its own `status`, attempt and receipt digests | Financial tier |
 | `experiment` | The pre-registered catalogue experiment (`GF-Mxx`) and every admitted attempt, with its own outcome | Financial tier |
 | `admittedVersion` | A registry model version accepted from that evidence. Always `not_admitted` here | Session 01 activation |
-| `availability` | `catalogue` is the published catalogue state (`planned` for all 92 today); `effective` is what a project may use, `unavailable` until activation | Session 01 activation |
+| `availability` | `catalogue` is the published catalogue state (`planned` for all 92 today); `effective` is what a project may use until Session 01 records an activation: `unavailable` (reason `model_not_activated`) for a `planned` model, `requires_project_activation` for an `implemented` one. The view never sets it to available | Session 01 activation |
 | `proof` | `unsupported_complete_workload`, `not_run`. These deterministic experiments are not proofs | — |
 
 `evidenceState` is derived from admitted results only:
@@ -30,7 +30,7 @@ Each catalogue model is listed with five separate facts. None of them implies an
 
 ## Display rules
 
-- Show `evidenceState` as evidence, never as availability. A model with `experiment_passed` is still `effective: unavailable` until Session 01 records an activation for that project.
+- Show `evidenceState` as evidence, never as availability. A model with `experiment_passed` is still `effective: unavailable` (or `requires_project_activation` once its catalogue entry is `implemented`) until Session 01 records an activation for that project.
 - Show `experiment_failed` and `experiment_inconclusive` as outcomes, not as errors. The metric values and limitations explain them. A failed scientific criterion is valid evidence. CI fails only when evidence is invalid or missing.
 - List every entry in `experiment.attempts`. A retry never hides the earlier outcome, and `parentAttemptId` links each retry to the attempt it follows.
 - A metric with `value: null` must show its reason. `result.unmeasuredMetricIds` names these metrics, and `result.limitations` contains a line `metric <id> has no value (protocol|execution): <reason>`. `protocol` means the protocol registered the metric as unmeasurable for this public synthetic population (for example, no real-world labels). `execution` means this run could not measure it.
@@ -49,9 +49,11 @@ The financial tier replays each admitted experiment report in the same run, thro
 
 A replay never changes an experiment's outcome. The gate fails on any of these, because they make the evidence invalid or incomplete rather than a scientific result:
 - the stored bytes are unavailable or do not match the receipt;
-- the protocol or measurement module changed since the manifest was frozen;
-- a deterministic report did not reproduce, or a value outside the declared wall-clock metrics changed;
-- the replay was blocked, for example because the producer bytes, environment or source differ.
+- the protocol, the measurement module or any evaluation file it imports changed since the manifest was frozen (`gfm_replay_input_changed`);
+- the replay runner's identity differs from the admitted manifest, in either mode (`gfm_replay_identity_changed`): the producer bytes and any second producer (re-derived from the reference plans and the module files), the producer version, the environment (the interpreters, measured again) or the source (revision and source digest, measured again from the checkout);
+- a deterministic report did not reproduce, or a value outside the declared wall-clock metrics changed (`gfm_replay_not_reproduced`).
+
+The replay runs in the same job and checkout as the admission, so an environment or source change is rare there; the end-of-run check that the checkout is clean and unchanged also covers it. The identity check matters most for a replay run later or elsewhere.
 
 `WALL_CLOCK_METRICS` must equal the metrics whose protocol `method` says wall-clock, and none of them may be a criterion.
 
@@ -62,9 +64,10 @@ Display rule: show `replay.state` as a reproducibility fact. `exact_reproduction
 `experiment.current` and `producer` carry the identities Session 01 re-checks before an activation:
 
 - `producer.engineId` and `producer.sha256`: the manifest engine, which is the producer module's own bytes (`gefi_quant-runway` for `gefi_quant/runway.py`).
+- `producer.additional[]`: any second producer the measure executes, bound the same way through its own admitted reference plan: study, plan, module, path, version, entry, SHA-256 and size. GF-M89 binds `gefi_quant.black_variance_curve` (`black-term-variance-1.0.0`) here beside its primary `gefi_quant.quote_iv`, because two of its criteria measure the curve fitter. A change to either module changes the manifest.
 - `producer.modelVersionId`: the manifest `modelVersionId`. It is the producer version from the study's admitted reference plan, with dots replaced by underscores because domain ids allow only `[A-Za-z0-9_-]` (`runway-1.0.0` → `runway-1_0_0`). The exact `producer.version`, `producer.module`, `producer.path` and `producer.entry` are kept as given.
 - `experiment.protocol.sha256` and `.version`: the protocol registered before execution.
-- `experiment.measurement`: the measurement module (relative to `evaluation/`) and its SHA-256. It is identified before execution, and the report must match it.
+- `experiment.measurement`: the measurement module (relative to `evaluation/`), its SHA-256, and `dependencies`: every other `evaluation/` file it imports, directly or transitively, with its SHA-256 (for example `gfm_s03_common.py`, which decides what counts as computed). It is identified before execution and re-hashed by the admission, and the report must match it exactly.
 - `experiment.current.attempt`, `.result` and `.artifacts`: the attempt and its parent, the result id, status and criteria digest, the metrics, and the report receipt digest.
 - `experiment.current.environment`: the environment digest, the source revision and the source digest.
 
@@ -82,9 +85,9 @@ The experiment runner's own digest is in the manifest parameters (`experimentRun
 | `reference_studies_only` | 19 |
 | `no_admitted_evidence` | 32 |
 | Admitted versions | 0 |
-| Shared components (`cashflow-core`) | 1 |
+| Shared components (`cashflow-core`), listed under `sharedComponents` | 1 |
 
-`summary.json` reports these totals as `experimentCoverage`, recomputed on every run.
+`summary.json` reports `totals` as `experimentCoverage` on every run, including `sharedComponents` and the replay counts (`replayExact`, `replayExceptWallClock`, `notReplayed`). `admittedVersions` is always 0 in this view: it never infers an admitted version.
 
 Start with GF-M38 (#113):
 

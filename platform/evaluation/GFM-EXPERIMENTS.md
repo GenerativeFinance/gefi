@@ -52,6 +52,7 @@ These rules apply to every experiment in this file and in [GFM-EXPERIMENTS-S03.m
 
 - **Required set.** `REGISTERED_EXPERIMENTS` in `ci/gfm-experiment-admission.mts` lists every registered experiment, grouped by registering session: 6 Session 02 reference-study experiments, 8 Session 02 synthetic-population experiments and 27 Session 03 experiments, 41 in total. The protocol folder must equal this set exactly. A missing protocol fails with `gfm_protocol_missing`, an extra one with `gfm_protocol_unregistered`, and a protocol whose `experimentId` does not name its own file with `gfm_protocol_invalid`.
 - **One measurement per experiment.** Each experiment is measured either by a built-in measure (`gfm_experiments.py`, `gfm_s03_*.py`) or by `gfm_measures/gf_mNN.py`, never both. The runner refuses an experiment that has two.
+- **Bound code.** The manifest binds the producer module (and any second producer a measure executes, such as GF-M89's curve fitter) and the measurement module with every `evaluation/` file it imports. Each is hashed before execution; a report naming other measurement code is rejected (`gfm_measurement_mismatch`).
 - **Exactly the registered metrics.** The runner and the admission both refuse a report whose metric ids, units or count differ from the protocol's.
 - **Null metrics need a reason.** A metric may have no value only when one of these holds:
   - The protocol registered it as unavailable for the population (`availability: "unavailable: <reason>"`). Such a metric must always be null.
@@ -65,13 +66,14 @@ These rules apply to every experiment in this file and in [GFM-EXPERIMENTS-S03.m
 
 A trained or fitted experiment such as the #87 conditional cash-flow generator needs a truthful train/validation/test split. `ci/gfm-research-admission.mts` (`admitResearchSplit`) is the proposed check. It reuses the dataset, rights-policy and manifest records in `packages/schemas`, and adds no result system: the run still produces one `ExperimentResult` whose `dataVersions` are the manifest's snapshot ids. The research `dataSplit` names one admitted dataset snapshot and puts each record in train, validation, test or `excluded` (with a reason). The check rejects:
 
-- a manifest that does not bind exactly that snapshot and digest (`research_snapshot_unbound`);
+- a manifest that does not bind exactly that snapshot, its digest and its schema digest (`research_snapshot_unbound`);
 - a use the current rights policy does not permit: `training` for train or validation records, `evaluation` for test records (`research_rights_blocked`), or a newer policy version than the one bound (`research_policy_stale`);
 - a split that is not a partition of the snapshot's records (`research_split_not_partition`);
 - a train or validation record available after the holdout cutoff, or a test event on or before it (`research_holdout_leak`);
 - for an `entity_and_time` holdout, an entity with records on both sides (`research_entity_leak`);
-- an earlier evaluation of the same test set by another protocol version that the protocol does not declare (`research_test_reuse_undeclared`). Declared reuse is admitted, and the result's limitations say the test set is not a fresh holdout;
-- a protocol registered after the evaluation time (`research_registration_after_access`).
+- any earlier evaluation by another protocol version whose test records overlap these, in this snapshot or any correction of it, that the protocol does not declare (`research_test_reuse_undeclared`). A subset or superset of an evaluated test set counts. Declared reuse is admitted, and the result's limitations say it is not a fresh holdout;
+- a protocol whose registration time is missing or unparseable, or an evaluation start that is not a timestamp before admission (`research_protocol_invalid`);
+- a protocol registered after the evaluation started (`research_registration_after_access`). A date-only registration counts from the end of that day.
 
 Entity membership and record contents remain provider declarations; the admitted limitations say so. Tests: `ci/tests/gfm-research-admission.test.mts`, run as a financial helper suite.
 

@@ -14,9 +14,12 @@ import { ReplayRepository, type ReplayReceipt } from "../packages/schemas/src/do
  * value, so an exact replay is not claimed: it is rerun as `approximate_rerun` (a new derived run, `inconclusive` by
  * the repository's rule), and every value except the declared wall-clock metrics must still be identical.
  *
+ * Before either mode, the runner's own identity, measured by the caller at replay time, must equal the admitted
+ * manifest: producer bytes (and any second producer), producer version, environment and source.
+ *
  * A deterministic report that does not reproduce, a mismatch outside the declared metrics, unavailable or corrupt
- * bytes, or a replay the repository blocks is invalid or missing evidence, and fails the gate. It never changes the
- * admitted experiment outcome.
+ * bytes, changed inputs, a changed runner identity, or a replay the repository blocks is invalid or missing evidence,
+ * and fails the gate. It never changes the admitted experiment outcome.
  */
 
 /** Report metrics that measure elapsed wall-clock time; each protocol's own `method` text says so. */
@@ -56,16 +59,23 @@ function stable(bytes: Uint8Array, wallClock: readonly string[]) {
   return canonical({ ...report, metrics: report.metrics.map(m => wallClock.includes(m.id) ? { ...m, value: "wall-clock" } : m) });
 }
 
+/** What the replay runner measured about itself just before replaying, independently of the admitted manifest. */
+export type ReplayRunnerIdentity = {
+  sourceRevision: string; sourceDigest: string; environmentDigest: string;
+  engine: RunManifest["body"]["engine"]; modelVersionId: string;
+  /** Second producers the measure executes (module, sha256), as producerIdentity binds them. */
+  additional: { module: string; sha256: string }[];
+};
+
 export async function replayGfmExperiments(opts: {
   runs: ManifestRepository; context: Admission;
   admitted: readonly { id: string; experimentId: string; manifest: RunManifest; receipt: OutputReceipt }[];
-  /** The original execution's input and context bytes, read again now: protocol file and measurement module. */
-  inputs: (experimentId: string) => { protocol: Uint8Array; measurement: Uint8Array };
+  /** The original execution's inputs, read again now: protocol file, measurement module and the files it imports. */
+  inputs: (experimentId: string) => { protocol: Uint8Array; measurement: Uint8Array; dependencies: { module: string; bytes: Uint8Array }[] };
   /** The bytes stored for the admitted report (as written by admission). */
   stored: (experimentId: string) => Uint8Array | undefined;
-  /** This run's own identity, which the replay runner reports; it is not copied from the original manifest. */
-  runner: { sourceRevision: string; sourceDigest: string; environmentDigest: string;
-    engine: (experimentId: string) => RunManifest["body"]["engine"] };
+  /** The replay runner's own identity, measured by the caller at replay time; never copied from the original manifest. */
+  runner: (experimentId: string) => Promise<ReplayRunnerIdentity>;
   /** Executes the experiment again and returns the new report bytes. */
   execute: (experimentId: string) => Uint8Array;
   allowAccess?: (context: Admission, manifest: RunManifest, operation: "retrieve" | "rerun") => boolean;
@@ -74,12 +84,28 @@ export async function replayGfmExperiments(opts: {
   const results: GfmReplay[] = [];
   for (const { id, experimentId, manifest, receipt } of opts.admitted) {
     const fail = (code: string, detail = "") => new Error(`${code}:${experimentId}${detail ? `:${detail}` : ""}`);
-    const { protocol, measurement } = opts.inputs(experimentId);
+    const { protocol, measurement, dependencies } = opts.inputs(experimentId);
     // The inputs read now must be the ones frozen in the manifest before the original execution.
-    const frozen = manifest.body.parameters as { protocolSha256?: string; measurement?: { sha256?: string } };
-    if (await bytesDigest(protocol) !== frozen.protocolSha256 || await bytesDigest(measurement) !== frozen.measurement?.sha256) {
+    const frozen = manifest.body.parameters as { protocolSha256?: string;
+      measurement?: { sha256?: string; dependencies?: { module: string; sha256: string }[] };
+      producer?: { additional?: { module: string; sha256: string }[] } };
+    const dependencyIdentity = await Promise.all(dependencies.map(async d => ({ module: d.module, sha256: await bytesDigest(d.bytes) })));
+    if (await bytesDigest(protocol) !== frozen.protocolSha256 || await bytesDigest(measurement) !== frozen.measurement?.sha256
+        || canonical(dependencyIdentity) !== canonical(frozen.measurement?.dependencies ?? null)) {
       throw fail("gfm_replay_input_changed");
     }
+    // The runner must be the admitted producer, environment and source. This is checked here for both modes: the
+    // replay repository checks it itself only for an exact replay, and would admit an approximate rerun under any
+    // identity as a new derived run.
+    const runner = await opts.runner(experimentId);
+    const changed = [
+      runner.engine.sha256 !== manifest.body.engine.sha256 || runner.engine.id !== manifest.body.engine.id ? "engine" : "",
+      runner.modelVersionId !== manifest.body.modelVersionId ? "model_version" : "",
+      canonical(runner.additional) !== canonical((frozen.producer?.additional ?? []).map(({ module, sha256 }) => ({ module, sha256 }))) ? "additional_producer" : "",
+      runner.environmentDigest !== manifest.body.environmentDigest ? "environment" : "",
+      runner.sourceRevision !== manifest.body.sourceRevision || runner.sourceDigest !== manifest.body.sourceDigest ? "source" : "",
+    ].filter(Boolean);
+    if (changed.length) throw fail("gfm_replay_identity_changed", changed.join(","));
     await replays.bind(opts.context, receipt.id, protocol, measurement,
       { providerId: manifest.body.engine.id, providerVersion: manifest.body.modelVersionId, featureSnapshotDigest: null });
     // Exact-byte retrieval: the stored report must be the receipt's bytes.
@@ -87,9 +113,9 @@ export async function replayGfmExperiments(opts: {
     const wallClock = WALL_CLOCK_METRICS[experimentId] ?? [];
     const deterministic = wallClock.length === 0;
     let output: Uint8Array | undefined;
-    replays.registerRunner({ id: `gfm-replay-${experimentId}`, modelVersionId: manifest.body.modelVersionId,
-      sourceRevision: opts.runner.sourceRevision, sourceDigest: opts.runner.sourceDigest, environmentDigest: opts.runner.environmentDigest,
-      engine: opts.runner.engine(experimentId), deterministic,
+    replays.registerRunner({ id: `gfm-replay-${experimentId}`, modelVersionId: runner.modelVersionId,
+      sourceRevision: runner.sourceRevision, sourceDigest: runner.sourceDigest, environmentDigest: runner.environmentDigest,
+      engine: runner.engine, deterministic,
       execute: async () => (output = opts.execute(experimentId)) });
     const replay = await replays.rerun(opts.context, { mode: deterministic ? "exact_replay" : "approximate_rerun", receiptId: receipt.id,
       runnerId: `gfm-replay-${experimentId}`, newAttemptId: `${experimentId}-replay-1`, derivedRunId: `${experimentId}-replay`,

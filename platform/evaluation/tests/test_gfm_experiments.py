@@ -143,5 +143,18 @@ class GfmExperimentTests(unittest.TestCase):
             self.assertEqual(json.loads((Path(folder) / 'GF-M21.json').read_text())['status'], 'passed')
 
 
+    def test_measurement_identity_binds_local_imports(self):
+        # gfm_s03_common.py decides what counts as computed for every Session 03 measure; it is part of the identity.
+        identity = gfm.measurement_identity('GF-M38')
+        self.assertEqual(identity['module'], 'gfm_s03_venture.py')
+        self.assertEqual([d['module'] for d in identity['dependencies']], ['gfm_s03_common.py'])
+        common = gfm.HERE / 'gfm_s03_common.py'
+        self.assertEqual(identity['dependencies'][0]['sha256'], gfm.sha256(common.read_bytes()))
+        # A gfm_measures module imports the runner and, through it, the Session 03 modules.
+        modules = [d['module'] for d in gfm.measurement_identity('GF-M85')['dependencies']]
+        self.assertIn('gfm_experiments.py', modules)
+        self.assertEqual(modules, sorted(modules))
+
+
 if __name__ == '__main__':
     unittest.main()

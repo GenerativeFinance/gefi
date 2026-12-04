@@ -7,6 +7,7 @@ import { buildManifest } from "../../packages/schemas/src/domain/manifests.ts";
 import { admitResearchSplit, type PriorEvaluation } from "../gfm-research-admission.mts";
 
 const NOW = "2026-12-04T00:00:00Z";
+const STARTED = "2026-12-03T00:00:00Z";
 // Two fitting entities in the first half of 2026, one holdout entity after the cutoff, one record excluded.
 const RECORDS = [
   ["a-jan", "2026-01-15", "2026-01-20"], ["a-feb", "2026-02-15", "2026-02-20"],
@@ -42,7 +43,7 @@ async function fixture(options: { uses?: string[]; records?: typeof RECORDS } = 
 
 const protocol = (dataSplit: unknown, version = "v1") => ({ experimentId: "research-cashflow-fixture", version, registeredAt: "2026-12-01", dataSplit });
 async function admit(f: Awaited<ReturnType<typeof fixture>>, dataSplit: unknown = f.split, prior: PriorEvaluation[] = [], version = "v1") {
-  return admitResearchSplit(admission, { datasets: f.datasets, manifest: f.manifest, protocol: protocol(dataSplit, version), prior, now: NOW });
+  return admitResearchSplit(admission, { datasets: f.datasets, manifest: f.manifest, protocol: protocol(dataSplit, version), prior, evaluationStartedAt: STARTED, now: NOW });
 }
 
 test("admits a declared entity-and-time holdout over one bound snapshot", async () => {
@@ -90,7 +91,7 @@ test("binds the manifest to the declared snapshot and re-evaluates rights now", 
   const f = await fixture();
   await assert.rejects(admit(f, { ...f.split, snapshotDigest: "b".repeat(64) }), /research_snapshot_unbound/);
   const unbound = await buildManifest({ ...manifestBody, datasets: [] });
-  await assert.rejects(admitResearchSplit(admission, { datasets: f.datasets, manifest: unbound, protocol: protocol(f.split), prior: [], now: NOW }),
+  await assert.rejects(admitResearchSplit(admission, { datasets: f.datasets, manifest: unbound, protocol: protocol(f.split), prior: [], evaluationStartedAt: STARTED, now: NOW }),
     /research_snapshot_unbound/);
   // Fitting data needs a training right, not only evaluation.
   const evaluationOnly = await fixture({ uses: ["evaluation"] });
@@ -104,18 +105,56 @@ test("binds the manifest to the declared snapshot and re-evaluates rights now", 
   await assert.rejects(admit(g), /research_policy_stale:research-cashflow-fixture:training/);
 });
 
-test("requires every earlier evaluation of the same test set to be declared", async () => {
+test("requires every earlier evaluation of overlapping test records to be declared, across snapshot corrections", async () => {
   const f = await fixture();
-  const { testSetDigest } = await admit(f);
-  const prior = [{ experimentVersion: "v1", testSetDigest }];
-  // Version 2 reuses the test set that v1 already evaluated: undeclared reuse is rejected, declared reuse is reported.
+  const prior = [{ experimentVersion: "v1", snapshotId: f.split.snapshotId, test: f.split.test }];
+  // Version 2 reuses the test records that v1 already evaluated: undeclared reuse is rejected, declared reuse is reported.
   await assert.rejects(admit(f, f.split, prior, "v2"), /research_test_reuse_undeclared/);
   const reused = await admit(f, { ...f.split, priorTestEvaluations: ["v1"] }, prior, "v2");
   assert.ok(reused.limitations.some(l => l.includes("already evaluated by v1")));
+  // A subset of an evaluated test set is reuse too, not a fresh holdout.
+  const subset = { ...f.split, test: ["c-aug"], excluded: [...f.split.excluded, { recordId: "c-sep", reason: "dropped" }],
+    holdout: { ...f.split.holdout, entities: { ...f.split.holdout.entities, c: ["c-aug"] } } };
+  await assert.rejects(admit(f, subset, prior, "v2"), /research_test_reuse_undeclared/);
   // Declaring reuse that did not happen is also rejected; a retry of the same version is not reuse.
   await assert.rejects(admit(f, { ...f.split, priorTestEvaluations: ["v0"] }), /research_test_reuse_undeclared/);
   assert.ok((await admit(f, f.split, prior, "v1")).limitations.every(l => !l.includes("already evaluated")));
-  // The protocol, with its thresholds and baseline, is registered before the evaluation.
-  await assert.rejects(admitResearchSplit(admission, { datasets: f.datasets, manifest: f.manifest,
-    protocol: { ...protocol(f.split), registeredAt: "2026-12-05" }, prior: [], now: NOW }), /research_registration_after_access/);
+  // A correction snapshot keeps the record ids of the one it corrects: evaluating them there is still reuse.
+  const original = f.datasets.resolve(admission, f.split.snapshotId);
+  const corrected = await f.datasets.snapshot(admission, { ...original.body, id: "cash-histories-2026-11-c1", asOf: "2026-12-01T00:00:00Z",
+    contentDigest: "b".repeat(64), parentSnapshotId: original.body.id, correctionReason: "restated September" });
+  const manifest = await buildManifest({ ...manifestBody, datasets: [{ ...f.binding, snapshotId: corrected.body.id, snapshotDigest: corrected.snapshotDigest }] });
+  const onCorrection = { ...f.split, snapshotId: corrected.body.id, snapshotDigest: corrected.snapshotDigest };
+  const call = (dataSplit: unknown) => admitResearchSplit(admission, { datasets: f.datasets, manifest, protocol: protocol(dataSplit, "v2"), prior,
+    evaluationStartedAt: STARTED, now: NOW });
+  await assert.rejects(call(onCorrection), /research_test_reuse_undeclared/);
+  assert.equal((await call({ ...onCorrection, priorTestEvaluations: ["v1"] })).dataVersions[0], corrected.body.id);
+});
+
+test("requires a valid registration made before the evaluation started", async () => {
+  const f = await fixture();
+  const call = (registeredAt: unknown, evaluationStartedAt = STARTED) => admitResearchSplit(admission, { datasets: f.datasets, manifest: f.manifest,
+    protocol: { ...protocol(f.split), registeredAt } as never, prior: [], evaluationStartedAt, now: NOW });
+  // Registered after the evaluation began, including later on the same day as a date-only registration.
+  await assert.rejects(call("2026-12-05"), /research_registration_after_access/);
+  await assert.rejects(call("2026-12-03"), /research_registration_after_access/);
+  await assert.rejects(call("2026-12-03T00:00:01Z"), /research_registration_after_access/);
+  assert.equal((await call("2026-12-02")).counts.test, 2);
+  assert.equal((await call("2026-12-02T23:59:59Z")).counts.test, 2);
+  // A missing or unparseable registration is never treated as pre-registered.
+  for (const bad of [undefined, "", "not-a-date", "2026-13-45", "2026-02-30", 20261201]) {
+    await assert.rejects(call(bad), /research_protocol_invalid:research-cashflow-fixture:registeredAt/);
+  }
+  // The evaluation start must be a timestamp no later than admission.
+  await assert.rejects(call("2026-12-01", "2026-12-05T00:00:00Z"), /research_protocol_invalid:research-cashflow-fixture:evaluationStartedAt/);
+  await assert.rejects(call("2026-12-01", "yesterday"), /research_protocol_invalid/);
+});
+
+test("rejects a manifest binding with another schema digest and an entity map given as an array", async () => {
+  const f = await fixture();
+  const manifest = await buildManifest({ ...manifestBody, datasets: [{ ...f.binding, schemaDigest: "e".repeat(64) }] });
+  await assert.rejects(admitResearchSplit(admission, { datasets: f.datasets, manifest, protocol: protocol(f.split), prior: [],
+    evaluationStartedAt: STARTED, now: NOW }), /research_snapshot_unbound/);
+  await assert.rejects(admit(f, { ...f.split, holdout: { ...f.split.holdout, entities: Object.values(f.split.holdout.entities) } }),
+    /research_split_invalid/);
 });

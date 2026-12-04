@@ -429,10 +429,34 @@ def measure_for(experiment):
     return importlib.import_module(name).measure
 
 
+def local_imports(path):
+    """Files under evaluation/ that a module imports, directly or transitively, found by reading its source."""
+    import ast
+    seen, pending = set(), [path]
+    while pending:
+        current = pending.pop()
+        tree = ast.parse(current.read_text(), filename=str(current))
+        for node in ast.walk(tree):
+            names = [alias.name for alias in node.names] if isinstance(node, ast.Import) else \
+                [node.module] if isinstance(node, ast.ImportFrom) and node.module and not node.level else []
+            for name in names:
+                for candidate in (HERE / (name.replace('.', '/') + '.py'), HERE / name.replace('.', '/') / '__init__.py'):
+                    if candidate.is_file() and candidate.resolve() not in seen:
+                        seen.add(candidate.resolve())
+                        pending.append(candidate.resolve())
+    return seen
+
+
 def measurement_identity(experiment):
-    """The file whose code measures this experiment, relative to evaluation/, and its SHA-256 (no execution)."""
+    """The file whose code measures this experiment, relative to evaluation/, and its SHA-256 (no execution).
+
+    `dependencies` are the other evaluation/ files it imports (for example gfm_s03_common.py, which decides what counts
+    as computed), so a change to any code that shapes the metrics changes the identity.
+    """
     path = Path(sys.modules[measure_for(experiment).__module__].__file__).resolve()
-    return {'module': path.relative_to(HERE).as_posix(), 'sha256': sha256(path.read_bytes())}
+    dependencies = sorted((p for p in local_imports(path) if p != path), key=lambda p: p.relative_to(HERE).as_posix())
+    return {'module': path.relative_to(HERE).as_posix(), 'sha256': sha256(path.read_bytes()),
+            'dependencies': [{'module': p.relative_to(HERE).as_posix(), 'sha256': sha256(p.read_bytes())} for p in dependencies]}
 
 
 def evaluate(criteria, metrics):

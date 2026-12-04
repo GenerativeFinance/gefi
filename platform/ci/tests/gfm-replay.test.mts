@@ -12,11 +12,15 @@ const report = (residual: number, runtime: number) =>
 const PROTOCOL = new TextEncoder().encode('{"experimentId":"x"}');
 const MEASUREMENT = new TextEncoder().encode("def measure(): pass\n");
 const ENGINE = { id: "gefi_quant-montecarlo", sha256: "d".repeat(64), bytes: 4096, mediaType: "text/x-python" };
+const COMMON = new TextEncoder().encode("def computed(): pass\n");
+const CURVE = { module: "gefi_quant.black_variance_curve", sha256: "c".repeat(64) };
 
 async function fixture(experimentId: string, original: Uint8Array) {
   const runs = new ManifestRepository();
   const manifest = await runs.admit(admission, await buildManifest({ ...manifestBody, modelVersionId: "montecarlo-1_0_0", engine: ENGINE,
-    parameters: { experimentId, protocolSha256: await bytesDigest(PROTOCOL), measurement: { module: "m.py", sha256: await bytesDigest(MEASUREMENT) } } }));
+    parameters: { experimentId, protocolSha256: await bytesDigest(PROTOCOL),
+      measurement: { module: "m.py", sha256: await bytesDigest(MEASUREMENT), dependencies: [{ module: "common.py", sha256: await bytesDigest(COMMON) }] },
+      producer: { module: "gefi_quant.montecarlo", additional: [{ ...CURVE, study: "curve", version: "curve-1.0.0" }] } } }));
   runs.attempt(admission, { id: `${experimentId}-attempt-1`, runId: experimentId, manifestId: manifest.manifestId, parentAttemptId: null, createdAt });
   const receipt = await runs.recordOutput(admission, { id: `${experimentId}-receipt-1`, scope: manifestBody.scope, runId: experimentId,
     attemptId: `${experimentId}-attempt-1`, manifestId: manifest.manifestId, modelVersionId: "montecarlo-1_0_0",
@@ -24,13 +28,16 @@ async function fixture(experimentId: string, original: Uint8Array) {
   return { runs, manifest, receipt };
 }
 
+/** The runner's self-measured identity; each test changes one field. */
+const RUNNER = { sourceRevision: manifestBody.sourceRevision, sourceDigest: manifestBody.sourceDigest, environmentDigest: manifestBody.environmentDigest,
+  engine: ENGINE, modelVersionId: "montecarlo-1_0_0", additional: [CURVE] };
+const INPUTS = { protocol: PROTOCOL, measurement: MEASUREMENT, dependencies: [{ module: "common.py", bytes: COMMON }] };
+
 async function replay(experimentId: string, original: Uint8Array, again: Uint8Array, change: Record<string, unknown> = {}) {
   const { runs, manifest, receipt } = await fixture(experimentId, original);
   const replays = await replayGfmExperiments({
     runs, context: admission, admitted: [{ id: `${experimentId}-result-1`, experimentId, manifest, receipt }],
-    inputs: () => ({ protocol: PROTOCOL, measurement: MEASUREMENT }), stored: () => original, execute: () => again,
-    runner: { sourceRevision: manifestBody.sourceRevision, sourceDigest: manifestBody.sourceDigest, environmentDigest: manifestBody.environmentDigest,
-      engine: () => ENGINE },
+    inputs: () => INPUTS, stored: () => original, execute: () => again, runner: async () => RUNNER,
     ...change,
   });
   return { replays, runs, manifest };
@@ -67,14 +74,20 @@ test("rejects unavailable or corrupt stored bytes, changed inputs, another engin
   const original = report(0, 0.04);
   await assert.rejects(replay("GF-M38", original, original, { stored: () => report(0, 0.041) }), /historical_artifact_unavailable_or_corrupt/);
   await assert.rejects(replay("GF-M38", original, original, { stored: () => undefined }), /historical_artifact_unavailable_or_corrupt/);
-  await assert.rejects(replay("GF-M38", original, original,
-    { inputs: () => ({ protocol: new TextEncoder().encode('{"experimentId":"y"}'), measurement: MEASUREMENT }) }), /gfm_replay_input_changed:GF-M38/);
-  await assert.rejects(replay("GF-M38", original, original,
-    { inputs: () => ({ protocol: PROTOCOL, measurement: new TextEncoder().encode("changed\n") }) }), /gfm_replay_input_changed:GF-M38/);
-  // A producer module changed since admission cannot give an exact replay.
-  await assert.rejects(replay("GF-M38", original, original, { runner: { sourceRevision: manifestBody.sourceRevision,
-    sourceDigest: manifestBody.sourceDigest, environmentDigest: manifestBody.environmentDigest, engine: () => ({ ...ENGINE, sha256: "e".repeat(64) }) } }),
-  /gfm_replay_not_reproduced:GF-M38:exact_engine_environment_or_determinism_unavailable/);
+  // Inputs read again must equal the frozen ones: protocol, measurement module and every evaluation file it imports.
+  for (const inputs of [{ ...INPUTS, protocol: new TextEncoder().encode('{"experimentId":"y"}') }, { ...INPUTS, measurement: new TextEncoder().encode("changed\n") },
+    { ...INPUTS, dependencies: [{ module: "common.py", bytes: new TextEncoder().encode("def computed(): return 1\n") }] }, { ...INPUTS, dependencies: [] }]) {
+    await assert.rejects(replay("GF-M38", original, original, { inputs: () => inputs }), /gfm_replay_input_changed:GF-M38/);
+  }
+  // The runner's own identity must be the admitted one, in both modes; an approximate rerun is not a way around it.
+  for (const experimentId of ["GF-M38", "GF-M88"]) {
+    for (const [field, value, reason] of [["engine", { ...ENGINE, sha256: "e".repeat(64) }, "engine"], ["modelVersionId", "montecarlo-1_1_0", "model_version"],
+      ["additional", [{ ...CURVE, sha256: "e".repeat(64) }], "additional_producer"], ["additional", [], "additional_producer"],
+      ["environmentDigest", "e".repeat(64), "environment"], ["sourceRevision", "e".repeat(40), "source"], ["sourceDigest", "e".repeat(64), "source"]] as const) {
+      await assert.rejects(replay(experimentId, original, original, { runner: async () => ({ ...RUNNER, [field]: value }) }),
+        new RegExp(`gfm_replay_identity_changed:${experimentId}:${reason}$`));
+    }
+  }
   await assert.rejects(replay("GF-M38", original, original, { execute: () => { throw new Error("runner crashed"); } }),
     /gfm_replay_not_reproduced:GF-M38:runner_or_output_admission_failed/);
   await assert.rejects(replay("GF-M38", original, original, { allowAccess: () => false }), /source_policy_denied/);

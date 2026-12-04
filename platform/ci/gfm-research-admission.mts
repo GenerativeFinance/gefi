@@ -28,7 +28,7 @@ export type ResearchSplit = {
   };
   train: string[]; validation: string[]; test: string[];
   excluded: { recordId: string; reason: string }[];
-  /** Protocol versions of this experiment that already evaluated this exact test set. Empty means a fresh holdout. */
+  /** Earlier protocol versions of this experiment whose test records overlap this test set, in the same snapshot lineage. */
   priorTestEvaluations: string[];
 };
 
@@ -46,7 +46,7 @@ export function parseResearchSplit(value: unknown): ResearchSplit | null {
     && isId(s.datasetId) && isId(s.snapshotId) && typeof s.snapshotDigest === "string" && Digest.safeParse(s.snapshotDigest).success
     && typeof h === "object" && h !== null && keys(h, ["kind", "cutoff", "entities"]) && (h.kind === "time" || h.kind === "entity_and_time")
     && Timestamp.safeParse(h.cutoff).success
-    && (entities === undefined || (typeof entities === "object" && entities !== null
+    && (entities === undefined || (typeof entities === "object" && entities !== null && !Array.isArray(entities)
       && Object.entries(entities).every(([entity, members]) => isId(entity) && ids(members) && (members as unknown[]).length > 0)))
     && ids(s.train) && ids(s.validation) && ids(s.test) && (s.test as unknown[]).length > 0 && ids(s.priorTestEvaluations)
     && Array.isArray(excluded) && excluded.every(e => typeof e === "object" && e !== null && keys(e, ["recordId", "reason"])
@@ -57,23 +57,50 @@ export function parseResearchSplit(value: unknown): ResearchSplit | null {
 
 export type ResearchProtocol = { experimentId: string; version: string; registeredAt: string; dataSplit: unknown };
 /** Every earlier admitted evaluation of this experiment, read from the evidence store by the caller. */
-export type PriorEvaluation = { experimentVersion: string; testSetDigest: string };
+export type PriorEvaluation = { experimentVersion: string; snapshotId: string; test: readonly string[] };
+
+/** A registration date (`YYYY-MM-DD`) counts from the end of that day, so a same-day evaluation cannot pass for later. */
+function registrationTime(value: unknown) {
+  if (typeof value !== "string") return NaN;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const start = Date.parse(`${value}T00:00:00Z`);
+    return Number.isFinite(start) && new Date(start).toISOString().startsWith(value) ? start + 86_400_000 : NaN;
+  }
+  return Timestamp.safeParse(value).success ? Date.parse(value) : NaN;
+}
+
+/** The first snapshot of a correction lineage: a corrected snapshot keeps the record ids of the one it corrects. */
+function lineageRoot(context: Admission, datasets: DatasetRepository, snapshotId: string) {
+  let snapshot = datasets.resolve(context, snapshotId);
+  while (snapshot.body.parentSnapshotId) snapshot = datasets.resolve(context, snapshot.body.parentSnapshotId);
+  return snapshot.body.id;
+}
 
 export async function admitResearchSplit(context: Admission, input: {
-  datasets: DatasetRepository; manifest: RunManifest; protocol: ResearchProtocol; prior: readonly PriorEvaluation[]; now: string;
+  datasets: DatasetRepository; manifest: RunManifest; protocol: ResearchProtocol; prior: readonly PriorEvaluation[];
+  /** When the evaluation (the first holdout access) started. */
+  evaluationStartedAt: string;
+  /** When rights are evaluated: admission time, not earlier than the evaluation start. */
+  now: string;
 }) {
   const { protocol, manifest, datasets, now } = input;
   const fail = (code: string, detail?: string) => new Error(`${code}:${protocol.experimentId}${detail ? `:${detail}` : ""}`);
   const split = parseResearchSplit(protocol.dataSplit);
   if (!split) throw fail("research_split_invalid");
+  if (!Id.safeParse(protocol.experimentId).success || !Id.safeParse(protocol.version).success) throw fail("research_protocol_invalid");
+  const registered = registrationTime(protocol.registeredAt);
+  if (!Number.isFinite(registered)) throw fail("research_protocol_invalid", "registeredAt");
+  if (!Timestamp.safeParse(input.evaluationStartedAt).success || !Timestamp.safeParse(now).success
+      || Date.parse(input.evaluationStartedAt) > Date.parse(now)) throw fail("research_protocol_invalid", "evaluationStartedAt");
   // Thresholds and baseline are fixed in the protocol before any holdout access.
-  if (Date.parse(protocol.registeredAt) > Date.parse(now)) throw fail("research_registration_after_access");
+  if (registered > Date.parse(input.evaluationStartedAt)) throw fail("research_registration_after_access");
 
   // The manifest binds exactly the declared snapshot, and the snapshot is the one the repository admitted.
   const snapshot = datasets.resolve(context, split.snapshotId);
   const binding = manifest.body.datasets;
   if (binding.length !== 1 || binding[0].datasetId !== split.datasetId || binding[0].snapshotId !== split.snapshotId
       || binding[0].snapshotDigest !== split.snapshotDigest || snapshot.snapshotDigest !== split.snapshotDigest
+      || binding[0].schemaDigest !== snapshot.body.schemaDigest
       || snapshot.body.datasetId !== split.datasetId) {
     throw fail("research_snapshot_unbound");
   }
@@ -124,12 +151,16 @@ export async function admitResearchSplit(context: Admission, input: {
     throw fail("research_split_invalid", "entities");
   }
 
-  // Holdout reuse: every earlier evaluation of this exact test set must be declared, and is reported.
+  // Holdout reuse: every earlier protocol version whose test records overlap these, in this snapshot or any correction
+  // of the same lineage, must be declared, and is reported. Overlap counts, not only an identical test set.
   const testSetDigest = await digest("gfm-research-test-set", { snapshotDigest: split.snapshotDigest, test: [...split.test].sort() });
-  const reused = [...new Set(input.prior.filter(p => p.testSetDigest === testSetDigest && p.experimentVersion !== protocol.version)
+  const root = lineageRoot(context, datasets, split.snapshotId);
+  const test = new Set(split.test);
+  const reused = [...new Set(input.prior.filter(p => p.experimentVersion !== protocol.version
+      && lineageRoot(context, datasets, p.snapshotId) === root && p.test.some(id => test.has(id)))
     .map(p => p.experimentVersion))].sort();
   if (JSON.stringify(reused) !== JSON.stringify([...split.priorTestEvaluations].sort())) throw fail("research_test_reuse_undeclared");
-  if (reused.length) limitations.push(`The test set was already evaluated by ${reused.join(", ")}; it is not a fresh holdout.`);
+  if (reused.length) limitations.push(`Test records were already evaluated by ${reused.join(", ")}; this is not a fresh holdout.`);
   limitations.push("Provider record metadata and quality declarations are not evidence of truthful records.");
 
   return immutable({
