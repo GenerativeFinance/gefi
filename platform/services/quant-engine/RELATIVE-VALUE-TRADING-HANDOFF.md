@@ -70,6 +70,33 @@ share the common behaviour above, and none is predictive evidence.
 | #179 GF-M67 | `ranking_walk_forward.multifactor_walk_forward` | `multifactor-walk-forward-1.0.0` | Re-runs the unchanged `multifactor_ranking` for each rebalance and records the producer digest. Per period: rank IC, bucket means, top and bottom membership turnover, net long-short spread (cost × turnover), and top-bucket active sector share. Summary: mean IC, SD, t-statistic, hit rate, and mean gross and net spread. Outcome windows that overlap the next rebalance are flagged. | Outcomes must start after each as-of. Outcomes inside producer configs are rejected. The t-statistic assumes independent periods. This is a diagnostic, not a preregistered study. |
 | #180 GF-M68 | `ranking_walk_forward.momentum_walk_forward` | `momentum-walk-forward-1.0.0` | The same harness over the unchanged `momentum_screener`, reported separately for price-only, surprise-only and combined percentiles, plus a count of crash-regime flags. Later periods cannot change earlier rows (tested). | As GF-M67. |
 
+## Financial-tier admission (#67)
+
+Twelve versioned public synthetic studies (`<name>-2026-12-04`) are frozen from the
+hand-computed owner cases by `tests/build_s06_reference_studies.py`, which also
+declares a unit for every check path. Their receipts were recorded with
+`tests/record_reference_study.py`. `evaluation/s06_model_references.py` pins them,
+and they are appended to `ci/financial-owner-reference-plans.json` (54 → 66 plans).
+The financial tier admitted all 66 at `10ad7ae`: TypeScript 43/43, Python 1158/1158.
+
+- **Unit binding:** identity only (`inputPath: null`). Each computed case must report
+  this model, its algorithm version and `experimentStatus: not_run`. Each rejected
+  case must keep its exact error code and field.
+- **Cutoff:** the study date 2026-12-04, because the fixtures carry fictional dates
+  or relative clocks only.
+- **libm floats:** `calendar-spread`, `vol-arb`, `market-making` and `hft-signal`
+  re-run every declared check instead of requiring a byte-identical archive.
+- **Owner tests:** `tests/test_m61_s06_reference_studies.py` replays all twelve in the
+  PR CI group. It also fails if an owner case changes without a new study version.
+- **Defect fixed:** admission found that `calendar_spread` 1.0.0 overwrote the metadata
+  `model` (`GF-M63`) with its pricing-model name. Version 1.0.1 reports that name as
+  `pricingModel` instead.
+- **Not yet admitted:** the second-slice producers from #406. They will be admitted
+  after review.
+
+The financial tier runs on manual dispatch. This is synthetic numerical conformance
+only, and every full experiment remains `not_run`.
+
 ## Not done here (owners and gates)
 
 - Shared versioned contracts and runtime validation in TypeScript: #81. Shared
