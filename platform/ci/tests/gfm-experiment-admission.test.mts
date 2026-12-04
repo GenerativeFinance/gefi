@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { DOMAIN_VERSION } from "../../packages/schemas/src/domain/common.ts";
 import type { ExperimentPlan } from "../../packages/schemas/src/domain/evidence.ts";
-import { GFM_ROLE, SESSION03_EXPERIMENTS, loadProtocols, validateReport } from "../gfm-experiment-admission.mts";
+import { GFM_ROLE, REGISTERED_EXPERIMENTS, SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, loadProtocols,
+  unavailableLimitations, validateReport } from "../gfm-experiment-admission.mts";
 
 const folder = new URL("../../evaluation/gfm_protocols/", import.meta.url).pathname;
 const protocols = loadProtocols(folder);
@@ -17,33 +20,46 @@ function fixture(experimentId = "GF-M19") {
     requiredArtifactRoles: [GFM_ROLE], requiredSuite: false } as ExperimentPlan;
   const metrics = [
     ...protocol.criteria.map(c => ({ id: c.metricId, value: c.threshold, unit: c.unit, denominator: null, interval: null })),
-    ...protocol.descriptiveMetrics.map(d => ({ id: d.metricId, value: 1, unit: d.unit, denominator: null, interval: null })),
+    ...protocol.descriptiveMetrics.map(d => ({ id: d.metricId, value: d.availability ? null : 1, unit: d.unit, denominator: null, interval: null })),
   ];
   const report = { experimentId: protocol.experimentId, experimentVersion: protocol.version, modelDefinitionId: protocol.modelDefinitionId,
     protocolSha256: sha, status: "passed", criteria: structuredClone(protocol.criteria), criterionOutcomes: {}, metrics,
     population: { inputSha256: protocol.population.inputSha256, modelExecutions: protocol.population.caseIds.length },
-    proof: "not_run", privacy: "not_run", limitations: ["synthetic"] };
+    proof: "not_run", privacy: "not_run", limitations: ["synthetic"],
+    unavailableMetrics: Object.fromEntries(protocol.descriptiveMetrics.filter(d => d.availability)
+      .map(d => [d.metricId, { source: "protocol", reason: d.availability! }])) as Record<string, { source: string; reason: string }> };
   return { protocol, sha, plan, report };
 }
 
-test("loads exactly the pre-registered Session 02 and Session 03 protocols with test-only splits", () => {
-  const session02 = ["GF-M19", "GF-M20", "GF-M21", "GF-M22", "GF-M23", "GF-M24"];
-  assert.deepEqual(protocols.map(p => p.protocol.experimentId), [...session02, ...SESSION03_EXPERIMENTS].sort());
+test("loads exactly the registered Session 02 and Session 03 protocols, each from its own file, with test-only splits", () => {
+  const groups = [SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS];
+  // Every branch's additions are kept: 6 + 8 + 27, no id in two groups, and the folder holds exactly these.
+  assert.deepEqual(groups.map(g => g.length), [6, 8, 27]);
+  assert.equal(new Set(groups.flat()).size, 41);
+  assert.deepEqual(REGISTERED_EXPERIMENTS, groups.flat().sort());
+  assert.deepEqual(protocols.map(p => p.protocol.experimentId), REGISTERED_EXPERIMENTS);
+  const raw = (id: string) => JSON.parse(readFileSync(`${folder}${id}.json`, "utf8"));
   for (const { protocol } of protocols) {
     assert.equal(protocol.declaredBeforeExecution, true);
     assert.ok(protocol.criteria.every(c => ["eq", "lte", "gte"].includes(c.operator) && Number.isFinite(c.threshold)));
   }
-  const issue = (id: string) => JSON.parse(readFileSync(`${folder}${id}.json`, "utf8")).issue;
-  assert.deepEqual(session02.map(issue), [132, 133, 134, 135, 136, 137]);
+  assert.deepEqual(SESSION02_EXPERIMENTS.map(id => raw(id).issue), [132, 133, 134, 135, 136, 137]);
+  assert.deepEqual(SESSION02_SYNTHETIC_EXPERIMENTS.map(id => raw(id).issue), [197, 198, 199, 200, 201, 202, 203, 204]);
+  for (const id of [...SESSION02_EXPERIMENTS, ...SESSION02_SYNTHETIC_EXPERIMENTS]) assert.equal(raw(id).registeredBy, "Session 02 (s02)", id);
   // Each Session 03 protocol names its catalogue issue (#113 for GF-M38) and registers both fixed criteria.
   for (const id of SESSION03_EXPERIMENTS) {
     const model = Number(id.slice(4));
-    assert.equal(issue(id), model === 38 ? 113 : model <= 37 ? 113 + model : 112 + model, id);
+    assert.equal(raw(id).issue, model === 38 ? 113 : model <= 37 ? 113 + model : 112 + model, id);
     const { protocol } = protocols.find(p => p.protocol.experimentId === id)!;
-    assert.equal(JSON.parse(readFileSync(`${folder}${id}.json`, "utf8")).registeredBy, "Session 03 (s03)", id);
+    assert.equal(raw(id).registeredBy, "Session 03 (s03)", id);
     assert.equal(protocol.criteria[0].id, "reference-check-agreement", id);
     assert.equal(protocol.criteria.at(-1)!.id, "reexecution-mismatch-count", id);
   }
+  // No experiment inherits another's thresholds: criteria are read from the experiment's own file (its experimentId
+  // must name that file), and no two protocols share a criteria list for the same model and study.
+  const criteriaKeys = protocols.map(({ protocol }) =>
+    JSON.stringify([protocol.modelDefinitionId, protocol.population.inputSha256, protocol.criteria]));
+  assert.equal(new Set(criteriaKeys).size, 41);
 });
 
 test("recomputes the outcome from the plan instead of trusting the producer", () => {
@@ -69,5 +85,96 @@ test("rejects a changed protocol, criteria, population, unit, metric set or assu
     const { protocol, sha, plan, report } = fixture("GF-M21");
     mutate(report);
     assert.throws(() => validateReport(report as never, protocol, sha, plan), error, name);
+  }
+});
+
+function protocolCopy(edit: (dir: string) => void) {
+  const dir = mkdtempSync(join(tmpdir(), "gfm-protocols-"));
+  for (const name of readdirSync(folder)) copyFileSync(join(folder, name), join(dir, name));
+  edit(dir);
+  return dir;
+}
+
+test("fails when a required protocol is omitted or an unregistered one appears", () => {
+  assert.equal(loadProtocols(protocolCopy(() => {})).length, 41);
+  for (const id of ["GF-M19", "GF-M85", "GF-M38"]) {
+    const removed = mkdtempSync(join(tmpdir(), "gfm-protocols-"));
+    for (const name of readdirSync(folder)) if (name !== `${id}.json`) copyFileSync(join(folder, name), join(removed, name));
+    assert.throws(() => loadProtocols(removed), new RegExp(`gfm_protocol_missing:${id}$`));
+  }
+  const extra = protocolCopy(d => copyFileSync(join(folder, "GF-M21.json"), join(d, "GF-M93.json")));
+  assert.throws(() => loadProtocols(extra), /gfm_protocol_unregistered:GF-M93$/);
+  // A copied protocol cannot stand in for another experiment: its experimentId must name its own file.
+  const swapped = protocolCopy(d => copyFileSync(join(folder, "GF-M21.json"), join(d, "GF-M22.json")));
+  assert.throws(() => loadProtocols(swapped), /gfm_protocol_invalid:GF-M22$/);
+});
+
+test("requires a reason for every metric a protocol registers as unavailable", () => {
+  const dir = protocolCopy(d => {
+    const raw = JSON.parse(readFileSync(join(folder, "GF-M88.json"), "utf8"));
+    raw.descriptiveMetrics.find((m: { availability?: string }) => m.availability).availability = "unavailable:";
+    writeFileSync(join(d, "GF-M88.json"), JSON.stringify(raw));
+  });
+  assert.throws(() => loadProtocols(dir), /gfm_protocol_invalid:GF-M88$/);
+});
+
+test("admits a null metric only with its reason and rejects a registered metric that was never measured", () => {
+  const unavailableId = (p: ReturnType<typeof fixture>["protocol"]) => p.descriptiveMetrics.find(d => d.availability)!.metricId;
+  const rejects = (experiment: string, mutate: (r: ReturnType<typeof fixture>["report"], p: ReturnType<typeof fixture>["protocol"]) => void, error: RegExp) => {
+    const { protocol, sha, plan, report } = fixture(experiment);
+    mutate(report, protocol);
+    assert.throws(() => validateReport(report as never, protocol, sha, plan), error);
+  };
+  {
+    const { protocol, sha, plan, report } = fixture("GF-M88");
+    assert.equal(validateReport(report as never, protocol, sha, plan), "passed");
+    assert.deepEqual(unavailableLimitations(report as never),
+      [`metric market-calibration-error has no value (protocol): ${protocol.descriptiveMetrics.find(d => d.availability)!.availability}`]);
+  }
+  const at = (r: ReturnType<typeof fixture>["report"], id: string) => r.metrics.findIndex(m => m.id === id);
+  // A protocol-unavailable metric must stay null, keep the protocol's own reason, and carry no denominator.
+  rejects("GF-M88", (r, p) => { r.metrics[at(r, unavailableId(p))].value = 0 as never; }, /gfm_metric_unavailable_measured:GF-M88:/);
+  rejects("GF-M88", (r, p) => { r.unavailableMetrics[unavailableId(p)] = { source: "protocol", reason: "unavailable: other" }; }, /gfm_metric_unmeasured:GF-M88:/);
+  rejects("GF-M88", (r, p) => { delete r.unavailableMetrics[unavailableId(p)]; }, /gfm_metric_unmeasured:GF-M88:/);
+  rejects("GF-M88", (r, p) => { r.metrics[at(r, unavailableId(p))].denominator = 1 as never; }, /gfm_metric_unmeasured:GF-M88:/);
+  // A reason may not be attached to a measured metric, and no reason may name a metric that is not null.
+  rejects("GF-M21", r => { r.unavailableMetrics[r.metrics[1].id] = { source: "execution", reason: "x" }; }, /gfm_metric_unavailable_measured:GF-M21:/);
+  rejects("GF-M21", r => { r.unavailableMetrics["not-a-metric"] = { source: "execution", reason: "x" }; }, /gfm_report_mismatch:GF-M21/);
+  for (const experiment of ["GF-M21", "GF-M88", "GF-M42"]) {
+    // A criterion or measurable descriptive metric reported null without a reason was never measured.
+    for (const index of [0, -1]) {
+      rejects(experiment, r => {
+        const target = r.metrics.filter(m => m.value !== null).at(index)!;
+        target.value = null as never;
+        r.status = "inconclusive";
+      }, new RegExp(`gfm_metric_unmeasured:${experiment}:`));
+    }
+    // A protocol reason cannot be claimed for a metric the protocol expected to measure.
+    rejects(experiment, r => {
+      const target = r.metrics[1];
+      target.value = null as never;
+      r.unavailableMetrics[target.id] = { source: "protocol", reason: "unavailable: claimed" };
+      r.status = "inconclusive";
+    }, new RegExp(`gfm_metric_unmeasured:${experiment}:`));
+  }
+  // An execution that genuinely cannot measure a criterion, and says why, is admitted as inconclusive.
+  const { protocol, sha, plan, report } = fixture("GF-M89");
+  const criterion = protocol.criteria.find(c => c.metricId === "known-volatility-recovery-error-max")!;
+  report.metrics[at(report, criterion.metricId)].value = null as never;
+  report.unavailableMetrics[criterion.metricId] = { source: "execution", reason: "no recovered implied volatility" };
+  report.status = "inconclusive";
+  assert.equal(validateReport(report as never, protocol, sha, plan), "inconclusive");
+  assert.ok(unavailableLimitations(report as never).includes(`metric ${criterion.metricId} has no value (execution): no recovered implied volatility`));
+});
+
+test("admits a valid experiment whose scientific criterion failed, with the measured value preserved", () => {
+  for (const experiment of ["GF-M21", "GF-M85", "GF-M81"]) {
+    const { protocol, sha, plan, report } = fixture(experiment);
+    const criterion = protocol.criteria.find(c => c.operator === "eq")!;
+    const i = report.metrics.findIndex(m => m.id === criterion.metricId);
+    report.metrics[i] = { ...report.metrics[i], value: criterion.threshold + 7 };
+    report.status = "failed";
+    assert.equal(validateReport(report as never, protocol, sha, plan), "failed", experiment);
+    assert.equal(report.metrics[i].value, criterion.threshold + 7);
   }
 });

@@ -14,6 +14,7 @@ statement about predictive or investment utility is made.
 import copy
 import hashlib
 import importlib
+import importlib.util
 import json
 import math
 import platform as host
@@ -25,8 +26,9 @@ HERE = Path(__file__).resolve().parent
 PROTOCOLS = HERE / 'gfm_protocols'
 QUANT = HERE.parent / 'services' / 'quant-engine'
 STUDIES = QUANT / 'tests' / 'reference_studies'
-if str(QUANT) not in sys.path:
-    sys.path.insert(0, str(QUANT))
+for _path in (QUANT, HERE):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 from gefi_quant.cash import NumericalError  # noqa: E402
 
@@ -55,8 +57,9 @@ def load_protocol(experiment):
     return json.loads(path.read_text()), sha256(path.read_bytes())
 
 
-def load_study(protocol):
-    population = protocol['population']
+def load_study(protocol, population=None):
+    """Load the registered frozen study (or an entry of population.additionalStudies), refusing any change."""
+    population = population or protocol['population']
     path = STUDIES / f"{population['study']}-inputs.json"
     if sha256(path.read_bytes()) != population['inputSha256']:
         raise RuntimeError(f"{protocol['experimentId']}: frozen study input changed after registration")
@@ -113,6 +116,39 @@ def check_agreement(spec, run):
                 ok = actual == check['expected']
             matched += bool(ok)
     return matched, total, observed
+
+
+def unavailable(id, unit, reason=None):
+    """A registered metric with no value. Either the protocol registered it as unavailable for this population (no
+    reason needed here: the protocol's availability text is the reason), or this execution could not measure it, in
+    which case the measure must say why. The reason travels in the report, never inside the metric itself."""
+    entry = {'id': id, 'value': None, 'unit': unit, 'denominator': None, 'interval': None}
+    if reason is not None:
+        if not str(reason).strip():
+            raise ValueError(f'{id}: an unmeasured metric needs a reason')
+        entry[UNMEASURED_REASON] = str(reason)
+    return entry
+
+
+UNMEASURED_REASON = '_unmeasuredReason'
+
+
+def unavailable_metrics(experiment, protocol, metrics):
+    """Move every reason out of the metrics; refuse a null that neither the protocol nor the execution explains."""
+    declared = {d['metricId']: d['availability'] for d in protocol['descriptiveMetrics'] if 'availability' in d}
+    reasons = {}
+    for entry in metrics:
+        reason = entry.pop(UNMEASURED_REASON, None)
+        if entry['value'] is not None:
+            if entry['id'] in declared or reason is not None:
+                raise RuntimeError(f"{experiment}: {entry['id']} is registered or reported unavailable but has a value")
+        elif entry['id'] in declared:
+            reasons[entry['id']] = {'source': 'protocol', 'reason': declared[entry['id']]}
+        elif reason is not None:
+            reasons[entry['id']] = {'source': 'execution', 'reason': reason}
+        else:
+            raise RuntimeError(f"{experiment}: registered metric {entry['id']} was never measured")
+    return dict(sorted(reasons.items()))
 
 
 def metric(id, value, unit, denominator=None):
@@ -378,6 +414,21 @@ if set(SESSION03_MEASURES) & set(MEASURES):
 MEASURES.update(SESSION03_MEASURES)
 
 
+def experiments():
+    return sorted(path.stem for path in PROTOCOLS.glob('GF-M*.json'))
+
+
+def measure_for(experiment):
+    """Built-in measures, else evaluation/gfm_measures/gf_mNN.py exposing measure(protocol, spec, run, observed)."""
+    name = 'gfm_measures.' + experiment.lower().replace('-', '_')
+    if experiment in MEASURES:
+        # One experiment, one measurement implementation: a second module would make the result depend on lookup order.
+        if importlib.util.find_spec(name) is not None:
+            raise RuntimeError(f'{experiment}: measured both in a built-in measure and in {name}')
+        return MEASURES[experiment]
+    return importlib.import_module(name).measure
+
+
 def evaluate(criteria, metrics):
     """Mirror of packages/schemas/src/domain/evidence.ts evaluate() for point metrics."""
     outcomes = {}
@@ -399,11 +450,12 @@ def run_experiment(experiment):
     run = Runner(spec)
     matched, total, observed = check_agreement(spec, run)
     metrics = [metric('reference-check-agreement', matched, 'checks', total)]
-    metrics += MEASURES[experiment](protocol, spec, run, observed)
+    metrics += measure_for(experiment)(protocol, spec, run, observed)
     metrics.append(metric('reexecution-mismatch-count', run.reexecution_mismatches(), 'executions', len(run.calls)))
     registered = {c['metricId'] for c in protocol['criteria']} | {d['metricId'] for d in protocol['descriptiveMetrics']}
-    if {m['id'] for m in metrics} != registered:
+    if {m['id'] for m in metrics} != registered or len(metrics) != len(registered):
         raise RuntimeError(f'{experiment}: measured metrics differ from the registered metrics')
+    unavailable_reasons = unavailable_metrics(experiment, protocol, metrics)
     status, outcomes = evaluate(protocol['criteria'], metrics)
     return {
         'experimentId': experiment, 'experimentVersion': protocol['version'], 'issue': protocol['issue'],
@@ -411,7 +463,7 @@ def run_experiment(experiment):
         'population': {'study': protocol['population']['study'], 'inputSha256': protocol['population']['inputSha256'],
                        'referenceCases': len(spec['cases']), 'modelExecutions': len(run.calls)},
         'baseline': protocol['baseline'], 'criteria': protocol['criteria'], 'criterionOutcomes': outcomes,
-        'metrics': metrics, 'status': status, 'computation': 'passed' if status == 'passed' else status,
+        'metrics': metrics, 'unavailableMetrics': unavailable_reasons, 'status': status, 'computation': 'passed' if status == 'passed' else status,
         'proof': 'not_run', 'proofScope': protocol['proofStatus'], 'privacy': 'not_run',
         'environment': {'python': host.python_version(), 'implementation': host.python_implementation()},
         'limitations': LIMITATIONS,
@@ -424,8 +476,8 @@ def main(argv):
         return 2
     output = Path(argv[0])
     output.mkdir(parents=True, exist_ok=True)
-    experiments = argv[1:] or sorted(MEASURES)
-    for experiment in experiments:
+    selected = argv[1:] or experiments()
+    for experiment in selected:
         report = run_experiment(experiment)
         (output / f'{experiment}.json').write_text(json.dumps(report, indent=2) + '\n')
         print(f"{experiment}: {report['status']} {report['criterionOutcomes']}")

@@ -1,6 +1,9 @@
-# GF-M19..GF-M24 registered experiments (Session 02)
+# GF-M registered experiments (Session 02)
 
-These are the catalogue experiments for Liquidation Valuation, Real Options Valuation, Merger Model, Accretion / Dilution, LBO Model and MBO Model (issues #132–#137).
+These are the catalogue experiments for:
+
+- GF-M19..GF-M24 (issues #132–#137): Liquidation Valuation, Real Options Valuation, Merger Model, Accretion / Dilution, LBO Model and MBO Model.
+- GF-M85..GF-M92 (issues #197–#204): Wallet Risk Scorer, Stablecoin Depeg Monitor, DeFi Protocol Risk Scorer, Monte Carlo Simulation Service, Volatility Surface Service, LP Treasury / Cash Management, Underwriting Pricing Engine and Reserving Engine.
 
 The 27 Session 03 experiments follow the same procedure and are recorded in [GFM-EXPERIMENTS-S03.md](GFM-EXPERIMENTS-S03.md).
 
@@ -8,21 +11,32 @@ The 27 Session 03 experiments follow the same procedure and are recorded in [GFM
 
 | Step | File |
 |---|---|
-| Protocol (pre-registered) | `evaluation/gfm_protocols/GF-M19.json` … `GF-M24.json`, committed in `403dd6e` before any execution code existed |
-| Execution | `evaluation/gfm_experiments.py`; tests in `evaluation/tests/test_gfm_experiments.py` (`python-evaluation-tests`, pull-request CI) |
+| Protocol (pre-registered) | `evaluation/gfm_protocols/GF-M19.json` … `GF-M24.json`, committed in `403dd6e` before any execution code existed. `GF-M85.json` … `GF-M92.json`, committed in `44885d0`, `25e693c`, `29df591` and `b6b16dc`, each before its measure module existed |
+| Execution | `evaluation/gfm_experiments.py` (runner, and the GF-M19..GF-M24 measures); `evaluation/gfm_measures/gf_mNN.py` (GF-M85..GF-M92 measures); tests in `evaluation/tests/test_gfm_experiments.py` and `evaluation/tests/test_gfm_mNN.py` (`python-evaluation-tests`, pull-request CI) |
 | Admission | `ci/gfm-experiment-admission.mts`, called by `ci/financial-conformance.mts` (financial tier); tests in `ci/tests/gfm-experiment-admission.test.mts` |
-| Evidence | Financial-tier artifacts `gfm-experiment-GF-M19.json` … `GF-M24.json`, each with its run manifest, attempt, output receipt and `ExperimentResult` (#73 contracts, experiment id `GF-Mxx`, version `v1`) |
-| Baseline | The frozen hand-derived reference studies `services/quant-engine/tests/reference_studies/{liquidation,real-options,merger,accretion-dilution,lbo,mbo}-2026-12-04-*` |
+| Evidence | Financial-tier artifacts `gfm-experiment-GF-Mxx.json`, each with its run manifest, attempt, output receipt and `ExperimentResult` (#73 contracts, experiment id `GF-Mxx`, version `v1`) |
+| Baseline | The frozen hand-derived reference studies in `services/quant-engine/tests/reference_studies/`: `{liquidation,real-options,merger,accretion-dilution,lbo,mbo,wallet-risk,depeg-monitor,defi-protocol-risk,monte-carlo,underwriting-pricing,reserving-gap}-2026-12-04-*` and `{quote-iv,black-variance-curve,treasury,reserving}-2026-12-03-*`. Closed forms and constructed ground truth are declared in each protocol |
 
 ## Protocol
 
 Each protocol registers the following before execution:
 
-- **Split:** test only. The population is the frozen reference study, identified by its `inputSha256`, plus a declared perturbation grid. These are deterministic arithmetic models, so nothing is fitted and there is no training, validation or holdout reuse.
+- **Split:** test only. The population is the frozen reference study, identified by its `inputSha256`, plus a declared perturbation grid. Nothing is trained, and there is no validation or holdout reuse. Where a model estimates something inside a run, the protocol says which data it may use:
+  - GF-M88: the seeds and streams are fixed in the protocol, so the sampled population is fixed before execution.
+  - GF-M89: each synthetic quote has a declared calibration or holdout role.
+  - GF-M91: the experience window is in-sample; no real holdout exists.
+  - GF-M92: a time-separated backtest truncates a synthetic triangle at each valuation date and holds the later cells out.
 - **Information cutoff:** the frozen inputs dated 2026-12-04.
 - **Data rights:** public synthetic, hand-constructed cases only.
 - **Measurement:** the method for every metric. Invariants are recomputed outside the engine from inputs and outputs with exact rationals; they never read the engine's own residual fields.
-- **Thresholds:** only exact invariants (residual 0, violation count 0) and limits registered earlier are thresholded. The earlier limits are the reference-check counts and the GF-M20 convergence and boundary limits from `real-options-reference-protocol.json`. Dispersion and sensitivity metrics are descriptive and have no threshold.
+- **Thresholds:** only exact invariants (residual 0, violation count 0, identical replay, constructed ground truth) and limits justified before execution are thresholded. Those limits are:
+  - the reference-check counts;
+  - the GF-M20 convergence and boundary limits from `real-options-reference-protocol.json`;
+  - the GF-M88 Monte Carlo standard-error tolerances and floating-point drift-ratio bound;
+  - the GF-M89 bisection and rounding bounds for known-parameter recovery.
+
+  Errors, dispersion, sensitivity, calibration and runtime metrics are descriptive and have no threshold.
+- **Unavailable metrics:** a metric named in an issue that cannot be measured on this public synthetic population is registered with its reason and reported as `null`. Examples are real-world labels, historical incidents, market data and specialist review.
 - **Compute bounds:** 120 s, 1 GiB, no GPU, no network.
 
 ## Outcome
@@ -32,7 +46,21 @@ Each protocol registers the following before execution:
 - A retry is a new attempt and never replaces an earlier outcome.
 - Proof is `not_run`, and the complete-workload scope stays `unsupported_complete_workload`. A proof-required request still returns `blocked` / `UNSUPPORTED_CAPABILITY`.
 
-## Results at the registering revision (local run, 2026-12-04)
+## Discovery and admission rules
+
+These rules apply to every experiment in this file and in [GFM-EXPERIMENTS-S03.md](GFM-EXPERIMENTS-S03.md).
+
+- **Required set.** `REGISTERED_EXPERIMENTS` in `ci/gfm-experiment-admission.mts` lists every registered experiment, grouped by registering session: 6 Session 02 reference-study experiments, 8 Session 02 synthetic-population experiments and 27 Session 03 experiments, 41 in total. The protocol folder must equal this set exactly. A missing protocol fails with `gfm_protocol_missing`, an extra one with `gfm_protocol_unregistered`, and a protocol whose `experimentId` does not name its own file with `gfm_protocol_invalid`.
+- **One measurement per experiment.** Each experiment is measured either by a built-in measure (`gfm_experiments.py`, `gfm_s03_*.py`) or by `gfm_measures/gf_mNN.py`, never both. The runner refuses an experiment that has two.
+- **Exactly the registered metrics.** The runner and the admission both refuse a report whose metric ids, units or count differ from the protocol's.
+- **Null metrics need a reason.** A metric may have no value only when one of these holds:
+  - The protocol registered it as unavailable for the population (`availability: "unavailable: <reason>"`). Such a metric must always be null.
+  - The execution could not measure it and the measure says why, for example GF-M89 when a fit returns no knots. A criterion in this state evaluates as `inconclusive`, and that outcome is kept.
+
+  The report records each reason in `unavailableMetrics`, with source `protocol` or `execution`, and the admitted `ExperimentResult` repeats it in its limitations. A null without a reason means the metric was never measured. The runner raises, and the admission rejects the report with `gfm_metric_unmeasured`. That is invalid evidence, not an outcome.
+- **Failed science versus failed evidence.** A valid report whose measured value misses a registered threshold is admitted as `failed`, with its value. A report with changed inputs, protocol, criteria, units, metric set or proof claim, a status that the criteria do not support, or a missing or unexplained metric is rejected before anything is ingested.
+
+## Results at the registering revision (local runs, 2026-12-04)
 
 ### GF-M19 Liquidation Valuation (#132): **passed**
 
@@ -70,9 +98,67 @@ Each protocol registers the following before execution:
 - Descriptive: `management-dilution` = 0.1 ratio; `payout-breakpoint` = 100 USD minor units; `sponsor-moic` = 2.2375 ratio; `management-moic` = 2.55 ratio; `vesting-sensitivity` = 13 USD minor units.
 - Population: 9 frozen reference cases and 12 model executions in total.
 
+### GF-M85 Wallet Risk Scorer (#197): **passed**
+
+- Criteria: `reference-check-agreement` = 30 checks (n=30); `exposure-reconciliation-residual-max` = 0 token base units (n=28); `evidence-path-violation-count` = 0 evidence paths (n=91); `bridge-traversal-count` = 0 evidence paths (n=91); `constructed-label-precision` = 1 ratio (n=79); `constructed-label-recall` = 1 ratio (n=79); `graph-cutoff-reproducibility-mismatch-count` = 0 variants (n=3); `address-compatibility-mismatch-count` = 0 variants (n=4); `reexecution-mismatch-count` = 0 executions (n=35).
+- Descriptive: `attribution-freshness-max-age` = 365 days (n=20); `review-queue-volume` = 91 review items (n=28); `false-positive-review-volume` = 0 review items (n=91); `uncertain-cluster-link-count` = 26 links (n=28); `unresolved-bridge-boundary-count` = 7 boundaries (n=3); `reorg-exposure-sensitivity` = 700 token base units; `dust-exposure-sensitivity` = 2201 token base units.
+- Unavailable (reported as `null`): `real-world-label-precision-recall` (no permitted real-world attribution ground truth or adjudicated wallet outcomes in this public synthetic population); `real-world-false-positive-review-rate` (no real review queue or reviewer dispositions exist for this population).
+- Population: 10 frozen reference cases and 35 model executions in total.
+
+### GF-M86 Stablecoin Depeg Monitor (#198): **passed**
+
+- Criteria: `reference-check-agreement` = 37 checks (n=37); `venue-eligibility-mismatch-count` = 0 venues (n=332); `reference-conversion-residual-max` = 0 basis points (n=53); `depth-residual-max` = 0 peg currency units (n=53); `alert-level-mismatch-count` = 0 executions (n=53); `manipulation-bound-violation-count` = 0 executions (n=6); `reserve-document-mismatch-count` = 0 executions (n=62); `duplicate-notification-count` = 0 notifications (n=4); `outage-silent-resolution-count` = 0 executions (n=9); `false-alert-count` = 0 notifications (n=2); `reexecution-mismatch-count` = 0 executions (n=64).
+- Descriptive: `detection-delay-warning` = 0 seconds; `detection-delay-alert` = 120 seconds; `replay-coverage-ratio` = 0.9 ratio (n=30); `venue-retention-ratio` = 0.536145 ratio (n=332); `cross-venue-dispersion` = 9 basis points; `cross-venue-dispersion-max-manipulation` = 86 basis points (n=6); `staleness-deviation-sensitivity` = 0.585 basis points (n=3).
+- Unavailable (reported as `null`): `stress-model-calibration` (the engine produces no stress forecast (stressForecast null) and no outcome labels exist for this synthetic population); `historical-incident-detection` (no permitted historical venue quotes or labelled depeg incidents in this public synthetic population).
+- Population: 14 frozen reference cases and 64 model executions in total.
+
+### GF-M87 DeFi Protocol Risk Scorer (#199): **passed**
+
+- Criteria: `reference-check-agreement` = 23 checks (n=23); `code-identity-mismatch-count` = 0 executions (n=80); `stale-assessment-invalidation-violation-count` = 0 items (n=395); `scenario-loss-recompute-mismatch-count` = 0 scenarios (n=150); `false-assurance-count` = 0 executions (n=79); `synthetic-incident-detection-recall` = 1 ratio (n=6); `composite-score-recompute-mismatch-count` = 0 values (n=1011); `reexecution-mismatch-count` = 0 executions (n=81).
+- Descriptive: `scenario-loss-max` = 90000 USD minor units (n=5); `scenario-loss-share-of-tvl-max` = 0.009 ratio (n=5); `source-completeness-mean` = 0.9375 ratio (n=4); `score-sensitivity-max` = 8.33333 score points (0-100); `synthetic-incident-false-alarm-count` = 0 grid points (n=54); `dependency-concentration-hhi` = 0.46 ratio.
+- Unavailable (reported as `null`): `historical-incident-detection-recall` (no permitted dated historical incident dataset with pre-incident evidence snapshots is in the public synthetic population); `historical-false-assurance-rate` (requires outcome-labelled assessments of real protocols followed over time; none are available); `dependency-failure-loss` (the engine models dependency concentration only (HHI tier); it has no failure-propagation loss model, so dependency-failure losses cannot be measured); `specialist-security-review-findings` (security findings require specialist review and none has been performed; supplied audit findings are inputs, not reviewed conclusions).
+- Population: 6 frozen reference cases and 81 model executions in total.
+
+### GF-M88 Monte Carlo Simulation Service (#200): **passed**
+
+- Criteria: `reference-check-agreement` = 27 checks (n=27); `zero-volatility-violation-count` = 0 values (n=720); `moment-tolerance-violation-count` = 0 tests (n=36); `drift-convention-ratio-error-max` = 6.44325e-16 ratio (n=231); `covariance-misclassification-count` = 0 matrices (n=12); `seed-collision-count` = 0 pairs (n=16); `reexecution-mismatch-count` = 0 executions (n=58).
+- Descriptive: `mean-standard-error` = 0.234354 index level; `mean-standard-error-ratio` = 0.998769 ratio; `quantile-standard-error` = 0.266087 index level; `quantile-standard-error-ratio` = 0.932396 ratio; `quantile-error-z-max` = 1.74247 standard errors; `moment-error-z-max` = 1.11978 standard errors (n=36); `convergence-error-z-max` = 1.03889 standard errors (n=4); `convergence-standard-error-slope` = -0.486045 log-log slope (n=4); `simulated-path-count` = 154048 paths; `simulation-runtime` = 0.0615569 seconds; `failed-sample-count` = 0 samples; `archived-replay-mismatch-count` = 0 cases (n=8).
+- Unavailable (reported as `null`): `market-calibration-error` (population is public synthetic only; no market data, and a seed does not establish real-world calibration).
+- Population: 8 frozen reference cases and 58 model executions in total.
+
+### GF-M89 Volatility Surface Service (#201): **passed**
+
+- Criteria: `reference-check-agreement` = 85 checks (n=85); `curve-reference-check-agreement` = 58 checks (n=58); `known-volatility-recovery-error-max` = 2.18279e-11 annualized decimal volatility (n=40); `known-total-variance-error-max` = 8.97036e-13 annualized decimal volatility squared times ACT/365F years (n=8); `price-bound-violation-count` = 0 prices (n=658); `strike-arbitrage-violation-count` = 0 comparisons (n=621); `calendar-arbitrage-violation-count` = 0 comparisons (n=249); `interpolation-mismatch-count` = 0 queries (n=261); `inconsistent-market-acceptance-count` = 0 markets (n=4); `curve-replay-mismatch-count` = 0 executions (n=30); `reexecution-mismatch-count` = 0 executions (n=43).
+- Descriptive: `weighted-fit-error` = 0.0110888 USD per underlying unit; `heldout-error` = 0.0430534 USD per underlying unit; `sparse-tenor-heldout-error` = 0.429651 USD per underlying unit; `parameter-stability` = 1 ratio; `input-arbitrage-flag-count` = 1 markets; `noisy-market-accepted` = 0 markets; `calibration-runtime` = 0.0164102 seconds.
+- Unavailable (reported as `null`): `market-heldout-error` (no licensed or permitted market option quote data in this public synthetic population); `realised-volatility-forecast-error` (no realised return history and no forecasting model in this engine; implied surfaces are not realised-volatility predictions).
+- Population: 32 frozen reference cases and 43 model executions in total.
+
+### GF-M90 LP Treasury / Cash Management (#202): **passed**
+
+- Criteria: `reference-check-agreement` = 54 checks (n=54); `maturity-availability-violation-count` = 0 events (n=626); `balance-conservation-residual-max` = 0 USD minor units (n=550); `commitment-rollforward-residual-max` = 0 USD minor units (n=108); `limit-breach-count` = 0 breaches (n=48); `reexecution-mismatch-count` = 0 executions (n=59).
+- Descriptive: `liquidity-gap-max` = 60 USD minor units (n=55); `shortfall-severity-max` = 80 USD minor units (n=55); `missed-call-run-count` = 30 runs (n=55); `forecast-coverage-min` = 0 ratio (n=14); `constraint-forgone-payoff` = 8.5 USD minor units; `call-clustering-sensitivity` = 50 USD minor units; `distribution-delay-sensitivity` = 40 USD minor units; `lockup-sensitivity` = 0 USD minor units; `outage-infeasibility-count` = 9 cases (n=14); `model-uncertainty-gap-range` = 60 USD minor units (n=6).
+- Unavailable (reported as `null`): `shortfall-probability` (scenario weights are supplied by the caller and not calibrated to observed call/distribution outcomes; the public synthetic population has no outcome history); `opportunity-cost` (no market rate or comparable reinvestment benchmark exists in the population (no market data)); `call-correlation-sensitivity` (the engine has no joint stochastic call model and the population has no calibrated call correlation; call-clustering-sensitivity is the deterministic timing stress); `simulation-error` (not applicable; the engine enumerates the supplied scenarios deterministically with no random sampling, so there is no simulation error; replay identity is the reexecution-mismatch-count criterion).
+- Population: 19 frozen reference cases and 59 model executions in total.
+
+### GF-M91 Underwriting Pricing Engine (#203): **passed**
+
+- Criteria: `reference-check-agreement` = 19 checks (n=19); `exposure-normalisation-residual-max` = 0 exposure years (n=75); `premium-decomposition-residual-max` = 0 USD minor units per exposure year (n=38); `technical-rate-recompute-mismatch-count` = 0 values (n=180); `forbidden-feature-policy-violation-count` = 0 grid points (n=7); `reexecution-mismatch-count` = 0 executions (n=27).
+- Descriptive: `exposure-change-rate-sensitivity` = -12584.2 USD minor units per exposure year; `large-loss-threshold-sensitivity` = 2232.14 USD minor units per exposure year; `credibility-k-sensitivity` = -6905.59 USD minor units per exposure year; `large-loss-load-share` = 0.285805 ratio.
+- Unavailable (reported as `null`): `holdout-deviance` (no real policy and claims portfolio with a separated holdout is permitted or available; the frozen study has no realised outcomes); `loss-ratio-calibration` (requires realised losses of a time-separated cohort; none are available); `tail-error` (requires real large-loss outcomes; none are available); `subgroup-performance` (requires real customer-separated cohorts and permitted subgroup attributes; none are available); `out-of-time-rate-stability` (requires multiple real experience periods; the synthetic sensitivities above are not a stability estimate); `actuarial-review-findings` (no actuarial review has been performed; outputs remain technical indications, not approved or filed rates).
+- Population: 6 frozen reference cases and 27 model executions in total.
+
+### GF-M92 Reserving Engine (#204): **passed**
+
+- Criteria: `reference-check-agreement` = 25 checks (n=25); `additional-study-check-agreement` = 22 checks (n=22); `conversion-mismatch-count` = 0 cells (n=1908); `representation-invariance-mismatch-count` = 0 cases (n=9); `reserve-reconciliation-residual-max` = 0 USD minor units (n=183); `recovery-documentation-violation-count` = 0 cells (n=955); `reexecution-mismatch-count` = 0 executions (n=57).
+- Descriptive: `runoff-error-paid-chain-ladder` = 0.0641481 ratio (n=15); `runoff-error-paid-bf` = 0.0448308 ratio (n=15); `runoff-error-incurred-chain-ladder` = 0.0182266 ratio (n=15); `runoff-error-incurred-bf` = 0.0154341 ratio (n=15); `maturity-bias-max-abs-paid-chain-ladder` = 0.170838 ratio (n=15); `maturity-bias-max-abs-paid-bf` = 0.0801647 ratio (n=15); `maturity-bias-max-abs-incurred-chain-ladder` = 0.0543585 ratio (n=15); `maturity-bias-max-abs-incurred-bf` = 0.0375569 ratio (n=15); `tail-factor-sensitivity-chain-ladder` = 54 USD minor units; `tail-factor-sensitivity-bf` = 42 USD minor units; `method-difference-reference` = 34 USD minor units; `method-difference-backtest-max-abs` = 0.100086 ratio (n=15).
+- Unavailable (reported as `null`): `interval-coverage` (the engine returns point estimates only (intervalCoverage not_run); no stochastic reserve interval exists to evaluate).
+- Population: 11 frozen reference cases and 57 model executions in total.
+
 ## What these results do not show
 
-- They do not show predictive accuracy, investment utility, or legal, accounting or tax correctness.
+- They do not show predictive accuracy, investment utility, or legal, accounting, actuarial or tax correctness.
+- Constructed labels, synthetic incidents and synthetic markets are ground truth only for those cases. They are not real-world precision, recall, calibration or detection.
+- GF-M88 `archived-replay-mismatch-count` compares bytes with outputs recorded in another environment, so it is descriptive. Replay identity within the run is the `reexecution-mismatch-count` criterion.
 - Supplied priorities and policies are inputs, not adjudications.
 
 These items stay with their owners:

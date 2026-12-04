@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import gfm_experiments as gfm
 
-EXPERIMENTS = ['GF-M19', 'GF-M20', 'GF-M21', 'GF-M22', 'GF-M23', 'GF-M24']
+EXPERIMENTS = gfm.experiments()
 
 
 class GfmExperimentTests(unittest.TestCase):
@@ -80,6 +80,61 @@ class GfmExperimentTests(unittest.TestCase):
         self.assertEqual(gfm.evaluate(criteria, [gfm.metric('a', 0, 'u'), gfm.metric('b', 1, 'u')])[0], 'passed')
         self.assertEqual(gfm.evaluate(criteria, [gfm.metric('a', 0, 'u')])[0], 'inconclusive')
         self.assertEqual(gfm.evaluate(criteria, [gfm.metric('a', 0, 'other'), gfm.metric('b', 2, 'u')])[0], 'failed')
+
+    def _measure_returning(self, experiment, edit):
+        real = gfm.measure_for(experiment)
+
+        def measure(protocol, spec, run, observed):
+            return edit(real(protocol, spec, run, observed))
+        return patch.object(gfm, 'measure_for', lambda e: measure if e == experiment else real)
+
+    def test_a_registered_metric_that_was_never_measured_is_refused(self):
+        for experiment in ('GF-M21', 'GF-M88', 'GF-M42'):
+            def drop_value(metrics):
+                target = next(m for m in metrics if m['value'] is not None)
+                target.update(value=None, denominator=None)
+                return metrics
+            with self._measure_returning(experiment, drop_value):
+                with self.assertRaisesRegex(RuntimeError, 'was never measured'):
+                    gfm.run_experiment(experiment)
+
+    def test_a_protocol_unavailable_metric_cannot_carry_a_value(self):
+        def give_value(metrics):
+            target = next(m for m in metrics if m['id'] == 'market-calibration-error')
+            target.update(value=0.0)
+            return metrics
+        with self._measure_returning('GF-M88', give_value):
+            with self.assertRaisesRegex(RuntimeError, 'registered or reported unavailable but has a value'):
+                gfm.run_experiment('GF-M88')
+
+    def test_an_execution_unmeasurable_criterion_is_inconclusive_with_its_reason(self):
+        def unmeasurable(metrics):
+            i = next(i for i, m in enumerate(metrics) if m['id'] == 'drift-convention-ratio-error-max')
+            metrics[i] = gfm.unavailable(metrics[i]['id'], metrics[i]['unit'], 'test: no pathwise ratio')
+            return metrics
+        with self._measure_returning('GF-M88', unmeasurable):
+            report = gfm.run_experiment('GF-M88')
+        self.assertEqual(report['criterionOutcomes']['drift-convention-ratio-error-max'], 'inconclusive')
+        self.assertEqual(report['status'], 'inconclusive')
+        self.assertEqual(report['unavailableMetrics']['drift-convention-ratio-error-max'],
+                         {'source': 'execution', 'reason': 'test: no pathwise ratio'})
+        self.assertEqual(report['unavailableMetrics']['market-calibration-error']['source'], 'protocol')
+        self.assertTrue(all(set(m) == {'id', 'value', 'unit', 'denominator', 'interval'} for m in report['metrics']))
+        with self.assertRaises(ValueError):
+            gfm.unavailable('x', 'ratio', ' ')
+
+    def test_each_experiment_has_exactly_one_measurement_implementation(self):
+        sources = {}
+        for experiment in EXPERIMENTS:
+            module = 'gfm_measures.' + experiment.lower().replace('-', '_')
+            builtin = experiment in gfm.MEASURES
+            external = gfm.importlib.util.find_spec(module) is not None
+            self.assertTrue(builtin != external, experiment)
+            sources[experiment] = gfm.measure_for(experiment)
+        self.assertEqual(len(sources), 41)
+        with patch.dict(gfm.MEASURES, {'GF-M85': gfm.MEASURES['GF-M19']}):
+            with self.assertRaisesRegex(RuntimeError, 'measured both'):
+                gfm.measure_for('GF-M85')
 
     def test_cli_writes_one_report_per_experiment(self):
         with tempfile.TemporaryDirectory() as folder:
