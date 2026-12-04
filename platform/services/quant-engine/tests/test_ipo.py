@@ -3,6 +3,7 @@ from pathlib import Path
 from gefi_quant.ipo import ipo
 from gefi_quant.cash import NumericalError
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("ipo-fixtures.json").read_text())["cases"]
 
@@ -46,3 +47,6 @@ class IPOTests(unittest.TestCase):
         c = copy.deepcopy(CASES[1]["input"])
         c["issuerFixedFeesMinor"] = "1"
         self.assertEqual(ipo(c)["priceSensitivity"][0]["issuerFundingGapMinor"], "1")
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('ipo-2026-12-04')), 7)

@@ -1,0 +1,624 @@
+{
+  "profile": "purchase-allocation-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "da8356ec8df5e6d28b2785088b96a7cf5d5c8b83",
+  "sourceTreeSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "b2ceb8ad6826e12d7425118f9cfcf78c08b4a10980c01ac26fe6c90918a9bd1c",
+  "moduleSha256": "0bcbb992862ad878b629ab28a93ffa6768e7384d94f0177724028fea3f75263b",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_purchase_allocation.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 4,
+  "logSha256": "0e8a4b063da33430dcad560cd697913077d33b45a74c93b7b0198812c57f6c4f",
+  "cases": [
+    {
+      "id": "reference-allocation",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "amortizationStartDate": "2026-01-01",
+        "horizonMonths": 3,
+        "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+        "cashConsiderationMinor": "100",
+        "stockFairValueMinor": "50",
+        "contingentFairValueMinor": "20",
+        "noncontrollingFairValueMinor": "0",
+        "previousInterestFairValueMinor": "0",
+        "transactionExpenseMinor": "5",
+        "deferredTaxLiabilityMinor": "10",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": "100",
+            "taxBaseMinor": "0",
+            "amortizationPolicy": "straight_line_month_end",
+            "usefulLifeMonths": 3
+          }
+        ],
+        "liabilities": [
+          {
+            "id": "debt",
+            "fairValueMinor": "20"
+          }
+        ]
+      },
+      "reference": "Consideration 100 cash + 50 stock + 20 contingent = 170 (5 expense excluded). Net assets 100 - (20 debt + 10 DTL) = 70; goodwill 170-70=100; allocation residual 0. Technology 100 over 3 months, half-even cumulative 33.33->33, 66.67->67, 100: charges 33/34/33, closing book 0, month 1 ends 2026-01-31.",
+      "checks": [
+        {
+          "path": "considerationMinor",
+          "expected": "170"
+        },
+        {
+          "path": "netIdentifiableAssetsMinor",
+          "expected": "70"
+        },
+        {
+          "path": "goodwillMinor",
+          "expected": "100"
+        },
+        {
+          "path": "allocationResidualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "transactionExpenseExcludedFromConsiderationMinor",
+          "expected": "5"
+        },
+        {
+          "path": "amortizationByMonthMinor",
+          "expected": [
+            "33",
+            "34",
+            "33"
+          ]
+        },
+        {
+          "path": "assets.0.schedule.0.date",
+          "expected": "2026-01-31"
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed_provisional"
+        }
+      ],
+      "observed": {
+        "model": "GF-M28",
+        "modelVersion": "purchase-allocation-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "considerationMinor": "170",
+        "measurementTotalMinor": "170",
+        "netIdentifiableAssetsMinor": "70",
+        "signedResidualMinor": "100",
+        "goodwillMinor": "100",
+        "bargainAmountRequiringReviewMinor": "0",
+        "allocationResidualMinor": "0",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": "100",
+            "schedule": [
+              {
+                "date": "2026-01-31",
+                "chargeMinor": "33",
+                "closingBookMinor": "67"
+              },
+              {
+                "date": "2026-02-28",
+                "chargeMinor": "34",
+                "closingBookMinor": "33"
+              },
+              {
+                "date": "2026-03-31",
+                "chargeMinor": "33",
+                "closingBookMinor": "0"
+              }
+            ],
+            "amortizationResidualMinor": "0"
+          }
+        ],
+        "amortizationByMonthMinor": [
+          "33",
+          "34",
+          "33"
+        ],
+        "transactionExpenseExcludedFromConsiderationMinor": "5",
+        "unresolvedValuationIds": [],
+        "computationStatus": "computed_provisional",
+        "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "noncontrolling-and-previous-interest",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "amortizationStartDate": "2026-01-01",
+        "horizonMonths": 3,
+        "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+        "cashConsiderationMinor": "100",
+        "stockFairValueMinor": "50",
+        "contingentFairValueMinor": "20",
+        "noncontrollingFairValueMinor": "30",
+        "previousInterestFairValueMinor": "10",
+        "transactionExpenseMinor": "5",
+        "deferredTaxLiabilityMinor": "10",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": "100",
+            "taxBaseMinor": "0",
+            "amortizationPolicy": "straight_line_month_end",
+            "usefulLifeMonths": 3
+          }
+        ],
+        "liabilities": [
+          {
+            "id": "debt",
+            "fairValueMinor": "20"
+          }
+        ]
+      },
+      "reference": "Measurement 170 + 30 NCI + 10 previously held = 210; consideration stays 170; goodwill 210-70=140.",
+      "checks": [
+        {
+          "path": "considerationMinor",
+          "expected": "170"
+        },
+        {
+          "path": "measurementTotalMinor",
+          "expected": "210"
+        },
+        {
+          "path": "goodwillMinor",
+          "expected": "140"
+        }
+      ],
+      "observed": {
+        "model": "GF-M28",
+        "modelVersion": "purchase-allocation-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "considerationMinor": "170",
+        "measurementTotalMinor": "210",
+        "netIdentifiableAssetsMinor": "70",
+        "signedResidualMinor": "140",
+        "goodwillMinor": "140",
+        "bargainAmountRequiringReviewMinor": "0",
+        "allocationResidualMinor": "0",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": "100",
+            "schedule": [
+              {
+                "date": "2026-01-31",
+                "chargeMinor": "33",
+                "closingBookMinor": "67"
+              },
+              {
+                "date": "2026-02-28",
+                "chargeMinor": "34",
+                "closingBookMinor": "33"
+              },
+              {
+                "date": "2026-03-31",
+                "chargeMinor": "33",
+                "closingBookMinor": "0"
+              }
+            ],
+            "amortizationResidualMinor": "0"
+          }
+        ],
+        "amortizationByMonthMinor": [
+          "33",
+          "34",
+          "33"
+        ],
+        "transactionExpenseExcludedFromConsiderationMinor": "5",
+        "unresolvedValuationIds": [],
+        "computationStatus": "computed_provisional",
+        "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "half-even-eight-month-life",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "amortizationStartDate": "2026-01-01",
+        "horizonMonths": 3,
+        "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+        "cashConsiderationMinor": "100",
+        "stockFairValueMinor": "50",
+        "contingentFairValueMinor": "20",
+        "noncontrollingFairValueMinor": "0",
+        "previousInterestFairValueMinor": "0",
+        "transactionExpenseMinor": "5",
+        "deferredTaxLiabilityMinor": "10",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": "100",
+            "taxBaseMinor": "0",
+            "amortizationPolicy": "straight_line_month_end",
+            "usefulLifeMonths": 8
+          }
+        ],
+        "liabilities": [
+          {
+            "id": "debt",
+            "fairValueMinor": "20"
+          }
+        ]
+      },
+      "reference": "Life 8, 3-month horizon: cumulative 12.5->12 (even), 25, 37.5->38: charges 12/13/13; closing book 62.",
+      "checks": [
+        {
+          "path": "amortizationByMonthMinor",
+          "expected": [
+            "12",
+            "13",
+            "13"
+          ]
+        },
+        {
+          "path": "assets.0.schedule.2.closingBookMinor",
+          "expected": "62"
+        },
+        {
+          "path": "assets.0.amortizationResidualMinor",
+          "expected": "0"
+        }
+      ],
+      "observed": {
+        "model": "GF-M28",
+        "modelVersion": "purchase-allocation-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "considerationMinor": "170",
+        "measurementTotalMinor": "170",
+        "netIdentifiableAssetsMinor": "70",
+        "signedResidualMinor": "100",
+        "goodwillMinor": "100",
+        "bargainAmountRequiringReviewMinor": "0",
+        "allocationResidualMinor": "0",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": "100",
+            "schedule": [
+              {
+                "date": "2026-01-31",
+                "chargeMinor": "12",
+                "closingBookMinor": "88"
+              },
+              {
+                "date": "2026-02-28",
+                "chargeMinor": "13",
+                "closingBookMinor": "75"
+              },
+              {
+                "date": "2026-03-31",
+                "chargeMinor": "13",
+                "closingBookMinor": "62"
+              }
+            ],
+            "amortizationResidualMinor": "0"
+          }
+        ],
+        "amortizationByMonthMinor": [
+          "12",
+          "13",
+          "13"
+        ],
+        "transactionExpenseExcludedFromConsiderationMinor": "5",
+        "unresolvedValuationIds": [],
+        "computationStatus": "computed_provisional",
+        "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "bargain-review",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "amortizationStartDate": "2026-01-01",
+        "horizonMonths": 3,
+        "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+        "cashConsiderationMinor": "0",
+        "stockFairValueMinor": "0",
+        "contingentFairValueMinor": "0",
+        "noncontrollingFairValueMinor": "0",
+        "previousInterestFairValueMinor": "0",
+        "transactionExpenseMinor": "5",
+        "deferredTaxLiabilityMinor": "10",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": "100",
+            "taxBaseMinor": "0",
+            "amortizationPolicy": "straight_line_month_end",
+            "usefulLifeMonths": 3
+          }
+        ],
+        "liabilities": [
+          {
+            "id": "debt",
+            "fairValueMinor": "20"
+          }
+        ]
+      },
+      "reference": "Zero consideration against net assets 70: signed residual -70, goodwill 0, 70 needs bargain review.",
+      "checks": [
+        {
+          "path": "signedResidualMinor",
+          "expected": "-70"
+        },
+        {
+          "path": "bargainAmountRequiringReviewMinor",
+          "expected": "70"
+        },
+        {
+          "path": "computationStatus",
+          "expected": "bargain_review_required"
+        }
+      ],
+      "observed": {
+        "model": "GF-M28",
+        "modelVersion": "purchase-allocation-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "considerationMinor": "0",
+        "measurementTotalMinor": "0",
+        "netIdentifiableAssetsMinor": "70",
+        "signedResidualMinor": "-70",
+        "goodwillMinor": "0",
+        "bargainAmountRequiringReviewMinor": "70",
+        "allocationResidualMinor": "0",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": "100",
+            "schedule": [
+              {
+                "date": "2026-01-31",
+                "chargeMinor": "33",
+                "closingBookMinor": "67"
+              },
+              {
+                "date": "2026-02-28",
+                "chargeMinor": "34",
+                "closingBookMinor": "33"
+              },
+              {
+                "date": "2026-03-31",
+                "chargeMinor": "33",
+                "closingBookMinor": "0"
+              }
+            ],
+            "amortizationResidualMinor": "0"
+          }
+        ],
+        "amortizationByMonthMinor": [
+          "33",
+          "34",
+          "33"
+        ],
+        "transactionExpenseExcludedFromConsiderationMinor": "5",
+        "unresolvedValuationIds": [],
+        "computationStatus": "bargain_review_required",
+        "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "unresolved-fair-value",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "amortizationStartDate": "2026-01-01",
+        "horizonMonths": 3,
+        "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+        "cashConsiderationMinor": "100",
+        "stockFairValueMinor": "50",
+        "contingentFairValueMinor": "20",
+        "noncontrollingFairValueMinor": "0",
+        "previousInterestFairValueMinor": "0",
+        "transactionExpenseMinor": "5",
+        "deferredTaxLiabilityMinor": "10",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": null,
+            "taxBaseMinor": "0",
+            "amortizationPolicy": "straight_line_month_end",
+            "usefulLifeMonths": 3
+          }
+        ],
+        "liabilities": [
+          {
+            "id": "debt",
+            "fairValueMinor": "20"
+          }
+        ]
+      },
+      "reference": "A missing technology fair value is not plugged into goodwill: blocked, goodwill null, no amortization.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked_unresolved_valuations"
+        },
+        {
+          "path": "goodwillMinor",
+          "expected": null
+        },
+        {
+          "path": "unresolvedValuationIds",
+          "expected": [
+            "technology"
+          ]
+        }
+      ],
+      "observed": {
+        "model": "GF-M28",
+        "modelVersion": "purchase-allocation-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "considerationMinor": "170",
+        "measurementTotalMinor": "170",
+        "netIdentifiableAssetsMinor": null,
+        "signedResidualMinor": null,
+        "goodwillMinor": null,
+        "bargainAmountRequiringReviewMinor": null,
+        "allocationResidualMinor": null,
+        "assets": [],
+        "amortizationByMonthMinor": [
+          "0",
+          "0",
+          "0"
+        ],
+        "transactionExpenseExcludedFromConsiderationMinor": "5",
+        "unresolvedValuationIds": [
+          "technology"
+        ],
+        "computationStatus": "blocked_unresolved_valuations",
+        "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "mid-month-amortization-start",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "amortizationStartDate": "2026-01-02",
+        "horizonMonths": 3,
+        "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+        "cashConsiderationMinor": "100",
+        "stockFairValueMinor": "50",
+        "contingentFairValueMinor": "20",
+        "noncontrollingFairValueMinor": "0",
+        "previousInterestFairValueMinor": "0",
+        "transactionExpenseMinor": "5",
+        "deferredTaxLiabilityMinor": "10",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": "100",
+            "taxBaseMinor": "0",
+            "amortizationPolicy": "straight_line_month_end",
+            "usefulLifeMonths": 3
+          }
+        ],
+        "liabilities": [
+          {
+            "id": "debt",
+            "fairValueMinor": "20"
+          }
+        ]
+      },
+      "reference": "Month-end straight-line amortization must start on the first of a month.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "PPA_POLICY_DATE"
+        },
+        {
+          "path": "field",
+          "expected": "policy"
+        }
+      ],
+      "observed": {
+        "errorCode": "PPA_POLICY_DATE",
+        "field": "policy"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "life-without-policy",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "amortizationStartDate": "2026-01-01",
+        "horizonMonths": 3,
+        "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+        "cashConsiderationMinor": "100",
+        "stockFairValueMinor": "50",
+        "contingentFairValueMinor": "20",
+        "noncontrollingFairValueMinor": "0",
+        "previousInterestFairValueMinor": "0",
+        "transactionExpenseMinor": "5",
+        "deferredTaxLiabilityMinor": "10",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": "100",
+            "taxBaseMinor": "0",
+            "amortizationPolicy": "none",
+            "usefulLifeMonths": 3
+          }
+        ],
+        "liabilities": [
+          {
+            "id": "debt",
+            "fairValueMinor": "20"
+          }
+        ]
+      },
+      "reference": "Policy none with a 3-month life is contradictory; the life policy is unresolved for technology.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "UNRESOLVED_USEFUL_LIFE_POLICY"
+        },
+        {
+          "path": "field",
+          "expected": "technology"
+        }
+      ],
+      "observed": {
+        "errorCode": "UNRESOLVED_USEFUL_LIFE_POLICY",
+        "field": "technology"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

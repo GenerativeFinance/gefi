@@ -1,0 +1,1157 @@
+{
+  "profile": "carve-out-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "da8356ec8df5e6d28b2785088b96a7cf5d5c8b83",
+  "sourceTreeSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "db3a6c86244359aa2419396c27f06d8c06e540fa97c965ac8213136f2f553553",
+  "moduleSha256": "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_carve_out.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 4,
+  "logSha256": "12c3afe5a82dcbcd213562aecd128f2e4fb44872f55c9e89e4df69719759cf98",
+  "cases": [
+    {
+      "id": "reference-ledger",
+      "input": {
+        "separation": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "historicalPeriodStart": "2025-01-01",
+          "historicalPeriodEndExclusive": "2026-01-01",
+          "history": {
+            "parentRevenueMinor": "600",
+            "spinRevenueMinor": "400",
+            "parentDirectCostMinor": "300",
+            "spinDirectCostMinor": "200",
+            "reportedRevenueMinor": "1000",
+            "reportedCostMinor": "600"
+          },
+          "pools": [
+            {
+              "id": "it",
+              "costMinor": "100",
+              "basis": "revenue",
+              "parentDriver": "600",
+              "spinDriver": "400"
+            }
+          ],
+          "parentOpeningCashMinor": "0",
+          "spinOpeningCashMinor": "0",
+          "transitionStartDate": "2026-01-01",
+          "transitionEndExclusive": "2027-01-01",
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "parentRevenueMinor": "600",
+              "spinRevenueMinor": "400",
+              "parentDirectCostMinor": "300",
+              "spinDirectCostMinor": "200",
+              "poolOutcomes": [
+                {
+                  "poolId": "it",
+                  "unseparatedCostMinor": "100",
+                  "parentCostMinor": "70",
+                  "spinCostMinor": "20",
+                  "eliminatedMinor": "10",
+                  "parentStrandedSubsetMinor": "10"
+                }
+              ],
+              "spinNewCostMinor": "30",
+              "parentOneTimeCostMinor": "5",
+              "spinOneTimeCostMinor": "15",
+              "fullPeriodTransitionFeeMinor": "20"
+            }
+          ]
+        },
+        "ledgerLines": [
+          {
+            "id": "pr",
+            "kind": "revenue",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "600"
+          },
+          {
+            "id": "sr",
+            "kind": "revenue",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "400"
+          },
+          {
+            "id": "pc",
+            "kind": "cost",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "300"
+          },
+          {
+            "id": "sc",
+            "kind": "cost",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "200"
+          },
+          {
+            "id": "it",
+            "kind": "cost",
+            "perimeter": "shared",
+            "poolId": "it",
+            "amountMinor": "100"
+          }
+        ],
+        "dependencies": [
+          {
+            "id": "erp",
+            "kind": "system",
+            "status": "unresolved"
+          }
+        ],
+        "unmappedPolicy": "block_reconstruction"
+      },
+      "reference": "Spin ledger lines: revenue 400, direct cost 200 -> direct contribution 200. Shared IT line 100 equals the pool; revenue drivers allocate 40 to spin -> allocated contribution 160. Standalone forecast spin operating cash 400-200-20-30-15-20=115 with TSA 20. One unresolved dependency (erp) -> diligence-gap status, count 1.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed_with_diligence_gaps"
+        },
+        {
+          "path": "ledgerResidualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "unresolvedDiligenceCount",
+          "expected": 1
+        },
+        {
+          "path": "unresolvedDependencyIds",
+          "expected": [
+            "erp"
+          ]
+        },
+        {
+          "path": "columns.reportedHistory.directContributionMinor",
+          "expected": "200"
+        },
+        {
+          "path": "columns.allocatedHistory.allocatedSharedCostMinor",
+          "expected": "40"
+        },
+        {
+          "path": "columns.allocatedHistory.allocatedContributionMinor",
+          "expected": "160"
+        },
+        {
+          "path": "columns.standaloneForecast.0.operatingCashMinor",
+          "expected": "115"
+        }
+      ],
+      "observed": {
+        "model": "GF-M26",
+        "modelVersion": "carve-out-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "unmappedLedgerIds": [],
+        "unresolvedDependencyIds": [
+          "erp"
+        ],
+        "unresolvedDiligenceCount": 1,
+        "computationStatus": "computed_with_diligence_gaps",
+        "ledgerResidualMinor": "0",
+        "columns": {
+          "reportedHistory": {
+            "revenueMinor": "400",
+            "directCostMinor": "200",
+            "directContributionMinor": "200"
+          },
+          "allocatedHistory": {
+            "allocatedSharedCostMinor": "40",
+            "allocatedContributionMinor": "160"
+          },
+          "standaloneForecast": [
+            {
+              "endExclusive": "2027-01-01",
+              "operatingCashMinor": "115",
+              "closingCashMinor": "115",
+              "transitionFeeMinor": "20"
+            }
+          ]
+        },
+        "separation": {
+          "model": "GF-M25",
+          "modelVersion": "spin-off-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "historicalAllocations": [
+            {
+              "id": "it",
+              "basis": "revenue",
+              "parentAllocatedMinor": "60",
+              "spinAllocatedMinor": "40"
+            }
+          ],
+          "historicalResidualMinor": "0",
+          "periods": [
+            {
+              "endExclusive": "2027-01-01",
+              "parentOperatingCashMinor": "245",
+              "spinOperatingCashMinor": "115",
+              "unseparatedOperatingCashMinor": "400",
+              "documentedSeparationAdjustmentMinor": "-40",
+              "combinedResidualMinor": "0",
+              "parentStrandedCostMinor": "10",
+              "transitionFeeMinor": "20",
+              "parentClosingCashMinor": "245",
+              "spinClosingCashMinor": "115",
+              "parentFundingGapMinor": "0",
+              "spinFundingGapMinor": "0"
+            }
+          ],
+          "forecastStatus": "explicit_standalone_assumptions_not_historical_allocations",
+          "computationStatus": "computed"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "dependency-resolved",
+      "input": {
+        "separation": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "historicalPeriodStart": "2025-01-01",
+          "historicalPeriodEndExclusive": "2026-01-01",
+          "history": {
+            "parentRevenueMinor": "600",
+            "spinRevenueMinor": "400",
+            "parentDirectCostMinor": "300",
+            "spinDirectCostMinor": "200",
+            "reportedRevenueMinor": "1000",
+            "reportedCostMinor": "600"
+          },
+          "pools": [
+            {
+              "id": "it",
+              "costMinor": "100",
+              "basis": "revenue",
+              "parentDriver": "600",
+              "spinDriver": "400"
+            }
+          ],
+          "parentOpeningCashMinor": "0",
+          "spinOpeningCashMinor": "0",
+          "transitionStartDate": "2026-01-01",
+          "transitionEndExclusive": "2027-01-01",
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "parentRevenueMinor": "600",
+              "spinRevenueMinor": "400",
+              "parentDirectCostMinor": "300",
+              "spinDirectCostMinor": "200",
+              "poolOutcomes": [
+                {
+                  "poolId": "it",
+                  "unseparatedCostMinor": "100",
+                  "parentCostMinor": "70",
+                  "spinCostMinor": "20",
+                  "eliminatedMinor": "10",
+                  "parentStrandedSubsetMinor": "10"
+                }
+              ],
+              "spinNewCostMinor": "30",
+              "parentOneTimeCostMinor": "5",
+              "spinOneTimeCostMinor": "15",
+              "fullPeriodTransitionFeeMinor": "20"
+            }
+          ]
+        },
+        "ledgerLines": [
+          {
+            "id": "pr",
+            "kind": "revenue",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "600"
+          },
+          {
+            "id": "sr",
+            "kind": "revenue",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "400"
+          },
+          {
+            "id": "pc",
+            "kind": "cost",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "300"
+          },
+          {
+            "id": "sc",
+            "kind": "cost",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "200"
+          },
+          {
+            "id": "it",
+            "kind": "cost",
+            "perimeter": "shared",
+            "poolId": "it",
+            "amountMinor": "100"
+          }
+        ],
+        "dependencies": [
+          {
+            "id": "erp",
+            "kind": "system",
+            "status": "resolved"
+          }
+        ],
+        "unmappedPolicy": "block_reconstruction"
+      },
+      "reference": "With erp resolved there are no unmapped lines or unresolved dependencies: plain computed, count 0.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "unresolvedDiligenceCount",
+          "expected": 0
+        }
+      ],
+      "observed": {
+        "model": "GF-M26",
+        "modelVersion": "carve-out-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "unmappedLedgerIds": [],
+        "unresolvedDependencyIds": [],
+        "unresolvedDiligenceCount": 0,
+        "computationStatus": "computed",
+        "ledgerResidualMinor": "0",
+        "columns": {
+          "reportedHistory": {
+            "revenueMinor": "400",
+            "directCostMinor": "200",
+            "directContributionMinor": "200"
+          },
+          "allocatedHistory": {
+            "allocatedSharedCostMinor": "40",
+            "allocatedContributionMinor": "160"
+          },
+          "standaloneForecast": [
+            {
+              "endExclusive": "2027-01-01",
+              "operatingCashMinor": "115",
+              "closingCashMinor": "115",
+              "transitionFeeMinor": "20"
+            }
+          ]
+        },
+        "separation": {
+          "model": "GF-M25",
+          "modelVersion": "spin-off-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "historicalAllocations": [
+            {
+              "id": "it",
+              "basis": "revenue",
+              "parentAllocatedMinor": "60",
+              "spinAllocatedMinor": "40"
+            }
+          ],
+          "historicalResidualMinor": "0",
+          "periods": [
+            {
+              "endExclusive": "2027-01-01",
+              "parentOperatingCashMinor": "245",
+              "spinOperatingCashMinor": "115",
+              "unseparatedOperatingCashMinor": "400",
+              "documentedSeparationAdjustmentMinor": "-40",
+              "combinedResidualMinor": "0",
+              "parentStrandedCostMinor": "10",
+              "transitionFeeMinor": "20",
+              "parentClosingCashMinor": "245",
+              "spinClosingCashMinor": "115",
+              "parentFundingGapMinor": "0",
+              "spinFundingGapMinor": "0"
+            }
+          ],
+          "forecastStatus": "explicit_standalone_assumptions_not_historical_allocations",
+          "computationStatus": "computed"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "usage-allocation",
+      "input": {
+        "separation": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "historicalPeriodStart": "2025-01-01",
+          "historicalPeriodEndExclusive": "2026-01-01",
+          "history": {
+            "parentRevenueMinor": "600",
+            "spinRevenueMinor": "400",
+            "parentDirectCostMinor": "300",
+            "spinDirectCostMinor": "200",
+            "reportedRevenueMinor": "1000",
+            "reportedCostMinor": "600"
+          },
+          "pools": [
+            {
+              "id": "it",
+              "costMinor": "100",
+              "basis": "usage",
+              "parentDriver": "1",
+              "spinDriver": "3"
+            }
+          ],
+          "parentOpeningCashMinor": "0",
+          "spinOpeningCashMinor": "0",
+          "transitionStartDate": "2026-01-01",
+          "transitionEndExclusive": "2027-01-01",
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "parentRevenueMinor": "600",
+              "spinRevenueMinor": "400",
+              "parentDirectCostMinor": "300",
+              "spinDirectCostMinor": "200",
+              "poolOutcomes": [
+                {
+                  "poolId": "it",
+                  "unseparatedCostMinor": "100",
+                  "parentCostMinor": "70",
+                  "spinCostMinor": "20",
+                  "eliminatedMinor": "10",
+                  "parentStrandedSubsetMinor": "10"
+                }
+              ],
+              "spinNewCostMinor": "30",
+              "parentOneTimeCostMinor": "5",
+              "spinOneTimeCostMinor": "15",
+              "fullPeriodTransitionFeeMinor": "20"
+            }
+          ]
+        },
+        "ledgerLines": [
+          {
+            "id": "pr",
+            "kind": "revenue",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "600"
+          },
+          {
+            "id": "sr",
+            "kind": "revenue",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "400"
+          },
+          {
+            "id": "pc",
+            "kind": "cost",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "300"
+          },
+          {
+            "id": "sc",
+            "kind": "cost",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "200"
+          },
+          {
+            "id": "it",
+            "kind": "cost",
+            "perimeter": "shared",
+            "poolId": "it",
+            "amountMinor": "100"
+          }
+        ],
+        "dependencies": [
+          {
+            "id": "erp",
+            "kind": "system",
+            "status": "unresolved"
+          }
+        ],
+        "unmappedPolicy": "block_reconstruction"
+      },
+      "reference": "Usage drivers 1:3 allocate 75 of the 100 pool to spin: allocated contribution 200-75=125; the reported direct contribution stays 200 because allocation is not reported history.",
+      "checks": [
+        {
+          "path": "columns.reportedHistory.directContributionMinor",
+          "expected": "200"
+        },
+        {
+          "path": "columns.allocatedHistory.allocatedSharedCostMinor",
+          "expected": "75"
+        },
+        {
+          "path": "columns.allocatedHistory.allocatedContributionMinor",
+          "expected": "125"
+        }
+      ],
+      "observed": {
+        "model": "GF-M26",
+        "modelVersion": "carve-out-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "unmappedLedgerIds": [],
+        "unresolvedDependencyIds": [
+          "erp"
+        ],
+        "unresolvedDiligenceCount": 1,
+        "computationStatus": "computed_with_diligence_gaps",
+        "ledgerResidualMinor": "0",
+        "columns": {
+          "reportedHistory": {
+            "revenueMinor": "400",
+            "directCostMinor": "200",
+            "directContributionMinor": "200"
+          },
+          "allocatedHistory": {
+            "allocatedSharedCostMinor": "75",
+            "allocatedContributionMinor": "125"
+          },
+          "standaloneForecast": [
+            {
+              "endExclusive": "2027-01-01",
+              "operatingCashMinor": "115",
+              "closingCashMinor": "115",
+              "transitionFeeMinor": "20"
+            }
+          ]
+        },
+        "separation": {
+          "model": "GF-M25",
+          "modelVersion": "spin-off-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "historicalAllocations": [
+            {
+              "id": "it",
+              "basis": "usage",
+              "parentAllocatedMinor": "25",
+              "spinAllocatedMinor": "75"
+            }
+          ],
+          "historicalResidualMinor": "0",
+          "periods": [
+            {
+              "endExclusive": "2027-01-01",
+              "parentOperatingCashMinor": "245",
+              "spinOperatingCashMinor": "115",
+              "unseparatedOperatingCashMinor": "400",
+              "documentedSeparationAdjustmentMinor": "-40",
+              "combinedResidualMinor": "0",
+              "parentStrandedCostMinor": "10",
+              "transitionFeeMinor": "20",
+              "parentClosingCashMinor": "245",
+              "spinClosingCashMinor": "115",
+              "parentFundingGapMinor": "0",
+              "spinFundingGapMinor": "0"
+            }
+          ],
+          "forecastStatus": "explicit_standalone_assumptions_not_historical_allocations",
+          "computationStatus": "computed"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "separation-funding-blocks",
+      "input": {
+        "separation": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "historicalPeriodStart": "2025-01-01",
+          "historicalPeriodEndExclusive": "2026-01-01",
+          "history": {
+            "parentRevenueMinor": "600",
+            "spinRevenueMinor": "400",
+            "parentDirectCostMinor": "300",
+            "spinDirectCostMinor": "200",
+            "reportedRevenueMinor": "1000",
+            "reportedCostMinor": "600"
+          },
+          "pools": [
+            {
+              "id": "it",
+              "costMinor": "100",
+              "basis": "revenue",
+              "parentDriver": "600",
+              "spinDriver": "400"
+            }
+          ],
+          "parentOpeningCashMinor": "0",
+          "spinOpeningCashMinor": "0",
+          "transitionStartDate": "2026-01-01",
+          "transitionEndExclusive": "2027-01-01",
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "parentRevenueMinor": "600",
+              "spinRevenueMinor": "400",
+              "parentDirectCostMinor": "300",
+              "spinDirectCostMinor": "200",
+              "poolOutcomes": [
+                {
+                  "poolId": "it",
+                  "unseparatedCostMinor": "100",
+                  "parentCostMinor": "70",
+                  "spinCostMinor": "20",
+                  "eliminatedMinor": "10",
+                  "parentStrandedSubsetMinor": "10"
+                }
+              ],
+              "spinNewCostMinor": "400",
+              "parentOneTimeCostMinor": "5",
+              "spinOneTimeCostMinor": "15",
+              "fullPeriodTransitionFeeMinor": "20"
+            }
+          ]
+        },
+        "ledgerLines": [
+          {
+            "id": "pr",
+            "kind": "revenue",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "600"
+          },
+          {
+            "id": "sr",
+            "kind": "revenue",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "400"
+          },
+          {
+            "id": "pc",
+            "kind": "cost",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "300"
+          },
+          {
+            "id": "sc",
+            "kind": "cost",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "200"
+          },
+          {
+            "id": "it",
+            "kind": "cost",
+            "perimeter": "shared",
+            "poolId": "it",
+            "amountMinor": "100"
+          }
+        ],
+        "dependencies": [
+          {
+            "id": "erp",
+            "kind": "system",
+            "status": "unresolved"
+          }
+        ],
+        "unmappedPolicy": "block_reconstruction"
+      },
+      "reference": "Spin new cost 400 makes spin operating cash -255 from zero opening cash; separation blocked_funding overrides the diligence-gap status.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked_funding"
+        },
+        {
+          "path": "columns.standaloneForecast.0.operatingCashMinor",
+          "expected": "-255"
+        }
+      ],
+      "observed": {
+        "model": "GF-M26",
+        "modelVersion": "carve-out-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "unmappedLedgerIds": [],
+        "unresolvedDependencyIds": [
+          "erp"
+        ],
+        "unresolvedDiligenceCount": 1,
+        "computationStatus": "blocked_funding",
+        "ledgerResidualMinor": "0",
+        "columns": {
+          "reportedHistory": {
+            "revenueMinor": "400",
+            "directCostMinor": "200",
+            "directContributionMinor": "200"
+          },
+          "allocatedHistory": {
+            "allocatedSharedCostMinor": "40",
+            "allocatedContributionMinor": "160"
+          },
+          "standaloneForecast": [
+            {
+              "endExclusive": "2027-01-01",
+              "operatingCashMinor": "-255",
+              "closingCashMinor": "-255",
+              "transitionFeeMinor": "20"
+            }
+          ]
+        },
+        "separation": {
+          "model": "GF-M25",
+          "modelVersion": "spin-off-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "historicalAllocations": [
+            {
+              "id": "it",
+              "basis": "revenue",
+              "parentAllocatedMinor": "60",
+              "spinAllocatedMinor": "40"
+            }
+          ],
+          "historicalResidualMinor": "0",
+          "periods": [
+            {
+              "endExclusive": "2027-01-01",
+              "parentOperatingCashMinor": "245",
+              "spinOperatingCashMinor": "-255",
+              "unseparatedOperatingCashMinor": "400",
+              "documentedSeparationAdjustmentMinor": "-410",
+              "combinedResidualMinor": "0",
+              "parentStrandedCostMinor": "10",
+              "transitionFeeMinor": "20",
+              "parentClosingCashMinor": "245",
+              "spinClosingCashMinor": "-255",
+              "parentFundingGapMinor": "0",
+              "spinFundingGapMinor": "255"
+            }
+          ],
+          "forecastStatus": "explicit_standalone_assumptions_not_historical_allocations",
+          "computationStatus": "blocked_funding"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "unmapped-line-blocks",
+      "input": {
+        "separation": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "historicalPeriodStart": "2025-01-01",
+          "historicalPeriodEndExclusive": "2026-01-01",
+          "history": {
+            "parentRevenueMinor": "600",
+            "spinRevenueMinor": "400",
+            "parentDirectCostMinor": "300",
+            "spinDirectCostMinor": "200",
+            "reportedRevenueMinor": "1000",
+            "reportedCostMinor": "600"
+          },
+          "pools": [
+            {
+              "id": "it",
+              "costMinor": "100",
+              "basis": "revenue",
+              "parentDriver": "600",
+              "spinDriver": "400"
+            }
+          ],
+          "parentOpeningCashMinor": "0",
+          "spinOpeningCashMinor": "0",
+          "transitionStartDate": "2026-01-01",
+          "transitionEndExclusive": "2027-01-01",
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "parentRevenueMinor": "600",
+              "spinRevenueMinor": "400",
+              "parentDirectCostMinor": "300",
+              "spinDirectCostMinor": "200",
+              "poolOutcomes": [
+                {
+                  "poolId": "it",
+                  "unseparatedCostMinor": "100",
+                  "parentCostMinor": "70",
+                  "spinCostMinor": "20",
+                  "eliminatedMinor": "10",
+                  "parentStrandedSubsetMinor": "10"
+                }
+              ],
+              "spinNewCostMinor": "30",
+              "parentOneTimeCostMinor": "5",
+              "spinOneTimeCostMinor": "15",
+              "fullPeriodTransitionFeeMinor": "20"
+            }
+          ]
+        },
+        "ledgerLines": [
+          {
+            "id": "pr",
+            "kind": "revenue",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "600"
+          },
+          {
+            "id": "sr",
+            "kind": "revenue",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "400"
+          },
+          {
+            "id": "pc",
+            "kind": "cost",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "300"
+          },
+          {
+            "id": "sc",
+            "kind": "cost",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "200"
+          },
+          {
+            "id": "it",
+            "kind": "cost",
+            "perimeter": "shared",
+            "poolId": "it",
+            "amountMinor": "100"
+          },
+          {
+            "id": "unknown",
+            "kind": "cost",
+            "perimeter": "unmapped",
+            "poolId": null,
+            "amountMinor": "5"
+          }
+        ],
+        "dependencies": [
+          {
+            "id": "erp",
+            "kind": "system",
+            "status": "unresolved"
+          }
+        ],
+        "unmappedPolicy": "block_reconstruction"
+      },
+      "reference": "An unmapped 5 cost line blocks reconstruction; diligence count = 1 unmapped + 1 unresolved = 2; no columns.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked_unmapped_ledger"
+        },
+        {
+          "path": "unresolvedDiligenceCount",
+          "expected": 2
+        },
+        {
+          "path": "columns",
+          "expected": null
+        }
+      ],
+      "observed": {
+        "model": "GF-M26",
+        "modelVersion": "carve-out-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "unmappedLedgerIds": [
+          "unknown"
+        ],
+        "unresolvedDependencyIds": [
+          "erp"
+        ],
+        "unresolvedDiligenceCount": 2,
+        "computationStatus": "blocked_unmapped_ledger",
+        "columns": null,
+        "separation": null
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "missing-spin-cost-line",
+      "input": {
+        "separation": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "historicalPeriodStart": "2025-01-01",
+          "historicalPeriodEndExclusive": "2026-01-01",
+          "history": {
+            "parentRevenueMinor": "600",
+            "spinRevenueMinor": "400",
+            "parentDirectCostMinor": "300",
+            "spinDirectCostMinor": "200",
+            "reportedRevenueMinor": "1000",
+            "reportedCostMinor": "600"
+          },
+          "pools": [
+            {
+              "id": "it",
+              "costMinor": "100",
+              "basis": "revenue",
+              "parentDriver": "600",
+              "spinDriver": "400"
+            }
+          ],
+          "parentOpeningCashMinor": "0",
+          "spinOpeningCashMinor": "0",
+          "transitionStartDate": "2026-01-01",
+          "transitionEndExclusive": "2027-01-01",
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "parentRevenueMinor": "600",
+              "spinRevenueMinor": "400",
+              "parentDirectCostMinor": "300",
+              "spinDirectCostMinor": "200",
+              "poolOutcomes": [
+                {
+                  "poolId": "it",
+                  "unseparatedCostMinor": "100",
+                  "parentCostMinor": "70",
+                  "spinCostMinor": "20",
+                  "eliminatedMinor": "10",
+                  "parentStrandedSubsetMinor": "10"
+                }
+              ],
+              "spinNewCostMinor": "30",
+              "parentOneTimeCostMinor": "5",
+              "spinOneTimeCostMinor": "15",
+              "fullPeriodTransitionFeeMinor": "20"
+            }
+          ]
+        },
+        "ledgerLines": [
+          {
+            "id": "pr",
+            "kind": "revenue",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "600"
+          },
+          {
+            "id": "sr",
+            "kind": "revenue",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "400"
+          },
+          {
+            "id": "pc",
+            "kind": "cost",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "300"
+          },
+          {
+            "id": "it",
+            "kind": "cost",
+            "perimeter": "shared",
+            "poolId": "it",
+            "amountMinor": "100"
+          }
+        ],
+        "dependencies": [
+          {
+            "id": "erp",
+            "kind": "system",
+            "status": "unresolved"
+          }
+        ],
+        "unmappedPolicy": "block_reconstruction"
+      },
+      "reference": "Dropping the spin cost line leaves spin ledger cost 0 against reported spin direct cost 200.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "LEDGER_PERIMETER_RECONCILIATION"
+        },
+        {
+          "path": "field",
+          "expected": "history"
+        }
+      ],
+      "observed": {
+        "errorCode": "LEDGER_PERIMETER_RECONCILIATION",
+        "field": "history"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "shared-pool-mismatch",
+      "input": {
+        "separation": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "historicalPeriodStart": "2025-01-01",
+          "historicalPeriodEndExclusive": "2026-01-01",
+          "history": {
+            "parentRevenueMinor": "600",
+            "spinRevenueMinor": "400",
+            "parentDirectCostMinor": "300",
+            "spinDirectCostMinor": "200",
+            "reportedRevenueMinor": "1000",
+            "reportedCostMinor": "600"
+          },
+          "pools": [
+            {
+              "id": "it",
+              "costMinor": "100",
+              "basis": "revenue",
+              "parentDriver": "600",
+              "spinDriver": "400"
+            }
+          ],
+          "parentOpeningCashMinor": "0",
+          "spinOpeningCashMinor": "0",
+          "transitionStartDate": "2026-01-01",
+          "transitionEndExclusive": "2027-01-01",
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "parentRevenueMinor": "600",
+              "spinRevenueMinor": "400",
+              "parentDirectCostMinor": "300",
+              "spinDirectCostMinor": "200",
+              "poolOutcomes": [
+                {
+                  "poolId": "it",
+                  "unseparatedCostMinor": "100",
+                  "parentCostMinor": "70",
+                  "spinCostMinor": "20",
+                  "eliminatedMinor": "10",
+                  "parentStrandedSubsetMinor": "10"
+                }
+              ],
+              "spinNewCostMinor": "30",
+              "parentOneTimeCostMinor": "5",
+              "spinOneTimeCostMinor": "15",
+              "fullPeriodTransitionFeeMinor": "20"
+            }
+          ]
+        },
+        "ledgerLines": [
+          {
+            "id": "pr",
+            "kind": "revenue",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "600"
+          },
+          {
+            "id": "sr",
+            "kind": "revenue",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "400"
+          },
+          {
+            "id": "pc",
+            "kind": "cost",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "300"
+          },
+          {
+            "id": "sc",
+            "kind": "cost",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "200"
+          },
+          {
+            "id": "it",
+            "kind": "cost",
+            "perimeter": "shared",
+            "poolId": "it",
+            "amountMinor": "90"
+          }
+        ],
+        "dependencies": [
+          {
+            "id": "erp",
+            "kind": "system",
+            "status": "unresolved"
+          }
+        ],
+        "unmappedPolicy": "block_reconstruction"
+      },
+      "reference": "Shared ledger 90 does not equal the declared IT pool 100.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "LEDGER_POOL_RECONCILIATION"
+        },
+        {
+          "path": "field",
+          "expected": "pools"
+        }
+      ],
+      "observed": {
+        "errorCode": "LEDGER_POOL_RECONCILIATION",
+        "field": "pools"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

@@ -1,0 +1,458 @@
+{
+  "model": "GF-M18",
+  "scope": "synthetic illustrative taxonomy/framework; hand-computed; no expert annotation or certification",
+  "cases": [
+    {
+      "id": "double-materiality-missing-evidence-flags-sensitivity",
+      "input": {
+        "requestedAssurance": "none",
+        "taxonomy": {
+          "id": "illustrative-esg-taxonomy",
+          "version": "2026.1",
+          "topics": [
+            {
+              "id": "climate",
+              "industries": [
+                "*"
+              ]
+            },
+            {
+              "id": "water",
+              "industries": [
+                "utilities",
+                "mining"
+              ]
+            },
+            {
+              "id": "labour",
+              "industries": [
+                "*"
+              ]
+            },
+            {
+              "id": "biodiversity",
+              "industries": [
+                "mining"
+              ]
+            },
+            {
+              "id": "governance",
+              "industries": [
+                "*"
+              ]
+            }
+          ],
+          "metrics": [
+            {
+              "id": "scope1",
+              "topic": "climate",
+              "canonicalUnit": "tCO2e"
+            },
+            {
+              "id": "water_withdrawal",
+              "topic": "water",
+              "canonicalUnit": "megalitre"
+            }
+          ]
+        },
+        "framework": {
+          "id": "illustrative-double-materiality",
+          "version": "1.0",
+          "scaleMax": 5,
+          "materialityThreshold": 3,
+          "combination": "either_axis",
+          "weights": {
+            "financial": "0.5",
+            "impact": "0.5"
+          },
+          "sensitivityDelta": "0.25"
+        },
+        "boundary": {
+          "entityId": "utility-co",
+          "industry": "utilities",
+          "periodStart": "2026-01-01",
+          "periodEnd": "2026-12-31"
+        },
+        "unitConversions": [
+          {
+            "from": "ktCO2e",
+            "to": "tCO2e",
+            "factor": "1000"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "e1",
+            "topic": "climate",
+            "axis": "financial",
+            "kind": "statement",
+            "sourceId": "annual-report",
+            "date": "2026-03-01",
+            "metric": null,
+            "value": null,
+            "unit": null,
+            "claimDirection": null
+          },
+          {
+            "id": "e2",
+            "topic": "climate",
+            "axis": "impact",
+            "kind": "measurement",
+            "sourceId": "annual-report",
+            "date": "2026-03-31",
+            "metric": "scope1",
+            "value": "1200",
+            "unit": "tCO2e",
+            "claimDirection": null
+          },
+          {
+            "id": "e3",
+            "topic": "climate",
+            "axis": "impact",
+            "kind": "measurement",
+            "sourceId": "annual-report",
+            "date": "2026-12-31",
+            "metric": "scope1",
+            "value": "1.5",
+            "unit": "ktCO2e",
+            "claimDirection": null
+          },
+          {
+            "id": "e4",
+            "topic": "climate",
+            "axis": "impact",
+            "kind": "claim",
+            "sourceId": "press-release",
+            "date": "2026-06-01",
+            "metric": "scope1",
+            "value": null,
+            "unit": null,
+            "claimDirection": "decrease"
+          },
+          {
+            "id": "e5",
+            "topic": "climate",
+            "axis": "impact",
+            "kind": "measurement",
+            "sourceId": "cdp-response",
+            "date": "2026-12-31",
+            "metric": "scope1",
+            "value": "1.25",
+            "unit": "ktCO2e",
+            "claimDirection": null
+          },
+          {
+            "id": "e6",
+            "topic": "water",
+            "axis": "impact",
+            "kind": "measurement",
+            "sourceId": "annual-report",
+            "date": "2026-06-30",
+            "metric": "water_withdrawal",
+            "value": "30",
+            "unit": "m3",
+            "claimDirection": null
+          },
+          {
+            "id": "e7",
+            "topic": "water",
+            "axis": "financial",
+            "kind": "statement",
+            "sourceId": "annual-report",
+            "date": "2026-05-01",
+            "metric": null,
+            "value": null,
+            "unit": null,
+            "claimDirection": null
+          },
+          {
+            "id": "e8",
+            "topic": "biodiversity",
+            "axis": "financial",
+            "kind": "statement",
+            "sourceId": "annual-report",
+            "date": "2026-05-01",
+            "metric": null,
+            "value": null,
+            "unit": null,
+            "claimDirection": null
+          },
+          {
+            "id": "e9",
+            "topic": "labour",
+            "axis": "impact",
+            "kind": "statement",
+            "sourceId": "annual-report",
+            "date": "2025-12-01",
+            "metric": null,
+            "value": null,
+            "unit": null,
+            "claimDirection": null
+          },
+          {
+            "id": "e10",
+            "topic": "governance",
+            "axis": "financial",
+            "kind": "statement",
+            "sourceId": "annual-report",
+            "date": "2026-04-01",
+            "metric": null,
+            "value": null,
+            "unit": null,
+            "claimDirection": null
+          },
+          {
+            "id": "e11",
+            "topic": "governance",
+            "axis": "impact",
+            "kind": "statement",
+            "sourceId": "annual-report",
+            "date": "2026-04-01",
+            "metric": null,
+            "value": null,
+            "unit": null,
+            "claimDirection": null
+          }
+        ],
+        "assessments": [
+          {
+            "topic": "climate",
+            "axis": "financial",
+            "reviewer": "ana",
+            "score": 4,
+            "evidenceIds": [
+              "e1"
+            ]
+          },
+          {
+            "topic": "climate",
+            "axis": "financial",
+            "reviewer": "ben",
+            "score": 4,
+            "evidenceIds": [
+              "e1"
+            ]
+          },
+          {
+            "topic": "climate",
+            "axis": "impact",
+            "reviewer": "ana",
+            "score": 5,
+            "evidenceIds": [
+              "e2"
+            ]
+          },
+          {
+            "topic": "climate",
+            "axis": "impact",
+            "reviewer": "ben",
+            "score": 3,
+            "evidenceIds": [
+              "e2",
+              "e3"
+            ]
+          },
+          {
+            "topic": "water",
+            "axis": "financial",
+            "reviewer": "ana",
+            "score": 2,
+            "evidenceIds": [
+              "e7"
+            ]
+          },
+          {
+            "topic": "water",
+            "axis": "financial",
+            "reviewer": "ben",
+            "score": 1,
+            "evidenceIds": [
+              "e7"
+            ]
+          },
+          {
+            "topic": "governance",
+            "axis": "financial",
+            "reviewer": "ana",
+            "score": 2,
+            "evidenceIds": [
+              "e10"
+            ]
+          },
+          {
+            "topic": "governance",
+            "axis": "impact",
+            "reviewer": "ana",
+            "score": 5,
+            "evidenceIds": [
+              "e11"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "applicableTopics": [
+          "climate",
+          "governance",
+          "labour",
+          "water"
+        ],
+        "topics": [
+          {
+            "topic": "climate",
+            "financial": {
+              "score": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "material": true
+            },
+            "impact": {
+              "score": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "material": true
+            },
+            "determination": "material"
+          },
+          {
+            "topic": "governance",
+            "financial": {
+              "material": false
+            },
+            "impact": {
+              "material": true
+            },
+            "determination": "material"
+          },
+          {
+            "topic": "labour",
+            "financial": {
+              "status": "insufficient_evidence"
+            },
+            "impact": {
+              "status": "insufficient_evidence"
+            },
+            "material": null,
+            "determination": "undetermined"
+          },
+          {
+            "topic": "water",
+            "financial": {
+              "score": {
+                "numerator": "3",
+                "denominator": "2"
+              },
+              "material": false
+            },
+            "impact": {
+              "status": "insufficient_evidence"
+            },
+            "determination": "undetermined"
+          }
+        ],
+        "sourceCoverage": {
+          "financial": {
+            "numerator": "3",
+            "denominator": "4"
+          },
+          "impact": {
+            "numerator": "1",
+            "denominator": "2"
+          }
+        },
+        "interReviewerAgreement": [
+          {
+            "reviewers": [
+              "ana",
+              "ben"
+            ],
+            "items": 3,
+            "exactAgreement": {
+              "numerator": "1",
+              "denominator": "3"
+            },
+            "cohenKappa": {
+              "numerator": "1",
+              "denominator": "4"
+            }
+          }
+        ],
+        "flags": [
+          {
+            "kind": "conflicting_measurements",
+            "metric": "scope1",
+            "evidenceIds": [
+              "e3",
+              "e5"
+            ]
+          },
+          {
+            "kind": "claim_measurement_inconsistency",
+            "claimed": "decrease",
+            "measured": "increase",
+            "evidenceIds": [
+              "e4",
+              "e2",
+              "e3",
+              "e5"
+            ]
+          }
+        ],
+        "unitErrors": [
+          {
+            "evidenceId": "e6",
+            "unit": "m3",
+            "canonicalUnit": "megalitre"
+          }
+        ],
+        "excludedEvidence": [
+          {
+            "evidenceId": "e6",
+            "reason": "unit_inconsistent"
+          },
+          {
+            "evidenceId": "e8",
+            "reason": "topic_not_applicable_to_industry"
+          },
+          {
+            "evidenceId": "e9",
+            "reason": "outside_reporting_boundary"
+          }
+        ],
+        "compositeScore": {
+          "ranks": {
+            "climate": 1,
+            "governance": 2
+          },
+          "excludedTopics": [
+            "labour",
+            "water"
+          ],
+          "sensitivity": [
+            {
+              "financialWeight": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "rankChanges": {
+                "climate": 1,
+                "governance": -1
+              },
+              "maxAbsoluteRankShift": 1
+            },
+            {
+              "financialWeight": {
+                "numerator": "3",
+                "denominator": "4"
+              },
+              "rankChanges": {},
+              "maxAbsoluteRankShift": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

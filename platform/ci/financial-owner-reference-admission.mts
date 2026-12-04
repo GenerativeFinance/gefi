@@ -5,7 +5,7 @@ import { DOMAIN_VERSION, bytesDigest, canonical, digest, type Admission } from "
 import type { EvidenceRepository, ExperimentPlan } from "../packages/schemas/src/domain/evidence.ts";
 import { buildManifest, type ManifestRepository, type RunManifest } from "../packages/schemas/src/domain/manifests.ts";
 import {
-  NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId, numericalUnits, requireMatchingNumericalUnits,
+  NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId, numericalUnits, requireMatchingNumericalUnits, type NumericalContextPath,
 } from "../packages/schemas/src/domain/numerical-evidence.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 import plans from "./financial-owner-reference-plans.json";
@@ -24,6 +24,9 @@ type Profile = {
 } & Pick<Parameters<typeof validateQuoteReference>[0], "archived_differences_sha256" | "replay_runtime">
   & Partial<ReturnType<typeof validateQuoteReference>>;
 
+// Where a frozen study input carries its money context; every result reports it at its root.
+const FROZEN_INPUT_UNIT_PATHS = new Set<string | null>(["", "/market", "/quoteArtifact", "/transaction", "/performance", "/operating", "/allocation", "/separation"]);
+
 function validateFrozenStudyUnits(plan: Plan, profile: Profile) {
   const binding = plan.unitBinding;
   if (!binding) return;
@@ -32,12 +35,11 @@ function validateFrozenStudyUnits(plan: Plan, profile: Profile) {
   // peg-relative basis points or tagged dimensions, or (GF-M23/24) carry their money context inside
   // a nested debt schedule rather than at a declared numerical context path.
   if (profile.archived_observations_sha256 !== plan.archivedObservationsSha256 || profile.experiment_id !== experimentId
-      || (inputPath !== null && inputPath !== "" && inputPath !== "/market" && inputPath !== "/quoteArtifact"
-        && inputPath !== "/transaction") || resultPath !== "") {
+      || (inputPath !== null && !FROZEN_INPUT_UNIT_PATHS.has(inputPath)) || resultPath !== "") {
     throw new Error("owner_reference_model_binding_mismatch");
   }
   for (const { id, input, observed } of profile.observations) {
-    const inputUnits = inputPath === null ? null : numericalUnits(input, inputPath);
+    const inputUnits = inputPath === null ? null : numericalUnits(input, inputPath as NumericalContextPath);
     if (!observed || typeof observed !== "object" || Array.isArray(observed)) throw new Error("owner_reference_model_binding_mismatch");
     const unitless = Object.entries(unitlessOutcomes).find(([caseId]) => caseId === id)?.[1];
     if (unitless) {

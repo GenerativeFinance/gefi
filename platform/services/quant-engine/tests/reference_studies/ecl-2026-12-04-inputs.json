@@ -1,0 +1,1024 @@
+{
+  "profile": "ecl-2026-12-04",
+  "module": "ecl",
+  "entry": "ecl",
+  "cases": [
+    {
+      "id": "reference-ifrs9-stages-bridge",
+      "input": {
+        "requestedAssurance": "none",
+        "framework": "ifrs9",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "periodsPerYear": 1,
+        "policy": {
+          "stageAssignment": "lifetime_pd_ratio_rule",
+          "sicrLifetimePdRatio": "2",
+          "dpdBackstop": 30
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "weight": "0.6"
+          },
+          {
+            "id": "down",
+            "weight": "0.4"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "loan-a",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.04",
+            "daysPastDue": 0,
+            "creditImpaired": false
+          },
+          {
+            "id": "loan-b",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.03",
+            "daysPastDue": 0,
+            "creditImpaired": false
+          },
+          {
+            "id": "loan-c",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.04",
+            "daysPastDue": 0,
+            "creditImpaired": true
+          }
+        ],
+        "priorAllowances": [
+          {
+            "id": "loan-a",
+            "allowanceMinor": "12000",
+            "stage": 1
+          },
+          {
+            "id": "loan-b",
+            "allowanceMinor": "13000",
+            "stage": 1
+          },
+          {
+            "id": "loan-d",
+            "allowanceMinor": "5000",
+            "stage": 1
+          }
+        ]
+      },
+      "reference": "Annual grid, EIR 10% -> DF1=10/11, DF2=100/121; weights 0.6/0.4. Weighted lifetime PD = 0.6*(0.02+0.03)+0.4*(0.05+0.06)=0.074. loan-a: 0.074/0.04=1.85<2, dpd 0 -> stage 1, 12-month = period-1 defaults only: (0.6*0.02*0.4+0.4*0.05*0.5)*1000000/1.1=14800/1.1=148000/11 -> 13455. loan-b: 0.074/0.03=2.47>=2 -> stage 2 lifetime: 148000/11 + (0.6*0.03*0.4+0.4*0.06*0.5)*500000/1.21 = 1628000/121+960000/121=2588000/121 -> 21388. loan-c credit-impaired -> stage 3 LGD1*EAD1 = 0.6*400000+0.4*500000=440000. Total posted 13455+21388+440000=474843; exact 4216000/121+440000 so residual 34843-4216000/121=3/121. Bridge: a stage 1->1 remeasurement 1455; b 1->2 transfer 21388-13000=8388; c new 440000; d derecognised -5000; 30000+444843=474843, residual 0.",
+      "checks": [
+        {
+          "path": "exposures.0.stage",
+          "expected": 1
+        },
+        {
+          "path": "exposures.0.weightedEcl",
+          "expected": {
+            "numerator": "148000",
+            "denominator": "11"
+          }
+        },
+        {
+          "path": "exposures.1.stage",
+          "expected": 2
+        },
+        {
+          "path": "exposures.1.allowanceMinor",
+          "expected": "21388"
+        },
+        {
+          "path": "exposures.2.allowanceMinor",
+          "expected": "440000"
+        },
+        {
+          "path": "allowanceMinor",
+          "expected": "474843"
+        },
+        {
+          "path": "postingRoundingResidual",
+          "expected": {
+            "numerator": "3",
+            "denominator": "121"
+          }
+        },
+        {
+          "path": "bridge.movements.transfer_stage_1_to_2",
+          "expected": "8388"
+        },
+        {
+          "path": "bridge.movements.derecognised",
+          "expected": "-5000"
+        },
+        {
+          "path": "bridge.residualMinor",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "dpd-backstop-transfer",
+      "input": {
+        "requestedAssurance": "none",
+        "framework": "ifrs9",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "periodsPerYear": 1,
+        "policy": {
+          "stageAssignment": "lifetime_pd_ratio_rule",
+          "sicrLifetimePdRatio": "2",
+          "dpdBackstop": 30
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "weight": "0.6"
+          },
+          {
+            "id": "down",
+            "weight": "0.4"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "loan-a",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.04",
+            "daysPastDue": 31,
+            "creditImpaired": false
+          },
+          {
+            "id": "loan-b",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.03",
+            "daysPastDue": 0,
+            "creditImpaired": false
+          },
+          {
+            "id": "loan-c",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.04",
+            "daysPastDue": 0,
+            "creditImpaired": true
+          }
+        ],
+        "priorAllowances": [
+          {
+            "id": "loan-a",
+            "allowanceMinor": "12000",
+            "stage": 1
+          },
+          {
+            "id": "loan-b",
+            "allowanceMinor": "13000",
+            "stage": 1
+          },
+          {
+            "id": "loan-d",
+            "allowanceMinor": "5000",
+            "stage": 1
+          }
+        ]
+      },
+      "reference": "loan-a 31 days past due (more than 30, >= backstop 30) while PD ratio 1.85<2: stage 2 by backstop only; its curves equal loan-b so lifetime ECL 2588000/121 -> 21388. Stage 1->2 transfers (21388-12000)+(21388-13000)=17776.",
+      "checks": [
+        {
+          "path": "exposures.0.stage",
+          "expected": 2
+        },
+        {
+          "path": "exposures.0.stageReasons",
+          "expected": [
+            "days_past_due_backstop"
+          ]
+        },
+        {
+          "path": "bridge.movements.transfer_stage_1_to_2",
+          "expected": "17776"
+        }
+      ]
+    },
+    {
+      "id": "downturn-weight-zero",
+      "input": {
+        "requestedAssurance": "none",
+        "framework": "ifrs9",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "periodsPerYear": 1,
+        "policy": {
+          "stageAssignment": "lifetime_pd_ratio_rule",
+          "sicrLifetimePdRatio": "2",
+          "dpdBackstop": 30
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "weight": "1"
+          },
+          {
+            "id": "down",
+            "weight": "0"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "loan-a",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.04",
+            "daysPastDue": 0,
+            "creditImpaired": false
+          },
+          {
+            "id": "loan-b",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.03",
+            "daysPastDue": 0,
+            "creditImpaired": false
+          },
+          {
+            "id": "loan-c",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.04",
+            "daysPastDue": 0,
+            "creditImpaired": true
+          }
+        ],
+        "priorAllowances": [
+          {
+            "id": "loan-a",
+            "allowanceMinor": "12000",
+            "stage": 1
+          },
+          {
+            "id": "loan-b",
+            "allowanceMinor": "13000",
+            "stage": 1
+          },
+          {
+            "id": "loan-d",
+            "allowanceMinor": "5000",
+            "stage": 1
+          }
+        ]
+      },
+      "reference": "Base weight 1: lifetime PD 0.05; loan-b 0.05/0.03=5/3<2 -> stage 1. a and b each 0.02*0.4*1000000/1.1=80000/11 -> 7273; loan-c base LGD1*EAD1=400000. Total 7273+7273+400000=414546.",
+      "checks": [
+        {
+          "path": "allowanceMinor",
+          "expected": "414546"
+        },
+        {
+          "path": "exposures.1.stage",
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "cecl-straight-line-reversion",
+      "input": {
+        "requestedAssurance": "none",
+        "framework": "cecl",
+        "currency": "USD",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "periodsPerYear": 1,
+        "policy": {
+          "forecastPeriods": 1,
+          "reversionPeriods": 2,
+          "reversion": "straight_line",
+          "historicalLossRate": "0.01",
+          "discounting": "undiscounted"
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "weight": "1"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "loan-a",
+            "eadMinor": [
+              "1000000",
+              "750000",
+              "500000",
+              "250000"
+            ],
+            "eirPpm": 50000,
+            "marginalPd": {
+              "base": [
+                "0.04",
+                "0.04",
+                "0.04",
+                "0.04"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.5",
+                "0.5",
+                "0.5",
+                "0.5"
+              ]
+            }
+          }
+        ],
+        "priorAllowances": [
+          {
+            "id": "loan-a",
+            "allowanceMinor": "40000",
+            "stage": null
+          }
+        ]
+      },
+      "reference": "CECL undiscounted, forecast 1 period at PD*LGD=0.04*0.5=0.02, straight-line over 2 periods to 0.01 in equal thirds (0.02-0.01/3, 0.02-0.02/3), then 0.01. Loss 1000000*0.02+750000*0.05/3+500000*0.04/3+250000*0.01 = 20000+12500+20000/3+2500 = 125000/3 -> 41667; remeasurement vs opening 40000 = 1667.",
+      "checks": [
+        {
+          "path": "allowanceMinor",
+          "expected": "41667"
+        },
+        {
+          "path": "exposures.0.weightedEcl",
+          "expected": {
+            "numerator": "125000",
+            "denominator": "3"
+          }
+        },
+        {
+          "path": "bridge.movements.remeasurement",
+          "expected": "1667"
+        }
+      ]
+    },
+    {
+      "id": "cecl-immediate-reversion",
+      "input": {
+        "requestedAssurance": "none",
+        "framework": "cecl",
+        "currency": "USD",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "periodsPerYear": 1,
+        "policy": {
+          "forecastPeriods": 1,
+          "reversionPeriods": 0,
+          "reversion": "immediate",
+          "historicalLossRate": "0.01",
+          "discounting": "undiscounted"
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "weight": "1"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "loan-a",
+            "eadMinor": [
+              "1000000",
+              "750000",
+              "500000",
+              "250000"
+            ],
+            "eirPpm": 50000,
+            "marginalPd": {
+              "base": [
+                "0.04",
+                "0.04",
+                "0.04",
+                "0.04"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.5",
+                "0.5",
+                "0.5",
+                "0.5"
+              ]
+            }
+          }
+        ],
+        "priorAllowances": [
+          {
+            "id": "loan-a",
+            "allowanceMinor": "40000",
+            "stage": null
+          }
+        ]
+      },
+      "reference": "Immediate reversion after one forecast period: 1000000*0.02 + (750000+500000+250000)*0.01 = 20000+15000 = 35000.",
+      "checks": [
+        {
+          "path": "allowanceMinor",
+          "expected": "35000"
+        }
+      ]
+    },
+    {
+      "id": "framework-crossover-rejected",
+      "input": {
+        "requestedAssurance": "none",
+        "framework": "ifrs9",
+        "currency": "USD",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "periodsPerYear": 1,
+        "policy": {
+          "forecastPeriods": 1,
+          "reversionPeriods": 2,
+          "reversion": "straight_line",
+          "historicalLossRate": "0.01",
+          "discounting": "undiscounted"
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "weight": "1"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "loan-a",
+            "eadMinor": [
+              "1000000",
+              "750000",
+              "500000",
+              "250000"
+            ],
+            "eirPpm": 50000,
+            "marginalPd": {
+              "base": [
+                "0.04",
+                "0.04",
+                "0.04",
+                "0.04"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.5",
+                "0.5",
+                "0.5",
+                "0.5"
+              ]
+            }
+          }
+        ],
+        "priorAllowances": [
+          {
+            "id": "loan-a",
+            "allowanceMinor": "40000",
+            "stage": null
+          }
+        ]
+      },
+      "reference": "A CECL policy (forecast/reversion fields) under framework ifrs9 is a crossover: policy field set mismatch.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INPUT_FIELDS"
+        },
+        {
+          "path": "field",
+          "expected": "policy"
+        }
+      ]
+    },
+    {
+      "id": "scenario-weights-not-one",
+      "input": {
+        "requestedAssurance": "none",
+        "framework": "ifrs9",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "periodsPerYear": 1,
+        "policy": {
+          "stageAssignment": "lifetime_pd_ratio_rule",
+          "sicrLifetimePdRatio": "2",
+          "dpdBackstop": 30
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "weight": "0.6"
+          },
+          {
+            "id": "down",
+            "weight": "0.5"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "loan-a",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.04",
+            "daysPastDue": 0,
+            "creditImpaired": false
+          },
+          {
+            "id": "loan-b",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.03",
+            "daysPastDue": 0,
+            "creditImpaired": false
+          },
+          {
+            "id": "loan-c",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.04",
+            "daysPastDue": 0,
+            "creditImpaired": true
+          }
+        ],
+        "priorAllowances": [
+          {
+            "id": "loan-a",
+            "allowanceMinor": "12000",
+            "stage": 1
+          },
+          {
+            "id": "loan-b",
+            "allowanceMinor": "13000",
+            "stage": 1
+          },
+          {
+            "id": "loan-d",
+            "allowanceMinor": "5000",
+            "stage": 1
+          }
+        ]
+      },
+      "reference": "Weights 0.6+0.5=1.1 != 1 exactly.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "SCENARIO_WEIGHTS_SUM"
+        },
+        {
+          "path": "field",
+          "expected": "scenarios"
+        }
+      ]
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "requestedAssurance": "proof_required",
+        "framework": "ifrs9",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "periodsPerYear": 1,
+        "policy": {
+          "stageAssignment": "lifetime_pd_ratio_rule",
+          "sicrLifetimePdRatio": "2",
+          "dpdBackstop": 30
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "weight": "0.6"
+          },
+          {
+            "id": "down",
+            "weight": "0.4"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "loan-a",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.04",
+            "daysPastDue": 0,
+            "creditImpaired": false
+          },
+          {
+            "id": "loan-b",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.03",
+            "daysPastDue": 0,
+            "creditImpaired": false
+          },
+          {
+            "id": "loan-c",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.04",
+            "daysPastDue": 0,
+            "creditImpaired": true
+          }
+        ],
+        "priorAllowances": [
+          {
+            "id": "loan-a",
+            "allowanceMinor": "12000",
+            "stage": 1
+          },
+          {
+            "id": "loan-b",
+            "allowanceMinor": "13000",
+            "stage": 1
+          },
+          {
+            "id": "loan-d",
+            "allowanceMinor": "5000",
+            "stage": 1
+          }
+        ]
+      },
+      "reference": "Complete-workload proof is unsupported (handoff: proof_required -> blocked/UNSUPPORTED_CAPABILITY).",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ]
+    }
+  ]
+}

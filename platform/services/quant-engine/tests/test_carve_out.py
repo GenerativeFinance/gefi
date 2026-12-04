@@ -3,6 +3,7 @@ from pathlib import Path
 from gefi_quant.carve_out import carve_out
 from gefi_quant.cash import NumericalError
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("carve-out-fixtures.json").read_text())[
     "cases"
@@ -45,3 +46,6 @@ class CarveTests(unittest.TestCase):
             after["columns"]["standaloneForecast"][0]["operatingCashMinor"], "135"
         )
         self.assertEqual(after["unresolvedDiligenceCount"], 0)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('carve-out-2026-12-04')), 7)

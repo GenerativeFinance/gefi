@@ -1,0 +1,313 @@
+{
+  "profile": "growth-equity-2026-12-04",
+  "module": "growth_equity",
+  "entry": "growth_equity",
+  "cases": [
+    {
+      "id": "reference-primary-and-secondary",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "10",
+        "secondaryUnits": "10",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "1100",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "reference": "Pre 100 common; investor buys 10 primary + 10 secondary at 10 minor. Issuer cash 50+100-0=150; seller gets 10*10=100; post-round 100+10=110 units; investor owns 20/110=2/11; remaining-common dilution 10/110=1/11. Exit 1100: primary 1x non-participating claim 100 vs as-converted 10/110*1100=100 is a tie, so preference is kept (preference-on-tie); residual 1000 over 100 common units gives secondary 100. Investor 100+100=200 on 200 invested: MOIC 1.",
+      "checks": [
+        {
+          "path": "issuerClosingCashMinor",
+          "expected": "150"
+        },
+        {
+          "path": "secondarySellerProceedsMinor",
+          "expected": "100"
+        },
+        {
+          "path": "postRoundUnits",
+          "expected": "110"
+        },
+        {
+          "path": "investorAsConvertedOwnership",
+          "expected": {
+            "numerator": "2",
+            "denominator": "11"
+          }
+        },
+        {
+          "path": "remainingCommonDilutionFraction",
+          "expected": {
+            "numerator": "1",
+            "denominator": "11"
+          }
+        },
+        {
+          "path": "investorExitProceedsMinor",
+          "expected": "200"
+        },
+        {
+          "path": "investorMoic",
+          "expected": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "exitWaterfall.classes.0.election",
+          "expected": "preference"
+        }
+      ]
+    },
+    {
+      "id": "exit-above-conversion-point",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "10",
+        "secondaryUnits": "10",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "2200",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "reference": "Exit 2200: as-converted 10/110*2200=200 > 100 preference, so primary converts; 2200/110=20 per unit, investor 20 units -> 400 on 200 invested; exactly 365 days ACT/365F, so IRR = 400/200 - 1 = 1.",
+      "checks": [
+        {
+          "path": "investorExitProceedsMinor",
+          "expected": "400"
+        },
+        {
+          "path": "exitWaterfall.classes.0.election",
+          "expected": "converted_common"
+        },
+        {
+          "path": "investorIrr.annualRate",
+          "expected": 1.0,
+          "absoluteTolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "preference-protects-low-exit",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "10",
+        "secondaryUnits": "10",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "550",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "reference": "Exit 550: as-converted 50 < preference 100, so primary takes 100; residual 450 over 100 common units: secondary 45, remaining common 90 units -> 405. Investor 145/200 = 29/40.",
+      "checks": [
+        {
+          "path": "investorExitProceedsMinor",
+          "expected": "145"
+        },
+        {
+          "path": "investorMoic",
+          "expected": {
+            "numerator": "29",
+            "denominator": "40"
+          }
+        },
+        {
+          "path": "exitWaterfall.classes.2.payoutMinor",
+          "expected": "405"
+        }
+      ]
+    },
+    {
+      "id": "investor-fees-dilute-return",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "10",
+        "secondaryUnits": "10",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "50",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "1100",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "reference": "Investor fee 50 raises total investment to 100+100+50=250 with exit proceeds still 200: MOIC 4/5, IRR over exactly one ACT/365F year = 0.8-1 = -0.2; funding identity 250-100-100-50 = 0.",
+      "checks": [
+        {
+          "path": "investorMoic",
+          "expected": {
+            "numerator": "4",
+            "denominator": "5"
+          }
+        },
+        {
+          "path": "fundingResidualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "investorIrr.annualRate",
+          "expected": -0.2,
+          "absoluteTolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "issuer-fees-exceed-cash",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "10",
+        "secondaryUnits": "10",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "151",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "1100",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "reference": "Issuer fees 151 exceed opening 50 + primary 100 = 150 by 1: funding gap 1, closing cash -1, status blocked and no exit proceeds are reported.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked_issuer_funding"
+        },
+        {
+          "path": "issuerFundingGapMinor",
+          "expected": "1"
+        },
+        {
+          "path": "issuerClosingCashMinor",
+          "expected": "-1"
+        },
+        {
+          "path": "investorExitProceedsMinor",
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "secondary-exceeds-common",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "10",
+        "secondaryUnits": "100",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "1100",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "reference": "Secondary must be strictly fewer than the 100 pre-round common units.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "GROWTH_SHARE_DOMAIN"
+        },
+        {
+          "path": "field",
+          "expected": "units"
+        }
+      ]
+    },
+    {
+      "id": "exit-not-after-entry",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2026-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "10",
+        "secondaryUnits": "10",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "1100",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "reference": "Exit date must be strictly after the entry date.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "GROWTH_PERIOD_BASIS"
+        },
+        {
+          "path": "field",
+          "expected": "capitalizationBasis"
+        }
+      ]
+    }
+  ]
+}

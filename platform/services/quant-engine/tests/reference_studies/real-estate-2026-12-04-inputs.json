@@ -1,0 +1,853 @@
+{
+  "profile": "real-estate-2026-12-04",
+  "module": "real_estate",
+  "entry": "underwrite_acquisition",
+  "cases": [
+    {
+      "id": "reference-levered-two-year-hold",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "acquisitionDate": "2026-01-01",
+        "purchasePriceMinor": "1000",
+        "acquisitionCostsMinor": "0",
+        "initialCapexMinor": "0",
+        "equityContributionMinor": "400",
+        "reserveCashMinor": "0",
+        "noiDefinition": "rent_plus_other_income_minus_property_opex_excludes_debt_capex_income_tax",
+        "financingPolicy": "new_acquisition_no_assumed_debt",
+        "distributionPolicy": "all_excess_after_reserve_no_covenant_test",
+        "expenseOccupancyPolicy": "fixed_opex_fixed_concessions_linear_rent",
+        "facilities": [
+          {
+            "id": "loan",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "600",
+            "openingPrincipalMinor": "0",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "up_to_commitment",
+            "prepayAllowed": true,
+            "maturityDate": "2030-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/365F",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "rentRoll": [
+              {
+                "id": "unit",
+                "annualRentMinor": "200",
+                "occupancyPpm": 1000000,
+                "concessionsMinor": "0"
+              }
+            ],
+            "otherIncomeMinor": "0",
+            "propertyOperatingExpensesMinor": "100",
+            "capexMinor": "0",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "600",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          },
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2028-01-01",
+            "rentRoll": [
+              {
+                "id": "unit",
+                "annualRentMinor": "200",
+                "occupancyPpm": 1000000,
+                "concessionsMinor": "0"
+              }
+            ],
+            "otherIncomeMinor": "0",
+            "propertyOperatingExpensesMinor": "100",
+            "capexMinor": "0",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ],
+        "exitNextYearNoiMinor": "100",
+        "exitCapRatePpm": 100000,
+        "sellingCostPpm": 0,
+        "exitFixedCostMinor": "0",
+        "exitCapScenariosPpm": [
+          100000,
+          125000
+        ]
+      },
+      "reference": "Price 1000, equity 400, 600 drawn at close on a 10% ACT/365F interest-only loan (365-day years). Each year rent 200 at 100% occupancy, opex 100 -> NOI 100; interest 600*0.1=60 = debt service; DSCR 100/60=5/3; break-even occupancy (opex+service-other+concessions)/GPR=(100+60)/200=4/5; cash-on-cash (NOI-capex-service-fees)/equity=40/400=1/10; entry cap 100/1000=1/10. Cash -600+100+600-60=40 distributed each year. Exit 2028-01-01: 100/0.10=1000 gross, no costs, less 600 payoff -> 400 to equity; at a 12.5% cap 100/0.125=800 -> 200. Investor flows -400, 40, 440 and property flows -1000, 100, 1100 both solve to exactly 10%. Funded: no acquisition, operating or exit gap.",
+      "checks": [
+        {
+          "path": "periods.0.noiMinor",
+          "expected": "100"
+        },
+        {
+          "path": "periods.0.dscr",
+          "expected": {
+            "status": "finite",
+            "numerator": "5",
+            "denominator": "3"
+          }
+        },
+        {
+          "path": "periods.0.noiDebtServiceBreakEvenOccupancy",
+          "expected": {
+            "status": "finite",
+            "numerator": "4",
+            "denominator": "5"
+          }
+        },
+        {
+          "path": "periods.0.cashOnCash",
+          "expected": {
+            "status": "finite",
+            "numerator": "1",
+            "denominator": "10"
+          }
+        },
+        {
+          "path": "periods.1.investorDistributionMinor",
+          "expected": "40"
+        },
+        {
+          "path": "entryCapRate",
+          "expected": {
+            "numerator": "1",
+            "denominator": "10"
+          }
+        },
+        {
+          "path": "exit.equityExitAfterPayoffRequirementMinor",
+          "expected": "400"
+        },
+        {
+          "path": "exitSensitivities.1.equityExitAfterPayoffRequirementMinor",
+          "expected": "200"
+        },
+        {
+          "path": "computationStatus",
+          "expected": "funded_scenario"
+        },
+        {
+          "path": "investorIrr.annualRate",
+          "expected": 0.1,
+          "absoluteTolerance": 1e-09
+        },
+        {
+          "path": "propertyIrr.annualRate",
+          "expected": 0.1,
+          "absoluteTolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "year-one-vacancy",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "acquisitionDate": "2026-01-01",
+        "purchasePriceMinor": "1000",
+        "acquisitionCostsMinor": "0",
+        "initialCapexMinor": "0",
+        "equityContributionMinor": "400",
+        "reserveCashMinor": "0",
+        "noiDefinition": "rent_plus_other_income_minus_property_opex_excludes_debt_capex_income_tax",
+        "financingPolicy": "new_acquisition_no_assumed_debt",
+        "distributionPolicy": "all_excess_after_reserve_no_covenant_test",
+        "expenseOccupancyPolicy": "fixed_opex_fixed_concessions_linear_rent",
+        "facilities": [
+          {
+            "id": "loan",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "600",
+            "openingPrincipalMinor": "0",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "up_to_commitment",
+            "prepayAllowed": true,
+            "maturityDate": "2030-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/365F",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "rentRoll": [
+              {
+                "id": "unit",
+                "annualRentMinor": "200",
+                "occupancyPpm": 900000,
+                "concessionsMinor": "0"
+              }
+            ],
+            "otherIncomeMinor": "0",
+            "propertyOperatingExpensesMinor": "100",
+            "capexMinor": "0",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "600",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          },
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2028-01-01",
+            "rentRoll": [
+              {
+                "id": "unit",
+                "annualRentMinor": "200",
+                "occupancyPpm": 1000000,
+                "concessionsMinor": "0"
+              }
+            ],
+            "otherIncomeMinor": "0",
+            "propertyOperatingExpensesMinor": "100",
+            "capexMinor": "0",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ],
+        "exitNextYearNoiMinor": "100",
+        "exitCapRatePpm": 100000,
+        "sellingCostPpm": 0,
+        "exitFixedCostMinor": "0",
+        "exitCapScenariosPpm": [
+          100000,
+          125000
+        ]
+      },
+      "reference": "Year-1 occupancy 90%: occupied rent 200*0.9=180, NOI 80; cash -600+80+600-60=20 distributed; DSCR 80/60=4/3; entry cap 80/1000=2/25.",
+      "checks": [
+        {
+          "path": "periods.0.investorDistributionMinor",
+          "expected": "20"
+        },
+        {
+          "path": "periods.0.dscr",
+          "expected": {
+            "status": "finite",
+            "numerator": "4",
+            "denominator": "3"
+          }
+        },
+        {
+          "path": "entryCapRate",
+          "expected": {
+            "numerator": "2",
+            "denominator": "25"
+          }
+        }
+      ]
+    },
+    {
+      "id": "selling-cost-two-percent",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "acquisitionDate": "2026-01-01",
+        "purchasePriceMinor": "1000",
+        "acquisitionCostsMinor": "0",
+        "initialCapexMinor": "0",
+        "equityContributionMinor": "400",
+        "reserveCashMinor": "0",
+        "noiDefinition": "rent_plus_other_income_minus_property_opex_excludes_debt_capex_income_tax",
+        "financingPolicy": "new_acquisition_no_assumed_debt",
+        "distributionPolicy": "all_excess_after_reserve_no_covenant_test",
+        "expenseOccupancyPolicy": "fixed_opex_fixed_concessions_linear_rent",
+        "facilities": [
+          {
+            "id": "loan",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "600",
+            "openingPrincipalMinor": "0",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "up_to_commitment",
+            "prepayAllowed": true,
+            "maturityDate": "2030-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/365F",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "rentRoll": [
+              {
+                "id": "unit",
+                "annualRentMinor": "200",
+                "occupancyPpm": 1000000,
+                "concessionsMinor": "0"
+              }
+            ],
+            "otherIncomeMinor": "0",
+            "propertyOperatingExpensesMinor": "100",
+            "capexMinor": "0",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "600",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          },
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2028-01-01",
+            "rentRoll": [
+              {
+                "id": "unit",
+                "annualRentMinor": "200",
+                "occupancyPpm": 1000000,
+                "concessionsMinor": "0"
+              }
+            ],
+            "otherIncomeMinor": "0",
+            "propertyOperatingExpensesMinor": "100",
+            "capexMinor": "0",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ],
+        "exitNextYearNoiMinor": "100",
+        "exitCapRatePpm": 100000,
+        "sellingCostPpm": 20000,
+        "exitFixedCostMinor": "0",
+        "exitCapScenariosPpm": [
+          100000,
+          125000
+        ]
+      },
+      "reference": "Selling cost 2% of the 1000 gross sale = 20 -> net 980, equity 380 after the 600 payoff. Investor flows -400, 40, 420: 21x^2+2x-20=0 with x=1/(1+r) -> x=(-2+sqrt(1684))/42, r=0.0759142264...",
+      "checks": [
+        {
+          "path": "exit.netSaleMinor",
+          "expected": "980"
+        },
+        {
+          "path": "investorIrr.annualRate",
+          "expected": 0.07591422643415946,
+          "absoluteTolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "equity-shortfall-blocks-path",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "acquisitionDate": "2026-01-01",
+        "purchasePriceMinor": "1000",
+        "acquisitionCostsMinor": "0",
+        "initialCapexMinor": "0",
+        "equityContributionMinor": "300",
+        "reserveCashMinor": "0",
+        "noiDefinition": "rent_plus_other_income_minus_property_opex_excludes_debt_capex_income_tax",
+        "financingPolicy": "new_acquisition_no_assumed_debt",
+        "distributionPolicy": "all_excess_after_reserve_no_covenant_test",
+        "expenseOccupancyPolicy": "fixed_opex_fixed_concessions_linear_rent",
+        "facilities": [
+          {
+            "id": "loan",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "600",
+            "openingPrincipalMinor": "0",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "up_to_commitment",
+            "prepayAllowed": true,
+            "maturityDate": "2030-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/365F",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "rentRoll": [
+              {
+                "id": "unit",
+                "annualRentMinor": "200",
+                "occupancyPpm": 1000000,
+                "concessionsMinor": "0"
+              }
+            ],
+            "otherIncomeMinor": "0",
+            "propertyOperatingExpensesMinor": "100",
+            "capexMinor": "0",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "600",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          },
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2028-01-01",
+            "rentRoll": [
+              {
+                "id": "unit",
+                "annualRentMinor": "200",
+                "occupancyPpm": 1000000,
+                "concessionsMinor": "0"
+              }
+            ],
+            "otherIncomeMinor": "0",
+            "propertyOperatingExpensesMinor": "100",
+            "capexMinor": "0",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ],
+        "exitNextYearNoiMinor": "100",
+        "exitCapRatePpm": 100000,
+        "sellingCostPpm": 0,
+        "exitFixedCostMinor": "0",
+        "exitCapScenariosPpm": [
+          100000,
+          125000
+        ]
+      },
+      "reference": "Equity 300 + debt 600 < price 1000: acquisition gap 100. Year-1 cash 300-1000+100+600=0 cannot pay the 60 interest, a missed mandatory payment before the final period -> path stops (blocked_default_terms_required); debt and arrears before exit 600+60=660.",
+      "checks": [
+        {
+          "path": "acquisitionFundingGapMinor",
+          "expected": "100"
+        },
+        {
+          "path": "computationStatus",
+          "expected": "blocked_default_terms_required"
+        },
+        {
+          "path": "outstandingDebtAndArrearsBeforeExitMinor",
+          "expected": "660"
+        }
+      ]
+    },
+    {
+      "id": "exit-below-payoff",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "acquisitionDate": "2026-01-01",
+        "purchasePriceMinor": "1000",
+        "acquisitionCostsMinor": "0",
+        "initialCapexMinor": "0",
+        "equityContributionMinor": "400",
+        "reserveCashMinor": "0",
+        "noiDefinition": "rent_plus_other_income_minus_property_opex_excludes_debt_capex_income_tax",
+        "financingPolicy": "new_acquisition_no_assumed_debt",
+        "distributionPolicy": "all_excess_after_reserve_no_covenant_test",
+        "expenseOccupancyPolicy": "fixed_opex_fixed_concessions_linear_rent",
+        "facilities": [
+          {
+            "id": "loan",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "600",
+            "openingPrincipalMinor": "0",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "up_to_commitment",
+            "prepayAllowed": true,
+            "maturityDate": "2030-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/365F",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "rentRoll": [
+              {
+                "id": "unit",
+                "annualRentMinor": "200",
+                "occupancyPpm": 1000000,
+                "concessionsMinor": "0"
+              }
+            ],
+            "otherIncomeMinor": "0",
+            "propertyOperatingExpensesMinor": "100",
+            "capexMinor": "0",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "600",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          },
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2028-01-01",
+            "rentRoll": [
+              {
+                "id": "unit",
+                "annualRentMinor": "200",
+                "occupancyPpm": 1000000,
+                "concessionsMinor": "0"
+              }
+            ],
+            "otherIncomeMinor": "0",
+            "propertyOperatingExpensesMinor": "100",
+            "capexMinor": "0",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ],
+        "exitNextYearNoiMinor": "20",
+        "exitCapRatePpm": 100000,
+        "sellingCostPpm": 0,
+        "exitFixedCostMinor": "0",
+        "exitCapScenariosPpm": [
+          100000,
+          125000
+        ]
+      },
+      "reference": "Exit NOI 20 at a 10% cap -> 200 gross; 0 cash + 200 - 600 payoff = -400 -> exit funding gap 400; no investor return is reported for an unfunded scenario.",
+      "checks": [
+        {
+          "path": "exit.exitFundingGapMinor",
+          "expected": "400"
+        },
+        {
+          "path": "investorIrr.status",
+          "expected": "unavailable"
+        }
+      ]
+    },
+    {
+      "id": "noi-after-interest-policy",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "acquisitionDate": "2026-01-01",
+        "purchasePriceMinor": "1000",
+        "acquisitionCostsMinor": "0",
+        "initialCapexMinor": "0",
+        "equityContributionMinor": "400",
+        "reserveCashMinor": "0",
+        "noiDefinition": "noi_after_interest",
+        "financingPolicy": "new_acquisition_no_assumed_debt",
+        "distributionPolicy": "all_excess_after_reserve_no_covenant_test",
+        "expenseOccupancyPolicy": "fixed_opex_fixed_concessions_linear_rent",
+        "facilities": [
+          {
+            "id": "loan",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "600",
+            "openingPrincipalMinor": "0",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "up_to_commitment",
+            "prepayAllowed": true,
+            "maturityDate": "2030-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/365F",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "rentRoll": [
+              {
+                "id": "unit",
+                "annualRentMinor": "200",
+                "occupancyPpm": 1000000,
+                "concessionsMinor": "0"
+              }
+            ],
+            "otherIncomeMinor": "0",
+            "propertyOperatingExpensesMinor": "100",
+            "capexMinor": "0",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "600",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          },
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2028-01-01",
+            "rentRoll": [
+              {
+                "id": "unit",
+                "annualRentMinor": "200",
+                "occupancyPpm": 1000000,
+                "concessionsMinor": "0"
+              }
+            ],
+            "otherIncomeMinor": "0",
+            "propertyOperatingExpensesMinor": "100",
+            "capexMinor": "0",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ],
+        "exitNextYearNoiMinor": "100",
+        "exitCapRatePpm": 100000,
+        "sellingCostPpm": 0,
+        "exitFixedCostMinor": "0",
+        "exitCapScenariosPpm": [
+          100000,
+          125000
+        ]
+      },
+      "reference": "Only NOI excluding debt service, capex and income tax is declared.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "UNRESOLVED_UNDERWRITING_POLICY"
+        },
+        {
+          "path": "field",
+          "expected": "policy"
+        }
+      ]
+    },
+    {
+      "id": "non-prepayable-loan-at-exit",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "acquisitionDate": "2026-01-01",
+        "purchasePriceMinor": "1000",
+        "acquisitionCostsMinor": "0",
+        "initialCapexMinor": "0",
+        "equityContributionMinor": "400",
+        "reserveCashMinor": "0",
+        "noiDefinition": "rent_plus_other_income_minus_property_opex_excludes_debt_capex_income_tax",
+        "financingPolicy": "new_acquisition_no_assumed_debt",
+        "distributionPolicy": "all_excess_after_reserve_no_covenant_test",
+        "expenseOccupancyPolicy": "fixed_opex_fixed_concessions_linear_rent",
+        "facilities": [
+          {
+            "id": "loan",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "600",
+            "openingPrincipalMinor": "0",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "up_to_commitment",
+            "prepayAllowed": false,
+            "maturityDate": "2030-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/365F",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "rentRoll": [
+              {
+                "id": "unit",
+                "annualRentMinor": "200",
+                "occupancyPpm": 1000000,
+                "concessionsMinor": "0"
+              }
+            ],
+            "otherIncomeMinor": "0",
+            "propertyOperatingExpensesMinor": "100",
+            "capexMinor": "0",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "600",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          },
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2028-01-01",
+            "rentRoll": [
+              {
+                "id": "unit",
+                "annualRentMinor": "200",
+                "occupancyPpm": 1000000,
+                "concessionsMinor": "0"
+              }
+            ],
+            "otherIncomeMinor": "0",
+            "propertyOperatingExpensesMinor": "100",
+            "capexMinor": "0",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ],
+        "exitNextYearNoiMinor": "100",
+        "exitCapRatePpm": 100000,
+        "sellingCostPpm": 0,
+        "exitFixedCostMinor": "0",
+        "exitCapScenariosPpm": [
+          100000,
+          125000
+        ]
+      },
+      "reference": "The loan matures 2030-01-01, after the 2028-01-01 exit, and forbids prepayment: payoff terms are missing.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "EXIT_PAYOFF_TERMS_REQUIRED"
+        },
+        {
+          "path": "field",
+          "expected": "loan"
+        }
+      ]
+    }
+  ]
+}

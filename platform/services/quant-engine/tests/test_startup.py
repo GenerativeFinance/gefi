@@ -6,6 +6,7 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.startup import startup_model
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("startup-fixtures.json").read_text())[
     "cases"
@@ -72,6 +73,10 @@ class StartupTests(unittest.TestCase):
             mutate(config)
             with self.assertRaises(NumericalError):
                 startup_model(config)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('startup-2026-12-04')), 6)
+
 
 
 if __name__ == "__main__":
