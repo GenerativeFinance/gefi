@@ -154,6 +154,8 @@ Definition `model-merger-model`; catalogue `planned`, experiment `not_run`.
 | `merger_forecast.merger_forecast` | `merger-forecast-1.0.0` | `merger-forecast-2026-12-04` | 7 / 24 | `/transaction` | `c7959f784903` / `abf7566747dd` |
 | `merger_accrual.merger_accrual_forecast` | `merger-accrual-1.0.0` | `merger-accrual-2026-12-04` | 7 / 22 | model identity | `90b67c4fcf8d` / `b36a60b8bc3a` |
 
+Notes: `merger-accrual-2026-12-04`: the borrowing-contract blocked outcome reports no root currency, so the study binds model identity.
+
 Owner tests: [`test_merger.py`](../../services/quant-engine/tests/test_merger.py), [`test_merger_accrual.py`](../../services/quant-engine/tests/test_merger_accrual.py), [`test_merger_forecast.py`](../../services/quant-engine/tests/test_merger_forecast.py).
 Specification: [MERGER](../../services/quant-engine/MERGER-HANDOFF.md), [MERGER-ACCRUAL](../../services/quant-engine/MERGER-ACCRUAL-HANDOFF.md), [MERGER-FORECAST](../../services/quant-engine/MERGER-FORECAST-HANDOFF.md).
 
@@ -166,6 +168,8 @@ Definition `model-accretion-dilution`; catalogue `planned`, experiment `not_run`
 | `accretion_dilution.accretion_dilution` | `accretion-dilution-1.0.0` | `accretion-dilution-2026-12-04` (Session 02) | 8 / 33 | `/transaction` | `ab40f2902a1c` / `9f43dd57f1bc` |
 | `accretion_forecast.accretion_dilution_forecast` | `accretion-forecast-1.0.0` | `accretion-forecast-2026-12-04` | 7 / 22 | `/forecast/transaction` | `444d803ea1c0` / `8102e8a0c15a` |
 | `accretion_dated.accretion_dilution_dated_forecast` | `accretion-dated-shares-1.0.0` | `accretion-dated-2026-12-04` | 6 / 23 | `/forecast/transaction` | `0b093bcbfb6b` / `0b8e343cd48b` |
+| `accretion_forecast.accretion_dilution_sensitivity` | `accretion-sensitivity-1.0.0` | `accretion-sensitivity-2026-12-04` | 6 / 25 | `/baseForecast/transaction` | `198f6315b306` / `311224cdef8b` |
+| `accretion_dated.accretion_dilution_dated_sensitivity` | `accretion-dated-sensitivity-1.0.0` | `accretion-dated-sensitivity-2026-12-04` | 6 / 24 | `/sensitivity/baseForecast/transaction` | `32068a060be5` / `061954e5e73c` |
 
 Owner tests: [`test_accretion_dated.py`](../../services/quant-engine/tests/test_accretion_dated.py), [`test_accretion_dilution.py`](../../services/quant-engine/tests/test_accretion_dilution.py), [`test_accretion_forecast.py`](../../services/quant-engine/tests/test_accretion_forecast.py), [`test_partial_period_oracle.py`](../../services/quant-engine/tests/test_partial_period_oracle.py), [`test_transaction_oracle.py`](../../services/quant-engine/tests/test_transaction_oracle.py).
 Specification: [ACCRETION-DILUTION](../../services/quant-engine/ACCRETION-DILUTION-HANDOFF.md), [ACCRETION-FORECAST](../../services/quant-engine/ACCRETION-FORECAST-HANDOFF.md), [PARTIAL-PERIOD-REFERENCE](../../services/quant-engine/PARTIAL-PERIOD-REFERENCE-HANDOFF.md).
@@ -356,6 +360,9 @@ Definition `model-working-capital-forecaster`; catalogue `planned`, experiment `
 | Producer | Version | Study | Cases / checks | Money context | Inputs / receipt sha256 |
 |---|---|---|---|---|---|
 | `working_capital.working_capital_period` | `working-capital-1.0.0` | `working-capital-2026-12-04` | 6 / 23 | `/` | `a6d5bca7f463` / `9cff26d8131f` |
+| `working_capital.forecast_working_capital` | `working-capital-1.0.0` | `working-capital-forecast-2026-12-04` | 6 / 24 | model identity | `6a2c0bd7d8b2` / `42b92d415338` |
+
+Notes: `working-capital-forecast-2026-12-04`: the forecast reports currency and minor digits per period, not at its root, so the study binds model identity.
 
 Owner tests: [`test_working_capital.py`](../../services/quant-engine/tests/test_working_capital.py).
 Specification: [SESSION03-EXTENDED-QUEUE](../../services/quant-engine/SESSION03-EXTENDED-QUEUE-HANDOFF.md).
