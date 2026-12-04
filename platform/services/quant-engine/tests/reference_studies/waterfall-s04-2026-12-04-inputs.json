@@ -1,0 +1,407 @@
+{
+  "profile": "waterfall-s04-2026-12-04",
+  "module": "waterfall",
+  "entry": "distribute_waterfall",
+  "cases": [
+    {
+      "id": "nonparticipating-below-conversion",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "150",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "classes.0.payoutMinor",
+          "expected": "50"
+        },
+        {
+          "path": "classes.1.payoutMinor",
+          "expected": "100"
+        },
+        {
+          "path": "classes.1.election",
+          "expected": "preference"
+        }
+      ],
+      "reference": "Pref 1x of 100 paid first; common takes 150-100=50; as-converted 150/2=75 < 100 so keep preference."
+    },
+    {
+      "id": "conversion-tie-keeps-preference",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "200",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "classes.1.election",
+          "expected": "preference"
+        },
+        {
+          "path": "classes.1.payoutExactMinor",
+          "expected": {
+            "numerator": "100",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "classes.0.payoutExactMinor",
+          "expected": {
+            "numerator": "100",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "At 200 converting pays 200/2=100, equal to the 100 preference; the declared tie rule keeps the preference."
+    },
+    {
+      "id": "non-integer-threshold-converted",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "243",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "70",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "classes.1.election",
+          "expected": "converted_common"
+        },
+        {
+          "path": "classes.1.payoutExactMinor",
+          "expected": {
+            "numerator": "1701",
+            "denominator": "17"
+          }
+        },
+        {
+          "path": "classes.0.payoutExactMinor",
+          "expected": {
+            "numerator": "2430",
+            "denominator": "17"
+          }
+        },
+        {
+          "path": "classes.0.payoutMinor",
+          "expected": "143"
+        },
+        {
+          "path": "classes.1.payoutMinor",
+          "expected": "100"
+        }
+      ],
+      "reference": "243*70/170=1701/17=100.06>100 so convert; common 2430/17=142.94; floors 142+100, the spare unit goes to the larger remainder (common)."
+    },
+    {
+      "id": "participating-cap-3x",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "700",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": 3000000,
+            "conversionRight": "never"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "classes.1.payoutMinor",
+          "expected": "300"
+        },
+        {
+          "path": "classes.0.payoutMinor",
+          "expected": "400"
+        },
+        {
+          "path": "classes.1.participationCapMinor",
+          "expected": "300"
+        }
+      ],
+      "reference": "Pref 100 plus half of 600 would be 400 > cap 3x100=300; capped at 300, common gets 700-300=400."
+    },
+    {
+      "id": "equal-rank-insufficient",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "200",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "a",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "never"
+          },
+          {
+            "id": "b",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "300",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "never"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "classes.0.payoutExactMinor",
+          "expected": {
+            "numerator": "50",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "classes.1.payoutExactMinor",
+          "expected": {
+            "numerator": "150",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "classes.2.payoutMinor",
+          "expected": "0"
+        }
+      ],
+      "reference": "Equal-rank claims 100 and 300 exceed 200; split by claim 1:3 gives 50 and 150; common receives nothing."
+    },
+    {
+      "id": "junior-and-common-short",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "150",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "senior",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          },
+          {
+            "id": "junior",
+            "kind": "non_participating",
+            "seniority": 1,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "classes.2.payoutMinor",
+          "expected": "100"
+        },
+        {
+          "path": "classes.1.payoutMinor",
+          "expected": "50"
+        },
+        {
+          "path": "classes.0.payoutMinor",
+          "expected": "0"
+        }
+      ],
+      "reference": "Senior claim 100 paid in full, junior receives the remaining 50 of its 100, common is excluded with 0."
+    },
+    {
+      "id": "invalid-nonparticipating-cap",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "100",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": 2000000,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "UNRESOLVED_PREFERENCE_CLAUSE"
+        },
+        {
+          "path": "field",
+          "expected": "preferred"
+        }
+      ],
+      "reference": "A participation cap on a nonparticipating class is an unresolved clause and must block."
+    },
+    {
+      "id": "invalid-no-common-residual",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "100",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "preferred",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "COMMON_RESIDUAL_CLASS_REQUIRED"
+        }
+      ],
+      "reference": "Without a common residual class the remainder above preferences has no declared recipient."
+    }
+  ]
+}

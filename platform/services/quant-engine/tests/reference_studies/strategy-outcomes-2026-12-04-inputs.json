@@ -1,0 +1,1366 @@
+{
+  "profile": "strategy-outcomes-2026-12-04",
+  "module": "strategy_outcomes",
+  "entry": "strategy_outcomes",
+  "cases": [
+    {
+      "id": "covariance_2x2_single_period",
+      "input": {
+        "periods": [
+          {
+            "periodId": "p1",
+            "construction": {
+              "decisionDate": "2026-01-02",
+              "signalPolicy": {
+                "horizonDays": 20,
+                "maxSignalAgeDays": 5
+              },
+              "signals": [
+                {
+                  "assetId": "X",
+                  "score": "0.4",
+                  "asOf": "2026-01-02",
+                  "horizonDays": 20
+                },
+                {
+                  "assetId": "Y",
+                  "score": "-0.2",
+                  "asOf": "2026-01-02",
+                  "horizonDays": 20
+                }
+              ],
+              "portfolio": {
+                "currency": "USD",
+                "navMinor": "1000000",
+                "positions": [
+                  {
+                    "assetId": "X",
+                    "priceMinor": "1000",
+                    "lotSize": 1,
+                    "currentShares": "0"
+                  },
+                  {
+                    "assetId": "Y",
+                    "priceMinor": "2000",
+                    "lotSize": 1,
+                    "currentShares": "0"
+                  }
+                ]
+              },
+              "riskModel": {
+                "modelId": "synthetic-vol",
+                "version": "v1",
+                "annualisedVol": {
+                  "X": "0.2",
+                  "Y": "0.1"
+                }
+              },
+              "targetGross": "1",
+              "constraints": {
+                "lower": {
+                  "X": "-1",
+                  "Y": "-1"
+                },
+                "upper": {
+                  "X": "1",
+                  "Y": "1"
+                },
+                "maxGross": "1",
+                "minNet": "-0.1",
+                "maxNet": "0.1"
+              },
+              "costModel": {
+                "modelId": "synthetic-cost",
+                "version": "v1",
+                "proportionalRate": "0.001",
+                "impactCoefficient": "0.01",
+                "advShares": {
+                  "X": "2000",
+                  "Y": "1000"
+                }
+              },
+              "objective": {
+                "alphaScale": "0.1",
+                "riskAversion": "2"
+              },
+              "requestedAssurance": "none"
+            },
+            "covarianceModel": {
+              "modelId": "synthetic-cov",
+              "version": "v1",
+              "asOf": "2026-01-02",
+              "assetIds": [
+                "X",
+                "Y"
+              ],
+              "covariance": [
+                [
+                  "0.04",
+                  "0.01"
+                ],
+                [
+                  "0.01",
+                  "0.01"
+                ]
+              ]
+            },
+            "realised": {
+              "startDate": "2026-01-05",
+              "endDate": "2026-03-31",
+              "returns": {
+                "X": "0.1",
+                "Y": "0.05"
+              }
+            },
+            "periodYearFraction": "0.25"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "periods.0.objectiveRisk.covarianceRiskTerm",
+          "expected": {
+            "numerator": "3",
+            "denominator": "200"
+          }
+        },
+        {
+          "path": "periods.0.objectiveRisk.differenceCovarianceMinusSlice1",
+          "expected": {
+            "numerator": "-1",
+            "denominator": "100"
+          }
+        },
+        {
+          "path": "periods.0.prediction.predictedVol",
+          "expected": 0.04330127018922193,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "periods.0.outcome.grossReturn",
+          "expected": {
+            "numerator": "1",
+            "denominator": "40"
+          }
+        },
+        {
+          "path": "periods.0.outcome.netReturn",
+          "expected": {
+            "numerator": "19",
+            "denominator": "1000"
+          }
+        }
+      ],
+      "reference": "w .5/-.5, S=[[.04,.01],[.01,.01]]: w'Sw=.01+.0025-.005=.0075, x2=.015 vs diagonal .025; vol sqrt(.0075*.25); gross (50000-25000)/1e6, net -.006 cost."
+    },
+    {
+      "id": "two_period_continuity",
+      "input": {
+        "periods": [
+          {
+            "periodId": "p1",
+            "construction": {
+              "decisionDate": "2026-01-02",
+              "signalPolicy": {
+                "horizonDays": 20,
+                "maxSignalAgeDays": 5
+              },
+              "signals": [
+                {
+                  "assetId": "X",
+                  "score": "0.4",
+                  "asOf": "2026-01-02",
+                  "horizonDays": 20
+                },
+                {
+                  "assetId": "Y",
+                  "score": "-0.2",
+                  "asOf": "2026-01-02",
+                  "horizonDays": 20
+                }
+              ],
+              "portfolio": {
+                "currency": "USD",
+                "navMinor": "1000000",
+                "positions": [
+                  {
+                    "assetId": "X",
+                    "priceMinor": "1000",
+                    "lotSize": 1,
+                    "currentShares": "0"
+                  },
+                  {
+                    "assetId": "Y",
+                    "priceMinor": "2000",
+                    "lotSize": 1,
+                    "currentShares": "0"
+                  }
+                ]
+              },
+              "riskModel": {
+                "modelId": "synthetic-vol",
+                "version": "v1",
+                "annualisedVol": {
+                  "X": "0.2",
+                  "Y": "0.1"
+                }
+              },
+              "targetGross": "1",
+              "constraints": {
+                "lower": {
+                  "X": "-1",
+                  "Y": "-1"
+                },
+                "upper": {
+                  "X": "1",
+                  "Y": "1"
+                },
+                "maxGross": "1",
+                "minNet": "-0.1",
+                "maxNet": "0.1"
+              },
+              "costModel": {
+                "modelId": "synthetic-cost",
+                "version": "v1",
+                "proportionalRate": "0.001",
+                "impactCoefficient": "0.01",
+                "advShares": {
+                  "X": "2000",
+                  "Y": "1000"
+                }
+              },
+              "objective": {
+                "alphaScale": "0.1",
+                "riskAversion": "2"
+              },
+              "requestedAssurance": "none"
+            },
+            "covarianceModel": {
+              "modelId": "synthetic-cov",
+              "version": "v1",
+              "asOf": "2026-01-02",
+              "assetIds": [
+                "X",
+                "Y"
+              ],
+              "covariance": [
+                [
+                  "0.04",
+                  "0.01"
+                ],
+                [
+                  "0.01",
+                  "0.01"
+                ]
+              ]
+            },
+            "realised": {
+              "startDate": "2026-01-05",
+              "endDate": "2026-03-31",
+              "returns": {
+                "X": "0.1",
+                "Y": "0.05"
+              }
+            },
+            "periodYearFraction": "0.25"
+          },
+          {
+            "periodId": "p2",
+            "construction": {
+              "decisionDate": "2026-04-01",
+              "signalPolicy": {
+                "horizonDays": 20,
+                "maxSignalAgeDays": 5
+              },
+              "signals": [
+                {
+                  "assetId": "X",
+                  "score": "0.4",
+                  "asOf": "2026-04-01",
+                  "horizonDays": 20
+                },
+                {
+                  "assetId": "Y",
+                  "score": "-0.2",
+                  "asOf": "2026-04-01",
+                  "horizonDays": 20
+                }
+              ],
+              "portfolio": {
+                "currency": "USD",
+                "navMinor": "1019000",
+                "positions": [
+                  {
+                    "assetId": "X",
+                    "priceMinor": "1100",
+                    "lotSize": 1,
+                    "currentShares": "500"
+                  },
+                  {
+                    "assetId": "Y",
+                    "priceMinor": "2100",
+                    "lotSize": 1,
+                    "currentShares": "-250"
+                  }
+                ]
+              },
+              "riskModel": {
+                "modelId": "synthetic-vol",
+                "version": "v1",
+                "annualisedVol": {
+                  "X": "0.2",
+                  "Y": "0.1"
+                }
+              },
+              "targetGross": "1",
+              "constraints": {
+                "lower": {
+                  "X": "-1",
+                  "Y": "-1"
+                },
+                "upper": {
+                  "X": "1",
+                  "Y": "1"
+                },
+                "maxGross": "1",
+                "minNet": "-0.1",
+                "maxNet": "0.1"
+              },
+              "costModel": {
+                "modelId": "synthetic-cost",
+                "version": "v1",
+                "proportionalRate": "0.001",
+                "impactCoefficient": "0.01",
+                "advShares": {
+                  "X": "148",
+                  "Y": "32"
+                }
+              },
+              "objective": {
+                "alphaScale": "0.1",
+                "riskAversion": "2"
+              },
+              "requestedAssurance": "none"
+            },
+            "covarianceModel": {
+              "modelId": "synthetic-cov",
+              "version": "v1",
+              "asOf": "2026-04-01",
+              "assetIds": [
+                "X",
+                "Y"
+              ],
+              "covariance": [
+                [
+                  "0.04",
+                  "0.01"
+                ],
+                [
+                  "0.01",
+                  "0.01"
+                ]
+              ]
+            },
+            "realised": {
+              "startDate": "2026-04-02",
+              "endDate": "2026-06-30",
+              "returns": {
+                "X": "-0.05",
+                "Y": "0.02"
+              }
+            },
+            "periodYearFraction": "0.25"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "periods.1.holdingsContinuity",
+          "expected": "matches_previous_targets"
+        },
+        {
+          "path": "periods.1.outcome.costMinor",
+          "expected": {
+            "numerator": "345",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "periods.1.outcome.grossReturn",
+          "expected": {
+            "numerator": "-35629",
+            "denominator": "1019000"
+          }
+        },
+        {
+          "path": "periods.1.navContinuity.declaredMinusCarriedMinor",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "P2 holds 500/-250; targets 463/-242; trades -37,+8 at |q|/adv=1/4: 244.2+100.8; gross (509300*-.05-508200*.02)/1019000; carried NAV 1e6*1.019."
+    },
+    {
+      "id": "infeasible_period_counted",
+      "input": {
+        "periods": [
+          {
+            "periodId": "p1",
+            "construction": {
+              "decisionDate": "2026-01-02",
+              "signalPolicy": {
+                "horizonDays": 20,
+                "maxSignalAgeDays": 5
+              },
+              "signals": [
+                {
+                  "assetId": "X",
+                  "score": "0.4",
+                  "asOf": "2026-01-02",
+                  "horizonDays": 20
+                },
+                {
+                  "assetId": "Y",
+                  "score": "-0.2",
+                  "asOf": "2026-01-02",
+                  "horizonDays": 20
+                }
+              ],
+              "portfolio": {
+                "currency": "USD",
+                "navMinor": "1000000",
+                "positions": [
+                  {
+                    "assetId": "X",
+                    "priceMinor": "1000",
+                    "lotSize": 1,
+                    "currentShares": "0"
+                  },
+                  {
+                    "assetId": "Y",
+                    "priceMinor": "2000",
+                    "lotSize": 1,
+                    "currentShares": "0"
+                  }
+                ]
+              },
+              "riskModel": {
+                "modelId": "synthetic-vol",
+                "version": "v1",
+                "annualisedVol": {
+                  "X": "0.2",
+                  "Y": "0.1"
+                }
+              },
+              "targetGross": "1",
+              "constraints": {
+                "lower": {
+                  "X": "-1",
+                  "Y": "-1"
+                },
+                "upper": {
+                  "X": "1",
+                  "Y": "1"
+                },
+                "maxGross": "1",
+                "minNet": "-0.1",
+                "maxNet": "0.1"
+              },
+              "costModel": {
+                "modelId": "synthetic-cost",
+                "version": "v1",
+                "proportionalRate": "0.001",
+                "impactCoefficient": "0.01",
+                "advShares": {
+                  "X": "2000",
+                  "Y": "1000"
+                }
+              },
+              "objective": {
+                "alphaScale": "0.1",
+                "riskAversion": "2"
+              },
+              "requestedAssurance": "none"
+            },
+            "covarianceModel": {
+              "modelId": "synthetic-cov",
+              "version": "v1",
+              "asOf": "2026-01-02",
+              "assetIds": [
+                "X",
+                "Y"
+              ],
+              "covariance": [
+                [
+                  "0.04",
+                  "0.01"
+                ],
+                [
+                  "0.01",
+                  "0.01"
+                ]
+              ]
+            },
+            "realised": {
+              "startDate": "2026-01-05",
+              "endDate": "2026-03-31",
+              "returns": {
+                "X": "0.1",
+                "Y": "0.05"
+              }
+            },
+            "periodYearFraction": "0.25"
+          },
+          {
+            "periodId": "p2",
+            "construction": {
+              "decisionDate": "2026-04-01",
+              "signalPolicy": {
+                "horizonDays": 20,
+                "maxSignalAgeDays": 5
+              },
+              "signals": [
+                {
+                  "assetId": "X",
+                  "score": "0.4",
+                  "asOf": "2026-04-01",
+                  "horizonDays": 20
+                },
+                {
+                  "assetId": "Y",
+                  "score": "-0.2",
+                  "asOf": "2026-04-01",
+                  "horizonDays": 20
+                }
+              ],
+              "portfolio": {
+                "currency": "USD",
+                "navMinor": "1019000",
+                "positions": [
+                  {
+                    "assetId": "X",
+                    "priceMinor": "1100",
+                    "lotSize": 1,
+                    "currentShares": "500"
+                  },
+                  {
+                    "assetId": "Y",
+                    "priceMinor": "2100",
+                    "lotSize": 1,
+                    "currentShares": "-250"
+                  }
+                ]
+              },
+              "riskModel": {
+                "modelId": "synthetic-vol",
+                "version": "v1",
+                "annualisedVol": {
+                  "X": "0.2",
+                  "Y": "0.1"
+                }
+              },
+              "targetGross": "1",
+              "constraints": {
+                "lower": {
+                  "X": "-1",
+                  "Y": "-1"
+                },
+                "upper": {
+                  "X": "1",
+                  "Y": "1"
+                },
+                "maxGross": "1",
+                "minNet": "-0.1",
+                "maxNet": "0.1"
+              },
+              "costModel": {
+                "modelId": "synthetic-cost",
+                "version": "v1",
+                "proportionalRate": "0.001",
+                "impactCoefficient": "0.01",
+                "advShares": {
+                  "X": "148",
+                  "Y": "32"
+                }
+              },
+              "objective": {
+                "alphaScale": "0.1",
+                "riskAversion": "2"
+              },
+              "requestedAssurance": "none"
+            },
+            "covarianceModel": {
+              "modelId": "synthetic-cov",
+              "version": "v1",
+              "asOf": "2026-04-01",
+              "assetIds": [
+                "X",
+                "Y"
+              ],
+              "covariance": [
+                [
+                  "0.04",
+                  "0.01"
+                ],
+                [
+                  "0.01",
+                  "0.01"
+                ]
+              ]
+            },
+            "realised": {
+              "startDate": "2026-04-02",
+              "endDate": "2026-06-30",
+              "returns": {
+                "X": "-0.05",
+                "Y": "0.02"
+              }
+            },
+            "periodYearFraction": "0.25"
+          },
+          {
+            "periodId": "p3",
+            "construction": {
+              "decisionDate": "2026-07-01",
+              "signalPolicy": {
+                "horizonDays": 20,
+                "maxSignalAgeDays": 5
+              },
+              "signals": [
+                {
+                  "assetId": "X",
+                  "score": "0.2",
+                  "asOf": "2026-07-01",
+                  "horizonDays": 20
+                },
+                {
+                  "assetId": "Y",
+                  "score": "-0.2",
+                  "asOf": "2026-07-01",
+                  "horizonDays": 20
+                }
+              ],
+              "portfolio": {
+                "currency": "USD",
+                "navMinor": "983026",
+                "positions": [
+                  {
+                    "assetId": "X",
+                    "priceMinor": "1045",
+                    "lotSize": 1,
+                    "currentShares": "463"
+                  },
+                  {
+                    "assetId": "Y",
+                    "priceMinor": "2142",
+                    "lotSize": 1,
+                    "currentShares": "-242"
+                  }
+                ]
+              },
+              "riskModel": {
+                "modelId": "synthetic-vol",
+                "version": "v1",
+                "annualisedVol": {
+                  "X": "0.2",
+                  "Y": "0.1"
+                }
+              },
+              "targetGross": "1",
+              "constraints": {
+                "lower": {
+                  "X": "-1",
+                  "Y": "-1"
+                },
+                "upper": {
+                  "X": "1",
+                  "Y": "1"
+                },
+                "maxGross": "1",
+                "minNet": "-0.1",
+                "maxNet": "0.1"
+              },
+              "costModel": {
+                "modelId": "synthetic-cost",
+                "version": "v1",
+                "proportionalRate": "0.001",
+                "impactCoefficient": "0.01",
+                "advShares": {
+                  "X": "1000",
+                  "Y": "1000"
+                }
+              },
+              "objective": {
+                "alphaScale": "0.1",
+                "riskAversion": "2"
+              },
+              "requestedAssurance": "none"
+            },
+            "covarianceModel": {
+              "modelId": "synthetic-cov",
+              "version": "v1",
+              "asOf": "2026-07-01",
+              "assetIds": [
+                "X",
+                "Y"
+              ],
+              "covariance": [
+                [
+                  "0.04",
+                  "0.01"
+                ],
+                [
+                  "0.01",
+                  "0.01"
+                ]
+              ]
+            },
+            "realised": {
+              "startDate": "2026-07-02",
+              "endDate": "2026-09-30",
+              "returns": {
+                "X": "0.03",
+                "Y": "0.01"
+              }
+            },
+            "periodYearFraction": "0.25"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed_provisional_with_unevaluated_periods"
+        },
+        {
+          "path": "aggregate.countsByConstructionStatus.infeasible_constraints",
+          "expected": 1
+        },
+        {
+          "path": "aggregate.evaluatedPeriodCount",
+          "expected": 2
+        },
+        {
+          "path": "periods.2.outcome",
+          "expected": null
+        },
+        {
+          "path": "aggregate.meanGrossReturn",
+          "expected": {
+            "numerator": "-5077",
+            "denominator": "1019000"
+          }
+        },
+        {
+          "path": "aggregate.realisedToPredictedVolRatio",
+          "expected": 0.9794108301969401,
+          "absoluteTolerance": 1e-09
+        }
+      ],
+      "reference": "P3 w 1/3,-2/3 net -1/3 < -.1 infeasible, kept null; mean (25475-35629)/1019000/2; std |g1-g2|/sqrt2 over mean sqrt(w'Sw*.25)."
+    },
+    {
+      "id": "singular_psd_accepted",
+      "input": {
+        "periods": [
+          {
+            "periodId": "p1",
+            "construction": {
+              "decisionDate": "2026-01-02",
+              "signalPolicy": {
+                "horizonDays": 20,
+                "maxSignalAgeDays": 5
+              },
+              "signals": [
+                {
+                  "assetId": "X",
+                  "score": "0.4",
+                  "asOf": "2026-01-02",
+                  "horizonDays": 20
+                },
+                {
+                  "assetId": "Y",
+                  "score": "-0.2",
+                  "asOf": "2026-01-02",
+                  "horizonDays": 20
+                }
+              ],
+              "portfolio": {
+                "currency": "USD",
+                "navMinor": "1000000",
+                "positions": [
+                  {
+                    "assetId": "X",
+                    "priceMinor": "1000",
+                    "lotSize": 1,
+                    "currentShares": "0"
+                  },
+                  {
+                    "assetId": "Y",
+                    "priceMinor": "2000",
+                    "lotSize": 1,
+                    "currentShares": "0"
+                  }
+                ]
+              },
+              "riskModel": {
+                "modelId": "synthetic-vol",
+                "version": "v1",
+                "annualisedVol": {
+                  "X": "0.2",
+                  "Y": "0.1"
+                }
+              },
+              "targetGross": "1",
+              "constraints": {
+                "lower": {
+                  "X": "-1",
+                  "Y": "-1"
+                },
+                "upper": {
+                  "X": "1",
+                  "Y": "1"
+                },
+                "maxGross": "1",
+                "minNet": "-0.1",
+                "maxNet": "0.1"
+              },
+              "costModel": {
+                "modelId": "synthetic-cost",
+                "version": "v1",
+                "proportionalRate": "0.001",
+                "impactCoefficient": "0.01",
+                "advShares": {
+                  "X": "2000",
+                  "Y": "1000"
+                }
+              },
+              "objective": {
+                "alphaScale": "0.1",
+                "riskAversion": "2"
+              },
+              "requestedAssurance": "none"
+            },
+            "covarianceModel": {
+              "modelId": "synthetic-cov",
+              "version": "v1",
+              "asOf": "2026-01-02",
+              "assetIds": [
+                "X",
+                "Y"
+              ],
+              "covariance": [
+                [
+                  "0.04",
+                  "0.02"
+                ],
+                [
+                  "0.02",
+                  "0.01"
+                ]
+              ]
+            },
+            "realised": {
+              "startDate": "2026-01-05",
+              "endDate": "2026-03-31",
+              "returns": {
+                "X": "0.1",
+                "Y": "0.05"
+              }
+            },
+            "periodYearFraction": "0.25"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "periods.0.prediction.portfolioVarianceAnnualised",
+          "expected": {
+            "numerator": "1",
+            "denominator": "400"
+          }
+        }
+      ],
+      "reference": "S=[[.04,.02],[.02,.01]] det 0 is PSD; w=.5/-.5: .25*(.04+.01-.04)=.0025."
+    },
+    {
+      "id": "holdings_discontinuity",
+      "input": {
+        "periods": [
+          {
+            "periodId": "p1",
+            "construction": {
+              "decisionDate": "2026-01-02",
+              "signalPolicy": {
+                "horizonDays": 20,
+                "maxSignalAgeDays": 5
+              },
+              "signals": [
+                {
+                  "assetId": "X",
+                  "score": "0.4",
+                  "asOf": "2026-01-02",
+                  "horizonDays": 20
+                },
+                {
+                  "assetId": "Y",
+                  "score": "-0.2",
+                  "asOf": "2026-01-02",
+                  "horizonDays": 20
+                }
+              ],
+              "portfolio": {
+                "currency": "USD",
+                "navMinor": "1000000",
+                "positions": [
+                  {
+                    "assetId": "X",
+                    "priceMinor": "1000",
+                    "lotSize": 1,
+                    "currentShares": "0"
+                  },
+                  {
+                    "assetId": "Y",
+                    "priceMinor": "2000",
+                    "lotSize": 1,
+                    "currentShares": "0"
+                  }
+                ]
+              },
+              "riskModel": {
+                "modelId": "synthetic-vol",
+                "version": "v1",
+                "annualisedVol": {
+                  "X": "0.2",
+                  "Y": "0.1"
+                }
+              },
+              "targetGross": "1",
+              "constraints": {
+                "lower": {
+                  "X": "-1",
+                  "Y": "-1"
+                },
+                "upper": {
+                  "X": "1",
+                  "Y": "1"
+                },
+                "maxGross": "1",
+                "minNet": "-0.1",
+                "maxNet": "0.1"
+              },
+              "costModel": {
+                "modelId": "synthetic-cost",
+                "version": "v1",
+                "proportionalRate": "0.001",
+                "impactCoefficient": "0.01",
+                "advShares": {
+                  "X": "2000",
+                  "Y": "1000"
+                }
+              },
+              "objective": {
+                "alphaScale": "0.1",
+                "riskAversion": "2"
+              },
+              "requestedAssurance": "none"
+            },
+            "covarianceModel": {
+              "modelId": "synthetic-cov",
+              "version": "v1",
+              "asOf": "2026-01-02",
+              "assetIds": [
+                "X",
+                "Y"
+              ],
+              "covariance": [
+                [
+                  "0.04",
+                  "0.01"
+                ],
+                [
+                  "0.01",
+                  "0.01"
+                ]
+              ]
+            },
+            "realised": {
+              "startDate": "2026-01-05",
+              "endDate": "2026-03-31",
+              "returns": {
+                "X": "0.1",
+                "Y": "0.05"
+              }
+            },
+            "periodYearFraction": "0.25"
+          },
+          {
+            "periodId": "p2",
+            "construction": {
+              "decisionDate": "2026-04-01",
+              "signalPolicy": {
+                "horizonDays": 20,
+                "maxSignalAgeDays": 5
+              },
+              "signals": [
+                {
+                  "assetId": "X",
+                  "score": "0.4",
+                  "asOf": "2026-04-01",
+                  "horizonDays": 20
+                },
+                {
+                  "assetId": "Y",
+                  "score": "-0.2",
+                  "asOf": "2026-04-01",
+                  "horizonDays": 20
+                }
+              ],
+              "portfolio": {
+                "currency": "USD",
+                "navMinor": "1019000",
+                "positions": [
+                  {
+                    "assetId": "X",
+                    "priceMinor": "1100",
+                    "lotSize": 1,
+                    "currentShares": "499"
+                  },
+                  {
+                    "assetId": "Y",
+                    "priceMinor": "2100",
+                    "lotSize": 1,
+                    "currentShares": "-250"
+                  }
+                ]
+              },
+              "riskModel": {
+                "modelId": "synthetic-vol",
+                "version": "v1",
+                "annualisedVol": {
+                  "X": "0.2",
+                  "Y": "0.1"
+                }
+              },
+              "targetGross": "1",
+              "constraints": {
+                "lower": {
+                  "X": "-1",
+                  "Y": "-1"
+                },
+                "upper": {
+                  "X": "1",
+                  "Y": "1"
+                },
+                "maxGross": "1",
+                "minNet": "-0.1",
+                "maxNet": "0.1"
+              },
+              "costModel": {
+                "modelId": "synthetic-cost",
+                "version": "v1",
+                "proportionalRate": "0.001",
+                "impactCoefficient": "0.01",
+                "advShares": {
+                  "X": "148",
+                  "Y": "32"
+                }
+              },
+              "objective": {
+                "alphaScale": "0.1",
+                "riskAversion": "2"
+              },
+              "requestedAssurance": "none"
+            },
+            "covarianceModel": {
+              "modelId": "synthetic-cov",
+              "version": "v1",
+              "asOf": "2026-04-01",
+              "assetIds": [
+                "X",
+                "Y"
+              ],
+              "covariance": [
+                [
+                  "0.04",
+                  "0.01"
+                ],
+                [
+                  "0.01",
+                  "0.01"
+                ]
+              ]
+            },
+            "realised": {
+              "startDate": "2026-04-02",
+              "endDate": "2026-06-30",
+              "returns": {
+                "X": "-0.05",
+                "Y": "0.02"
+              }
+            },
+            "periodYearFraction": "0.25"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "HOLDINGS_CONTINUITY"
+        }
+      ],
+      "reference": "P2 declares 499 X but P1 target was 500."
+    },
+    {
+      "id": "covariance_not_psd",
+      "input": {
+        "periods": [
+          {
+            "periodId": "p1",
+            "construction": {
+              "decisionDate": "2026-01-02",
+              "signalPolicy": {
+                "horizonDays": 20,
+                "maxSignalAgeDays": 5
+              },
+              "signals": [
+                {
+                  "assetId": "X",
+                  "score": "0.4",
+                  "asOf": "2026-01-02",
+                  "horizonDays": 20
+                },
+                {
+                  "assetId": "Y",
+                  "score": "-0.2",
+                  "asOf": "2026-01-02",
+                  "horizonDays": 20
+                }
+              ],
+              "portfolio": {
+                "currency": "USD",
+                "navMinor": "1000000",
+                "positions": [
+                  {
+                    "assetId": "X",
+                    "priceMinor": "1000",
+                    "lotSize": 1,
+                    "currentShares": "0"
+                  },
+                  {
+                    "assetId": "Y",
+                    "priceMinor": "2000",
+                    "lotSize": 1,
+                    "currentShares": "0"
+                  }
+                ]
+              },
+              "riskModel": {
+                "modelId": "synthetic-vol",
+                "version": "v1",
+                "annualisedVol": {
+                  "X": "0.2",
+                  "Y": "0.1"
+                }
+              },
+              "targetGross": "1",
+              "constraints": {
+                "lower": {
+                  "X": "-1",
+                  "Y": "-1"
+                },
+                "upper": {
+                  "X": "1",
+                  "Y": "1"
+                },
+                "maxGross": "1",
+                "minNet": "-0.1",
+                "maxNet": "0.1"
+              },
+              "costModel": {
+                "modelId": "synthetic-cost",
+                "version": "v1",
+                "proportionalRate": "0.001",
+                "impactCoefficient": "0.01",
+                "advShares": {
+                  "X": "2000",
+                  "Y": "1000"
+                }
+              },
+              "objective": {
+                "alphaScale": "0.1",
+                "riskAversion": "2"
+              },
+              "requestedAssurance": "none"
+            },
+            "covarianceModel": {
+              "modelId": "synthetic-cov",
+              "version": "v1",
+              "asOf": "2026-01-02",
+              "assetIds": [
+                "X",
+                "Y"
+              ],
+              "covariance": [
+                [
+                  "0.01",
+                  "0.02"
+                ],
+                [
+                  "0.02",
+                  "0.01"
+                ]
+              ]
+            },
+            "realised": {
+              "startDate": "2026-01-05",
+              "endDate": "2026-03-31",
+              "returns": {
+                "X": "0.1",
+                "Y": "0.05"
+              }
+            },
+            "periodYearFraction": "0.25"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "COVARIANCE_NOT_PSD"
+        }
+      ],
+      "reference": "det [[.01,.02],[.02,.01]] = .0001-.0004 < 0."
+    },
+    {
+      "id": "realised_window_look_ahead",
+      "input": {
+        "periods": [
+          {
+            "periodId": "p1",
+            "construction": {
+              "decisionDate": "2026-01-02",
+              "signalPolicy": {
+                "horizonDays": 20,
+                "maxSignalAgeDays": 5
+              },
+              "signals": [
+                {
+                  "assetId": "X",
+                  "score": "0.4",
+                  "asOf": "2026-01-02",
+                  "horizonDays": 20
+                },
+                {
+                  "assetId": "Y",
+                  "score": "-0.2",
+                  "asOf": "2026-01-02",
+                  "horizonDays": 20
+                }
+              ],
+              "portfolio": {
+                "currency": "USD",
+                "navMinor": "1000000",
+                "positions": [
+                  {
+                    "assetId": "X",
+                    "priceMinor": "1000",
+                    "lotSize": 1,
+                    "currentShares": "0"
+                  },
+                  {
+                    "assetId": "Y",
+                    "priceMinor": "2000",
+                    "lotSize": 1,
+                    "currentShares": "0"
+                  }
+                ]
+              },
+              "riskModel": {
+                "modelId": "synthetic-vol",
+                "version": "v1",
+                "annualisedVol": {
+                  "X": "0.2",
+                  "Y": "0.1"
+                }
+              },
+              "targetGross": "1",
+              "constraints": {
+                "lower": {
+                  "X": "-1",
+                  "Y": "-1"
+                },
+                "upper": {
+                  "X": "1",
+                  "Y": "1"
+                },
+                "maxGross": "1",
+                "minNet": "-0.1",
+                "maxNet": "0.1"
+              },
+              "costModel": {
+                "modelId": "synthetic-cost",
+                "version": "v1",
+                "proportionalRate": "0.001",
+                "impactCoefficient": "0.01",
+                "advShares": {
+                  "X": "2000",
+                  "Y": "1000"
+                }
+              },
+              "objective": {
+                "alphaScale": "0.1",
+                "riskAversion": "2"
+              },
+              "requestedAssurance": "none"
+            },
+            "covarianceModel": {
+              "modelId": "synthetic-cov",
+              "version": "v1",
+              "asOf": "2026-01-02",
+              "assetIds": [
+                "X",
+                "Y"
+              ],
+              "covariance": [
+                [
+                  "0.04",
+                  "0.01"
+                ],
+                [
+                  "0.01",
+                  "0.01"
+                ]
+              ]
+            },
+            "realised": {
+              "startDate": "2026-01-02",
+              "endDate": "2026-03-31",
+              "returns": {
+                "X": "0.1",
+                "Y": "0.05"
+              }
+            },
+            "periodYearFraction": "0.25"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "LOOK_AHEAD"
+        }
+      ],
+      "reference": "Realised window starts on decisionDate 2026-01-02, not after it."
+    }
+  ]
+}

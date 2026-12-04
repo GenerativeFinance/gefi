@@ -1,0 +1,457 @@
+{
+  "profile": "cap-table-s04-2026-12-04",
+  "module": "cap_table",
+  "entry": "cap_table",
+  "cases": [
+    {
+      "id": "transfer_quarter",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "1000"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "0",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "t",
+            "date": "2026-03-01",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "alice",
+              "shares": "250"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "positions.alice",
+          "expected": "250"
+        },
+        {
+          "path": "positions.founder",
+          "expected": "750"
+        },
+        {
+          "path": "outstandingShares",
+          "expected": "1000"
+        },
+        {
+          "path": "ownership.0.holder",
+          "expected": "alice"
+        },
+        {
+          "path": "ownership.0.outstandingOwnership",
+          "expected": {
+            "numerator": "1",
+            "denominator": "4"
+          }
+        },
+        {
+          "path": "ownershipResidualShares",
+          "expected": "0"
+        }
+      ],
+      "reference": "alice 250 of 1000 outstanding = 1/4; founder keeps 1000-250 = 750; no options or pool."
+    },
+    {
+      "id": "grant_vest_exercise",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "900"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "100",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "g",
+            "date": "2026-02-01",
+            "type": "grant",
+            "payload": {
+              "id": "a1",
+              "holder": "emp",
+              "shares": "60",
+              "vestedShares": "0",
+              "exercisePriceMinorPerShare": "5"
+            }
+          },
+          {
+            "id": "v",
+            "date": "2026-03-01",
+            "type": "vest",
+            "payload": {
+              "awardId": "a1",
+              "shares": "30"
+            }
+          },
+          {
+            "id": "x",
+            "date": "2026-04-01",
+            "type": "exercise",
+            "payload": {
+              "awardId": "a1",
+              "shares": "30"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "positions.emp",
+          "expected": "30"
+        },
+        {
+          "path": "outstandingShares",
+          "expected": "930"
+        },
+        {
+          "path": "unallocatedPoolShares",
+          "expected": "40"
+        },
+        {
+          "path": "knownFullyDilutedShares",
+          "expected": "1000"
+        },
+        {
+          "path": "cashRaisedAndExerciseMinor",
+          "expected": "150"
+        },
+        {
+          "path": "ownership.0.knownFullyDilutedOwnership",
+          "expected": {
+            "numerator": "3",
+            "denominator": "50"
+          }
+        },
+        {
+          "path": "unallocatedPoolOwnership",
+          "expected": {
+            "numerator": "1",
+            "denominator": "25"
+          }
+        }
+      ],
+      "reference": "pool 100-60=40; exercise 30 at 5 = 150 cash; outstanding 900+30=930; FD 930+30 options+40 pool = 1000; emp (30+30)/1000 = 3/50; pool 40/1000 = 1/25."
+    },
+    {
+      "id": "split_three_for_two",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "1000"
+          }
+        ],
+        "awards": [
+          {
+            "id": "a1",
+            "holder": "emp",
+            "shares": "100",
+            "vestedShares": "20",
+            "exercisePriceMinorPerShare": "9"
+          }
+        ],
+        "unallocatedPoolShares": "200",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "s",
+            "date": "2026-05-01",
+            "type": "split",
+            "payload": {
+              "numerator": 3,
+              "denominator": 2
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "positions.founder",
+          "expected": "1500"
+        },
+        {
+          "path": "unallocatedPoolShares",
+          "expected": "300"
+        },
+        {
+          "path": "awards.0.shares",
+          "expected": "150"
+        },
+        {
+          "path": "awards.0.vestedShares",
+          "expected": "30"
+        },
+        {
+          "path": "awards.0.exercisePriceMinorPerShare",
+          "expected": "6"
+        },
+        {
+          "path": "knownFullyDilutedShares",
+          "expected": "1950"
+        },
+        {
+          "path": "trace.0.fullyDilutedResidualShares",
+          "expected": "0"
+        }
+      ],
+      "reference": "3/2 split: 1000->1500, pool 200->300, options 100->150, vested 20->30, strike 9*2/3 = 6; FD 1300*3/2 = 1950."
+    },
+    {
+      "id": "round_post_money_topup",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "800"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "200",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "r",
+            "date": "2026-06-01",
+            "type": "round",
+            "payload": {
+              "investor": "inv",
+              "preMoneyMinor": "10000",
+              "investmentMinor": "2500",
+              "poolTopupShares": "250",
+              "poolTiming": "post_money",
+              "pricingBasis": "known_fully_diluted_including_unallocated"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "positions.inv",
+          "expected": "250"
+        },
+        {
+          "path": "unallocatedPoolShares",
+          "expected": "450"
+        },
+        {
+          "path": "knownFullyDilutedShares",
+          "expected": "1500"
+        },
+        {
+          "path": "trace.0.priceExactMinorPerShare",
+          "expected": {
+            "numerator": "10",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "trace.0.postMoneyMinor",
+          "expected": "12500"
+        },
+        {
+          "path": "cashRaisedAndExerciseMinor",
+          "expected": "2500"
+        }
+      ],
+      "reference": "post-money top-up: price 10000/(800+200) = 10, new 2500/10 = 250; pool 200+250 = 450; FD 1000+250+250 = 1500; post 12500."
+    },
+    {
+      "id": "round_pre_money_fractional_blocked",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "800"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "200",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "r",
+            "date": "2026-06-01",
+            "type": "round",
+            "payload": {
+              "investor": "inv",
+              "preMoneyMinor": "10000",
+              "investmentMinor": "2500",
+              "poolTopupShares": "250",
+              "poolTiming": "pre_money",
+              "pricingBasis": "known_fully_diluted_including_unallocated"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "FRACTIONAL_SHARE_OR_STRIKE_UNSUPPORTED"
+        },
+        {
+          "path": "field",
+          "expected": "event"
+        }
+      ],
+      "reference": "pre-money top-up: price 10000/(1000+250) = 8, new 2500/8 = 312.5 shares, fractional -> blocked."
+    },
+    {
+      "id": "overdrawn_transfer",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "500"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "0",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "t1",
+            "date": "2026-03-01",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "bob",
+              "shares": "300"
+            }
+          },
+          {
+            "id": "t2",
+            "date": "2026-03-01",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "carol",
+              "shares": "300"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INSUFFICIENT_SHARES"
+        },
+        {
+          "path": "field",
+          "expected": "founder"
+        }
+      ],
+      "reference": "founder 500 - 300 = 200 remaining < 300 for the second transfer -> rejected."
+    },
+    {
+      "id": "unresolved_instrument",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "1000"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "0",
+        "unresolvedInstruments": [
+          {
+            "id": "safe1",
+            "kind": "unknown_terms"
+          }
+        ],
+        "events": []
+      },
+      "checks": [
+        {
+          "path": "fullyDilutedStatus",
+          "expected": "unavailable_unresolved_instruments"
+        },
+        {
+          "path": "unresolvedInstrumentCount",
+          "expected": 1
+        },
+        {
+          "path": "knownFullyDilutedShares",
+          "expected": "1000"
+        }
+      ],
+      "reference": "one unresolved instrument: known FD only 1000 founder shares, complete FD claim unavailable."
+    },
+    {
+      "id": "invalid_security_policy",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "preferred_as_common",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "1000"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "0",
+        "unresolvedInstruments": [],
+        "events": []
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "UNSUPPORTED_SECURITY_RIGHTS"
+        },
+        {
+          "path": "field",
+          "expected": "securityPolicy"
+        }
+      ],
+      "reference": "only single_common_class_whole_shares_no_treasury is supported."
+    }
+  ]
+}

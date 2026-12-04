@@ -1,0 +1,1209 @@
+{
+  "profile": "execution-sim-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "e87542b9ec35487c55bc8122c2f062f7124738ef",
+  "sourceTreeSha256": "22d4787c97a3f56239c177050d987b675b6d54ba9edbf72c4dd3d3c19b7b12cb",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "fd41437d9a66b0fb1311bd95042153496a905cd7355a9c07c2769a768149165f",
+  "moduleSha256": "fe5b812aab97930b31735801e2165bf4ca76067468bd9828a3899ab9d53537a1",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_execution_sim.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 12,
+  "logSha256": "a469932e5832394b41e9401f96f821af3f6561bf25c294a19581410ff3ee89ef",
+  "cases": [
+    {
+      "id": "zero-impact-buy",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "market": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "marketVolume": 1000,
+              "midPriceMinor": "1000"
+            },
+            {
+              "bucket": 1,
+              "marketVolume": 1000,
+              "midPriceMinor": "1010"
+            }
+          ],
+          "participationCap": "0.1",
+          "temporaryImpact": "0",
+          "permanentImpact": "0"
+        },
+        "schedule": [
+          50,
+          50
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "50@1000 + 50@1010 vs arrival 1000: shortfall 500 minor / (1000*100) * 10000 = 50 bps; cash -(50000+50500); avg 1005.",
+      "checks": [
+        {
+          "path": "executionStatus",
+          "expected": "complete"
+        },
+        {
+          "path": "totalShortfallBps",
+          "expected": {
+            "numerator": "50",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cashMinor",
+          "expected": {
+            "numerator": "-100500",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "averageFillPriceMinor",
+          "expected": {
+            "numerator": "1005",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M73",
+        "modelVersion": "execution-sim-1.0.0",
+        "configurationSha256": "68859f8553ffd0ebdaecc741d5684efb7e381da2d16c0ce6704e8a9940b941bd",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "routing": "not_supported_simulation_only",
+        "units": {
+          "quantity": "shares (integer)",
+          "prices": "minor currency units per share (exact ratio)",
+          "cash": "minor currency units, signed: + received, - paid (exact ratio)",
+          "shortfall": "minor currency units, positive = cost versus arrival (exact ratio)",
+          "bps": "basis points (exact ratio)",
+          "participation": "executed shares / bucket market volume",
+          "completion": "cumulative filled shares / order quantity"
+        },
+        "rules": {
+          "temporaryImpact": "fillPrice = impactedMid * (1 + s*eta*participation), s=+1 buy, -1 sell",
+          "permanentImpact": "impactedMid_t = mid_t * (1 + s*gamma*filledBefore_t / horizonMarketVolume); horizonMarketVolume = sum of non-null bucket volumes (0 -> no shift)",
+          "enforcementOrder": "negative->0; missing liquidity->0; clip to floor(cap*volume); clip to remaining; slices at index >= horizon are not executed",
+          "executionShortfall": "buy: sum fill*(price-arrival); sell: sum fill*(arrival-price)",
+          "opportunityCost": "unfilled * s*(finalImpactedMid - arrival); finalImpactedMid = last bucket mid with permanent impact of all filled shares",
+          "executionShortfallBps": "10000 * executionShortfall / (arrival * filled); null when filled = 0",
+          "totalShortfallBps": "10000 * (executionShortfall + opportunityCost) / (arrival * orderQuantity)"
+        },
+        "side": "buy",
+        "orderQuantity": 100,
+        "arrivalPriceMinor": "1000",
+        "currency": "USD",
+        "minorDigits": 2,
+        "horizon": 2,
+        "executionStatus": "complete",
+        "buckets": [
+          {
+            "bucket": 0,
+            "marketVolume": 1000,
+            "midPriceMinor": "1000",
+            "impactedMidMinor": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "proposedShares": 50,
+            "executedShares": 50,
+            "participation": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "fillPriceMinor": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "cashMinor": {
+              "numerator": "-50000",
+              "denominator": "1"
+            },
+            "cumulativeFilled": 50,
+            "completion": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "state": "executed",
+            "violations": []
+          },
+          {
+            "bucket": 1,
+            "marketVolume": 1000,
+            "midPriceMinor": "1010",
+            "impactedMidMinor": {
+              "numerator": "1010",
+              "denominator": "1"
+            },
+            "proposedShares": 50,
+            "executedShares": 50,
+            "participation": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "fillPriceMinor": {
+              "numerator": "1010",
+              "denominator": "1"
+            },
+            "cashMinor": {
+              "numerator": "-50500",
+              "denominator": "1"
+            },
+            "cumulativeFilled": 100,
+            "completion": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "state": "executed",
+            "violations": []
+          }
+        ],
+        "notExecutedAfterHorizon": [],
+        "completionTrajectory": [
+          {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        ],
+        "filledShares": 100,
+        "unfilledShares": 0,
+        "quantityResidual": 0,
+        "cashMinor": {
+          "numerator": "-100500",
+          "denominator": "1"
+        },
+        "averageFillPriceMinor": {
+          "numerator": "1005",
+          "denominator": "1"
+        },
+        "executionShortfallMinor": {
+          "numerator": "500",
+          "denominator": "1"
+        },
+        "executionShortfallBps": {
+          "numerator": "50",
+          "denominator": "1"
+        },
+        "finalImpactedMidMinor": {
+          "numerator": "1010",
+          "denominator": "1"
+        },
+        "opportunityCostMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "totalShortfallMinor": {
+          "numerator": "500",
+          "denominator": "1"
+        },
+        "totalShortfallBps": {
+          "numerator": "50",
+          "denominator": "1"
+        },
+        "violations": {
+          "negative_slice": 0,
+          "over_participation_cap": 0,
+          "exceeds_remaining_quantity": 0,
+          "after_horizon": 0
+        },
+        "totalViolations": 0,
+        "missingLiquidityBuckets": 0
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "zero-impact-sell",
+      "input": {
+        "order": {
+          "side": "sell",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "market": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "marketVolume": 1000,
+              "midPriceMinor": "1000"
+            },
+            {
+              "bucket": 1,
+              "marketVolume": 1000,
+              "midPriceMinor": "1010"
+            }
+          ],
+          "participationCap": "0.1",
+          "temporaryImpact": "0",
+          "permanentImpact": "0"
+        },
+        "schedule": [
+          50,
+          50
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Sell: 50*(1000-1000) + 50*(1000-1010) = -500 minor -> -50 bps; cash received 50000 + 50500.",
+      "checks": [
+        {
+          "path": "executionShortfallBps",
+          "expected": {
+            "numerator": "-50",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cashMinor",
+          "expected": {
+            "numerator": "100500",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M73",
+        "modelVersion": "execution-sim-1.0.0",
+        "configurationSha256": "01d4c35dd460f3bb4330d1d5302e561aaceca430148c5c85be53f96b6b65be7c",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "routing": "not_supported_simulation_only",
+        "units": {
+          "quantity": "shares (integer)",
+          "prices": "minor currency units per share (exact ratio)",
+          "cash": "minor currency units, signed: + received, - paid (exact ratio)",
+          "shortfall": "minor currency units, positive = cost versus arrival (exact ratio)",
+          "bps": "basis points (exact ratio)",
+          "participation": "executed shares / bucket market volume",
+          "completion": "cumulative filled shares / order quantity"
+        },
+        "rules": {
+          "temporaryImpact": "fillPrice = impactedMid * (1 + s*eta*participation), s=+1 buy, -1 sell",
+          "permanentImpact": "impactedMid_t = mid_t * (1 + s*gamma*filledBefore_t / horizonMarketVolume); horizonMarketVolume = sum of non-null bucket volumes (0 -> no shift)",
+          "enforcementOrder": "negative->0; missing liquidity->0; clip to floor(cap*volume); clip to remaining; slices at index >= horizon are not executed",
+          "executionShortfall": "buy: sum fill*(price-arrival); sell: sum fill*(arrival-price)",
+          "opportunityCost": "unfilled * s*(finalImpactedMid - arrival); finalImpactedMid = last bucket mid with permanent impact of all filled shares",
+          "executionShortfallBps": "10000 * executionShortfall / (arrival * filled); null when filled = 0",
+          "totalShortfallBps": "10000 * (executionShortfall + opportunityCost) / (arrival * orderQuantity)"
+        },
+        "side": "sell",
+        "orderQuantity": 100,
+        "arrivalPriceMinor": "1000",
+        "currency": "USD",
+        "minorDigits": 2,
+        "horizon": 2,
+        "executionStatus": "complete",
+        "buckets": [
+          {
+            "bucket": 0,
+            "marketVolume": 1000,
+            "midPriceMinor": "1000",
+            "impactedMidMinor": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "proposedShares": 50,
+            "executedShares": 50,
+            "participation": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "fillPriceMinor": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "cashMinor": {
+              "numerator": "50000",
+              "denominator": "1"
+            },
+            "cumulativeFilled": 50,
+            "completion": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "state": "executed",
+            "violations": []
+          },
+          {
+            "bucket": 1,
+            "marketVolume": 1000,
+            "midPriceMinor": "1010",
+            "impactedMidMinor": {
+              "numerator": "1010",
+              "denominator": "1"
+            },
+            "proposedShares": 50,
+            "executedShares": 50,
+            "participation": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "fillPriceMinor": {
+              "numerator": "1010",
+              "denominator": "1"
+            },
+            "cashMinor": {
+              "numerator": "50500",
+              "denominator": "1"
+            },
+            "cumulativeFilled": 100,
+            "completion": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "state": "executed",
+            "violations": []
+          }
+        ],
+        "notExecutedAfterHorizon": [],
+        "completionTrajectory": [
+          {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        ],
+        "filledShares": 100,
+        "unfilledShares": 0,
+        "quantityResidual": 0,
+        "cashMinor": {
+          "numerator": "100500",
+          "denominator": "1"
+        },
+        "averageFillPriceMinor": {
+          "numerator": "1005",
+          "denominator": "1"
+        },
+        "executionShortfallMinor": {
+          "numerator": "-500",
+          "denominator": "1"
+        },
+        "executionShortfallBps": {
+          "numerator": "-50",
+          "denominator": "1"
+        },
+        "finalImpactedMidMinor": {
+          "numerator": "1010",
+          "denominator": "1"
+        },
+        "opportunityCostMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "totalShortfallMinor": {
+          "numerator": "-500",
+          "denominator": "1"
+        },
+        "totalShortfallBps": {
+          "numerator": "-50",
+          "denominator": "1"
+        },
+        "violations": {
+          "negative_slice": 0,
+          "over_participation_cap": 0,
+          "exceeds_remaining_quantity": 0,
+          "after_horizon": 0
+        },
+        "totalViolations": 0,
+        "missingLiquidityBuckets": 0
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "linear-impact",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "market": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "marketVolume": 1000,
+              "midPriceMinor": "1000"
+            },
+            {
+              "bucket": 1,
+              "marketVolume": 1000,
+              "midPriceMinor": "1000"
+            }
+          ],
+          "participationCap": "0.1",
+          "temporaryImpact": "0.5",
+          "permanentImpact": "0.2"
+        },
+        "schedule": [
+          60,
+          40
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "b0 1000*(1+.5*.06)=1030; b1 mid 1000*(1+.2*60/2000)=1006, fill 1006*1.02=1026.12; 60*30+40*26.12=2844.8 -> 284.48 bps; final mid 1000*(1+.2*100/2000)=1010.",
+      "checks": [
+        {
+          "path": "buckets.0.fillPriceMinor",
+          "expected": {
+            "numerator": "1030",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "buckets.1.impactedMidMinor",
+          "expected": {
+            "numerator": "1006",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "buckets.1.fillPriceMinor",
+          "expected": {
+            "numerator": "25653",
+            "denominator": "25"
+          }
+        },
+        {
+          "path": "executionShortfallBps",
+          "expected": {
+            "numerator": "7112",
+            "denominator": "25"
+          }
+        },
+        {
+          "path": "finalImpactedMidMinor",
+          "expected": {
+            "numerator": "1010",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M73",
+        "modelVersion": "execution-sim-1.0.0",
+        "configurationSha256": "fd05309c671b632736cb8536d574d6f6af61acd84f2e02a869af56a032ce73c0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "routing": "not_supported_simulation_only",
+        "units": {
+          "quantity": "shares (integer)",
+          "prices": "minor currency units per share (exact ratio)",
+          "cash": "minor currency units, signed: + received, - paid (exact ratio)",
+          "shortfall": "minor currency units, positive = cost versus arrival (exact ratio)",
+          "bps": "basis points (exact ratio)",
+          "participation": "executed shares / bucket market volume",
+          "completion": "cumulative filled shares / order quantity"
+        },
+        "rules": {
+          "temporaryImpact": "fillPrice = impactedMid * (1 + s*eta*participation), s=+1 buy, -1 sell",
+          "permanentImpact": "impactedMid_t = mid_t * (1 + s*gamma*filledBefore_t / horizonMarketVolume); horizonMarketVolume = sum of non-null bucket volumes (0 -> no shift)",
+          "enforcementOrder": "negative->0; missing liquidity->0; clip to floor(cap*volume); clip to remaining; slices at index >= horizon are not executed",
+          "executionShortfall": "buy: sum fill*(price-arrival); sell: sum fill*(arrival-price)",
+          "opportunityCost": "unfilled * s*(finalImpactedMid - arrival); finalImpactedMid = last bucket mid with permanent impact of all filled shares",
+          "executionShortfallBps": "10000 * executionShortfall / (arrival * filled); null when filled = 0",
+          "totalShortfallBps": "10000 * (executionShortfall + opportunityCost) / (arrival * orderQuantity)"
+        },
+        "side": "buy",
+        "orderQuantity": 100,
+        "arrivalPriceMinor": "1000",
+        "currency": "USD",
+        "minorDigits": 2,
+        "horizon": 2,
+        "executionStatus": "complete",
+        "buckets": [
+          {
+            "bucket": 0,
+            "marketVolume": 1000,
+            "midPriceMinor": "1000",
+            "impactedMidMinor": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "proposedShares": 60,
+            "executedShares": 60,
+            "participation": {
+              "numerator": "3",
+              "denominator": "50"
+            },
+            "fillPriceMinor": {
+              "numerator": "1030",
+              "denominator": "1"
+            },
+            "cashMinor": {
+              "numerator": "-61800",
+              "denominator": "1"
+            },
+            "cumulativeFilled": 60,
+            "completion": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "state": "executed",
+            "violations": []
+          },
+          {
+            "bucket": 1,
+            "marketVolume": 1000,
+            "midPriceMinor": "1000",
+            "impactedMidMinor": {
+              "numerator": "1006",
+              "denominator": "1"
+            },
+            "proposedShares": 40,
+            "executedShares": 40,
+            "participation": {
+              "numerator": "1",
+              "denominator": "25"
+            },
+            "fillPriceMinor": {
+              "numerator": "25653",
+              "denominator": "25"
+            },
+            "cashMinor": {
+              "numerator": "-205224",
+              "denominator": "5"
+            },
+            "cumulativeFilled": 100,
+            "completion": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "state": "executed",
+            "violations": []
+          }
+        ],
+        "notExecutedAfterHorizon": [],
+        "completionTrajectory": [
+          {
+            "numerator": "3",
+            "denominator": "5"
+          },
+          {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        ],
+        "filledShares": 100,
+        "unfilledShares": 0,
+        "quantityResidual": 0,
+        "cashMinor": {
+          "numerator": "-514224",
+          "denominator": "5"
+        },
+        "averageFillPriceMinor": {
+          "numerator": "128556",
+          "denominator": "125"
+        },
+        "executionShortfallMinor": {
+          "numerator": "14224",
+          "denominator": "5"
+        },
+        "executionShortfallBps": {
+          "numerator": "7112",
+          "denominator": "25"
+        },
+        "finalImpactedMidMinor": {
+          "numerator": "1010",
+          "denominator": "1"
+        },
+        "opportunityCostMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "totalShortfallMinor": {
+          "numerator": "14224",
+          "denominator": "5"
+        },
+        "totalShortfallBps": {
+          "numerator": "7112",
+          "denominator": "25"
+        },
+        "violations": {
+          "negative_slice": 0,
+          "over_participation_cap": 0,
+          "exceeds_remaining_quantity": 0,
+          "after_horizon": 0
+        },
+        "totalViolations": 0,
+        "missingLiquidityBuckets": 0
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "cap-clipped-incomplete",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 150,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "market": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "marketVolume": 1000,
+              "midPriceMinor": "1000"
+            },
+            {
+              "bucket": 1,
+              "marketVolume": 1000,
+              "midPriceMinor": "1010"
+            }
+          ],
+          "participationCap": "0.1",
+          "temporaryImpact": "0",
+          "permanentImpact": "0"
+        },
+        "schedule": [
+          150,
+          0
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "floor(.1*1000)=100 fills @1000; 50 unfilled marked at 1010: 500 minor; 500/(1000*150)*10000 = 100/3 bps.",
+      "checks": [
+        {
+          "path": "buckets.0.executedShares",
+          "expected": 100
+        },
+        {
+          "path": "violations.over_participation_cap",
+          "expected": 1
+        },
+        {
+          "path": "executionStatus",
+          "expected": "incomplete_unfilled"
+        },
+        {
+          "path": "unfilledShares",
+          "expected": 50
+        },
+        {
+          "path": "opportunityCostMinor",
+          "expected": {
+            "numerator": "500",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "totalShortfallBps",
+          "expected": {
+            "numerator": "100",
+            "denominator": "3"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M73",
+        "modelVersion": "execution-sim-1.0.0",
+        "configurationSha256": "5a96b877d28e7de427875b3201c041e351954bd16fefa0d1b3ff51531c27f430",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "routing": "not_supported_simulation_only",
+        "units": {
+          "quantity": "shares (integer)",
+          "prices": "minor currency units per share (exact ratio)",
+          "cash": "minor currency units, signed: + received, - paid (exact ratio)",
+          "shortfall": "minor currency units, positive = cost versus arrival (exact ratio)",
+          "bps": "basis points (exact ratio)",
+          "participation": "executed shares / bucket market volume",
+          "completion": "cumulative filled shares / order quantity"
+        },
+        "rules": {
+          "temporaryImpact": "fillPrice = impactedMid * (1 + s*eta*participation), s=+1 buy, -1 sell",
+          "permanentImpact": "impactedMid_t = mid_t * (1 + s*gamma*filledBefore_t / horizonMarketVolume); horizonMarketVolume = sum of non-null bucket volumes (0 -> no shift)",
+          "enforcementOrder": "negative->0; missing liquidity->0; clip to floor(cap*volume); clip to remaining; slices at index >= horizon are not executed",
+          "executionShortfall": "buy: sum fill*(price-arrival); sell: sum fill*(arrival-price)",
+          "opportunityCost": "unfilled * s*(finalImpactedMid - arrival); finalImpactedMid = last bucket mid with permanent impact of all filled shares",
+          "executionShortfallBps": "10000 * executionShortfall / (arrival * filled); null when filled = 0",
+          "totalShortfallBps": "10000 * (executionShortfall + opportunityCost) / (arrival * orderQuantity)"
+        },
+        "side": "buy",
+        "orderQuantity": 150,
+        "arrivalPriceMinor": "1000",
+        "currency": "USD",
+        "minorDigits": 2,
+        "horizon": 2,
+        "executionStatus": "incomplete_unfilled",
+        "buckets": [
+          {
+            "bucket": 0,
+            "marketVolume": 1000,
+            "midPriceMinor": "1000",
+            "impactedMidMinor": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "proposedShares": 150,
+            "executedShares": 100,
+            "participation": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "fillPriceMinor": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "cashMinor": {
+              "numerator": "-100000",
+              "denominator": "1"
+            },
+            "cumulativeFilled": 100,
+            "completion": {
+              "numerator": "2",
+              "denominator": "3"
+            },
+            "state": "executed",
+            "violations": [
+              "over_participation_cap"
+            ]
+          },
+          {
+            "bucket": 1,
+            "marketVolume": 1000,
+            "midPriceMinor": "1010",
+            "impactedMidMinor": {
+              "numerator": "1010",
+              "denominator": "1"
+            },
+            "proposedShares": 0,
+            "executedShares": 0,
+            "participation": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "fillPriceMinor": null,
+            "cashMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "cumulativeFilled": 100,
+            "completion": {
+              "numerator": "2",
+              "denominator": "3"
+            },
+            "state": "no_fill",
+            "violations": []
+          }
+        ],
+        "notExecutedAfterHorizon": [],
+        "completionTrajectory": [
+          {
+            "numerator": "2",
+            "denominator": "3"
+          },
+          {
+            "numerator": "2",
+            "denominator": "3"
+          }
+        ],
+        "filledShares": 100,
+        "unfilledShares": 50,
+        "quantityResidual": 0,
+        "cashMinor": {
+          "numerator": "-100000",
+          "denominator": "1"
+        },
+        "averageFillPriceMinor": {
+          "numerator": "1000",
+          "denominator": "1"
+        },
+        "executionShortfallMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "executionShortfallBps": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "finalImpactedMidMinor": {
+          "numerator": "1010",
+          "denominator": "1"
+        },
+        "opportunityCostMinor": {
+          "numerator": "500",
+          "denominator": "1"
+        },
+        "totalShortfallMinor": {
+          "numerator": "500",
+          "denominator": "1"
+        },
+        "totalShortfallBps": {
+          "numerator": "100",
+          "denominator": "3"
+        },
+        "violations": {
+          "negative_slice": 0,
+          "over_participation_cap": 1,
+          "exceeds_remaining_quantity": 0,
+          "after_horizon": 0
+        },
+        "totalViolations": 1,
+        "missingLiquidityBuckets": 0
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "missing-liquidity",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "market": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "marketVolume": 1000,
+              "midPriceMinor": "1000"
+            },
+            {
+              "bucket": 1,
+              "marketVolume": null,
+              "midPriceMinor": "1020"
+            }
+          ],
+          "participationCap": "0.1",
+          "temporaryImpact": "0",
+          "permanentImpact": "0"
+        },
+        "schedule": [
+          50,
+          50
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "50@1000 costs 0; bucket 1 has no volume so 50 unfilled at 1020: 50*20 = 1000 minor -> 1000/100000*10000 = 100 bps.",
+      "checks": [
+        {
+          "path": "buckets.1.state",
+          "expected": "missing_liquidity"
+        },
+        {
+          "path": "missingLiquidityBuckets",
+          "expected": 1
+        },
+        {
+          "path": "executionShortfallBps",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "opportunityCostMinor",
+          "expected": {
+            "numerator": "1000",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "totalShortfallBps",
+          "expected": {
+            "numerator": "100",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M73",
+        "modelVersion": "execution-sim-1.0.0",
+        "configurationSha256": "9c15b6ade3e9285277981ba64606902f7ec8bbc807cc6259d8ae4497e321f7e1",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "routing": "not_supported_simulation_only",
+        "units": {
+          "quantity": "shares (integer)",
+          "prices": "minor currency units per share (exact ratio)",
+          "cash": "minor currency units, signed: + received, - paid (exact ratio)",
+          "shortfall": "minor currency units, positive = cost versus arrival (exact ratio)",
+          "bps": "basis points (exact ratio)",
+          "participation": "executed shares / bucket market volume",
+          "completion": "cumulative filled shares / order quantity"
+        },
+        "rules": {
+          "temporaryImpact": "fillPrice = impactedMid * (1 + s*eta*participation), s=+1 buy, -1 sell",
+          "permanentImpact": "impactedMid_t = mid_t * (1 + s*gamma*filledBefore_t / horizonMarketVolume); horizonMarketVolume = sum of non-null bucket volumes (0 -> no shift)",
+          "enforcementOrder": "negative->0; missing liquidity->0; clip to floor(cap*volume); clip to remaining; slices at index >= horizon are not executed",
+          "executionShortfall": "buy: sum fill*(price-arrival); sell: sum fill*(arrival-price)",
+          "opportunityCost": "unfilled * s*(finalImpactedMid - arrival); finalImpactedMid = last bucket mid with permanent impact of all filled shares",
+          "executionShortfallBps": "10000 * executionShortfall / (arrival * filled); null when filled = 0",
+          "totalShortfallBps": "10000 * (executionShortfall + opportunityCost) / (arrival * orderQuantity)"
+        },
+        "side": "buy",
+        "orderQuantity": 100,
+        "arrivalPriceMinor": "1000",
+        "currency": "USD",
+        "minorDigits": 2,
+        "horizon": 2,
+        "executionStatus": "incomplete_unfilled",
+        "buckets": [
+          {
+            "bucket": 0,
+            "marketVolume": 1000,
+            "midPriceMinor": "1000",
+            "impactedMidMinor": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "proposedShares": 50,
+            "executedShares": 50,
+            "participation": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "fillPriceMinor": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "cashMinor": {
+              "numerator": "-50000",
+              "denominator": "1"
+            },
+            "cumulativeFilled": 50,
+            "completion": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "state": "executed",
+            "violations": []
+          },
+          {
+            "bucket": 1,
+            "marketVolume": null,
+            "midPriceMinor": "1020",
+            "impactedMidMinor": {
+              "numerator": "1020",
+              "denominator": "1"
+            },
+            "proposedShares": 50,
+            "executedShares": 0,
+            "participation": null,
+            "fillPriceMinor": null,
+            "cashMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "cumulativeFilled": 50,
+            "completion": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "state": "missing_liquidity",
+            "violations": []
+          }
+        ],
+        "notExecutedAfterHorizon": [],
+        "completionTrajectory": [
+          {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          {
+            "numerator": "1",
+            "denominator": "2"
+          }
+        ],
+        "filledShares": 50,
+        "unfilledShares": 50,
+        "quantityResidual": 0,
+        "cashMinor": {
+          "numerator": "-50000",
+          "denominator": "1"
+        },
+        "averageFillPriceMinor": {
+          "numerator": "1000",
+          "denominator": "1"
+        },
+        "executionShortfallMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "executionShortfallBps": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "finalImpactedMidMinor": {
+          "numerator": "1020",
+          "denominator": "1"
+        },
+        "opportunityCostMinor": {
+          "numerator": "1000",
+          "denominator": "1"
+        },
+        "totalShortfallMinor": {
+          "numerator": "1000",
+          "denominator": "1"
+        },
+        "totalShortfallBps": {
+          "numerator": "100",
+          "denominator": "1"
+        },
+        "violations": {
+          "negative_slice": 0,
+          "over_participation_cap": 0,
+          "exceeds_remaining_quantity": 0,
+          "after_horizon": 0
+        },
+        "totalViolations": 0,
+        "missingLiquidityBuckets": 1
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "invalid-participation-cap",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "market": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "marketVolume": 1000,
+              "midPriceMinor": "1000"
+            },
+            {
+              "bucket": 1,
+              "marketVolume": 1000,
+              "midPriceMinor": "1010"
+            }
+          ],
+          "participationCap": "1.5",
+          "temporaryImpact": "0",
+          "permanentImpact": "0"
+        },
+        "schedule": [
+          50,
+          50
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "participationCap must lie in (0, 1].",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "PARTICIPATION_CAP_RANGE"
+        },
+        {
+          "path": "field",
+          "expected": "participationCap"
+        }
+      ],
+      "observed": {
+        "errorCode": "PARTICIPATION_CAP_RANGE",
+        "field": "participationCap"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "market": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "marketVolume": 1000,
+              "midPriceMinor": "1000"
+            },
+            {
+              "bucket": 1,
+              "marketVolume": 1000,
+              "midPriceMinor": "1010"
+            }
+          ],
+          "participationCap": "0.1",
+          "temporaryImpact": "0",
+          "permanentImpact": "0"
+        },
+        "schedule": [
+          50,
+          50
+        ],
+        "requestedAssurance": "proof_required"
+      },
+      "reference": "Complete-workload proof is unsupported.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "observed": {
+        "model": "GF-M73",
+        "modelVersion": "execution-sim-1.0.0",
+        "configurationSha256": "141fa9fdc1c7ee8cd1555ae193889071106f12bc21a113e0d7263c2efdfbed09",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

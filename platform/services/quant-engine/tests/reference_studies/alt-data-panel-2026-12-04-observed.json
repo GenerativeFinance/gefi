@@ -1,0 +1,1641 @@
+{
+  "profile": "alt-data-panel-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "e87542b9ec35487c55bc8122c2f062f7124738ef",
+  "sourceTreeSha256": "22d4787c97a3f56239c177050d987b675b6d54ba9edbf72c4dd3d3c19b7b12cb",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "fc7002032c649d38c79db9d2e5eb4d32ae0f2b435cb9da19ca31cb92bd447101",
+  "moduleSha256": "1d0ade445c273d057035ce635ee072a0356bdd8e38a8d5aecebbf7f9d1becfe0",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_alt_data_panel.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 11,
+  "logSha256": "3bd37d4f20eb546982d4306eb97833fdfdc49da102a6f991db4bd1cabd7f9b1e",
+  "cases": [
+    {
+      "id": "reference_vintages",
+      "input": {
+        "admission": {
+          "licences": [
+            {
+              "licenceId": "L1",
+              "sourceId": "srcA",
+              "permittedUses": [
+                "research"
+              ],
+              "coverageStart": "2026-01-01",
+              "coverageEnd": "2026-12-31",
+              "expiresOn": "2026-12-31"
+            },
+            {
+              "licenceId": "LB",
+              "sourceId": "srcB",
+              "permittedUses": [
+                "research"
+              ],
+              "coverageStart": "2026-01-01",
+              "coverageEnd": "2026-12-31",
+              "expiresOn": "2026-12-31"
+            }
+          ],
+          "snapshots": [
+            {
+              "snapshotId": "v3",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-05-31",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "5",
+                  "revisionPublishedOn": "2026-05-01"
+                },
+                {
+                  "entityKey": "EX",
+                  "period": "2025-12-31",
+                  "value": "9",
+                  "revisionPublishedOn": "2026-05-01"
+                }
+              ]
+            },
+            {
+              "snapshotId": "v1",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-01-31",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E2",
+                  "period": "2025-12-31",
+                  "value": "2",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E3",
+                  "period": "2025-12-31",
+                  "value": "3",
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            },
+            {
+              "snapshotId": "v2",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-02-28",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E2",
+                  "period": "2025-12-31",
+                  "value": "2",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E3",
+                  "period": "2025-12-31",
+                  "value": null,
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E4",
+                  "period": "2025-12-31",
+                  "value": "4",
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            },
+            {
+              "snapshotId": "vR",
+              "sourceId": "srcA",
+              "licenceId": null,
+              "collectedAt": "2026-03-15",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E2",
+                  "period": "2025-12-31",
+                  "value": "2",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E3",
+                  "period": "2025-12-31",
+                  "value": "3",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E4",
+                  "period": "2025-12-31",
+                  "value": "4",
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            },
+            {
+              "snapshotId": "vL",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-08-01",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-07-30"
+                }
+              ]
+            },
+            {
+              "snapshotId": "b1",
+              "sourceId": "srcB",
+              "licenceId": "LB",
+              "collectedAt": "2026-01-31",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            }
+          ],
+          "entityMap": [
+            {
+              "entityKey": "E1",
+              "assetId": "A1"
+            },
+            {
+              "entityKey": "E2",
+              "assetId": "A2"
+            },
+            {
+              "entityKey": "E3",
+              "assetId": "A3"
+            },
+            {
+              "entityKey": "E4",
+              "assetId": "A4"
+            }
+          ],
+          "universe": [
+            "A1",
+            "A2",
+            "A3",
+            "A4"
+          ],
+          "decisionDate": "2026-07-15",
+          "outcomeDate": null,
+          "requestedAssurance": "none"
+        },
+        "sourceId": "srcA",
+        "jaccardThreshold": "0.5",
+        "maxCoverageDrop": "0.25",
+        "maxRefreshGapDays": 31,
+        "requestedAssurance": "none"
+      },
+      "reference": "v1 {A1,A2,A3} -> v2 {A1,A2,A4}: J=2/4=1/2 (not < 0.5), 28 days; v2 -> v3 {A1}: J=1/3<1/2, coverage 1/4-3/4=-1/2 (drop > 1/4), Feb 28->May 31 = 92 > 31 days; May 31->Jul 15 = 45 days",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed_provisional"
+        },
+        {
+          "path": "vintages.1.change.entries",
+          "expected": [
+            "A4"
+          ]
+        },
+        {
+          "path": "vintages.1.change.exits",
+          "expected": [
+            "A3"
+          ]
+        },
+        {
+          "path": "vintages.1.change.jaccard",
+          "expected": {
+            "numerator": "1",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "vintages.1.change.compositionBreak",
+          "expected": false
+        },
+        {
+          "path": "vintages.1.change.gapDays",
+          "expected": 28
+        },
+        {
+          "path": "vintages.2.status",
+          "expected": "excluded_rejected_by_admission"
+        },
+        {
+          "path": "vintages.3.change.previousSnapshotId",
+          "expected": "v2"
+        },
+        {
+          "path": "vintages.3.change.exits",
+          "expected": [
+            "A2",
+            "A4"
+          ]
+        },
+        {
+          "path": "vintages.3.change.jaccard",
+          "expected": {
+            "numerator": "1",
+            "denominator": "3"
+          }
+        },
+        {
+          "path": "vintages.3.change.coverageChange",
+          "expected": {
+            "numerator": "-1",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "vintages.3.change.gapDays",
+          "expected": 92
+        },
+        {
+          "path": "vintages.3.change.refreshGap",
+          "expected": true
+        },
+        {
+          "path": "vintages.3.change.breakReasons",
+          "expected": [
+            "jaccard_below_threshold",
+            "coverage_drop_exceeds_limit"
+          ]
+        },
+        {
+          "path": "vintages.4.status",
+          "expected": "excluded_collected_after_decision"
+        },
+        {
+          "path": "summary.vintages",
+          "expected": 5
+        },
+        {
+          "path": "summary.daysSinceLastVintageAtDecision",
+          "expected": 45
+        }
+      ],
+      "observed": {
+        "model": "GF-M74",
+        "modelVersion": "alt-data-panel-1.0.0",
+        "configurationSha256": "bd7d00080a2a6e8e231b3c8a1902ce95d9c9e97614f4b6ac5437558411761e9d",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "federatedPooling": "unavailable_requires_reviewed_protocol",
+        "privacyFindings": "not_run",
+        "computationStatus": "computed_provisional",
+        "sourceId": "srcA",
+        "admissionModelVersion": "alt-data-1.0.0",
+        "decisionDate": "2026-07-15",
+        "policy": {
+          "jaccardThreshold": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "maxCoverageDrop": {
+            "numerator": "1",
+            "denominator": "4"
+          },
+          "maxRefreshGapDays": 31
+        },
+        "vintageOrder": "collectedAt_then_snapshotId_ascending",
+        "entityRule": "mapped_assets_with_at_least_one_non_null_observation_in_the_snapshot",
+        "breakRule": "jaccard_below_threshold_or_coverage_drop_greater_than_maxCoverageDrop",
+        "refreshGapRule": "days_between_consecutive_compared_vintages_greater_than_maxRefreshGapDays",
+        "units": {
+          "jaccard": "exact_fraction_of_union",
+          "coverage": "exact_fraction_of_declared_universe",
+          "coverageChange": "exact_fraction_of_declared_universe",
+          "gapDays": "calendar_days"
+        },
+        "vintages": [
+          {
+            "snapshotId": "v1",
+            "collectedAt": "2026-01-31",
+            "admissionStatus": "admitted",
+            "admissionReason": null,
+            "entities": [
+              "A1",
+              "A2",
+              "A3"
+            ],
+            "entityCount": 3,
+            "coverage": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "outOfUniverse": [],
+            "unmappedEntityKeys": [],
+            "nullOnlyEntities": [],
+            "change": null,
+            "status": "first_vintage"
+          },
+          {
+            "snapshotId": "v2",
+            "collectedAt": "2026-02-28",
+            "admissionStatus": "admitted",
+            "admissionReason": null,
+            "entities": [
+              "A1",
+              "A2",
+              "A4"
+            ],
+            "entityCount": 3,
+            "coverage": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "outOfUniverse": [],
+            "unmappedEntityKeys": [],
+            "nullOnlyEntities": [
+              "A3"
+            ],
+            "change": {
+              "previousSnapshotId": "v1",
+              "entries": [
+                "A4"
+              ],
+              "exits": [
+                "A3"
+              ],
+              "jaccard": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "jaccardStatus": "computed",
+              "coverageChange": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "gapDays": 28,
+              "refreshGap": false,
+              "compositionBreak": false,
+              "breakReasons": []
+            },
+            "status": "compared"
+          },
+          {
+            "snapshotId": "vR",
+            "collectedAt": "2026-03-15",
+            "admissionStatus": "rejected",
+            "admissionReason": "unlicensed",
+            "entities": null,
+            "entityCount": null,
+            "coverage": null,
+            "outOfUniverse": null,
+            "unmappedEntityKeys": null,
+            "nullOnlyEntities": null,
+            "change": null,
+            "status": "excluded_rejected_by_admission"
+          },
+          {
+            "snapshotId": "v3",
+            "collectedAt": "2026-05-31",
+            "admissionStatus": "admitted",
+            "admissionReason": null,
+            "entities": [
+              "A1"
+            ],
+            "entityCount": 1,
+            "coverage": {
+              "numerator": "1",
+              "denominator": "4"
+            },
+            "outOfUniverse": [],
+            "unmappedEntityKeys": [
+              "EX"
+            ],
+            "nullOnlyEntities": [],
+            "change": {
+              "previousSnapshotId": "v2",
+              "entries": [],
+              "exits": [
+                "A2",
+                "A4"
+              ],
+              "jaccard": {
+                "numerator": "1",
+                "denominator": "3"
+              },
+              "jaccardStatus": "computed",
+              "coverageChange": {
+                "numerator": "-1",
+                "denominator": "2"
+              },
+              "gapDays": 92,
+              "refreshGap": true,
+              "compositionBreak": true,
+              "breakReasons": [
+                "jaccard_below_threshold",
+                "coverage_drop_exceeds_limit"
+              ]
+            },
+            "status": "compared"
+          },
+          {
+            "snapshotId": "vL",
+            "collectedAt": "2026-08-01",
+            "admissionStatus": "admitted",
+            "admissionReason": null,
+            "entities": null,
+            "entityCount": null,
+            "coverage": null,
+            "outOfUniverse": null,
+            "unmappedEntityKeys": null,
+            "nullOnlyEntities": null,
+            "change": null,
+            "status": "excluded_collected_after_decision"
+          }
+        ],
+        "summary": {
+          "vintages": 5,
+          "usedVintages": 3,
+          "comparisons": 2,
+          "compositionBreaks": 1,
+          "refreshGaps": 1,
+          "excluded": 2,
+          "daysSinceLastVintageAtDecision": 45,
+          "staleAtDecision": true
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "coverage_drop_equal_to_limit",
+      "input": {
+        "admission": {
+          "licences": [
+            {
+              "licenceId": "L1",
+              "sourceId": "srcA",
+              "permittedUses": [
+                "research"
+              ],
+              "coverageStart": "2026-01-01",
+              "coverageEnd": "2026-12-31",
+              "expiresOn": "2026-12-31"
+            },
+            {
+              "licenceId": "LB",
+              "sourceId": "srcB",
+              "permittedUses": [
+                "research"
+              ],
+              "coverageStart": "2026-01-01",
+              "coverageEnd": "2026-12-31",
+              "expiresOn": "2026-12-31"
+            }
+          ],
+          "snapshots": [
+            {
+              "snapshotId": "v3",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-05-31",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "5",
+                  "revisionPublishedOn": "2026-05-01"
+                },
+                {
+                  "entityKey": "EX",
+                  "period": "2025-12-31",
+                  "value": "9",
+                  "revisionPublishedOn": "2026-05-01"
+                }
+              ]
+            },
+            {
+              "snapshotId": "v1",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-01-31",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E2",
+                  "period": "2025-12-31",
+                  "value": "2",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E3",
+                  "period": "2025-12-31",
+                  "value": "3",
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            },
+            {
+              "snapshotId": "v2",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-02-28",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E2",
+                  "period": "2025-12-31",
+                  "value": "2",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E3",
+                  "period": "2025-12-31",
+                  "value": null,
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E4",
+                  "period": "2025-12-31",
+                  "value": "4",
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            },
+            {
+              "snapshotId": "vR",
+              "sourceId": "srcA",
+              "licenceId": null,
+              "collectedAt": "2026-03-15",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E2",
+                  "period": "2025-12-31",
+                  "value": "2",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E3",
+                  "period": "2025-12-31",
+                  "value": "3",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E4",
+                  "period": "2025-12-31",
+                  "value": "4",
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            },
+            {
+              "snapshotId": "vL",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-08-01",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-07-30"
+                }
+              ]
+            },
+            {
+              "snapshotId": "b1",
+              "sourceId": "srcB",
+              "licenceId": "LB",
+              "collectedAt": "2026-01-31",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            }
+          ],
+          "entityMap": [
+            {
+              "entityKey": "E1",
+              "assetId": "A1"
+            },
+            {
+              "entityKey": "E2",
+              "assetId": "A2"
+            },
+            {
+              "entityKey": "E3",
+              "assetId": "A3"
+            },
+            {
+              "entityKey": "E4",
+              "assetId": "A4"
+            }
+          ],
+          "universe": [
+            "A1",
+            "A2",
+            "A3",
+            "A4"
+          ],
+          "decisionDate": "2026-07-15",
+          "outcomeDate": null,
+          "requestedAssurance": "none"
+        },
+        "sourceId": "srcA",
+        "jaccardThreshold": "0.5",
+        "maxCoverageDrop": "0.5",
+        "maxRefreshGapDays": 31,
+        "requestedAssurance": "none"
+      },
+      "reference": "drop 3/4 - 1/4 = 1/2 is not more than 0.5; Jaccard 1/3 < 0.5 still breaks",
+      "checks": [
+        {
+          "path": "vintages.3.change.breakReasons",
+          "expected": [
+            "jaccard_below_threshold"
+          ]
+        },
+        {
+          "path": "summary.compositionBreaks",
+          "expected": 1
+        }
+      ],
+      "observed": {
+        "model": "GF-M74",
+        "modelVersion": "alt-data-panel-1.0.0",
+        "configurationSha256": "33c38b6da3994214336554c35ac3c1cd3550b2c945fbcf919714c5248f86a513",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "federatedPooling": "unavailable_requires_reviewed_protocol",
+        "privacyFindings": "not_run",
+        "computationStatus": "computed_provisional",
+        "sourceId": "srcA",
+        "admissionModelVersion": "alt-data-1.0.0",
+        "decisionDate": "2026-07-15",
+        "policy": {
+          "jaccardThreshold": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "maxCoverageDrop": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "maxRefreshGapDays": 31
+        },
+        "vintageOrder": "collectedAt_then_snapshotId_ascending",
+        "entityRule": "mapped_assets_with_at_least_one_non_null_observation_in_the_snapshot",
+        "breakRule": "jaccard_below_threshold_or_coverage_drop_greater_than_maxCoverageDrop",
+        "refreshGapRule": "days_between_consecutive_compared_vintages_greater_than_maxRefreshGapDays",
+        "units": {
+          "jaccard": "exact_fraction_of_union",
+          "coverage": "exact_fraction_of_declared_universe",
+          "coverageChange": "exact_fraction_of_declared_universe",
+          "gapDays": "calendar_days"
+        },
+        "vintages": [
+          {
+            "snapshotId": "v1",
+            "collectedAt": "2026-01-31",
+            "admissionStatus": "admitted",
+            "admissionReason": null,
+            "entities": [
+              "A1",
+              "A2",
+              "A3"
+            ],
+            "entityCount": 3,
+            "coverage": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "outOfUniverse": [],
+            "unmappedEntityKeys": [],
+            "nullOnlyEntities": [],
+            "change": null,
+            "status": "first_vintage"
+          },
+          {
+            "snapshotId": "v2",
+            "collectedAt": "2026-02-28",
+            "admissionStatus": "admitted",
+            "admissionReason": null,
+            "entities": [
+              "A1",
+              "A2",
+              "A4"
+            ],
+            "entityCount": 3,
+            "coverage": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "outOfUniverse": [],
+            "unmappedEntityKeys": [],
+            "nullOnlyEntities": [
+              "A3"
+            ],
+            "change": {
+              "previousSnapshotId": "v1",
+              "entries": [
+                "A4"
+              ],
+              "exits": [
+                "A3"
+              ],
+              "jaccard": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "jaccardStatus": "computed",
+              "coverageChange": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "gapDays": 28,
+              "refreshGap": false,
+              "compositionBreak": false,
+              "breakReasons": []
+            },
+            "status": "compared"
+          },
+          {
+            "snapshotId": "vR",
+            "collectedAt": "2026-03-15",
+            "admissionStatus": "rejected",
+            "admissionReason": "unlicensed",
+            "entities": null,
+            "entityCount": null,
+            "coverage": null,
+            "outOfUniverse": null,
+            "unmappedEntityKeys": null,
+            "nullOnlyEntities": null,
+            "change": null,
+            "status": "excluded_rejected_by_admission"
+          },
+          {
+            "snapshotId": "v3",
+            "collectedAt": "2026-05-31",
+            "admissionStatus": "admitted",
+            "admissionReason": null,
+            "entities": [
+              "A1"
+            ],
+            "entityCount": 1,
+            "coverage": {
+              "numerator": "1",
+              "denominator": "4"
+            },
+            "outOfUniverse": [],
+            "unmappedEntityKeys": [
+              "EX"
+            ],
+            "nullOnlyEntities": [],
+            "change": {
+              "previousSnapshotId": "v2",
+              "entries": [],
+              "exits": [
+                "A2",
+                "A4"
+              ],
+              "jaccard": {
+                "numerator": "1",
+                "denominator": "3"
+              },
+              "jaccardStatus": "computed",
+              "coverageChange": {
+                "numerator": "-1",
+                "denominator": "2"
+              },
+              "gapDays": 92,
+              "refreshGap": true,
+              "compositionBreak": true,
+              "breakReasons": [
+                "jaccard_below_threshold"
+              ]
+            },
+            "status": "compared"
+          },
+          {
+            "snapshotId": "vL",
+            "collectedAt": "2026-08-01",
+            "admissionStatus": "admitted",
+            "admissionReason": null,
+            "entities": null,
+            "entityCount": null,
+            "coverage": null,
+            "outOfUniverse": null,
+            "unmappedEntityKeys": null,
+            "nullOnlyEntities": null,
+            "change": null,
+            "status": "excluded_collected_after_decision"
+          }
+        ],
+        "summary": {
+          "vintages": 5,
+          "usedVintages": 3,
+          "comparisons": 2,
+          "compositionBreaks": 1,
+          "refreshGaps": 1,
+          "excluded": 2,
+          "daysSinceLastVintageAtDecision": 45,
+          "staleAtDecision": true
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "single_vintage_unavailable",
+      "input": {
+        "admission": {
+          "licences": [
+            {
+              "licenceId": "L1",
+              "sourceId": "srcA",
+              "permittedUses": [
+                "research"
+              ],
+              "coverageStart": "2026-01-01",
+              "coverageEnd": "2026-12-31",
+              "expiresOn": "2026-12-31"
+            },
+            {
+              "licenceId": "LB",
+              "sourceId": "srcB",
+              "permittedUses": [
+                "research"
+              ],
+              "coverageStart": "2026-01-01",
+              "coverageEnd": "2026-12-31",
+              "expiresOn": "2026-12-31"
+            }
+          ],
+          "snapshots": [
+            {
+              "snapshotId": "v1",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-01-31",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E2",
+                  "period": "2025-12-31",
+                  "value": "2",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E3",
+                  "period": "2025-12-31",
+                  "value": "3",
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            }
+          ],
+          "entityMap": [
+            {
+              "entityKey": "E1",
+              "assetId": "A1"
+            },
+            {
+              "entityKey": "E2",
+              "assetId": "A2"
+            },
+            {
+              "entityKey": "E3",
+              "assetId": "A3"
+            },
+            {
+              "entityKey": "E4",
+              "assetId": "A4"
+            }
+          ],
+          "universe": [
+            "A1",
+            "A2",
+            "A3",
+            "A4"
+          ],
+          "decisionDate": "2026-07-15",
+          "outcomeDate": null,
+          "requestedAssurance": "none"
+        },
+        "sourceId": "srcA",
+        "jaccardThreshold": "0.5",
+        "maxCoverageDrop": "0.25",
+        "maxRefreshGapDays": 31,
+        "requestedAssurance": "none"
+      },
+      "reference": "one used vintage, no comparison; 3 of 4 universe assets; Jan 31 -> Jul 15 = 28+31+30+31+30+15 = 165 > 31",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "unavailable_fewer_than_two_admitted_vintages"
+        },
+        {
+          "path": "vintages.0.status",
+          "expected": "first_vintage"
+        },
+        {
+          "path": "vintages.0.coverage",
+          "expected": {
+            "numerator": "3",
+            "denominator": "4"
+          }
+        },
+        {
+          "path": "summary.daysSinceLastVintageAtDecision",
+          "expected": 165
+        },
+        {
+          "path": "summary.staleAtDecision",
+          "expected": true
+        }
+      ],
+      "observed": {
+        "model": "GF-M74",
+        "modelVersion": "alt-data-panel-1.0.0",
+        "configurationSha256": "45ff9630ed3239b1d9e27e63639548bf80985e990c43f4294fc7f11fdc1b142f",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "federatedPooling": "unavailable_requires_reviewed_protocol",
+        "privacyFindings": "not_run",
+        "computationStatus": "unavailable_fewer_than_two_admitted_vintages",
+        "sourceId": "srcA",
+        "admissionModelVersion": "alt-data-1.0.0",
+        "decisionDate": "2026-07-15",
+        "policy": {
+          "jaccardThreshold": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "maxCoverageDrop": {
+            "numerator": "1",
+            "denominator": "4"
+          },
+          "maxRefreshGapDays": 31
+        },
+        "vintageOrder": "collectedAt_then_snapshotId_ascending",
+        "entityRule": "mapped_assets_with_at_least_one_non_null_observation_in_the_snapshot",
+        "breakRule": "jaccard_below_threshold_or_coverage_drop_greater_than_maxCoverageDrop",
+        "refreshGapRule": "days_between_consecutive_compared_vintages_greater_than_maxRefreshGapDays",
+        "units": {
+          "jaccard": "exact_fraction_of_union",
+          "coverage": "exact_fraction_of_declared_universe",
+          "coverageChange": "exact_fraction_of_declared_universe",
+          "gapDays": "calendar_days"
+        },
+        "vintages": [
+          {
+            "snapshotId": "v1",
+            "collectedAt": "2026-01-31",
+            "admissionStatus": "admitted",
+            "admissionReason": null,
+            "entities": [
+              "A1",
+              "A2",
+              "A3"
+            ],
+            "entityCount": 3,
+            "coverage": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "outOfUniverse": [],
+            "unmappedEntityKeys": [],
+            "nullOnlyEntities": [],
+            "change": null,
+            "status": "first_vintage"
+          }
+        ],
+        "summary": {
+          "vintages": 1,
+          "usedVintages": 1,
+          "comparisons": 0,
+          "compositionBreaks": 0,
+          "refreshGaps": 0,
+          "excluded": 0,
+          "daysSinceLastVintageAtDecision": 165,
+          "staleAtDecision": true
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "empty_entity_sets",
+      "input": {
+        "admission": {
+          "licences": [
+            {
+              "licenceId": "L1",
+              "sourceId": "srcA",
+              "permittedUses": [
+                "research"
+              ],
+              "coverageStart": "2026-01-01",
+              "coverageEnd": "2026-12-31",
+              "expiresOn": "2026-12-31"
+            },
+            {
+              "licenceId": "LB",
+              "sourceId": "srcB",
+              "permittedUses": [
+                "research"
+              ],
+              "coverageStart": "2026-01-01",
+              "coverageEnd": "2026-12-31",
+              "expiresOn": "2026-12-31"
+            }
+          ],
+          "snapshots": [
+            {
+              "snapshotId": "n1",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-01-31",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": null,
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            },
+            {
+              "snapshotId": "n2",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-02-10",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E2",
+                  "period": "2025-12-31",
+                  "value": null,
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            }
+          ],
+          "entityMap": [
+            {
+              "entityKey": "E1",
+              "assetId": "A1"
+            },
+            {
+              "entityKey": "E2",
+              "assetId": "A2"
+            },
+            {
+              "entityKey": "E3",
+              "assetId": "A3"
+            },
+            {
+              "entityKey": "E4",
+              "assetId": "A4"
+            }
+          ],
+          "universe": [
+            "A1",
+            "A2",
+            "A3",
+            "A4"
+          ],
+          "decisionDate": "2026-07-15",
+          "outcomeDate": null,
+          "requestedAssurance": "none"
+        },
+        "sourceId": "srcA",
+        "jaccardThreshold": "0.5",
+        "maxCoverageDrop": "0.25",
+        "maxRefreshGapDays": 31,
+        "requestedAssurance": "none"
+      },
+      "reference": "both vintages hold only null values: empty union, Jaccard undefined, coverage 0 -> 0",
+      "checks": [
+        {
+          "path": "vintages.1.change.jaccard",
+          "expected": null
+        },
+        {
+          "path": "vintages.1.change.jaccardStatus",
+          "expected": "unavailable_empty_entity_sets"
+        },
+        {
+          "path": "vintages.1.change.coverageChange",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "vintages.1.change.compositionBreak",
+          "expected": false
+        },
+        {
+          "path": "vintages.1.nullOnlyEntities",
+          "expected": [
+            "A2"
+          ]
+        }
+      ],
+      "observed": {
+        "model": "GF-M74",
+        "modelVersion": "alt-data-panel-1.0.0",
+        "configurationSha256": "c1a4a045749a3ef8a151173f8e0443b2ef8d9226f435237fc2ee42d6a63bb97d",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "federatedPooling": "unavailable_requires_reviewed_protocol",
+        "privacyFindings": "not_run",
+        "computationStatus": "computed_provisional",
+        "sourceId": "srcA",
+        "admissionModelVersion": "alt-data-1.0.0",
+        "decisionDate": "2026-07-15",
+        "policy": {
+          "jaccardThreshold": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "maxCoverageDrop": {
+            "numerator": "1",
+            "denominator": "4"
+          },
+          "maxRefreshGapDays": 31
+        },
+        "vintageOrder": "collectedAt_then_snapshotId_ascending",
+        "entityRule": "mapped_assets_with_at_least_one_non_null_observation_in_the_snapshot",
+        "breakRule": "jaccard_below_threshold_or_coverage_drop_greater_than_maxCoverageDrop",
+        "refreshGapRule": "days_between_consecutive_compared_vintages_greater_than_maxRefreshGapDays",
+        "units": {
+          "jaccard": "exact_fraction_of_union",
+          "coverage": "exact_fraction_of_declared_universe",
+          "coverageChange": "exact_fraction_of_declared_universe",
+          "gapDays": "calendar_days"
+        },
+        "vintages": [
+          {
+            "snapshotId": "n1",
+            "collectedAt": "2026-01-31",
+            "admissionStatus": "admitted",
+            "admissionReason": null,
+            "entities": [],
+            "entityCount": 0,
+            "coverage": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "outOfUniverse": [],
+            "unmappedEntityKeys": [],
+            "nullOnlyEntities": [
+              "A1"
+            ],
+            "change": null,
+            "status": "first_vintage"
+          },
+          {
+            "snapshotId": "n2",
+            "collectedAt": "2026-02-10",
+            "admissionStatus": "admitted",
+            "admissionReason": null,
+            "entities": [],
+            "entityCount": 0,
+            "coverage": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "outOfUniverse": [],
+            "unmappedEntityKeys": [],
+            "nullOnlyEntities": [
+              "A2"
+            ],
+            "change": {
+              "previousSnapshotId": "n1",
+              "entries": [],
+              "exits": [],
+              "jaccard": null,
+              "jaccardStatus": "unavailable_empty_entity_sets",
+              "coverageChange": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "gapDays": 10,
+              "refreshGap": false,
+              "compositionBreak": false,
+              "breakReasons": []
+            },
+            "status": "compared"
+          }
+        ],
+        "summary": {
+          "vintages": 2,
+          "usedVintages": 2,
+          "comparisons": 1,
+          "compositionBreaks": 0,
+          "refreshGaps": 0,
+          "excluded": 0,
+          "daysSinceLastVintageAtDecision": 155,
+          "staleAtDecision": true
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "invalid_threshold",
+      "input": {
+        "admission": {
+          "licences": [
+            {
+              "licenceId": "L1",
+              "sourceId": "srcA",
+              "permittedUses": [
+                "research"
+              ],
+              "coverageStart": "2026-01-01",
+              "coverageEnd": "2026-12-31",
+              "expiresOn": "2026-12-31"
+            },
+            {
+              "licenceId": "LB",
+              "sourceId": "srcB",
+              "permittedUses": [
+                "research"
+              ],
+              "coverageStart": "2026-01-01",
+              "coverageEnd": "2026-12-31",
+              "expiresOn": "2026-12-31"
+            }
+          ],
+          "snapshots": [
+            {
+              "snapshotId": "v3",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-05-31",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "5",
+                  "revisionPublishedOn": "2026-05-01"
+                },
+                {
+                  "entityKey": "EX",
+                  "period": "2025-12-31",
+                  "value": "9",
+                  "revisionPublishedOn": "2026-05-01"
+                }
+              ]
+            },
+            {
+              "snapshotId": "v1",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-01-31",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E2",
+                  "period": "2025-12-31",
+                  "value": "2",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E3",
+                  "period": "2025-12-31",
+                  "value": "3",
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            },
+            {
+              "snapshotId": "v2",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-02-28",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E2",
+                  "period": "2025-12-31",
+                  "value": "2",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E3",
+                  "period": "2025-12-31",
+                  "value": null,
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E4",
+                  "period": "2025-12-31",
+                  "value": "4",
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            },
+            {
+              "snapshotId": "vR",
+              "sourceId": "srcA",
+              "licenceId": null,
+              "collectedAt": "2026-03-15",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E2",
+                  "period": "2025-12-31",
+                  "value": "2",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E3",
+                  "period": "2025-12-31",
+                  "value": "3",
+                  "revisionPublishedOn": "2026-01-15"
+                },
+                {
+                  "entityKey": "E4",
+                  "period": "2025-12-31",
+                  "value": "4",
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            },
+            {
+              "snapshotId": "vL",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-08-01",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-07-30"
+                }
+              ]
+            },
+            {
+              "snapshotId": "b1",
+              "sourceId": "srcB",
+              "licenceId": "LB",
+              "collectedAt": "2026-01-31",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-01-15"
+                }
+              ]
+            }
+          ],
+          "entityMap": [
+            {
+              "entityKey": "E1",
+              "assetId": "A1"
+            },
+            {
+              "entityKey": "E2",
+              "assetId": "A2"
+            },
+            {
+              "entityKey": "E3",
+              "assetId": "A3"
+            },
+            {
+              "entityKey": "E4",
+              "assetId": "A4"
+            }
+          ],
+          "universe": [
+            "A1",
+            "A2",
+            "A3",
+            "A4"
+          ],
+          "decisionDate": "2026-07-15",
+          "outcomeDate": null,
+          "requestedAssurance": "none"
+        },
+        "sourceId": "srcA",
+        "jaccardThreshold": "1.5",
+        "maxCoverageDrop": "0.25",
+        "maxRefreshGapDays": 31,
+        "requestedAssurance": "none"
+      },
+      "reference": "Jaccard threshold 1.5 outside [0, 1]",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "THRESHOLD_RANGE"
+        },
+        {
+          "path": "field",
+          "expected": "jaccardThreshold"
+        }
+      ],
+      "observed": {
+        "errorCode": "THRESHOLD_RANGE",
+        "field": "jaccardThreshold"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "invalid_admission_revision_after_collection",
+      "input": {
+        "admission": {
+          "licences": [
+            {
+              "licenceId": "L1",
+              "sourceId": "srcA",
+              "permittedUses": [
+                "research"
+              ],
+              "coverageStart": "2026-01-01",
+              "coverageEnd": "2026-12-31",
+              "expiresOn": "2026-12-31"
+            },
+            {
+              "licenceId": "LB",
+              "sourceId": "srcB",
+              "permittedUses": [
+                "research"
+              ],
+              "coverageStart": "2026-01-01",
+              "coverageEnd": "2026-12-31",
+              "expiresOn": "2026-12-31"
+            }
+          ],
+          "snapshots": [
+            {
+              "snapshotId": "v1",
+              "sourceId": "srcA",
+              "licenceId": "L1",
+              "collectedAt": "2026-01-31",
+              "use": "research",
+              "observations": [
+                {
+                  "entityKey": "E1",
+                  "period": "2025-12-31",
+                  "value": "1",
+                  "revisionPublishedOn": "2026-02-02"
+                }
+              ]
+            }
+          ],
+          "entityMap": [
+            {
+              "entityKey": "E1",
+              "assetId": "A1"
+            },
+            {
+              "entityKey": "E2",
+              "assetId": "A2"
+            },
+            {
+              "entityKey": "E3",
+              "assetId": "A3"
+            },
+            {
+              "entityKey": "E4",
+              "assetId": "A4"
+            }
+          ],
+          "universe": [
+            "A1",
+            "A2",
+            "A3",
+            "A4"
+          ],
+          "decisionDate": "2026-07-15",
+          "outcomeDate": null,
+          "requestedAssurance": "none"
+        },
+        "sourceId": "srcA",
+        "jaccardThreshold": "0.5",
+        "maxCoverageDrop": "0.25",
+        "maxRefreshGapDays": 31,
+        "requestedAssurance": "none"
+      },
+      "reference": "revision published 2026-02-02 after its snapshot collected 2026-01-31 (slice-1 validation)",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "REVISION_AFTER_COLLECTION"
+        },
+        {
+          "path": "field",
+          "expected": "revisionPublishedOn"
+        }
+      ],
+      "observed": {
+        "errorCode": "REVISION_AFTER_COLLECTION",
+        "field": "revisionPublishedOn"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

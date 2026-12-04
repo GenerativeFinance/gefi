@@ -1,0 +1,714 @@
+{
+  "profile": "follow-on-preferred-2026-12-04",
+  "module": "follow_on_preferred",
+  "entry": "preferred_follow_on",
+  "cases": [
+    {
+      "id": "np-1x-three-scenarios",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "10"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "non_participating",
+          "seniority": 0,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 500000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "down",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "600",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "mid",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "up",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "4000",
+            "scenarioWeightPpm": 500000
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "scenarios.0.newClassElection",
+          "expected": "preference"
+        },
+        {
+          "path": "scenarios.2.newClassElection",
+          "expected": "converted_common"
+        },
+        {
+          "path": "options.0.scenarios.1.fundProceedsExactMinor",
+          "expected": {
+            "numerator": "50",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.2.scenarios.0.fundProceedsExactMinor",
+          "expected": {
+            "numerator": "60",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.0.scenarios.0.preferenceEffectExactMinor",
+          "expected": {
+            "numerator": "-30",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "scenarios.1.preferenceChangesRanking",
+          "expected": true
+        },
+        {
+          "path": "options.1.weightedNetExactMinor",
+          "expected": {
+            "numerator": "265",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "options.2.weightedPositionMoic",
+          "expected": {
+            "numerator": "101",
+            "denominator": "80"
+          }
+        },
+        {
+          "path": "options.0.scenarios.2.regretExactMinor",
+          "expected": {
+            "numerator": "100",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.2.scenarios.0.regretExactMinor",
+          "expected": {
+            "numerator": "40",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "scenarioWeightsAreProbabilities",
+          "expected": false
+        }
+      ],
+      "reference": "price 1000/100=10, 100 new 1x non-participating shares, post 200; fund 10 common + 0/5/10 new; down 600: pref keeps 600 (convert 300); mid 1500: pref 1000, common 500 (convert 750); up 4000: converts, 2000 each; full: 60,150,400 net -40,50,300; half: 30,100,300 net -20,50,250; none 0,50,200; common none 30 so effect -30; mid common nets 75>62.5>50 vs pref tie 50; half weighted (-20+50)/4+250/2=132.5; full MOIC .25*.3+.25*.75+.5*2=101/80; regret up 300-200, down 0-(-40)"
+    },
+    {
+      "id": "participating-2x-cap",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "10"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "participating",
+          "seniority": 0,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": 2000000,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 500000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "3500",
+            "scenarioWeightPpm": 1000000
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "scenarios.0.newClassElection",
+          "expected": "preference"
+        },
+        {
+          "path": "options.0.scenarios.0.fundProceedsExactMinor",
+          "expected": {
+            "numerator": "150",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.1.scenarios.0.fundProceedsExactMinor",
+          "expected": {
+            "numerator": "250",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.2.scenarios.0.fundProceedsExactMinor",
+          "expected": {
+            "numerator": "350",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.0.scenarios.0.preferenceEffectExactMinor",
+          "expected": {
+            "numerator": "-25",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.2.scenarios.0.incrementalMoic",
+          "expected": {
+            "numerator": "2",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "exit 3500: pref 1000 + min(2500/2, 2000-1000) = 2000 cap, common 1500; converting gives 1750 < 2000; none 150, half 150+100, full 150+200; common none 3500/20=175; incremental (350-150)/100=2"
+    },
+    {
+      "id": "concentration-excludes-full",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "10"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "non_participating",
+          "seniority": 0,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 150000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "down",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "600",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "mid",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "up",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "4000",
+            "scenarioWeightPpm": 500000
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "options.2.feasibilityStatus",
+          "expected": "infeasible_excluded_from_ranking"
+        },
+        {
+          "path": "options.2.reasons",
+          "expected": [
+            "exceeds_concentration_limit"
+          ]
+        },
+        {
+          "path": "options.2.rankWeightedNetFeasible",
+          "expected": null
+        },
+        {
+          "path": "options.1.rankWeightedNetFeasible",
+          "expected": 1
+        },
+        {
+          "path": "rankings.1.constraints",
+          "expected": "unconstrained"
+        },
+        {
+          "path": "rankings.1.ranks.full",
+          "expected": 1
+        },
+        {
+          "path": "rankings.1.sameRanksAsReference",
+          "expected": false
+        },
+        {
+          "path": "options.2.scenarios.2.regretExactMinor",
+          "expected": null
+        },
+        {
+          "path": "options.1.scenarios.2.regretExactMinor",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "commonEquityComparison.constraintAgreement",
+          "expected": true
+        }
+      ],
+      "reference": "price 1000/100=10, 100 new 1x non-participating shares, post 200; fund 10 common + 0/5/10 new; down 600: pref keeps 600 (convert 300); mid 1500: pref 1000, common 500 (convert 750); up 4000: converts, 2000 each; concentration full (100+100)/1000=0.2>0.15 excluded, half 0.15 passes; feasible weighted half 132.5 > none 112.5; unconstrained full 152.5 first; up best feasible half 250"
+    },
+    {
+      "id": "senior-seed-before-new-round",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "50",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "0"
+          },
+          {
+            "id": "seed",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "50",
+            "investedMinor": "500",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common",
+            "fundHeldShares": "20"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "non_participating",
+          "seniority": 1,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 500000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "1200",
+            "scenarioWeightPpm": 1000000
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "options.0.scenarios.0.fundProceedsExactMinor",
+          "expected": {
+            "numerator": "200",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.1.scenarios.0.netOfInvestmentExactMinor",
+          "expected": {
+            "numerator": "185",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.2.scenarios.0.netOfInvestmentExactMinor",
+          "expected": {
+            "numerator": "170",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.0.scenarios.0.rankFeasible",
+          "expected": 1
+        },
+        {
+          "path": "options.1.scenarios.0.rankFeasible",
+          "expected": 2
+        },
+        {
+          "path": "options.0.scenarios.0.preferenceEffectExactMinor",
+          "expected": {
+            "numerator": "80",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "exit 1200: seed 1x senior takes 500, new 1x junior takes 700, common 0; fund 20/50 seed = 200; half +5/100*700=35 net 185; full +70 net 170; none net 200 ranks first; common none 20/200*1200=120 so senior seed effect +80; no class gains by converting"
+    },
+    {
+      "id": "follow-on-rejects-scenario-id",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "10"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "non_participating",
+          "seniority": 0,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 500000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "mid.v1",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 1000000
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "commonEquityComparison.status",
+          "expected": "unavailable_follow_on_rejected_input"
+        },
+        {
+          "path": "commonEquityComparison.code",
+          "expected": "LEDGER_ID"
+        },
+        {
+          "path": "options.2.scenarios.0.commonEquityProceedsExactMinor",
+          "expected": null
+        },
+        {
+          "path": "options.2.scenarios.0.fundProceedsExactMinor",
+          "expected": {
+            "numerator": "150",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "slice 1 ids exclude '.', so the comparison is retained as unavailable; preferred full 50+100=150"
+    },
+    {
+      "id": "invalid-weights-sum",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "10"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "non_participating",
+          "seniority": 0,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 500000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "down",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "600",
+            "scenarioWeightPpm": 1
+          },
+          {
+            "id": "mid",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "up",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "4000",
+            "scenarioWeightPpm": 500000
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "SCENARIO_WEIGHTS_SUM"
+        }
+      ],
+      "reference": "weights 1+250000+500000 != 1,000,000 ppm"
+    },
+    {
+      "id": "invalid-common-round",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "10"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "common",
+          "seniority": 0,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 500000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "down",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "600",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "mid",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "up",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "4000",
+            "scenarioWeightPpm": 500000
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "PREFERRED_ROUND_REQUIRED"
+        }
+      ],
+      "reference": "a common new round belongs to slice 1; this module requires declared preferred terms"
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "proof_required",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "10"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "non_participating",
+          "seniority": 0,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 500000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "down",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "600",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "mid",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "up",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "4000",
+            "scenarioWeightPpm": 500000
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "reference": "complete-workload proof is unsupported"
+    }
+  ]
+}

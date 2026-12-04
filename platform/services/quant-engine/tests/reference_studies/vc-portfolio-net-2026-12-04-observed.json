@@ -1,0 +1,2769 @@
+{
+  "profile": "vc-portfolio-net-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "ae4228e5324d94ef0cc557dda7b97aa64e0a0b1f",
+  "sourceTreeSha256": "95d9b320b3a75b1803e298d5ad43cea206bd327bd2d164ff3d659c2c1f179d3d",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "248c5d0617ce29eada3c658655079c2d5d735a375019edab63edbb273987d1ff",
+  "moduleSha256": "bac6783cf8adfaf434ea2615b3b4c53daeecae05be47063417569ca6bbab866a",
+  "command": [
+    "/usr/local/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/tmp/claude-0/s/554534159807/scratchpad/integ/platform/services/quant-engine/tests",
+    "-p",
+    "test_vc_portfolio_net.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 13,
+  "logSha256": "9839430899d826c05e5d0458de8818bca402f37e332c214769942c36bc1ebed8",
+  "cases": [
+    {
+      "id": "four-kind-bridge",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            }
+          ]
+        },
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2026-03-31",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "fx",
+            "date": "2026-06-30",
+            "kind": "fund_expense",
+            "amountMinor": "25",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "ci",
+            "date": "2026-12-15",
+            "kind": "carried_interest",
+            "amountMinor": "40",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "cb",
+            "date": "2026-12-31",
+            "kind": "carry_clawback",
+            "amountMinor": "10",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          }
+        ],
+        "benchmark": {
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "P=1000,D=200,NAV=480+570=1050; netP=1000+50+25=1075, netD=200-40+10=170; TVPI 1220/1075=244/215; fee -1250*50/(1000*1075)=-5/86, expense -5/172, carry -40/1075=-8/215, clawback 10/1075=2/215; 5/4-5/86-5/172-8/215+2/215=976/860=244/215.",
+      "checks": [
+        {
+          "path": "netStatus",
+          "expected": "computed_provisional"
+        },
+        {
+          "path": "amounts.netPaidInMinor",
+          "expected": "1075"
+        },
+        {
+          "path": "amounts.netDistributedMinor",
+          "expected": "170"
+        },
+        {
+          "path": "amounts.netNavMinor",
+          "expected": "1050"
+        },
+        {
+          "path": "netMetrics.dpi",
+          "expected": {
+            "numerator": "34",
+            "denominator": "215"
+          }
+        },
+        {
+          "path": "netMetrics.rvpi",
+          "expected": {
+            "numerator": "42",
+            "denominator": "43"
+          }
+        },
+        {
+          "path": "netMetrics.tvpi",
+          "expected": {
+            "numerator": "244",
+            "denominator": "215"
+          }
+        },
+        {
+          "path": "tvpiBridge.grossTvpi",
+          "expected": {
+            "numerator": "5",
+            "denominator": "4"
+          }
+        },
+        {
+          "path": "tvpiBridge.components.managementFees",
+          "expected": {
+            "numerator": "-5",
+            "denominator": "86"
+          }
+        },
+        {
+          "path": "tvpiBridge.components.fundExpenses",
+          "expected": {
+            "numerator": "-5",
+            "denominator": "172"
+          }
+        },
+        {
+          "path": "tvpiBridge.components.carriedInterest",
+          "expected": {
+            "numerator": "-8",
+            "denominator": "215"
+          }
+        },
+        {
+          "path": "tvpiBridge.components.carryClawback",
+          "expected": {
+            "numerator": "2",
+            "denominator": "215"
+          }
+        },
+        {
+          "path": "tvpiBridge.residual",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "benchmark.status",
+          "expected": "unavailable_no_approved_cohort"
+        }
+      ],
+      "observed": {
+        "model": "GF-M33",
+        "modelVersion": "vc-portfolio-net-1.0.0",
+        "configurationSha256": "e89e1aa3c272b8e0fe67cf01531f7b84b72f44c9926c70b5b57dd4a1e940d8c5",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "units": {
+          "amounts": "integer_minor_units_of_portfolio_currency",
+          "multiples": "exact_ratio_times_paid_in",
+          "shares": "exact_ratio_fraction_0_to_1",
+          "bridgeComponents": "exact_ratio_tvpi_multiple",
+          "dates": "ISO_8601_calendar_date",
+          "markAge": "calendar_days"
+        },
+        "currency": "USD",
+        "asOfDate": "2027-01-01",
+        "gross": {
+          "model": "GF-M33",
+          "modelVersion": "vc-portfolio-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "positions": [
+            {
+              "id": "A",
+              "sector": "tech",
+              "vintage": 2026,
+              "units": "120",
+              "ownership": {
+                "numerator": "3",
+                "denominator": "25"
+              },
+              "markId": "m1",
+              "markAgeDays": 0,
+              "stale": false,
+              "navMinor": "480",
+              "paidInMinor": "350",
+              "distributedMinor": "120",
+              "metrics": {
+                "dpi": {
+                  "status": "finite",
+                  "numerator": "12",
+                  "denominator": "35"
+                },
+                "rvpi": {
+                  "status": "finite",
+                  "numerator": "48",
+                  "denominator": "35"
+                },
+                "tvpi": {
+                  "status": "finite",
+                  "numerator": "12",
+                  "denominator": "7"
+                },
+                "irr": {
+                  "status": "unique",
+                  "annualRate": 0.9312948049637079,
+                  "dayCount": "ACT/365F",
+                  "lowerAnnualRate": "0.931294804962829665125088874077591212434529498597092258115984951638659",
+                  "upperAnnualRate": "0.931294804963707916321426710955239317071227755990617263862421026078648",
+                  "npvResidualMinor": "-2.21798034573309548361906810502741176115061358316079957903E-11",
+                  "iterations": 47,
+                  "rateAbsoluteTolerance": "1e-12",
+                  "npvAbsoluteToleranceMinor": "1e-8",
+                  "logOnePlusRateBounds": [
+                    "-32",
+                    "32"
+                  ],
+                  "method": "single_sign_change_ACT_365F"
+                },
+                "tvpiResidual": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "trace": [
+                {
+                  "eventId": "seed",
+                  "date": "2026-01-01",
+                  "closingUnits": "100",
+                  "baseAmountMinor": "200"
+                },
+                {
+                  "eventId": "follow",
+                  "date": "2026-06-01",
+                  "closingUnits": "150",
+                  "baseAmountMinor": "150"
+                },
+                {
+                  "eventId": "exit",
+                  "date": "2026-12-01",
+                  "closingUnits": "120",
+                  "baseAmountMinor": "120"
+                }
+              ]
+            }
+          ],
+          "holdingNavMinor": "480",
+          "fundCashMinor": "570",
+          "fundNavMinor": "1050",
+          "fundMetrics": {
+            "dpi": {
+              "status": "finite",
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "rvpi": {
+              "status": "finite",
+              "numerator": "21",
+              "denominator": "20"
+            },
+            "tvpi": {
+              "status": "finite",
+              "numerator": "5",
+              "denominator": "4"
+            },
+            "irr": {
+              "status": "unique",
+              "annualRate": 0.2521052762213603,
+              "dayCount": "ACT/365F",
+              "lowerAnnualRate": "0.252105276221360325340743773420269375562701007255341089647556932996586",
+              "upperAnnualRate": "0.252105276221929716898136530906792017178887822279471485091484622949892",
+              "npvResidualMinor": "3.727150778967471669127690192691704751103053599510746748022E-10",
+              "iterations": 47,
+              "rateAbsoluteTolerance": "1e-12",
+              "npvAbsoluteToleranceMinor": "1e-8",
+              "logOnePlusRateBounds": [
+                "-32",
+                "32"
+              ],
+              "method": "single_sign_change_ACT_365F"
+            },
+            "tvpiResidual": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "cashPoints": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "cashMinor": "1000"
+            },
+            {
+              "date": "2026-01-01",
+              "kind": "posting",
+              "cashMinor": "800"
+            },
+            {
+              "date": "2026-06-01",
+              "kind": "posting",
+              "cashMinor": "650"
+            },
+            {
+              "date": "2026-12-01",
+              "kind": "posting",
+              "cashMinor": "770"
+            },
+            {
+              "date": "2026-12-15",
+              "kind": "posting",
+              "cashMinor": "570"
+            }
+          ],
+          "fundingStatus": "funded",
+          "cashResidualMinor": "0",
+          "navResidualMinor": "0",
+          "staleHoldingNavShare": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "sectorNavMinor": {
+            "tech": "480"
+          },
+          "fxQuoteIdsUsed": [],
+          "vintageNavMinor": {
+            "2026": "480"
+          },
+          "metricBasis": "gross_no_fund_fees_net_metrics_unavailable",
+          "benchmark": {
+            "status": "unavailable",
+            "reason": "no_approved_cohort"
+          }
+        },
+        "bridgePolicy": "recorded_entries_lp_perspective_v1",
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2026-03-31",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "sourceRef": "ledger-2026",
+            "effect": "increase_net_paid_in"
+          },
+          {
+            "id": "fx",
+            "date": "2026-06-30",
+            "kind": "fund_expense",
+            "amountMinor": "25",
+            "sourceRef": "ledger-2026",
+            "effect": "increase_net_paid_in"
+          },
+          {
+            "id": "ci",
+            "date": "2026-12-15",
+            "kind": "carried_interest",
+            "amountMinor": "40",
+            "sourceRef": "ledger-2026",
+            "effect": "decrease_net_distributions"
+          },
+          {
+            "id": "cb",
+            "date": "2026-12-31",
+            "kind": "carry_clawback",
+            "amountMinor": "10",
+            "sourceRef": "ledger-2026",
+            "effect": "increase_net_distributions"
+          }
+        ],
+        "amounts": {
+          "grossPaidInMinor": "1000",
+          "grossDistributedMinor": "200",
+          "grossNavMinor": "1050",
+          "managementFeesMinor": "50",
+          "fundExpensesMinor": "25",
+          "carriedInterestMinor": "40",
+          "carryClawbackMinor": "10",
+          "netPaidInMinor": "1075",
+          "netDistributedMinor": "170",
+          "netNavMinor": "1050",
+          "paidInResidualMinor": "0",
+          "distributedResidualMinor": "0"
+        },
+        "netStatus": "computed_provisional",
+        "netMetrics": {
+          "status": "computed_provisional",
+          "dpi": {
+            "numerator": "34",
+            "denominator": "215"
+          },
+          "rvpi": {
+            "numerator": "42",
+            "denominator": "43"
+          },
+          "tvpi": {
+            "numerator": "244",
+            "denominator": "215"
+          },
+          "decompositionResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "status": "not_computed_in_this_version"
+          }
+        },
+        "tvpiBridge": {
+          "status": "computed_provisional",
+          "grossTvpi": {
+            "numerator": "5",
+            "denominator": "4"
+          },
+          "netTvpi": {
+            "numerator": "244",
+            "denominator": "215"
+          },
+          "components": {
+            "managementFees": {
+              "numerator": "-5",
+              "denominator": "86"
+            },
+            "fundExpenses": {
+              "numerator": "-5",
+              "denominator": "172"
+            },
+            "carriedInterest": {
+              "numerator": "-8",
+              "denominator": "215"
+            },
+            "carryClawback": {
+              "numerator": "2",
+              "denominator": "215"
+            }
+          },
+          "residual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "cashFlowCoverage": {
+          "rule": "invest_present_and_all_cash_events_positive",
+          "status": "computed",
+          "completePositions": 1,
+          "positionCount": 1,
+          "share": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "positions": [
+            {
+              "positionId": "A",
+              "complete": true,
+              "reasons": []
+            }
+          ]
+        },
+        "staleMarks": {
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "stalePositions": 0,
+          "positionCount": 1,
+          "countShare": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "holdingNavShare": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "metricResiduals": {
+          "grossCashResidualMinor": "0",
+          "grossNavResidualMinor": "0",
+          "grossTvpiResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "netPaidInResidualMinor": "0",
+          "netDistributedResidualMinor": "0",
+          "netTvpiDecompositionResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpiBridgeResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "benchmark": {
+          "status": "unavailable_no_approved_cohort",
+          "flags": [
+            "cohort_missing",
+            "vintage_missing",
+            "valuation_policy_missing",
+            "data_permission_missing"
+          ],
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null,
+          "peerStatistics": null
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "empty-ledger-net-equals-gross",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            }
+          ]
+        },
+        "feeLedger": [],
+        "benchmark": {
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "no recorded entries: net = gross, DPI 200/1000=1/5, RVPI 1050/1000=21/20, TVPI 1250/1000=5/4; all components 0.",
+      "checks": [
+        {
+          "path": "netStatus",
+          "expected": "computed_provisional_empty_fee_ledger"
+        },
+        {
+          "path": "netMetrics.dpi",
+          "expected": {
+            "numerator": "1",
+            "denominator": "5"
+          }
+        },
+        {
+          "path": "netMetrics.rvpi",
+          "expected": {
+            "numerator": "21",
+            "denominator": "20"
+          }
+        },
+        {
+          "path": "netMetrics.tvpi",
+          "expected": {
+            "numerator": "5",
+            "denominator": "4"
+          }
+        },
+        {
+          "path": "tvpiBridge.components.managementFees",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "tvpiBridge.residual",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M33",
+        "modelVersion": "vc-portfolio-net-1.0.0",
+        "configurationSha256": "50f7c3723584a9981e2ce605299c884d30fd5c4eb96cf34125070569aafacbf8",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "units": {
+          "amounts": "integer_minor_units_of_portfolio_currency",
+          "multiples": "exact_ratio_times_paid_in",
+          "shares": "exact_ratio_fraction_0_to_1",
+          "bridgeComponents": "exact_ratio_tvpi_multiple",
+          "dates": "ISO_8601_calendar_date",
+          "markAge": "calendar_days"
+        },
+        "currency": "USD",
+        "asOfDate": "2027-01-01",
+        "gross": {
+          "model": "GF-M33",
+          "modelVersion": "vc-portfolio-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "positions": [
+            {
+              "id": "A",
+              "sector": "tech",
+              "vintage": 2026,
+              "units": "120",
+              "ownership": {
+                "numerator": "3",
+                "denominator": "25"
+              },
+              "markId": "m1",
+              "markAgeDays": 0,
+              "stale": false,
+              "navMinor": "480",
+              "paidInMinor": "350",
+              "distributedMinor": "120",
+              "metrics": {
+                "dpi": {
+                  "status": "finite",
+                  "numerator": "12",
+                  "denominator": "35"
+                },
+                "rvpi": {
+                  "status": "finite",
+                  "numerator": "48",
+                  "denominator": "35"
+                },
+                "tvpi": {
+                  "status": "finite",
+                  "numerator": "12",
+                  "denominator": "7"
+                },
+                "irr": {
+                  "status": "unique",
+                  "annualRate": 0.9312948049637079,
+                  "dayCount": "ACT/365F",
+                  "lowerAnnualRate": "0.931294804962829665125088874077591212434529498597092258115984951638659",
+                  "upperAnnualRate": "0.931294804963707916321426710955239317071227755990617263862421026078648",
+                  "npvResidualMinor": "-2.21798034573309548361906810502741176115061358316079957903E-11",
+                  "iterations": 47,
+                  "rateAbsoluteTolerance": "1e-12",
+                  "npvAbsoluteToleranceMinor": "1e-8",
+                  "logOnePlusRateBounds": [
+                    "-32",
+                    "32"
+                  ],
+                  "method": "single_sign_change_ACT_365F"
+                },
+                "tvpiResidual": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "trace": [
+                {
+                  "eventId": "seed",
+                  "date": "2026-01-01",
+                  "closingUnits": "100",
+                  "baseAmountMinor": "200"
+                },
+                {
+                  "eventId": "follow",
+                  "date": "2026-06-01",
+                  "closingUnits": "150",
+                  "baseAmountMinor": "150"
+                },
+                {
+                  "eventId": "exit",
+                  "date": "2026-12-01",
+                  "closingUnits": "120",
+                  "baseAmountMinor": "120"
+                }
+              ]
+            }
+          ],
+          "holdingNavMinor": "480",
+          "fundCashMinor": "570",
+          "fundNavMinor": "1050",
+          "fundMetrics": {
+            "dpi": {
+              "status": "finite",
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "rvpi": {
+              "status": "finite",
+              "numerator": "21",
+              "denominator": "20"
+            },
+            "tvpi": {
+              "status": "finite",
+              "numerator": "5",
+              "denominator": "4"
+            },
+            "irr": {
+              "status": "unique",
+              "annualRate": 0.2521052762213603,
+              "dayCount": "ACT/365F",
+              "lowerAnnualRate": "0.252105276221360325340743773420269375562701007255341089647556932996586",
+              "upperAnnualRate": "0.252105276221929716898136530906792017178887822279471485091484622949892",
+              "npvResidualMinor": "3.727150778967471669127690192691704751103053599510746748022E-10",
+              "iterations": 47,
+              "rateAbsoluteTolerance": "1e-12",
+              "npvAbsoluteToleranceMinor": "1e-8",
+              "logOnePlusRateBounds": [
+                "-32",
+                "32"
+              ],
+              "method": "single_sign_change_ACT_365F"
+            },
+            "tvpiResidual": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "cashPoints": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "cashMinor": "1000"
+            },
+            {
+              "date": "2026-01-01",
+              "kind": "posting",
+              "cashMinor": "800"
+            },
+            {
+              "date": "2026-06-01",
+              "kind": "posting",
+              "cashMinor": "650"
+            },
+            {
+              "date": "2026-12-01",
+              "kind": "posting",
+              "cashMinor": "770"
+            },
+            {
+              "date": "2026-12-15",
+              "kind": "posting",
+              "cashMinor": "570"
+            }
+          ],
+          "fundingStatus": "funded",
+          "cashResidualMinor": "0",
+          "navResidualMinor": "0",
+          "staleHoldingNavShare": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "sectorNavMinor": {
+            "tech": "480"
+          },
+          "fxQuoteIdsUsed": [],
+          "vintageNavMinor": {
+            "2026": "480"
+          },
+          "metricBasis": "gross_no_fund_fees_net_metrics_unavailable",
+          "benchmark": {
+            "status": "unavailable",
+            "reason": "no_approved_cohort"
+          }
+        },
+        "bridgePolicy": "recorded_entries_lp_perspective_v1",
+        "feeLedger": [],
+        "amounts": {
+          "grossPaidInMinor": "1000",
+          "grossDistributedMinor": "200",
+          "grossNavMinor": "1050",
+          "managementFeesMinor": "0",
+          "fundExpensesMinor": "0",
+          "carriedInterestMinor": "0",
+          "carryClawbackMinor": "0",
+          "netPaidInMinor": "1000",
+          "netDistributedMinor": "200",
+          "netNavMinor": "1050",
+          "paidInResidualMinor": "0",
+          "distributedResidualMinor": "0"
+        },
+        "netStatus": "computed_provisional_empty_fee_ledger",
+        "netMetrics": {
+          "status": "computed_provisional",
+          "dpi": {
+            "numerator": "1",
+            "denominator": "5"
+          },
+          "rvpi": {
+            "numerator": "21",
+            "denominator": "20"
+          },
+          "tvpi": {
+            "numerator": "5",
+            "denominator": "4"
+          },
+          "decompositionResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "status": "not_computed_in_this_version"
+          }
+        },
+        "tvpiBridge": {
+          "status": "computed_provisional",
+          "grossTvpi": {
+            "numerator": "5",
+            "denominator": "4"
+          },
+          "netTvpi": {
+            "numerator": "5",
+            "denominator": "4"
+          },
+          "components": {
+            "managementFees": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "fundExpenses": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "carriedInterest": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "carryClawback": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "residual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "cashFlowCoverage": {
+          "rule": "invest_present_and_all_cash_events_positive",
+          "status": "computed",
+          "completePositions": 1,
+          "positionCount": 1,
+          "share": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "positions": [
+            {
+              "positionId": "A",
+              "complete": true,
+              "reasons": []
+            }
+          ]
+        },
+        "staleMarks": {
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "stalePositions": 0,
+          "positionCount": 1,
+          "countShare": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "holdingNavShare": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "metricResiduals": {
+          "grossCashResidualMinor": "0",
+          "grossNavResidualMinor": "0",
+          "grossTvpiResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "netPaidInResidualMinor": "0",
+          "netDistributedResidualMinor": "0",
+          "netTvpiDecompositionResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpiBridgeResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "benchmark": {
+          "status": "unavailable_no_approved_cohort",
+          "flags": [
+            "cohort_missing",
+            "vintage_missing",
+            "valuation_policy_missing",
+            "data_permission_missing"
+          ],
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null,
+          "peerStatistics": null
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "carry-exceeds-distributions-infeasible",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            }
+          ]
+        },
+        "feeLedger": [
+          {
+            "id": "ci",
+            "date": "2026-12-15",
+            "kind": "carried_interest",
+            "amountMinor": "250",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          }
+        ],
+        "benchmark": {
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "carry 250 > gross LP distributions 200 would make net distributions -50: reported infeasible, no net metric.",
+      "checks": [
+        {
+          "path": "netStatus",
+          "expected": "infeasible_net_carry_exceeds_gross_distributions"
+        },
+        {
+          "path": "netMetrics.tvpi",
+          "expected": null
+        },
+        {
+          "path": "amounts.netDistributedMinor",
+          "expected": null
+        },
+        {
+          "path": "tvpiBridge.status",
+          "expected": "not_applicable_infeasible_net_carry_exceeds_gross_distributions"
+        },
+        {
+          "path": "amounts.carriedInterestMinor",
+          "expected": "250"
+        }
+      ],
+      "observed": {
+        "model": "GF-M33",
+        "modelVersion": "vc-portfolio-net-1.0.0",
+        "configurationSha256": "df4fda36ea04f77d157bee9fcb200997e1c576e2d84d7c39180de525ab101c33",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "units": {
+          "amounts": "integer_minor_units_of_portfolio_currency",
+          "multiples": "exact_ratio_times_paid_in",
+          "shares": "exact_ratio_fraction_0_to_1",
+          "bridgeComponents": "exact_ratio_tvpi_multiple",
+          "dates": "ISO_8601_calendar_date",
+          "markAge": "calendar_days"
+        },
+        "currency": "USD",
+        "asOfDate": "2027-01-01",
+        "gross": {
+          "model": "GF-M33",
+          "modelVersion": "vc-portfolio-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "positions": [
+            {
+              "id": "A",
+              "sector": "tech",
+              "vintage": 2026,
+              "units": "120",
+              "ownership": {
+                "numerator": "3",
+                "denominator": "25"
+              },
+              "markId": "m1",
+              "markAgeDays": 0,
+              "stale": false,
+              "navMinor": "480",
+              "paidInMinor": "350",
+              "distributedMinor": "120",
+              "metrics": {
+                "dpi": {
+                  "status": "finite",
+                  "numerator": "12",
+                  "denominator": "35"
+                },
+                "rvpi": {
+                  "status": "finite",
+                  "numerator": "48",
+                  "denominator": "35"
+                },
+                "tvpi": {
+                  "status": "finite",
+                  "numerator": "12",
+                  "denominator": "7"
+                },
+                "irr": {
+                  "status": "unique",
+                  "annualRate": 0.9312948049637079,
+                  "dayCount": "ACT/365F",
+                  "lowerAnnualRate": "0.931294804962829665125088874077591212434529498597092258115984951638659",
+                  "upperAnnualRate": "0.931294804963707916321426710955239317071227755990617263862421026078648",
+                  "npvResidualMinor": "-2.21798034573309548361906810502741176115061358316079957903E-11",
+                  "iterations": 47,
+                  "rateAbsoluteTolerance": "1e-12",
+                  "npvAbsoluteToleranceMinor": "1e-8",
+                  "logOnePlusRateBounds": [
+                    "-32",
+                    "32"
+                  ],
+                  "method": "single_sign_change_ACT_365F"
+                },
+                "tvpiResidual": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "trace": [
+                {
+                  "eventId": "seed",
+                  "date": "2026-01-01",
+                  "closingUnits": "100",
+                  "baseAmountMinor": "200"
+                },
+                {
+                  "eventId": "follow",
+                  "date": "2026-06-01",
+                  "closingUnits": "150",
+                  "baseAmountMinor": "150"
+                },
+                {
+                  "eventId": "exit",
+                  "date": "2026-12-01",
+                  "closingUnits": "120",
+                  "baseAmountMinor": "120"
+                }
+              ]
+            }
+          ],
+          "holdingNavMinor": "480",
+          "fundCashMinor": "570",
+          "fundNavMinor": "1050",
+          "fundMetrics": {
+            "dpi": {
+              "status": "finite",
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "rvpi": {
+              "status": "finite",
+              "numerator": "21",
+              "denominator": "20"
+            },
+            "tvpi": {
+              "status": "finite",
+              "numerator": "5",
+              "denominator": "4"
+            },
+            "irr": {
+              "status": "unique",
+              "annualRate": 0.2521052762213603,
+              "dayCount": "ACT/365F",
+              "lowerAnnualRate": "0.252105276221360325340743773420269375562701007255341089647556932996586",
+              "upperAnnualRate": "0.252105276221929716898136530906792017178887822279471485091484622949892",
+              "npvResidualMinor": "3.727150778967471669127690192691704751103053599510746748022E-10",
+              "iterations": 47,
+              "rateAbsoluteTolerance": "1e-12",
+              "npvAbsoluteToleranceMinor": "1e-8",
+              "logOnePlusRateBounds": [
+                "-32",
+                "32"
+              ],
+              "method": "single_sign_change_ACT_365F"
+            },
+            "tvpiResidual": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "cashPoints": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "cashMinor": "1000"
+            },
+            {
+              "date": "2026-01-01",
+              "kind": "posting",
+              "cashMinor": "800"
+            },
+            {
+              "date": "2026-06-01",
+              "kind": "posting",
+              "cashMinor": "650"
+            },
+            {
+              "date": "2026-12-01",
+              "kind": "posting",
+              "cashMinor": "770"
+            },
+            {
+              "date": "2026-12-15",
+              "kind": "posting",
+              "cashMinor": "570"
+            }
+          ],
+          "fundingStatus": "funded",
+          "cashResidualMinor": "0",
+          "navResidualMinor": "0",
+          "staleHoldingNavShare": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "sectorNavMinor": {
+            "tech": "480"
+          },
+          "fxQuoteIdsUsed": [],
+          "vintageNavMinor": {
+            "2026": "480"
+          },
+          "metricBasis": "gross_no_fund_fees_net_metrics_unavailable",
+          "benchmark": {
+            "status": "unavailable",
+            "reason": "no_approved_cohort"
+          }
+        },
+        "bridgePolicy": "recorded_entries_lp_perspective_v1",
+        "feeLedger": [
+          {
+            "id": "ci",
+            "date": "2026-12-15",
+            "kind": "carried_interest",
+            "amountMinor": "250",
+            "sourceRef": "ledger-2026",
+            "effect": "decrease_net_distributions"
+          }
+        ],
+        "amounts": {
+          "grossPaidInMinor": "1000",
+          "grossDistributedMinor": "200",
+          "grossNavMinor": "1050",
+          "managementFeesMinor": "0",
+          "fundExpensesMinor": "0",
+          "carriedInterestMinor": "250",
+          "carryClawbackMinor": "0",
+          "netPaidInMinor": null,
+          "netDistributedMinor": null,
+          "netNavMinor": null,
+          "paidInResidualMinor": null,
+          "distributedResidualMinor": null
+        },
+        "netStatus": "infeasible_net_carry_exceeds_gross_distributions",
+        "netMetrics": {
+          "status": "not_applicable_infeasible_net_carry_exceeds_gross_distributions",
+          "dpi": null,
+          "rvpi": null,
+          "tvpi": null,
+          "decompositionResidual": null,
+          "irr": {
+            "status": "not_computed_in_this_version"
+          }
+        },
+        "tvpiBridge": {
+          "status": "not_applicable_infeasible_net_carry_exceeds_gross_distributions",
+          "components": null,
+          "residual": null
+        },
+        "cashFlowCoverage": {
+          "rule": "invest_present_and_all_cash_events_positive",
+          "status": "computed",
+          "completePositions": 1,
+          "positionCount": 1,
+          "share": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "positions": [
+            {
+              "positionId": "A",
+              "complete": true,
+              "reasons": []
+            }
+          ]
+        },
+        "staleMarks": {
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "stalePositions": 0,
+          "positionCount": 1,
+          "countShare": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "holdingNavShare": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "metricResiduals": {
+          "grossCashResidualMinor": "0",
+          "grossNavResidualMinor": "0",
+          "grossTvpiResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "netPaidInResidualMinor": null,
+          "netDistributedResidualMinor": null,
+          "netTvpiDecompositionResidual": null,
+          "tvpiBridgeResidual": null
+        },
+        "benchmark": {
+          "status": "unavailable_no_approved_cohort",
+          "flags": [
+            "cohort_missing",
+            "vintage_missing",
+            "valuation_policy_missing",
+            "data_permission_missing"
+          ],
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null,
+          "peerStatistics": null
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "approved-benchmark-flags-only",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            }
+          ]
+        },
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2026-03-31",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "fx",
+            "date": "2026-06-30",
+            "kind": "fund_expense",
+            "amountMinor": "25",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "ci",
+            "date": "2026-12-15",
+            "kind": "carried_interest",
+            "amountMinor": "40",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "cb",
+            "date": "2026-12-31",
+            "kind": "carry_clawback",
+            "amountMinor": "10",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          }
+        ],
+        "benchmark": {
+          "cohortId": "cohort-2026",
+          "vintage": 2026,
+          "valuationPolicy": "ipev-2022",
+          "dataPermission": "approved"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "all four comparability elements present and approved; still no peer statistic is produced in this version.",
+      "checks": [
+        {
+          "path": "benchmark.status",
+          "expected": "comparable_flags_only_no_peer_statistics"
+        },
+        {
+          "path": "benchmark.flags",
+          "expected": []
+        },
+        {
+          "path": "benchmark.peerStatistics",
+          "expected": null
+        }
+      ],
+      "observed": {
+        "model": "GF-M33",
+        "modelVersion": "vc-portfolio-net-1.0.0",
+        "configurationSha256": "8ad78f9914f94ff58665713bf15f806213a7628f2007df269b4f9ee149f91d0a",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "units": {
+          "amounts": "integer_minor_units_of_portfolio_currency",
+          "multiples": "exact_ratio_times_paid_in",
+          "shares": "exact_ratio_fraction_0_to_1",
+          "bridgeComponents": "exact_ratio_tvpi_multiple",
+          "dates": "ISO_8601_calendar_date",
+          "markAge": "calendar_days"
+        },
+        "currency": "USD",
+        "asOfDate": "2027-01-01",
+        "gross": {
+          "model": "GF-M33",
+          "modelVersion": "vc-portfolio-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "positions": [
+            {
+              "id": "A",
+              "sector": "tech",
+              "vintage": 2026,
+              "units": "120",
+              "ownership": {
+                "numerator": "3",
+                "denominator": "25"
+              },
+              "markId": "m1",
+              "markAgeDays": 0,
+              "stale": false,
+              "navMinor": "480",
+              "paidInMinor": "350",
+              "distributedMinor": "120",
+              "metrics": {
+                "dpi": {
+                  "status": "finite",
+                  "numerator": "12",
+                  "denominator": "35"
+                },
+                "rvpi": {
+                  "status": "finite",
+                  "numerator": "48",
+                  "denominator": "35"
+                },
+                "tvpi": {
+                  "status": "finite",
+                  "numerator": "12",
+                  "denominator": "7"
+                },
+                "irr": {
+                  "status": "unique",
+                  "annualRate": 0.9312948049637079,
+                  "dayCount": "ACT/365F",
+                  "lowerAnnualRate": "0.931294804962829665125088874077591212434529498597092258115984951638659",
+                  "upperAnnualRate": "0.931294804963707916321426710955239317071227755990617263862421026078648",
+                  "npvResidualMinor": "-2.21798034573309548361906810502741176115061358316079957903E-11",
+                  "iterations": 47,
+                  "rateAbsoluteTolerance": "1e-12",
+                  "npvAbsoluteToleranceMinor": "1e-8",
+                  "logOnePlusRateBounds": [
+                    "-32",
+                    "32"
+                  ],
+                  "method": "single_sign_change_ACT_365F"
+                },
+                "tvpiResidual": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "trace": [
+                {
+                  "eventId": "seed",
+                  "date": "2026-01-01",
+                  "closingUnits": "100",
+                  "baseAmountMinor": "200"
+                },
+                {
+                  "eventId": "follow",
+                  "date": "2026-06-01",
+                  "closingUnits": "150",
+                  "baseAmountMinor": "150"
+                },
+                {
+                  "eventId": "exit",
+                  "date": "2026-12-01",
+                  "closingUnits": "120",
+                  "baseAmountMinor": "120"
+                }
+              ]
+            }
+          ],
+          "holdingNavMinor": "480",
+          "fundCashMinor": "570",
+          "fundNavMinor": "1050",
+          "fundMetrics": {
+            "dpi": {
+              "status": "finite",
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "rvpi": {
+              "status": "finite",
+              "numerator": "21",
+              "denominator": "20"
+            },
+            "tvpi": {
+              "status": "finite",
+              "numerator": "5",
+              "denominator": "4"
+            },
+            "irr": {
+              "status": "unique",
+              "annualRate": 0.2521052762213603,
+              "dayCount": "ACT/365F",
+              "lowerAnnualRate": "0.252105276221360325340743773420269375562701007255341089647556932996586",
+              "upperAnnualRate": "0.252105276221929716898136530906792017178887822279471485091484622949892",
+              "npvResidualMinor": "3.727150778967471669127690192691704751103053599510746748022E-10",
+              "iterations": 47,
+              "rateAbsoluteTolerance": "1e-12",
+              "npvAbsoluteToleranceMinor": "1e-8",
+              "logOnePlusRateBounds": [
+                "-32",
+                "32"
+              ],
+              "method": "single_sign_change_ACT_365F"
+            },
+            "tvpiResidual": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "cashPoints": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "cashMinor": "1000"
+            },
+            {
+              "date": "2026-01-01",
+              "kind": "posting",
+              "cashMinor": "800"
+            },
+            {
+              "date": "2026-06-01",
+              "kind": "posting",
+              "cashMinor": "650"
+            },
+            {
+              "date": "2026-12-01",
+              "kind": "posting",
+              "cashMinor": "770"
+            },
+            {
+              "date": "2026-12-15",
+              "kind": "posting",
+              "cashMinor": "570"
+            }
+          ],
+          "fundingStatus": "funded",
+          "cashResidualMinor": "0",
+          "navResidualMinor": "0",
+          "staleHoldingNavShare": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "sectorNavMinor": {
+            "tech": "480"
+          },
+          "fxQuoteIdsUsed": [],
+          "vintageNavMinor": {
+            "2026": "480"
+          },
+          "metricBasis": "gross_no_fund_fees_net_metrics_unavailable",
+          "benchmark": {
+            "status": "unavailable",
+            "reason": "no_approved_cohort"
+          }
+        },
+        "bridgePolicy": "recorded_entries_lp_perspective_v1",
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2026-03-31",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "sourceRef": "ledger-2026",
+            "effect": "increase_net_paid_in"
+          },
+          {
+            "id": "fx",
+            "date": "2026-06-30",
+            "kind": "fund_expense",
+            "amountMinor": "25",
+            "sourceRef": "ledger-2026",
+            "effect": "increase_net_paid_in"
+          },
+          {
+            "id": "ci",
+            "date": "2026-12-15",
+            "kind": "carried_interest",
+            "amountMinor": "40",
+            "sourceRef": "ledger-2026",
+            "effect": "decrease_net_distributions"
+          },
+          {
+            "id": "cb",
+            "date": "2026-12-31",
+            "kind": "carry_clawback",
+            "amountMinor": "10",
+            "sourceRef": "ledger-2026",
+            "effect": "increase_net_distributions"
+          }
+        ],
+        "amounts": {
+          "grossPaidInMinor": "1000",
+          "grossDistributedMinor": "200",
+          "grossNavMinor": "1050",
+          "managementFeesMinor": "50",
+          "fundExpensesMinor": "25",
+          "carriedInterestMinor": "40",
+          "carryClawbackMinor": "10",
+          "netPaidInMinor": "1075",
+          "netDistributedMinor": "170",
+          "netNavMinor": "1050",
+          "paidInResidualMinor": "0",
+          "distributedResidualMinor": "0"
+        },
+        "netStatus": "computed_provisional",
+        "netMetrics": {
+          "status": "computed_provisional",
+          "dpi": {
+            "numerator": "34",
+            "denominator": "215"
+          },
+          "rvpi": {
+            "numerator": "42",
+            "denominator": "43"
+          },
+          "tvpi": {
+            "numerator": "244",
+            "denominator": "215"
+          },
+          "decompositionResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "status": "not_computed_in_this_version"
+          }
+        },
+        "tvpiBridge": {
+          "status": "computed_provisional",
+          "grossTvpi": {
+            "numerator": "5",
+            "denominator": "4"
+          },
+          "netTvpi": {
+            "numerator": "244",
+            "denominator": "215"
+          },
+          "components": {
+            "managementFees": {
+              "numerator": "-5",
+              "denominator": "86"
+            },
+            "fundExpenses": {
+              "numerator": "-5",
+              "denominator": "172"
+            },
+            "carriedInterest": {
+              "numerator": "-8",
+              "denominator": "215"
+            },
+            "carryClawback": {
+              "numerator": "2",
+              "denominator": "215"
+            }
+          },
+          "residual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "cashFlowCoverage": {
+          "rule": "invest_present_and_all_cash_events_positive",
+          "status": "computed",
+          "completePositions": 1,
+          "positionCount": 1,
+          "share": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "positions": [
+            {
+              "positionId": "A",
+              "complete": true,
+              "reasons": []
+            }
+          ]
+        },
+        "staleMarks": {
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "stalePositions": 0,
+          "positionCount": 1,
+          "countShare": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "holdingNavShare": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "metricResiduals": {
+          "grossCashResidualMinor": "0",
+          "grossNavResidualMinor": "0",
+          "grossTvpiResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "netPaidInResidualMinor": "0",
+          "netDistributedResidualMinor": "0",
+          "netTvpiDecompositionResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpiBridgeResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "benchmark": {
+          "status": "comparable_flags_only_no_peer_statistics",
+          "flags": [],
+          "cohortId": "cohort-2026",
+          "vintage": 2026,
+          "valuationPolicy": "ipev-2022",
+          "dataPermission": "approved",
+          "peerStatistics": null
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "coverage-and-unapproved-permission",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            },
+            {
+              "id": "B",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "b1",
+                  "date": "2026-02-01",
+                  "kind": "invest",
+                  "shares": "10",
+                  "amountMinor": "0"
+                }
+              ],
+              "mark": {
+                "id": "mb",
+                "date": "2027-01-01",
+                "valueMinor": "0",
+                "companyFullyDilutedUnits": "100"
+              }
+            }
+          ]
+        },
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2026-03-31",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "fx",
+            "date": "2026-06-30",
+            "kind": "fund_expense",
+            "amountMinor": "25",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "ci",
+            "date": "2026-12-15",
+            "kind": "carried_interest",
+            "amountMinor": "40",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "cb",
+            "date": "2026-12-31",
+            "kind": "carry_clawback",
+            "amountMinor": "10",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          }
+        ],
+        "benchmark": {
+          "cohortId": "c1",
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": "none"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "A has positive invest/sell amounts; B invests 10 units for 0 minor -> incomplete; coverage 1/2; no stale marks 0/2.",
+      "checks": [
+        {
+          "path": "cashFlowCoverage.share",
+          "expected": {
+            "numerator": "1",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "cashFlowCoverage.positions.1.reasons",
+          "expected": [
+            "zero_amount_invest:b1"
+          ]
+        },
+        {
+          "path": "cashFlowCoverage.positions.0.complete",
+          "expected": true
+        },
+        {
+          "path": "staleMarks.countShare",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "benchmark.flags",
+          "expected": [
+            "vintage_missing",
+            "valuation_policy_missing",
+            "data_permission_not_approved"
+          ]
+        },
+        {
+          "path": "benchmark.status",
+          "expected": "unavailable_no_approved_cohort"
+        }
+      ],
+      "observed": {
+        "model": "GF-M33",
+        "modelVersion": "vc-portfolio-net-1.0.0",
+        "configurationSha256": "c5872e23894aa36191584c50e55f5ac89543f295c0ca4b096e7f74ece70b788d",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "units": {
+          "amounts": "integer_minor_units_of_portfolio_currency",
+          "multiples": "exact_ratio_times_paid_in",
+          "shares": "exact_ratio_fraction_0_to_1",
+          "bridgeComponents": "exact_ratio_tvpi_multiple",
+          "dates": "ISO_8601_calendar_date",
+          "markAge": "calendar_days"
+        },
+        "currency": "USD",
+        "asOfDate": "2027-01-01",
+        "gross": {
+          "model": "GF-M33",
+          "modelVersion": "vc-portfolio-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "positions": [
+            {
+              "id": "A",
+              "sector": "tech",
+              "vintage": 2026,
+              "units": "120",
+              "ownership": {
+                "numerator": "3",
+                "denominator": "25"
+              },
+              "markId": "m1",
+              "markAgeDays": 0,
+              "stale": false,
+              "navMinor": "480",
+              "paidInMinor": "350",
+              "distributedMinor": "120",
+              "metrics": {
+                "dpi": {
+                  "status": "finite",
+                  "numerator": "12",
+                  "denominator": "35"
+                },
+                "rvpi": {
+                  "status": "finite",
+                  "numerator": "48",
+                  "denominator": "35"
+                },
+                "tvpi": {
+                  "status": "finite",
+                  "numerator": "12",
+                  "denominator": "7"
+                },
+                "irr": {
+                  "status": "unique",
+                  "annualRate": 0.9312948049637079,
+                  "dayCount": "ACT/365F",
+                  "lowerAnnualRate": "0.931294804962829665125088874077591212434529498597092258115984951638659",
+                  "upperAnnualRate": "0.931294804963707916321426710955239317071227755990617263862421026078648",
+                  "npvResidualMinor": "-2.21798034573309548361906810502741176115061358316079957903E-11",
+                  "iterations": 47,
+                  "rateAbsoluteTolerance": "1e-12",
+                  "npvAbsoluteToleranceMinor": "1e-8",
+                  "logOnePlusRateBounds": [
+                    "-32",
+                    "32"
+                  ],
+                  "method": "single_sign_change_ACT_365F"
+                },
+                "tvpiResidual": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "trace": [
+                {
+                  "eventId": "seed",
+                  "date": "2026-01-01",
+                  "closingUnits": "100",
+                  "baseAmountMinor": "200"
+                },
+                {
+                  "eventId": "follow",
+                  "date": "2026-06-01",
+                  "closingUnits": "150",
+                  "baseAmountMinor": "150"
+                },
+                {
+                  "eventId": "exit",
+                  "date": "2026-12-01",
+                  "closingUnits": "120",
+                  "baseAmountMinor": "120"
+                }
+              ]
+            },
+            {
+              "id": "B",
+              "sector": "tech",
+              "vintage": 2026,
+              "units": "10",
+              "ownership": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "markId": "mb",
+              "markAgeDays": 0,
+              "stale": false,
+              "navMinor": "0",
+              "paidInMinor": "0",
+              "distributedMinor": "0",
+              "metrics": {
+                "dpi": {
+                  "status": "undefined",
+                  "reason": "zero_paid_in"
+                },
+                "rvpi": {
+                  "status": "undefined",
+                  "reason": "zero_paid_in"
+                },
+                "tvpi": {
+                  "status": "undefined",
+                  "reason": "zero_paid_in"
+                },
+                "irr": {
+                  "status": "undefined",
+                  "reason": "identically_zero_cashflows",
+                  "annualRate": null,
+                  "method": "single_sign_change_ACT_365F"
+                },
+                "tvpiResidual": null
+              },
+              "trace": [
+                {
+                  "eventId": "b1",
+                  "date": "2026-02-01",
+                  "closingUnits": "10",
+                  "baseAmountMinor": "0"
+                }
+              ]
+            }
+          ],
+          "holdingNavMinor": "480",
+          "fundCashMinor": "570",
+          "fundNavMinor": "1050",
+          "fundMetrics": {
+            "dpi": {
+              "status": "finite",
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "rvpi": {
+              "status": "finite",
+              "numerator": "21",
+              "denominator": "20"
+            },
+            "tvpi": {
+              "status": "finite",
+              "numerator": "5",
+              "denominator": "4"
+            },
+            "irr": {
+              "status": "unique",
+              "annualRate": 0.2521052762213603,
+              "dayCount": "ACT/365F",
+              "lowerAnnualRate": "0.252105276221360325340743773420269375562701007255341089647556932996586",
+              "upperAnnualRate": "0.252105276221929716898136530906792017178887822279471485091484622949892",
+              "npvResidualMinor": "3.727150778967471669127690192691704751103053599510746748022E-10",
+              "iterations": 47,
+              "rateAbsoluteTolerance": "1e-12",
+              "npvAbsoluteToleranceMinor": "1e-8",
+              "logOnePlusRateBounds": [
+                "-32",
+                "32"
+              ],
+              "method": "single_sign_change_ACT_365F"
+            },
+            "tvpiResidual": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "cashPoints": [
+            {
+              "date": "2026-01-01",
+              "kind": "opening",
+              "cashMinor": "1000"
+            },
+            {
+              "date": "2026-01-01",
+              "kind": "posting",
+              "cashMinor": "800"
+            },
+            {
+              "date": "2026-02-01",
+              "kind": "posting",
+              "cashMinor": "800"
+            },
+            {
+              "date": "2026-06-01",
+              "kind": "posting",
+              "cashMinor": "650"
+            },
+            {
+              "date": "2026-12-01",
+              "kind": "posting",
+              "cashMinor": "770"
+            },
+            {
+              "date": "2026-12-15",
+              "kind": "posting",
+              "cashMinor": "570"
+            }
+          ],
+          "fundingStatus": "funded",
+          "cashResidualMinor": "0",
+          "navResidualMinor": "0",
+          "staleHoldingNavShare": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "sectorNavMinor": {
+            "tech": "480"
+          },
+          "fxQuoteIdsUsed": [],
+          "vintageNavMinor": {
+            "2026": "480"
+          },
+          "metricBasis": "gross_no_fund_fees_net_metrics_unavailable",
+          "benchmark": {
+            "status": "unavailable",
+            "reason": "no_approved_cohort"
+          }
+        },
+        "bridgePolicy": "recorded_entries_lp_perspective_v1",
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2026-03-31",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "sourceRef": "ledger-2026",
+            "effect": "increase_net_paid_in"
+          },
+          {
+            "id": "fx",
+            "date": "2026-06-30",
+            "kind": "fund_expense",
+            "amountMinor": "25",
+            "sourceRef": "ledger-2026",
+            "effect": "increase_net_paid_in"
+          },
+          {
+            "id": "ci",
+            "date": "2026-12-15",
+            "kind": "carried_interest",
+            "amountMinor": "40",
+            "sourceRef": "ledger-2026",
+            "effect": "decrease_net_distributions"
+          },
+          {
+            "id": "cb",
+            "date": "2026-12-31",
+            "kind": "carry_clawback",
+            "amountMinor": "10",
+            "sourceRef": "ledger-2026",
+            "effect": "increase_net_distributions"
+          }
+        ],
+        "amounts": {
+          "grossPaidInMinor": "1000",
+          "grossDistributedMinor": "200",
+          "grossNavMinor": "1050",
+          "managementFeesMinor": "50",
+          "fundExpensesMinor": "25",
+          "carriedInterestMinor": "40",
+          "carryClawbackMinor": "10",
+          "netPaidInMinor": "1075",
+          "netDistributedMinor": "170",
+          "netNavMinor": "1050",
+          "paidInResidualMinor": "0",
+          "distributedResidualMinor": "0"
+        },
+        "netStatus": "computed_provisional",
+        "netMetrics": {
+          "status": "computed_provisional",
+          "dpi": {
+            "numerator": "34",
+            "denominator": "215"
+          },
+          "rvpi": {
+            "numerator": "42",
+            "denominator": "43"
+          },
+          "tvpi": {
+            "numerator": "244",
+            "denominator": "215"
+          },
+          "decompositionResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "status": "not_computed_in_this_version"
+          }
+        },
+        "tvpiBridge": {
+          "status": "computed_provisional",
+          "grossTvpi": {
+            "numerator": "5",
+            "denominator": "4"
+          },
+          "netTvpi": {
+            "numerator": "244",
+            "denominator": "215"
+          },
+          "components": {
+            "managementFees": {
+              "numerator": "-5",
+              "denominator": "86"
+            },
+            "fundExpenses": {
+              "numerator": "-5",
+              "denominator": "172"
+            },
+            "carriedInterest": {
+              "numerator": "-8",
+              "denominator": "215"
+            },
+            "carryClawback": {
+              "numerator": "2",
+              "denominator": "215"
+            }
+          },
+          "residual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "cashFlowCoverage": {
+          "rule": "invest_present_and_all_cash_events_positive",
+          "status": "computed",
+          "completePositions": 1,
+          "positionCount": 2,
+          "share": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "positions": [
+            {
+              "positionId": "A",
+              "complete": true,
+              "reasons": []
+            },
+            {
+              "positionId": "B",
+              "complete": false,
+              "reasons": [
+                "zero_amount_invest:b1"
+              ]
+            }
+          ]
+        },
+        "staleMarks": {
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "stalePositions": 0,
+          "positionCount": 2,
+          "countShare": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "holdingNavShare": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "metricResiduals": {
+          "grossCashResidualMinor": "0",
+          "grossNavResidualMinor": "0",
+          "grossTvpiResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "netPaidInResidualMinor": "0",
+          "netDistributedResidualMinor": "0",
+          "netTvpiDecompositionResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpiBridgeResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "benchmark": {
+          "status": "unavailable_no_approved_cohort",
+          "flags": [
+            "vintage_missing",
+            "valuation_policy_missing",
+            "data_permission_not_approved"
+          ],
+          "cohortId": "c1",
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": "none",
+          "peerStatistics": null
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "look-ahead-fee-entry",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            }
+          ]
+        },
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2027-01-02",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          }
+        ],
+        "benchmark": {
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "fee dated one day after slice-1 asOf 2027-01-01 is look-ahead.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "LOOK_AHEAD"
+        },
+        {
+          "path": "field",
+          "expected": "feeLedger.date"
+        }
+      ],
+      "observed": {
+        "errorCode": "LOOK_AHEAD",
+        "field": "feeLedger.date"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "fee-currency-mismatch",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            }
+          ]
+        },
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2026-03-31",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "currency": "EUR",
+            "sourceRef": "ledger-2026"
+          }
+        ],
+        "benchmark": {
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "EUR fee in a USD fund is refused rather than implicitly converted.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "FEE_CURRENCY_MISMATCH"
+        },
+        {
+          "path": "field",
+          "expected": "feeLedger.currency"
+        }
+      ],
+      "observed": {
+        "errorCode": "FEE_CURRENCY_MISMATCH",
+        "field": "feeLedger.currency"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            }
+          ]
+        },
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2026-03-31",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "fx",
+            "date": "2026-06-30",
+            "kind": "fund_expense",
+            "amountMinor": "25",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "ci",
+            "date": "2026-12-15",
+            "kind": "carried_interest",
+            "amountMinor": "40",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "cb",
+            "date": "2026-12-31",
+            "kind": "carry_clawback",
+            "amountMinor": "10",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          }
+        ],
+        "benchmark": {
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null
+        },
+        "requestedAssurance": "proof_required"
+      },
+      "reference": "complete-workload proof is unsupported.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        },
+        {
+          "path": "experimentStatus",
+          "expected": "not_run"
+        }
+      ],
+      "observed": {
+        "model": "GF-M33",
+        "modelVersion": "vc-portfolio-net-1.0.0",
+        "configurationSha256": "63e228661a1c3f4b2f7655f73953468944e3d9af9e04c3b80926ba94ccce6a9b",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

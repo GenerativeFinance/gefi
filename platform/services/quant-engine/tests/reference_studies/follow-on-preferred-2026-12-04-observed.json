@@ -1,0 +1,2858 @@
+{
+  "profile": "follow-on-preferred-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "ae4228e5324d94ef0cc557dda7b97aa64e0a0b1f",
+  "sourceTreeSha256": "95d9b320b3a75b1803e298d5ad43cea206bd327bd2d164ff3d659c2c1f179d3d",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "0f2c46ea7c5a42ede35e38af49620a947358bd42de13ee0ec19bfb0c2d42e55d",
+  "moduleSha256": "fcce9bb93cfdab438a92bf0d1adfe9def9b789ba9e559b162f0c99dd2826a862",
+  "command": [
+    "/usr/local/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/tmp/claude-0/s/554534159807/scratchpad/integ/platform/services/quant-engine/tests",
+    "-p",
+    "test_follow_on_preferred.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 14,
+  "logSha256": "8eafb1a07de4015164fa76ee6384b85bb955a646eba3d38d058a9d6e68d57039",
+  "cases": [
+    {
+      "id": "np-1x-three-scenarios",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "10"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "non_participating",
+          "seniority": 0,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 500000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "down",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "600",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "mid",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "up",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "4000",
+            "scenarioWeightPpm": 500000
+          }
+        ]
+      },
+      "reference": "price 1000/100=10, 100 new 1x non-participating shares, post 200; fund 10 common + 0/5/10 new; down 600: pref keeps 600 (convert 300); mid 1500: pref 1000, common 500 (convert 750); up 4000: converts, 2000 each; full: 60,150,400 net -40,50,300; half: 30,100,300 net -20,50,250; none 0,50,200; common none 30 so effect -30; mid common nets 75>62.5>50 vs pref tie 50; half weighted (-20+50)/4+250/2=132.5; full MOIC .25*.3+.25*.75+.5*2=101/80; regret up 300-200, down 0-(-40)",
+      "checks": [
+        {
+          "path": "scenarios.0.newClassElection",
+          "expected": "preference"
+        },
+        {
+          "path": "scenarios.2.newClassElection",
+          "expected": "converted_common"
+        },
+        {
+          "path": "options.0.scenarios.1.fundProceedsExactMinor",
+          "expected": {
+            "numerator": "50",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.2.scenarios.0.fundProceedsExactMinor",
+          "expected": {
+            "numerator": "60",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.0.scenarios.0.preferenceEffectExactMinor",
+          "expected": {
+            "numerator": "-30",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "scenarios.1.preferenceChangesRanking",
+          "expected": true
+        },
+        {
+          "path": "options.1.weightedNetExactMinor",
+          "expected": {
+            "numerator": "265",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "options.2.weightedPositionMoic",
+          "expected": {
+            "numerator": "101",
+            "denominator": "80"
+          }
+        },
+        {
+          "path": "options.0.scenarios.2.regretExactMinor",
+          "expected": {
+            "numerator": "100",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.2.scenarios.0.regretExactMinor",
+          "expected": {
+            "numerator": "40",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "scenarioWeightsAreProbabilities",
+          "expected": false
+        }
+      ],
+      "observed": {
+        "model": "GF-M37",
+        "modelVersion": "follow-on-preferred-1.0.0",
+        "configurationSha256": "bb907263958c7a6e6d6c8f21489876f3ad48b4fa455fd91461a82394ee9fc32e",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "currency": "USD",
+        "minorDigits": 2,
+        "units": {
+          "money": "integer minor units of the declared currency; *ExactMinor values are exact ratios",
+          "ownership": "fraction of post-round as-converted shares",
+          "moic": "dimensionless exact ratio",
+          "concentration": "(carried mark + cost) / fund NAV, fraction",
+          "scenarioWeightPpm": "user-supplied weights in parts per million, NOT probabilities"
+        },
+        "capitalization": {
+          "preRoundShares": "100",
+          "pricePerShareExactMinor": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "newClassId": "seriesB",
+          "newClassShares": {
+            "numerator": "100",
+            "denominator": "1"
+          },
+          "postRoundShares": {
+            "numerator": "200",
+            "denominator": "1"
+          },
+          "waterfallShareScale": 1
+        },
+        "scenarios": [
+          {
+            "scenarioId": "down",
+            "exitProceedsMinor": "600",
+            "scenarioWeightPpm": 250000,
+            "status": "computed",
+            "code": null,
+            "newClassElection": "preference",
+            "regretReferenceOptionIds": [
+              "none"
+            ],
+            "preferenceChangesRanking": false
+          },
+          {
+            "scenarioId": "mid",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 250000,
+            "status": "computed",
+            "code": null,
+            "newClassElection": "preference",
+            "regretReferenceOptionIds": [
+              "none",
+              "half",
+              "full"
+            ],
+            "preferenceChangesRanking": true
+          },
+          {
+            "scenarioId": "up",
+            "exitProceedsMinor": "4000",
+            "scenarioWeightPpm": 500000,
+            "status": "computed",
+            "code": null,
+            "newClassElection": "converted_common",
+            "regretReferenceOptionIds": [
+              "full"
+            ],
+            "preferenceChangesRanking": false
+          }
+        ],
+        "options": [
+          {
+            "optionId": "none",
+            "participationPpm": 0,
+            "investedMinor": "0",
+            "ownershipAsConverted": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "fundNewClassShares": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "feasibilityStatus": "feasible",
+            "reasons": [],
+            "scenarios": [
+              {
+                "scenarioId": "down",
+                "fundProceedsExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "incrementalMoic": null,
+                "regretExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "rankFeasible": 1,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "30",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "-30",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 1
+              },
+              {
+                "scenarioId": "mid",
+                "fundProceedsExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "incrementalMoic": null,
+                "regretExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "rankFeasible": 1,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "75",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "-25",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 1
+              },
+              {
+                "scenarioId": "up",
+                "fundProceedsExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "incrementalMoic": null,
+                "regretExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "rankFeasible": 3,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 3
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "225",
+              "denominator": "2"
+            },
+            "weightedPositionMoic": {
+              "numerator": "9",
+              "denominator": "8"
+            },
+            "weightedIncrementalMoic": null,
+            "rankWeightedNetFeasible": 3
+          },
+          {
+            "optionId": "half",
+            "participationPpm": 500000,
+            "investedMinor": "50",
+            "ownershipAsConverted": {
+              "numerator": "3",
+              "denominator": "40"
+            },
+            "fundNewClassShares": {
+              "numerator": "5",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "3",
+              "denominator": "20"
+            },
+            "feasibilityStatus": "feasible",
+            "reasons": [],
+            "scenarios": [
+              {
+                "scenarioId": "down",
+                "fundProceedsExactMinor": {
+                  "numerator": "30",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "-20",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "incrementalMoic": {
+                  "numerator": "3",
+                  "denominator": "5"
+                },
+                "regretExactMinor": {
+                  "numerator": "20",
+                  "denominator": "1"
+                },
+                "rankFeasible": 2,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "45",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "-15",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 2
+              },
+              {
+                "scenarioId": "mid",
+                "fundProceedsExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "2",
+                  "denominator": "3"
+                },
+                "incrementalMoic": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "regretExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "rankFeasible": 1,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "225",
+                  "denominator": "2"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "-25",
+                  "denominator": "2"
+                },
+                "commonEquityRankFeasible": 2
+              },
+              {
+                "scenarioId": "up",
+                "fundProceedsExactMinor": {
+                  "numerator": "300",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "250",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "incrementalMoic": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "regretExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "rankFeasible": 2,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "300",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 2
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "265",
+              "denominator": "2"
+            },
+            "weightedPositionMoic": {
+              "numerator": "73",
+              "denominator": "60"
+            },
+            "weightedIncrementalMoic": {
+              "numerator": "7",
+              "denominator": "5"
+            },
+            "rankWeightedNetFeasible": 2
+          },
+          {
+            "optionId": "full",
+            "participationPpm": 1000000,
+            "investedMinor": "100",
+            "ownershipAsConverted": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "fundNewClassShares": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "feasibilityStatus": "feasible",
+            "reasons": [],
+            "scenarios": [
+              {
+                "scenarioId": "down",
+                "fundProceedsExactMinor": {
+                  "numerator": "60",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "-40",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "3",
+                  "denominator": "10"
+                },
+                "incrementalMoic": {
+                  "numerator": "3",
+                  "denominator": "5"
+                },
+                "regretExactMinor": {
+                  "numerator": "40",
+                  "denominator": "1"
+                },
+                "rankFeasible": 3,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "60",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 3
+              },
+              {
+                "scenarioId": "mid",
+                "fundProceedsExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "3",
+                  "denominator": "4"
+                },
+                "incrementalMoic": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "regretExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "rankFeasible": 1,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 3
+              },
+              {
+                "scenarioId": "up",
+                "fundProceedsExactMinor": {
+                  "numerator": "400",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "300",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "incrementalMoic": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "regretExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "rankFeasible": 1,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "400",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 1
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "305",
+              "denominator": "2"
+            },
+            "weightedPositionMoic": {
+              "numerator": "101",
+              "denominator": "80"
+            },
+            "weightedIncrementalMoic": {
+              "numerator": "7",
+              "denominator": "5"
+            },
+            "rankWeightedNetFeasible": 1
+          }
+        ],
+        "rankings": [
+          {
+            "basis": "weighted_net_value",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 3,
+              "half": 2,
+              "full": 1
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "weighted_net_value",
+            "constraints": "unconstrained",
+            "ranks": {
+              "none": 3,
+              "half": 2,
+              "full": 1
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "weighted_position_moic",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 3,
+              "half": 2,
+              "full": 1
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "common_equity_weighted_net_value",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 3,
+              "half": 2,
+              "full": 1
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "scenario_net_value:down",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 1,
+              "half": 2,
+              "full": 3
+            },
+            "sameRanksAsReference": false
+          },
+          {
+            "basis": "scenario_net_value:mid",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 1,
+              "half": 1,
+              "full": 1
+            },
+            "sameRanksAsReference": false
+          },
+          {
+            "basis": "scenario_net_value:up",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 3,
+              "half": 2,
+              "full": 1
+            },
+            "sameRanksAsReference": true
+          }
+        ],
+        "commonEquityComparison": {
+          "status": "computed_by_follow_on-1.0.0",
+          "constraintAgreement": true
+        },
+        "scenarioWeightsAreProbabilities": false,
+        "decisionStatus": "scenario_comparison_not_approved_investment",
+        "decisionDigest": {
+          "modelVersion": "follow-on-preferred-1.0.0",
+          "configurationSha256": "bb907263958c7a6e6d6c8f21489876f3ad48b4fa455fd91461a82394ee9fc32e",
+          "companyId": "A",
+          "currency": "USD",
+          "minorDigits": 2,
+          "decisionDate": "2026-01-01",
+          "fundNavMinor": "1000",
+          "currentMarkMinor": "100",
+          "maxPositionNavPpm": 500000,
+          "options": [
+            {
+              "optionId": "none",
+              "investedMinor": "0"
+            },
+            {
+              "optionId": "half",
+              "investedMinor": "50"
+            },
+            {
+              "optionId": "full",
+              "investedMinor": "100"
+            }
+          ],
+          "digestSha256": "b89ab1c487afdae355df8ce07ed4ddb77c66088474cc4d082cbaccae8017bee6"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "participating-2x-cap",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "10"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "participating",
+          "seniority": 0,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": 2000000,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 500000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "3500",
+            "scenarioWeightPpm": 1000000
+          }
+        ]
+      },
+      "reference": "exit 3500: pref 1000 + min(2500/2, 2000-1000) = 2000 cap, common 1500; converting gives 1750 < 2000; none 150, half 150+100, full 150+200; common none 3500/20=175; incremental (350-150)/100=2",
+      "checks": [
+        {
+          "path": "scenarios.0.newClassElection",
+          "expected": "preference"
+        },
+        {
+          "path": "options.0.scenarios.0.fundProceedsExactMinor",
+          "expected": {
+            "numerator": "150",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.1.scenarios.0.fundProceedsExactMinor",
+          "expected": {
+            "numerator": "250",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.2.scenarios.0.fundProceedsExactMinor",
+          "expected": {
+            "numerator": "350",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.0.scenarios.0.preferenceEffectExactMinor",
+          "expected": {
+            "numerator": "-25",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.2.scenarios.0.incrementalMoic",
+          "expected": {
+            "numerator": "2",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M37",
+        "modelVersion": "follow-on-preferred-1.0.0",
+        "configurationSha256": "7f76e2845acac4fb845eabdf3bcce5f3b056dc4dc5aec0a0e81157470dedf381",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "currency": "USD",
+        "minorDigits": 2,
+        "units": {
+          "money": "integer minor units of the declared currency; *ExactMinor values are exact ratios",
+          "ownership": "fraction of post-round as-converted shares",
+          "moic": "dimensionless exact ratio",
+          "concentration": "(carried mark + cost) / fund NAV, fraction",
+          "scenarioWeightPpm": "user-supplied weights in parts per million, NOT probabilities"
+        },
+        "capitalization": {
+          "preRoundShares": "100",
+          "pricePerShareExactMinor": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "newClassId": "seriesB",
+          "newClassShares": {
+            "numerator": "100",
+            "denominator": "1"
+          },
+          "postRoundShares": {
+            "numerator": "200",
+            "denominator": "1"
+          },
+          "waterfallShareScale": 1
+        },
+        "scenarios": [
+          {
+            "scenarioId": "base",
+            "exitProceedsMinor": "3500",
+            "scenarioWeightPpm": 1000000,
+            "status": "computed",
+            "code": null,
+            "newClassElection": "preference",
+            "regretReferenceOptionIds": [
+              "full"
+            ],
+            "preferenceChangesRanking": false
+          }
+        ],
+        "options": [
+          {
+            "optionId": "none",
+            "participationPpm": 0,
+            "investedMinor": "0",
+            "ownershipAsConverted": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "fundNewClassShares": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "feasibilityStatus": "feasible",
+            "reasons": [],
+            "scenarios": [
+              {
+                "scenarioId": "base",
+                "fundProceedsExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "3",
+                  "denominator": "2"
+                },
+                "incrementalMoic": null,
+                "regretExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "rankFeasible": 3,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "175",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "-25",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 3
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "150",
+              "denominator": "1"
+            },
+            "weightedPositionMoic": {
+              "numerator": "3",
+              "denominator": "2"
+            },
+            "weightedIncrementalMoic": null,
+            "rankWeightedNetFeasible": 3
+          },
+          {
+            "optionId": "half",
+            "participationPpm": 500000,
+            "investedMinor": "50",
+            "ownershipAsConverted": {
+              "numerator": "3",
+              "denominator": "40"
+            },
+            "fundNewClassShares": {
+              "numerator": "5",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "3",
+              "denominator": "20"
+            },
+            "feasibilityStatus": "feasible",
+            "reasons": [],
+            "scenarios": [
+              {
+                "scenarioId": "base",
+                "fundProceedsExactMinor": {
+                  "numerator": "250",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "5",
+                  "denominator": "3"
+                },
+                "incrementalMoic": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "regretExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "rankFeasible": 2,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "525",
+                  "denominator": "2"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "-25",
+                  "denominator": "2"
+                },
+                "commonEquityRankFeasible": 2
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "200",
+              "denominator": "1"
+            },
+            "weightedPositionMoic": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "weightedIncrementalMoic": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "rankWeightedNetFeasible": 2
+          },
+          {
+            "optionId": "full",
+            "participationPpm": 1000000,
+            "investedMinor": "100",
+            "ownershipAsConverted": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "fundNewClassShares": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "feasibilityStatus": "feasible",
+            "reasons": [],
+            "scenarios": [
+              {
+                "scenarioId": "base",
+                "fundProceedsExactMinor": {
+                  "numerator": "350",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "250",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "7",
+                  "denominator": "4"
+                },
+                "incrementalMoic": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "regretExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "rankFeasible": 1,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "350",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 1
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "250",
+              "denominator": "1"
+            },
+            "weightedPositionMoic": {
+              "numerator": "7",
+              "denominator": "4"
+            },
+            "weightedIncrementalMoic": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "rankWeightedNetFeasible": 1
+          }
+        ],
+        "rankings": [
+          {
+            "basis": "weighted_net_value",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 3,
+              "half": 2,
+              "full": 1
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "weighted_net_value",
+            "constraints": "unconstrained",
+            "ranks": {
+              "none": 3,
+              "half": 2,
+              "full": 1
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "weighted_position_moic",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 3,
+              "half": 2,
+              "full": 1
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "common_equity_weighted_net_value",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 3,
+              "half": 2,
+              "full": 1
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "scenario_net_value:base",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 3,
+              "half": 2,
+              "full": 1
+            },
+            "sameRanksAsReference": true
+          }
+        ],
+        "commonEquityComparison": {
+          "status": "computed_by_follow_on-1.0.0",
+          "constraintAgreement": true
+        },
+        "scenarioWeightsAreProbabilities": false,
+        "decisionStatus": "scenario_comparison_not_approved_investment",
+        "decisionDigest": {
+          "modelVersion": "follow-on-preferred-1.0.0",
+          "configurationSha256": "7f76e2845acac4fb845eabdf3bcce5f3b056dc4dc5aec0a0e81157470dedf381",
+          "companyId": "A",
+          "currency": "USD",
+          "minorDigits": 2,
+          "decisionDate": "2026-01-01",
+          "fundNavMinor": "1000",
+          "currentMarkMinor": "100",
+          "maxPositionNavPpm": 500000,
+          "options": [
+            {
+              "optionId": "none",
+              "investedMinor": "0"
+            },
+            {
+              "optionId": "half",
+              "investedMinor": "50"
+            },
+            {
+              "optionId": "full",
+              "investedMinor": "100"
+            }
+          ],
+          "digestSha256": "f9a2e56f12bc3cd2c3a4dd48976772612af29fa1620f53b48ae6e4e47c2e5269"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "concentration-excludes-full",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "10"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "non_participating",
+          "seniority": 0,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 150000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "down",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "600",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "mid",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "up",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "4000",
+            "scenarioWeightPpm": 500000
+          }
+        ]
+      },
+      "reference": "price 1000/100=10, 100 new 1x non-participating shares, post 200; fund 10 common + 0/5/10 new; down 600: pref keeps 600 (convert 300); mid 1500: pref 1000, common 500 (convert 750); up 4000: converts, 2000 each; concentration full (100+100)/1000=0.2>0.15 excluded, half 0.15 passes; feasible weighted half 132.5 > none 112.5; unconstrained full 152.5 first; up best feasible half 250",
+      "checks": [
+        {
+          "path": "options.2.feasibilityStatus",
+          "expected": "infeasible_excluded_from_ranking"
+        },
+        {
+          "path": "options.2.reasons",
+          "expected": [
+            "exceeds_concentration_limit"
+          ]
+        },
+        {
+          "path": "options.2.rankWeightedNetFeasible",
+          "expected": null
+        },
+        {
+          "path": "options.1.rankWeightedNetFeasible",
+          "expected": 1
+        },
+        {
+          "path": "rankings.1.constraints",
+          "expected": "unconstrained"
+        },
+        {
+          "path": "rankings.1.ranks.full",
+          "expected": 1
+        },
+        {
+          "path": "rankings.1.sameRanksAsReference",
+          "expected": false
+        },
+        {
+          "path": "options.2.scenarios.2.regretExactMinor",
+          "expected": null
+        },
+        {
+          "path": "options.1.scenarios.2.regretExactMinor",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "commonEquityComparison.constraintAgreement",
+          "expected": true
+        }
+      ],
+      "observed": {
+        "model": "GF-M37",
+        "modelVersion": "follow-on-preferred-1.0.0",
+        "configurationSha256": "f1eb9bfcc97774bfbef7f8089da630cd5433b58fe80b25ef934bd53d469404e7",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "currency": "USD",
+        "minorDigits": 2,
+        "units": {
+          "money": "integer minor units of the declared currency; *ExactMinor values are exact ratios",
+          "ownership": "fraction of post-round as-converted shares",
+          "moic": "dimensionless exact ratio",
+          "concentration": "(carried mark + cost) / fund NAV, fraction",
+          "scenarioWeightPpm": "user-supplied weights in parts per million, NOT probabilities"
+        },
+        "capitalization": {
+          "preRoundShares": "100",
+          "pricePerShareExactMinor": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "newClassId": "seriesB",
+          "newClassShares": {
+            "numerator": "100",
+            "denominator": "1"
+          },
+          "postRoundShares": {
+            "numerator": "200",
+            "denominator": "1"
+          },
+          "waterfallShareScale": 1
+        },
+        "scenarios": [
+          {
+            "scenarioId": "down",
+            "exitProceedsMinor": "600",
+            "scenarioWeightPpm": 250000,
+            "status": "computed",
+            "code": null,
+            "newClassElection": "preference",
+            "regretReferenceOptionIds": [
+              "none"
+            ],
+            "preferenceChangesRanking": false
+          },
+          {
+            "scenarioId": "mid",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 250000,
+            "status": "computed",
+            "code": null,
+            "newClassElection": "preference",
+            "regretReferenceOptionIds": [
+              "none",
+              "half"
+            ],
+            "preferenceChangesRanking": true
+          },
+          {
+            "scenarioId": "up",
+            "exitProceedsMinor": "4000",
+            "scenarioWeightPpm": 500000,
+            "status": "computed",
+            "code": null,
+            "newClassElection": "converted_common",
+            "regretReferenceOptionIds": [
+              "half"
+            ],
+            "preferenceChangesRanking": false
+          }
+        ],
+        "options": [
+          {
+            "optionId": "none",
+            "participationPpm": 0,
+            "investedMinor": "0",
+            "ownershipAsConverted": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "fundNewClassShares": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "feasibilityStatus": "feasible",
+            "reasons": [],
+            "scenarios": [
+              {
+                "scenarioId": "down",
+                "fundProceedsExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "incrementalMoic": null,
+                "regretExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "rankFeasible": 1,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "30",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "-30",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 1
+              },
+              {
+                "scenarioId": "mid",
+                "fundProceedsExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "incrementalMoic": null,
+                "regretExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "rankFeasible": 1,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "75",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "-25",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 1
+              },
+              {
+                "scenarioId": "up",
+                "fundProceedsExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "incrementalMoic": null,
+                "regretExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "rankFeasible": 2,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 2
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "225",
+              "denominator": "2"
+            },
+            "weightedPositionMoic": {
+              "numerator": "9",
+              "denominator": "8"
+            },
+            "weightedIncrementalMoic": null,
+            "rankWeightedNetFeasible": 2
+          },
+          {
+            "optionId": "half",
+            "participationPpm": 500000,
+            "investedMinor": "50",
+            "ownershipAsConverted": {
+              "numerator": "3",
+              "denominator": "40"
+            },
+            "fundNewClassShares": {
+              "numerator": "5",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "3",
+              "denominator": "20"
+            },
+            "feasibilityStatus": "feasible",
+            "reasons": [],
+            "scenarios": [
+              {
+                "scenarioId": "down",
+                "fundProceedsExactMinor": {
+                  "numerator": "30",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "-20",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "incrementalMoic": {
+                  "numerator": "3",
+                  "denominator": "5"
+                },
+                "regretExactMinor": {
+                  "numerator": "20",
+                  "denominator": "1"
+                },
+                "rankFeasible": 2,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "45",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "-15",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 2
+              },
+              {
+                "scenarioId": "mid",
+                "fundProceedsExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "2",
+                  "denominator": "3"
+                },
+                "incrementalMoic": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "regretExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "rankFeasible": 1,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "225",
+                  "denominator": "2"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "-25",
+                  "denominator": "2"
+                },
+                "commonEquityRankFeasible": 2
+              },
+              {
+                "scenarioId": "up",
+                "fundProceedsExactMinor": {
+                  "numerator": "300",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "250",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "incrementalMoic": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "regretExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "rankFeasible": 1,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "300",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 1
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "265",
+              "denominator": "2"
+            },
+            "weightedPositionMoic": {
+              "numerator": "73",
+              "denominator": "60"
+            },
+            "weightedIncrementalMoic": {
+              "numerator": "7",
+              "denominator": "5"
+            },
+            "rankWeightedNetFeasible": 1
+          },
+          {
+            "optionId": "full",
+            "participationPpm": 1000000,
+            "investedMinor": "100",
+            "ownershipAsConverted": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "fundNewClassShares": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "feasibilityStatus": "infeasible_excluded_from_ranking",
+            "reasons": [
+              "exceeds_concentration_limit"
+            ],
+            "scenarios": [
+              {
+                "scenarioId": "down",
+                "fundProceedsExactMinor": {
+                  "numerator": "60",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "-40",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "3",
+                  "denominator": "10"
+                },
+                "incrementalMoic": {
+                  "numerator": "3",
+                  "denominator": "5"
+                },
+                "regretExactMinor": null,
+                "rankFeasible": null,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "60",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": null
+              },
+              {
+                "scenarioId": "mid",
+                "fundProceedsExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "3",
+                  "denominator": "4"
+                },
+                "incrementalMoic": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "regretExactMinor": null,
+                "rankFeasible": null,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": null
+              },
+              {
+                "scenarioId": "up",
+                "fundProceedsExactMinor": {
+                  "numerator": "400",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "300",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "incrementalMoic": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "regretExactMinor": null,
+                "rankFeasible": null,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "400",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": null
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "305",
+              "denominator": "2"
+            },
+            "weightedPositionMoic": {
+              "numerator": "101",
+              "denominator": "80"
+            },
+            "weightedIncrementalMoic": {
+              "numerator": "7",
+              "denominator": "5"
+            },
+            "rankWeightedNetFeasible": null
+          }
+        ],
+        "rankings": [
+          {
+            "basis": "weighted_net_value",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 2,
+              "half": 1,
+              "full": null
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "weighted_net_value",
+            "constraints": "unconstrained",
+            "ranks": {
+              "none": 3,
+              "half": 2,
+              "full": 1
+            },
+            "sameRanksAsReference": false
+          },
+          {
+            "basis": "weighted_position_moic",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 2,
+              "half": 1,
+              "full": null
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "common_equity_weighted_net_value",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 2,
+              "half": 1,
+              "full": null
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "scenario_net_value:down",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 1,
+              "half": 2,
+              "full": null
+            },
+            "sameRanksAsReference": false
+          },
+          {
+            "basis": "scenario_net_value:mid",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 1,
+              "half": 1,
+              "full": null
+            },
+            "sameRanksAsReference": false
+          },
+          {
+            "basis": "scenario_net_value:up",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 2,
+              "half": 1,
+              "full": null
+            },
+            "sameRanksAsReference": true
+          }
+        ],
+        "commonEquityComparison": {
+          "status": "computed_by_follow_on-1.0.0",
+          "constraintAgreement": true
+        },
+        "scenarioWeightsAreProbabilities": false,
+        "decisionStatus": "scenario_comparison_not_approved_investment",
+        "decisionDigest": {
+          "modelVersion": "follow-on-preferred-1.0.0",
+          "configurationSha256": "f1eb9bfcc97774bfbef7f8089da630cd5433b58fe80b25ef934bd53d469404e7",
+          "companyId": "A",
+          "currency": "USD",
+          "minorDigits": 2,
+          "decisionDate": "2026-01-01",
+          "fundNavMinor": "1000",
+          "currentMarkMinor": "100",
+          "maxPositionNavPpm": 150000,
+          "options": [
+            {
+              "optionId": "none",
+              "investedMinor": "0"
+            },
+            {
+              "optionId": "half",
+              "investedMinor": "50"
+            },
+            {
+              "optionId": "full",
+              "investedMinor": "100"
+            }
+          ],
+          "digestSha256": "fc61a93e0f86679238923b03bada7d054e507babf23f721d7a1c4a6e19464a6c"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "senior-seed-before-new-round",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "50",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "0"
+          },
+          {
+            "id": "seed",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "50",
+            "investedMinor": "500",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common",
+            "fundHeldShares": "20"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "non_participating",
+          "seniority": 1,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 500000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "1200",
+            "scenarioWeightPpm": 1000000
+          }
+        ]
+      },
+      "reference": "exit 1200: seed 1x senior takes 500, new 1x junior takes 700, common 0; fund 20/50 seed = 200; half +5/100*700=35 net 185; full +70 net 170; none net 200 ranks first; common none 20/200*1200=120 so senior seed effect +80; no class gains by converting",
+      "checks": [
+        {
+          "path": "options.0.scenarios.0.fundProceedsExactMinor",
+          "expected": {
+            "numerator": "200",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.1.scenarios.0.netOfInvestmentExactMinor",
+          "expected": {
+            "numerator": "185",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.2.scenarios.0.netOfInvestmentExactMinor",
+          "expected": {
+            "numerator": "170",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "options.0.scenarios.0.rankFeasible",
+          "expected": 1
+        },
+        {
+          "path": "options.1.scenarios.0.rankFeasible",
+          "expected": 2
+        },
+        {
+          "path": "options.0.scenarios.0.preferenceEffectExactMinor",
+          "expected": {
+            "numerator": "80",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M37",
+        "modelVersion": "follow-on-preferred-1.0.0",
+        "configurationSha256": "8d16d853b6f24718f49ac68fd83a829da94385276cf6dc4dcf962d817f17f1a3",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "currency": "USD",
+        "minorDigits": 2,
+        "units": {
+          "money": "integer minor units of the declared currency; *ExactMinor values are exact ratios",
+          "ownership": "fraction of post-round as-converted shares",
+          "moic": "dimensionless exact ratio",
+          "concentration": "(carried mark + cost) / fund NAV, fraction",
+          "scenarioWeightPpm": "user-supplied weights in parts per million, NOT probabilities"
+        },
+        "capitalization": {
+          "preRoundShares": "100",
+          "pricePerShareExactMinor": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "newClassId": "seriesB",
+          "newClassShares": {
+            "numerator": "100",
+            "denominator": "1"
+          },
+          "postRoundShares": {
+            "numerator": "200",
+            "denominator": "1"
+          },
+          "waterfallShareScale": 1
+        },
+        "scenarios": [
+          {
+            "scenarioId": "base",
+            "exitProceedsMinor": "1200",
+            "scenarioWeightPpm": 1000000,
+            "status": "computed",
+            "code": null,
+            "newClassElection": "preference",
+            "regretReferenceOptionIds": [
+              "none"
+            ],
+            "preferenceChangesRanking": false
+          }
+        ],
+        "options": [
+          {
+            "optionId": "none",
+            "participationPpm": 0,
+            "investedMinor": "0",
+            "ownershipAsConverted": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "fundNewClassShares": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "feasibilityStatus": "feasible",
+            "reasons": [],
+            "scenarios": [
+              {
+                "scenarioId": "base",
+                "fundProceedsExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "incrementalMoic": null,
+                "regretExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "rankFeasible": 1,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "120",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "80",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 1
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "200",
+              "denominator": "1"
+            },
+            "weightedPositionMoic": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "weightedIncrementalMoic": null,
+            "rankWeightedNetFeasible": 1
+          },
+          {
+            "optionId": "half",
+            "participationPpm": 500000,
+            "investedMinor": "50",
+            "ownershipAsConverted": {
+              "numerator": "1",
+              "denominator": "8"
+            },
+            "fundNewClassShares": {
+              "numerator": "5",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "3",
+              "denominator": "20"
+            },
+            "feasibilityStatus": "feasible",
+            "reasons": [],
+            "scenarios": [
+              {
+                "scenarioId": "base",
+                "fundProceedsExactMinor": {
+                  "numerator": "235",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "185",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "47",
+                  "denominator": "30"
+                },
+                "incrementalMoic": {
+                  "numerator": "7",
+                  "denominator": "10"
+                },
+                "regretExactMinor": {
+                  "numerator": "15",
+                  "denominator": "1"
+                },
+                "rankFeasible": 2,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "85",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 2
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "185",
+              "denominator": "1"
+            },
+            "weightedPositionMoic": {
+              "numerator": "47",
+              "denominator": "30"
+            },
+            "weightedIncrementalMoic": {
+              "numerator": "7",
+              "denominator": "10"
+            },
+            "rankWeightedNetFeasible": 2
+          },
+          {
+            "optionId": "full",
+            "participationPpm": 1000000,
+            "investedMinor": "100",
+            "ownershipAsConverted": {
+              "numerator": "3",
+              "denominator": "20"
+            },
+            "fundNewClassShares": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "feasibilityStatus": "feasible",
+            "reasons": [],
+            "scenarios": [
+              {
+                "scenarioId": "base",
+                "fundProceedsExactMinor": {
+                  "numerator": "270",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "170",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "27",
+                  "denominator": "20"
+                },
+                "incrementalMoic": {
+                  "numerator": "7",
+                  "denominator": "10"
+                },
+                "regretExactMinor": {
+                  "numerator": "30",
+                  "denominator": "1"
+                },
+                "rankFeasible": 3,
+                "commonEquityProceedsExactMinor": {
+                  "numerator": "180",
+                  "denominator": "1"
+                },
+                "preferenceEffectExactMinor": {
+                  "numerator": "90",
+                  "denominator": "1"
+                },
+                "commonEquityRankFeasible": 3
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "170",
+              "denominator": "1"
+            },
+            "weightedPositionMoic": {
+              "numerator": "27",
+              "denominator": "20"
+            },
+            "weightedIncrementalMoic": {
+              "numerator": "7",
+              "denominator": "10"
+            },
+            "rankWeightedNetFeasible": 3
+          }
+        ],
+        "rankings": [
+          {
+            "basis": "weighted_net_value",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 1,
+              "half": 2,
+              "full": 3
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "weighted_net_value",
+            "constraints": "unconstrained",
+            "ranks": {
+              "none": 1,
+              "half": 2,
+              "full": 3
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "weighted_position_moic",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 1,
+              "half": 2,
+              "full": 3
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "common_equity_weighted_net_value",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 1,
+              "half": 2,
+              "full": 3
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "scenario_net_value:base",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 1,
+              "half": 2,
+              "full": 3
+            },
+            "sameRanksAsReference": true
+          }
+        ],
+        "commonEquityComparison": {
+          "status": "computed_by_follow_on-1.0.0",
+          "constraintAgreement": true
+        },
+        "scenarioWeightsAreProbabilities": false,
+        "decisionStatus": "scenario_comparison_not_approved_investment",
+        "decisionDigest": {
+          "modelVersion": "follow-on-preferred-1.0.0",
+          "configurationSha256": "8d16d853b6f24718f49ac68fd83a829da94385276cf6dc4dcf962d817f17f1a3",
+          "companyId": "A",
+          "currency": "USD",
+          "minorDigits": 2,
+          "decisionDate": "2026-01-01",
+          "fundNavMinor": "1000",
+          "currentMarkMinor": "100",
+          "maxPositionNavPpm": 500000,
+          "options": [
+            {
+              "optionId": "none",
+              "investedMinor": "0"
+            },
+            {
+              "optionId": "half",
+              "investedMinor": "50"
+            },
+            {
+              "optionId": "full",
+              "investedMinor": "100"
+            }
+          ],
+          "digestSha256": "0d13b990bf2a41601b19bdc313a5bd89f58321b2584c3084620d464d2254e721"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "follow-on-rejects-scenario-id",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "10"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "non_participating",
+          "seniority": 0,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 500000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "mid.v1",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 1000000
+          }
+        ]
+      },
+      "reference": "slice 1 ids exclude '.', so the comparison is retained as unavailable; preferred full 50+100=150",
+      "checks": [
+        {
+          "path": "commonEquityComparison.status",
+          "expected": "unavailable_follow_on_rejected_input"
+        },
+        {
+          "path": "commonEquityComparison.code",
+          "expected": "LEDGER_ID"
+        },
+        {
+          "path": "options.2.scenarios.0.commonEquityProceedsExactMinor",
+          "expected": null
+        },
+        {
+          "path": "options.2.scenarios.0.fundProceedsExactMinor",
+          "expected": {
+            "numerator": "150",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M37",
+        "modelVersion": "follow-on-preferred-1.0.0",
+        "configurationSha256": "764d4d2f392e7f791777319131d1e582f94d76a1aba1c64f1a953eb555688ce6",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "currency": "USD",
+        "minorDigits": 2,
+        "units": {
+          "money": "integer minor units of the declared currency; *ExactMinor values are exact ratios",
+          "ownership": "fraction of post-round as-converted shares",
+          "moic": "dimensionless exact ratio",
+          "concentration": "(carried mark + cost) / fund NAV, fraction",
+          "scenarioWeightPpm": "user-supplied weights in parts per million, NOT probabilities"
+        },
+        "capitalization": {
+          "preRoundShares": "100",
+          "pricePerShareExactMinor": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "newClassId": "seriesB",
+          "newClassShares": {
+            "numerator": "100",
+            "denominator": "1"
+          },
+          "postRoundShares": {
+            "numerator": "200",
+            "denominator": "1"
+          },
+          "waterfallShareScale": 1
+        },
+        "scenarios": [
+          {
+            "scenarioId": "mid.v1",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 1000000,
+            "status": "computed",
+            "code": null,
+            "newClassElection": "preference",
+            "regretReferenceOptionIds": [
+              "none",
+              "half",
+              "full"
+            ],
+            "preferenceChangesRanking": null
+          }
+        ],
+        "options": [
+          {
+            "optionId": "none",
+            "participationPpm": 0,
+            "investedMinor": "0",
+            "ownershipAsConverted": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "fundNewClassShares": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "feasibilityStatus": "feasible",
+            "reasons": [],
+            "scenarios": [
+              {
+                "scenarioId": "mid.v1",
+                "fundProceedsExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "incrementalMoic": null,
+                "regretExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "rankFeasible": 1,
+                "commonEquityProceedsExactMinor": null,
+                "preferenceEffectExactMinor": null,
+                "commonEquityRankFeasible": null
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "50",
+              "denominator": "1"
+            },
+            "weightedPositionMoic": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "weightedIncrementalMoic": null,
+            "rankWeightedNetFeasible": 1
+          },
+          {
+            "optionId": "half",
+            "participationPpm": 500000,
+            "investedMinor": "50",
+            "ownershipAsConverted": {
+              "numerator": "3",
+              "denominator": "40"
+            },
+            "fundNewClassShares": {
+              "numerator": "5",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "3",
+              "denominator": "20"
+            },
+            "feasibilityStatus": "feasible",
+            "reasons": [],
+            "scenarios": [
+              {
+                "scenarioId": "mid.v1",
+                "fundProceedsExactMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "2",
+                  "denominator": "3"
+                },
+                "incrementalMoic": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "regretExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "rankFeasible": 1,
+                "commonEquityProceedsExactMinor": null,
+                "preferenceEffectExactMinor": null,
+                "commonEquityRankFeasible": null
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "50",
+              "denominator": "1"
+            },
+            "weightedPositionMoic": {
+              "numerator": "2",
+              "denominator": "3"
+            },
+            "weightedIncrementalMoic": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "rankWeightedNetFeasible": 1
+          },
+          {
+            "optionId": "full",
+            "participationPpm": 1000000,
+            "investedMinor": "100",
+            "ownershipAsConverted": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "fundNewClassShares": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "concentration": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "feasibilityStatus": "feasible",
+            "reasons": [],
+            "scenarios": [
+              {
+                "scenarioId": "mid.v1",
+                "fundProceedsExactMinor": {
+                  "numerator": "150",
+                  "denominator": "1"
+                },
+                "netOfInvestmentExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "positionMoic": {
+                  "numerator": "3",
+                  "denominator": "4"
+                },
+                "incrementalMoic": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "regretExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "rankFeasible": 1,
+                "commonEquityProceedsExactMinor": null,
+                "preferenceEffectExactMinor": null,
+                "commonEquityRankFeasible": null
+              }
+            ],
+            "weightedNetExactMinor": {
+              "numerator": "50",
+              "denominator": "1"
+            },
+            "weightedPositionMoic": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "weightedIncrementalMoic": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "rankWeightedNetFeasible": 1
+          }
+        ],
+        "rankings": [
+          {
+            "basis": "weighted_net_value",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 1,
+              "half": 1,
+              "full": 1
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "weighted_net_value",
+            "constraints": "unconstrained",
+            "ranks": {
+              "none": 1,
+              "half": 1,
+              "full": 1
+            },
+            "sameRanksAsReference": true
+          },
+          {
+            "basis": "weighted_position_moic",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 3,
+              "half": 2,
+              "full": 1
+            },
+            "sameRanksAsReference": false
+          },
+          {
+            "basis": "scenario_net_value:mid.v1",
+            "constraints": "reserve_and_concentration",
+            "ranks": {
+              "none": 1,
+              "half": 1,
+              "full": 1
+            },
+            "sameRanksAsReference": true
+          }
+        ],
+        "commonEquityComparison": {
+          "status": "unavailable_follow_on_rejected_input",
+          "code": "LEDGER_ID",
+          "field": "id"
+        },
+        "scenarioWeightsAreProbabilities": false,
+        "decisionStatus": "scenario_comparison_not_approved_investment",
+        "decisionDigest": {
+          "modelVersion": "follow-on-preferred-1.0.0",
+          "configurationSha256": "764d4d2f392e7f791777319131d1e582f94d76a1aba1c64f1a953eb555688ce6",
+          "companyId": "A",
+          "currency": "USD",
+          "minorDigits": 2,
+          "decisionDate": "2026-01-01",
+          "fundNavMinor": "1000",
+          "currentMarkMinor": "100",
+          "maxPositionNavPpm": 500000,
+          "options": [
+            {
+              "optionId": "none",
+              "investedMinor": "0"
+            },
+            {
+              "optionId": "half",
+              "investedMinor": "50"
+            },
+            {
+              "optionId": "full",
+              "investedMinor": "100"
+            }
+          ],
+          "digestSha256": "a9e48462a62aaa205a3d91ce5941a6395f02fdc605ac65484dd6c1f18ed75c26"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "invalid-weights-sum",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "10"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "non_participating",
+          "seniority": 0,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 500000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "down",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "600",
+            "scenarioWeightPpm": 1
+          },
+          {
+            "id": "mid",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "up",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "4000",
+            "scenarioWeightPpm": 500000
+          }
+        ]
+      },
+      "reference": "weights 1+250000+500000 != 1,000,000 ppm",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "SCENARIO_WEIGHTS_SUM"
+        }
+      ],
+      "observed": {
+        "errorCode": "SCENARIO_WEIGHTS_SUM",
+        "field": "scenarios"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "invalid-common-round",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "10"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "common",
+          "seniority": 0,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 500000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "down",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "600",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "mid",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "up",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "4000",
+            "scenarioWeightPpm": 500000
+          }
+        ]
+      },
+      "reference": "a common new round belongs to slice 1; this module requires declared preferred terms",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "PREFERRED_ROUND_REQUIRED"
+        }
+      ],
+      "observed": {
+        "errorCode": "PREFERRED_ROUND_REQUIRED",
+        "field": "round.kind"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "proof_required",
+        "decisionDate": "2026-01-01",
+        "companyId": "A",
+        "existingClasses": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common",
+            "fundHeldShares": "10"
+          }
+        ],
+        "round": {
+          "classId": "seriesB",
+          "kind": "non_participating",
+          "seniority": 0,
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common",
+          "preMoneyMinor": "1000",
+          "roundTotalMinor": "1000",
+          "maxParticipationMinor": "100"
+        },
+        "fund": {
+          "reservesMinor": "100",
+          "fundNavMinor": "1000",
+          "maxPositionNavPpm": 500000,
+          "currentMarkMinor": "100",
+          "existingCostBasisMinor": "100"
+        },
+        "scenarios": [
+          {
+            "id": "down",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "600",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "mid",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "1500",
+            "scenarioWeightPpm": 250000
+          },
+          {
+            "id": "up",
+            "exitDate": "2027-01-01",
+            "exitProceedsMinor": "4000",
+            "scenarioWeightPpm": 500000
+          }
+        ]
+      },
+      "reference": "complete-workload proof is unsupported",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "observed": {
+        "model": "GF-M37",
+        "modelVersion": "follow-on-preferred-1.0.0",
+        "configurationSha256": "a0f2ec3ab2d6471028342b2b3d60c147273b4c948180211ae4ebdbd08472cba8",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

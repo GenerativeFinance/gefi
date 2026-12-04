@@ -1,0 +1,421 @@
+{
+ "profile": "alt-data-2026-12-04",
+ "module": "alt_data",
+ "entry": "admit_snapshots",
+ "cases": [
+  {
+   "id": "single_admitted_cell",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L1",
+      "sourceId": "srcA",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "s1",
+      "sourceId": "srcA",
+      "licenceId": "L1",
+      "collectedAt": "2026-03-01",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "E1",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-01"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "E1",
+      "assetId": "A1"
+     },
+     {
+      "entityKey": "E2",
+      "assetId": "A2"
+     },
+     {
+      "entityKey": "E3",
+      "assetId": "A3"
+     }
+    ],
+    "universe": [
+     "A1",
+     "A2",
+     "A3"
+    ],
+    "decisionDate": "2026-07-15",
+    "outcomeDate": "2026-07-31",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed_provisional"
+    },
+    {
+     "path": "snapshots.0.status",
+     "expected": "admitted"
+    },
+    {
+     "path": "panel.0.value",
+     "expected": {
+      "numerator": "3",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "panel.0.status",
+     "expected": "observed"
+    },
+    {
+     "path": "panel.0.assetId",
+     "expected": "A1"
+    },
+    {
+     "path": "sources.0.coverage",
+     "expected": {
+      "numerator": "1",
+      "denominator": "3"
+     }
+    },
+    {
+     "path": "sources.0.missingness",
+     "expected": {
+      "numerator": "2",
+      "denominator": "3"
+     }
+    }
+   ],
+   "reference": "1.5 = 3/2; one of 3 universe assets has a value in the single period: coverage 1/3, missing cells 2 of 3 = 2/3"
+  },
+  {
+   "id": "vintage_selection_after_decision_and_outcome",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L1",
+      "sourceId": "srcA",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "s1",
+      "sourceId": "srcA",
+      "licenceId": "L1",
+      "collectedAt": "2026-05-20",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "E1",
+        "period": "2026-03-31",
+        "value": "10",
+        "revisionPublishedOn": "2026-04-10"
+       },
+       {
+        "entityKey": "E1",
+        "period": "2026-03-31",
+        "value": "11",
+        "revisionPublishedOn": "2026-05-10"
+       }
+      ]
+     },
+     {
+      "snapshotId": "s2",
+      "sourceId": "srcA",
+      "licenceId": "L1",
+      "collectedAt": "2026-08-05",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "E1",
+        "period": "2026-03-31",
+        "value": "12",
+        "revisionPublishedOn": "2026-07-18"
+       },
+       {
+        "entityKey": "E1",
+        "period": "2026-03-31",
+        "value": "13",
+        "revisionPublishedOn": "2026-08-01"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "E1",
+      "assetId": "A1"
+     },
+     {
+      "entityKey": "E2",
+      "assetId": "A2"
+     },
+     {
+      "entityKey": "E3",
+      "assetId": "A3"
+     }
+    ],
+    "universe": [
+     "A1",
+     "A2",
+     "A3"
+    ],
+    "decisionDate": "2026-07-15",
+    "outcomeDate": "2026-07-31",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "panel.0.value",
+     "expected": {
+      "numerator": "11",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "panel.0.revisionPublishedOn",
+     "expected": "2026-05-10"
+    },
+    {
+     "path": "revisionCounts",
+     "expected": {
+      "afterDecisionRevisions": 1,
+      "postOutcomeRevisions": 1,
+      "unmappedObservations": 0,
+      "supersededRevisions": 1
+     }
+    }
+   ],
+   "reference": "latest revision published <= decision 2026-07-15 is 11 (May 10) superseding 10; 12 (Jul 18) is after decision; 13 (Aug 1) is after outcome Jul 31"
+  },
+  {
+   "id": "unlicensed_only_unavailable",
+   "input": {
+    "licences": [],
+    "snapshots": [
+     {
+      "snapshotId": "s1",
+      "sourceId": "srcA",
+      "licenceId": null,
+      "collectedAt": "2026-03-01",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "E1",
+        "period": "2026-01-31",
+        "value": "1",
+        "revisionPublishedOn": "2026-02-01"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "E1",
+      "assetId": "A1"
+     },
+     {
+      "entityKey": "E2",
+      "assetId": "A2"
+     },
+     {
+      "entityKey": "E3",
+      "assetId": "A3"
+     }
+    ],
+    "universe": [
+     "A1",
+     "A2",
+     "A3"
+    ],
+    "decisionDate": "2026-07-15",
+    "outcomeDate": "2026-07-31",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "unavailable_no_admitted_snapshots"
+    },
+    {
+     "path": "snapshots.0.reason",
+     "expected": "unlicensed"
+    },
+    {
+     "path": "snapshots.0.detail",
+     "expected": "no_licence_declared"
+    },
+    {
+     "path": "sources.0.status",
+     "expected": "no_admitted_snapshots"
+    },
+    {
+     "path": "panel",
+     "expected": []
+    }
+   ],
+   "reference": "null licenceId is unlicensed (no_licence_declared); the only snapshot is rejected so nothing is admitted"
+  },
+  {
+   "id": "rejection_reason_precedence",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L1",
+      "sourceId": "srcA",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-07-01"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "s1",
+      "sourceId": "srcA",
+      "licenceId": "L1",
+      "collectedAt": "2025-12-01",
+      "use": "commercial",
+      "observations": []
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "E1",
+      "assetId": "A1"
+     },
+     {
+      "entityKey": "E2",
+      "assetId": "A2"
+     },
+     {
+      "entityKey": "E3",
+      "assetId": "A3"
+     }
+    ],
+    "universe": [
+     "A1",
+     "A2",
+     "A3"
+    ],
+    "decisionDate": "2026-07-15",
+    "outcomeDate": "2026-07-31",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "snapshots.0.status",
+     "expected": "rejected"
+    },
+    {
+     "path": "snapshots.0.reason",
+     "expected": "use_not_permitted"
+    },
+    {
+     "path": "snapshots.0.reasons",
+     "expected": [
+      "use_not_permitted",
+      "outside_coverage",
+      "expired_licence"
+     ]
+    }
+   ],
+   "reference": "commercial not in [research]; 2025-12-01 before coverage start 2026-01-01; expiry 2026-07-01 before decision 2026-07-15"
+  },
+  {
+   "id": "invalid_outcome_before_decision",
+   "input": {
+    "licences": [],
+    "snapshots": [],
+    "entityMap": [
+     {
+      "entityKey": "E1",
+      "assetId": "A1"
+     },
+     {
+      "entityKey": "E2",
+      "assetId": "A2"
+     },
+     {
+      "entityKey": "E3",
+      "assetId": "A3"
+     }
+    ],
+    "universe": [
+     "A1",
+     "A2",
+     "A3"
+    ],
+    "decisionDate": "2026-07-15",
+    "outcomeDate": "2026-07-01",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "OUTCOME_BEFORE_DECISION"
+    },
+    {
+     "path": "field",
+     "expected": "outcomeDate"
+    }
+   ],
+   "reference": "outcome 2026-07-01 precedes decision 2026-07-15"
+  },
+  {
+   "id": "invalid_many_to_one_mapping",
+   "input": {
+    "licences": [],
+    "snapshots": [],
+    "entityMap": [
+     {
+      "entityKey": "E1",
+      "assetId": "A1"
+     },
+     {
+      "entityKey": "E2",
+      "assetId": "A1"
+     }
+    ],
+    "universe": [
+     "A1",
+     "A2",
+     "A3"
+    ],
+    "decisionDate": "2026-07-15",
+    "outcomeDate": "2026-07-31",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "AMBIGUOUS_ENTITY_MAPPING"
+    },
+    {
+     "path": "field",
+     "expected": "entityMap"
+    }
+   ],
+   "reference": "E1 and E2 both map to A1"
+  }
+ ]
+}

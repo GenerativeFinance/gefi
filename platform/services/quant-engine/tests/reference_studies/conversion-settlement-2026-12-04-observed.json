@@ -1,0 +1,2032 @@
+{
+  "profile": "conversion-settlement-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "ae4228e5324d94ef0cc557dda7b97aa64e0a0b1f",
+  "sourceTreeSha256": "95d9b320b3a75b1803e298d5ad43cea206bd327bd2d164ff3d659c2c1f179d3d",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "79c375aa846430683a48af352865ca40f2c8a7386127ecdc1caa164b9905c337",
+  "moduleSha256": "c6f6e12c97b2a9f9e059893eef480a987568b0308d109257fc9ad94bb5f0e7cf",
+  "command": [
+    "/usr/local/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/tmp/claude-0/s/554534159807/scratchpad/integ/platform/services/quant-engine/tests",
+    "-p",
+    "test_conversion_settlement.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 11,
+  "logSha256": "833031e0570204aa8fc2bbeac4502155e5ec32b75e2e4d98ae0315ca20e9f605",
+  "cases": [
+    {
+      "id": "round_down_half_even_per_instrument",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "4",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "a",
+            "kind": "pre_money_safe",
+            "principalMinor": "5",
+            "capMinor": "3500",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          },
+          {
+            "id": "b",
+            "kind": "pre_money_safe",
+            "principalMinor": "6",
+            "capMinor": "3500",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ],
+        "settlementPolicy": {
+          "rounding": "round_down_cash_in_lieu",
+          "aggregation": "per_instrument",
+          "cashInLieuPrice": "conversion_price"
+        },
+        "holderMap": {
+          "a": "ha",
+          "b": "hb"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "price 3500/1000=7/2; a 10/7 -> 1 + cash 3/2 -> 2; b 12/7 -> 1 + cash 5/2 -> 2 (half-even); 1000+2",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed_provisional"
+        },
+        {
+          "path": "settlementUnits.0.wholeShares",
+          "expected": "1"
+        },
+        {
+          "path": "settlementUnits.0.cashInLieuPostedMinor",
+          "expected": "2"
+        },
+        {
+          "path": "settlementUnits.0.cashInLieuRoundingResidualMinor",
+          "expected": {
+            "numerator": "1",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "settlementUnits.1.cashInLieuPostedMinor",
+          "expected": "2"
+        },
+        {
+          "path": "settlementUnits.1.cashInLieuRoundingResidualMinor",
+          "expected": {
+            "numerator": "-1",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "totals.reconciliationResidualExactMinor",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "ownership.postSettlementShares",
+          "expected": "1002"
+        }
+      ],
+      "observed": {
+        "model": "GF-M36",
+        "modelVersion": "conversion-settlement-1.0.0",
+        "configurationSha256": "ea8c98a973e00968c13984849bb7e004d9cc3bdc5dcfd6023bb9bb2cb323e940",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "settlementPolicy": {
+          "rounding": "round_down_cash_in_lieu",
+          "aggregation": "per_instrument",
+          "cashInLieuPrice": "conversion_price"
+        },
+        "units": {
+          "shares": "shares; whole counts are integer strings, exact counts are {numerator, denominator}",
+          "price": "minor currency units per share, exact {numerator, denominator}",
+          "cash": "minor currency units; *ExactMinor are exact ratios, *PostedMinor are integer strings",
+          "ownership": "fraction of the stated ownershipBasis denominator, exact {numerator, denominator}"
+        },
+        "perHolderPriceRule": "fractions_summed_only_within_same_holder_and_same_exact_conversion_price",
+        "issuanceEventShape": "neutral_conversion_issuance_v1_requires_gf_m34_mapping",
+        "conversion": {
+          "model": "GF-M36",
+          "modelVersion": "conversion-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "instruments": [
+            {
+              "id": "a",
+              "kind": "pre_money_safe",
+              "accruedInterestMinor": "0",
+              "conversionAmountMinor": "5",
+              "conversionPriceExactMinorPerShare": {
+                "numerator": "7",
+                "denominator": "2"
+              },
+              "conversionShares": {
+                "numerator": "10",
+                "denominator": "7"
+              },
+              "bindingRule": "cap",
+              "postFinancingOwnership": {
+                "numerator": "5",
+                "denominator": "3861"
+              },
+              "amountResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            {
+              "id": "b",
+              "kind": "pre_money_safe",
+              "accruedInterestMinor": "0",
+              "conversionAmountMinor": "6",
+              "conversionPriceExactMinorPerShare": {
+                "numerator": "7",
+                "denominator": "2"
+              },
+              "conversionShares": {
+                "numerator": "12",
+                "denominator": "7"
+              },
+              "bindingRule": "cap",
+              "postFinancingOwnership": {
+                "numerator": "2",
+                "denominator": "1287"
+              },
+              "amountResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          ],
+          "unresolvedClauseCount": 0,
+          "totalConversionShares": {
+            "numerator": "22",
+            "denominator": "7"
+          },
+          "newMoneyShares": {
+            "numerator": "100",
+            "denominator": "1"
+          },
+          "postFinancingShares": {
+            "numerator": "7722",
+            "denominator": "7"
+          },
+          "baseOwnership": {
+            "numerator": "3500",
+            "denominator": "3861"
+          },
+          "newMoneyOwnership": {
+            "numerator": "350",
+            "denominator": "3861"
+          },
+          "shareResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "circularityMethod": "exact_active_set_shared_post_money_denominator"
+        },
+        "blockingField": null,
+        "settlementUnits": [
+          {
+            "unitId": "a",
+            "holderId": "ha",
+            "instrumentIds": [
+              "a"
+            ],
+            "conversionPriceExactMinorPerShare": {
+              "numerator": "7",
+              "denominator": "2"
+            },
+            "exactShares": {
+              "numerator": "10",
+              "denominator": "7"
+            },
+            "wholeShares": "1",
+            "fractionalShares": {
+              "numerator": "3",
+              "denominator": "7"
+            },
+            "issuanceStatus": "issued",
+            "conversionAmountMinor": "5",
+            "wholeShareValueExactMinor": {
+              "numerator": "7",
+              "denominator": "2"
+            },
+            "cashInLieuExactMinor": {
+              "numerator": "3",
+              "denominator": "2"
+            },
+            "cashInLieuPostedMinor": "2",
+            "cashInLieuRoundingResidualMinor": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "reconciliationResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "unitId": "b",
+            "holderId": "hb",
+            "instrumentIds": [
+              "b"
+            ],
+            "conversionPriceExactMinorPerShare": {
+              "numerator": "7",
+              "denominator": "2"
+            },
+            "exactShares": {
+              "numerator": "12",
+              "denominator": "7"
+            },
+            "wholeShares": "1",
+            "fractionalShares": {
+              "numerator": "5",
+              "denominator": "7"
+            },
+            "issuanceStatus": "issued",
+            "conversionAmountMinor": "6",
+            "wholeShareValueExactMinor": {
+              "numerator": "7",
+              "denominator": "2"
+            },
+            "cashInLieuExactMinor": {
+              "numerator": "5",
+              "denominator": "2"
+            },
+            "cashInLieuPostedMinor": "2",
+            "cashInLieuRoundingResidualMinor": {
+              "numerator": "-1",
+              "denominator": "2"
+            },
+            "reconciliationResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "fractionalUnits": null,
+        "issuanceEvents": [
+          {
+            "holderId": "ha",
+            "classId": null,
+            "wholeShares": "1",
+            "priceExact": {
+              "numerator": "7",
+              "denominator": "2"
+            },
+            "sourceInstrumentIds": [
+              "a"
+            ]
+          },
+          {
+            "holderId": "hb",
+            "classId": null,
+            "wholeShares": "1",
+            "priceExact": {
+              "numerator": "7",
+              "denominator": "2"
+            },
+            "sourceInstrumentIds": [
+              "b"
+            ]
+          }
+        ],
+        "totals": {
+          "conversionAmountMinor": "11",
+          "wholeShares": "2",
+          "exactConversionShares": {
+            "numerator": "22",
+            "denominator": "7"
+          },
+          "unissuedFractionalShares": {
+            "numerator": "8",
+            "denominator": "7"
+          },
+          "wholeShareValueExactMinor": {
+            "numerator": "7",
+            "denominator": "1"
+          },
+          "cashInLieuExactMinor": {
+            "numerator": "4",
+            "denominator": "1"
+          },
+          "cashInLieuPostedMinor": "4",
+          "cashInLieuRoundingResidualMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "reconciliationResidualExactMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "ownership": {
+          "ownershipBasis": "base_plus_settled_whole_conversion_shares_excludes_new_money",
+          "preConversionFullyDilutedShares": "1000",
+          "postSettlementShares": "1002",
+          "baseCapitalization": {
+            "shares": "1000",
+            "ownershipBefore": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "ownershipAfter": {
+              "numerator": "500",
+              "denominator": "501"
+            },
+            "ownershipDelta": {
+              "numerator": "-1",
+              "denominator": "501"
+            }
+          },
+          "holders": [
+            {
+              "holderId": "ha",
+              "wholeShares": "1",
+              "ownershipBefore": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "ownershipAfter": {
+                "numerator": "1",
+                "denominator": "1002"
+              },
+              "ownershipDelta": {
+                "numerator": "1",
+                "denominator": "1002"
+              }
+            },
+            {
+              "holderId": "hb",
+              "wholeShares": "1",
+              "ownershipBefore": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "ownershipAfter": {
+                "numerator": "1",
+                "denominator": "1002"
+              },
+              "ownershipDelta": {
+                "numerator": "1",
+                "denominator": "1002"
+              }
+            }
+          ],
+          "ownershipDeltaResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "computationStatus": "computed_provisional"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "per_holder_aggregation_adds_share",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "4",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "a",
+            "kind": "pre_money_safe",
+            "principalMinor": "5",
+            "capMinor": "3500",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          },
+          {
+            "id": "b",
+            "kind": "pre_money_safe",
+            "principalMinor": "6",
+            "capMinor": "3500",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ],
+        "settlementPolicy": {
+          "rounding": "round_down_cash_in_lieu",
+          "aggregation": "per_holder",
+          "cashInLieuPrice": "conversion_price"
+        },
+        "holderMap": {
+          "a": "h",
+          "b": "h"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "10/7+12/7=22/7 -> 3 whole; cash (1/7)(7/2)=1/2 -> 0 half-even; 3*7/2+1/2=11; 3/1003",
+      "checks": [
+        {
+          "path": "settlementUnits.0.wholeShares",
+          "expected": "3"
+        },
+        {
+          "path": "settlementUnits.0.cashInLieuExactMinor",
+          "expected": {
+            "numerator": "1",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "settlementUnits.0.cashInLieuPostedMinor",
+          "expected": "0"
+        },
+        {
+          "path": "issuanceEvents.0.sourceInstrumentIds",
+          "expected": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "path": "ownership.holders.0.ownershipDelta",
+          "expected": {
+            "numerator": "3",
+            "denominator": "1003"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M36",
+        "modelVersion": "conversion-settlement-1.0.0",
+        "configurationSha256": "608b484e707cf5f1d57a874e4e5c5dbcafc789d05f4a3a37e974751a1a8aba56",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "settlementPolicy": {
+          "rounding": "round_down_cash_in_lieu",
+          "aggregation": "per_holder",
+          "cashInLieuPrice": "conversion_price"
+        },
+        "units": {
+          "shares": "shares; whole counts are integer strings, exact counts are {numerator, denominator}",
+          "price": "minor currency units per share, exact {numerator, denominator}",
+          "cash": "minor currency units; *ExactMinor are exact ratios, *PostedMinor are integer strings",
+          "ownership": "fraction of the stated ownershipBasis denominator, exact {numerator, denominator}"
+        },
+        "perHolderPriceRule": "fractions_summed_only_within_same_holder_and_same_exact_conversion_price",
+        "issuanceEventShape": "neutral_conversion_issuance_v1_requires_gf_m34_mapping",
+        "conversion": {
+          "model": "GF-M36",
+          "modelVersion": "conversion-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "instruments": [
+            {
+              "id": "a",
+              "kind": "pre_money_safe",
+              "accruedInterestMinor": "0",
+              "conversionAmountMinor": "5",
+              "conversionPriceExactMinorPerShare": {
+                "numerator": "7",
+                "denominator": "2"
+              },
+              "conversionShares": {
+                "numerator": "10",
+                "denominator": "7"
+              },
+              "bindingRule": "cap",
+              "postFinancingOwnership": {
+                "numerator": "5",
+                "denominator": "3861"
+              },
+              "amountResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            {
+              "id": "b",
+              "kind": "pre_money_safe",
+              "accruedInterestMinor": "0",
+              "conversionAmountMinor": "6",
+              "conversionPriceExactMinorPerShare": {
+                "numerator": "7",
+                "denominator": "2"
+              },
+              "conversionShares": {
+                "numerator": "12",
+                "denominator": "7"
+              },
+              "bindingRule": "cap",
+              "postFinancingOwnership": {
+                "numerator": "2",
+                "denominator": "1287"
+              },
+              "amountResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          ],
+          "unresolvedClauseCount": 0,
+          "totalConversionShares": {
+            "numerator": "22",
+            "denominator": "7"
+          },
+          "newMoneyShares": {
+            "numerator": "100",
+            "denominator": "1"
+          },
+          "postFinancingShares": {
+            "numerator": "7722",
+            "denominator": "7"
+          },
+          "baseOwnership": {
+            "numerator": "3500",
+            "denominator": "3861"
+          },
+          "newMoneyOwnership": {
+            "numerator": "350",
+            "denominator": "3861"
+          },
+          "shareResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "circularityMethod": "exact_active_set_shared_post_money_denominator"
+        },
+        "blockingField": null,
+        "settlementUnits": [
+          {
+            "unitId": "h:1",
+            "holderId": "h",
+            "instrumentIds": [
+              "a",
+              "b"
+            ],
+            "conversionPriceExactMinorPerShare": {
+              "numerator": "7",
+              "denominator": "2"
+            },
+            "exactShares": {
+              "numerator": "22",
+              "denominator": "7"
+            },
+            "wholeShares": "3",
+            "fractionalShares": {
+              "numerator": "1",
+              "denominator": "7"
+            },
+            "issuanceStatus": "issued",
+            "conversionAmountMinor": "11",
+            "wholeShareValueExactMinor": {
+              "numerator": "21",
+              "denominator": "2"
+            },
+            "cashInLieuExactMinor": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "cashInLieuPostedMinor": "0",
+            "cashInLieuRoundingResidualMinor": {
+              "numerator": "-1",
+              "denominator": "2"
+            },
+            "reconciliationResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "fractionalUnits": null,
+        "issuanceEvents": [
+          {
+            "holderId": "h",
+            "classId": null,
+            "wholeShares": "3",
+            "priceExact": {
+              "numerator": "7",
+              "denominator": "2"
+            },
+            "sourceInstrumentIds": [
+              "a",
+              "b"
+            ]
+          }
+        ],
+        "totals": {
+          "conversionAmountMinor": "11",
+          "wholeShares": "3",
+          "exactConversionShares": {
+            "numerator": "22",
+            "denominator": "7"
+          },
+          "unissuedFractionalShares": {
+            "numerator": "1",
+            "denominator": "7"
+          },
+          "wholeShareValueExactMinor": {
+            "numerator": "21",
+            "denominator": "2"
+          },
+          "cashInLieuExactMinor": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "cashInLieuPostedMinor": "0",
+          "cashInLieuRoundingResidualMinor": {
+            "numerator": "-1",
+            "denominator": "2"
+          },
+          "reconciliationResidualExactMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "ownership": {
+          "ownershipBasis": "base_plus_settled_whole_conversion_shares_excludes_new_money",
+          "preConversionFullyDilutedShares": "1000",
+          "postSettlementShares": "1003",
+          "baseCapitalization": {
+            "shares": "1000",
+            "ownershipBefore": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "ownershipAfter": {
+              "numerator": "1000",
+              "denominator": "1003"
+            },
+            "ownershipDelta": {
+              "numerator": "-3",
+              "denominator": "1003"
+            }
+          },
+          "holders": [
+            {
+              "holderId": "h",
+              "wholeShares": "3",
+              "ownershipBefore": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "ownershipAfter": {
+                "numerator": "3",
+                "denominator": "1003"
+              },
+              "ownershipDelta": {
+                "numerator": "3",
+                "denominator": "1003"
+              }
+            }
+          ],
+          "ownershipDeltaResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "computationStatus": "computed_provisional"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "per_holder_two_price_groups",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "4",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "a",
+            "kind": "pre_money_safe",
+            "principalMinor": "5",
+            "capMinor": "3500",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          },
+          {
+            "id": "b",
+            "kind": "pre_money_safe",
+            "principalMinor": "6",
+            "capMinor": "3500",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          },
+          {
+            "id": "c",
+            "kind": "pre_money_safe",
+            "principalMinor": "6",
+            "capMinor": null,
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ],
+        "settlementPolicy": {
+          "rounding": "round_down_cash_in_lieu",
+          "aggregation": "per_holder",
+          "cashInLieuPrice": "conversion_price"
+        },
+        "holderMap": {
+          "a": "h",
+          "b": "h",
+          "c": "h"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "c uncapped at 4: 6/4=3/2 -> 1 + cash 2; total whole 3+1=4; base 1000/1004-1=-1/251",
+      "checks": [
+        {
+          "path": "settlementUnits.1.unitId",
+          "expected": "h:2"
+        },
+        {
+          "path": "settlementUnits.1.conversionPriceExactMinorPerShare",
+          "expected": {
+            "numerator": "4",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "settlementUnits.1.wholeShares",
+          "expected": "1"
+        },
+        {
+          "path": "settlementUnits.1.cashInLieuPostedMinor",
+          "expected": "2"
+        },
+        {
+          "path": "ownership.baseCapitalization.ownershipDelta",
+          "expected": {
+            "numerator": "-1",
+            "denominator": "251"
+          }
+        },
+        {
+          "path": "ownership.ownershipDeltaResidual",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M36",
+        "modelVersion": "conversion-settlement-1.0.0",
+        "configurationSha256": "c211939bacec7bb2964dd58142abbc30824890fc598364ff95df04cd98284742",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "settlementPolicy": {
+          "rounding": "round_down_cash_in_lieu",
+          "aggregation": "per_holder",
+          "cashInLieuPrice": "conversion_price"
+        },
+        "units": {
+          "shares": "shares; whole counts are integer strings, exact counts are {numerator, denominator}",
+          "price": "minor currency units per share, exact {numerator, denominator}",
+          "cash": "minor currency units; *ExactMinor are exact ratios, *PostedMinor are integer strings",
+          "ownership": "fraction of the stated ownershipBasis denominator, exact {numerator, denominator}"
+        },
+        "perHolderPriceRule": "fractions_summed_only_within_same_holder_and_same_exact_conversion_price",
+        "issuanceEventShape": "neutral_conversion_issuance_v1_requires_gf_m34_mapping",
+        "conversion": {
+          "model": "GF-M36",
+          "modelVersion": "conversion-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "instruments": [
+            {
+              "id": "a",
+              "kind": "pre_money_safe",
+              "accruedInterestMinor": "0",
+              "conversionAmountMinor": "5",
+              "conversionPriceExactMinorPerShare": {
+                "numerator": "7",
+                "denominator": "2"
+              },
+              "conversionShares": {
+                "numerator": "10",
+                "denominator": "7"
+              },
+              "bindingRule": "cap",
+              "postFinancingOwnership": {
+                "numerator": "4",
+                "denominator": "3093"
+              },
+              "amountResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            {
+              "id": "b",
+              "kind": "pre_money_safe",
+              "accruedInterestMinor": "0",
+              "conversionAmountMinor": "6",
+              "conversionPriceExactMinorPerShare": {
+                "numerator": "7",
+                "denominator": "2"
+              },
+              "conversionShares": {
+                "numerator": "12",
+                "denominator": "7"
+              },
+              "bindingRule": "cap",
+              "postFinancingOwnership": {
+                "numerator": "8",
+                "denominator": "5155"
+              },
+              "amountResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            {
+              "id": "c",
+              "kind": "pre_money_safe",
+              "accruedInterestMinor": "0",
+              "conversionAmountMinor": "6",
+              "conversionPriceExactMinorPerShare": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "conversionShares": {
+                "numerator": "3",
+                "denominator": "2"
+              },
+              "bindingRule": "discounted_round",
+              "postFinancingOwnership": {
+                "numerator": "7",
+                "denominator": "5155"
+              },
+              "amountResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          ],
+          "unresolvedClauseCount": 0,
+          "totalConversionShares": {
+            "numerator": "65",
+            "denominator": "14"
+          },
+          "newMoneyShares": {
+            "numerator": "100",
+            "denominator": "1"
+          },
+          "postFinancingShares": {
+            "numerator": "15465",
+            "denominator": "14"
+          },
+          "baseOwnership": {
+            "numerator": "2800",
+            "denominator": "3093"
+          },
+          "newMoneyOwnership": {
+            "numerator": "280",
+            "denominator": "3093"
+          },
+          "shareResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "circularityMethod": "exact_active_set_shared_post_money_denominator"
+        },
+        "blockingField": null,
+        "settlementUnits": [
+          {
+            "unitId": "h:1",
+            "holderId": "h",
+            "instrumentIds": [
+              "a",
+              "b"
+            ],
+            "conversionPriceExactMinorPerShare": {
+              "numerator": "7",
+              "denominator": "2"
+            },
+            "exactShares": {
+              "numerator": "22",
+              "denominator": "7"
+            },
+            "wholeShares": "3",
+            "fractionalShares": {
+              "numerator": "1",
+              "denominator": "7"
+            },
+            "issuanceStatus": "issued",
+            "conversionAmountMinor": "11",
+            "wholeShareValueExactMinor": {
+              "numerator": "21",
+              "denominator": "2"
+            },
+            "cashInLieuExactMinor": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "cashInLieuPostedMinor": "0",
+            "cashInLieuRoundingResidualMinor": {
+              "numerator": "-1",
+              "denominator": "2"
+            },
+            "reconciliationResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "unitId": "h:2",
+            "holderId": "h",
+            "instrumentIds": [
+              "c"
+            ],
+            "conversionPriceExactMinorPerShare": {
+              "numerator": "4",
+              "denominator": "1"
+            },
+            "exactShares": {
+              "numerator": "3",
+              "denominator": "2"
+            },
+            "wholeShares": "1",
+            "fractionalShares": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "issuanceStatus": "issued",
+            "conversionAmountMinor": "6",
+            "wholeShareValueExactMinor": {
+              "numerator": "4",
+              "denominator": "1"
+            },
+            "cashInLieuExactMinor": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "cashInLieuPostedMinor": "2",
+            "cashInLieuRoundingResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "reconciliationResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "fractionalUnits": null,
+        "issuanceEvents": [
+          {
+            "holderId": "h",
+            "classId": null,
+            "wholeShares": "3",
+            "priceExact": {
+              "numerator": "7",
+              "denominator": "2"
+            },
+            "sourceInstrumentIds": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "holderId": "h",
+            "classId": null,
+            "wholeShares": "1",
+            "priceExact": {
+              "numerator": "4",
+              "denominator": "1"
+            },
+            "sourceInstrumentIds": [
+              "c"
+            ]
+          }
+        ],
+        "totals": {
+          "conversionAmountMinor": "17",
+          "wholeShares": "4",
+          "exactConversionShares": {
+            "numerator": "65",
+            "denominator": "14"
+          },
+          "unissuedFractionalShares": {
+            "numerator": "9",
+            "denominator": "14"
+          },
+          "wholeShareValueExactMinor": {
+            "numerator": "29",
+            "denominator": "2"
+          },
+          "cashInLieuExactMinor": {
+            "numerator": "5",
+            "denominator": "2"
+          },
+          "cashInLieuPostedMinor": "2",
+          "cashInLieuRoundingResidualMinor": {
+            "numerator": "-1",
+            "denominator": "2"
+          },
+          "reconciliationResidualExactMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "ownership": {
+          "ownershipBasis": "base_plus_settled_whole_conversion_shares_excludes_new_money",
+          "preConversionFullyDilutedShares": "1000",
+          "postSettlementShares": "1004",
+          "baseCapitalization": {
+            "shares": "1000",
+            "ownershipBefore": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "ownershipAfter": {
+              "numerator": "250",
+              "denominator": "251"
+            },
+            "ownershipDelta": {
+              "numerator": "-1",
+              "denominator": "251"
+            }
+          },
+          "holders": [
+            {
+              "holderId": "h",
+              "wholeShares": "4",
+              "ownershipBefore": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "ownershipAfter": {
+                "numerator": "1",
+                "denominator": "251"
+              },
+              "ownershipDelta": {
+                "numerator": "1",
+                "denominator": "251"
+              }
+            }
+          ],
+          "ownershipDeltaResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "computationStatus": "computed_provisional"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "post_money_round_down",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "p",
+            "kind": "post_money_safe",
+            "principalMinor": "100",
+            "capMinor": "1000",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ],
+        "settlementPolicy": {
+          "rounding": "round_down_cash_in_lieu",
+          "aggregation": "per_instrument",
+          "cashInLieuPrice": "conversion_price"
+        },
+        "holderMap": {
+          "p": "hp"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "shares 1000/9 at 9/10; whole 111 = 99.9 minor; cash (1/9)(9/10)=1/10 -> 0",
+      "checks": [
+        {
+          "path": "settlementUnits.0.wholeShares",
+          "expected": "111"
+        },
+        {
+          "path": "settlementUnits.0.cashInLieuExactMinor",
+          "expected": {
+            "numerator": "1",
+            "denominator": "10"
+          }
+        },
+        {
+          "path": "settlementUnits.0.cashInLieuPostedMinor",
+          "expected": "0"
+        },
+        {
+          "path": "settlementUnits.0.wholeShareValueExactMinor",
+          "expected": {
+            "numerator": "999",
+            "denominator": "10"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M36",
+        "modelVersion": "conversion-settlement-1.0.0",
+        "configurationSha256": "4df572b914cc0fc91a63f26c1dc41de0cb8e5de2b749e5bb1eb45cbd58a9fb05",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "settlementPolicy": {
+          "rounding": "round_down_cash_in_lieu",
+          "aggregation": "per_instrument",
+          "cashInLieuPrice": "conversion_price"
+        },
+        "units": {
+          "shares": "shares; whole counts are integer strings, exact counts are {numerator, denominator}",
+          "price": "minor currency units per share, exact {numerator, denominator}",
+          "cash": "minor currency units; *ExactMinor are exact ratios, *PostedMinor are integer strings",
+          "ownership": "fraction of the stated ownershipBasis denominator, exact {numerator, denominator}"
+        },
+        "perHolderPriceRule": "fractions_summed_only_within_same_holder_and_same_exact_conversion_price",
+        "issuanceEventShape": "neutral_conversion_issuance_v1_requires_gf_m34_mapping",
+        "conversion": {
+          "model": "GF-M36",
+          "modelVersion": "conversion-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "instruments": [
+            {
+              "id": "p",
+              "kind": "post_money_safe",
+              "accruedInterestMinor": "0",
+              "conversionAmountMinor": "100",
+              "conversionPriceExactMinorPerShare": {
+                "numerator": "9",
+                "denominator": "10"
+              },
+              "conversionShares": {
+                "numerator": "1000",
+                "denominator": "9"
+              },
+              "bindingRule": "cap",
+              "postFinancingOwnership": {
+                "numerator": "5",
+                "denominator": "59"
+              },
+              "amountResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          ],
+          "unresolvedClauseCount": 0,
+          "totalConversionShares": {
+            "numerator": "1000",
+            "denominator": "9"
+          },
+          "newMoneyShares": {
+            "numerator": "200",
+            "denominator": "1"
+          },
+          "postFinancingShares": {
+            "numerator": "11800",
+            "denominator": "9"
+          },
+          "baseOwnership": {
+            "numerator": "45",
+            "denominator": "59"
+          },
+          "newMoneyOwnership": {
+            "numerator": "9",
+            "denominator": "59"
+          },
+          "shareResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "circularityMethod": "exact_active_set_shared_post_money_denominator"
+        },
+        "blockingField": null,
+        "settlementUnits": [
+          {
+            "unitId": "p",
+            "holderId": "hp",
+            "instrumentIds": [
+              "p"
+            ],
+            "conversionPriceExactMinorPerShare": {
+              "numerator": "9",
+              "denominator": "10"
+            },
+            "exactShares": {
+              "numerator": "1000",
+              "denominator": "9"
+            },
+            "wholeShares": "111",
+            "fractionalShares": {
+              "numerator": "1",
+              "denominator": "9"
+            },
+            "issuanceStatus": "issued",
+            "conversionAmountMinor": "100",
+            "wholeShareValueExactMinor": {
+              "numerator": "999",
+              "denominator": "10"
+            },
+            "cashInLieuExactMinor": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "cashInLieuPostedMinor": "0",
+            "cashInLieuRoundingResidualMinor": {
+              "numerator": "-1",
+              "denominator": "10"
+            },
+            "reconciliationResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "fractionalUnits": null,
+        "issuanceEvents": [
+          {
+            "holderId": "hp",
+            "classId": null,
+            "wholeShares": "111",
+            "priceExact": {
+              "numerator": "9",
+              "denominator": "10"
+            },
+            "sourceInstrumentIds": [
+              "p"
+            ]
+          }
+        ],
+        "totals": {
+          "conversionAmountMinor": "100",
+          "wholeShares": "111",
+          "exactConversionShares": {
+            "numerator": "1000",
+            "denominator": "9"
+          },
+          "unissuedFractionalShares": {
+            "numerator": "1",
+            "denominator": "9"
+          },
+          "wholeShareValueExactMinor": {
+            "numerator": "999",
+            "denominator": "10"
+          },
+          "cashInLieuExactMinor": {
+            "numerator": "1",
+            "denominator": "10"
+          },
+          "cashInLieuPostedMinor": "0",
+          "cashInLieuRoundingResidualMinor": {
+            "numerator": "-1",
+            "denominator": "10"
+          },
+          "reconciliationResidualExactMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "ownership": {
+          "ownershipBasis": "base_plus_settled_whole_conversion_shares_excludes_new_money",
+          "preConversionFullyDilutedShares": "1000",
+          "postSettlementShares": "1111",
+          "baseCapitalization": {
+            "shares": "1000",
+            "ownershipBefore": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "ownershipAfter": {
+              "numerator": "1000",
+              "denominator": "1111"
+            },
+            "ownershipDelta": {
+              "numerator": "-111",
+              "denominator": "1111"
+            }
+          },
+          "holders": [
+            {
+              "holderId": "hp",
+              "wholeShares": "111",
+              "ownershipBefore": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "ownershipAfter": {
+                "numerator": "111",
+                "denominator": "1111"
+              },
+              "ownershipDelta": {
+                "numerator": "111",
+                "denominator": "1111"
+              }
+            }
+          ],
+          "ownershipDeltaResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "computationStatus": "computed_provisional"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "block_fractional",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "4",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "a",
+            "kind": "pre_money_safe",
+            "principalMinor": "5",
+            "capMinor": "3500",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          },
+          {
+            "id": "b",
+            "kind": "pre_money_safe",
+            "principalMinor": "6",
+            "capMinor": "3500",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ],
+        "settlementPolicy": {
+          "rounding": "block_fractional",
+          "aggregation": "per_instrument",
+          "cashInLieuPrice": "conversion_price"
+        },
+        "holderMap": {
+          "a": "ha",
+          "b": "hb"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "10/7 and 12/7 both fractional (3/7, 5/7): block policy issues nothing",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked_fractional_shares"
+        },
+        {
+          "path": "fractionalUnits.0.fractionalShares",
+          "expected": {
+            "numerator": "3",
+            "denominator": "7"
+          }
+        },
+        {
+          "path": "fractionalUnits.1.fractionalShares",
+          "expected": {
+            "numerator": "5",
+            "denominator": "7"
+          }
+        },
+        {
+          "path": "issuanceEvents",
+          "expected": null
+        }
+      ],
+      "observed": {
+        "model": "GF-M36",
+        "modelVersion": "conversion-settlement-1.0.0",
+        "configurationSha256": "e2f613dcf0cd715fd2d8e38ee1b37a062eaa80e7cbbca870d04892c941ec029c",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "settlementPolicy": {
+          "rounding": "block_fractional",
+          "aggregation": "per_instrument",
+          "cashInLieuPrice": "conversion_price"
+        },
+        "units": {
+          "shares": "shares; whole counts are integer strings, exact counts are {numerator, denominator}",
+          "price": "minor currency units per share, exact {numerator, denominator}",
+          "cash": "minor currency units; *ExactMinor are exact ratios, *PostedMinor are integer strings",
+          "ownership": "fraction of the stated ownershipBasis denominator, exact {numerator, denominator}"
+        },
+        "perHolderPriceRule": "fractions_summed_only_within_same_holder_and_same_exact_conversion_price",
+        "issuanceEventShape": "neutral_conversion_issuance_v1_requires_gf_m34_mapping",
+        "conversion": {
+          "model": "GF-M36",
+          "modelVersion": "conversion-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "instruments": [
+            {
+              "id": "a",
+              "kind": "pre_money_safe",
+              "accruedInterestMinor": "0",
+              "conversionAmountMinor": "5",
+              "conversionPriceExactMinorPerShare": {
+                "numerator": "7",
+                "denominator": "2"
+              },
+              "conversionShares": {
+                "numerator": "10",
+                "denominator": "7"
+              },
+              "bindingRule": "cap",
+              "postFinancingOwnership": {
+                "numerator": "5",
+                "denominator": "3861"
+              },
+              "amountResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            {
+              "id": "b",
+              "kind": "pre_money_safe",
+              "accruedInterestMinor": "0",
+              "conversionAmountMinor": "6",
+              "conversionPriceExactMinorPerShare": {
+                "numerator": "7",
+                "denominator": "2"
+              },
+              "conversionShares": {
+                "numerator": "12",
+                "denominator": "7"
+              },
+              "bindingRule": "cap",
+              "postFinancingOwnership": {
+                "numerator": "2",
+                "denominator": "1287"
+              },
+              "amountResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          ],
+          "unresolvedClauseCount": 0,
+          "totalConversionShares": {
+            "numerator": "22",
+            "denominator": "7"
+          },
+          "newMoneyShares": {
+            "numerator": "100",
+            "denominator": "1"
+          },
+          "postFinancingShares": {
+            "numerator": "7722",
+            "denominator": "7"
+          },
+          "baseOwnership": {
+            "numerator": "3500",
+            "denominator": "3861"
+          },
+          "newMoneyOwnership": {
+            "numerator": "350",
+            "denominator": "3861"
+          },
+          "shareResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "circularityMethod": "exact_active_set_shared_post_money_denominator"
+        },
+        "blockingField": "settlementPolicy.rounding",
+        "settlementUnits": null,
+        "fractionalUnits": [
+          {
+            "unitId": "a",
+            "holderId": "ha",
+            "instrumentIds": [
+              "a"
+            ],
+            "exactShares": {
+              "numerator": "10",
+              "denominator": "7"
+            },
+            "fractionalShares": {
+              "numerator": "3",
+              "denominator": "7"
+            }
+          },
+          {
+            "unitId": "b",
+            "holderId": "hb",
+            "instrumentIds": [
+              "b"
+            ],
+            "exactShares": {
+              "numerator": "12",
+              "denominator": "7"
+            },
+            "fractionalShares": {
+              "numerator": "5",
+              "denominator": "7"
+            }
+          }
+        ],
+        "issuanceEvents": null,
+        "totals": null,
+        "ownership": null,
+        "computationStatus": "blocked_fractional_shares"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "policy_missing",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "4",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "a",
+            "kind": "pre_money_safe",
+            "principalMinor": "5",
+            "capMinor": "3500",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          },
+          {
+            "id": "b",
+            "kind": "pre_money_safe",
+            "principalMinor": "6",
+            "capMinor": "3500",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ],
+        "settlementPolicy": null,
+        "holderMap": {
+          "a": "ha",
+          "b": "hb"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "no declared settlement policy: exact conversion shown (6/(7/2)=12/7), no settlement",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked_settlement_policy_missing"
+        },
+        {
+          "path": "settlementUnits",
+          "expected": null
+        },
+        {
+          "path": "conversion.instruments.1.conversionShares",
+          "expected": {
+            "numerator": "12",
+            "denominator": "7"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M36",
+        "modelVersion": "conversion-settlement-1.0.0",
+        "configurationSha256": "0ad2e8a4d4de87fe68c3805986146ea945ed8444e3625238ee59a3e62339d349",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "settlementPolicy": null,
+        "units": {
+          "shares": "shares; whole counts are integer strings, exact counts are {numerator, denominator}",
+          "price": "minor currency units per share, exact {numerator, denominator}",
+          "cash": "minor currency units; *ExactMinor are exact ratios, *PostedMinor are integer strings",
+          "ownership": "fraction of the stated ownershipBasis denominator, exact {numerator, denominator}"
+        },
+        "perHolderPriceRule": "fractions_summed_only_within_same_holder_and_same_exact_conversion_price",
+        "issuanceEventShape": "neutral_conversion_issuance_v1_requires_gf_m34_mapping",
+        "conversion": {
+          "model": "GF-M36",
+          "modelVersion": "conversion-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "instruments": [
+            {
+              "id": "a",
+              "kind": "pre_money_safe",
+              "accruedInterestMinor": "0",
+              "conversionAmountMinor": "5",
+              "conversionPriceExactMinorPerShare": {
+                "numerator": "7",
+                "denominator": "2"
+              },
+              "conversionShares": {
+                "numerator": "10",
+                "denominator": "7"
+              },
+              "bindingRule": "cap",
+              "postFinancingOwnership": {
+                "numerator": "5",
+                "denominator": "3861"
+              },
+              "amountResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            {
+              "id": "b",
+              "kind": "pre_money_safe",
+              "accruedInterestMinor": "0",
+              "conversionAmountMinor": "6",
+              "conversionPriceExactMinorPerShare": {
+                "numerator": "7",
+                "denominator": "2"
+              },
+              "conversionShares": {
+                "numerator": "12",
+                "denominator": "7"
+              },
+              "bindingRule": "cap",
+              "postFinancingOwnership": {
+                "numerator": "2",
+                "denominator": "1287"
+              },
+              "amountResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          ],
+          "unresolvedClauseCount": 0,
+          "totalConversionShares": {
+            "numerator": "22",
+            "denominator": "7"
+          },
+          "newMoneyShares": {
+            "numerator": "100",
+            "denominator": "1"
+          },
+          "postFinancingShares": {
+            "numerator": "7722",
+            "denominator": "7"
+          },
+          "baseOwnership": {
+            "numerator": "3500",
+            "denominator": "3861"
+          },
+          "newMoneyOwnership": {
+            "numerator": "350",
+            "denominator": "3861"
+          },
+          "shareResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "circularityMethod": "exact_active_set_shared_post_money_denominator"
+        },
+        "blockingField": "settlementPolicy",
+        "settlementUnits": null,
+        "fractionalUnits": null,
+        "issuanceEvents": null,
+        "totals": null,
+        "ownership": null,
+        "computationStatus": "blocked_settlement_policy_missing"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "slice1_qualified_financing_blocks",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "4",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "a",
+            "kind": "pre_money_safe",
+            "principalMinor": "5",
+            "capMinor": "3500",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "401"
+          }
+        ],
+        "settlementPolicy": {
+          "rounding": "round_down_cash_in_lieu",
+          "aggregation": "per_instrument",
+          "cashInLieuPrice": "conversion_price"
+        },
+        "holderMap": {
+          "a": "ha"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "new money 400 < 401 minimum: slice-1 block passes through",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked_qualified_financing_not_met"
+        },
+        {
+          "path": "blockingField",
+          "expected": "a"
+        },
+        {
+          "path": "conversion",
+          "expected": null
+        }
+      ],
+      "observed": {
+        "model": "GF-M36",
+        "modelVersion": "conversion-settlement-1.0.0",
+        "configurationSha256": "36cfdff2554069861f7068709e406df9adc258146bd9fbbbc32f3e51b78d7a18",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "settlementPolicy": {
+          "rounding": "round_down_cash_in_lieu",
+          "aggregation": "per_instrument",
+          "cashInLieuPrice": "conversion_price"
+        },
+        "units": {
+          "shares": "shares; whole counts are integer strings, exact counts are {numerator, denominator}",
+          "price": "minor currency units per share, exact {numerator, denominator}",
+          "cash": "minor currency units; *ExactMinor are exact ratios, *PostedMinor are integer strings",
+          "ownership": "fraction of the stated ownershipBasis denominator, exact {numerator, denominator}"
+        },
+        "perHolderPriceRule": "fractions_summed_only_within_same_holder_and_same_exact_conversion_price",
+        "issuanceEventShape": "neutral_conversion_issuance_v1_requires_gf_m34_mapping",
+        "blockingField": "a",
+        "settlementUnits": null,
+        "fractionalUnits": null,
+        "issuanceEvents": null,
+        "totals": null,
+        "ownership": null,
+        "computationStatus": "blocked_qualified_financing_not_met",
+        "conversion": null
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "invalid_holder_map_coverage",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "4",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "a",
+            "kind": "pre_money_safe",
+            "principalMinor": "5",
+            "capMinor": "3500",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          },
+          {
+            "id": "b",
+            "kind": "pre_money_safe",
+            "principalMinor": "6",
+            "capMinor": "3500",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ],
+        "settlementPolicy": {
+          "rounding": "round_down_cash_in_lieu",
+          "aggregation": "per_instrument",
+          "cashInLieuPrice": "conversion_price"
+        },
+        "holderMap": {
+          "a": "ha"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "holderMap omits instrument b",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "HOLDER_MAP_COVERAGE"
+        },
+        {
+          "path": "field",
+          "expected": "holderMap"
+        }
+      ],
+      "observed": {
+        "errorCode": "HOLDER_MAP_COVERAGE",
+        "field": "holderMap"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

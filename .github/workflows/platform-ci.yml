@@ -82,6 +82,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: platform-typescript
+          overwrite: true # A rerun must replace its prior normalized lane report.
           path: platform/ci-results/typescript.json
           if-no-files-found: error
           retention-days: 7
@@ -108,6 +109,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: platform-python
+          overwrite: true # A rerun must replace its prior normalized lane report.
           path: platform/ci-results/python.json
           if-no-files-found: error
           retention-days: 7
@@ -130,6 +132,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: platform-rust
+          overwrite: true # A rerun must replace its prior normalized lane report.
           path: platform/ci-results/rust.json
           if-no-files-found: error
           retention-days: 7
@@ -159,6 +162,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: platform-contracts
+          overwrite: true # A rerun must replace its prior normalized lane report.
           path: platform/ci-results/contracts.json
           if-no-files-found: error
           retention-days: 7
@@ -219,6 +223,7 @@ jobs:
         if: always()
         with:
           name: platform-required
+          overwrite: true # A rerun must replace its prior normalized lane report.
           path: platform/ci-results/required.json
           if-no-files-found: error
           retention-days: 7

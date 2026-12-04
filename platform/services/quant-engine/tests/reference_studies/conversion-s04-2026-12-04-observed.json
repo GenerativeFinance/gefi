@@ -1,0 +1,661 @@
+{
+  "profile": "conversion-s04-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "ae4228e5324d94ef0cc557dda7b97aa64e0a0b1f",
+  "sourceTreeSha256": "95d9b320b3a75b1803e298d5ad43cea206bd327bd2d164ff3d659c2c1f179d3d",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "33f0a6c000b07b049cf789917a1754c946ded775d83cc9fd85271ff1ebc314ae",
+  "moduleSha256": "1b13872c453abd506ca30e48e2914b6ffb308f7e03e2a9e6def8ebc1a5752f9b",
+  "command": [
+    "/usr/local/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/tmp/claude-0/s/554534159807/scratchpad/integ/platform/services/quant-engine/tests",
+    "-p",
+    "test_conversion_settlement.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 11,
+  "logSha256": "833031e0570204aa8fc2bbeac4502155e5ec32b75e2e4d98ae0315ca20e9f605",
+  "cases": [
+    {
+      "id": "cap_binds",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "s",
+            "kind": "pre_money_safe",
+            "principalMinor": "101",
+            "capMinor": "1500",
+            "discountPpm": 200000,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ]
+      },
+      "reference": "cap 1500/1000=3/2 < 2*0.8=8/5; 101/(3/2)=202/3; new money 400/2=200; 1000+202/3+200=3802/3",
+      "checks": [
+        {
+          "path": "instruments.0.bindingRule",
+          "expected": "cap"
+        },
+        {
+          "path": "instruments.0.conversionPriceExactMinorPerShare",
+          "expected": {
+            "numerator": "3",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "instruments.0.conversionShares",
+          "expected": {
+            "numerator": "202",
+            "denominator": "3"
+          }
+        },
+        {
+          "path": "newMoneyShares",
+          "expected": {
+            "numerator": "200",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "postFinancingShares",
+          "expected": {
+            "numerator": "3802",
+            "denominator": "3"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M36",
+        "modelVersion": "conversion-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "instruments": [
+          {
+            "id": "s",
+            "kind": "pre_money_safe",
+            "accruedInterestMinor": "0",
+            "conversionAmountMinor": "101",
+            "conversionPriceExactMinorPerShare": {
+              "numerator": "3",
+              "denominator": "2"
+            },
+            "conversionShares": {
+              "numerator": "202",
+              "denominator": "3"
+            },
+            "bindingRule": "cap",
+            "postFinancingOwnership": {
+              "numerator": "101",
+              "denominator": "1901"
+            },
+            "amountResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "unresolvedClauseCount": 0,
+        "totalConversionShares": {
+          "numerator": "202",
+          "denominator": "3"
+        },
+        "newMoneyShares": {
+          "numerator": "200",
+          "denominator": "1"
+        },
+        "postFinancingShares": {
+          "numerator": "3802",
+          "denominator": "3"
+        },
+        "baseOwnership": {
+          "numerator": "1500",
+          "denominator": "1901"
+        },
+        "newMoneyOwnership": {
+          "numerator": "300",
+          "denominator": "1901"
+        },
+        "shareResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "circularityMethod": "exact_active_set_shared_post_money_denominator"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "discount_binds",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "s",
+            "kind": "pre_money_safe",
+            "principalMinor": "101",
+            "capMinor": "3000",
+            "discountPpm": 200000,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ]
+      },
+      "reference": "cap 3000/1000=3 > 8/5; 101/(8/5)=505/8; 505/8*8/5=101 exactly",
+      "checks": [
+        {
+          "path": "instruments.0.bindingRule",
+          "expected": "discounted_round"
+        },
+        {
+          "path": "instruments.0.conversionPriceExactMinorPerShare",
+          "expected": {
+            "numerator": "8",
+            "denominator": "5"
+          }
+        },
+        {
+          "path": "instruments.0.conversionShares",
+          "expected": {
+            "numerator": "505",
+            "denominator": "8"
+          }
+        },
+        {
+          "path": "instruments.0.amountResidualExactMinor",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M36",
+        "modelVersion": "conversion-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "instruments": [
+          {
+            "id": "s",
+            "kind": "pre_money_safe",
+            "accruedInterestMinor": "0",
+            "conversionAmountMinor": "101",
+            "conversionPriceExactMinorPerShare": {
+              "numerator": "8",
+              "denominator": "5"
+            },
+            "conversionShares": {
+              "numerator": "505",
+              "denominator": "8"
+            },
+            "bindingRule": "discounted_round",
+            "postFinancingOwnership": {
+              "numerator": "101",
+              "denominator": "2021"
+            },
+            "amountResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "unresolvedClauseCount": 0,
+        "totalConversionShares": {
+          "numerator": "505",
+          "denominator": "8"
+        },
+        "newMoneyShares": {
+          "numerator": "200",
+          "denominator": "1"
+        },
+        "postFinancingShares": {
+          "numerator": "10105",
+          "denominator": "8"
+        },
+        "baseOwnership": {
+          "numerator": "1600",
+          "denominator": "2021"
+        },
+        "newMoneyOwnership": {
+          "numerator": "320",
+          "denominator": "2021"
+        },
+        "shareResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "circularityMethod": "exact_active_set_shared_post_money_denominator"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "post_money_shared_denominator",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "p",
+            "kind": "post_money_safe",
+            "principalMinor": "100",
+            "capMinor": "1000",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ]
+      },
+      "reference": "T=100(1000+T)/1000 -> 0.9T=100 -> T=1000/9; price 1000/(1000+1000/9)=9/10 < 2",
+      "checks": [
+        {
+          "path": "instruments.0.conversionPriceExactMinorPerShare",
+          "expected": {
+            "numerator": "9",
+            "denominator": "10"
+          }
+        },
+        {
+          "path": "totalConversionShares",
+          "expected": {
+            "numerator": "1000",
+            "denominator": "9"
+          }
+        },
+        {
+          "path": "instruments.0.bindingRule",
+          "expected": "cap"
+        }
+      ],
+      "observed": {
+        "model": "GF-M36",
+        "modelVersion": "conversion-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "instruments": [
+          {
+            "id": "p",
+            "kind": "post_money_safe",
+            "accruedInterestMinor": "0",
+            "conversionAmountMinor": "100",
+            "conversionPriceExactMinorPerShare": {
+              "numerator": "9",
+              "denominator": "10"
+            },
+            "conversionShares": {
+              "numerator": "1000",
+              "denominator": "9"
+            },
+            "bindingRule": "cap",
+            "postFinancingOwnership": {
+              "numerator": "5",
+              "denominator": "59"
+            },
+            "amountResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "unresolvedClauseCount": 0,
+        "totalConversionShares": {
+          "numerator": "1000",
+          "denominator": "9"
+        },
+        "newMoneyShares": {
+          "numerator": "200",
+          "denominator": "1"
+        },
+        "postFinancingShares": {
+          "numerator": "11800",
+          "denominator": "9"
+        },
+        "baseOwnership": {
+          "numerator": "45",
+          "denominator": "59"
+        },
+        "newMoneyOwnership": {
+          "numerator": "9",
+          "denominator": "59"
+        },
+        "shareResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "circularityMethod": "exact_active_set_shared_post_money_denominator"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "note_act365f_interest",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "4",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "n",
+            "kind": "note_pre_money",
+            "principalMinor": "1000",
+            "capMinor": "3000",
+            "discountPpm": 200000,
+            "issuedOn": "2025-01-31",
+            "annualInterestPpm": 100000,
+            "dayCount": "ACT/365F",
+            "maturityDate": "2026-12-31",
+            "interestTreatment": "simple_same_conversion_price",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ]
+      },
+      "reference": "1000*10%*365/365=100; amount 1100; cap 3000/1000=3 < 4*0.8=16/5; 1100/3",
+      "checks": [
+        {
+          "path": "instruments.0.accruedInterestMinor",
+          "expected": "100"
+        },
+        {
+          "path": "instruments.0.conversionAmountMinor",
+          "expected": "1100"
+        },
+        {
+          "path": "instruments.0.conversionShares",
+          "expected": {
+            "numerator": "1100",
+            "denominator": "3"
+          }
+        },
+        {
+          "path": "instruments.0.bindingRule",
+          "expected": "cap"
+        }
+      ],
+      "observed": {
+        "model": "GF-M36",
+        "modelVersion": "conversion-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "instruments": [
+          {
+            "id": "n",
+            "kind": "note_pre_money",
+            "accruedInterestMinor": "100",
+            "conversionAmountMinor": "1100",
+            "conversionPriceExactMinorPerShare": {
+              "numerator": "3",
+              "denominator": "1"
+            },
+            "conversionShares": {
+              "numerator": "1100",
+              "denominator": "3"
+            },
+            "bindingRule": "cap",
+            "postFinancingOwnership": {
+              "numerator": "1",
+              "denominator": "4"
+            },
+            "amountResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "unresolvedClauseCount": 0,
+        "totalConversionShares": {
+          "numerator": "1100",
+          "denominator": "3"
+        },
+        "newMoneyShares": {
+          "numerator": "100",
+          "denominator": "1"
+        },
+        "postFinancingShares": {
+          "numerator": "4400",
+          "denominator": "3"
+        },
+        "baseOwnership": {
+          "numerator": "15",
+          "denominator": "22"
+        },
+        "newMoneyOwnership": {
+          "numerator": "3",
+          "denominator": "44"
+        },
+        "shareResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "circularityMethod": "exact_active_set_shared_post_money_denominator"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "qualified_financing_not_met",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "s",
+            "kind": "pre_money_safe",
+            "principalMinor": "101",
+            "capMinor": "1500",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "401"
+          }
+        ]
+      },
+      "reference": "new money 400 < declared minimum 401: conversion terms not triggered",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "QUALIFIED_FINANCING_NOT_MET"
+        },
+        {
+          "path": "field",
+          "expected": "s"
+        }
+      ],
+      "observed": {
+        "errorCode": "QUALIFIED_FINANCING_NOT_MET",
+        "field": "s"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "circular_post_money",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "x",
+            "kind": "post_money_safe",
+            "principalMinor": "600",
+            "capMinor": "1000",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          },
+          {
+            "id": "y",
+            "kind": "post_money_safe",
+            "principalMinor": "600",
+            "capMinor": "1000",
+            "discountPpm": 0,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ]
+      },
+      "reference": "both caps active: 600/1000+600/1000=6/5>=1 no finite total; any inactive cap implies cap price < 2, contradiction",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "CIRCULAR_CONVERSION_NO_UNIQUE_FINITE_SOLUTION"
+        }
+      ],
+      "observed": {
+        "errorCode": "CIRCULAR_CONVERSION_NO_UNIQUE_FINITE_SOLUTION",
+        "field": "instruments"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "invalid_discount_ppm",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "conversionDate": "2026-01-31",
+        "baseCapitalizationShares": "1000",
+        "roundPriceExactMinorPerShare": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "newInvestmentMinor": "400",
+        "sharePolicy": "exact_fractional_simulation_not_ledger_commit",
+        "instruments": [
+          {
+            "id": "s",
+            "kind": "pre_money_safe",
+            "principalMinor": "101",
+            "capMinor": "1500",
+            "discountPpm": 1000000,
+            "issuedOn": "2026-01-01",
+            "annualInterestPpm": 0,
+            "dayCount": "not_applicable",
+            "maturityDate": null,
+            "interestTreatment": "none",
+            "capitalizationPolicy": "base_excludes_all_conversions",
+            "conversionRule": "lower_of_cap_and_discounted_round",
+            "qualifiedFinancingMinimumMinor": "100"
+          }
+        ]
+      },
+      "reference": "discountPpm must be 0..999999; 1000000 is rejected",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INVALID_INTEGER"
+        },
+        {
+          "path": "field",
+          "expected": "discountPpm"
+        }
+      ],
+      "observed": {
+        "errorCode": "INVALID_INTEGER",
+        "field": "discountPpm"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

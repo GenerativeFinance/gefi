@@ -1,0 +1,1479 @@
+{
+  "profile": "cap-table-ledger-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "ae4228e5324d94ef0cc557dda7b97aa64e0a0b1f",
+  "sourceTreeSha256": "95d9b320b3a75b1803e298d5ad43cea206bd327bd2d164ff3d659c2c1f179d3d",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "26f780753ed030907831ec3d898685dcda6e7f6795a3f404b77d08a76936e682",
+  "moduleSha256": "a1759245a94599ece1b6d5b364ae1e4265c80a6a7a6e2517978564fb0750f64b",
+  "command": [
+    "/usr/local/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/tmp/claude-0/s/554534159807/scratchpad/integ/platform/services/quant-engine/tests",
+    "-p",
+    "test_cap_table_ledger.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 13,
+  "logSha256": "22841432d0624cd7f9722396e97536c38b8f1a7bcaf0de1941e7d1917a6dec7a",
+  "cases": [
+    {
+      "id": "exercise_then_round",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 7,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "proposedEvents": [
+          {
+            "id": "e3",
+            "date": "2026-04-15",
+            "type": "round",
+            "payload": {
+              "investor": "vc",
+              "preMoneyMinor": "12000",
+              "investmentMinor": "3000",
+              "poolTopupShares": "0",
+              "poolTiming": "post_money",
+              "pricingBasis": "known_fully_diluted_including_unallocated"
+            }
+          },
+          {
+            "id": "e2",
+            "date": "2026-04-10",
+            "type": "exercise",
+            "payload": {
+              "awardId": "opt1",
+              "shares": "50"
+            }
+          }
+        ],
+        "asOfDate": "2026-04-30",
+        "requestedAssurance": "none"
+      },
+      "reference": "exercise 50 at 10 (+500); round price 12000/1200 = 10 -> vc 300; founder 900/1350-900/1000 = -7/30, 900/1500-900/1200 = -3/20; vc 300/1350 = 2/9; pool 100/1500-100/1200 = -1/60; emp cost 1000->500.",
+      "checks": [
+        {
+          "path": "status",
+          "expected": "preview_not_committed"
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed_provisional"
+        },
+        {
+          "path": "eventsToApply.0.id",
+          "expected": "e2"
+        },
+        {
+          "path": "holders.2.holder",
+          "expected": "founder"
+        },
+        {
+          "path": "holders.2.outstandingOwnership.delta",
+          "expected": {
+            "numerator": "-7",
+            "denominator": "30"
+          }
+        },
+        {
+          "path": "holders.2.knownFullyDilutedOwnership.delta",
+          "expected": {
+            "numerator": "-3",
+            "denominator": "20"
+          }
+        },
+        {
+          "path": "holders.3.outstandingOwnership.after",
+          "expected": {
+            "numerator": "2",
+            "denominator": "9"
+          }
+        },
+        {
+          "path": "unallocatedPoolOwnership.delta",
+          "expected": {
+            "numerator": "-1",
+            "denominator": "60"
+          }
+        },
+        {
+          "path": "holders.1.optionExerciseCostMinor.delta",
+          "expected": "-500"
+        },
+        {
+          "path": "totals.cashRaisedAndExerciseMinor.delta",
+          "expected": "3500"
+        },
+        {
+          "path": "totals.knownFullyDilutedShares.after",
+          "expected": "1500"
+        }
+      ],
+      "observed": {
+        "model": "GF-M34",
+        "modelVersion": "cap-table-ledger-1.0.0",
+        "configurationSha256": "d167192d4f6b413a6fcaf0809d498f0cd1c302028097da8b52db247af58a9fa3",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "status": "preview_not_committed",
+        "ledgerId": "acme-captable",
+        "baseLedgerVersion": 7,
+        "asOfDate": "2026-04-30",
+        "eventsToApply": [
+          {
+            "id": "e2",
+            "date": "2026-04-10",
+            "type": "exercise"
+          },
+          {
+            "id": "e3",
+            "date": "2026-04-15",
+            "type": "round"
+          }
+        ],
+        "skippedEvents": [],
+        "rejection": null,
+        "denominators": {
+          "outstandingOwnership": "outstanding_common_shares",
+          "knownFullyDilutedOwnership": "outstanding_plus_unexercised_options_plus_unallocated_pool",
+          "unallocatedPoolOwnership": "outstanding_plus_unexercised_options_plus_unallocated_pool"
+        },
+        "units": {
+          "shares": "whole_common_shares",
+          "money": "minor_units_of_ledger_currency",
+          "ownership": "exact_fraction_of_named_denominator",
+          "optionExerciseCostMinor": "unexercised_option_shares_times_strike_minor_per_share"
+        },
+        "computationStatus": "computed_provisional",
+        "holders": [
+          {
+            "holder": "alice",
+            "outstandingShares": {
+              "before": "100",
+              "after": "100",
+              "delta": "0"
+            },
+            "optionShares": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "optionExerciseCostMinor": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "outstandingOwnership": {
+              "before": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "after": {
+                "numerator": "2",
+                "denominator": "27"
+              },
+              "delta": {
+                "numerator": "-7",
+                "denominator": "270"
+              },
+              "status": "computed"
+            },
+            "knownFullyDilutedOwnership": {
+              "before": {
+                "numerator": "1",
+                "denominator": "12"
+              },
+              "after": {
+                "numerator": "1",
+                "denominator": "15"
+              },
+              "delta": {
+                "numerator": "-1",
+                "denominator": "60"
+              },
+              "status": "computed"
+            }
+          },
+          {
+            "holder": "emp",
+            "outstandingShares": {
+              "before": "0",
+              "after": "50",
+              "delta": "50"
+            },
+            "optionShares": {
+              "before": "100",
+              "after": "50",
+              "delta": "-50"
+            },
+            "optionExerciseCostMinor": {
+              "before": "1000",
+              "after": "500",
+              "delta": "-500"
+            },
+            "outstandingOwnership": {
+              "before": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "after": {
+                "numerator": "1",
+                "denominator": "27"
+              },
+              "delta": {
+                "numerator": "1",
+                "denominator": "27"
+              },
+              "status": "computed"
+            },
+            "knownFullyDilutedOwnership": {
+              "before": {
+                "numerator": "1",
+                "denominator": "12"
+              },
+              "after": {
+                "numerator": "1",
+                "denominator": "15"
+              },
+              "delta": {
+                "numerator": "-1",
+                "denominator": "60"
+              },
+              "status": "computed"
+            }
+          },
+          {
+            "holder": "founder",
+            "outstandingShares": {
+              "before": "900",
+              "after": "900",
+              "delta": "0"
+            },
+            "optionShares": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "optionExerciseCostMinor": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "outstandingOwnership": {
+              "before": {
+                "numerator": "9",
+                "denominator": "10"
+              },
+              "after": {
+                "numerator": "2",
+                "denominator": "3"
+              },
+              "delta": {
+                "numerator": "-7",
+                "denominator": "30"
+              },
+              "status": "computed"
+            },
+            "knownFullyDilutedOwnership": {
+              "before": {
+                "numerator": "3",
+                "denominator": "4"
+              },
+              "after": {
+                "numerator": "3",
+                "denominator": "5"
+              },
+              "delta": {
+                "numerator": "-3",
+                "denominator": "20"
+              },
+              "status": "computed"
+            }
+          },
+          {
+            "holder": "vc",
+            "outstandingShares": {
+              "before": "0",
+              "after": "300",
+              "delta": "300"
+            },
+            "optionShares": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "optionExerciseCostMinor": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "outstandingOwnership": {
+              "before": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "after": {
+                "numerator": "2",
+                "denominator": "9"
+              },
+              "delta": {
+                "numerator": "2",
+                "denominator": "9"
+              },
+              "status": "computed"
+            },
+            "knownFullyDilutedOwnership": {
+              "before": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "after": {
+                "numerator": "1",
+                "denominator": "5"
+              },
+              "delta": {
+                "numerator": "1",
+                "denominator": "5"
+              },
+              "status": "computed"
+            }
+          }
+        ],
+        "totals": {
+          "outstandingShares": {
+            "before": "1000",
+            "after": "1350",
+            "delta": "350"
+          },
+          "knownFullyDilutedShares": {
+            "before": "1200",
+            "after": "1500",
+            "delta": "300"
+          },
+          "unallocatedPoolShares": {
+            "before": "100",
+            "after": "100",
+            "delta": "0"
+          },
+          "cashRaisedAndExerciseMinor": {
+            "before": "0",
+            "after": "3500",
+            "delta": "3500"
+          },
+          "optionExerciseCostMinor": {
+            "before": "1000",
+            "after": "500",
+            "delta": "-500"
+          }
+        },
+        "unallocatedPoolOwnership": {
+          "before": {
+            "numerator": "1",
+            "denominator": "12"
+          },
+          "after": {
+            "numerator": "1",
+            "denominator": "15"
+          },
+          "delta": {
+            "numerator": "-1",
+            "denominator": "60"
+          },
+          "status": "computed"
+        },
+        "fullyDilutedStatus": {
+          "before": "complete_for_supported_policy",
+          "after": "complete_for_supported_policy"
+        },
+        "unresolvedInstrumentCount": 0,
+        "previewDigest": "d2677d435b223f468db30331eab6ded46cc8f7471cf9999f140a51c608f1c725"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "already_applied_only",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 7,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "proposedEvents": [
+          {
+            "id": "e1",
+            "date": "2026-02-01",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "alice",
+              "shares": "100"
+            }
+          }
+        ],
+        "asOfDate": "2026-04-30",
+        "requestedAssurance": "none"
+      },
+      "reference": "e1 is identical to approved history, so nothing is applied and every delta is 0.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "no_new_events"
+        },
+        {
+          "path": "skippedEvents.0.status",
+          "expected": "already_applied"
+        },
+        {
+          "path": "totals.outstandingShares.delta",
+          "expected": "0"
+        },
+        {
+          "path": "holders.0.outstandingOwnership.delta",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M34",
+        "modelVersion": "cap-table-ledger-1.0.0",
+        "configurationSha256": "31de2fc859ec5d10ea8e08bc9cb7c6305c306744fd530159b1b9894dc33cbc81",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "status": "preview_not_committed",
+        "ledgerId": "acme-captable",
+        "baseLedgerVersion": 7,
+        "asOfDate": "2026-04-30",
+        "eventsToApply": [],
+        "skippedEvents": [
+          {
+            "id": "e1",
+            "status": "already_applied"
+          }
+        ],
+        "rejection": null,
+        "denominators": {
+          "outstandingOwnership": "outstanding_common_shares",
+          "knownFullyDilutedOwnership": "outstanding_plus_unexercised_options_plus_unallocated_pool",
+          "unallocatedPoolOwnership": "outstanding_plus_unexercised_options_plus_unallocated_pool"
+        },
+        "units": {
+          "shares": "whole_common_shares",
+          "money": "minor_units_of_ledger_currency",
+          "ownership": "exact_fraction_of_named_denominator",
+          "optionExerciseCostMinor": "unexercised_option_shares_times_strike_minor_per_share"
+        },
+        "computationStatus": "no_new_events",
+        "holders": [
+          {
+            "holder": "alice",
+            "outstandingShares": {
+              "before": "100",
+              "after": "100",
+              "delta": "0"
+            },
+            "optionShares": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "optionExerciseCostMinor": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "outstandingOwnership": {
+              "before": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "after": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "delta": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "status": "computed"
+            },
+            "knownFullyDilutedOwnership": {
+              "before": {
+                "numerator": "1",
+                "denominator": "12"
+              },
+              "after": {
+                "numerator": "1",
+                "denominator": "12"
+              },
+              "delta": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "status": "computed"
+            }
+          },
+          {
+            "holder": "emp",
+            "outstandingShares": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "optionShares": {
+              "before": "100",
+              "after": "100",
+              "delta": "0"
+            },
+            "optionExerciseCostMinor": {
+              "before": "1000",
+              "after": "1000",
+              "delta": "0"
+            },
+            "outstandingOwnership": {
+              "before": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "after": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "delta": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "status": "computed"
+            },
+            "knownFullyDilutedOwnership": {
+              "before": {
+                "numerator": "1",
+                "denominator": "12"
+              },
+              "after": {
+                "numerator": "1",
+                "denominator": "12"
+              },
+              "delta": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "status": "computed"
+            }
+          },
+          {
+            "holder": "founder",
+            "outstandingShares": {
+              "before": "900",
+              "after": "900",
+              "delta": "0"
+            },
+            "optionShares": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "optionExerciseCostMinor": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "outstandingOwnership": {
+              "before": {
+                "numerator": "9",
+                "denominator": "10"
+              },
+              "after": {
+                "numerator": "9",
+                "denominator": "10"
+              },
+              "delta": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "status": "computed"
+            },
+            "knownFullyDilutedOwnership": {
+              "before": {
+                "numerator": "3",
+                "denominator": "4"
+              },
+              "after": {
+                "numerator": "3",
+                "denominator": "4"
+              },
+              "delta": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "status": "computed"
+            }
+          }
+        ],
+        "totals": {
+          "outstandingShares": {
+            "before": "1000",
+            "after": "1000",
+            "delta": "0"
+          },
+          "knownFullyDilutedShares": {
+            "before": "1200",
+            "after": "1200",
+            "delta": "0"
+          },
+          "unallocatedPoolShares": {
+            "before": "100",
+            "after": "100",
+            "delta": "0"
+          },
+          "cashRaisedAndExerciseMinor": {
+            "before": "0",
+            "after": "0",
+            "delta": "0"
+          },
+          "optionExerciseCostMinor": {
+            "before": "1000",
+            "after": "1000",
+            "delta": "0"
+          }
+        },
+        "unallocatedPoolOwnership": {
+          "before": {
+            "numerator": "1",
+            "denominator": "12"
+          },
+          "after": {
+            "numerator": "1",
+            "denominator": "12"
+          },
+          "delta": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "status": "computed"
+        },
+        "fullyDilutedStatus": {
+          "before": "complete_for_supported_policy",
+          "after": "complete_for_supported_policy"
+        },
+        "unresolvedInstrumentCount": 0,
+        "previewDigest": "505714ec8b1e96f41c8cdeb59ff74ff3ab0b89c51332f41dacd0af1b4a047a55"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "issuance_as_round",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 7,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "proposedEvents": [
+          {
+            "id": "conv1",
+            "date": "2026-04-01",
+            "type": "round",
+            "payload": {
+              "investor": "safe1",
+              "preMoneyMinor": "30000",
+              "investmentMinor": "3000",
+              "poolTopupShares": "0",
+              "poolTiming": "post_money",
+              "pricingBasis": "known_fully_diluted_including_unallocated"
+            }
+          }
+        ],
+        "asOfDate": "2026-04-30",
+        "requestedAssurance": "none"
+      },
+      "reference": "issue 120 at 25: preMoney 25*1200 = 30000, investment 120*25 = 3000 -> 120 shares, 120/1320 = 1/11.",
+      "checks": [
+        {
+          "path": "holders.3.holder",
+          "expected": "safe1"
+        },
+        {
+          "path": "holders.3.outstandingShares.after",
+          "expected": "120"
+        },
+        {
+          "path": "holders.3.knownFullyDilutedOwnership.after",
+          "expected": {
+            "numerator": "1",
+            "denominator": "11"
+          }
+        },
+        {
+          "path": "totals.cashRaisedAndExerciseMinor.delta",
+          "expected": "3000"
+        }
+      ],
+      "observed": {
+        "model": "GF-M34",
+        "modelVersion": "cap-table-ledger-1.0.0",
+        "configurationSha256": "9ac7143a11feb1bdc9ad3488a428467f2d85a76b90324e146d6752cfffbaa2a1",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "status": "preview_not_committed",
+        "ledgerId": "acme-captable",
+        "baseLedgerVersion": 7,
+        "asOfDate": "2026-04-30",
+        "eventsToApply": [
+          {
+            "id": "conv1",
+            "date": "2026-04-01",
+            "type": "round"
+          }
+        ],
+        "skippedEvents": [],
+        "rejection": null,
+        "denominators": {
+          "outstandingOwnership": "outstanding_common_shares",
+          "knownFullyDilutedOwnership": "outstanding_plus_unexercised_options_plus_unallocated_pool",
+          "unallocatedPoolOwnership": "outstanding_plus_unexercised_options_plus_unallocated_pool"
+        },
+        "units": {
+          "shares": "whole_common_shares",
+          "money": "minor_units_of_ledger_currency",
+          "ownership": "exact_fraction_of_named_denominator",
+          "optionExerciseCostMinor": "unexercised_option_shares_times_strike_minor_per_share"
+        },
+        "computationStatus": "computed_provisional",
+        "holders": [
+          {
+            "holder": "alice",
+            "outstandingShares": {
+              "before": "100",
+              "after": "100",
+              "delta": "0"
+            },
+            "optionShares": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "optionExerciseCostMinor": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "outstandingOwnership": {
+              "before": {
+                "numerator": "1",
+                "denominator": "10"
+              },
+              "after": {
+                "numerator": "5",
+                "denominator": "56"
+              },
+              "delta": {
+                "numerator": "-3",
+                "denominator": "280"
+              },
+              "status": "computed"
+            },
+            "knownFullyDilutedOwnership": {
+              "before": {
+                "numerator": "1",
+                "denominator": "12"
+              },
+              "after": {
+                "numerator": "5",
+                "denominator": "66"
+              },
+              "delta": {
+                "numerator": "-1",
+                "denominator": "132"
+              },
+              "status": "computed"
+            }
+          },
+          {
+            "holder": "emp",
+            "outstandingShares": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "optionShares": {
+              "before": "100",
+              "after": "100",
+              "delta": "0"
+            },
+            "optionExerciseCostMinor": {
+              "before": "1000",
+              "after": "1000",
+              "delta": "0"
+            },
+            "outstandingOwnership": {
+              "before": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "after": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "delta": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "status": "computed"
+            },
+            "knownFullyDilutedOwnership": {
+              "before": {
+                "numerator": "1",
+                "denominator": "12"
+              },
+              "after": {
+                "numerator": "5",
+                "denominator": "66"
+              },
+              "delta": {
+                "numerator": "-1",
+                "denominator": "132"
+              },
+              "status": "computed"
+            }
+          },
+          {
+            "holder": "founder",
+            "outstandingShares": {
+              "before": "900",
+              "after": "900",
+              "delta": "0"
+            },
+            "optionShares": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "optionExerciseCostMinor": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "outstandingOwnership": {
+              "before": {
+                "numerator": "9",
+                "denominator": "10"
+              },
+              "after": {
+                "numerator": "45",
+                "denominator": "56"
+              },
+              "delta": {
+                "numerator": "-27",
+                "denominator": "280"
+              },
+              "status": "computed"
+            },
+            "knownFullyDilutedOwnership": {
+              "before": {
+                "numerator": "3",
+                "denominator": "4"
+              },
+              "after": {
+                "numerator": "15",
+                "denominator": "22"
+              },
+              "delta": {
+                "numerator": "-3",
+                "denominator": "44"
+              },
+              "status": "computed"
+            }
+          },
+          {
+            "holder": "safe1",
+            "outstandingShares": {
+              "before": "0",
+              "after": "120",
+              "delta": "120"
+            },
+            "optionShares": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "optionExerciseCostMinor": {
+              "before": "0",
+              "after": "0",
+              "delta": "0"
+            },
+            "outstandingOwnership": {
+              "before": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "after": {
+                "numerator": "3",
+                "denominator": "28"
+              },
+              "delta": {
+                "numerator": "3",
+                "denominator": "28"
+              },
+              "status": "computed"
+            },
+            "knownFullyDilutedOwnership": {
+              "before": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "after": {
+                "numerator": "1",
+                "denominator": "11"
+              },
+              "delta": {
+                "numerator": "1",
+                "denominator": "11"
+              },
+              "status": "computed"
+            }
+          }
+        ],
+        "totals": {
+          "outstandingShares": {
+            "before": "1000",
+            "after": "1120",
+            "delta": "120"
+          },
+          "knownFullyDilutedShares": {
+            "before": "1200",
+            "after": "1320",
+            "delta": "120"
+          },
+          "unallocatedPoolShares": {
+            "before": "100",
+            "after": "100",
+            "delta": "0"
+          },
+          "cashRaisedAndExerciseMinor": {
+            "before": "0",
+            "after": "3000",
+            "delta": "3000"
+          },
+          "optionExerciseCostMinor": {
+            "before": "1000",
+            "after": "1000",
+            "delta": "0"
+          }
+        },
+        "unallocatedPoolOwnership": {
+          "before": {
+            "numerator": "1",
+            "denominator": "12"
+          },
+          "after": {
+            "numerator": "5",
+            "denominator": "66"
+          },
+          "delta": {
+            "numerator": "-1",
+            "denominator": "132"
+          },
+          "status": "computed"
+        },
+        "fullyDilutedStatus": {
+          "before": "complete_for_supported_policy",
+          "after": "complete_for_supported_policy"
+        },
+        "unresolvedInstrumentCount": 0,
+        "previewDigest": "04e135c35506737211a7bc04e65d0815e4fd9967a6c892c4dc45421b136159bd"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "conflicting_transfers",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 7,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "proposedEvents": [
+          {
+            "id": "t1",
+            "date": "2026-04-02",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "bob",
+              "shares": "600"
+            }
+          },
+          {
+            "id": "t2",
+            "date": "2026-04-02",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "carol",
+              "shares": "600"
+            }
+          }
+        ],
+        "asOfDate": "2026-04-30",
+        "requestedAssurance": "none"
+      },
+      "reference": "founder 900 - 600 = 300 < 600 for the second transfer -> slice-1 rejection, no deltas.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "rejected_slice1_validation"
+        },
+        {
+          "path": "rejection.code",
+          "expected": "INSUFFICIENT_SHARES"
+        },
+        {
+          "path": "rejection.field",
+          "expected": "founder"
+        },
+        {
+          "path": "totals",
+          "expected": null
+        }
+      ],
+      "observed": {
+        "model": "GF-M34",
+        "modelVersion": "cap-table-ledger-1.0.0",
+        "configurationSha256": "e6755b39787c998f7366b1841fd9430b536b296dcb1d06ef840bd3794144a1aa",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "status": "preview_not_committed",
+        "ledgerId": "acme-captable",
+        "baseLedgerVersion": 7,
+        "asOfDate": "2026-04-30",
+        "eventsToApply": [
+          {
+            "id": "t1",
+            "date": "2026-04-02",
+            "type": "transfer"
+          },
+          {
+            "id": "t2",
+            "date": "2026-04-02",
+            "type": "transfer"
+          }
+        ],
+        "skippedEvents": [],
+        "rejection": {
+          "code": "INSUFFICIENT_SHARES",
+          "field": "founder"
+        },
+        "denominators": {
+          "outstandingOwnership": "outstanding_common_shares",
+          "knownFullyDilutedOwnership": "outstanding_plus_unexercised_options_plus_unallocated_pool",
+          "unallocatedPoolOwnership": "outstanding_plus_unexercised_options_plus_unallocated_pool"
+        },
+        "units": {
+          "shares": "whole_common_shares",
+          "money": "minor_units_of_ledger_currency",
+          "ownership": "exact_fraction_of_named_denominator",
+          "optionExerciseCostMinor": "unexercised_option_shares_times_strike_minor_per_share"
+        },
+        "computationStatus": "rejected_slice1_validation",
+        "holders": [],
+        "totals": null,
+        "unallocatedPoolOwnership": null,
+        "fullyDilutedStatus": null,
+        "previewDigest": "df4f16ea62b801652acb39e4207eb729901b3dd9fb3a78b0c7b74a47ed9416df"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "event_id_conflict",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 7,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "proposedEvents": [
+          {
+            "id": "e1",
+            "date": "2026-02-01",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "alice",
+              "shares": "101"
+            }
+          }
+        ],
+        "asOfDate": "2026-04-30",
+        "requestedAssurance": "none"
+      },
+      "reference": "id e1 reused with 101 instead of the approved 100 shares.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "EVENT_ID_CONFLICT"
+        },
+        {
+          "path": "field",
+          "expected": "e1"
+        }
+      ],
+      "observed": {
+        "errorCode": "EVENT_ID_CONFLICT",
+        "field": "e1"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "invalid_ledger_version",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": "7",
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "proposedEvents": [
+          {
+            "id": "e2",
+            "date": "2026-04-10",
+            "type": "exercise",
+            "payload": {
+              "awardId": "opt1",
+              "shares": "50"
+            }
+          }
+        ],
+        "asOfDate": "2026-04-30",
+        "requestedAssurance": "none"
+      },
+      "reference": "ledger version must be a JSON integer, not the string \"7\".",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INVALID_INTEGER"
+        },
+        {
+          "path": "field",
+          "expected": "ledger.version"
+        }
+      ],
+      "observed": {
+        "errorCode": "INVALID_INTEGER",
+        "field": "ledger.version"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof_required_blocked",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 7,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "proposedEvents": [
+          {
+            "id": "e2",
+            "date": "2026-04-10",
+            "type": "exercise",
+            "payload": {
+              "awardId": "opt1",
+              "shares": "50"
+            }
+          }
+        ],
+        "asOfDate": "2026-04-30",
+        "requestedAssurance": "proof_required"
+      },
+      "reference": "complete-workload proof is unsupported, so proof_required blocks.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        },
+        {
+          "path": "experimentStatus",
+          "expected": "not_run"
+        }
+      ],
+      "observed": {
+        "model": "GF-M34",
+        "modelVersion": "cap-table-ledger-1.0.0",
+        "configurationSha256": "7b657faaa4f668dd3c45b733be9fb6207dcf984785a046f0174f6d7a23d62068",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

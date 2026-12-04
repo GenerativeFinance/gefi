@@ -1,0 +1,612 @@
+{
+  "profile": "vc-portfolio-s04-2026-12-04",
+  "module": "vc_portfolio",
+  "entry": "vc_portfolio",
+  "cases": [
+    {
+      "id": "single-position-mark-up",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "openingCashMinor": "500",
+        "fundingEvents": [],
+        "lpDistributions": [],
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "fxQuotes": [],
+        "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+        "positions": [
+          {
+            "id": "A",
+            "currency": "USD",
+            "minorDigits": 2,
+            "sector": "tech",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "a1",
+                "date": "2026-01-01",
+                "kind": "invest",
+                "shares": "100",
+                "amountMinor": "300"
+              }
+            ],
+            "mark": {
+              "id": "m",
+              "date": "2026-12-31",
+              "valueMinor": "450",
+              "companyFullyDilutedUnits": "1000"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "fundCashMinor",
+          "expected": "200"
+        },
+        {
+          "path": "holdingNavMinor",
+          "expected": "450"
+        },
+        {
+          "path": "fundNavMinor",
+          "expected": "650"
+        },
+        {
+          "path": "fundMetrics.tvpi",
+          "expected": {
+            "status": "finite",
+            "numerator": "13",
+            "denominator": "10"
+          }
+        },
+        {
+          "path": "positions.0.metrics.tvpi",
+          "expected": {
+            "status": "finite",
+            "numerator": "3",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "positions.0.metrics.dpi",
+          "expected": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "positions.0.ownership",
+          "expected": {
+            "numerator": "1",
+            "denominator": "10"
+          }
+        },
+        {
+          "path": "cashResidualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "navResidualMinor",
+          "expected": "0"
+        }
+      ],
+      "reference": "cash 500-300=200; NAV 450+200=650; fund TVPI 650/500=13/10; position TVPI 450/300=3/2, DPI 0; ownership 100/1000."
+    },
+    {
+      "id": "capital-call-partial-exit-lp-distribution",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "openingCashMinor": "0",
+        "fundingEvents": [
+          {
+            "id": "call1",
+            "date": "2026-01-01",
+            "amountMinor": "1000"
+          }
+        ],
+        "lpDistributions": [
+          {
+            "id": "dist1",
+            "date": "2026-07-01",
+            "amountMinor": "300"
+          }
+        ],
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "fxQuotes": [],
+        "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+        "positions": [
+          {
+            "id": "A",
+            "currency": "USD",
+            "minorDigits": 2,
+            "sector": "tech",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "a1",
+                "date": "2026-01-02",
+                "kind": "invest",
+                "shares": "100",
+                "amountMinor": "600"
+              },
+              {
+                "id": "a2",
+                "date": "2026-06-30",
+                "kind": "sell",
+                "shares": "40",
+                "amountMinor": "400"
+              }
+            ],
+            "mark": {
+              "id": "m",
+              "date": "2026-12-31",
+              "valueMinor": "360",
+              "companyFullyDilutedUnits": "1000"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "fundCashMinor",
+          "expected": "500"
+        },
+        {
+          "path": "holdingNavMinor",
+          "expected": "360"
+        },
+        {
+          "path": "fundNavMinor",
+          "expected": "860"
+        },
+        {
+          "path": "fundMetrics.dpi",
+          "expected": {
+            "status": "finite",
+            "numerator": "3",
+            "denominator": "10"
+          }
+        },
+        {
+          "path": "fundMetrics.rvpi",
+          "expected": {
+            "status": "finite",
+            "numerator": "43",
+            "denominator": "50"
+          }
+        },
+        {
+          "path": "fundMetrics.tvpi",
+          "expected": {
+            "status": "finite",
+            "numerator": "29",
+            "denominator": "25"
+          }
+        },
+        {
+          "path": "positions.0.units",
+          "expected": "60"
+        },
+        {
+          "path": "positions.0.metrics.dpi",
+          "expected": {
+            "status": "finite",
+            "numerator": "2",
+            "denominator": "3"
+          }
+        },
+        {
+          "path": "positions.0.metrics.tvpi",
+          "expected": {
+            "status": "finite",
+            "numerator": "19",
+            "denominator": "15"
+          }
+        },
+        {
+          "path": "cashPoints.2.cashMinor",
+          "expected": "400"
+        },
+        {
+          "path": "cashPoints.4.cashMinor",
+          "expected": "500"
+        },
+        {
+          "path": "fundingStatus",
+          "expected": "funded"
+        },
+        {
+          "path": "fundMetrics.tvpiResidual",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "cash 1000-600+400-300=500; NAV 360+500=860; DPI 300/1000, RVPI 860/1000=43/50, TVPI 1160/1000=29/25; position 400/600=2/3, 760/600=19/15; curve 0,1000,400,800,500."
+    },
+    {
+      "id": "explicit-fx-half-even",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "openingCashMinor": "100",
+        "fundingEvents": [],
+        "lpDistributions": [],
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "fxQuotes": [
+          {
+            "id": "q0",
+            "currency": "EUR",
+            "date": "2026-01-01",
+            "baseMinorPerForeignMinorNumerator": "3",
+            "baseMinorPerForeignMinorDenominator": "2"
+          },
+          {
+            "id": "q1",
+            "currency": "EUR",
+            "date": "2026-12-31",
+            "baseMinorPerForeignMinorNumerator": "3",
+            "baseMinorPerForeignMinorDenominator": "2"
+          }
+        ],
+        "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+        "positions": [
+          {
+            "id": "E",
+            "currency": "EUR",
+            "minorDigits": 2,
+            "sector": "tech",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-01-01",
+                "kind": "invest",
+                "shares": "1",
+                "amountMinor": "5"
+              }
+            ],
+            "mark": {
+              "id": "m",
+              "date": "2026-12-31",
+              "valueMinor": "7",
+              "companyFullyDilutedUnits": "1"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "positions.0.paidInMinor",
+          "expected": "8"
+        },
+        {
+          "path": "positions.0.navMinor",
+          "expected": "10"
+        },
+        {
+          "path": "fundCashMinor",
+          "expected": "92"
+        },
+        {
+          "path": "fundNavMinor",
+          "expected": "102"
+        },
+        {
+          "path": "fxQuoteIdsUsed",
+          "expected": [
+            "q0",
+            "q1"
+          ]
+        },
+        {
+          "path": "positions.0.metrics.tvpi",
+          "expected": {
+            "status": "finite",
+            "numerator": "5",
+            "denominator": "4"
+          }
+        }
+      ],
+      "reference": "5 EUR minor x 3/2 = 7.5 -> half-even 8; mark 7 x 3/2 = 10.5 -> 10; cash 100-8=92; NAV 102; TVPI 10/8=5/4."
+    },
+    {
+      "id": "two-sector-stale-warning",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "openingCashMinor": "200",
+        "fundingEvents": [],
+        "lpDistributions": [],
+        "maxMarkAgeDays": 30,
+        "stalePolicy": "allow_with_warning",
+        "fxQuotes": [],
+        "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+        "positions": [
+          {
+            "id": "A",
+            "currency": "USD",
+            "minorDigits": 2,
+            "sector": "tech",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "a1",
+                "date": "2026-01-01",
+                "kind": "invest",
+                "shares": "10",
+                "amountMinor": "100"
+              }
+            ],
+            "mark": {
+              "id": "ma",
+              "date": "2026-12-31",
+              "valueMinor": "300",
+              "companyFullyDilutedUnits": "100"
+            }
+          },
+          {
+            "id": "B",
+            "currency": "USD",
+            "minorDigits": 2,
+            "sector": "bio",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "b1",
+                "date": "2026-01-01",
+                "kind": "invest",
+                "shares": "10",
+                "amountMinor": "100"
+              }
+            ],
+            "mark": {
+              "id": "mb",
+              "date": "2026-11-01",
+              "valueMinor": "100",
+              "companyFullyDilutedUnits": "100"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "positions.1.markAgeDays",
+          "expected": 60
+        },
+        {
+          "path": "positions.1.stale",
+          "expected": true
+        },
+        {
+          "path": "positions.0.stale",
+          "expected": false
+        },
+        {
+          "path": "staleHoldingNavShare",
+          "expected": {
+            "numerator": "1",
+            "denominator": "4"
+          }
+        },
+        {
+          "path": "sectorNavMinor",
+          "expected": {
+            "bio": "100",
+            "tech": "300"
+          }
+        },
+        {
+          "path": "fundCashMinor",
+          "expected": "0"
+        },
+        {
+          "path": "fundMetrics.tvpi",
+          "expected": {
+            "status": "finite",
+            "numerator": "2",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "mark 2026-11-01 is 30+30=60 days before 2026-12-31 > 30 => stale; stale NAV 100/400=1/4; cash 200-200=0; TVPI 400/200=2."
+    },
+    {
+      "id": "stale-mark-blocked",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "openingCashMinor": "200",
+        "fundingEvents": [],
+        "lpDistributions": [],
+        "maxMarkAgeDays": 30,
+        "stalePolicy": "block",
+        "fxQuotes": [],
+        "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+        "positions": [
+          {
+            "id": "A",
+            "currency": "USD",
+            "minorDigits": 2,
+            "sector": "tech",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "a1",
+                "date": "2026-01-01",
+                "kind": "invest",
+                "shares": "10",
+                "amountMinor": "100"
+              }
+            ],
+            "mark": {
+              "id": "ma",
+              "date": "2026-12-31",
+              "valueMinor": "300",
+              "companyFullyDilutedUnits": "100"
+            }
+          },
+          {
+            "id": "B",
+            "currency": "USD",
+            "minorDigits": 2,
+            "sector": "bio",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "b1",
+                "date": "2026-01-01",
+                "kind": "invest",
+                "shares": "10",
+                "amountMinor": "100"
+              }
+            ],
+            "mark": {
+              "id": "mb",
+              "date": "2026-11-01",
+              "valueMinor": "100",
+              "companyFullyDilutedUnits": "100"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "STALE_MARK"
+        },
+        {
+          "path": "field",
+          "expected": "B"
+        }
+      ],
+      "reference": "same as two-sector case with stalePolicy block: B mark age 60 > 30 must fail, not be silently used."
+    },
+    {
+      "id": "oversell-rejected",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "openingCashMinor": "500",
+        "fundingEvents": [],
+        "lpDistributions": [],
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "fxQuotes": [],
+        "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+        "positions": [
+          {
+            "id": "A",
+            "currency": "USD",
+            "minorDigits": 2,
+            "sector": "tech",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "a1",
+                "date": "2026-01-01",
+                "kind": "invest",
+                "shares": "100",
+                "amountMinor": "300"
+              },
+              {
+                "id": "a2",
+                "date": "2026-06-01",
+                "kind": "sell",
+                "shares": "101",
+                "amountMinor": "400"
+              }
+            ],
+            "mark": {
+              "id": "m",
+              "date": "2026-12-31",
+              "valueMinor": "0",
+              "companyFullyDilutedUnits": "1000"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "EXIT_UNITS_OR_WRITEOFF"
+        },
+        {
+          "path": "field",
+          "expected": "a2"
+        }
+      ],
+      "reference": "selling 101 units after holding 100 is impossible and is rejected."
+    },
+    {
+      "id": "invalid-decimal-cash",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "openingCashMinor": "1.5",
+        "fundingEvents": [],
+        "lpDistributions": [],
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "fxQuotes": [],
+        "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+        "positions": [
+          {
+            "id": "A",
+            "currency": "USD",
+            "minorDigits": 2,
+            "sector": "tech",
+            "vintage": 2026,
+            "events": [
+              {
+                "id": "a1",
+                "date": "2026-01-01",
+                "kind": "invest",
+                "shares": "100",
+                "amountMinor": "300"
+              }
+            ],
+            "mark": {
+              "id": "m",
+              "date": "2026-12-31",
+              "valueMinor": "450",
+              "companyFullyDilutedUnits": "1000"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INVALID_AMOUNT"
+        },
+        {
+          "path": "field",
+          "expected": "openingCashMinor"
+        }
+      ],
+      "reference": "minor-unit amounts must be integer strings; \"1.5\" is refused."
+    }
+  ]
+}

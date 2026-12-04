@@ -1,0 +1,796 @@
+{
+  "profile": "execution-policy-2026-12-04",
+  "module": "execution_policy",
+  "entry": "train_and_evaluate_policy",
+  "cases": [
+    {
+      "id": "rising-trade-now",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          100
+        ],
+        "participationCap": "1",
+        "trainScenarios": [
+          {
+            "id": "rise",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "1100"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "heldOutScenarios": [
+          {
+            "id": "rise2",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "1200"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "learning": {
+          "seed": 7,
+          "episodes": 4,
+          "learningRate": "1",
+          "epsilon": "0",
+          "remainingBins": 4,
+          "actionGrid": [
+            "0",
+            "0.5",
+            "1"
+          ],
+          "curveChunk": 2
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "training.qTable.3.actionValues",
+          "expected": [
+            -1000.0,
+            -500.0,
+            0.0
+          ]
+        },
+        {
+          "path": "training.qTable.3.visits",
+          "expected": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "path": "training.curve.0.meanEpisodeReturnBps",
+          "expected": {
+            "numerator": "-750",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "training.curve.1.meanEpisodeReturnBps",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "heldOut.results.0.learnedSchedule",
+          "expected": [
+            100,
+            0
+          ]
+        },
+        {
+          "path": "heldOut.results.0.schedules.learned.totalShortfallBps",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "heldOut.results.0.schedules.twap.totalShortfallBps",
+          "expected": {
+            "numerator": "1000",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "heldOut.byFamily.linear.learnedMinusBaseline.twap.meanTotalShortfallBps",
+          "expected": {
+            "numerator": "-1000",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "Mids 1000->1100, zero impact, slice 100: a=0 costs 1000 bps, a=.5 500, a=1 0. Greedy ties to lowest index: episodes pick 0,.5,1,1 -> returns -1000,-500,0,0. Held-out 1000->1200: [100,0] 0 bps; TWAP 50*200/100000*1e4 = 1000."
+    },
+    {
+      "id": "falling-wait",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          100
+        ],
+        "participationCap": "1",
+        "trainScenarios": [
+          {
+            "id": "fall",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "900"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "heldOutScenarios": [
+          {
+            "id": "fall2",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "950"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "learning": {
+          "seed": 7,
+          "episodes": 3,
+          "learningRate": "1",
+          "epsilon": "0",
+          "remainingBins": 4,
+          "actionGrid": [
+            "0",
+            "0.5",
+            "1"
+          ],
+          "curveChunk": 3
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "training.qTable.3.actionValues",
+          "expected": [
+            1000.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "path": "training.qTable.3.visits",
+          "expected": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "heldOut.results.0.learnedSchedule",
+          "expected": [
+            0,
+            100
+          ]
+        },
+        {
+          "path": "heldOut.results.0.schedules.learned.totalShortfallBps",
+          "expected": {
+            "numerator": "-500",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "heldOut.results.0.schedules.twap.totalShortfallBps",
+          "expected": {
+            "numerator": "-250",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "Mids 1000->900: a=0 earns +1000 bps reward first and stays greedy. Held-out 1000->950: [0,100] 100*(-50)/100000*1e4 = -500; TWAP 50*(-50) -> -250."
+    },
+    {
+      "id": "square-root-held-out",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          100
+        ],
+        "participationCap": "1",
+        "trainScenarios": [
+          {
+            "id": "rise",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "1100"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "heldOutScenarios": [
+          {
+            "id": "sq",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 400,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 400,
+                "midPriceMinor": "1000"
+              }
+            ],
+            "temporaryImpact": "0.1",
+            "permanentImpact": "0",
+            "impactFamily": "square_root"
+          }
+        ],
+        "learning": {
+          "seed": 7,
+          "episodes": 4,
+          "learningRate": "1",
+          "epsilon": "0",
+          "remainingBins": 4,
+          "actionGrid": [
+            "0",
+            "0.5",
+            "1"
+          ],
+          "curveChunk": 2
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "heldOut.results.0.learnedSchedule",
+          "expected": [
+            100,
+            0
+          ]
+        },
+        {
+          "path": "heldOut.results.0.schedules.learned.totalShortfallBps",
+          "expected": {
+            "numerator": "500",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "heldOut.results.0.schedules.twap.totalShortfallBps",
+          "expected": {
+            "numerator": "353553390593",
+            "denominator": "1000000000"
+          }
+        },
+        {
+          "path": "heldOut.byFamily.square_root.trainedOnFamily",
+          "expected": false
+        }
+      ],
+      "reference": "Participation 100/400 = .25, sqrt .5, fill 1000*1.05 -> 500 bps. TWAP 50/400 = .125, sqrt truncated 12 dp .353553390593, fill cost 100*35.3553390593 -> 353.553390593 bps."
+    },
+    {
+      "id": "missing-liquidity-incomplete",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          100
+        ],
+        "participationCap": "1",
+        "trainScenarios": [
+          {
+            "id": "fall",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "900"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "heldOutScenarios": [
+          {
+            "id": "gap",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": null,
+                "midPriceMinor": "950"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "learning": {
+          "seed": 7,
+          "episodes": 3,
+          "learningRate": "1",
+          "epsilon": "0",
+          "remainingBins": 4,
+          "actionGrid": [
+            "0",
+            "0.5",
+            "1"
+          ],
+          "curveChunk": 3
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "heldOut.results.0.schedules.learned.executionStatus",
+          "expected": "incomplete_unfilled"
+        },
+        {
+          "path": "heldOut.results.0.schedules.learned.unfilledShares",
+          "expected": 100
+        },
+        {
+          "path": "heldOut.results.0.schedules.learned.totalShortfallBps",
+          "expected": {
+            "numerator": "-500",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "heldOut.summary.schedules.learned.completionRate",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "Learned waits ([0,100]) but bucket 1 has no volume: 0 filled; opportunity 100*(950-1000) = -5000 minor -> -500 bps; completion 0."
+    },
+    {
+      "id": "held-out-isolation-counters",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          100
+        ],
+        "participationCap": "1",
+        "trainScenarios": [
+          {
+            "id": "rise",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "1100"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          },
+          {
+            "id": "rise_b",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "1050"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "heldOutScenarios": [
+          {
+            "id": "rise2",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "1200"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "learning": {
+          "seed": 7,
+          "episodes": 5,
+          "learningRate": "1",
+          "epsilon": "0",
+          "remainingBins": 4,
+          "actionGrid": [
+            "0",
+            "0.5",
+            "1"
+          ],
+          "curveChunk": 5
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "scenarioAccess.training",
+          "expected": {
+            "rise": 3,
+            "rise_b": 2
+          }
+        },
+        {
+          "path": "scenarioAccess.evaluation",
+          "expected": {
+            "rise2": 4
+          }
+        }
+      ],
+      "reference": "Round-robin episodes 0..4 -> rise,rise_b,rise,rise_b,rise; evaluation = 1 greedy rollout + 3 baselines on the held-out scenario only."
+    },
+    {
+      "id": "episode-bound",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          100
+        ],
+        "participationCap": "1",
+        "trainScenarios": [
+          {
+            "id": "rise",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "1100"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "heldOutScenarios": [
+          {
+            "id": "rise2",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "1200"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "learning": {
+          "seed": 7,
+          "episodes": 5001,
+          "learningRate": "1",
+          "epsilon": "0",
+          "remainingBins": 4,
+          "actionGrid": [
+            "0",
+            "0.5",
+            "1"
+          ],
+          "curveChunk": 1
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "EPISODE_BOUND"
+        },
+        {
+          "path": "field",
+          "expected": "learning.episodes"
+        }
+      ],
+      "reference": "Declared compute bound: 1 <= episodes <= 5000."
+    },
+    {
+      "id": "training-family-not-linear",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          100
+        ],
+        "participationCap": "1",
+        "trainScenarios": [
+          {
+            "id": "rise",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "1100"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "square_root"
+          }
+        ],
+        "heldOutScenarios": [
+          {
+            "id": "rise2",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "1200"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "learning": {
+          "seed": 7,
+          "episodes": 4,
+          "learningRate": "1",
+          "epsilon": "0",
+          "remainingBins": 4,
+          "actionGrid": [
+            "0",
+            "0.5",
+            "1"
+          ],
+          "curveChunk": 2
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "TRAINING_FAMILY_NOT_LINEAR"
+        },
+        {
+          "path": "field",
+          "expected": "trainScenarios.impactFamily"
+        }
+      ],
+      "reference": "Square-root impact is evaluation-only."
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          100
+        ],
+        "participationCap": "1",
+        "trainScenarios": [
+          {
+            "id": "rise",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "1100"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "heldOutScenarios": [
+          {
+            "id": "rise2",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "1200"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "learning": {
+          "seed": 7,
+          "episodes": 4,
+          "learningRate": "1",
+          "epsilon": "0",
+          "remainingBins": 4,
+          "actionGrid": [
+            "0",
+            "0.5",
+            "1"
+          ],
+          "curveChunk": 2
+        },
+        "requestedAssurance": "proof_required"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "reference": "Complete-workload proof is unsupported."
+    }
+  ]
+}
