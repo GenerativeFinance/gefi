@@ -3,9 +3,15 @@
 Two methods share one interface so they are compared on identical inputs:
 
 * ``seasonal_ar_bootstrap`` (the generator): per-entity least squares of log receipts on a
-  linear trend, one annual harmonic and the stress condition, AR(1) residuals driven by
-  bootstrapped fitted innovations, and payments as fixed plus variable cost of receipts with
-  bootstrapped log-ratio residuals paired to the same draw.
+  linear trend, one annual harmonic and the stress condition, refitted without outlier months
+  (|residual - median| > 3.5 robust standard deviations). AR(1) residuals are driven by
+  bootstrapped innovations of non-outlier months; outlier months are drawn as independent
+  jumps at their observed frequency. Payments are fixed plus variable cost of receipts with
+  bootstrapped log-ratio residuals paired to the same innovation draw.
+
+1.1.0 (ENG-28 development attempt 1): columns are scaled before solving, so large minor-unit
+amounts no longer read as a singular design, and the outlier-robust fit replaces plain least
+squares, whose AR estimate collapsed towards zero when lump receipts dominated the residuals.
 * ``seasonal_naive_bootstrap`` (the preregistered baseline): each month repeats the last
   observed same calendar month, scaled by one bootstrapped year-over-year log change per path.
   It ignores the scenario condition.
@@ -31,7 +37,7 @@ import re
 from .cash import NumericalError, amount, format_money, integer
 from .reference_common import blocked, fields, metadata
 
-VERSION = "cashflow-generator-1.0.0"
+VERSION = "cashflow-generator-1.1.0"
 METHODS = ("seasonal_ar_bootstrap", "seasonal_naive_bootstrap")
 MONTH = re.compile(r"(\d{4})-(0[1-9]|1[0-2])")
 RHO_LIMIT = 0.95
@@ -70,10 +76,22 @@ def _solve(a, b):
 
 
 def _ols(rows, ys):
+    """Least squares on RMS-scaled columns, so the conditioning check is scale free."""
     k = len(rows[0])
+    scale = [math.sqrt(math.fsum(r[i] ** 2 for r in rows) / len(rows)) or 1.0 for i in range(k)]
+    rows = [[x / scale[i] for i, x in enumerate(r)] for r in rows]
     xtx = [[math.fsum(r[i] * r[j] for r in rows) for j in range(k)] for i in range(k)]
     xty = [math.fsum(r[i] * y for r, y in zip(rows, ys)) for i in range(k)]
-    return _solve(xtx, xty)
+    beta = _solve(xtx, xty)
+    return None if beta is None else [b / scale[i] for i, b in enumerate(beta)]
+
+
+def _outliers(resid):
+    values = sorted(resid.values())
+    med = values[len(values) // 2]
+    mad = sorted(abs(v - med) for v in values)[len(values) // 2]
+    limit = 3.5 * 1.4826 * mad
+    return set() if limit == 0 else {i for i, v in resid.items() if abs(v - med) > limit}
 
 
 def _design(index, start, stress):
@@ -108,25 +126,35 @@ def _fit_generator(history, start, min_months):
     stress_n = sum(h["stress"] for h in obs)
     if stress_n == 0 or stress_n == len(obs):
         return None, ("insufficient_history", "stress_condition_not_identified")
-    rows = [_design(h["index"], start, h["stress"]) for h in obs]
-    beta = _ols(rows, [math.log(h["receipts"]) for h in obs])
+    rows = {h["index"]: _design(h["index"], start, h["stress"]) for h in obs}
+    logs = {h["index"]: math.log(h["receipts"]) for h in obs}
+    beta = _ols(list(rows.values()), list(logs.values()))
     cost = _ols([[1.0, float(h["receipts"])] for h in obs], [float(h["payments"]) for h in obs])
     if beta is None or cost is None:
         return None, ("infeasible", "singular_design")
-    resid = {h["index"]: math.log(h["receipts"]) - math.fsum(b * x for b, x in zip(beta, row)) for h, row in zip(obs, rows)}
+    first = {i: logs[i] - math.fsum(b * x for b, x in zip(beta, rows[i])) for i in rows}
+    jumps_at = _outliers(first)
+    core = [i for i in rows if i not in jumps_at]
+    if sum(rows[i][4] for i in core) in (0, len(core)):
+        return None, ("insufficient_history", "stress_condition_not_identified")
+    beta = _ols([rows[i] for i in core], [logs[i] for i in core])
+    if beta is None:
+        return None, ("infeasible", "singular_design")
+    resid = {i: logs[i] - math.fsum(b * x for b, x in zip(beta, rows[i])) for i in rows}
     expected = {h["index"]: cost[0] + cost[1] * h["receipts"] for h in obs}
     if min(expected.values()) <= 0:
         return None, ("infeasible", "payment_model_nonpositive")
-    pairs = [(i, i - 1) for i in sorted(resid) if i - 1 in resid]
+    pairs = [(i, i - 1) for i in sorted(resid) if i - 1 in resid and i not in jumps_at and i - 1 not in jumps_at]
     if len(pairs) < 12:
-        return None, ("insufficient_history", "fewer than 12 consecutive observed months")
+        return None, ("insufficient_history", "fewer than 12 consecutive non-outlier observed months")
     den = math.fsum(resid[p] ** 2 for _, p in pairs)
     rho = 0.0 if den == 0 else max(-RHO_LIMIT, min(RHO_LIMIT, math.fsum(resid[i] * resid[p] for i, p in pairs) / den))
     paid = {h["index"]: h["payments"] for h in obs}
     draws = [(resid[i] - rho * resid[p], math.log(paid[i] / expected[i])) for i, p in pairs]
-    last = max(resid)
-    return {"beta": beta, "cost": cost, "rho": rho, "draws": draws, "lastIndex": last, "lastResidual": resid[last],
-            "observedMonths": len(obs), "stressMonths": stress_n}, None
+    jumps = [resid[i] - (rho * resid[i - 1] if i - 1 in resid and i - 1 not in jumps_at else 0.0) for i in sorted(jumps_at)]
+    last = max(core)
+    return {"beta": beta, "cost": cost, "rho": rho, "draws": draws, "jumps": jumps, "jumpRate": len(jumps_at) / len(obs),
+            "lastIndex": last, "lastResidual": resid[last], "observedMonths": len(obs), "stressMonths": stress_n}, None
 
 
 def _fit_baseline(history, min_months):
@@ -198,7 +226,8 @@ def generate_cash_flow_scenarios(c: dict) -> dict:
             for i, stressed in zip(horizon, condition):
                 a, u = fit["draws"][rng.randrange(len(fit["draws"]))]
                 e = fit["rho"] * e + a
-                r = math.exp(math.fsum(b * x for b, x in zip(fit["beta"], _design(i, start, stressed))) + e)
+                jump = fit["jumps"][rng.randrange(len(fit["jumps"]))] if fit["jumps"] and rng.random() < fit["jumpRate"] else 0.0
+                r = math.exp(math.fsum(b * x for b, x in zip(fit["beta"], _design(i, start, stressed))) + e + jump)
                 expected = fit["cost"][0] + fit["cost"][1] * r
                 if expected <= 0:
                     return {**base, "computationStatus": "infeasible", "reason": "payment_model_nonpositive_in_horizon",
@@ -226,7 +255,8 @@ def generate_cash_flow_scenarios(c: dict) -> dict:
     cumulative = [cl[-1] - opening for _, _, cl in out]
     return {**base, "computationStatus": "computed", "pathLabel": "generated_synthetic_scenario",
             "fit": {"observedMonths": fit["observedMonths"], "draws": len(fit["draws"]),
-                    **({"rho": fit["rho"], "stressLogEffect": fit["beta"][4], "stressMonths": fit["stressMonths"]}
+                    **({"rho": fit["rho"], "stressLogEffect": fit["beta"][4], "stressMonths": fit["stressMonths"],
+                        "jumpMonths": len(fit["jumps"])}
                        if c["method"] == METHODS[0] else {})},
             "paths": [{"receiptsMinor": [str(x) for x in r], "paymentsMinor": [str(x) for x in p],
                        "closingCashMinor": [str(x) for x in cl]} for r, p, cl in out],
