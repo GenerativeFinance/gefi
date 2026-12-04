@@ -452,7 +452,9 @@ def decide(protocol, result):
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], cwd=HERE).decode().strip()
+    """Git output, or "" when git cannot answer (for example a protocol outside the repository)."""
+    done = subprocess.run(["git", *args], cwd=HERE, capture_output=True, text=True)
+    return done.stdout.strip() if done.returncode == 0 else ""
 
 
 def main(argv=None):

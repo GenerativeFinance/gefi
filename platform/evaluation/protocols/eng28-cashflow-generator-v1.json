@@ -1,5 +1,5 @@
 {
-  "registration": "draft",
+  "registration": "registered",
   "id": "eng28-cashflow-generator",
   "version": "v1",
   "experimentId": "ENG-28",
@@ -15,7 +15,7 @@
   "engine": {
     "generator": "gefi_quant.cashflow_generator.generate_cash_flow_scenarios",
     "method": "seasonal_ar_bootstrap",
-    "version": "cashflow-generator-1.0.0"
+    "version": "cashflow-generator-1.3.0"
   },
   "baseline": {
     "id": "seasonal_naive_bootstrap",
@@ -295,5 +295,37 @@
     "gpuCount": 0,
     "network": "none"
   },
-  "claimsScope": "Results describe this synthetic population and this generator configuration only. No real-world forecasting, benefit or profitability claim."
+  "claimsScope": "Results describe this synthetic population and this generator configuration only. No real-world forecasting, benefit or profitability claim.",
+  "registeredAt": "2026-12-04",
+  "developmentHistory": [
+    {
+      "attempt": 1,
+      "generator": "cashflow-generator-1.0.0",
+      "status": "incomplete",
+      "result": "results/eng28/development-attempt-1.json",
+      "finding": "false singular_design on unscaled minor-unit columns; AR estimate collapsed by lump receipts; coverage 0.73/0.35"
+    },
+    {
+      "attempt": 2,
+      "generator": "cashflow-generator-1.1.0",
+      "status": "failed",
+      "result": "results/eng28/development-attempt-2.json",
+      "finding": "scaled, outlier-robust fit; coverage 0.81/0.40 still narrow"
+    },
+    {
+      "attempt": 3,
+      "generator": "cashflow-generator-1.2.0",
+      "status": "failed",
+      "result": "results/eng28/development-attempt-3.json",
+      "finding": "moving-block innovations narrowed intervals further (0.75/0.39); withdrawn"
+    },
+    {
+      "attempt": 4,
+      "generator": "cashflow-generator-1.3.0",
+      "status": "passed",
+      "result": "results/eng28/development-attempt-4.json",
+      "finding": "coefficient uncertainty propagated; all criteria pass, 90% coverage 0.862 near its bound; no stress horizon in development"
+    }
+  ],
+  "registrationNote": "Registered after four retained development attempts. Criteria, thresholds, baseline, partitions, seeds and the synthetic process are unchanged since the first committed protocol; before that commit a reduced development smoke run (100 paths, not retained) preceded only the wording of the development purpose and the registration flag. The registered generator is cashflow-generator-1.3.0. The holdout has not been read."
 }
