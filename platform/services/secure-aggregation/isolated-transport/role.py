@@ -15,10 +15,41 @@ import sys
 import time
 
 MAX_MESSAGE=16384
+ROLES={*(f"participant-{i}" for i in range(1,4)),*(f"recipient-{i}" for i in range(1,4))}
+
+def validate_config(config):
+    """Validate the fixed trusted public profile before TLS/listener startup."""
+    enrollment=config.get("enrollment")
+    if (not isinstance(enrollment,dict) or len(enrollment)!=6
+        or any(not isinstance(k,str) or not re.fullmatch(r"[0-9a-f]{64}",k) for k in enrollment)
+        or any(not isinstance(v,str) for v in enrollment.values())
+        or set(enrollment.values())!=ROLES):
+        raise ValueError("invalid_fixed_role_enrollment")
+    revoked=config.get("revoked")
+    if (not isinstance(revoked,list) or any(not isinstance(v,str) or v not in ROLES for v in revoked)
+        or len(revoked)!=len(set(revoked))):
+        raise ValueError("invalid_revocation_inputs")
+    context=config.get("context")
+    expected={"profile":"public-artifact-transport-component-v1",
+              "artifactDigest":config["expectedArtifactDigest"],"rosterDigest":digest(enrollment),
+              "policyDigest":digest({"participants":3,"recipients":3,"threshold":2,"allowRelease":config["allowRelease"]}),
+              "relation":"transported_bytes_only_unverified_relation"}
+    if (not isinstance(context,dict) or set(context)!=set(expected)|{"roundId"}
+        or any(context.get(k)!=v for k,v in expected.items())
+        or not isinstance(context.get("roundId"),str)
+        or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}",context["roundId"])
+        or config.get("contextDigest")!=digest(context)):
+        raise ValueError("invalid_trusted_context_binding")
 
 def encoded(value):return (json.dumps(value,sort_keys=True,separators=(",",":"),allow_nan=False)+"\n").encode()
 def sha(data):return hashlib.sha256(data).hexdigest()
 def digest(value):return sha(encoded(value))
+def unique_object(pairs):
+    value={}
+    for key,item in pairs:
+        if key in value:raise ValueError("duplicate_trusted_configuration_key")
+        value[key]=item
+    return value
 def receive(stream):
     data=bytearray()
     while not data.endswith(b"\n"):
@@ -50,6 +81,7 @@ class Coordinator:
             raise ValueError("trusted_public_artifact_binding_required")
         if type(config.get("allowRelease")) is not bool:
             raise ValueError("explicit_boolean_release_authorization_required")
+        validate_config(config)
         self.config=config;self.epoch=secrets.token_hex(16);self.artifacts={};self.ready=set();self.release=None
         self.tx=self.rx=0;self.events=[];self.stop=False
     def handle(self,peer,message):
@@ -106,7 +138,9 @@ class Coordinator:
                     response=self.handle(peer,message);data=encoded(response);stream.sendall(data);self.tx+=len(data)
                     self.events.append({"peerCertificateSha256":peer,"tls":stream.version(),"code":response["code"],"status":response["status"]})
             except (ssl.SSLError,OSError,ValueError,TypeError) as error:
-                self.events.append({"status":"failed","code":"transport_or_message_rejected","errorType":type(error).__name__})
+                self.events.append({"status":"failed","code":"transport_or_message_rejected","errorType":type(error).__name__,
+                                    "certificateVerifyCode":getattr(error,"verify_code",None),
+                                    "certificateVerifyMessage":getattr(error,"verify_message",None)})
                 connection.close()
             telemetry()  # Research observations only, never reload protocol state.
         listener.close()
@@ -123,6 +157,6 @@ def client(config,message,output):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser();parser.add_argument("role",choices=["coordinator","client"]);parser.add_argument("--config",required=True);parser.add_argument("--ready");parser.add_argument("--report",required=True);parser.add_argument("--message")
-    args=parser.parse_args();config=json.loads(Path(args.config).read_text())
+    args=parser.parse_args();config=json.loads(Path(args.config).read_text(),object_pairs_hook=unique_object)
     if args.role=="coordinator":Coordinator(config).serve(args.ready,args.report)
     else:client(config,json.loads(Path(args.message).read_text()),args.report)
