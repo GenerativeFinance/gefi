@@ -1,0 +1,1068 @@
+{
+ "profile": "alt-data-panel-2026-12-04",
+ "module": "alt_data_panel",
+ "entry": "panel_drift",
+ "cases": [
+  {
+   "id": "reference_vintages",
+   "input": {
+    "admission": {
+     "licences": [
+      {
+       "licenceId": "L1",
+       "sourceId": "srcA",
+       "permittedUses": [
+        "research"
+       ],
+       "coverageStart": "2026-01-01",
+       "coverageEnd": "2026-12-31",
+       "expiresOn": "2026-12-31"
+      },
+      {
+       "licenceId": "LB",
+       "sourceId": "srcB",
+       "permittedUses": [
+        "research"
+       ],
+       "coverageStart": "2026-01-01",
+       "coverageEnd": "2026-12-31",
+       "expiresOn": "2026-12-31"
+      }
+     ],
+     "snapshots": [
+      {
+       "snapshotId": "v3",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-05-31",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "5",
+         "revisionPublishedOn": "2026-05-01"
+        },
+        {
+         "entityKey": "EX",
+         "period": "2025-12-31",
+         "value": "9",
+         "revisionPublishedOn": "2026-05-01"
+        }
+       ]
+      },
+      {
+       "snapshotId": "v1",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-01-31",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E2",
+         "period": "2025-12-31",
+         "value": "2",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E3",
+         "period": "2025-12-31",
+         "value": "3",
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      },
+      {
+       "snapshotId": "v2",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-02-28",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E2",
+         "period": "2025-12-31",
+         "value": "2",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E3",
+         "period": "2025-12-31",
+         "value": null,
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E4",
+         "period": "2025-12-31",
+         "value": "4",
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      },
+      {
+       "snapshotId": "vR",
+       "sourceId": "srcA",
+       "licenceId": null,
+       "collectedAt": "2026-03-15",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E2",
+         "period": "2025-12-31",
+         "value": "2",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E3",
+         "period": "2025-12-31",
+         "value": "3",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E4",
+         "period": "2025-12-31",
+         "value": "4",
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      },
+      {
+       "snapshotId": "vL",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-08-01",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-07-30"
+        }
+       ]
+      },
+      {
+       "snapshotId": "b1",
+       "sourceId": "srcB",
+       "licenceId": "LB",
+       "collectedAt": "2026-01-31",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      }
+     ],
+     "entityMap": [
+      {
+       "entityKey": "E1",
+       "assetId": "A1"
+      },
+      {
+       "entityKey": "E2",
+       "assetId": "A2"
+      },
+      {
+       "entityKey": "E3",
+       "assetId": "A3"
+      },
+      {
+       "entityKey": "E4",
+       "assetId": "A4"
+      }
+     ],
+     "universe": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+     ],
+     "decisionDate": "2026-07-15",
+     "outcomeDate": null,
+     "requestedAssurance": "none"
+    },
+    "sourceId": "srcA",
+    "jaccardThreshold": "0.5",
+    "maxCoverageDrop": "0.25",
+    "maxRefreshGapDays": 31,
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed_provisional"
+    },
+    {
+     "path": "vintages.1.change.entries",
+     "expected": [
+      "A4"
+     ]
+    },
+    {
+     "path": "vintages.1.change.exits",
+     "expected": [
+      "A3"
+     ]
+    },
+    {
+     "path": "vintages.1.change.jaccard",
+     "expected": {
+      "numerator": "1",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "vintages.1.change.compositionBreak",
+     "expected": false
+    },
+    {
+     "path": "vintages.1.change.gapDays",
+     "expected": 28
+    },
+    {
+     "path": "vintages.2.status",
+     "expected": "excluded_rejected_by_admission"
+    },
+    {
+     "path": "vintages.3.change.previousSnapshotId",
+     "expected": "v2"
+    },
+    {
+     "path": "vintages.3.change.exits",
+     "expected": [
+      "A2",
+      "A4"
+     ]
+    },
+    {
+     "path": "vintages.3.change.jaccard",
+     "expected": {
+      "numerator": "1",
+      "denominator": "3"
+     }
+    },
+    {
+     "path": "vintages.3.change.coverageChange",
+     "expected": {
+      "numerator": "-1",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "vintages.3.change.gapDays",
+     "expected": 92
+    },
+    {
+     "path": "vintages.3.change.refreshGap",
+     "expected": true
+    },
+    {
+     "path": "vintages.3.change.breakReasons",
+     "expected": [
+      "jaccard_below_threshold",
+      "coverage_drop_exceeds_limit"
+     ]
+    },
+    {
+     "path": "vintages.4.status",
+     "expected": "excluded_collected_after_decision"
+    },
+    {
+     "path": "summary.vintages",
+     "expected": 5
+    },
+    {
+     "path": "summary.daysSinceLastVintageAtDecision",
+     "expected": 45
+    }
+   ],
+   "reference": "v1 {A1,A2,A3} -> v2 {A1,A2,A4}: J=2/4=1/2 (not < 0.5), 28 days; v2 -> v3 {A1}: J=1/3<1/2, coverage 1/4-3/4=-1/2 (drop > 1/4), Feb 28->May 31 = 92 > 31 days; May 31->Jul 15 = 45 days"
+  },
+  {
+   "id": "coverage_drop_equal_to_limit",
+   "input": {
+    "admission": {
+     "licences": [
+      {
+       "licenceId": "L1",
+       "sourceId": "srcA",
+       "permittedUses": [
+        "research"
+       ],
+       "coverageStart": "2026-01-01",
+       "coverageEnd": "2026-12-31",
+       "expiresOn": "2026-12-31"
+      },
+      {
+       "licenceId": "LB",
+       "sourceId": "srcB",
+       "permittedUses": [
+        "research"
+       ],
+       "coverageStart": "2026-01-01",
+       "coverageEnd": "2026-12-31",
+       "expiresOn": "2026-12-31"
+      }
+     ],
+     "snapshots": [
+      {
+       "snapshotId": "v3",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-05-31",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "5",
+         "revisionPublishedOn": "2026-05-01"
+        },
+        {
+         "entityKey": "EX",
+         "period": "2025-12-31",
+         "value": "9",
+         "revisionPublishedOn": "2026-05-01"
+        }
+       ]
+      },
+      {
+       "snapshotId": "v1",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-01-31",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E2",
+         "period": "2025-12-31",
+         "value": "2",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E3",
+         "period": "2025-12-31",
+         "value": "3",
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      },
+      {
+       "snapshotId": "v2",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-02-28",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E2",
+         "period": "2025-12-31",
+         "value": "2",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E3",
+         "period": "2025-12-31",
+         "value": null,
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E4",
+         "period": "2025-12-31",
+         "value": "4",
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      },
+      {
+       "snapshotId": "vR",
+       "sourceId": "srcA",
+       "licenceId": null,
+       "collectedAt": "2026-03-15",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E2",
+         "period": "2025-12-31",
+         "value": "2",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E3",
+         "period": "2025-12-31",
+         "value": "3",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E4",
+         "period": "2025-12-31",
+         "value": "4",
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      },
+      {
+       "snapshotId": "vL",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-08-01",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-07-30"
+        }
+       ]
+      },
+      {
+       "snapshotId": "b1",
+       "sourceId": "srcB",
+       "licenceId": "LB",
+       "collectedAt": "2026-01-31",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      }
+     ],
+     "entityMap": [
+      {
+       "entityKey": "E1",
+       "assetId": "A1"
+      },
+      {
+       "entityKey": "E2",
+       "assetId": "A2"
+      },
+      {
+       "entityKey": "E3",
+       "assetId": "A3"
+      },
+      {
+       "entityKey": "E4",
+       "assetId": "A4"
+      }
+     ],
+     "universe": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+     ],
+     "decisionDate": "2026-07-15",
+     "outcomeDate": null,
+     "requestedAssurance": "none"
+    },
+    "sourceId": "srcA",
+    "jaccardThreshold": "0.5",
+    "maxCoverageDrop": "0.5",
+    "maxRefreshGapDays": 31,
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "vintages.3.change.breakReasons",
+     "expected": [
+      "jaccard_below_threshold"
+     ]
+    },
+    {
+     "path": "summary.compositionBreaks",
+     "expected": 1
+    }
+   ],
+   "reference": "drop 3/4 - 1/4 = 1/2 is not more than 0.5; Jaccard 1/3 < 0.5 still breaks"
+  },
+  {
+   "id": "single_vintage_unavailable",
+   "input": {
+    "admission": {
+     "licences": [
+      {
+       "licenceId": "L1",
+       "sourceId": "srcA",
+       "permittedUses": [
+        "research"
+       ],
+       "coverageStart": "2026-01-01",
+       "coverageEnd": "2026-12-31",
+       "expiresOn": "2026-12-31"
+      },
+      {
+       "licenceId": "LB",
+       "sourceId": "srcB",
+       "permittedUses": [
+        "research"
+       ],
+       "coverageStart": "2026-01-01",
+       "coverageEnd": "2026-12-31",
+       "expiresOn": "2026-12-31"
+      }
+     ],
+     "snapshots": [
+      {
+       "snapshotId": "v1",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-01-31",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E2",
+         "period": "2025-12-31",
+         "value": "2",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E3",
+         "period": "2025-12-31",
+         "value": "3",
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      }
+     ],
+     "entityMap": [
+      {
+       "entityKey": "E1",
+       "assetId": "A1"
+      },
+      {
+       "entityKey": "E2",
+       "assetId": "A2"
+      },
+      {
+       "entityKey": "E3",
+       "assetId": "A3"
+      },
+      {
+       "entityKey": "E4",
+       "assetId": "A4"
+      }
+     ],
+     "universe": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+     ],
+     "decisionDate": "2026-07-15",
+     "outcomeDate": null,
+     "requestedAssurance": "none"
+    },
+    "sourceId": "srcA",
+    "jaccardThreshold": "0.5",
+    "maxCoverageDrop": "0.25",
+    "maxRefreshGapDays": 31,
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "unavailable_fewer_than_two_admitted_vintages"
+    },
+    {
+     "path": "vintages.0.status",
+     "expected": "first_vintage"
+    },
+    {
+     "path": "vintages.0.coverage",
+     "expected": {
+      "numerator": "3",
+      "denominator": "4"
+     }
+    },
+    {
+     "path": "summary.daysSinceLastVintageAtDecision",
+     "expected": 165
+    },
+    {
+     "path": "summary.staleAtDecision",
+     "expected": true
+    }
+   ],
+   "reference": "one used vintage, no comparison; 3 of 4 universe assets; Jan 31 -> Jul 15 = 28+31+30+31+30+15 = 165 > 31"
+  },
+  {
+   "id": "empty_entity_sets",
+   "input": {
+    "admission": {
+     "licences": [
+      {
+       "licenceId": "L1",
+       "sourceId": "srcA",
+       "permittedUses": [
+        "research"
+       ],
+       "coverageStart": "2026-01-01",
+       "coverageEnd": "2026-12-31",
+       "expiresOn": "2026-12-31"
+      },
+      {
+       "licenceId": "LB",
+       "sourceId": "srcB",
+       "permittedUses": [
+        "research"
+       ],
+       "coverageStart": "2026-01-01",
+       "coverageEnd": "2026-12-31",
+       "expiresOn": "2026-12-31"
+      }
+     ],
+     "snapshots": [
+      {
+       "snapshotId": "n1",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-01-31",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": null,
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      },
+      {
+       "snapshotId": "n2",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-02-10",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E2",
+         "period": "2025-12-31",
+         "value": null,
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      }
+     ],
+     "entityMap": [
+      {
+       "entityKey": "E1",
+       "assetId": "A1"
+      },
+      {
+       "entityKey": "E2",
+       "assetId": "A2"
+      },
+      {
+       "entityKey": "E3",
+       "assetId": "A3"
+      },
+      {
+       "entityKey": "E4",
+       "assetId": "A4"
+      }
+     ],
+     "universe": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+     ],
+     "decisionDate": "2026-07-15",
+     "outcomeDate": null,
+     "requestedAssurance": "none"
+    },
+    "sourceId": "srcA",
+    "jaccardThreshold": "0.5",
+    "maxCoverageDrop": "0.25",
+    "maxRefreshGapDays": 31,
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "vintages.1.change.jaccard",
+     "expected": null
+    },
+    {
+     "path": "vintages.1.change.jaccardStatus",
+     "expected": "unavailable_empty_entity_sets"
+    },
+    {
+     "path": "vintages.1.change.coverageChange",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "vintages.1.change.compositionBreak",
+     "expected": false
+    },
+    {
+     "path": "vintages.1.nullOnlyEntities",
+     "expected": [
+      "A2"
+     ]
+    }
+   ],
+   "reference": "both vintages hold only null values: empty union, Jaccard undefined, coverage 0 -> 0"
+  },
+  {
+   "id": "invalid_threshold",
+   "input": {
+    "admission": {
+     "licences": [
+      {
+       "licenceId": "L1",
+       "sourceId": "srcA",
+       "permittedUses": [
+        "research"
+       ],
+       "coverageStart": "2026-01-01",
+       "coverageEnd": "2026-12-31",
+       "expiresOn": "2026-12-31"
+      },
+      {
+       "licenceId": "LB",
+       "sourceId": "srcB",
+       "permittedUses": [
+        "research"
+       ],
+       "coverageStart": "2026-01-01",
+       "coverageEnd": "2026-12-31",
+       "expiresOn": "2026-12-31"
+      }
+     ],
+     "snapshots": [
+      {
+       "snapshotId": "v3",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-05-31",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "5",
+         "revisionPublishedOn": "2026-05-01"
+        },
+        {
+         "entityKey": "EX",
+         "period": "2025-12-31",
+         "value": "9",
+         "revisionPublishedOn": "2026-05-01"
+        }
+       ]
+      },
+      {
+       "snapshotId": "v1",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-01-31",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E2",
+         "period": "2025-12-31",
+         "value": "2",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E3",
+         "period": "2025-12-31",
+         "value": "3",
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      },
+      {
+       "snapshotId": "v2",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-02-28",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E2",
+         "period": "2025-12-31",
+         "value": "2",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E3",
+         "period": "2025-12-31",
+         "value": null,
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E4",
+         "period": "2025-12-31",
+         "value": "4",
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      },
+      {
+       "snapshotId": "vR",
+       "sourceId": "srcA",
+       "licenceId": null,
+       "collectedAt": "2026-03-15",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E2",
+         "period": "2025-12-31",
+         "value": "2",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E3",
+         "period": "2025-12-31",
+         "value": "3",
+         "revisionPublishedOn": "2026-01-15"
+        },
+        {
+         "entityKey": "E4",
+         "period": "2025-12-31",
+         "value": "4",
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      },
+      {
+       "snapshotId": "vL",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-08-01",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-07-30"
+        }
+       ]
+      },
+      {
+       "snapshotId": "b1",
+       "sourceId": "srcB",
+       "licenceId": "LB",
+       "collectedAt": "2026-01-31",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-01-15"
+        }
+       ]
+      }
+     ],
+     "entityMap": [
+      {
+       "entityKey": "E1",
+       "assetId": "A1"
+      },
+      {
+       "entityKey": "E2",
+       "assetId": "A2"
+      },
+      {
+       "entityKey": "E3",
+       "assetId": "A3"
+      },
+      {
+       "entityKey": "E4",
+       "assetId": "A4"
+      }
+     ],
+     "universe": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+     ],
+     "decisionDate": "2026-07-15",
+     "outcomeDate": null,
+     "requestedAssurance": "none"
+    },
+    "sourceId": "srcA",
+    "jaccardThreshold": "1.5",
+    "maxCoverageDrop": "0.25",
+    "maxRefreshGapDays": 31,
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "THRESHOLD_RANGE"
+    },
+    {
+     "path": "field",
+     "expected": "jaccardThreshold"
+    }
+   ],
+   "reference": "Jaccard threshold 1.5 outside [0, 1]"
+  },
+  {
+   "id": "invalid_admission_revision_after_collection",
+   "input": {
+    "admission": {
+     "licences": [
+      {
+       "licenceId": "L1",
+       "sourceId": "srcA",
+       "permittedUses": [
+        "research"
+       ],
+       "coverageStart": "2026-01-01",
+       "coverageEnd": "2026-12-31",
+       "expiresOn": "2026-12-31"
+      },
+      {
+       "licenceId": "LB",
+       "sourceId": "srcB",
+       "permittedUses": [
+        "research"
+       ],
+       "coverageStart": "2026-01-01",
+       "coverageEnd": "2026-12-31",
+       "expiresOn": "2026-12-31"
+      }
+     ],
+     "snapshots": [
+      {
+       "snapshotId": "v1",
+       "sourceId": "srcA",
+       "licenceId": "L1",
+       "collectedAt": "2026-01-31",
+       "use": "research",
+       "observations": [
+        {
+         "entityKey": "E1",
+         "period": "2025-12-31",
+         "value": "1",
+         "revisionPublishedOn": "2026-02-02"
+        }
+       ]
+      }
+     ],
+     "entityMap": [
+      {
+       "entityKey": "E1",
+       "assetId": "A1"
+      },
+      {
+       "entityKey": "E2",
+       "assetId": "A2"
+      },
+      {
+       "entityKey": "E3",
+       "assetId": "A3"
+      },
+      {
+       "entityKey": "E4",
+       "assetId": "A4"
+      }
+     ],
+     "universe": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+     ],
+     "decisionDate": "2026-07-15",
+     "outcomeDate": null,
+     "requestedAssurance": "none"
+    },
+    "sourceId": "srcA",
+    "jaccardThreshold": "0.5",
+    "maxCoverageDrop": "0.25",
+    "maxRefreshGapDays": 31,
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "REVISION_AFTER_COLLECTION"
+    },
+    {
+     "path": "field",
+     "expected": "revisionPublishedOn"
+    }
+   ],
+   "reference": "revision published 2026-02-02 after its snapshot collected 2026-01-31 (slice-1 validation)"
+  }
+ ]
+}
