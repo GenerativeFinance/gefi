@@ -4,6 +4,7 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.esg_materiality import esg_materiality
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("esg-materiality-fixtures.json").read_text())["cases"]
 BASE = CASES[0]["input"]
@@ -73,3 +74,6 @@ class EsgMaterialityTests(unittest.TestCase):
         kinds = {f["kind"] for f in esg_materiality(c)["flags"]}
         self.assertIn("claim_trend_ambiguous_conflicting_measurements", kinds)
         self.assertNotIn("claim_measurement_inconsistency", kinds)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('esg-materiality-2026-12-04')), 8)

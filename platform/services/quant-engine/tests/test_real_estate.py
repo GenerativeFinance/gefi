@@ -6,6 +6,7 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.real_estate import underwrite_acquisition
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("real-estate-fixtures.json").read_text())[
     "cases"
@@ -68,6 +69,10 @@ class RealEstateTests(unittest.TestCase):
             mutate(config)
             with self.assertRaises(NumericalError):
                 underwrite_acquisition(config)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('real-estate-2026-12-04')), 7)
+
 
 
 if __name__ == "__main__":

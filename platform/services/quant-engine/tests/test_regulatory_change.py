@@ -5,6 +5,7 @@ from gefi_quant.cash import NumericalError
 from gefi_quant.grounding import text_digest
 from gefi_quant.regulatory_change import regulatory_change, score_change_summary
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("regulatory-change-fixtures.json").read_text())["cases"]
 BASE = CASES[0]["input"]
@@ -66,3 +67,6 @@ class RegulatoryChangeTests(unittest.TestCase):
         self.assertEqual(s["missedEffectiveDateEvents"], ["2027-01-01"])
         candidate["claims"][0]["effectiveDate"] = "2027-01-01"
         self.assertEqual(score_change_summary({"comparison": BASE, "candidate": candidate})["missedEffectiveDateEvents"], [])
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('regulatory-change-2026-12-04')), 8)

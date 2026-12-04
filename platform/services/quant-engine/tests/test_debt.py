@@ -6,6 +6,7 @@ import random
 import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.debt import debt_schedule, year_fraction
+from reference_study import replay
 
 CASES = json.loads((Path(__file__).with_name("debt-fixtures.json")).read_text())[
     "cases"
@@ -165,6 +166,10 @@ class DebtTests(unittest.TestCase):
             c["facilities"][0].update(patch)
             with self.assertRaisesRegex(NumericalError, code):
                 debt_schedule(c)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('debt-2026-12-04')), 7)
+
 
 
 if __name__ == "__main__":

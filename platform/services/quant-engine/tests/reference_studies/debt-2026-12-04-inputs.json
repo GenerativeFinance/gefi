@@ -1,0 +1,752 @@
+{
+  "profile": "debt-2026-12-04",
+  "module": "debt",
+  "entry": "debt_schedule",
+  "cases": [
+    {
+      "id": "reference-two-facility-waterfall",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingCashMinor": "20000",
+        "reserveCashMinor": "1000",
+        "sweepPpm": 500000,
+        "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+        "facilities": [
+          {
+            "id": "revolver",
+            "kind": "revolver",
+            "priority": 1,
+            "commitmentMinor": "100000",
+            "openingPrincipalMinor": "40000",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "up_to_commitment",
+            "prepayAllowed": true,
+            "maturityDate": "2028-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 36000,
+            "undrawnFeePpm": 7200,
+            "dayCount": "ACT/360",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 0
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          },
+          {
+            "id": "senior",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "360000",
+            "openingPrincipalMinor": "360000",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "none",
+            "prepayAllowed": true,
+            "maturityDate": "2030-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/360",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              },
+              {
+                "effectiveDate": "2026-01-16",
+                "referenceRatePpm": 200000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "operatingCashFlowMinor": "3000",
+            "actions": [
+              {
+                "facilityId": "revolver",
+                "drawMinor": "10000",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "100"
+              },
+              {
+                "facilityId": "senior",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "5000",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "reference": "Jan 2026, 31 days ACT/360; facilities sorted by priority (senior 0, revolver 1). Senior 360000: 10% for 15 days then 20% for 16 days = 1500+3200=4700. Revolver 40000+10000 draw = 50000 at 3.6%: 50000*0.036*31/360=155; undrawn 50000 at 0.72%: 31, plus fixed 100 -> fees 131. Cash 20000+3000+10000=33000; senior interest 4700 and scheduled 5000, revolver fees 131 and interest 155 -> 23014; sweep 50% of (23014-1000 reserve)=11007 to the senior -> closing 355000-11007=343993, cash 12007. Paid 20993; residual 0. Senior cost 4700/(360000*31/360)=47/310; revolver (155+131)/(50000*31/360)=1287/19375. Remaining by maturity: 2028 revolver 50000, 2030 senior 343993.",
+      "checks": [
+        {
+          "path": "periods.0.facilities.0.accruedInterestMinor",
+          "expected": "4700"
+        },
+        {
+          "path": "periods.0.facilities.0.sweepPrincipalPaidMinor",
+          "expected": "11007"
+        },
+        {
+          "path": "periods.0.facilities.0.closingPrincipalMinor",
+          "expected": "343993"
+        },
+        {
+          "path": "periods.0.facilities.1.accruedFeesMinor",
+          "expected": "131"
+        },
+        {
+          "path": "periods.0.facilities.1.accruedInterestMinor",
+          "expected": "155"
+        },
+        {
+          "path": "periods.0.facilities.1.annualizedAccrualCost",
+          "expected": {
+            "status": "finite",
+            "numerator": "1287",
+            "denominator": "19375",
+            "unit": "annual_ratio"
+          }
+        },
+        {
+          "path": "periods.0.closingCashMinor",
+          "expected": "12007"
+        },
+        {
+          "path": "periods.0.cashResidualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.0.remainingMaturityConcentrationMinor",
+          "expected": {
+            "2028-01-01": "50000",
+            "2030-01-01": "343993"
+          }
+        },
+        {
+          "path": "fundingStatus",
+          "expected": "covered"
+        }
+      ]
+    },
+    {
+      "id": "no-cash-sweep",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingCashMinor": "20000",
+        "reserveCashMinor": "1000",
+        "sweepPpm": 0,
+        "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+        "facilities": [
+          {
+            "id": "revolver",
+            "kind": "revolver",
+            "priority": 1,
+            "commitmentMinor": "100000",
+            "openingPrincipalMinor": "40000",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "up_to_commitment",
+            "prepayAllowed": true,
+            "maturityDate": "2028-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 36000,
+            "undrawnFeePpm": 7200,
+            "dayCount": "ACT/360",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 0
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          },
+          {
+            "id": "senior",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "360000",
+            "openingPrincipalMinor": "360000",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "none",
+            "prepayAllowed": true,
+            "maturityDate": "2030-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/360",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              },
+              {
+                "effectiveDate": "2026-01-16",
+                "referenceRatePpm": 200000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "operatingCashFlowMinor": "3000",
+            "actions": [
+              {
+                "facilityId": "revolver",
+                "drawMinor": "10000",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "100"
+              },
+              {
+                "facilityId": "senior",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "5000",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "reference": "Sweep 0: mandatory flows unchanged, senior closes at 360000-5000=355000 and cash stays 23014.",
+      "checks": [
+        {
+          "path": "periods.0.facilities.0.closingPrincipalMinor",
+          "expected": "355000"
+        },
+        {
+          "path": "periods.0.closingCashMinor",
+          "expected": "23014"
+        }
+      ]
+    },
+    {
+      "id": "rate-reset-at-period-end",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingCashMinor": "20000",
+        "reserveCashMinor": "1000",
+        "sweepPpm": 500000,
+        "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+        "facilities": [
+          {
+            "id": "revolver",
+            "kind": "revolver",
+            "priority": 1,
+            "commitmentMinor": "100000",
+            "openingPrincipalMinor": "40000",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "up_to_commitment",
+            "prepayAllowed": true,
+            "maturityDate": "2028-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 36000,
+            "undrawnFeePpm": 7200,
+            "dayCount": "ACT/360",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 0
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          },
+          {
+            "id": "senior",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "360000",
+            "openingPrincipalMinor": "360000",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "none",
+            "prepayAllowed": true,
+            "maturityDate": "2030-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/360",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              },
+              {
+                "effectiveDate": "2026-02-01",
+                "referenceRatePpm": 200000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "operatingCashFlowMinor": "3000",
+            "actions": [
+              {
+                "facilityId": "revolver",
+                "drawMinor": "10000",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "100"
+              },
+              {
+                "facilityId": "senior",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "5000",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "reference": "Reset effective 2026-02-01 = period end, not inside it: 10% for all 31 days -> 360000*0.1*31/360=3100. Cash before sweep 23014+1600=24614; sweep 50% of 23614=11807; cash 12807.",
+      "checks": [
+        {
+          "path": "periods.0.facilities.0.accruedInterestMinor",
+          "expected": "3100"
+        },
+        {
+          "path": "periods.0.facilities.0.sweepPrincipalPaidMinor",
+          "expected": "11807"
+        },
+        {
+          "path": "periods.0.closingCashMinor",
+          "expected": "12807"
+        }
+      ]
+    },
+    {
+      "id": "reserve-above-cash",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingCashMinor": "20000",
+        "reserveCashMinor": "30000",
+        "sweepPpm": 500000,
+        "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+        "facilities": [
+          {
+            "id": "revolver",
+            "kind": "revolver",
+            "priority": 1,
+            "commitmentMinor": "100000",
+            "openingPrincipalMinor": "40000",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "up_to_commitment",
+            "prepayAllowed": true,
+            "maturityDate": "2028-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 36000,
+            "undrawnFeePpm": 7200,
+            "dayCount": "ACT/360",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 0
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          },
+          {
+            "id": "senior",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "360000",
+            "openingPrincipalMinor": "360000",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "none",
+            "prepayAllowed": true,
+            "maturityDate": "2030-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/360",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              },
+              {
+                "effectiveDate": "2026-01-16",
+                "referenceRatePpm": 200000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "operatingCashFlowMinor": "3000",
+            "actions": [
+              {
+                "facilityId": "revolver",
+                "drawMinor": "10000",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "100"
+              },
+              {
+                "facilityId": "senior",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "5000",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "reference": "Reserve 30000 above the 23014 left after mandatory service: no sweep, reserve shortfall 30000-23014=6986.",
+      "checks": [
+        {
+          "path": "periods.0.facilities.0.sweepPrincipalPaidMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.0.fundingShortfallMinor",
+          "expected": "6986"
+        },
+        {
+          "path": "fundingStatus",
+          "expected": "shortfall"
+        }
+      ]
+    },
+    {
+      "id": "opening-overdraft-arrears",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingCashMinor": "-5000",
+        "reserveCashMinor": "1000",
+        "sweepPpm": 500000,
+        "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+        "facilities": [
+          {
+            "id": "revolver",
+            "kind": "revolver",
+            "priority": 1,
+            "commitmentMinor": "100000",
+            "openingPrincipalMinor": "40000",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "up_to_commitment",
+            "prepayAllowed": true,
+            "maturityDate": "2028-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 36000,
+            "undrawnFeePpm": 7200,
+            "dayCount": "ACT/360",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 0
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          },
+          {
+            "id": "senior",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "360000",
+            "openingPrincipalMinor": "360000",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "none",
+            "prepayAllowed": true,
+            "maturityDate": "2030-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/360",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              },
+              {
+                "effectiveDate": "2026-01-16",
+                "referenceRatePpm": 200000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "operatingCashFlowMinor": "3000",
+            "actions": [
+              {
+                "facilityId": "revolver",
+                "drawMinor": "10000",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "100"
+              },
+              {
+                "facilityId": "senior",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "5000",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "reference": "Cash -5000+3000+10000=8000: senior interest 4700, then 3300 of the 5000 scheduled principal; revolver fees 131 and interest 155 unpaid. Mandatory unpaid 1700+131+155=1986; plus reserve gap 1000 -> shortfall 2986.",
+      "checks": [
+        {
+          "path": "periods.0.unpaidMandatoryMinor",
+          "expected": "1986"
+        },
+        {
+          "path": "periods.0.facilities.1.unpaidInterestMinor",
+          "expected": "155"
+        },
+        {
+          "path": "periods.0.fundingShortfallMinor",
+          "expected": "2986"
+        }
+      ]
+    },
+    {
+      "id": "maturity-inside-period",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingCashMinor": "20000",
+        "reserveCashMinor": "1000",
+        "sweepPpm": 500000,
+        "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+        "facilities": [
+          {
+            "id": "revolver",
+            "kind": "revolver",
+            "priority": 1,
+            "commitmentMinor": "100000",
+            "openingPrincipalMinor": "40000",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "up_to_commitment",
+            "prepayAllowed": true,
+            "maturityDate": "2028-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 36000,
+            "undrawnFeePpm": 7200,
+            "dayCount": "ACT/360",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 0
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          },
+          {
+            "id": "senior",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "360000",
+            "openingPrincipalMinor": "360000",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "none",
+            "prepayAllowed": true,
+            "maturityDate": "2026-01-15",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/360",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              },
+              {
+                "effectiveDate": "2026-01-16",
+                "referenceRatePpm": 200000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "operatingCashFlowMinor": "3000",
+            "actions": [
+              {
+                "facilityId": "revolver",
+                "drawMinor": "10000",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "100"
+              },
+              {
+                "facilityId": "senior",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "5000",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "reference": "A maturity strictly inside the period needs an explicit period boundary.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "MATURITY_PERIOD_BOUNDARY_REQUIRED"
+        },
+        {
+          "path": "field",
+          "expected": "senior"
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-priority",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingCashMinor": "20000",
+        "reserveCashMinor": "1000",
+        "sweepPpm": 500000,
+        "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+        "facilities": [
+          {
+            "id": "revolver",
+            "kind": "revolver",
+            "priority": 0,
+            "commitmentMinor": "100000",
+            "openingPrincipalMinor": "40000",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "up_to_commitment",
+            "prepayAllowed": true,
+            "maturityDate": "2028-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 36000,
+            "undrawnFeePpm": 7200,
+            "dayCount": "ACT/360",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 0
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          },
+          {
+            "id": "senior",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "360000",
+            "openingPrincipalMinor": "360000",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "none",
+            "prepayAllowed": true,
+            "maturityDate": "2030-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/360",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              },
+              {
+                "effectiveDate": "2026-01-16",
+                "referenceRatePpm": 200000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "operatingCashFlowMinor": "3000",
+            "actions": [
+              {
+                "facilityId": "revolver",
+                "drawMinor": "10000",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "100"
+              },
+              {
+                "facilityId": "senior",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "5000",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "reference": "Revolver and senior both at priority 0: the waterfall order is ambiguous (reported on the second, senior).",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "AMBIGUOUS_PRIORITY"
+        },
+        {
+          "path": "field",
+          "expected": "senior"
+        }
+      ]
+    }
+  ]
+}

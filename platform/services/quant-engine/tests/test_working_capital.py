@@ -10,6 +10,7 @@ from gefi_quant.working_capital import (
     schedule_collections,
     forecast_working_capital,
 )
+from reference_study import replay
 
 CASES = json.loads(
     (
@@ -149,6 +150,10 @@ class WorkingCapitalTests(unittest.TestCase):
             working_capital_period(c)
         with self.assertRaises(NumericalError):
             ratio_days("1", "2", "-1", 30)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('working-capital-2026-12-04')), 6)
+
 
 
 if __name__ == "__main__":

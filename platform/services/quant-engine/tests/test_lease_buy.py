@@ -7,6 +7,7 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.lease_buy import lease_vs_buy
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(Path(__file__).with_name("lease-buy-fixtures.json").read_text())[
     "cases"
@@ -48,6 +49,10 @@ class LeaseBuyTests(unittest.TestCase):
         config["periods"][1]["leasePaymentMinor"] = "1"
         with self.assertRaises(NumericalError):
             lease_vs_buy(config)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('lease-buy-2026-12-04')), 6)
+
 
 
 if __name__ == "__main__":

@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.runway import plan_runway
+from reference_study import replay
 
 CASES = json.loads((Path(__file__).resolve().parents[3] / "packages/calc/fixtures/runway-v1.json").read_text())["cases"]
 
@@ -54,6 +55,10 @@ class RunwayTests(unittest.TestCase):
         before = copy.deepcopy(c)
         plan_runway(c)
         self.assertEqual(c, before)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('runway-2026-12-04')), 7)
+
 
 
 if __name__ == "__main__": unittest.main()
