@@ -1,5 +1,6 @@
 import { cp, mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { websiteHeaders } from "../pages-headers.mjs";
 
 const assets = ".open-next/assets";
 const runtime = ".open-next/pages-runtime";
@@ -26,3 +27,7 @@ const exclude = ["/_next/static/*", ...publicFiles.map((file) =>
 )];
 await writeFile(join(output, "_routes.json"),
   JSON.stringify({ version: 1, include: ["/*"], exclude }, null, 2) + "\n");
+
+// Static files bypass the Pages function, so their headers belong in _headers.
+const staticHeaders = Object.entries(websiteHeaders).map(([name, value]) => `  ${name}: ${value}`);
+await writeFile(join(output, "_headers"), ["/*", ...staticHeaders, ""].join("\n"));
