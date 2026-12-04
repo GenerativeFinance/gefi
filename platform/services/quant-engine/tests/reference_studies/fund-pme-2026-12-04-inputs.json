@@ -1,0 +1,796 @@
+{
+  "profile": "fund-pme-2026-12-04",
+  "module": "fund_pme",
+  "entry": "fund_pme",
+  "cases": [
+    {
+      "id": "ks-two-contributions",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "180",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "c2",
+                "date": "2026-07-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "d1",
+                "date": "2026-10-01",
+                "contributionMinor": "0",
+                "distributionMinor": "60",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "160",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "c2",
+                "date": "2026-07-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "d1",
+                "date": "2026-10-01",
+                "contributionMinor": "0",
+                "distributionMinor": "50",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "index": {
+          "indexId": "synthetic-index",
+          "sourceId": "caller-test-v1",
+          "returnBasis": "total_return",
+          "levels": [
+            {
+              "date": "2026-01-01",
+              "level": "100"
+            },
+            {
+              "date": "2026-07-01",
+              "level": "125"
+            },
+            {
+              "date": "2026-10-01",
+              "level": "150"
+            },
+            {
+              "date": "2027-01-01",
+              "level": "200"
+            }
+          ]
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "gross.ksPme.value.numerator",
+          "expected": "13"
+        },
+        {
+          "path": "gross.ksPme.value.denominator",
+          "expected": "18"
+        },
+        {
+          "path": "gross.ksPme.futureValuedContributionsMinor.numerator",
+          "expected": "360"
+        },
+        {
+          "path": "gross.ksPme.futureValuedContributionsMinor.denominator",
+          "expected": "1"
+        },
+        {
+          "path": "gross.ksPme.futureValuedDistributionsMinor.numerator",
+          "expected": "80"
+        },
+        {
+          "path": "gross.ksPme.futureValuedDistributionsMinor.denominator",
+          "expected": "1"
+        },
+        {
+          "path": "net.ksPme.value.numerator",
+          "expected": "170"
+        },
+        {
+          "path": "net.ksPme.value.denominator",
+          "expected": "297"
+        },
+        {
+          "path": "gross.ksPme.status",
+          "expected": "computed_provisional"
+        },
+        {
+          "path": "gross.indexCoverage.status",
+          "expected": "complete"
+        },
+        {
+          "path": "gross.indexCoverage.coveredDates",
+          "expected": 4
+        },
+        {
+          "path": "benchmarkScope",
+          "expected": "caller_supplied_single_index"
+        },
+        {
+          "path": "gross.periodAlignment.status",
+          "expected": "index_starts_on_or_before_first_flow"
+        }
+      ],
+      "reference": "gross: FV C = 100*200/100 + 100*200/125 = 360, FV D = 60*200/150 = 80, PME = (80+180)/360 = 13/18; net: (50*4/3+160)/(220+176) = 170/297"
+    },
+    {
+      "id": "flat-index-equals-tvpi",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "30",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "80",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "20",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "index": {
+          "indexId": "synthetic-index",
+          "sourceId": "caller-test-v1",
+          "returnBasis": "price_return",
+          "levels": [
+            {
+              "date": "2026-01-01",
+              "level": "1000"
+            },
+            {
+              "date": "2027-01-01",
+              "level": "1000"
+            }
+          ]
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "gross.ksPme.value.numerator",
+          "expected": "6"
+        },
+        {
+          "path": "gross.ksPme.value.denominator",
+          "expected": "5"
+        },
+        {
+          "path": "net.ksPme.value.numerator",
+          "expected": "10"
+        },
+        {
+          "path": "net.ksPme.value.denominator",
+          "expected": "11"
+        },
+        {
+          "path": "gross.directAlpha.directAlphaAnnual",
+          "expected": 0.2,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "net.directAlpha.directAlphaAnnual",
+          "expected": -0.09090909090909091,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "index.returnBasis",
+          "expected": "price_return"
+        }
+      ],
+      "reference": "flat index makes every growth factor 1, so PME = TVPI (120/100, 100/110) and direct alpha = fund IRR (0.2, -1/11)"
+    },
+    {
+      "id": "one-year-direct-alpha",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "132",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "120",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "index": {
+          "indexId": "synthetic-index",
+          "sourceId": "caller-test-v1",
+          "returnBasis": "total_return",
+          "levels": [
+            {
+              "date": "2026-01-01",
+              "level": "100"
+            },
+            {
+              "date": "2027-01-01",
+              "level": "120"
+            }
+          ]
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "gross.ksPme.value.numerator",
+          "expected": "11"
+        },
+        {
+          "path": "gross.ksPme.value.denominator",
+          "expected": "10"
+        },
+        {
+          "path": "net.ksPme.value.numerator",
+          "expected": "1"
+        },
+        {
+          "path": "net.ksPme.value.denominator",
+          "expected": "1"
+        },
+        {
+          "path": "gross.directAlpha.status",
+          "expected": "computed_provisional"
+        },
+        {
+          "path": "gross.directAlpha.directAlphaAnnual",
+          "expected": 0.1,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "gross.directAlpha.directAlphaContinuous",
+          "expected": 0.09531017980432493,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "net.directAlpha.directAlphaAnnual",
+          "expected": 0.0,
+          "absoluteTolerance": 1e-12
+        }
+      ],
+      "reference": "FV contribution 100*120/100 = 120 over 365 days; gross 132/120 - 1 = 0.1, ln(1.1) = 0.0953101798; net 120/120 gives 0"
+    },
+    {
+      "id": "missing-index-level",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "180",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "c2",
+                "date": "2026-07-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "d1",
+                "date": "2026-10-01",
+                "contributionMinor": "0",
+                "distributionMinor": "60",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "160",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "c2",
+                "date": "2026-07-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "d1",
+                "date": "2026-10-01",
+                "contributionMinor": "0",
+                "distributionMinor": "50",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "index": {
+          "indexId": "synthetic-index",
+          "sourceId": "caller-test-v1",
+          "returnBasis": "total_return",
+          "levels": [
+            {
+              "date": "2026-01-01",
+              "level": "100"
+            },
+            {
+              "date": "2026-10-01",
+              "level": "150"
+            },
+            {
+              "date": "2027-01-01",
+              "level": "200"
+            }
+          ]
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "gross.ksPme.status",
+          "expected": "unavailable_missing_index_level"
+        },
+        {
+          "path": "gross.ksPme.value",
+          "expected": null
+        },
+        {
+          "path": "gross.directAlpha.status",
+          "expected": "unavailable_missing_index_level"
+        },
+        {
+          "path": "gross.indexCoverage.missingDates",
+          "expected": [
+            "2026-07-01"
+          ]
+        },
+        {
+          "path": "gross.indexCoverage.coveredDates",
+          "expected": 3
+        },
+        {
+          "path": "net.ksPme.status",
+          "expected": "unavailable_missing_index_level"
+        }
+      ],
+      "reference": "the 2026-07-01 contribution date has no index level and no interpolation is allowed; 3 of 4 required dates covered"
+    },
+    {
+      "id": "multiple-roots",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2028-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "d1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230",
+                "currency": "USD"
+              },
+              {
+                "id": "c2",
+                "date": "2028-01-01",
+                "contributionMinor": "132",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "markDate": "2028-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "d1",
+                "date": "2027-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230",
+                "currency": "USD"
+              },
+              {
+                "id": "c2",
+                "date": "2028-01-01",
+                "contributionMinor": "132",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "index": {
+          "indexId": "synthetic-index",
+          "sourceId": "caller-test-v1",
+          "returnBasis": "total_return",
+          "levels": [
+            {
+              "date": "2026-01-01",
+              "level": "50"
+            },
+            {
+              "date": "2027-01-01",
+              "level": "50"
+            },
+            {
+              "date": "2028-01-01",
+              "level": "50"
+            }
+          ]
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "gross.ksPme.value.numerator",
+          "expected": "115"
+        },
+        {
+          "path": "gross.ksPme.value.denominator",
+          "expected": "116"
+        },
+        {
+          "path": "gross.directAlpha.status",
+          "expected": "unavailable_multiple_roots"
+        },
+        {
+          "path": "gross.directAlpha.directAlphaAnnual",
+          "expected": null
+        }
+      ],
+      "reference": "flat index leaves -100, +230, -132 (roots 0.1 and 0.2) so no unique direct alpha; PME = 230/232"
+    },
+    {
+      "id": "zero-contributions",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "30",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "dist",
+                "date": "2026-06-01",
+                "contributionMinor": "0",
+                "distributionMinor": "70",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "30",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "dist",
+                "date": "2026-06-01",
+                "contributionMinor": "0",
+                "distributionMinor": "60",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "index": {
+          "indexId": "synthetic-index",
+          "sourceId": "caller-test-v1",
+          "returnBasis": "total_return",
+          "levels": [
+            {
+              "date": "2026-06-01",
+              "level": "10"
+            },
+            {
+              "date": "2027-01-01",
+              "level": "11"
+            }
+          ]
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "gross.ksPme.status",
+          "expected": "unavailable_zero_contributions"
+        },
+        {
+          "path": "gross.ksPme.value",
+          "expected": null
+        },
+        {
+          "path": "gross.directAlpha.status",
+          "expected": "undefined"
+        },
+        {
+          "path": "gross.periodAlignment.status",
+          "expected": "index_starts_on_or_before_first_flow"
+        }
+      ],
+      "reference": "no contributions so the PME denominator is zero; all compounded flows positive so no IRR"
+    },
+    {
+      "id": "unordered-index-invalid",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "132",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "120",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "index": {
+          "indexId": "synthetic-index",
+          "sourceId": "caller-test-v1",
+          "returnBasis": "total_return",
+          "levels": [
+            {
+              "date": "2027-01-01",
+              "level": "120"
+            },
+            {
+              "date": "2026-01-01",
+              "level": "100"
+            }
+          ]
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INDEX_DATE_ORDER"
+        },
+        {
+          "path": "field",
+          "expected": "indexLevel.date"
+        }
+      ],
+      "reference": "levels must be strictly date-ordered; 2026-01-01 follows 2027-01-01"
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "132",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "120",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "index": {
+          "indexId": "synthetic-index",
+          "sourceId": "caller-test-v1",
+          "returnBasis": "total_return",
+          "levels": [
+            {
+              "date": "2026-01-01",
+              "level": "100"
+            },
+            {
+              "date": "2027-01-01",
+              "level": "120"
+            }
+          ]
+        },
+        "requestedAssurance": "proof_required"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        },
+        {
+          "path": "modelVersion",
+          "expected": "fund-pme-1.0.0"
+        }
+      ],
+      "reference": "complete-workload proof is unsupported, so proof_required is blocked"
+    }
+  ]
+}

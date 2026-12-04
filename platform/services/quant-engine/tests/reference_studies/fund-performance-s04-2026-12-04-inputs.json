@@ -1,0 +1,465 @@
+{
+  "profile": "fund-performance-s04-2026-12-04",
+  "module": "fund_performance",
+  "entry": "fund_performance",
+  "cases": [
+    {
+      "id": "one-year-gross-net",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2027-01-01",
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "markPolicy": "carry_mark_to_asof_with_age",
+        "gross": {
+          "basis": "portfolio_before_fund_fees_expenses_carry",
+          "residualValueMinor": "190",
+          "markDate": "2027-01-01",
+          "flows": [
+            {
+              "id": "call",
+              "date": "2026-01-01",
+              "contributionMinor": "200",
+              "distributionMinor": "0",
+              "currency": "USD"
+            },
+            {
+              "id": "exit",
+              "date": "2027-01-01",
+              "contributionMinor": "0",
+              "distributionMinor": "50",
+              "currency": "USD"
+            }
+          ]
+        },
+        "net": {
+          "basis": "investor_after_all_fees_expenses_carry",
+          "residualValueMinor": "180",
+          "markDate": "2027-01-01",
+          "flows": [
+            {
+              "id": "call",
+              "date": "2026-01-01",
+              "contributionMinor": "200",
+              "distributionMinor": "0",
+              "currency": "USD"
+            },
+            {
+              "id": "exit",
+              "date": "2027-01-01",
+              "contributionMinor": "0",
+              "distributionMinor": "40",
+              "currency": "USD"
+            }
+          ]
+        }
+      },
+      "checks": [
+        {
+          "path": "gross.dpi.numerator",
+          "expected": "1"
+        },
+        {
+          "path": "gross.dpi.denominator",
+          "expected": "4"
+        },
+        {
+          "path": "gross.rvpi.numerator",
+          "expected": "19"
+        },
+        {
+          "path": "gross.rvpi.denominator",
+          "expected": "20"
+        },
+        {
+          "path": "gross.tvpi.numerator",
+          "expected": "6"
+        },
+        {
+          "path": "gross.tvpi.denominator",
+          "expected": "5"
+        },
+        {
+          "path": "net.dpi.numerator",
+          "expected": "1"
+        },
+        {
+          "path": "net.dpi.denominator",
+          "expected": "5"
+        },
+        {
+          "path": "net.rvpi.numerator",
+          "expected": "9"
+        },
+        {
+          "path": "net.rvpi.denominator",
+          "expected": "10"
+        },
+        {
+          "path": "net.tvpi.numerator",
+          "expected": "11"
+        },
+        {
+          "path": "net.tvpi.denominator",
+          "expected": "10"
+        },
+        {
+          "path": "gross.irr.status",
+          "expected": "unique"
+        },
+        {
+          "path": "gross.irr.annualRate",
+          "expected": 0.2,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "net.irr.status",
+          "expected": "unique"
+        },
+        {
+          "path": "net.irr.annualRate",
+          "expected": 0.1,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "periodAlignment.status",
+          "expected": "same_dates"
+        },
+        {
+          "path": "benchmark.status",
+          "expected": "unavailable"
+        }
+      ],
+      "reference": "gross: DPI 50/200, RVPI 190/200, TVPI 240/200; -200 then +240 after 365 days gives 0.2; net: 40/200, 180/200, 220/200 and 0.1"
+    },
+    {
+      "id": "two-year-stale-warning",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-01-01",
+        "maxMarkAgeDays": 10,
+        "stalePolicy": "allow_with_warning",
+        "markPolicy": "carry_mark_to_asof_with_age",
+        "gross": {
+          "basis": "portfolio_before_fund_fees_expenses_carry",
+          "residualValueMinor": "121",
+          "markDate": "2027-12-01",
+          "flows": [
+            {
+              "id": "call",
+              "date": "2026-01-01",
+              "contributionMinor": "100",
+              "distributionMinor": "0",
+              "currency": "USD"
+            }
+          ]
+        },
+        "net": {
+          "basis": "investor_after_all_fees_expenses_carry",
+          "residualValueMinor": "110",
+          "markDate": "2027-12-01",
+          "flows": [
+            {
+              "id": "call",
+              "date": "2026-01-01",
+              "contributionMinor": "100",
+              "distributionMinor": "0",
+              "currency": "USD"
+            }
+          ]
+        }
+      },
+      "checks": [
+        {
+          "path": "gross.tvpi.numerator",
+          "expected": "121"
+        },
+        {
+          "path": "gross.tvpi.denominator",
+          "expected": "100"
+        },
+        {
+          "path": "net.tvpi.numerator",
+          "expected": "11"
+        },
+        {
+          "path": "net.tvpi.denominator",
+          "expected": "10"
+        },
+        {
+          "path": "gross.irr.annualRate",
+          "expected": 0.1,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "net.irr.annualRate",
+          "expected": 0.04880884817015163,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "gross.markFreshness.ageDays",
+          "expected": 31
+        },
+        {
+          "path": "gross.markFreshness.status",
+          "expected": "stale"
+        }
+      ],
+      "reference": "730 days = 2.0 ACT/365F years: (1+r)^2 = 1.21 gives 0.1, (1+r)^2 = 1.1 gives sqrt(1.1)-1; mark 2027-12-01 to 2028-01-01 is 31 days > 10"
+    },
+    {
+      "id": "zero-paid-in-undefined",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2027-01-01",
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "markPolicy": "carry_mark_to_asof_with_age",
+        "gross": {
+          "basis": "portfolio_before_fund_fees_expenses_carry",
+          "residualValueMinor": "30",
+          "markDate": "2027-01-01",
+          "flows": [
+            {
+              "id": "dist",
+              "date": "2026-06-01",
+              "contributionMinor": "0",
+              "distributionMinor": "70",
+              "currency": "USD"
+            }
+          ]
+        },
+        "net": {
+          "basis": "investor_after_all_fees_expenses_carry",
+          "residualValueMinor": "30",
+          "markDate": "2027-01-01",
+          "flows": [
+            {
+              "id": "dist",
+              "date": "2026-06-01",
+              "contributionMinor": "0",
+              "distributionMinor": "60",
+              "currency": "USD"
+            }
+          ]
+        }
+      },
+      "checks": [
+        {
+          "path": "gross.dpi.status",
+          "expected": "undefined"
+        },
+        {
+          "path": "gross.dpi.reason",
+          "expected": "zero_paid_in"
+        },
+        {
+          "path": "net.tvpi.status",
+          "expected": "undefined"
+        },
+        {
+          "path": "gross.irr.status",
+          "expected": "undefined"
+        },
+        {
+          "path": "gross.irr.reason",
+          "expected": "no_opposite_sign_cashflows"
+        }
+      ],
+      "reference": "paid-in is zero so every multiple has a zero denominator; all cash is positive so no IRR exists"
+    },
+    {
+      "id": "multiple-sign-changes",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-01-01",
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "markPolicy": "carry_mark_to_asof_with_age",
+        "gross": {
+          "basis": "portfolio_before_fund_fees_expenses_carry",
+          "residualValueMinor": "0",
+          "markDate": "2028-01-01",
+          "flows": [
+            {
+              "id": "c1",
+              "date": "2026-01-01",
+              "contributionMinor": "100",
+              "distributionMinor": "0",
+              "currency": "USD"
+            },
+            {
+              "id": "d1",
+              "date": "2027-01-01",
+              "contributionMinor": "0",
+              "distributionMinor": "230",
+              "currency": "USD"
+            },
+            {
+              "id": "c2",
+              "date": "2028-01-01",
+              "contributionMinor": "132",
+              "distributionMinor": "0",
+              "currency": "USD"
+            }
+          ]
+        },
+        "net": {
+          "basis": "investor_after_all_fees_expenses_carry",
+          "residualValueMinor": "0",
+          "markDate": "2028-01-01",
+          "flows": [
+            {
+              "id": "c1",
+              "date": "2026-01-01",
+              "contributionMinor": "100",
+              "distributionMinor": "0",
+              "currency": "USD"
+            },
+            {
+              "id": "d1",
+              "date": "2027-01-01",
+              "contributionMinor": "0",
+              "distributionMinor": "230",
+              "currency": "USD"
+            },
+            {
+              "id": "c2",
+              "date": "2028-01-01",
+              "contributionMinor": "132",
+              "distributionMinor": "0",
+              "currency": "USD"
+            }
+          ]
+        }
+      },
+      "checks": [
+        {
+          "path": "gross.tvpi.numerator",
+          "expected": "115"
+        },
+        {
+          "path": "gross.tvpi.denominator",
+          "expected": "116"
+        },
+        {
+          "path": "gross.irr.status",
+          "expected": "unavailable"
+        },
+        {
+          "path": "gross.irr.signChanges",
+          "expected": 2
+        },
+        {
+          "path": "net.irr.status",
+          "expected": "unavailable"
+        }
+      ],
+      "reference": "-100, +230, -132 has two sign changes (roots 0.1 and 0.2); TVPI 230/232 = 115/116"
+    },
+    {
+      "id": "stale-mark-blocks",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2028-01-01",
+        "maxMarkAgeDays": 10,
+        "stalePolicy": "block",
+        "markPolicy": "carry_mark_to_asof_with_age",
+        "gross": {
+          "basis": "portfolio_before_fund_fees_expenses_carry",
+          "residualValueMinor": "121",
+          "markDate": "2027-12-01",
+          "flows": [
+            {
+              "id": "call",
+              "date": "2026-01-01",
+              "contributionMinor": "100",
+              "distributionMinor": "0",
+              "currency": "USD"
+            }
+          ]
+        },
+        "net": {
+          "basis": "investor_after_all_fees_expenses_carry",
+          "residualValueMinor": "110",
+          "markDate": "2027-12-01",
+          "flows": [
+            {
+              "id": "call",
+              "date": "2026-01-01",
+              "contributionMinor": "100",
+              "distributionMinor": "0",
+              "currency": "USD"
+            }
+          ]
+        }
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "STALE_MARK"
+        },
+        {
+          "path": "field",
+          "expected": "gross"
+        }
+      ],
+      "reference": "mark age 31 days exceeds 10 under block policy"
+    },
+    {
+      "id": "fx-required",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "asOfDate": "2027-01-01",
+        "maxMarkAgeDays": 0,
+        "stalePolicy": "block",
+        "markPolicy": "carry_mark_to_asof_with_age",
+        "gross": {
+          "basis": "portfolio_before_fund_fees_expenses_carry",
+          "residualValueMinor": "121",
+          "markDate": "2027-01-01",
+          "flows": [
+            {
+              "id": "call",
+              "date": "2026-01-01",
+              "contributionMinor": "100",
+              "distributionMinor": "0",
+              "currency": "EUR"
+            }
+          ]
+        },
+        "net": {
+          "basis": "investor_after_all_fees_expenses_carry",
+          "residualValueMinor": "110",
+          "markDate": "2027-01-01",
+          "flows": [
+            {
+              "id": "call",
+              "date": "2026-01-01",
+              "contributionMinor": "100",
+              "distributionMinor": "0",
+              "currency": "USD"
+            }
+          ]
+        }
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "FX_REQUIRED"
+        },
+        {
+          "path": "field",
+          "expected": "call"
+        }
+      ],
+      "reference": "a EUR flow in a USD fund requires upstream FX resolution"
+    }
+  ]
+}
