@@ -1,0 +1,134 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M47",
+  "issue": 159,
+  "modelDefinitionId": "model-lease-vs-buy-analyzer",
+  "engine": "gefi_quant.lease_buy",
+  "population": {
+    "study": "lease-buy-2026-12-04",
+    "inputSha256": "a7e96916739e54250b6646bb81ea5756cec8bd6ce42960ecb8423acf2dbb4ad0",
+    "caseIds": [
+      "reference-three-period-residual",
+      "zero-discount-rate",
+      "no-purchase-residual",
+      "early-termination-with-replacement",
+      "refund-exceeds-deposit",
+      "leap-year-grid-date"
+    ],
+    "perturbationGrid": {
+      "discountRatePpmPerPeriod": [
+        50000,
+        150000
+      ],
+      "purchaseResidualMinor": [
+        "0",
+        "3993"
+      ],
+      "equivalentStreams": {
+        "leaseUpfrontMinor": "10000",
+        "leaseDepositMinor": "0",
+        "leaseDepositRefundMinor": "0",
+        "purchaseResidualMinor": "0",
+        "leasePaymentMinor": "equal to each period's buyMaintenanceMinor"
+      },
+      "appliesTo": "reference-three-period-residual only: discountRatePpmPerPeriod replaced (2 executions); purchaseResidualMinor replaced by each value of the study's own residualScenariosMinor (2 executions); equivalentStreams sets the declared lease terms so the lease stream equals the buy stream (1 execution); every other input unchanged"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of lease-buy-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 21,
+      "description": "Every hand-derived check of the frozen lease-buy reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "cash-flow-construction-mismatch-count",
+      "metricId": "cash-flow-construction-mismatch-count",
+      "unit": "cash flows",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "cashFlows entries of computed executions (output without errorCode; reference cases and grid points) whose date, leaseCostMinor or buyCostMinor differ from the streams rebuilt from inputs: date(i) = valuationDate + i x periodDays; buy(0) = purchaseCostMinor, buy(i) = buyMaintenanceMinor, buy(n) reduced by purchaseResidualMinor; lease(0) = leaseUpfrontMinor + leaseDepositMinor, lease(i) = leasePaymentMinor + leaseMaintenanceMinor + replacementServiceMinor (+ terminationFeeMinor at terminationPeriodIndex), lease(terminationPeriodIndex or n) reduced by leaseDepositRefundMinor; plus one per execution whose cashFlows length is not n + 1 (common horizon); costs positive, refunds and residuals negative"
+    },
+    {
+      "id": "present-cost-residual-max",
+      "metricId": "present-cost-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions of |leasePresentCostExactMinor - sum lease(i) / f^i|, |buyPresentCostExactMinor - sum buy(i) / f^i|, |leaseMinusBuyExactMinor - (lease PV - buy PV)| and |leasePresentCostMinor - half-even(lease PV)|, |buyPresentCostMinor - half-even(buy PV)|, with f = (1e6 + discountRatePpmPerPeriod) / 1e6 and the streams rebuilt from inputs; exact rationals"
+    },
+    {
+      "id": "break-even-residual-max",
+      "metricId": "break-even-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions of |buy PV + purchaseResidualMinor / f^n - B / f^n - lease PV| with B = breakEvenTerminalResidualExactMinor and PVs recomputed from inputs; for each residualSensitivities entry with residual X, |buyPresentCostExactMinor - (buy PV + (purchaseResidualMinor - X) / f^n)| and |leaseMinusBuyExactMinor - (lease PV - that buy PV)|; and for the purchaseResidualMinor grid, |buyPresentCostExactMinor of the re-executed point - the reference-three-period-residual residualSensitivities entry with the same residual|; exact rationals"
+    },
+    {
+      "id": "decision-and-tax-boundary-violation-count",
+      "metricId": "decision-and-tax-boundary-violation-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "computed executions whose lowerPresentCost is not buy when the recomputed lease PV - buy PV > 0, lease when < 0 and equal when = 0, or whose tax.status is not excluded_by_explicit_pre_tax_policy, or whose accounting.status is not unavailable (no tax or accounting assumption silently enters the comparison)"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "present-cost-difference-reference",
+      "unit": "USD minor units",
+      "method": "leaseMinusBuyExactMinor for reference-three-period-residual"
+    },
+    {
+      "metricId": "break-even-residual-reference",
+      "unit": "USD minor units",
+      "method": "breakEvenTerminalResidualExactMinor for reference-three-period-residual"
+    },
+    {
+      "metricId": "discount-rate-sensitivity",
+      "unit": "USD minor units",
+      "method": "leaseMinusBuyExactMinor at discountRatePpmPerPeriod 150000 minus at 50000 for reference-three-period-residual"
+    },
+    {
+      "metricId": "residual-sensitivity-range",
+      "unit": "USD minor units",
+      "method": "max minus min of leaseMinusBuyExactMinor over reference-three-period-residual and its two residualSensitivities entries"
+    }
+  ]
+}

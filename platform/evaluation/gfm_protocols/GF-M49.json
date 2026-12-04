@@ -1,0 +1,147 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M49",
+  "issue": 161,
+  "modelDefinitionId": "model-working-capital-forecaster",
+  "engine": "gefi_quant.working_capital",
+  "population": {
+    "study": "working-capital-forecast-2026-12-04",
+    "inputSha256": "6a2c0bd7d8b2714745e8ea6ebf092a2520e88f3a3aca0ad8d037705f7b007152",
+    "caseIds": [
+      "reference-q1-three-month-chain",
+      "january-collections-shortfall-carries-forward",
+      "february-zero-cost-of-sales",
+      "january-all-purchases-on-credit",
+      "noncontiguous-february",
+      "february-overcollection"
+    ],
+    "perturbationGrid": {
+      "creditSalesScalePpm": [
+        900000,
+        1100000
+      ],
+      "januaryToFebruaryShiftMinor": {
+        "collectionsMinor": "500",
+        "supplierPaymentsMinor": "500"
+      },
+      "leapYearRebase": {
+        "fromYear": 2026,
+        "toYear": 2028
+      },
+      "zeroDenominatorFebruary": {
+        "creditSales": {
+          "creditSalesMinor": "0",
+          "collectionsMinor": "0",
+          "receivableWriteoffsMinor": "0"
+        },
+        "creditPurchases": {
+          "creditPurchasesMinor": "0",
+          "supplierPaymentsMinor": "0"
+        }
+      },
+      "appliesTo": "reference-q1-three-month-chain only: creditSalesScalePpm sets every period's creditSalesMinor to creditSalesMinor x scale // 1e6 (2 executions); januaryToFebruaryShiftMinor moves 500 of January collectionsMinor into February (1 execution) and, separately, 500 of January supplierPaymentsMinor into February (1 execution); leapYearRebase replaces the year 2026 by 2028 in every startDate and endExclusive, giving a 29-day February (1 execution); zeroDenominatorFebruary sets the listed February fields to 0, once for credit sales and once for credit purchases (2 executions); every other input unchanged"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of working-capital-forecast-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 24,
+      "description": "Every hand-derived check of the frozen working-capital-forecast reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "balance-roll-forward-residual-max",
+      "metricId": "balance-roll-forward-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over periods of computed executions (output without errorCode; reference cases and grid points) of |closing receivablesMinor - (opening + creditSalesMinor - collectionsMinor - receivableWriteoffsMinor)|, |closing inventoryMinor - (opening + inventoryPurchasesMinor - costOfSalesMinor - inventoryWritedownsMinor)|, |closing payablesMinor - (opening + creditPurchasesMinor - supplierPaymentsMinor)| with flows from inputs and opening = input opening in period 0 and the previous period's closing after; |closingWorkingCapitalMinor - (receivables + inventory - payables)|, |openingWorkingCapitalMinor - opening receivables - opening inventory + opening payables|, |changeWorkingCapitalMinor - (closing - opening working capital)|; and the top-level closing balances against the last period's closing; integers"
+    },
+    {
+      "id": "cash-reconciliation-residual-max",
+      "metricId": "cash-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over periods of computed executions of |cashGeneratedMinor - (collectionsMinor - supplierPaymentsMinor - (inventoryPurchasesMinor - creditPurchasesMinor))| and |cashGeneratedMinor - (I - changeWorkingCapitalMinor)| with I = creditSalesMinor - costOfSalesMinor - receivableWriteoffsMinor - inventoryWritedownsMinor from inputs; integers, never reading reconciliationResidualMinor"
+    },
+    {
+      "id": "period-length-conversion-residual-max",
+      "metricId": "period-length-conversion-residual-max",
+      "unit": "days",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over periods of computed executions of |periodDays - (endExclusive - startDate in calendar days)| and, for each finite dso, dio and dpo, |ratio - (opening + closing balance) x D / (2 x denominator flow)| with D the recomputed calendar days and denominators creditSalesMinor, costOfSalesMinor and creditPurchasesMinor, plus |cashConversionCycle - (dso + dio - dpo)| when finite; exact rationals"
+    },
+    {
+      "id": "undefined-ratio-violation-count",
+      "metricId": "undefined-ratio-violation-count",
+      "unit": "ratios",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "dso, dio, dpo and cashConversionCycle entries of computed executions whose status is wrong: a component must be undefined (reason zero_denominator, null numerator and denominator) exactly when its input denominator flow is 0 and finite otherwise; cashConversionCycle must be undefined exactly when any component is not finite; covers february-zero-cost-of-sales and both zeroDenominatorFebruary points as well as every finite ratio"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "growth-shock-sensitivity",
+      "unit": "USD minor units",
+      "method": "horizon closing working capital (top-level closing receivables + inventory - payables) at creditSalesScalePpm 1100000 minus at 900000"
+    },
+    {
+      "metricId": "collection-delay-sensitivity",
+      "unit": "USD minor units",
+      "method": "max over periods of fundingGapLevelMinor with the 500 collection shift minus the same max for reference-q1-three-month-chain"
+    },
+    {
+      "metricId": "payment-delay-sensitivity",
+      "unit": "USD minor units",
+      "method": "max over periods of fundingGapLevelMinor with the 500 supplier-payment shift minus the same max for reference-q1-three-month-chain"
+    },
+    {
+      "metricId": "leap-february-dso-difference",
+      "unit": "days",
+      "method": "February dso under leapYearRebase (29 days) minus February dso of reference-q1-three-month-chain (28 days)"
+    },
+    {
+      "metricId": "undefined-ratio-count",
+      "unit": "ratios",
+      "method": "dso, dio, dpo and cashConversionCycle entries with status undefined over computed reference cases and grid points"
+    }
+  ]
+}

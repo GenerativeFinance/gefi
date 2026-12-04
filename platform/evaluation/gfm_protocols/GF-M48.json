@@ -1,0 +1,181 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M48",
+  "issue": 160,
+  "modelDefinitionId": "model-debt-schedule-engine",
+  "engine": "gefi_quant.debt",
+  "population": {
+    "study": "debt-2026-12-04",
+    "inputSha256": "1719bfd05066a1da02fd0a417916de1b66e3fca74fd2ab0a90e4323930f97e53",
+    "caseIds": [
+      "reference-two-facility-waterfall",
+      "no-cash-sweep",
+      "rate-reset-at-period-end",
+      "reserve-above-cash",
+      "opening-overdraft-arrears",
+      "maturity-inside-period",
+      "ambiguous-priority"
+    ],
+    "perturbationGrid": {
+      "dayCount": [
+        "ACT/365F",
+        "ACT/ACT_ISDA"
+      ],
+      "yearBoundaryPeriod": {
+        "startDate": "2025-12-17",
+        "endExclusive": "2026-01-17",
+        "dayCount": "ACT/ACT_ISDA"
+      },
+      "negativeReference": {
+        "revolverReferenceRatePpm": -20000,
+        "revolverReferenceFloorPpm": [
+          -1000000,
+          0
+        ]
+      },
+      "revolverDrawMinor": [
+        "60000",
+        "70000"
+      ],
+      "sweepPpm": [
+        250000,
+        1000000
+      ],
+      "secondPeriod": {
+        "startDate": "2026-02-01",
+        "endExclusive": "2026-03-01",
+        "operatingCashFlowMinor": "3000",
+        "actions": [
+          {
+            "facilityId": "revolver",
+            "drawMinor": "0",
+            "scheduledPrincipalMinor": "0",
+            "fixedFeeMinor": "0"
+          },
+          {
+            "facilityId": "senior",
+            "drawMinor": "0",
+            "scheduledPrincipalMinor": "5000",
+            "fixedFeeMinor": "0"
+          }
+        ]
+      },
+      "appliesTo": "reference-two-facility-waterfall only: dayCount replaces both facilities' dayCount (2 executions); yearBoundaryPeriod moves the single period to the declared dates with both facilities on ACT/ACT_ISDA (1 execution); negativeReference replaces the revolver ratePath with one quote of -20000 effective 2020-01-01 and sets its referenceFloorPpm to each value (2 executions); revolverDrawMinor replaces the revolver's period-1 drawMinor (capacity 60000; 2 executions); sweepPpm replaced (2 executions); secondPeriod appends the declared February period (1 execution); every other input unchanged"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of debt-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 25,
+      "description": "Every hand-derived check of the frozen debt reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "principal-roll-forward-residual-max",
+      "metricId": "principal-roll-forward-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over facility periods of computed executions (output without errorCode; reference cases and grid points) of |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor|, |openingPrincipalMinor - previous closingPrincipalMinor| (input openingPrincipalMinor in period 0), |principalBeforePaymentMinor - (openingPrincipalMinor + drawMinor)|, |unpaidInterestMinor - (interestDueMinor - interestPaidMinor)|, |unpaidFeesMinor - (feesDueMinor - feesPaidMinor)|, and per period |each remainingMaturityConcentrationMinor bucket - sum of closingPrincipalMinor of facilities with that maturityDate|; integers, never reading principalResidualMinor"
+    },
+    {
+      "id": "cash-roll-forward-residual-max",
+      "metricId": "cash-roll-forward-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over periods of computed executions of |openingCashMinor + input operatingCashFlowMinor + sum of drawMinor - sum over facilities of (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - closingCashMinor|, |openingCashMinor - previous closingCashMinor| (input openingCashMinor in period 0), |drawsMinor - sum of drawMinor|, |cashPaidMinor - sum of paid amounts| and |fundingShortfallMinor - (sum over facilities of unpaid fees, interest and mandatory principal due + max(0, reserveCashMinor - closingCashMinor))|; integers, never reading cashResidualMinor"
+    },
+    {
+      "id": "accrual-residual-max",
+      "metricId": "accrual-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over facility periods of computed executions of |accruedInterestMinor - half-even(sum over segments of P x (max(reference rate, referenceFloorPpm) + spreadPpm) / 1e6 x yf(segment))| and |accruedFeesMinor - (half-even(U x undrawnFeePpm / 1e6 x yf(period)) + input fixedFeeMinor)|, with P = openingPrincipalMinor + drawMinor, U = commitmentMinor - P (0 once maturityDate <= startDate), segments split at input ratePath effective dates strictly inside the period and the opening rate the last quote effective on or before startDate, yf from the facility dayCount (ACT/360 days/360, ACT/365F days/365, ACT/ACT_ISDA days in each calendar year over 365 or 366); plus |interestDueMinor - (previous unpaidInterestMinor + accruedInterestMinor)| and |feesDueMinor - (previous unpaidFeesMinor + accruedFeesMinor)| (input opening unpaid amounts in period 0); exact rationals"
+    },
+    {
+      "id": "commitment-limit-violation-count",
+      "metricId": "commitment-limit-violation-count",
+      "unit": "facility periods",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "facility periods of computed executions where principalBeforePaymentMinor > commitmentMinor, drawMinor != min(requested drawMinor, max(0, commitmentMinor - openingPrincipalMinor)) (capacity 0 once maturityDate <= startDate), deniedDrawMinor != requested drawMinor - drawMinor, closingPrincipalMinor < 0, or undrawnCapacityMinor != commitmentMinor - closingPrincipalMinor while maturityDate > endExclusive (0 otherwise)"
+    },
+    {
+      "id": "repayment-order-violation-count",
+      "metricId": "repayment-order-violation-count",
+      "unit": "facility periods",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "facility periods of computed executions whose paid amounts differ from the waterfall recomputed from inputs and due amounts: starting from A = openingCashMinor + operatingCashFlowMinor + sum of drawMinor and walking facilities by ascending priority, fees then interest then mandatory principal (the whole principal when maturityDate = endExclusive, else min(scheduledPrincipalMinor, principalBeforePaymentMinor)), each paid = min(due, max(0, remaining A)); then the sweep budget half-even(max(0, remaining A - reserveCashMinor) x sweepPpm / 1e6) is allocated by ascending priority to prepayAllowed facilities, each taking min(principal remaining after mandatory principal, remaining budget), and 0 to the others"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "effective-financing-cost-senior",
+      "unit": "ratio",
+      "method": "annualizedAccrualCost (exact numerator / denominator, annual) of the senior facility in reference-two-facility-waterfall"
+    },
+    {
+      "metricId": "maturity-concentration-max-share",
+      "unit": "ratio",
+      "method": "largest remainingMaturityConcentrationMinor bucket divided by the sum of buckets for reference-two-facility-waterfall"
+    },
+    {
+      "metricId": "sweep-allocation-total",
+      "unit": "USD minor units",
+      "method": "sum of sweepPrincipalPaidMinor over facilities for reference-two-facility-waterfall"
+    },
+    {
+      "metricId": "funding-shortfall-max",
+      "unit": "USD minor units",
+      "method": "largest period fundingShortfallMinor over computed reference cases and grid points"
+    },
+    {
+      "metricId": "capacity-exhaustion-denied-draw",
+      "unit": "USD minor units",
+      "method": "revolver deniedDrawMinor at revolverDrawMinor 70000"
+    },
+    {
+      "metricId": "day-count-interest-sensitivity",
+      "unit": "USD minor units",
+      "method": "senior accruedInterestMinor under ACT/365F minus under ACT/360 (reference-two-facility-waterfall)"
+    }
+  ]
+}
