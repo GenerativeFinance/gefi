@@ -25,8 +25,9 @@ HERE = Path(__file__).resolve().parent
 PROTOCOLS = HERE / 'gfm_protocols'
 QUANT = HERE.parent / 'services' / 'quant-engine'
 STUDIES = QUANT / 'tests' / 'reference_studies'
-if str(QUANT) not in sys.path:
-    sys.path.insert(0, str(QUANT))
+for _path in (QUANT, HERE):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 from gefi_quant.cash import NumericalError  # noqa: E402
 
@@ -55,8 +56,9 @@ def load_protocol(experiment):
     return json.loads(path.read_text()), sha256(path.read_bytes())
 
 
-def load_study(protocol):
-    population = protocol['population']
+def load_study(protocol, population=None):
+    """Load the registered frozen study (or an entry of population.additionalStudies), refusing any change."""
+    population = population or protocol['population']
     path = STUDIES / f"{population['study']}-inputs.json"
     if sha256(path.read_bytes()) != population['inputSha256']:
         raise RuntimeError(f"{protocol['experimentId']}: frozen study input changed after registration")
@@ -113,6 +115,11 @@ def check_agreement(spec, run):
                 ok = actual == check['expected']
             matched += bool(ok)
     return matched, total, observed
+
+
+def unavailable(id, unit):
+    """A registered metric that this population cannot measure (for example, no outcome labels)."""
+    return {'id': id, 'value': None, 'unit': unit, 'denominator': None, 'interval': None}
 
 
 def metric(id, value, unit, denominator=None):
@@ -372,6 +379,18 @@ def gf_m24(protocol, spec, run, observed):
 MEASURES = {'GF-M19': gf_m19, 'GF-M20': gf_m20, 'GF-M21': gf_m21, 'GF-M22': gf_m22, 'GF-M23': gf_m23, 'GF-M24': gf_m24}
 
 
+def experiments():
+    return sorted(path.stem for path in PROTOCOLS.glob('GF-M*.json'))
+
+
+def measure_for(experiment):
+    """Built-in measures, else evaluation/gfm_measures/gf_mNN.py exposing measure(protocol, spec, run, observed)."""
+    if experiment in MEASURES:
+        return MEASURES[experiment]
+    module = importlib.import_module('gfm_measures.' + experiment.lower().replace('-', '_'))
+    return module.measure
+
+
 def evaluate(criteria, metrics):
     """Mirror of packages/schemas/src/domain/evidence.ts evaluate() for point metrics."""
     outcomes = {}
@@ -393,7 +412,7 @@ def run_experiment(experiment):
     run = Runner(spec)
     matched, total, observed = check_agreement(spec, run)
     metrics = [metric('reference-check-agreement', matched, 'checks', total)]
-    metrics += MEASURES[experiment](protocol, spec, run, observed)
+    metrics += measure_for(experiment)(protocol, spec, run, observed)
     metrics.append(metric('reexecution-mismatch-count', run.reexecution_mismatches(), 'executions', len(run.calls)))
     registered = {c['metricId'] for c in protocol['criteria']} | {d['metricId'] for d in protocol['descriptiveMetrics']}
     if {m['id'] for m in metrics} != registered:
@@ -418,8 +437,8 @@ def main(argv):
         return 2
     output = Path(argv[0])
     output.mkdir(parents=True, exist_ok=True)
-    experiments = argv[1:] or sorted(MEASURES)
-    for experiment in experiments:
+    selected = argv[1:] or experiments()
+    for experiment in selected:
         report = run_experiment(experiment)
         (output / f'{experiment}.json').write_text(json.dumps(report, indent=2) + '\n')
         print(f"{experiment}: {report['status']} {report['criterionOutcomes']}")
