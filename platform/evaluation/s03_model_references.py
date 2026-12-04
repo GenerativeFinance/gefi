@@ -89,6 +89,34 @@ DIGESTS = {
         "b55dc831329ad93654732eff5d0d6530f76ce3c059e551d01e926214039a9af2",
         "b0d8acee3690f8a9e69aa6059cb5de265f035dbd78396a17779c1c2f760671dc",
     ),
+    "real-estate-2026-12-04": (
+        "be86cce4ff62f1ebbf89eb426c51cae108c728a706d3e55a1039a7d7dc201b87",
+        "8b5bfbfe2f91853f493cbc4b07bfa63f0c0d54e99a4ffbc814601c1b6acf8175",
+    ),
+    "lease-buy-2026-12-04": (
+        "a7e96916739e54250b6646bb81ea5756cec8bd6ce42960ecb8423acf2dbb4ad0",
+        "6efa5ad8a56843f370e3abbd46cdb36057eece650bc679be7cf8b6f3e53bed49",
+    ),
+    "debt-2026-12-04": (
+        "1719bfd05066a1da02fd0a417916de1b66e3fca74fd2ab0a90e4323930f97e53",
+        "f4f6fc14609f35dec60e1189c92a82ae184291b2f528fda3c6aa611ec80fb0bc",
+    ),
+    "working-capital-2026-12-04": (
+        "a6d5bca7f46374a440e290fd8d594851947e0bba76b8c48efa5739cd7bb7b06d",
+        "9cff26d8131f0f0f230c30384ea26c6fa5a9cb1f35c23f1f4a5a6c8ce903e2fb",
+    ),
+    "runway-2026-12-04": (
+        "198349abcfb173276c6f00b85cf9b1dd420bede4f645f80b9e1cd4b1555ef1b4",
+        "212c28d01fde8a447ea897455042f9579c542ed255aa1918a6563f556c6aa1be",
+    ),
+    "regulatory-change-2026-12-04": (
+        "6db864917b2c3a6942c21c5729f8fc0aa6df7de46b6226f34e2c597fca24238f",
+        "a738a3201db41a42899ac294de1f90f50577c410435e3f45526bcb18248c67cf",
+    ),
+    "esg-materiality-2026-12-04": (
+        "0d4a33e6529fa030cc115d0858775ab0c8e76928f748b328bf9fa980a9da9206",
+        "35db8622e68a8dedfb722412800594be29d88e2de36d9370f2c76a0d2d9051fc",
+    ),
 }
 
 

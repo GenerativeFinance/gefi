@@ -214,12 +214,13 @@ test("binds the GF-M85/86/87/88 model identities and GF-M91 root money units", (
   assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/);
 });
 
-test("binds the Session 03 GF-M25..M32 and GF-M77..M84 studies to model identity and money context", () => {
+test("binds the Session 03 GF-M17/18, M25..M32, M38, M46..M49 and M77..M84 studies to model identity and money context", () => {
   const report = envelope();
   const admitted = validateOwnerReferenceReport(report, source);
   const session03 = ["credit-memo-facts", "lp-report-facts", "scenario-comparison", "disclosure-facts", "ecl", "irrbb",
     "deposit-behavior", "basel-rwa", "spin-off", "carve-out", "recapitalization", "purchase-allocation",
-    "purchase-allocation-stepup", "growth-equity", "ipo", "startup", "financed-startup", "vc-valuation"].map(name => `${name}-2026-12-04`);
+    "purchase-allocation-stepup", "growth-equity", "ipo", "startup", "financed-startup", "vc-valuation",
+    "real-estate", "lease-buy", "debt", "working-capital", "runway", "regulatory-change", "esg-materiality"].map(name => `${name}-2026-12-04`);
   const counts = Object.fromEntries(admitted.filter(row => session03.includes(row.profile))
     .map(row => [row.profile, [row.observations.length, Object.values(row.metrics).reduce((sum, metric) => sum + metric.matched, 0)]]));
   assert.deepEqual(counts, {
@@ -229,6 +230,9 @@ test("binds the Session 03 GF-M25..M32 and GF-M77..M84 studies to model identity
     "carve-out-2026-12-04": [7, 22], "recapitalization-2026-12-04": [6, 23], "purchase-allocation-2026-12-04": [7, 24],
     "purchase-allocation-stepup-2026-12-04": [7, 23], "growth-equity-2026-12-04": [7, 25], "ipo-2026-12-04": [7, 22],
     "startup-2026-12-04": [6, 19], "financed-startup-2026-12-04": [6, 24], "vc-valuation-2026-12-04": [7, 24],
+    "real-estate-2026-12-04": [7, 25], "lease-buy-2026-12-04": [6, 21], "debt-2026-12-04": [7, 25],
+    "working-capital-2026-12-04": [6, 23], "runway-2026-12-04": [7, 24], "regulatory-change-2026-12-04": [8, 23],
+    "esg-materiality-2026-12-04": [8, 25],
   });
 
   for (const profileId of session03) {
@@ -247,6 +251,7 @@ test("binds the Session 03 GF-M25..M32 and GF-M77..M84 studies to model identity
 
   // Money context is bound wherever the producer's input carries it, including nested contexts.
   for (const [profileId, context] of [["ecl-2026-12-04", (c: Case) => c.input!], ["spin-off-2026-12-04", (c: Case) => c.input!],
+    ["debt-2026-12-04", (c: Case) => c.input!], ["working-capital-2026-12-04", (c: Case) => c.input!],
     ["lp-report-facts-2026-12-04", (c: Case) => c.input!.performance as Record<string, unknown>],
     ["carve-out-2026-12-04", (c: Case) => c.input!.separation as Record<string, unknown>],
     ["purchase-allocation-stepup-2026-12-04", (c: Case) => c.input!.allocation as Record<string, unknown>],
@@ -263,7 +268,8 @@ test("binds the Session 03 GF-M25..M32 and GF-M77..M84 studies to model identity
     assert.throws(() => validateOwnerReferenceReport(report, source), /numerical_unit_mismatch/, profileId);
     money.currency = currency;
   }
-  for (const profileId of ["credit-memo-facts-2026-12-04", "ecl-2026-12-04", "basel-rwa-2026-12-04"]) {
+  for (const profileId of ["credit-memo-facts-2026-12-04", "ecl-2026-12-04", "basel-rwa-2026-12-04", "regulatory-change-2026-12-04",
+    "esg-materiality-2026-12-04"]) {
     const blocked = report.profiles.find(row => row.profile === profileId)!.observations.find(row => row.id === "proof-required-blocked")!;
     blocked.observed!.computationStatus = "passed";
     assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/, profileId);
