@@ -1,0 +1,3785 @@
+{
+  "profile": "basel-rwa-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "da8356ec8df5e6d28b2785088b96a7cf5d5c8b83",
+  "sourceTreeSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "288b9ea7720b9c24f93b7a18d25642ae2f5a5c36bc70b9b5c802a000ea7ac655",
+  "moduleSha256": "86e27bdb07bc2ad3267942c0aa526e56ba482645ac938ac3dc9377efe1e6dc0e",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_basel_rwa.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 6,
+  "logSha256": "5ceeae4beba8df386e34b9a52eba49b5c1288e1e7bd5269ae27b088b7c9a8d3d",
+  "cases": [
+    {
+      "id": "reference-sa-crm-firb",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "rulePack": {
+          "id": "illustrative-sa-firb",
+          "version": "2026.1",
+          "jurisdiction": "illustrative",
+          "effectiveFrom": "2026-01-01",
+          "effectiveUntil": null,
+          "references": {
+            "saRiskWeights.sovereign": "BCBS CRE20 sovereign table (unreviewed illustrative citation)",
+            "saRiskWeights.corporate": "BCBS CRE20 corporate table (unreviewed illustrative citation)",
+            "saRiskWeights.retail_regulatory": "BCBS CRE20 regulatory retail (unreviewed illustrative citation)",
+            "ltvBands": "BCBS CRE20 residential real estate whole-loan LTV table (unreviewed illustrative citation)",
+            "defaultedRiskWeight": "BCBS CRE20 defaulted exposures (unreviewed illustrative citation)",
+            "ccf.commitment_other": "BCBS CRE20 off-balance-sheet CCF (unreviewed illustrative citation)",
+            "collateralHaircuts.cash": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "collateralHaircuts.main_index_equity": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "fxHaircut": "BCBS CRE22 currency mismatch haircut (unreviewed illustrative citation)",
+            "irbFoundationCorporate": "BCBS CRE31/CRE32 corporate risk-weight function and F-IRB parameters (unreviewed illustrative citation)",
+            "capitalMinimums.cet1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.tier1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.total": "BCBS RBC20 minimum (unreviewed illustrative citation)"
+          },
+          "saRiskWeights": {
+            "sovereign": {
+              "AAA_AA": "0",
+              "A": "0.2",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5",
+              "unrated": "1"
+            },
+            "bank": {
+              "AAA_AA": "0.2",
+              "A": "0.3",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5"
+            },
+            "corporate": {
+              "AAA_AA": "0.2",
+              "A": "0.5",
+              "BBB": "0.75",
+              "BB": "1",
+              "below_BB": "1.5",
+              "unrated": "1"
+            },
+            "retail_regulatory": {
+              "regulatory_retail": "0.75"
+            }
+          },
+          "ltvBands": [
+            {
+              "maxLtv": "0.5",
+              "riskWeight": "0.2"
+            },
+            {
+              "maxLtv": "0.6",
+              "riskWeight": "0.25"
+            },
+            {
+              "maxLtv": "0.8",
+              "riskWeight": "0.3"
+            },
+            {
+              "maxLtv": "0.9",
+              "riskWeight": "0.4"
+            },
+            {
+              "maxLtv": "1",
+              "riskWeight": "0.5"
+            },
+            {
+              "maxLtv": null,
+              "riskWeight": "0.7"
+            }
+          ],
+          "defaultedRiskWeight": "1.5",
+          "ccf": {
+            "commitment_unconditionally_cancellable": "0.1",
+            "commitment_other": "0.4",
+            "trade_letter_of_credit": "0.2",
+            "direct_credit_substitute": "1"
+          },
+          "collateralHaircuts": {
+            "cash": "0",
+            "sovereign_debt_aaa_aa_le1y": "0.005",
+            "main_index_equity": "0.2"
+          },
+          "fxHaircut": "0.08",
+          "irbFoundationCorporate": {
+            "lgdSeniorUnsecured": "0.45",
+            "maturityYears": "2.5",
+            "pdFloor": "0.0003",
+            "scalingFactor": "1"
+          },
+          "capitalMinimums": {
+            "cet1": "0.045",
+            "tier1": "0.06",
+            "total": "0.08"
+          }
+        },
+        "approvals": [
+          {
+            "approach": "irb_foundation",
+            "exposureClass": "corporate",
+            "approvalId": "supervisory-approval-illustrative"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "corp-a",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "A",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-unrated-guaranteed",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "unrated",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "500000",
+            "offBalance": [
+              {
+                "type": "commitment_other",
+                "amountMinor": "200000"
+              }
+            ],
+            "collateral": [],
+            "guarantee": {
+              "guarantorClass": "sovereign",
+              "guarantorGrade": "AAA_AA",
+              "coveredMinor": "300000"
+            },
+            "pd": null
+          },
+          {
+            "id": "mortgage-75",
+            "exposureClass": "residential_mortgage",
+            "approach": "sa",
+            "grade": null,
+            "ltv": "0.75",
+            "defaulted": false,
+            "onBalanceMinor": "800000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "retail-cash-secured",
+            "exposureClass": "retail_regulatory",
+            "approach": "sa",
+            "grade": "regulatory_retail",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "100000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "cash",
+                "valueMinor": "40000",
+                "currencyMismatch": false
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-bbb-equity-fx",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BBB",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "300000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "main_index_equity",
+                "valueMinor": "100000",
+                "currencyMismatch": true
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-defaulted",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BB",
+            "ltv": null,
+            "defaulted": true,
+            "onBalanceMinor": "50000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-irb",
+            "exposureClass": "corporate",
+            "approach": "irb_foundation",
+            "grade": null,
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": "0.01"
+          }
+        ],
+        "capital": {
+          "cet1GrossMinor": "300000",
+          "at1Minor": "50000",
+          "tier2Minor": "60000",
+          "deductions": [
+            {
+              "id": "goodwill",
+              "amountMinor": "20000"
+            }
+          ]
+        }
+      },
+      "reference": "Pack weights: corp A 50% -> 500000. corp unrated 100%: EAD 500000+0.4*200000=580000, AAA sovereign guarantor 0% covers 300000 -> 280000*100%=280000. Mortgage LTV 0.75 in (0.6,0.8] band 30% -> 240000. Retail 75%: cash Hc=0 -> (100000-40000)*0.75=45000. BBB 75%: equity Hc 0.2 + FX 0.08 -> 100000*0.72=72000, E*=228000 -> 171000. Defaulted 150% -> 75000. F-IRB PD 1%, LGD 45%, M 2.5, scaling 1: BCBS (2005) note weight 92.32%. Capital: CET1 300000-20000=280000; T1 330000; total 390000.",
+      "checks": [
+        {
+          "path": "exposures.0.rwaMinor",
+          "expected": "500000"
+        },
+        {
+          "path": "exposures.1.rwaMinor",
+          "expected": "280000"
+        },
+        {
+          "path": "exposures.2.rwaMinor",
+          "expected": "240000"
+        },
+        {
+          "path": "exposures.3.rwaMinor",
+          "expected": "45000"
+        },
+        {
+          "path": "exposures.4.rwaMinor",
+          "expected": "171000"
+        },
+        {
+          "path": "exposures.5.rwaMinor",
+          "expected": "75000"
+        },
+        {
+          "path": "capitalBridgeMinor.cet1",
+          "expected": "280000"
+        },
+        {
+          "path": "capitalBridgeMinor.total",
+          "expected": "390000"
+        },
+        {
+          "path": "exposures.6.riskWeightFloat",
+          "expected": 0.9232,
+          "absoluteTolerance": 5e-05
+        }
+      ],
+      "observed": {
+        "model": "GF-M84",
+        "modelVersion": "basel-rwa-1.0.0",
+        "configurationSha256": "c6804af658492d6ff8ea0cf6889a4f034cecdb1c820bd722eed605928355b360",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "rulePack": {
+          "id": "illustrative-sa-firb",
+          "version": "2026.1",
+          "jurisdiction": "illustrative",
+          "sha256": "20d7d37efc2efeec9ddcdd37d834e6244cb2de3587a859f035c71cf92b717f42",
+          "effectiveFrom": "2026-01-01",
+          "effectiveUntil": null
+        },
+        "exposures": [
+          {
+            "id": "corp-a",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "1000000",
+            "exposureAfterCollateral": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "500000",
+              "denominator": "1"
+            },
+            "rwaMinor": "500000"
+          },
+          {
+            "id": "corp-unrated-guaranteed",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "580000",
+            "exposureAfterCollateral": {
+              "numerator": "580000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "300000",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "guarantorRiskWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rwaExact": {
+              "numerator": "280000",
+              "denominator": "1"
+            },
+            "rwaMinor": "280000"
+          },
+          {
+            "id": "mortgage-75",
+            "exposureClass": "residential_mortgage",
+            "approach": "sa",
+            "eadMinor": "800000",
+            "exposureAfterCollateral": {
+              "numerator": "800000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "240000",
+              "denominator": "1"
+            },
+            "rwaMinor": "240000"
+          },
+          {
+            "id": "retail-cash-secured",
+            "exposureClass": "retail_regulatory",
+            "approach": "sa",
+            "eadMinor": "100000",
+            "exposureAfterCollateral": {
+              "numerator": "60000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "45000",
+              "denominator": "1"
+            },
+            "rwaMinor": "45000"
+          },
+          {
+            "id": "corp-bbb-equity-fx",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "300000",
+            "exposureAfterCollateral": {
+              "numerator": "228000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "171000",
+              "denominator": "1"
+            },
+            "rwaMinor": "171000"
+          },
+          {
+            "id": "corp-defaulted",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "50000",
+            "exposureAfterCollateral": {
+              "numerator": "50000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "2"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "75000",
+              "denominator": "1"
+            },
+            "rwaMinor": "75000"
+          },
+          {
+            "id": "corp-irb",
+            "exposureClass": "corporate",
+            "approach": "irb_foundation",
+            "eadMinor": "1000000",
+            "pdUsed": {
+              "numerator": "1",
+              "denominator": "100"
+            },
+            "riskWeightFloat": 0.9231680139205148,
+            "rwaMinor": "923168",
+            "arithmetic": "float_normal_cdf"
+          }
+        ],
+        "rwaByClassMinor": {
+          "corporate": "1949168",
+          "residential_mortgage": "240000",
+          "retail_regulatory": "45000"
+        },
+        "totalRwaMinor": "2234168",
+        "allocationResidualMinor": "0",
+        "unresolvedClassifications": [],
+        "dataExceptions": [],
+        "capitalBridgeMinor": {
+          "cet1Gross": "300000",
+          "deductions": [
+            {
+              "id": "goodwill",
+              "amountMinor": "20000"
+            }
+          ],
+          "cet1": "280000",
+          "at1": "50000",
+          "tier1": "330000",
+          "tier2": "60000",
+          "total": "390000"
+        },
+        "capitalRatios": {
+          "cet1": {
+            "status": "computed",
+            "numeratorMinor": "280000",
+            "denominatorRwaMinor": "2234168",
+            "ratio": {
+              "numerator": "35000",
+              "denominator": "279271"
+            },
+            "minimum": {
+              "numerator": "9",
+              "denominator": "200"
+            },
+            "meetsMinimum": true
+          },
+          "tier1": {
+            "status": "computed",
+            "numeratorMinor": "330000",
+            "denominatorRwaMinor": "2234168",
+            "ratio": {
+              "numerator": "41250",
+              "denominator": "279271"
+            },
+            "minimum": {
+              "numerator": "3",
+              "denominator": "50"
+            },
+            "meetsMinimum": true
+          },
+          "total": {
+            "status": "computed",
+            "numeratorMinor": "390000",
+            "denominatorRwaMinor": "2234168",
+            "ratio": {
+              "numerator": "48750",
+              "denominator": "279271"
+            },
+            "minimum": {
+              "numerator": "2",
+              "denominator": "25"
+            },
+            "meetsMinimum": true
+          }
+        },
+        "sourceReferences": {
+          "rulesUsed": [
+            "capitalMinimums.cet1",
+            "capitalMinimums.tier1",
+            "capitalMinimums.total",
+            "ccf.commitment_other",
+            "collateralHaircuts.cash",
+            "collateralHaircuts.main_index_equity",
+            "defaultedRiskWeight",
+            "fxHaircut",
+            "irbFoundationCorporate",
+            "ltvBands",
+            "saRiskWeights.corporate",
+            "saRiskWeights.retail_regulatory",
+            "saRiskWeights.sovereign"
+          ],
+          "missing": [],
+          "completeness": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "citations": {
+            "capitalMinimums.cet1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.tier1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.total": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "ccf.commitment_other": "BCBS CRE20 off-balance-sheet CCF (unreviewed illustrative citation)",
+            "collateralHaircuts.cash": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "collateralHaircuts.main_index_equity": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "defaultedRiskWeight": "BCBS CRE20 defaulted exposures (unreviewed illustrative citation)",
+            "fxHaircut": "BCBS CRE22 currency mismatch haircut (unreviewed illustrative citation)",
+            "irbFoundationCorporate": "BCBS CRE31/CRE32 corporate risk-weight function and F-IRB parameters (unreviewed illustrative citation)",
+            "ltvBands": "BCBS CRE20 residential real estate whole-loan LTV table (unreviewed illustrative citation)",
+            "saRiskWeights.corporate": "BCBS CRE20 corporate table (unreviewed illustrative citation)",
+            "saRiskWeights.retail_regulatory": "BCBS CRE20 regulatory retail (unreviewed illustrative citation)",
+            "saRiskWeights.sovereign": "BCBS CRE20 sovereign table (unreviewed illustrative citation)"
+          }
+        },
+        "approachAuthorisations": [
+          "irb_foundation:corporate"
+        ],
+        "regulatoryStatus": "rule_pack_supplied_not_reviewed",
+        "comparativeScenarios": "analytical_only"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "irb-pd-ten-basis-points",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "rulePack": {
+          "id": "illustrative-sa-firb",
+          "version": "2026.1",
+          "jurisdiction": "illustrative",
+          "effectiveFrom": "2026-01-01",
+          "effectiveUntil": null,
+          "references": {
+            "saRiskWeights.sovereign": "BCBS CRE20 sovereign table (unreviewed illustrative citation)",
+            "saRiskWeights.corporate": "BCBS CRE20 corporate table (unreviewed illustrative citation)",
+            "saRiskWeights.retail_regulatory": "BCBS CRE20 regulatory retail (unreviewed illustrative citation)",
+            "ltvBands": "BCBS CRE20 residential real estate whole-loan LTV table (unreviewed illustrative citation)",
+            "defaultedRiskWeight": "BCBS CRE20 defaulted exposures (unreviewed illustrative citation)",
+            "ccf.commitment_other": "BCBS CRE20 off-balance-sheet CCF (unreviewed illustrative citation)",
+            "collateralHaircuts.cash": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "collateralHaircuts.main_index_equity": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "fxHaircut": "BCBS CRE22 currency mismatch haircut (unreviewed illustrative citation)",
+            "irbFoundationCorporate": "BCBS CRE31/CRE32 corporate risk-weight function and F-IRB parameters (unreviewed illustrative citation)",
+            "capitalMinimums.cet1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.tier1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.total": "BCBS RBC20 minimum (unreviewed illustrative citation)"
+          },
+          "saRiskWeights": {
+            "sovereign": {
+              "AAA_AA": "0",
+              "A": "0.2",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5",
+              "unrated": "1"
+            },
+            "bank": {
+              "AAA_AA": "0.2",
+              "A": "0.3",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5"
+            },
+            "corporate": {
+              "AAA_AA": "0.2",
+              "A": "0.5",
+              "BBB": "0.75",
+              "BB": "1",
+              "below_BB": "1.5",
+              "unrated": "1"
+            },
+            "retail_regulatory": {
+              "regulatory_retail": "0.75"
+            }
+          },
+          "ltvBands": [
+            {
+              "maxLtv": "0.5",
+              "riskWeight": "0.2"
+            },
+            {
+              "maxLtv": "0.6",
+              "riskWeight": "0.25"
+            },
+            {
+              "maxLtv": "0.8",
+              "riskWeight": "0.3"
+            },
+            {
+              "maxLtv": "0.9",
+              "riskWeight": "0.4"
+            },
+            {
+              "maxLtv": "1",
+              "riskWeight": "0.5"
+            },
+            {
+              "maxLtv": null,
+              "riskWeight": "0.7"
+            }
+          ],
+          "defaultedRiskWeight": "1.5",
+          "ccf": {
+            "commitment_unconditionally_cancellable": "0.1",
+            "commitment_other": "0.4",
+            "trade_letter_of_credit": "0.2",
+            "direct_credit_substitute": "1"
+          },
+          "collateralHaircuts": {
+            "cash": "0",
+            "sovereign_debt_aaa_aa_le1y": "0.005",
+            "main_index_equity": "0.2"
+          },
+          "fxHaircut": "0.08",
+          "irbFoundationCorporate": {
+            "lgdSeniorUnsecured": "0.45",
+            "maturityYears": "2.5",
+            "pdFloor": "0.0003",
+            "scalingFactor": "1"
+          },
+          "capitalMinimums": {
+            "cet1": "0.045",
+            "tier1": "0.06",
+            "total": "0.08"
+          }
+        },
+        "approvals": [
+          {
+            "approach": "irb_foundation",
+            "exposureClass": "corporate",
+            "approvalId": "supervisory-approval-illustrative"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "corp-a",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "A",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-unrated-guaranteed",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "unrated",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "500000",
+            "offBalance": [
+              {
+                "type": "commitment_other",
+                "amountMinor": "200000"
+              }
+            ],
+            "collateral": [],
+            "guarantee": {
+              "guarantorClass": "sovereign",
+              "guarantorGrade": "AAA_AA",
+              "coveredMinor": "300000"
+            },
+            "pd": null
+          },
+          {
+            "id": "mortgage-75",
+            "exposureClass": "residential_mortgage",
+            "approach": "sa",
+            "grade": null,
+            "ltv": "0.75",
+            "defaulted": false,
+            "onBalanceMinor": "800000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "retail-cash-secured",
+            "exposureClass": "retail_regulatory",
+            "approach": "sa",
+            "grade": "regulatory_retail",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "100000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "cash",
+                "valueMinor": "40000",
+                "currencyMismatch": false
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-bbb-equity-fx",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BBB",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "300000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "main_index_equity",
+                "valueMinor": "100000",
+                "currencyMismatch": true
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-defaulted",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BB",
+            "ltv": null,
+            "defaulted": true,
+            "onBalanceMinor": "50000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-irb",
+            "exposureClass": "corporate",
+            "approach": "irb_foundation",
+            "grade": null,
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": "0.001"
+          }
+        ],
+        "capital": {
+          "cet1GrossMinor": "300000",
+          "at1Minor": "50000",
+          "tier2Minor": "60000",
+          "deductions": [
+            {
+              "id": "goodwill",
+              "amountMinor": "20000"
+            }
+          ]
+        }
+      },
+      "reference": "PD 0.1% (above the 0.03% floor), LGD 45%, M 2.5: BCBS (2005) note corporate weight 29.65%.",
+      "checks": [
+        {
+          "path": "exposures.6.riskWeightFloat",
+          "expected": 0.2965,
+          "absoluteTolerance": 5e-05
+        }
+      ],
+      "observed": {
+        "model": "GF-M84",
+        "modelVersion": "basel-rwa-1.0.0",
+        "configurationSha256": "cb8140f729e0e16a8873f34bf31520ccc6b8b8157b7d30889b9c89906913141e",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "rulePack": {
+          "id": "illustrative-sa-firb",
+          "version": "2026.1",
+          "jurisdiction": "illustrative",
+          "sha256": "20d7d37efc2efeec9ddcdd37d834e6244cb2de3587a859f035c71cf92b717f42",
+          "effectiveFrom": "2026-01-01",
+          "effectiveUntil": null
+        },
+        "exposures": [
+          {
+            "id": "corp-a",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "1000000",
+            "exposureAfterCollateral": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "500000",
+              "denominator": "1"
+            },
+            "rwaMinor": "500000"
+          },
+          {
+            "id": "corp-unrated-guaranteed",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "580000",
+            "exposureAfterCollateral": {
+              "numerator": "580000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "300000",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "guarantorRiskWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rwaExact": {
+              "numerator": "280000",
+              "denominator": "1"
+            },
+            "rwaMinor": "280000"
+          },
+          {
+            "id": "mortgage-75",
+            "exposureClass": "residential_mortgage",
+            "approach": "sa",
+            "eadMinor": "800000",
+            "exposureAfterCollateral": {
+              "numerator": "800000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "240000",
+              "denominator": "1"
+            },
+            "rwaMinor": "240000"
+          },
+          {
+            "id": "retail-cash-secured",
+            "exposureClass": "retail_regulatory",
+            "approach": "sa",
+            "eadMinor": "100000",
+            "exposureAfterCollateral": {
+              "numerator": "60000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "45000",
+              "denominator": "1"
+            },
+            "rwaMinor": "45000"
+          },
+          {
+            "id": "corp-bbb-equity-fx",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "300000",
+            "exposureAfterCollateral": {
+              "numerator": "228000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "171000",
+              "denominator": "1"
+            },
+            "rwaMinor": "171000"
+          },
+          {
+            "id": "corp-defaulted",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "50000",
+            "exposureAfterCollateral": {
+              "numerator": "50000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "2"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "75000",
+              "denominator": "1"
+            },
+            "rwaMinor": "75000"
+          },
+          {
+            "id": "corp-irb",
+            "exposureClass": "corporate",
+            "approach": "irb_foundation",
+            "eadMinor": "1000000",
+            "pdUsed": {
+              "numerator": "1",
+              "denominator": "1000"
+            },
+            "riskWeightFloat": 0.2965399333900053,
+            "rwaMinor": "296540",
+            "arithmetic": "float_normal_cdf"
+          }
+        ],
+        "rwaByClassMinor": {
+          "corporate": "1322540",
+          "residential_mortgage": "240000",
+          "retail_regulatory": "45000"
+        },
+        "totalRwaMinor": "1607540",
+        "allocationResidualMinor": "0",
+        "unresolvedClassifications": [],
+        "dataExceptions": [],
+        "capitalBridgeMinor": {
+          "cet1Gross": "300000",
+          "deductions": [
+            {
+              "id": "goodwill",
+              "amountMinor": "20000"
+            }
+          ],
+          "cet1": "280000",
+          "at1": "50000",
+          "tier1": "330000",
+          "tier2": "60000",
+          "total": "390000"
+        },
+        "capitalRatios": {
+          "cet1": {
+            "status": "computed",
+            "numeratorMinor": "280000",
+            "denominatorRwaMinor": "1607540",
+            "ratio": {
+              "numerator": "14000",
+              "denominator": "80377"
+            },
+            "minimum": {
+              "numerator": "9",
+              "denominator": "200"
+            },
+            "meetsMinimum": true
+          },
+          "tier1": {
+            "status": "computed",
+            "numeratorMinor": "330000",
+            "denominatorRwaMinor": "1607540",
+            "ratio": {
+              "numerator": "1500",
+              "denominator": "7307"
+            },
+            "minimum": {
+              "numerator": "3",
+              "denominator": "50"
+            },
+            "meetsMinimum": true
+          },
+          "total": {
+            "status": "computed",
+            "numeratorMinor": "390000",
+            "denominatorRwaMinor": "1607540",
+            "ratio": {
+              "numerator": "19500",
+              "denominator": "80377"
+            },
+            "minimum": {
+              "numerator": "2",
+              "denominator": "25"
+            },
+            "meetsMinimum": true
+          }
+        },
+        "sourceReferences": {
+          "rulesUsed": [
+            "capitalMinimums.cet1",
+            "capitalMinimums.tier1",
+            "capitalMinimums.total",
+            "ccf.commitment_other",
+            "collateralHaircuts.cash",
+            "collateralHaircuts.main_index_equity",
+            "defaultedRiskWeight",
+            "fxHaircut",
+            "irbFoundationCorporate",
+            "ltvBands",
+            "saRiskWeights.corporate",
+            "saRiskWeights.retail_regulatory",
+            "saRiskWeights.sovereign"
+          ],
+          "missing": [],
+          "completeness": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "citations": {
+            "capitalMinimums.cet1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.tier1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.total": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "ccf.commitment_other": "BCBS CRE20 off-balance-sheet CCF (unreviewed illustrative citation)",
+            "collateralHaircuts.cash": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "collateralHaircuts.main_index_equity": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "defaultedRiskWeight": "BCBS CRE20 defaulted exposures (unreviewed illustrative citation)",
+            "fxHaircut": "BCBS CRE22 currency mismatch haircut (unreviewed illustrative citation)",
+            "irbFoundationCorporate": "BCBS CRE31/CRE32 corporate risk-weight function and F-IRB parameters (unreviewed illustrative citation)",
+            "ltvBands": "BCBS CRE20 residential real estate whole-loan LTV table (unreviewed illustrative citation)",
+            "saRiskWeights.corporate": "BCBS CRE20 corporate table (unreviewed illustrative citation)",
+            "saRiskWeights.retail_regulatory": "BCBS CRE20 regulatory retail (unreviewed illustrative citation)",
+            "saRiskWeights.sovereign": "BCBS CRE20 sovereign table (unreviewed illustrative citation)"
+          }
+        },
+        "approachAuthorisations": [
+          "irb_foundation:corporate"
+        ],
+        "regulatoryStatus": "rule_pack_supplied_not_reviewed",
+        "comparativeScenarios": "analytical_only"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "sa-only-capital-ratios",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "rulePack": {
+          "id": "illustrative-sa-firb",
+          "version": "2026.1",
+          "jurisdiction": "illustrative",
+          "effectiveFrom": "2026-01-01",
+          "effectiveUntil": null,
+          "references": {
+            "saRiskWeights.sovereign": "BCBS CRE20 sovereign table (unreviewed illustrative citation)",
+            "saRiskWeights.corporate": "BCBS CRE20 corporate table (unreviewed illustrative citation)",
+            "saRiskWeights.retail_regulatory": "BCBS CRE20 regulatory retail (unreviewed illustrative citation)",
+            "ltvBands": "BCBS CRE20 residential real estate whole-loan LTV table (unreviewed illustrative citation)",
+            "defaultedRiskWeight": "BCBS CRE20 defaulted exposures (unreviewed illustrative citation)",
+            "ccf.commitment_other": "BCBS CRE20 off-balance-sheet CCF (unreviewed illustrative citation)",
+            "collateralHaircuts.cash": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "collateralHaircuts.main_index_equity": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "fxHaircut": "BCBS CRE22 currency mismatch haircut (unreviewed illustrative citation)",
+            "irbFoundationCorporate": "BCBS CRE31/CRE32 corporate risk-weight function and F-IRB parameters (unreviewed illustrative citation)",
+            "capitalMinimums.cet1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.tier1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.total": "BCBS RBC20 minimum (unreviewed illustrative citation)"
+          },
+          "saRiskWeights": {
+            "sovereign": {
+              "AAA_AA": "0",
+              "A": "0.2",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5",
+              "unrated": "1"
+            },
+            "bank": {
+              "AAA_AA": "0.2",
+              "A": "0.3",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5"
+            },
+            "corporate": {
+              "AAA_AA": "0.2",
+              "A": "0.5",
+              "BBB": "0.75",
+              "BB": "1",
+              "below_BB": "1.5",
+              "unrated": "1"
+            },
+            "retail_regulatory": {
+              "regulatory_retail": "0.75"
+            }
+          },
+          "ltvBands": [
+            {
+              "maxLtv": "0.5",
+              "riskWeight": "0.2"
+            },
+            {
+              "maxLtv": "0.6",
+              "riskWeight": "0.25"
+            },
+            {
+              "maxLtv": "0.8",
+              "riskWeight": "0.3"
+            },
+            {
+              "maxLtv": "0.9",
+              "riskWeight": "0.4"
+            },
+            {
+              "maxLtv": "1",
+              "riskWeight": "0.5"
+            },
+            {
+              "maxLtv": null,
+              "riskWeight": "0.7"
+            }
+          ],
+          "defaultedRiskWeight": "1.5",
+          "ccf": {
+            "commitment_unconditionally_cancellable": "0.1",
+            "commitment_other": "0.4",
+            "trade_letter_of_credit": "0.2",
+            "direct_credit_substitute": "1"
+          },
+          "collateralHaircuts": {
+            "cash": "0",
+            "sovereign_debt_aaa_aa_le1y": "0.005",
+            "main_index_equity": "0.2"
+          },
+          "fxHaircut": "0.08",
+          "irbFoundationCorporate": {
+            "lgdSeniorUnsecured": "0.45",
+            "maturityYears": "2.5",
+            "pdFloor": "0.0003",
+            "scalingFactor": "1"
+          },
+          "capitalMinimums": {
+            "cet1": "0.045",
+            "tier1": "0.06",
+            "total": "0.08"
+          }
+        },
+        "approvals": [
+          {
+            "approach": "irb_foundation",
+            "exposureClass": "corporate",
+            "approvalId": "supervisory-approval-illustrative"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "corp-a",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "A",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-unrated-guaranteed",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "unrated",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "500000",
+            "offBalance": [
+              {
+                "type": "commitment_other",
+                "amountMinor": "200000"
+              }
+            ],
+            "collateral": [],
+            "guarantee": {
+              "guarantorClass": "sovereign",
+              "guarantorGrade": "AAA_AA",
+              "coveredMinor": "300000"
+            },
+            "pd": null
+          },
+          {
+            "id": "mortgage-75",
+            "exposureClass": "residential_mortgage",
+            "approach": "sa",
+            "grade": null,
+            "ltv": "0.75",
+            "defaulted": false,
+            "onBalanceMinor": "800000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "retail-cash-secured",
+            "exposureClass": "retail_regulatory",
+            "approach": "sa",
+            "grade": "regulatory_retail",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "100000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "cash",
+                "valueMinor": "40000",
+                "currencyMismatch": false
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-bbb-equity-fx",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BBB",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "300000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "main_index_equity",
+                "valueMinor": "100000",
+                "currencyMismatch": true
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-defaulted",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BB",
+            "ltv": null,
+            "defaulted": true,
+            "onBalanceMinor": "50000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          }
+        ],
+        "capital": {
+          "cet1GrossMinor": "300000",
+          "at1Minor": "50000",
+          "tier2Minor": "60000",
+          "deductions": [
+            {
+              "id": "goodwill",
+              "amountMinor": "20000"
+            }
+          ]
+        }
+      },
+      "reference": "Without the IRB loan RWA = 500000+280000+240000+45000+171000+75000 = 1311000; CET1 ratio 280000/1311000 = 280/1311 = 21.4% >= 4.5%.",
+      "checks": [
+        {
+          "path": "totalRwaMinor",
+          "expected": "1311000"
+        },
+        {
+          "path": "capitalRatios.cet1.ratio",
+          "expected": {
+            "numerator": "280",
+            "denominator": "1311"
+          }
+        },
+        {
+          "path": "capitalRatios.cet1.meetsMinimum",
+          "expected": true
+        }
+      ],
+      "observed": {
+        "model": "GF-M84",
+        "modelVersion": "basel-rwa-1.0.0",
+        "configurationSha256": "374eba051dd9308954a8c3531b8f7102c967e56445f6cbbf42b8664fae5ec211",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "rulePack": {
+          "id": "illustrative-sa-firb",
+          "version": "2026.1",
+          "jurisdiction": "illustrative",
+          "sha256": "20d7d37efc2efeec9ddcdd37d834e6244cb2de3587a859f035c71cf92b717f42",
+          "effectiveFrom": "2026-01-01",
+          "effectiveUntil": null
+        },
+        "exposures": [
+          {
+            "id": "corp-a",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "1000000",
+            "exposureAfterCollateral": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "500000",
+              "denominator": "1"
+            },
+            "rwaMinor": "500000"
+          },
+          {
+            "id": "corp-unrated-guaranteed",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "580000",
+            "exposureAfterCollateral": {
+              "numerator": "580000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "300000",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "guarantorRiskWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rwaExact": {
+              "numerator": "280000",
+              "denominator": "1"
+            },
+            "rwaMinor": "280000"
+          },
+          {
+            "id": "mortgage-75",
+            "exposureClass": "residential_mortgage",
+            "approach": "sa",
+            "eadMinor": "800000",
+            "exposureAfterCollateral": {
+              "numerator": "800000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "240000",
+              "denominator": "1"
+            },
+            "rwaMinor": "240000"
+          },
+          {
+            "id": "retail-cash-secured",
+            "exposureClass": "retail_regulatory",
+            "approach": "sa",
+            "eadMinor": "100000",
+            "exposureAfterCollateral": {
+              "numerator": "60000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "45000",
+              "denominator": "1"
+            },
+            "rwaMinor": "45000"
+          },
+          {
+            "id": "corp-bbb-equity-fx",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "300000",
+            "exposureAfterCollateral": {
+              "numerator": "228000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "171000",
+              "denominator": "1"
+            },
+            "rwaMinor": "171000"
+          },
+          {
+            "id": "corp-defaulted",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "50000",
+            "exposureAfterCollateral": {
+              "numerator": "50000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "2"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "75000",
+              "denominator": "1"
+            },
+            "rwaMinor": "75000"
+          }
+        ],
+        "rwaByClassMinor": {
+          "corporate": "1026000",
+          "residential_mortgage": "240000",
+          "retail_regulatory": "45000"
+        },
+        "totalRwaMinor": "1311000",
+        "allocationResidualMinor": "0",
+        "unresolvedClassifications": [],
+        "dataExceptions": [],
+        "capitalBridgeMinor": {
+          "cet1Gross": "300000",
+          "deductions": [
+            {
+              "id": "goodwill",
+              "amountMinor": "20000"
+            }
+          ],
+          "cet1": "280000",
+          "at1": "50000",
+          "tier1": "330000",
+          "tier2": "60000",
+          "total": "390000"
+        },
+        "capitalRatios": {
+          "cet1": {
+            "status": "computed",
+            "numeratorMinor": "280000",
+            "denominatorRwaMinor": "1311000",
+            "ratio": {
+              "numerator": "280",
+              "denominator": "1311"
+            },
+            "minimum": {
+              "numerator": "9",
+              "denominator": "200"
+            },
+            "meetsMinimum": true
+          },
+          "tier1": {
+            "status": "computed",
+            "numeratorMinor": "330000",
+            "denominatorRwaMinor": "1311000",
+            "ratio": {
+              "numerator": "110",
+              "denominator": "437"
+            },
+            "minimum": {
+              "numerator": "3",
+              "denominator": "50"
+            },
+            "meetsMinimum": true
+          },
+          "total": {
+            "status": "computed",
+            "numeratorMinor": "390000",
+            "denominatorRwaMinor": "1311000",
+            "ratio": {
+              "numerator": "130",
+              "denominator": "437"
+            },
+            "minimum": {
+              "numerator": "2",
+              "denominator": "25"
+            },
+            "meetsMinimum": true
+          }
+        },
+        "sourceReferences": {
+          "rulesUsed": [
+            "capitalMinimums.cet1",
+            "capitalMinimums.tier1",
+            "capitalMinimums.total",
+            "ccf.commitment_other",
+            "collateralHaircuts.cash",
+            "collateralHaircuts.main_index_equity",
+            "defaultedRiskWeight",
+            "fxHaircut",
+            "ltvBands",
+            "saRiskWeights.corporate",
+            "saRiskWeights.retail_regulatory",
+            "saRiskWeights.sovereign"
+          ],
+          "missing": [],
+          "completeness": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "citations": {
+            "capitalMinimums.cet1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.tier1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.total": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "ccf.commitment_other": "BCBS CRE20 off-balance-sheet CCF (unreviewed illustrative citation)",
+            "collateralHaircuts.cash": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "collateralHaircuts.main_index_equity": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "defaultedRiskWeight": "BCBS CRE20 defaulted exposures (unreviewed illustrative citation)",
+            "fxHaircut": "BCBS CRE22 currency mismatch haircut (unreviewed illustrative citation)",
+            "ltvBands": "BCBS CRE20 residential real estate whole-loan LTV table (unreviewed illustrative citation)",
+            "saRiskWeights.corporate": "BCBS CRE20 corporate table (unreviewed illustrative citation)",
+            "saRiskWeights.retail_regulatory": "BCBS CRE20 regulatory retail (unreviewed illustrative citation)",
+            "saRiskWeights.sovereign": "BCBS CRE20 sovereign table (unreviewed illustrative citation)"
+          }
+        },
+        "approachAuthorisations": [
+          "irb_foundation:corporate"
+        ],
+        "regulatoryStatus": "rule_pack_supplied_not_reviewed",
+        "comparativeScenarios": "analytical_only"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "guarantee-not-beneficial",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "rulePack": {
+          "id": "illustrative-sa-firb",
+          "version": "2026.1",
+          "jurisdiction": "illustrative",
+          "effectiveFrom": "2026-01-01",
+          "effectiveUntil": null,
+          "references": {
+            "saRiskWeights.sovereign": "BCBS CRE20 sovereign table (unreviewed illustrative citation)",
+            "saRiskWeights.corporate": "BCBS CRE20 corporate table (unreviewed illustrative citation)",
+            "saRiskWeights.retail_regulatory": "BCBS CRE20 regulatory retail (unreviewed illustrative citation)",
+            "ltvBands": "BCBS CRE20 residential real estate whole-loan LTV table (unreviewed illustrative citation)",
+            "defaultedRiskWeight": "BCBS CRE20 defaulted exposures (unreviewed illustrative citation)",
+            "ccf.commitment_other": "BCBS CRE20 off-balance-sheet CCF (unreviewed illustrative citation)",
+            "collateralHaircuts.cash": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "collateralHaircuts.main_index_equity": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "fxHaircut": "BCBS CRE22 currency mismatch haircut (unreviewed illustrative citation)",
+            "irbFoundationCorporate": "BCBS CRE31/CRE32 corporate risk-weight function and F-IRB parameters (unreviewed illustrative citation)",
+            "capitalMinimums.cet1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.tier1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.total": "BCBS RBC20 minimum (unreviewed illustrative citation)"
+          },
+          "saRiskWeights": {
+            "sovereign": {
+              "AAA_AA": "0",
+              "A": "0.2",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5",
+              "unrated": "1"
+            },
+            "bank": {
+              "AAA_AA": "0.2",
+              "A": "0.3",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5"
+            },
+            "corporate": {
+              "AAA_AA": "0.2",
+              "A": "0.5",
+              "BBB": "0.75",
+              "BB": "1",
+              "below_BB": "1.5",
+              "unrated": "1"
+            },
+            "retail_regulatory": {
+              "regulatory_retail": "0.75"
+            }
+          },
+          "ltvBands": [
+            {
+              "maxLtv": "0.5",
+              "riskWeight": "0.2"
+            },
+            {
+              "maxLtv": "0.6",
+              "riskWeight": "0.25"
+            },
+            {
+              "maxLtv": "0.8",
+              "riskWeight": "0.3"
+            },
+            {
+              "maxLtv": "0.9",
+              "riskWeight": "0.4"
+            },
+            {
+              "maxLtv": "1",
+              "riskWeight": "0.5"
+            },
+            {
+              "maxLtv": null,
+              "riskWeight": "0.7"
+            }
+          ],
+          "defaultedRiskWeight": "1.5",
+          "ccf": {
+            "commitment_unconditionally_cancellable": "0.1",
+            "commitment_other": "0.4",
+            "trade_letter_of_credit": "0.2",
+            "direct_credit_substitute": "1"
+          },
+          "collateralHaircuts": {
+            "cash": "0",
+            "sovereign_debt_aaa_aa_le1y": "0.005",
+            "main_index_equity": "0.2"
+          },
+          "fxHaircut": "0.08",
+          "irbFoundationCorporate": {
+            "lgdSeniorUnsecured": "0.45",
+            "maturityYears": "2.5",
+            "pdFloor": "0.0003",
+            "scalingFactor": "1"
+          },
+          "capitalMinimums": {
+            "cet1": "0.045",
+            "tier1": "0.06",
+            "total": "0.08"
+          }
+        },
+        "approvals": [
+          {
+            "approach": "irb_foundation",
+            "exposureClass": "corporate",
+            "approvalId": "supervisory-approval-illustrative"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "corp-a",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "A",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-unrated-guaranteed",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "unrated",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "500000",
+            "offBalance": [
+              {
+                "type": "commitment_other",
+                "amountMinor": "200000"
+              }
+            ],
+            "collateral": [],
+            "guarantee": {
+              "guarantorClass": "corporate",
+              "guarantorGrade": "below_BB",
+              "coveredMinor": "300000"
+            },
+            "pd": null
+          },
+          {
+            "id": "mortgage-75",
+            "exposureClass": "residential_mortgage",
+            "approach": "sa",
+            "grade": null,
+            "ltv": "0.75",
+            "defaulted": false,
+            "onBalanceMinor": "800000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "retail-cash-secured",
+            "exposureClass": "retail_regulatory",
+            "approach": "sa",
+            "grade": "regulatory_retail",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "100000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "cash",
+                "valueMinor": "40000",
+                "currencyMismatch": false
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-bbb-equity-fx",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BBB",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "300000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "main_index_equity",
+                "valueMinor": "100000",
+                "currencyMismatch": true
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-defaulted",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BB",
+            "ltv": null,
+            "defaulted": true,
+            "onBalanceMinor": "50000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-irb",
+            "exposureClass": "corporate",
+            "approach": "irb_foundation",
+            "grade": null,
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": "0.01"
+          }
+        ],
+        "capital": {
+          "cet1GrossMinor": "300000",
+          "at1Minor": "50000",
+          "tier2Minor": "60000",
+          "deductions": [
+            {
+              "id": "goodwill",
+              "amountMinor": "20000"
+            }
+          ]
+        }
+      },
+      "reference": "Guarantor corporate below_BB weighs 150% >= obligor 100%: no substitution, RWA 580000*100%=580000; recorded exception.",
+      "checks": [
+        {
+          "path": "exposures.1.rwaMinor",
+          "expected": "580000"
+        },
+        {
+          "path": "dataExceptions.0.code",
+          "expected": "GUARANTEE_NOT_BENEFICIAL"
+        }
+      ],
+      "observed": {
+        "model": "GF-M84",
+        "modelVersion": "basel-rwa-1.0.0",
+        "configurationSha256": "05fa5e0854cc185aa8b74d32b2778c47a95e6849fa03020bac5b567fcf0f4c87",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "rulePack": {
+          "id": "illustrative-sa-firb",
+          "version": "2026.1",
+          "jurisdiction": "illustrative",
+          "sha256": "20d7d37efc2efeec9ddcdd37d834e6244cb2de3587a859f035c71cf92b717f42",
+          "effectiveFrom": "2026-01-01",
+          "effectiveUntil": null
+        },
+        "exposures": [
+          {
+            "id": "corp-a",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "1000000",
+            "exposureAfterCollateral": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "500000",
+              "denominator": "1"
+            },
+            "rwaMinor": "500000"
+          },
+          {
+            "id": "corp-unrated-guaranteed",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "580000",
+            "exposureAfterCollateral": {
+              "numerator": "580000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "guarantorRiskWeight": {
+              "numerator": "3",
+              "denominator": "2"
+            },
+            "rwaExact": {
+              "numerator": "580000",
+              "denominator": "1"
+            },
+            "rwaMinor": "580000"
+          },
+          {
+            "id": "mortgage-75",
+            "exposureClass": "residential_mortgage",
+            "approach": "sa",
+            "eadMinor": "800000",
+            "exposureAfterCollateral": {
+              "numerator": "800000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "240000",
+              "denominator": "1"
+            },
+            "rwaMinor": "240000"
+          },
+          {
+            "id": "retail-cash-secured",
+            "exposureClass": "retail_regulatory",
+            "approach": "sa",
+            "eadMinor": "100000",
+            "exposureAfterCollateral": {
+              "numerator": "60000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "45000",
+              "denominator": "1"
+            },
+            "rwaMinor": "45000"
+          },
+          {
+            "id": "corp-bbb-equity-fx",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "300000",
+            "exposureAfterCollateral": {
+              "numerator": "228000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "171000",
+              "denominator": "1"
+            },
+            "rwaMinor": "171000"
+          },
+          {
+            "id": "corp-defaulted",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "50000",
+            "exposureAfterCollateral": {
+              "numerator": "50000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "2"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "75000",
+              "denominator": "1"
+            },
+            "rwaMinor": "75000"
+          },
+          {
+            "id": "corp-irb",
+            "exposureClass": "corporate",
+            "approach": "irb_foundation",
+            "eadMinor": "1000000",
+            "pdUsed": {
+              "numerator": "1",
+              "denominator": "100"
+            },
+            "riskWeightFloat": 0.9231680139205148,
+            "rwaMinor": "923168",
+            "arithmetic": "float_normal_cdf"
+          }
+        ],
+        "rwaByClassMinor": {
+          "corporate": "2249168",
+          "residential_mortgage": "240000",
+          "retail_regulatory": "45000"
+        },
+        "totalRwaMinor": "2534168",
+        "allocationResidualMinor": "0",
+        "unresolvedClassifications": [],
+        "dataExceptions": [
+          {
+            "exposureId": "corp-unrated-guaranteed",
+            "code": "GUARANTEE_NOT_BENEFICIAL"
+          }
+        ],
+        "capitalBridgeMinor": {
+          "cet1Gross": "300000",
+          "deductions": [
+            {
+              "id": "goodwill",
+              "amountMinor": "20000"
+            }
+          ],
+          "cet1": "280000",
+          "at1": "50000",
+          "tier1": "330000",
+          "tier2": "60000",
+          "total": "390000"
+        },
+        "capitalRatios": {
+          "cet1": {
+            "status": "computed",
+            "numeratorMinor": "280000",
+            "denominatorRwaMinor": "2534168",
+            "ratio": {
+              "numerator": "5000",
+              "denominator": "45253"
+            },
+            "minimum": {
+              "numerator": "9",
+              "denominator": "200"
+            },
+            "meetsMinimum": true
+          },
+          "tier1": {
+            "status": "computed",
+            "numeratorMinor": "330000",
+            "denominatorRwaMinor": "2534168",
+            "ratio": {
+              "numerator": "41250",
+              "denominator": "316771"
+            },
+            "minimum": {
+              "numerator": "3",
+              "denominator": "50"
+            },
+            "meetsMinimum": true
+          },
+          "total": {
+            "status": "computed",
+            "numeratorMinor": "390000",
+            "denominatorRwaMinor": "2534168",
+            "ratio": {
+              "numerator": "3750",
+              "denominator": "24367"
+            },
+            "minimum": {
+              "numerator": "2",
+              "denominator": "25"
+            },
+            "meetsMinimum": true
+          }
+        },
+        "sourceReferences": {
+          "rulesUsed": [
+            "capitalMinimums.cet1",
+            "capitalMinimums.tier1",
+            "capitalMinimums.total",
+            "ccf.commitment_other",
+            "collateralHaircuts.cash",
+            "collateralHaircuts.main_index_equity",
+            "defaultedRiskWeight",
+            "fxHaircut",
+            "irbFoundationCorporate",
+            "ltvBands",
+            "saRiskWeights.corporate",
+            "saRiskWeights.retail_regulatory"
+          ],
+          "missing": [],
+          "completeness": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "citations": {
+            "capitalMinimums.cet1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.tier1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.total": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "ccf.commitment_other": "BCBS CRE20 off-balance-sheet CCF (unreviewed illustrative citation)",
+            "collateralHaircuts.cash": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "collateralHaircuts.main_index_equity": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "defaultedRiskWeight": "BCBS CRE20 defaulted exposures (unreviewed illustrative citation)",
+            "fxHaircut": "BCBS CRE22 currency mismatch haircut (unreviewed illustrative citation)",
+            "irbFoundationCorporate": "BCBS CRE31/CRE32 corporate risk-weight function and F-IRB parameters (unreviewed illustrative citation)",
+            "ltvBands": "BCBS CRE20 residential real estate whole-loan LTV table (unreviewed illustrative citation)",
+            "saRiskWeights.corporate": "BCBS CRE20 corporate table (unreviewed illustrative citation)",
+            "saRiskWeights.retail_regulatory": "BCBS CRE20 regulatory retail (unreviewed illustrative citation)"
+          }
+        },
+        "approachAuthorisations": [
+          "irb_foundation:corporate"
+        ],
+        "regulatoryStatus": "rule_pack_supplied_not_reviewed",
+        "comparativeScenarios": "analytical_only"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "ltv-band-upper-boundary",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "rulePack": {
+          "id": "illustrative-sa-firb",
+          "version": "2026.1",
+          "jurisdiction": "illustrative",
+          "effectiveFrom": "2026-01-01",
+          "effectiveUntil": null,
+          "references": {
+            "saRiskWeights.sovereign": "BCBS CRE20 sovereign table (unreviewed illustrative citation)",
+            "saRiskWeights.corporate": "BCBS CRE20 corporate table (unreviewed illustrative citation)",
+            "saRiskWeights.retail_regulatory": "BCBS CRE20 regulatory retail (unreviewed illustrative citation)",
+            "ltvBands": "BCBS CRE20 residential real estate whole-loan LTV table (unreviewed illustrative citation)",
+            "defaultedRiskWeight": "BCBS CRE20 defaulted exposures (unreviewed illustrative citation)",
+            "ccf.commitment_other": "BCBS CRE20 off-balance-sheet CCF (unreviewed illustrative citation)",
+            "collateralHaircuts.cash": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "collateralHaircuts.main_index_equity": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "fxHaircut": "BCBS CRE22 currency mismatch haircut (unreviewed illustrative citation)",
+            "irbFoundationCorporate": "BCBS CRE31/CRE32 corporate risk-weight function and F-IRB parameters (unreviewed illustrative citation)",
+            "capitalMinimums.cet1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.tier1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.total": "BCBS RBC20 minimum (unreviewed illustrative citation)"
+          },
+          "saRiskWeights": {
+            "sovereign": {
+              "AAA_AA": "0",
+              "A": "0.2",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5",
+              "unrated": "1"
+            },
+            "bank": {
+              "AAA_AA": "0.2",
+              "A": "0.3",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5"
+            },
+            "corporate": {
+              "AAA_AA": "0.2",
+              "A": "0.5",
+              "BBB": "0.75",
+              "BB": "1",
+              "below_BB": "1.5",
+              "unrated": "1"
+            },
+            "retail_regulatory": {
+              "regulatory_retail": "0.75"
+            }
+          },
+          "ltvBands": [
+            {
+              "maxLtv": "0.5",
+              "riskWeight": "0.2"
+            },
+            {
+              "maxLtv": "0.6",
+              "riskWeight": "0.25"
+            },
+            {
+              "maxLtv": "0.8",
+              "riskWeight": "0.3"
+            },
+            {
+              "maxLtv": "0.9",
+              "riskWeight": "0.4"
+            },
+            {
+              "maxLtv": "1",
+              "riskWeight": "0.5"
+            },
+            {
+              "maxLtv": null,
+              "riskWeight": "0.7"
+            }
+          ],
+          "defaultedRiskWeight": "1.5",
+          "ccf": {
+            "commitment_unconditionally_cancellable": "0.1",
+            "commitment_other": "0.4",
+            "trade_letter_of_credit": "0.2",
+            "direct_credit_substitute": "1"
+          },
+          "collateralHaircuts": {
+            "cash": "0",
+            "sovereign_debt_aaa_aa_le1y": "0.005",
+            "main_index_equity": "0.2"
+          },
+          "fxHaircut": "0.08",
+          "irbFoundationCorporate": {
+            "lgdSeniorUnsecured": "0.45",
+            "maturityYears": "2.5",
+            "pdFloor": "0.0003",
+            "scalingFactor": "1"
+          },
+          "capitalMinimums": {
+            "cet1": "0.045",
+            "tier1": "0.06",
+            "total": "0.08"
+          }
+        },
+        "approvals": [
+          {
+            "approach": "irb_foundation",
+            "exposureClass": "corporate",
+            "approvalId": "supervisory-approval-illustrative"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "corp-a",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "A",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-unrated-guaranteed",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "unrated",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "500000",
+            "offBalance": [
+              {
+                "type": "commitment_other",
+                "amountMinor": "200000"
+              }
+            ],
+            "collateral": [],
+            "guarantee": {
+              "guarantorClass": "sovereign",
+              "guarantorGrade": "AAA_AA",
+              "coveredMinor": "300000"
+            },
+            "pd": null
+          },
+          {
+            "id": "mortgage-75",
+            "exposureClass": "residential_mortgage",
+            "approach": "sa",
+            "grade": null,
+            "ltv": "0.9",
+            "defaulted": false,
+            "onBalanceMinor": "800000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "retail-cash-secured",
+            "exposureClass": "retail_regulatory",
+            "approach": "sa",
+            "grade": "regulatory_retail",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "100000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "cash",
+                "valueMinor": "40000",
+                "currencyMismatch": false
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-bbb-equity-fx",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BBB",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "300000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "main_index_equity",
+                "valueMinor": "100000",
+                "currencyMismatch": true
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-defaulted",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BB",
+            "ltv": null,
+            "defaulted": true,
+            "onBalanceMinor": "50000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-irb",
+            "exposureClass": "corporate",
+            "approach": "irb_foundation",
+            "grade": null,
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": "0.01"
+          }
+        ],
+        "capital": {
+          "cet1GrossMinor": "300000",
+          "at1Minor": "50000",
+          "tier2Minor": "60000",
+          "deductions": [
+            {
+              "id": "goodwill",
+              "amountMinor": "20000"
+            }
+          ]
+        }
+      },
+      "reference": "LTV 0.90 sits on the upper (inclusive) edge of the (0.8,0.9] band: 40% -> 800000*0.4=320000.",
+      "checks": [
+        {
+          "path": "exposures.2.rwaMinor",
+          "expected": "320000"
+        }
+      ],
+      "observed": {
+        "model": "GF-M84",
+        "modelVersion": "basel-rwa-1.0.0",
+        "configurationSha256": "623036d556db888fb5199c80de4c3bab88b2148ad9fc0687b7e9ed97ae6c3a49",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "rulePack": {
+          "id": "illustrative-sa-firb",
+          "version": "2026.1",
+          "jurisdiction": "illustrative",
+          "sha256": "20d7d37efc2efeec9ddcdd37d834e6244cb2de3587a859f035c71cf92b717f42",
+          "effectiveFrom": "2026-01-01",
+          "effectiveUntil": null
+        },
+        "exposures": [
+          {
+            "id": "corp-a",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "1000000",
+            "exposureAfterCollateral": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "500000",
+              "denominator": "1"
+            },
+            "rwaMinor": "500000"
+          },
+          {
+            "id": "corp-unrated-guaranteed",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "580000",
+            "exposureAfterCollateral": {
+              "numerator": "580000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "300000",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "guarantorRiskWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rwaExact": {
+              "numerator": "280000",
+              "denominator": "1"
+            },
+            "rwaMinor": "280000"
+          },
+          {
+            "id": "mortgage-75",
+            "exposureClass": "residential_mortgage",
+            "approach": "sa",
+            "eadMinor": "800000",
+            "exposureAfterCollateral": {
+              "numerator": "800000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "320000",
+              "denominator": "1"
+            },
+            "rwaMinor": "320000"
+          },
+          {
+            "id": "retail-cash-secured",
+            "exposureClass": "retail_regulatory",
+            "approach": "sa",
+            "eadMinor": "100000",
+            "exposureAfterCollateral": {
+              "numerator": "60000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "45000",
+              "denominator": "1"
+            },
+            "rwaMinor": "45000"
+          },
+          {
+            "id": "corp-bbb-equity-fx",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "300000",
+            "exposureAfterCollateral": {
+              "numerator": "228000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "171000",
+              "denominator": "1"
+            },
+            "rwaMinor": "171000"
+          },
+          {
+            "id": "corp-defaulted",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "50000",
+            "exposureAfterCollateral": {
+              "numerator": "50000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "2"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "75000",
+              "denominator": "1"
+            },
+            "rwaMinor": "75000"
+          },
+          {
+            "id": "corp-irb",
+            "exposureClass": "corporate",
+            "approach": "irb_foundation",
+            "eadMinor": "1000000",
+            "pdUsed": {
+              "numerator": "1",
+              "denominator": "100"
+            },
+            "riskWeightFloat": 0.9231680139205148,
+            "rwaMinor": "923168",
+            "arithmetic": "float_normal_cdf"
+          }
+        ],
+        "rwaByClassMinor": {
+          "corporate": "1949168",
+          "residential_mortgage": "320000",
+          "retail_regulatory": "45000"
+        },
+        "totalRwaMinor": "2314168",
+        "allocationResidualMinor": "0",
+        "unresolvedClassifications": [],
+        "dataExceptions": [],
+        "capitalBridgeMinor": {
+          "cet1Gross": "300000",
+          "deductions": [
+            {
+              "id": "goodwill",
+              "amountMinor": "20000"
+            }
+          ],
+          "cet1": "280000",
+          "at1": "50000",
+          "tier1": "330000",
+          "tier2": "60000",
+          "total": "390000"
+        },
+        "capitalRatios": {
+          "cet1": {
+            "status": "computed",
+            "numeratorMinor": "280000",
+            "denominatorRwaMinor": "2314168",
+            "ratio": {
+              "numerator": "35000",
+              "denominator": "289271"
+            },
+            "minimum": {
+              "numerator": "9",
+              "denominator": "200"
+            },
+            "meetsMinimum": true
+          },
+          "tier1": {
+            "status": "computed",
+            "numeratorMinor": "330000",
+            "denominatorRwaMinor": "2314168",
+            "ratio": {
+              "numerator": "41250",
+              "denominator": "289271"
+            },
+            "minimum": {
+              "numerator": "3",
+              "denominator": "50"
+            },
+            "meetsMinimum": true
+          },
+          "total": {
+            "status": "computed",
+            "numeratorMinor": "390000",
+            "denominatorRwaMinor": "2314168",
+            "ratio": {
+              "numerator": "48750",
+              "denominator": "289271"
+            },
+            "minimum": {
+              "numerator": "2",
+              "denominator": "25"
+            },
+            "meetsMinimum": true
+          }
+        },
+        "sourceReferences": {
+          "rulesUsed": [
+            "capitalMinimums.cet1",
+            "capitalMinimums.tier1",
+            "capitalMinimums.total",
+            "ccf.commitment_other",
+            "collateralHaircuts.cash",
+            "collateralHaircuts.main_index_equity",
+            "defaultedRiskWeight",
+            "fxHaircut",
+            "irbFoundationCorporate",
+            "ltvBands",
+            "saRiskWeights.corporate",
+            "saRiskWeights.retail_regulatory",
+            "saRiskWeights.sovereign"
+          ],
+          "missing": [],
+          "completeness": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "citations": {
+            "capitalMinimums.cet1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.tier1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.total": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "ccf.commitment_other": "BCBS CRE20 off-balance-sheet CCF (unreviewed illustrative citation)",
+            "collateralHaircuts.cash": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "collateralHaircuts.main_index_equity": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "defaultedRiskWeight": "BCBS CRE20 defaulted exposures (unreviewed illustrative citation)",
+            "fxHaircut": "BCBS CRE22 currency mismatch haircut (unreviewed illustrative citation)",
+            "irbFoundationCorporate": "BCBS CRE31/CRE32 corporate risk-weight function and F-IRB parameters (unreviewed illustrative citation)",
+            "ltvBands": "BCBS CRE20 residential real estate whole-loan LTV table (unreviewed illustrative citation)",
+            "saRiskWeights.corporate": "BCBS CRE20 corporate table (unreviewed illustrative citation)",
+            "saRiskWeights.retail_regulatory": "BCBS CRE20 regulatory retail (unreviewed illustrative citation)",
+            "saRiskWeights.sovereign": "BCBS CRE20 sovereign table (unreviewed illustrative citation)"
+          }
+        },
+        "approachAuthorisations": [
+          "irb_foundation:corporate"
+        ],
+        "regulatoryStatus": "rule_pack_supplied_not_reviewed",
+        "comparativeScenarios": "analytical_only"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "unresolved-grade-ineligible-collateral",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "rulePack": {
+          "id": "illustrative-sa-firb",
+          "version": "2026.1",
+          "jurisdiction": "illustrative",
+          "effectiveFrom": "2026-01-01",
+          "effectiveUntil": null,
+          "references": {
+            "saRiskWeights.sovereign": "BCBS CRE20 sovereign table (unreviewed illustrative citation)",
+            "saRiskWeights.corporate": "BCBS CRE20 corporate table (unreviewed illustrative citation)",
+            "saRiskWeights.retail_regulatory": "BCBS CRE20 regulatory retail (unreviewed illustrative citation)",
+            "defaultedRiskWeight": "BCBS CRE20 defaulted exposures (unreviewed illustrative citation)",
+            "ccf.commitment_other": "BCBS CRE20 off-balance-sheet CCF (unreviewed illustrative citation)",
+            "collateralHaircuts.cash": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "collateralHaircuts.main_index_equity": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "fxHaircut": "BCBS CRE22 currency mismatch haircut (unreviewed illustrative citation)",
+            "irbFoundationCorporate": "BCBS CRE31/CRE32 corporate risk-weight function and F-IRB parameters (unreviewed illustrative citation)",
+            "capitalMinimums.cet1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.tier1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.total": "BCBS RBC20 minimum (unreviewed illustrative citation)"
+          },
+          "saRiskWeights": {
+            "sovereign": {
+              "AAA_AA": "0",
+              "A": "0.2",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5",
+              "unrated": "1"
+            },
+            "bank": {
+              "AAA_AA": "0.2",
+              "A": "0.3",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5"
+            },
+            "corporate": {
+              "AAA_AA": "0.2",
+              "A": "0.5",
+              "BBB": "0.75",
+              "BB": "1",
+              "below_BB": "1.5",
+              "unrated": "1"
+            },
+            "retail_regulatory": {
+              "regulatory_retail": "0.75"
+            }
+          },
+          "ltvBands": [
+            {
+              "maxLtv": "0.5",
+              "riskWeight": "0.2"
+            },
+            {
+              "maxLtv": "0.6",
+              "riskWeight": "0.25"
+            },
+            {
+              "maxLtv": "0.8",
+              "riskWeight": "0.3"
+            },
+            {
+              "maxLtv": "0.9",
+              "riskWeight": "0.4"
+            },
+            {
+              "maxLtv": "1",
+              "riskWeight": "0.5"
+            },
+            {
+              "maxLtv": null,
+              "riskWeight": "0.7"
+            }
+          ],
+          "defaultedRiskWeight": "1.5",
+          "ccf": {
+            "commitment_unconditionally_cancellable": "0.1",
+            "commitment_other": "0.4",
+            "trade_letter_of_credit": "0.2",
+            "direct_credit_substitute": "1"
+          },
+          "collateralHaircuts": {
+            "cash": "0",
+            "sovereign_debt_aaa_aa_le1y": "0.005",
+            "main_index_equity": "0.2"
+          },
+          "fxHaircut": "0.08",
+          "irbFoundationCorporate": {
+            "lgdSeniorUnsecured": "0.45",
+            "maturityYears": "2.5",
+            "pdFloor": "0.0003",
+            "scalingFactor": "1"
+          },
+          "capitalMinimums": {
+            "cet1": "0.045",
+            "tier1": "0.06",
+            "total": "0.08"
+          }
+        },
+        "approvals": [
+          {
+            "approach": "irb_foundation",
+            "exposureClass": "corporate",
+            "approvalId": "supervisory-approval-illustrative"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "corp-a",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "A_minus_unmapped",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-unrated-guaranteed",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "unrated",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "500000",
+            "offBalance": [
+              {
+                "type": "commitment_other",
+                "amountMinor": "200000"
+              }
+            ],
+            "collateral": [],
+            "guarantee": {
+              "guarantorClass": "sovereign",
+              "guarantorGrade": "AAA_AA",
+              "coveredMinor": "300000"
+            },
+            "pd": null
+          },
+          {
+            "id": "mortgage-75",
+            "exposureClass": "residential_mortgage",
+            "approach": "sa",
+            "grade": null,
+            "ltv": "0.75",
+            "defaulted": false,
+            "onBalanceMinor": "800000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "retail-cash-secured",
+            "exposureClass": "retail_regulatory",
+            "approach": "sa",
+            "grade": "regulatory_retail",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "100000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "cash",
+                "valueMinor": "40000",
+                "currencyMismatch": false
+              },
+              {
+                "type": "crypto",
+                "valueMinor": "1",
+                "currencyMismatch": false
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-bbb-equity-fx",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BBB",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "300000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "main_index_equity",
+                "valueMinor": "100000",
+                "currencyMismatch": true
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-defaulted",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BB",
+            "ltv": null,
+            "defaulted": true,
+            "onBalanceMinor": "50000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-irb",
+            "exposureClass": "corporate",
+            "approach": "irb_foundation",
+            "grade": null,
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": "0.01"
+          }
+        ],
+        "capital": {
+          "cet1GrossMinor": "300000",
+          "at1Minor": "50000",
+          "tier2Minor": "60000",
+          "deductions": [
+            {
+              "id": "goodwill",
+              "amountMinor": "20000"
+            }
+          ]
+        }
+      },
+      "reference": "corp-a grade A_minus_unmapped is not in the pack -> unresolved, excluded, ratios unavailable; crypto collateral is not eligible -> data exception (first, as guarantees here are beneficial); the mortgage uses ltvBands, which has no citation in this pack -> missing reference.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "incomplete_unresolved_classifications"
+        },
+        {
+          "path": "capitalRatios.cet1.status",
+          "expected": "unavailable"
+        },
+        {
+          "path": "unresolvedClassifications.0.exposureId",
+          "expected": "corp-a"
+        },
+        {
+          "path": "dataExceptions.0.code",
+          "expected": "INELIGIBLE_COLLATERAL_NOT_RECOGNISED"
+        },
+        {
+          "path": "sourceReferences.missing",
+          "expected": [
+            "ltvBands"
+          ]
+        }
+      ],
+      "observed": {
+        "model": "GF-M84",
+        "modelVersion": "basel-rwa-1.0.0",
+        "configurationSha256": "6c6cbe8e3fba2998b5615bbc30e5a3d04c5a43f8af04f351b442077466f736b8",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "incomplete_unresolved_classifications",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "rulePack": {
+          "id": "illustrative-sa-firb",
+          "version": "2026.1",
+          "jurisdiction": "illustrative",
+          "sha256": "ec3c52d05726cb4407bac22021de204dbcb63a6f71d08c4dd8aefcc911e579b5",
+          "effectiveFrom": "2026-01-01",
+          "effectiveUntil": null
+        },
+        "exposures": [
+          {
+            "id": "corp-unrated-guaranteed",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "580000",
+            "exposureAfterCollateral": {
+              "numerator": "580000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "300000",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "guarantorRiskWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rwaExact": {
+              "numerator": "280000",
+              "denominator": "1"
+            },
+            "rwaMinor": "280000"
+          },
+          {
+            "id": "mortgage-75",
+            "exposureClass": "residential_mortgage",
+            "approach": "sa",
+            "eadMinor": "800000",
+            "exposureAfterCollateral": {
+              "numerator": "800000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "240000",
+              "denominator": "1"
+            },
+            "rwaMinor": "240000"
+          },
+          {
+            "id": "retail-cash-secured",
+            "exposureClass": "retail_regulatory",
+            "approach": "sa",
+            "eadMinor": "100000",
+            "exposureAfterCollateral": {
+              "numerator": "60000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "45000",
+              "denominator": "1"
+            },
+            "rwaMinor": "45000"
+          },
+          {
+            "id": "corp-bbb-equity-fx",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "300000",
+            "exposureAfterCollateral": {
+              "numerator": "228000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "171000",
+              "denominator": "1"
+            },
+            "rwaMinor": "171000"
+          },
+          {
+            "id": "corp-defaulted",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "eadMinor": "50000",
+            "exposureAfterCollateral": {
+              "numerator": "50000",
+              "denominator": "1"
+            },
+            "coveredByGuarantee": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "obligorRiskWeight": {
+              "numerator": "3",
+              "denominator": "2"
+            },
+            "guarantorRiskWeight": null,
+            "rwaExact": {
+              "numerator": "75000",
+              "denominator": "1"
+            },
+            "rwaMinor": "75000"
+          },
+          {
+            "id": "corp-irb",
+            "exposureClass": "corporate",
+            "approach": "irb_foundation",
+            "eadMinor": "1000000",
+            "pdUsed": {
+              "numerator": "1",
+              "denominator": "100"
+            },
+            "riskWeightFloat": 0.9231680139205148,
+            "rwaMinor": "923168",
+            "arithmetic": "float_normal_cdf"
+          }
+        ],
+        "rwaByClassMinor": {
+          "corporate": "1449168",
+          "residential_mortgage": "240000",
+          "retail_regulatory": "45000"
+        },
+        "totalRwaMinor": "1734168",
+        "allocationResidualMinor": "0",
+        "unresolvedClassifications": [
+          {
+            "exposureId": "corp-a",
+            "exposureClass": "corporate",
+            "reason": "grade_not_in_rule_pack"
+          }
+        ],
+        "dataExceptions": [
+          {
+            "exposureId": "retail-cash-secured",
+            "code": "INELIGIBLE_COLLATERAL_NOT_RECOGNISED",
+            "type": "crypto"
+          }
+        ],
+        "capitalBridgeMinor": {
+          "cet1Gross": "300000",
+          "deductions": [
+            {
+              "id": "goodwill",
+              "amountMinor": "20000"
+            }
+          ],
+          "cet1": "280000",
+          "at1": "50000",
+          "tier1": "330000",
+          "tier2": "60000",
+          "total": "390000"
+        },
+        "capitalRatios": {
+          "cet1": {
+            "status": "unavailable",
+            "reason": "unresolved_classifications"
+          },
+          "tier1": {
+            "status": "unavailable",
+            "reason": "unresolved_classifications"
+          },
+          "total": {
+            "status": "unavailable",
+            "reason": "unresolved_classifications"
+          }
+        },
+        "sourceReferences": {
+          "rulesUsed": [
+            "capitalMinimums.cet1",
+            "capitalMinimums.tier1",
+            "capitalMinimums.total",
+            "ccf.commitment_other",
+            "collateralHaircuts.cash",
+            "collateralHaircuts.main_index_equity",
+            "defaultedRiskWeight",
+            "fxHaircut",
+            "irbFoundationCorporate",
+            "ltvBands",
+            "saRiskWeights.corporate",
+            "saRiskWeights.retail_regulatory",
+            "saRiskWeights.sovereign"
+          ],
+          "missing": [
+            "ltvBands"
+          ],
+          "completeness": {
+            "numerator": "12",
+            "denominator": "13"
+          },
+          "citations": {
+            "capitalMinimums.cet1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.tier1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.total": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "ccf.commitment_other": "BCBS CRE20 off-balance-sheet CCF (unreviewed illustrative citation)",
+            "collateralHaircuts.cash": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "collateralHaircuts.main_index_equity": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "defaultedRiskWeight": "BCBS CRE20 defaulted exposures (unreviewed illustrative citation)",
+            "fxHaircut": "BCBS CRE22 currency mismatch haircut (unreviewed illustrative citation)",
+            "irbFoundationCorporate": "BCBS CRE31/CRE32 corporate risk-weight function and F-IRB parameters (unreviewed illustrative citation)",
+            "saRiskWeights.corporate": "BCBS CRE20 corporate table (unreviewed illustrative citation)",
+            "saRiskWeights.retail_regulatory": "BCBS CRE20 regulatory retail (unreviewed illustrative citation)",
+            "saRiskWeights.sovereign": "BCBS CRE20 sovereign table (unreviewed illustrative citation)"
+          }
+        },
+        "approachAuthorisations": [
+          "irb_foundation:corporate"
+        ],
+        "regulatoryStatus": "rule_pack_supplied_not_reviewed",
+        "comparativeScenarios": "analytical_only"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "irb-not-authorised",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "rulePack": {
+          "id": "illustrative-sa-firb",
+          "version": "2026.1",
+          "jurisdiction": "illustrative",
+          "effectiveFrom": "2026-01-01",
+          "effectiveUntil": null,
+          "references": {
+            "saRiskWeights.sovereign": "BCBS CRE20 sovereign table (unreviewed illustrative citation)",
+            "saRiskWeights.corporate": "BCBS CRE20 corporate table (unreviewed illustrative citation)",
+            "saRiskWeights.retail_regulatory": "BCBS CRE20 regulatory retail (unreviewed illustrative citation)",
+            "ltvBands": "BCBS CRE20 residential real estate whole-loan LTV table (unreviewed illustrative citation)",
+            "defaultedRiskWeight": "BCBS CRE20 defaulted exposures (unreviewed illustrative citation)",
+            "ccf.commitment_other": "BCBS CRE20 off-balance-sheet CCF (unreviewed illustrative citation)",
+            "collateralHaircuts.cash": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "collateralHaircuts.main_index_equity": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "fxHaircut": "BCBS CRE22 currency mismatch haircut (unreviewed illustrative citation)",
+            "irbFoundationCorporate": "BCBS CRE31/CRE32 corporate risk-weight function and F-IRB parameters (unreviewed illustrative citation)",
+            "capitalMinimums.cet1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.tier1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.total": "BCBS RBC20 minimum (unreviewed illustrative citation)"
+          },
+          "saRiskWeights": {
+            "sovereign": {
+              "AAA_AA": "0",
+              "A": "0.2",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5",
+              "unrated": "1"
+            },
+            "bank": {
+              "AAA_AA": "0.2",
+              "A": "0.3",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5"
+            },
+            "corporate": {
+              "AAA_AA": "0.2",
+              "A": "0.5",
+              "BBB": "0.75",
+              "BB": "1",
+              "below_BB": "1.5",
+              "unrated": "1"
+            },
+            "retail_regulatory": {
+              "regulatory_retail": "0.75"
+            }
+          },
+          "ltvBands": [
+            {
+              "maxLtv": "0.5",
+              "riskWeight": "0.2"
+            },
+            {
+              "maxLtv": "0.6",
+              "riskWeight": "0.25"
+            },
+            {
+              "maxLtv": "0.8",
+              "riskWeight": "0.3"
+            },
+            {
+              "maxLtv": "0.9",
+              "riskWeight": "0.4"
+            },
+            {
+              "maxLtv": "1",
+              "riskWeight": "0.5"
+            },
+            {
+              "maxLtv": null,
+              "riskWeight": "0.7"
+            }
+          ],
+          "defaultedRiskWeight": "1.5",
+          "ccf": {
+            "commitment_unconditionally_cancellable": "0.1",
+            "commitment_other": "0.4",
+            "trade_letter_of_credit": "0.2",
+            "direct_credit_substitute": "1"
+          },
+          "collateralHaircuts": {
+            "cash": "0",
+            "sovereign_debt_aaa_aa_le1y": "0.005",
+            "main_index_equity": "0.2"
+          },
+          "fxHaircut": "0.08",
+          "irbFoundationCorporate": {
+            "lgdSeniorUnsecured": "0.45",
+            "maturityYears": "2.5",
+            "pdFloor": "0.0003",
+            "scalingFactor": "1"
+          },
+          "capitalMinimums": {
+            "cet1": "0.045",
+            "tier1": "0.06",
+            "total": "0.08"
+          }
+        },
+        "approvals": [],
+        "exposures": [
+          {
+            "id": "corp-a",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "A",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-unrated-guaranteed",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "unrated",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "500000",
+            "offBalance": [
+              {
+                "type": "commitment_other",
+                "amountMinor": "200000"
+              }
+            ],
+            "collateral": [],
+            "guarantee": {
+              "guarantorClass": "sovereign",
+              "guarantorGrade": "AAA_AA",
+              "coveredMinor": "300000"
+            },
+            "pd": null
+          },
+          {
+            "id": "mortgage-75",
+            "exposureClass": "residential_mortgage",
+            "approach": "sa",
+            "grade": null,
+            "ltv": "0.75",
+            "defaulted": false,
+            "onBalanceMinor": "800000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "retail-cash-secured",
+            "exposureClass": "retail_regulatory",
+            "approach": "sa",
+            "grade": "regulatory_retail",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "100000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "cash",
+                "valueMinor": "40000",
+                "currencyMismatch": false
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-bbb-equity-fx",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BBB",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "300000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "main_index_equity",
+                "valueMinor": "100000",
+                "currencyMismatch": true
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-defaulted",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BB",
+            "ltv": null,
+            "defaulted": true,
+            "onBalanceMinor": "50000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-irb",
+            "exposureClass": "corporate",
+            "approach": "irb_foundation",
+            "grade": null,
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": "0.01"
+          }
+        ],
+        "capital": {
+          "cet1GrossMinor": "300000",
+          "at1Minor": "50000",
+          "tier2Minor": "60000",
+          "deductions": [
+            {
+              "id": "goodwill",
+              "amountMinor": "20000"
+            }
+          ]
+        }
+      },
+      "reference": "F-IRB without an explicit corporate authorisation is rejected on the IRB exposure.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "APPROACH_NOT_AUTHORISED"
+        },
+        {
+          "path": "field",
+          "expected": "corp-irb"
+        }
+      ],
+      "observed": {
+        "errorCode": "APPROACH_NOT_AUTHORISED",
+        "field": "corp-irb"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "requestedAssurance": "proof_required",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "rulePack": {
+          "id": "illustrative-sa-firb",
+          "version": "2026.1",
+          "jurisdiction": "illustrative",
+          "effectiveFrom": "2026-01-01",
+          "effectiveUntil": null,
+          "references": {
+            "saRiskWeights.sovereign": "BCBS CRE20 sovereign table (unreviewed illustrative citation)",
+            "saRiskWeights.corporate": "BCBS CRE20 corporate table (unreviewed illustrative citation)",
+            "saRiskWeights.retail_regulatory": "BCBS CRE20 regulatory retail (unreviewed illustrative citation)",
+            "ltvBands": "BCBS CRE20 residential real estate whole-loan LTV table (unreviewed illustrative citation)",
+            "defaultedRiskWeight": "BCBS CRE20 defaulted exposures (unreviewed illustrative citation)",
+            "ccf.commitment_other": "BCBS CRE20 off-balance-sheet CCF (unreviewed illustrative citation)",
+            "collateralHaircuts.cash": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "collateralHaircuts.main_index_equity": "BCBS CRE22 supervisory haircuts (unreviewed illustrative citation)",
+            "fxHaircut": "BCBS CRE22 currency mismatch haircut (unreviewed illustrative citation)",
+            "irbFoundationCorporate": "BCBS CRE31/CRE32 corporate risk-weight function and F-IRB parameters (unreviewed illustrative citation)",
+            "capitalMinimums.cet1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.tier1": "BCBS RBC20 minimum (unreviewed illustrative citation)",
+            "capitalMinimums.total": "BCBS RBC20 minimum (unreviewed illustrative citation)"
+          },
+          "saRiskWeights": {
+            "sovereign": {
+              "AAA_AA": "0",
+              "A": "0.2",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5",
+              "unrated": "1"
+            },
+            "bank": {
+              "AAA_AA": "0.2",
+              "A": "0.3",
+              "BBB": "0.5",
+              "BB_B": "1",
+              "below_B": "1.5"
+            },
+            "corporate": {
+              "AAA_AA": "0.2",
+              "A": "0.5",
+              "BBB": "0.75",
+              "BB": "1",
+              "below_BB": "1.5",
+              "unrated": "1"
+            },
+            "retail_regulatory": {
+              "regulatory_retail": "0.75"
+            }
+          },
+          "ltvBands": [
+            {
+              "maxLtv": "0.5",
+              "riskWeight": "0.2"
+            },
+            {
+              "maxLtv": "0.6",
+              "riskWeight": "0.25"
+            },
+            {
+              "maxLtv": "0.8",
+              "riskWeight": "0.3"
+            },
+            {
+              "maxLtv": "0.9",
+              "riskWeight": "0.4"
+            },
+            {
+              "maxLtv": "1",
+              "riskWeight": "0.5"
+            },
+            {
+              "maxLtv": null,
+              "riskWeight": "0.7"
+            }
+          ],
+          "defaultedRiskWeight": "1.5",
+          "ccf": {
+            "commitment_unconditionally_cancellable": "0.1",
+            "commitment_other": "0.4",
+            "trade_letter_of_credit": "0.2",
+            "direct_credit_substitute": "1"
+          },
+          "collateralHaircuts": {
+            "cash": "0",
+            "sovereign_debt_aaa_aa_le1y": "0.005",
+            "main_index_equity": "0.2"
+          },
+          "fxHaircut": "0.08",
+          "irbFoundationCorporate": {
+            "lgdSeniorUnsecured": "0.45",
+            "maturityYears": "2.5",
+            "pdFloor": "0.0003",
+            "scalingFactor": "1"
+          },
+          "capitalMinimums": {
+            "cet1": "0.045",
+            "tier1": "0.06",
+            "total": "0.08"
+          }
+        },
+        "approvals": [
+          {
+            "approach": "irb_foundation",
+            "exposureClass": "corporate",
+            "approvalId": "supervisory-approval-illustrative"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "corp-a",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "A",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-unrated-guaranteed",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "unrated",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "500000",
+            "offBalance": [
+              {
+                "type": "commitment_other",
+                "amountMinor": "200000"
+              }
+            ],
+            "collateral": [],
+            "guarantee": {
+              "guarantorClass": "sovereign",
+              "guarantorGrade": "AAA_AA",
+              "coveredMinor": "300000"
+            },
+            "pd": null
+          },
+          {
+            "id": "mortgage-75",
+            "exposureClass": "residential_mortgage",
+            "approach": "sa",
+            "grade": null,
+            "ltv": "0.75",
+            "defaulted": false,
+            "onBalanceMinor": "800000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "retail-cash-secured",
+            "exposureClass": "retail_regulatory",
+            "approach": "sa",
+            "grade": "regulatory_retail",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "100000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "cash",
+                "valueMinor": "40000",
+                "currencyMismatch": false
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-bbb-equity-fx",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BBB",
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "300000",
+            "offBalance": [],
+            "collateral": [
+              {
+                "type": "main_index_equity",
+                "valueMinor": "100000",
+                "currencyMismatch": true
+              }
+            ],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-defaulted",
+            "exposureClass": "corporate",
+            "approach": "sa",
+            "grade": "BB",
+            "ltv": null,
+            "defaulted": true,
+            "onBalanceMinor": "50000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": null
+          },
+          {
+            "id": "corp-irb",
+            "exposureClass": "corporate",
+            "approach": "irb_foundation",
+            "grade": null,
+            "ltv": null,
+            "defaulted": false,
+            "onBalanceMinor": "1000000",
+            "offBalance": [],
+            "collateral": [],
+            "guarantee": null,
+            "pd": "0.01"
+          }
+        ],
+        "capital": {
+          "cet1GrossMinor": "300000",
+          "at1Minor": "50000",
+          "tier2Minor": "60000",
+          "deductions": [
+            {
+              "id": "goodwill",
+              "amountMinor": "20000"
+            }
+          ]
+        }
+      },
+      "reference": "Complete-workload proof is unsupported (handoff: proof_required -> blocked/UNSUPPORTED_CAPABILITY).",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "observed": {
+        "model": "GF-M84",
+        "modelVersion": "basel-rwa-1.0.0",
+        "configurationSha256": "da711f61d393e01db3f6737ef85bde8587fc93af9c1defc7c72065ef3acc8337",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

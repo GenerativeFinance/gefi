@@ -1,0 +1,1671 @@
+{
+  "profile": "lp-report-facts-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "da8356ec8df5e6d28b2785088b96a7cf5d5c8b83",
+  "sourceTreeSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "b43b4dd6eb8e5e56fb1ebdecea93bbd043ba9ea2310b387a02293d6c5332b755",
+  "moduleSha256": "c09c912c30e3135c14afa5b59a036ba04d14e9731d8cb87075efdd056d3bc6cb",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_lp_report_facts.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 6,
+  "logSha256": "b009437481a65b2afcd1049b47cdb5fc3bded5a66d480eaae399ddb43926711e",
+  "cases": [
+    {
+      "id": "reference-fund-scope",
+      "input": {
+        "requestedAssurance": "none",
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "investorScope": "fund",
+        "markSnapshot": {
+          "id": "marks-v1",
+          "supersededId": null,
+          "supersededNetResidualValueMinor": null
+        },
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "30",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "80",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "20",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "investors": [
+          {
+            "id": "lp-a",
+            "paidInMinor": "66",
+            "distributedMinor": "12",
+            "residualValueMinor": "48"
+          },
+          {
+            "id": "lp-b",
+            "paidInMinor": "44",
+            "distributedMinor": "8",
+            "residualValueMinor": "32"
+          }
+        ],
+        "ratioPlaces": 6
+      },
+      "reference": "Gross: paid 100, distributed 30, NAV 90 minor -> TVPI 120/100=1.2. Net: paid 110, distributed 20, NAV 80 -> DPI 2/11=0.181818(18), TVPI 10/11=0.909091 (6dp half-even). Allocations 66+44=110, 12+8=20, 48+32=80 reconcile exactly. Facts: gross series #0-5, gross IRR #6, net series #7-12, net IRR #13, residual #14.",
+      "checks": [
+        {
+          "path": "reconciliationStatus",
+          "expected": "engine_reconciled"
+        },
+        {
+          "path": "allocationResidualsMinor",
+          "expected": {
+            "paidIn": "0",
+            "distributed": "0",
+            "residualValue": "0"
+          }
+        },
+        {
+          "path": "markCorrectionMinor",
+          "expected": null
+        },
+        {
+          "path": "groundingPayload.facts.5.value",
+          "expected": "1.2"
+        },
+        {
+          "path": "groundingPayload.facts.10.value",
+          "expected": "0.181818"
+        },
+        {
+          "path": "groundingPayload.facts.12.id",
+          "expected": "tvpi-fund-net-marks-v1"
+        },
+        {
+          "path": "groundingPayload.facts.12.value",
+          "expected": "0.909091"
+        },
+        {
+          "path": "groundingPayload.facts.14.value",
+          "expected": "0"
+        }
+      ],
+      "observed": {
+        "model": "GF-M78",
+        "modelVersion": "lp-report-facts-1.0.0",
+        "configurationSha256": "c84f99ec172d8d6bf8540e73d58a285e3277a6a15ca1e414394b7d81cdcb0dbf",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "projectionVersion": "grounding-payload-projection-1.0.0",
+        "computationStatus": "computed",
+        "performanceModelVersion": "fund-performance-1.0.0",
+        "currency": "USD",
+        "minorDigits": 2,
+        "investorScope": "fund",
+        "markSnapshotId": "marks-v1",
+        "supersededMarkSnapshotId": null,
+        "markCorrectionMinor": null,
+        "allocationResidualsMinor": {
+          "paidIn": "0",
+          "distributed": "0",
+          "residualValue": "0"
+        },
+        "reconciliationStatus": "engine_reconciled",
+        "periodAlignment": {
+          "status": "same_dates",
+          "grossOnly": [],
+          "netOnly": []
+        },
+        "groundingPayload": {
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-12-31"
+          },
+          "facts": [
+            {
+              "id": "paid_in-fund-gross-marks-v1",
+              "metric": "paid_in",
+              "value": "1",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross"
+              ]
+            },
+            {
+              "id": "distributed-fund-gross-marks-v1",
+              "metric": "distributed",
+              "value": "0.3",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "performance_metric",
+                "realised"
+              ]
+            },
+            {
+              "id": "residual_value-fund-gross-marks-v1",
+              "metric": "residual_value",
+              "value": "0.9",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "performance_metric",
+                "unrealised"
+              ]
+            },
+            {
+              "id": "dpi-fund-gross-marks-v1",
+              "metric": "dpi",
+              "value": "0.3",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "performance_metric",
+                "realised"
+              ]
+            },
+            {
+              "id": "rvpi-fund-gross-marks-v1",
+              "metric": "rvpi",
+              "value": "0.9",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "performance_metric",
+                "unrealised"
+              ]
+            },
+            {
+              "id": "tvpi-fund-gross-marks-v1",
+              "metric": "tvpi",
+              "value": "1.2",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "realised_plus_unrealised"
+              ]
+            },
+            {
+              "id": "irr-fund-gross-marks-v1",
+              "metric": "irr",
+              "value": "0.200601",
+              "unit": "annual_rate_decimal",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "act365f",
+                "bracketed_root_midpoint",
+                "gross",
+                "realised_plus_unrealised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "paid_in-fund-net-marks-v1",
+              "metric": "paid_in",
+              "value": "1.1",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net"
+              ]
+            },
+            {
+              "id": "distributed-fund-net-marks-v1",
+              "metric": "distributed",
+              "value": "0.2",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "realised"
+              ]
+            },
+            {
+              "id": "residual_value-fund-net-marks-v1",
+              "metric": "residual_value",
+              "value": "0.8",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "unrealised"
+              ]
+            },
+            {
+              "id": "dpi-fund-net-marks-v1",
+              "metric": "dpi",
+              "value": "0.181818",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "realised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "rvpi-fund-net-marks-v1",
+              "metric": "rvpi",
+              "value": "0.727273",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "rounded_half_even_6dp",
+                "unrealised"
+              ]
+            },
+            {
+              "id": "tvpi-fund-net-marks-v1",
+              "metric": "tvpi",
+              "value": "0.909091",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "realised_plus_unrealised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "irr-fund-net-marks-v1",
+              "metric": "irr",
+              "value": "-0.091147",
+              "unit": "annual_rate_decimal",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "act365f",
+                "bracketed_root_midpoint",
+                "net",
+                "realised_plus_unrealised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "reconciliation-residual-marks-v1",
+              "metric": "reconciliation_residual",
+              "value": "0",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "investor_allocations_vs_net_fund"
+              ]
+            }
+          ],
+          "paragraphs": [],
+          "limitations": [
+            "Figures come from fund-performance-1.0.0 records; no performance is estimated by the report layer.",
+            "Realised values are cash distributions; unrealised values are carried marks, not realisations.",
+            "Gross is before fund fees, expenses and carry; net is after all of them, as supplied.",
+            "A standards label or disclaimer does not establish compliance or independent verification.",
+            "The engine performs no report distribution."
+          ]
+        },
+        "groundingPayloadSha256": "ea9e2b697f3dbc0ca50e36439e67d1899efc69124c15ddbb564d62451566ae4c",
+        "distribution": "not_performed",
+        "standardsCertification": "not_established"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "investor-scope",
+      "input": {
+        "requestedAssurance": "none",
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "investorScope": "lp-a",
+        "markSnapshot": {
+          "id": "marks-v1",
+          "supersededId": null,
+          "supersededNetResidualValueMinor": null
+        },
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "30",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "80",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "20",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "investors": [
+          {
+            "id": "lp-a",
+            "paidInMinor": "66",
+            "distributedMinor": "12",
+            "residualValueMinor": "48"
+          },
+          {
+            "id": "lp-b",
+            "paidInMinor": "44",
+            "distributedMinor": "8",
+            "residualValueMinor": "32"
+          }
+        ],
+        "ratioPlaces": 6
+      },
+      "reference": "Investor scope emits only the two fund IRRs (#0,#1) then lp-a net series: paid 66 minor = 0.66, TVPI (12+48)/66=10/11=0.909091 (#7).",
+      "checks": [
+        {
+          "path": "investorScope",
+          "expected": "lp-a"
+        },
+        {
+          "path": "groundingPayload.facts.2.id",
+          "expected": "paid_in-lp-a-net-marks-v1"
+        },
+        {
+          "path": "groundingPayload.facts.2.value",
+          "expected": "0.66"
+        },
+        {
+          "path": "groundingPayload.facts.7.value",
+          "expected": "0.909091"
+        }
+      ],
+      "observed": {
+        "model": "GF-M78",
+        "modelVersion": "lp-report-facts-1.0.0",
+        "configurationSha256": "c6e537ed3c43c7c06ae6546a3357c43501c9779eb7f7455f1d4147c22fe5450c",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "projectionVersion": "grounding-payload-projection-1.0.0",
+        "computationStatus": "computed",
+        "performanceModelVersion": "fund-performance-1.0.0",
+        "currency": "USD",
+        "minorDigits": 2,
+        "investorScope": "lp-a",
+        "markSnapshotId": "marks-v1",
+        "supersededMarkSnapshotId": null,
+        "markCorrectionMinor": null,
+        "allocationResidualsMinor": {
+          "paidIn": "0",
+          "distributed": "0",
+          "residualValue": "0"
+        },
+        "reconciliationStatus": "engine_reconciled",
+        "periodAlignment": {
+          "status": "same_dates",
+          "grossOnly": [],
+          "netOnly": []
+        },
+        "groundingPayload": {
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-12-31"
+          },
+          "facts": [
+            {
+              "id": "irr-fund-gross-marks-v1",
+              "metric": "irr",
+              "value": "0.200601",
+              "unit": "annual_rate_decimal",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "act365f",
+                "bracketed_root_midpoint",
+                "gross",
+                "realised_plus_unrealised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "irr-fund-net-marks-v1",
+              "metric": "irr",
+              "value": "-0.091147",
+              "unit": "annual_rate_decimal",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "act365f",
+                "bracketed_root_midpoint",
+                "net",
+                "realised_plus_unrealised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "paid_in-lp-a-net-marks-v1",
+              "metric": "paid_in",
+              "value": "0.66",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net"
+              ]
+            },
+            {
+              "id": "distributed-lp-a-net-marks-v1",
+              "metric": "distributed",
+              "value": "0.12",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "realised"
+              ]
+            },
+            {
+              "id": "residual_value-lp-a-net-marks-v1",
+              "metric": "residual_value",
+              "value": "0.48",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "unrealised"
+              ]
+            },
+            {
+              "id": "dpi-lp-a-net-marks-v1",
+              "metric": "dpi",
+              "value": "0.181818",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "realised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "rvpi-lp-a-net-marks-v1",
+              "metric": "rvpi",
+              "value": "0.727273",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "rounded_half_even_6dp",
+                "unrealised"
+              ]
+            },
+            {
+              "id": "tvpi-lp-a-net-marks-v1",
+              "metric": "tvpi",
+              "value": "0.909091",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "realised_plus_unrealised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "reconciliation-residual-marks-v1",
+              "metric": "reconciliation_residual",
+              "value": "0",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "investor_allocations_vs_net_fund"
+              ]
+            }
+          ],
+          "paragraphs": [],
+          "limitations": [
+            "Figures come from fund-performance-1.0.0 records; no performance is estimated by the report layer.",
+            "Realised values are cash distributions; unrealised values are carried marks, not realisations.",
+            "Gross is before fund fees, expenses and carry; net is after all of them, as supplied.",
+            "A standards label or disclaimer does not establish compliance or independent verification.",
+            "The engine performs no report distribution."
+          ]
+        },
+        "groundingPayloadSha256": "da80b5d1a1f641bf25dc0d9d946d497e7ae0037d73b3fc3d3a0d4217dab7e708",
+        "distribution": "not_performed",
+        "standardsCertification": "not_established"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "mark-correction",
+      "input": {
+        "requestedAssurance": "none",
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "investorScope": "fund",
+        "markSnapshot": {
+          "id": "marks-v2",
+          "supersededId": "marks-v1",
+          "supersededNetResidualValueMinor": "85"
+        },
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "30",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "80",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "20",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "investors": [
+          {
+            "id": "lp-a",
+            "paidInMinor": "66",
+            "distributedMinor": "12",
+            "residualValueMinor": "48"
+          },
+          {
+            "id": "lp-b",
+            "paidInMinor": "44",
+            "distributedMinor": "8",
+            "residualValueMinor": "32"
+          }
+        ],
+        "ratioPlaces": 6
+      },
+      "reference": "Superseded net NAV 85 vs current 80: correction 80-85=-5 minor = -0.05, critical fact after the residual (#15); fact ids carry marks-v2.",
+      "checks": [
+        {
+          "path": "markCorrectionMinor",
+          "expected": "-5"
+        },
+        {
+          "path": "groundingPayload.facts.14.id",
+          "expected": "reconciliation-residual-marks-v2"
+        },
+        {
+          "path": "groundingPayload.facts.15.value",
+          "expected": "-0.05"
+        },
+        {
+          "path": "groundingPayload.facts.15.severity",
+          "expected": "critical"
+        }
+      ],
+      "observed": {
+        "model": "GF-M78",
+        "modelVersion": "lp-report-facts-1.0.0",
+        "configurationSha256": "3bc3db1c96efdb0d8ec705cc1f7352f474205ad9c633a1b7e00c4117cb8ecb6f",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "projectionVersion": "grounding-payload-projection-1.0.0",
+        "computationStatus": "computed",
+        "performanceModelVersion": "fund-performance-1.0.0",
+        "currency": "USD",
+        "minorDigits": 2,
+        "investorScope": "fund",
+        "markSnapshotId": "marks-v2",
+        "supersededMarkSnapshotId": "marks-v1",
+        "markCorrectionMinor": "-5",
+        "allocationResidualsMinor": {
+          "paidIn": "0",
+          "distributed": "0",
+          "residualValue": "0"
+        },
+        "reconciliationStatus": "engine_reconciled",
+        "periodAlignment": {
+          "status": "same_dates",
+          "grossOnly": [],
+          "netOnly": []
+        },
+        "groundingPayload": {
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-12-31"
+          },
+          "facts": [
+            {
+              "id": "paid_in-fund-gross-marks-v2",
+              "metric": "paid_in",
+              "value": "1",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross"
+              ]
+            },
+            {
+              "id": "distributed-fund-gross-marks-v2",
+              "metric": "distributed",
+              "value": "0.3",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "performance_metric",
+                "realised"
+              ]
+            },
+            {
+              "id": "residual_value-fund-gross-marks-v2",
+              "metric": "residual_value",
+              "value": "0.9",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "performance_metric",
+                "unrealised"
+              ]
+            },
+            {
+              "id": "dpi-fund-gross-marks-v2",
+              "metric": "dpi",
+              "value": "0.3",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "performance_metric",
+                "realised"
+              ]
+            },
+            {
+              "id": "rvpi-fund-gross-marks-v2",
+              "metric": "rvpi",
+              "value": "0.9",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "performance_metric",
+                "unrealised"
+              ]
+            },
+            {
+              "id": "tvpi-fund-gross-marks-v2",
+              "metric": "tvpi",
+              "value": "1.2",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "realised_plus_unrealised"
+              ]
+            },
+            {
+              "id": "irr-fund-gross-marks-v2",
+              "metric": "irr",
+              "value": "0.200601",
+              "unit": "annual_rate_decimal",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "act365f",
+                "bracketed_root_midpoint",
+                "gross",
+                "realised_plus_unrealised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "paid_in-fund-net-marks-v2",
+              "metric": "paid_in",
+              "value": "1.1",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net"
+              ]
+            },
+            {
+              "id": "distributed-fund-net-marks-v2",
+              "metric": "distributed",
+              "value": "0.2",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "realised"
+              ]
+            },
+            {
+              "id": "residual_value-fund-net-marks-v2",
+              "metric": "residual_value",
+              "value": "0.8",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "unrealised"
+              ]
+            },
+            {
+              "id": "dpi-fund-net-marks-v2",
+              "metric": "dpi",
+              "value": "0.181818",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "realised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "rvpi-fund-net-marks-v2",
+              "metric": "rvpi",
+              "value": "0.727273",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "rounded_half_even_6dp",
+                "unrealised"
+              ]
+            },
+            {
+              "id": "tvpi-fund-net-marks-v2",
+              "metric": "tvpi",
+              "value": "0.909091",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "realised_plus_unrealised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "irr-fund-net-marks-v2",
+              "metric": "irr",
+              "value": "-0.091147",
+              "unit": "annual_rate_decimal",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "act365f",
+                "bracketed_root_midpoint",
+                "net",
+                "realised_plus_unrealised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "reconciliation-residual-marks-v2",
+              "metric": "reconciliation_residual",
+              "value": "0",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "investor_allocations_vs_net_fund"
+              ]
+            },
+            {
+              "id": "mark-correction-marks-v2",
+              "metric": "mark_correction",
+              "value": "-0.05",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "critical",
+              "missingReason": null,
+              "qualifiers": [
+                "corrected_mark",
+                "net",
+                "supersedes_marks-v1",
+                "unrealised"
+              ]
+            }
+          ],
+          "paragraphs": [],
+          "limitations": [
+            "Figures come from fund-performance-1.0.0 records; no performance is estimated by the report layer.",
+            "Realised values are cash distributions; unrealised values are carried marks, not realisations.",
+            "Gross is before fund fees, expenses and carry; net is after all of them, as supplied.",
+            "A standards label or disclaimer does not establish compliance or independent verification.",
+            "The engine performs no report distribution."
+          ]
+        },
+        "groundingPayloadSha256": "be2a09fc2b2b032b05b960483b25e708c12033288580d7b428fe6a517c290683",
+        "distribution": "not_performed",
+        "standardsCertification": "not_established"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "allocation-mismatch",
+      "input": {
+        "requestedAssurance": "none",
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "investorScope": "fund",
+        "markSnapshot": {
+          "id": "marks-v1",
+          "supersededId": null,
+          "supersededNetResidualValueMinor": null
+        },
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "30",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "80",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "20",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "investors": [
+          {
+            "id": "lp-a",
+            "paidInMinor": "66",
+            "distributedMinor": "13",
+            "residualValueMinor": "48"
+          },
+          {
+            "id": "lp-b",
+            "paidInMinor": "44",
+            "distributedMinor": "8",
+            "residualValueMinor": "32"
+          }
+        ],
+        "ratioPlaces": 6
+      },
+      "reference": "lp-a distributed 13: 13+8=21 vs net 20 -> residual 1 minor = 0.01, reconciliation failed.",
+      "checks": [
+        {
+          "path": "allocationResidualsMinor",
+          "expected": {
+            "paidIn": "0",
+            "distributed": "1",
+            "residualValue": "0"
+          }
+        },
+        {
+          "path": "reconciliationStatus",
+          "expected": "failed"
+        },
+        {
+          "path": "groundingPayload.facts.14.value",
+          "expected": "0.01"
+        }
+      ],
+      "observed": {
+        "model": "GF-M78",
+        "modelVersion": "lp-report-facts-1.0.0",
+        "configurationSha256": "997f16ae65d997da34758dee830d85ed19bb4bef4be7eae3a8038d74fe49422f",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "projectionVersion": "grounding-payload-projection-1.0.0",
+        "computationStatus": "computed",
+        "performanceModelVersion": "fund-performance-1.0.0",
+        "currency": "USD",
+        "minorDigits": 2,
+        "investorScope": "fund",
+        "markSnapshotId": "marks-v1",
+        "supersededMarkSnapshotId": null,
+        "markCorrectionMinor": null,
+        "allocationResidualsMinor": {
+          "paidIn": "0",
+          "distributed": "1",
+          "residualValue": "0"
+        },
+        "reconciliationStatus": "failed",
+        "periodAlignment": {
+          "status": "same_dates",
+          "grossOnly": [],
+          "netOnly": []
+        },
+        "groundingPayload": {
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-12-31"
+          },
+          "facts": [
+            {
+              "id": "paid_in-fund-gross-marks-v1",
+              "metric": "paid_in",
+              "value": "1",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross"
+              ]
+            },
+            {
+              "id": "distributed-fund-gross-marks-v1",
+              "metric": "distributed",
+              "value": "0.3",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "performance_metric",
+                "realised"
+              ]
+            },
+            {
+              "id": "residual_value-fund-gross-marks-v1",
+              "metric": "residual_value",
+              "value": "0.9",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "performance_metric",
+                "unrealised"
+              ]
+            },
+            {
+              "id": "dpi-fund-gross-marks-v1",
+              "metric": "dpi",
+              "value": "0.3",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "performance_metric",
+                "realised"
+              ]
+            },
+            {
+              "id": "rvpi-fund-gross-marks-v1",
+              "metric": "rvpi",
+              "value": "0.9",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "performance_metric",
+                "unrealised"
+              ]
+            },
+            {
+              "id": "tvpi-fund-gross-marks-v1",
+              "metric": "tvpi",
+              "value": "1.2",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "gross",
+                "realised_plus_unrealised"
+              ]
+            },
+            {
+              "id": "irr-fund-gross-marks-v1",
+              "metric": "irr",
+              "value": "0.200601",
+              "unit": "annual_rate_decimal",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "act365f",
+                "bracketed_root_midpoint",
+                "gross",
+                "realised_plus_unrealised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "paid_in-fund-net-marks-v1",
+              "metric": "paid_in",
+              "value": "1.1",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net"
+              ]
+            },
+            {
+              "id": "distributed-fund-net-marks-v1",
+              "metric": "distributed",
+              "value": "0.2",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "realised"
+              ]
+            },
+            {
+              "id": "residual_value-fund-net-marks-v1",
+              "metric": "residual_value",
+              "value": "0.8",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "unrealised"
+              ]
+            },
+            {
+              "id": "dpi-fund-net-marks-v1",
+              "metric": "dpi",
+              "value": "0.181818",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "realised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "rvpi-fund-net-marks-v1",
+              "metric": "rvpi",
+              "value": "0.727273",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "performance_metric",
+                "rounded_half_even_6dp",
+                "unrealised"
+              ]
+            },
+            {
+              "id": "tvpi-fund-net-marks-v1",
+              "metric": "tvpi",
+              "value": "0.909091",
+              "unit": "multiple",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "net",
+                "realised_plus_unrealised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "irr-fund-net-marks-v1",
+              "metric": "irr",
+              "value": "-0.091147",
+              "unit": "annual_rate_decimal",
+              "currency": null,
+              "basis": "historical",
+              "severity": "normal",
+              "missingReason": null,
+              "qualifiers": [
+                "act365f",
+                "bracketed_root_midpoint",
+                "net",
+                "realised_plus_unrealised",
+                "rounded_half_even_6dp"
+              ]
+            },
+            {
+              "id": "reconciliation-residual-marks-v1",
+              "metric": "reconciliation_residual",
+              "value": "0.01",
+              "unit": "currency_amount",
+              "currency": "USD",
+              "basis": "historical",
+              "severity": "critical",
+              "missingReason": null,
+              "qualifiers": [
+                "adverse",
+                "investor_allocations_vs_net_fund",
+                "reconciliation_failed"
+              ]
+            }
+          ],
+          "paragraphs": [],
+          "limitations": [
+            "Figures come from fund-performance-1.0.0 records; no performance is estimated by the report layer.",
+            "Realised values are cash distributions; unrealised values are carried marks, not realisations.",
+            "Gross is before fund fees, expenses and carry; net is after all of them, as supplied.",
+            "A standards label or disclaimer does not establish compliance or independent verification.",
+            "The engine performs no report distribution."
+          ]
+        },
+        "groundingPayloadSha256": "36810093cd51504321c9d5cbd749b6ffe70a9c9e116eb614ae1b2c99268a9a86",
+        "distribution": "not_performed",
+        "standardsCertification": "not_established"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "unknown-investor-scope",
+      "input": {
+        "requestedAssurance": "none",
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "investorScope": "lp-z",
+        "markSnapshot": {
+          "id": "marks-v1",
+          "supersededId": null,
+          "supersededNetResidualValueMinor": null
+        },
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "30",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "80",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "20",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "investors": [
+          {
+            "id": "lp-a",
+            "paidInMinor": "66",
+            "distributedMinor": "12",
+            "residualValueMinor": "48"
+          },
+          {
+            "id": "lp-b",
+            "paidInMinor": "44",
+            "distributedMinor": "8",
+            "residualValueMinor": "32"
+          }
+        ],
+        "ratioPlaces": 6
+      },
+      "reference": "Scope must be fund or a supplied investor.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INVESTOR_SCOPE_UNKNOWN"
+        },
+        {
+          "path": "field",
+          "expected": "lp-z"
+        }
+      ],
+      "observed": {
+        "errorCode": "INVESTOR_SCOPE_UNKNOWN",
+        "field": "lp-z"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "requestedAssurance": "proof_required",
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "investorScope": "fund",
+        "markSnapshot": {
+          "id": "marks-v1",
+          "supersededId": null,
+          "supersededNetResidualValueMinor": null
+        },
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2026-12-31",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "30",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "80",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "call",
+                "date": "2026-01-01",
+                "contributionMinor": "110",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "exit",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "20",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "investors": [
+          {
+            "id": "lp-a",
+            "paidInMinor": "66",
+            "distributedMinor": "12",
+            "residualValueMinor": "48"
+          },
+          {
+            "id": "lp-b",
+            "paidInMinor": "44",
+            "distributedMinor": "8",
+            "residualValueMinor": "32"
+          }
+        ],
+        "ratioPlaces": 6
+      },
+      "reference": "Complete-workload proof is unsupported.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "observed": {
+        "model": "GF-M78",
+        "modelVersion": "lp-report-facts-1.0.0",
+        "configurationSha256": "16c9885216eebe09b2797116466f347484c199f3c9afb1cce80b6f459808dbcc",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}
