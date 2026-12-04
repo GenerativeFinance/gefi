@@ -1,0 +1,812 @@
+{
+  "profile": "cap-table-retirement-2026-12-04",
+  "module": "cap_table_retirement",
+  "entry": "preview_retirement",
+  "cases": [
+    {
+      "id": "convert_safe_and_note_lapse_warrant",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 3,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [
+              {
+                "id": "safe-a",
+                "kind": "safe"
+              },
+              {
+                "id": "note-b",
+                "kind": "convertible_note"
+              },
+              {
+                "id": "wt-c",
+                "kind": "warrant"
+              }
+            ],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "settlementId": "settle-2026-04",
+        "retirementDate": "2026-04-20",
+        "retirements": [
+          {
+            "instrumentId": "safe-a",
+            "kind": "safe",
+            "reason": "converted"
+          },
+          {
+            "instrumentId": "note-b",
+            "kind": "convertible_note",
+            "reason": "converted"
+          },
+          {
+            "instrumentId": "wt-c",
+            "kind": "warrant",
+            "reason": "expired_unexercised"
+          }
+        ],
+        "issuanceLabel": "neutral_conversion_issuance_v1_requires_gf_m34_mapping",
+        "issuances": [
+          {
+            "eventId": "conv-b",
+            "date": "2026-04-20",
+            "classId": "common",
+            "holderId": "inv-b",
+            "wholeShares": 33,
+            "priceExact": {
+              "numerator": "50",
+              "denominator": "3"
+            },
+            "sourceInstrumentIds": [
+              "note-b"
+            ]
+          },
+          {
+            "eventId": "conv-a",
+            "date": "2026-04-20",
+            "classId": "common",
+            "holderId": "inv-a",
+            "wholeShares": 120,
+            "priceExact": {
+              "numerator": "25",
+              "denominator": "1"
+            },
+            "sourceInstrumentIds": [
+              "safe-a"
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed_provisional"
+        },
+        {
+          "path": "unresolvedInstruments",
+          "expected": {
+            "before": 3,
+            "retired": 3,
+            "after": 0
+          }
+        },
+        {
+          "path": "fullyDilutedStatus",
+          "expected": {
+            "before": "unavailable_unresolved_instruments",
+            "after": "complete_for_supported_policy"
+          }
+        },
+        {
+          "path": "conversionEvents.0.payload.preMoneyMinor",
+          "expected": "30000"
+        },
+        {
+          "path": "conversionEvents.1.payload.preMoneyMinor",
+          "expected": "22000"
+        },
+        {
+          "path": "totals.knownFullyDilutedShares",
+          "expected": {
+            "before": "1200",
+            "after": "1353",
+            "delta": "153"
+          }
+        },
+        {
+          "path": "holders.0.holder",
+          "expected": "alice"
+        },
+        {
+          "path": "holders.0.knownFullyDilutedOwnership.delta",
+          "expected": {
+            "numerator": "-17",
+            "denominator": "1804"
+          }
+        },
+        {
+          "path": "holders.2.holder",
+          "expected": "founder"
+        },
+        {
+          "path": "holders.2.knownFullyDilutedOwnership.delta",
+          "expected": {
+            "numerator": "-153",
+            "denominator": "1804"
+          }
+        },
+        {
+          "path": "holders.4.holder",
+          "expected": "inv-b"
+        },
+        {
+          "path": "holders.4.knownFullyDilutedOwnership.after",
+          "expected": {
+            "numerator": "1",
+            "denominator": "41"
+          }
+        },
+        {
+          "path": "conservation.conversionNotionalMinor",
+          "expected": "3550"
+        },
+        {
+          "path": "conservation.status",
+          "expected": "reconciled"
+        }
+      ],
+      "reference": "FD 1000+100+100=1200; conv-a pre 25x1200=30000 inv 120x25=3000; conv-b pre 50/3x1320=22000 inv 33x50/3=550; FD 1353; alice 100/1353-1/12=-17/1804; founder 900/1353-3/4=-153/1804; inv-b 33/1353=1/41; notional 3000+550=3550; unresolved 3-3=0"
+    },
+    {
+      "id": "lapse_warrant_only_keeps_others_unresolved",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 3,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [
+              {
+                "id": "safe-a",
+                "kind": "safe"
+              },
+              {
+                "id": "note-b",
+                "kind": "convertible_note"
+              },
+              {
+                "id": "wt-c",
+                "kind": "warrant"
+              }
+            ],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "settlementId": "settle-2026-04",
+        "retirementDate": "2026-04-20",
+        "retirements": [
+          {
+            "instrumentId": "wt-c",
+            "kind": "warrant",
+            "reason": "expired_unexercised"
+          }
+        ],
+        "issuanceLabel": "neutral_conversion_issuance_v1_requires_gf_m34_mapping",
+        "issuances": [],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed_provisional"
+        },
+        {
+          "path": "unresolvedInstruments",
+          "expected": {
+            "before": 3,
+            "retired": 1,
+            "after": 2
+          }
+        },
+        {
+          "path": "fullyDilutedStatus.after",
+          "expected": "unavailable_unresolved_instruments"
+        },
+        {
+          "path": "totals.outstandingShares",
+          "expected": {
+            "before": "1000",
+            "after": "1000",
+            "delta": "0"
+          }
+        },
+        {
+          "path": "conservation.issuedShares",
+          "expected": "0"
+        },
+        {
+          "path": "conservation.status",
+          "expected": "reconciled"
+        }
+      ],
+      "reference": "No issuance: share counts unchanged (1000 outstanding); unresolved 3-1=2, so the known fully diluted view stays unavailable"
+    },
+    {
+      "id": "conversion_blocked_while_others_remain",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 3,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [
+              {
+                "id": "safe-a",
+                "kind": "safe"
+              },
+              {
+                "id": "note-b",
+                "kind": "convertible_note"
+              },
+              {
+                "id": "wt-c",
+                "kind": "warrant"
+              }
+            ],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "settlementId": "settle-2026-04",
+        "retirementDate": "2026-04-20",
+        "retirements": [
+          {
+            "instrumentId": "safe-a",
+            "kind": "safe",
+            "reason": "converted"
+          }
+        ],
+        "issuanceLabel": "neutral_conversion_issuance_v1_requires_gf_m34_mapping",
+        "issuances": [
+          {
+            "eventId": "conv-a",
+            "date": "2026-04-20",
+            "classId": "common",
+            "holderId": "inv-a",
+            "wholeShares": 120,
+            "priceExact": {
+              "numerator": "25",
+              "denominator": "1"
+            },
+            "sourceInstrumentIds": [
+              "safe-a"
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "unavailable_remaining_unresolved_instruments"
+        },
+        {
+          "path": "remainingUnresolvedInstrumentIds",
+          "expected": [
+            "note-b",
+            "wt-c"
+          ]
+        },
+        {
+          "path": "holders",
+          "expected": []
+        },
+        {
+          "path": "totals",
+          "expected": null
+        },
+        {
+          "path": "unresolvedInstruments",
+          "expected": {
+            "before": 3,
+            "retired": null,
+            "after": null
+          }
+        }
+      ],
+      "reference": "Slice 1 refuses any round while note-b and wt-c stay unresolved; nothing is computed"
+    },
+    {
+      "id": "unknown_instrument_rejected",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 3,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [
+              {
+                "id": "safe-a",
+                "kind": "safe"
+              },
+              {
+                "id": "note-b",
+                "kind": "convertible_note"
+              },
+              {
+                "id": "wt-c",
+                "kind": "warrant"
+              }
+            ],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "settlementId": "settle-2026-04",
+        "retirementDate": "2026-04-20",
+        "retirements": [
+          {
+            "instrumentId": "safe-z",
+            "kind": "safe",
+            "reason": "converted"
+          }
+        ],
+        "issuanceLabel": "neutral_conversion_issuance_v1_requires_gf_m34_mapping",
+        "issuances": [
+          {
+            "eventId": "conv-a",
+            "date": "2026-04-20",
+            "classId": "common",
+            "holderId": "inv-a",
+            "wholeShares": 120,
+            "priceExact": {
+              "numerator": "25",
+              "denominator": "1"
+            },
+            "sourceInstrumentIds": [
+              "safe-z"
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "rejected_instrument_records"
+        },
+        {
+          "path": "retirements.0.status",
+          "expected": "not_unresolved_in_ledger"
+        },
+        {
+          "path": "retirements.0.ledgerKind",
+          "expected": null
+        },
+        {
+          "path": "conservation",
+          "expected": null
+        }
+      ],
+      "reference": "safe-z is not among the three unresolved ids recorded in the ledger"
+    },
+    {
+      "id": "slice1_rejects_holder_id",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 3,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [
+              {
+                "id": "safe-a",
+                "kind": "safe"
+              },
+              {
+                "id": "note-b",
+                "kind": "convertible_note"
+              },
+              {
+                "id": "wt-c",
+                "kind": "warrant"
+              }
+            ],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "settlementId": "settle-2026-04",
+        "retirementDate": "2026-04-20",
+        "retirements": [
+          {
+            "instrumentId": "safe-a",
+            "kind": "safe",
+            "reason": "converted"
+          },
+          {
+            "instrumentId": "note-b",
+            "kind": "convertible_note",
+            "reason": "converted"
+          },
+          {
+            "instrumentId": "wt-c",
+            "kind": "warrant",
+            "reason": "expired_unexercised"
+          }
+        ],
+        "issuanceLabel": "neutral_conversion_issuance_v1_requires_gf_m34_mapping",
+        "issuances": [
+          {
+            "eventId": "conv-a",
+            "date": "2026-04-20",
+            "classId": "common",
+            "holderId": "inv.a",
+            "wholeShares": 120,
+            "priceExact": {
+              "numerator": "25",
+              "denominator": "1"
+            },
+            "sourceInstrumentIds": [
+              "safe-a"
+            ]
+          },
+          {
+            "eventId": "conv-b",
+            "date": "2026-04-20",
+            "classId": "common",
+            "holderId": "inv-b",
+            "wholeShares": 33,
+            "priceExact": {
+              "numerator": "50",
+              "denominator": "3"
+            },
+            "sourceInstrumentIds": [
+              "note-b"
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "rejected_slice1_validation"
+        },
+        {
+          "path": "rejection",
+          "expected": {
+            "code": "LEDGER_ID",
+            "field": "id"
+          }
+        },
+        {
+          "path": "holders",
+          "expected": []
+        }
+      ],
+      "reference": "inv.a passes the shared identity pattern but slice 1 ids exclude dots"
+    },
+    {
+      "id": "invalid_retirement_reason",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 3,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [
+              {
+                "id": "safe-a",
+                "kind": "safe"
+              },
+              {
+                "id": "note-b",
+                "kind": "convertible_note"
+              },
+              {
+                "id": "wt-c",
+                "kind": "warrant"
+              }
+            ],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "settlementId": "settle-2026-04",
+        "retirementDate": "2026-04-20",
+        "retirements": [
+          {
+            "instrumentId": "wt-c",
+            "kind": "warrant",
+            "reason": "forgiven"
+          }
+        ],
+        "issuanceLabel": "neutral_conversion_issuance_v1_requires_gf_m34_mapping",
+        "issuances": [],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "UNSUPPORTED_RETIREMENT_REASON"
+        },
+        {
+          "path": "field",
+          "expected": "retirement.reason"
+        }
+      ],
+      "reference": "reason must be converted, expired_unexercised or cancelled_without_issuance"
+    },
+    {
+      "id": "proof_required_blocked",
+      "input": {
+        "ledger": {
+          "ledgerId": "acme-captable",
+          "version": 3,
+          "config": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "openingDate": "2026-01-01",
+            "asOfDate": "2026-03-31",
+            "securityPolicy": "single_common_class_whole_shares_no_treasury",
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1000"
+              }
+            ],
+            "awards": [
+              {
+                "id": "opt1",
+                "holder": "emp",
+                "shares": "100",
+                "vestedShares": "50",
+                "exercisePriceMinorPerShare": "10"
+              }
+            ],
+            "unallocatedPoolShares": "100",
+            "unresolvedInstruments": [
+              {
+                "id": "safe-a",
+                "kind": "safe"
+              },
+              {
+                "id": "note-b",
+                "kind": "convertible_note"
+              },
+              {
+                "id": "wt-c",
+                "kind": "warrant"
+              }
+            ],
+            "events": [
+              {
+                "id": "e1",
+                "date": "2026-02-01",
+                "type": "transfer",
+                "payload": {
+                  "from": "founder",
+                  "to": "alice",
+                  "shares": "100"
+                }
+              }
+            ]
+          }
+        },
+        "settlementId": "settle-2026-04",
+        "retirementDate": "2026-04-20",
+        "retirements": [
+          {
+            "instrumentId": "wt-c",
+            "kind": "warrant",
+            "reason": "expired_unexercised"
+          }
+        ],
+        "issuanceLabel": "neutral_conversion_issuance_v1_requires_gf_m34_mapping",
+        "issuances": [],
+        "requestedAssurance": "proof_required"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        },
+        {
+          "path": "experimentStatus",
+          "expected": "not_run"
+        }
+      ],
+      "reference": "complete-workload proof is unsupported"
+    }
+  ]
+}
