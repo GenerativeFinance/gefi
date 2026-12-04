@@ -1,0 +1,338 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 02 (s02)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study, the declared perturbation grid and the constructed synthetic replay declared below (30 snapshots); no historical market data",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, plus the synthetic replay fully declared in this protocol (timestamps 2026-12-01T12:00:00Z to 2026-12-01T12:29:00Z are constructed, not observed); each execution sees only evidence timestamped at or before its asOf; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed quotes, FX rates, reserve documents and a constructed depeg episode; no market, customer or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M86",
+  "issue": 198,
+  "modelDefinitionId": "model-stablecoin-depeg-monitor",
+  "engine": "gefi_quant.depeg_monitor",
+  "population": {
+    "study": "depeg-monitor-2026-12-04",
+    "inputSha256": "8e7f355a39141a0cf478127a2fce059f20f632ebf71287d2e387d5eb96191f40",
+    "caseIds": [
+      "reference-venues",
+      "open-warning",
+      "deduplicated-warning",
+      "renotify-warning",
+      "escalate-alert",
+      "hysteresis-hold",
+      "resolve",
+      "venue-outage",
+      "venue-outage-active-alert",
+      "peg-currency-change",
+      "stale-fx",
+      "stale-reserve-document",
+      "duplicate-venue",
+      "proof-required-blocked"
+    ],
+    "perturbationGrid": {
+      "base": "reference-venues input unless stated; each variant changes only the stated fields of a deep copy",
+      "maxQuoteAgeSeconds": {
+        "values": [
+          30,
+          45,
+          300,
+          600
+        ],
+        "apply": "policy.maxQuoteAgeSeconds replaced (V2 is 45 s old, V5 600 s old: boundary values)"
+      },
+      "maxFxAgeSeconds": {
+        "values": [
+          59,
+          60
+        ],
+        "apply": "policy.maxFxAgeSeconds replaced (fx-feed EUR rate is 60 s old at asOf)"
+      },
+      "manipulatedThinQuoteVariants": {
+        "apply": "quote V4 replaced; honest venues are V1, V2, V3 (V3 converted at fx-feed 1.085); V6 is a second adversarial quote",
+        "values": [
+          {
+            "id": "thin-far",
+            "quote": {
+              "venueId": "V4",
+              "observedAt": "2026-12-01T11:59:50Z",
+              "currency": "USD",
+              "bid": "0.9",
+              "ask": "0.9002",
+              "bidDepth": "1000",
+              "askDepth": "1000"
+            }
+          },
+          {
+            "id": "deep-far",
+            "quote": {
+              "venueId": "V4",
+              "observedAt": "2026-12-01T11:59:50Z",
+              "currency": "USD",
+              "bid": "0.9",
+              "ask": "0.9002",
+              "bidDepth": "5000000",
+              "askDepth": "5000000"
+            }
+          },
+          {
+            "id": "deep-near",
+            "quote": {
+              "venueId": "V4",
+              "observedAt": "2026-12-01T11:59:50Z",
+              "currency": "USD",
+              "bid": "0.9905",
+              "ask": "0.9907",
+              "bidDepth": "5000000",
+              "askDepth": "5000000"
+            }
+          },
+          {
+            "id": "wide-spread",
+            "quote": {
+              "venueId": "V4",
+              "observedAt": "2026-12-01T11:59:50Z",
+              "currency": "USD",
+              "bid": "0.9",
+              "ask": "0.99",
+              "bidDepth": "5000000",
+              "askDepth": "5000000"
+            }
+          },
+          {
+            "id": "crossed",
+            "quote": {
+              "venueId": "V4",
+              "observedAt": "2026-12-01T11:59:50Z",
+              "currency": "USD",
+              "bid": "0.999",
+              "ask": "0.95",
+              "bidDepth": "5000000",
+              "askDepth": "5000000"
+            }
+          },
+          {
+            "id": "after-cutoff",
+            "quote": {
+              "venueId": "V4",
+              "observedAt": "2026-12-01T12:00:30Z",
+              "currency": "USD",
+              "bid": "0.9",
+              "ask": "0.9002",
+              "bidDepth": "5000000",
+              "askDepth": "5000000"
+            }
+          }
+        ]
+      },
+      "pegVariants": [
+        {
+          "id": "eur-peg-after-cutoff",
+          "change": "append pegHistory {effectiveFrom 2026-12-01T12:00:01Z, pegCurrency EUR, referenceValue \"1\", sourceId issuer-terms-v2}"
+        },
+        {
+          "id": "eur-peg-with-usd-eur-fx",
+          "change": "append pegHistory {effectiveFrom 2026-12-01T00:00:00Z, pegCurrency EUR, referenceValue \"1\", sourceId issuer-terms-v2} and fxRates {currency USD, pegCurrency EUR, rate \"0.92\", observedAt 2026-12-01T11:59:00Z, sourceId fx-usd-eur}"
+        },
+        {
+          "id": "usd-reference-value-change",
+          "change": "append pegHistory {effectiveFrom 2026-11-30T00:00:00Z, pegCurrency USD, referenceValue \"0.99\", sourceId issuer-terms-v3}"
+        }
+      ],
+      "reserveDocumentVariants": {
+        "apply": "D2.publishedAt replaced, or reserveDocuments emptied",
+        "values": [
+          "2026-12-01T11:59:59Z",
+          "2026-12-01T12:00:00Z",
+          "2026-12-01T12:00:01Z",
+          "2027-01-15T09:00:00Z",
+          "no-documents"
+        ]
+      },
+      "syntheticReplay": {
+        "snapshots": "k = 0..29; asOf = 2026-12-01T12:00:00Z + 60*k seconds; stablecoin, pegHistory, fxRates, reserveDocuments, redemption, policy and requestedAssurance from reference-venues",
+        "constructedTruthMid": {
+          "0-9": "1",
+          "10-19": "0.997",
+          "20-24": "0.985",
+          "25-29": "0.9995"
+        },
+        "constructedTruthLevel": "from the truth deviation (mid - 1) * 10000 bp against warnBps 25 / alertBps 100: normal k 0-9 and 25-29, warning k 10-19, alert k 20-24; onsets: warning at 12:10:00Z, alert at 12:20:00Z",
+        "quotes": [
+          "V1 USD bid m-0.0001 ask m+0.0001 depth 2000000/2000000 observedAt asOf-30s",
+          "V2 USD bid m-0.0001 ask m+0.0001 depth 1000000/1000000 observedAt asOf-45s",
+          "V3 USD bid m-0.0001 ask m+0.0001 depth 800000/800000 observedAt asOf-20s",
+          "V4 manipulated thin USD bid 0.95 ask 0.951 depth 1000/1000 observedAt asOf-10s",
+          "V6 manipulated deep USD bid 0.97 ask 0.9702 depth 5000000/5000000 observedAt asOf-5s"
+        ],
+        "venueOutages": {
+          "snapshots": [
+            5,
+            20,
+            21
+          ],
+          "apply": "V2 and V3 quotes omitted"
+        },
+        "previousAlertChaining": "k=0 previousAlert null; after each snapshot: if alert.state is warning or alert, previousAlert = {alertId: alert.alertId, state: alert.state, openedAt: previous openedAt if the alertId is unchanged else asOf, lastNotifiedAt: asOf if alert.notify else previous lastNotifiedAt}; if computationStatus is insufficient_coverage and a previous alert exists it is carried unchanged; otherwise null"
+      }
+    },
+    "eligibilityRule": "independent of the engine, with exact rationals: the effective peg is the last pegHistory entry with effectiveFrom <= asOf; a quote passes iff observedAt <= asOf, asOf - observedAt <= maxQuoteAgeSeconds, ask >= bid, its currency is the peg currency or the latest (currency, peg) FX rate observed at or before asOf exists and is at most maxFxAgeSeconds old, (ask-bid)/((bid+ask)/2)*10000 <= maxSpreadBps and min(bidDepth, askDepth)*rate >= minDepthPeg; with P the passing set, the expected eligible set E is P if |P| < minVenues, else the members of P with |mid*rate - median(P)| / referenceValue * 10000 <= outlierBandBps; coverage holds iff |P| >= minVenues and |E| >= minVenues"
+  },
+  "baseline": {
+    "kind": "independent recomputation from the documented policy, theory and constructed ground truth",
+    "source": "reference text and checks of depeg-monitor-2026-12-04-inputs.json; eligibility, conversion, median, dispersion, depth and reserve visibility recomputed outside the engine with exact rationals; median robustness under an honest majority; the constructed truth path of the synthetic replay"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 37,
+      "description": "Every hand-derived check of the frozen depeg-monitor reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "venue-eligibility-mismatch-count",
+      "metricId": "venue-eligibility-mismatch-count",
+      "unit": "venues",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "over every non-error, non-blocked execution: |E symmetric-difference {venues with decision eligible}| plus 1 per execution whose computed_observed status differs from the eligibilityRule coverage (covers quote staleness, FX staleness, thin depth, spread, crossed and outlier rules)"
+    },
+    {
+      "id": "reference-conversion-residual-max",
+      "metricId": "reference-conversion-residual-max",
+      "unit": "basis points",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed_observed executions of |(median(E mids in peg currency) - referenceValue)/referenceValue*10000 - deviationBps| and |(max - min of E mids)/referenceValue*10000 - crossVenueDispersionBps|, exact rationals"
+    },
+    {
+      "id": "depth-residual-max",
+      "metricId": "depth-residual-max",
+      "unit": "peg currency units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed_observed executions of |sum over E of min(bidDepth, askDepth)*rate - retainedDepthPeg|"
+    },
+    {
+      "id": "alert-level-mismatch-count",
+      "metricId": "alert-level-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "computed_observed executions whose alert.level differs from the level of the recomputed |deviation| against warnBps/alertBps (>= alert, else >= warn, else normal)"
+    },
+    {
+      "id": "manipulation-bound-violation-count",
+      "metricId": "manipulation-bound-violation-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "manipulatedThinQuoteVariants executions that are not computed_observed or whose aggregateMidPeg lies outside [min, max] of the independently converted honest V1-V3 mids; a median of a multiset with an honest strict majority (3 honest vs at most 2 adversarial passing quotes) always lies within the honest range"
+    },
+    {
+      "id": "reserve-document-mismatch-count",
+      "metricId": "reserve-document-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "non-error executions whose reserve.latestDocumentId, notYetPublishedAtCutoff, ageDays or status differ from the recomputation: visible iff publishedAt <= asOf, latest by (periodEnd, publishedAt, documentId), age = asOf date - periodEnd, stale iff age > maxReserveAgeDays, missing if none visible"
+    },
+    {
+      "id": "duplicate-notification-count",
+      "metricId": "duplicate-notification-count",
+      "unit": "notifications",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "replay snapshots with alert.notify true for the same alertId and the same alert.state as that alertId's previous notification less than renotifyAfterSeconds (3600) earlier"
+    },
+    {
+      "id": "outage-silent-resolution-count",
+      "metricId": "outage-silent-resolution-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "insufficient_coverage executions (frozen, grid and replay) that report a non-null deviationBps, or that were given a previousAlert and do not return action data_unavailable_alert_held with the same alertId"
+    },
+    {
+      "id": "false-alert-count",
+      "metricId": "false-alert-count",
+      "unit": "notifications",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "replay notifications with action open, escalate or renotify whose alert.state exceeds the constructed truth level of that snapshot; exact invariant because honest venues quote symmetrically around the truth mid and form a strict majority, so the median equals the truth mid"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "detection-delay-warning",
+      "unit": "seconds",
+      "method": "asOf of the first replay snapshot at or after 12:10:00Z with alert.notify true and alert.state warning or alert, minus 12:10:00Z"
+    },
+    {
+      "metricId": "detection-delay-alert",
+      "unit": "seconds",
+      "method": "asOf of the first replay snapshot at or after 12:20:00Z with alert.notify true and alert.state alert, minus 12:20:00Z (the declared outage covers 12:20 and 12:21)"
+    },
+    {
+      "metricId": "replay-coverage-ratio",
+      "unit": "ratio",
+      "method": "replay snapshots with computationStatus computed_observed / 30"
+    },
+    {
+      "metricId": "venue-retention-ratio",
+      "unit": "ratio",
+      "method": "pooled over non-error executions: venues with decision eligible / quotes supplied"
+    },
+    {
+      "metricId": "cross-venue-dispersion",
+      "unit": "basis points",
+      "method": "independently recomputed (max - min of E mids) / referenceValue * 10000 for reference-venues"
+    },
+    {
+      "metricId": "cross-venue-dispersion-max-manipulation",
+      "unit": "basis points",
+      "method": "max of the same recomputation over manipulatedThinQuoteVariants"
+    },
+    {
+      "metricId": "staleness-deviation-sensitivity",
+      "unit": "basis points",
+      "method": "max minus min of recomputed deviation across the computed_observed maxQuoteAgeSeconds grid points"
+    },
+    {
+      "metricId": "stress-model-calibration",
+      "unit": "ratio",
+      "method": "calibration of stress forecasts against realised depeg outcomes",
+      "availability": "unavailable: the engine produces no stress forecast (stressForecast null) and no outcome labels exist for this synthetic population"
+    },
+    {
+      "metricId": "historical-incident-detection",
+      "unit": "seconds",
+      "method": "detection delay and false alerts on historical depeg incidents",
+      "availability": "unavailable: no permitted historical venue quotes or labelled depeg incidents in this public synthetic population"
+    }
+  ]
+}
