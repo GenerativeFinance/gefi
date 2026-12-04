@@ -99,7 +99,7 @@ def simulate(fits, rets, market, delist, start, end, window, threshold, cost, bo
     for t in range(start, end - 1):
         live = {k: v for k, v in fits.items() if k not in removed and rets[k][t] is not None}
         w = weights_at(t, live, rets, market, window, threshold)
-        turnover = sum(abs(w.get(k, 0) - w_prev.get(k, 0)) for k in set(w) | set(w_prev))
+        turnover = sum(abs(w.get(k, 0) - w_prev.get(k, 0)) for k in sorted(set(w) | set(w_prev)))
         pnl, delisted = 0.0, []
         for k, wk in w.items():
             r = rets[k][t + 1]
@@ -190,7 +190,8 @@ def stat_arb(c):
                      'benjamini_hochberg': {ordered[i] for i in benjamini_hochberg(p, alpha)}}
         by_control = {}
         for name, universe in universes.items():
-            rows = simulate({k: fits[k] for k in universe}, rets, market, delist, te0, te1, window, chosen, cost, borrow)
+            # Sorted iteration keeps float summation order independent of string hash randomisation.
+            rows = simulate({k: fits[k] for k in sorted(universe)}, rets, market, delist, te0, te1, window, chosen, cost, borrow)
             nets = [r['netReturn'] for r in rows]
             by_control[name] = {'candidates': len(universe), 'netReturn': sum(nets), 'perBar': mean_se(nets),
                                 'maxDrawdown': max_drawdown(cumulative(nets)), 'turnover': sum(r['turnover'] for r in rows)}

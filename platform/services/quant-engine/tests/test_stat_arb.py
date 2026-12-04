@@ -137,9 +137,11 @@ class StatArbTests(unittest.TestCase):
         self.assertEqual(stat_arb(c)['code'], 'UNSUPPORTED_CAPABILITY')
 
     def test_independent_versioned_reference_outputs(self):
-        spec = json.loads(Path(__file__).with_name('reference_studies').joinpath('stat-arb-2026-12-04-inputs.json').read_text())
+        # stat-arb-2026-12-04 is retained as a failed receipt: its replay exposed hash-order-dependent
+        # float summation, fixed before this deterministic study was recorded.
+        spec = json.loads(Path(__file__).with_name('reference_studies').joinpath('stat-arb-deterministic-2026-12-04-inputs.json').read_text())
         self.assertEqual(len(execute(spec)), len(spec['cases']))
-        self.assertEqual(len(replay('stat-arb-2026-12-04')), len(spec['cases']))
+        self.assertEqual(len(replay('stat-arb-deterministic-2026-12-04')), len(spec['cases']))
 
 
 if __name__ == '__main__':
