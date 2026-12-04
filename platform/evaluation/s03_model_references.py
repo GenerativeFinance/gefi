@@ -12,6 +12,9 @@ from build_s03_reference_studies import DATE, STUDIES
 
 WINDOW = ("2025-01-01T00:00:00Z", "2025-07-01T00:00:00Z", "2026-01-01T00:00:00Z", "2027-01-01T00:00:00Z")
 
+# Producers whose complete observations include platform-dependent floats.
+FLOAT_DIAGNOSTICS = {"basel-rwa"}
+
 # profile -> (inputs sha256, archived receipt sha256)
 DIGESTS = {
     "credit-memo-facts-2026-12-04": (
@@ -116,8 +119,11 @@ def _split(profile, study):
 def run_s03_model_reference(name):
     study, profile = STUDIES[name], f"{name}-{DATE}"
     input_digest, archive_digest = DIGESTS[profile]
+    # Studies with float diagnostics (the Basel IRB weight) still run every pinned independent check,
+    # but their complete observations are compared to the archive only within the owner test's tolerance.
     return frozen_report(profile, input_digest, archive_digest, study["units"], _split(profile, study),
-                         study["experiment"], f'gefi_quant.{study["module"]}.{study["entry"]}')
+                         study["experiment"], f'gefi_quant.{study["module"]}.{study["entry"]}',
+                         require_exact_archive=name not in FLOAT_DIAGNOSTICS)
 
 
 def run_s03_model_references():

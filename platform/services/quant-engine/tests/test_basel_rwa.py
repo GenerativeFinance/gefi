@@ -4,7 +4,9 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.basel_rwa import basel_rwa, irb_corporate_risk_weight
 from record_model_evidence import assert_subset
-from reference_study import replay
+from hashlib import sha256
+import math
+from reference_study import execute
 
 CASES = json.loads(Path(__file__).with_name("basel-rwa-fixtures.json").read_text())["cases"]
 BOOK = CASES[0]["input"]
@@ -67,4 +69,31 @@ class BaselRwaTests(unittest.TestCase):
         self.assertEqual(basel_rwa(c)["unresolvedClassifications"], [{"exposureId": "mortgage-75", "exposureClass": "residential_mortgage", "reason": "ltv_missing"}])
 
     def test_versioned_reference_study_replays(self):
-        self.assertEqual(len(replay('basel-rwa-2026-12-04')), 8)
+        # The IRB risk weight is float arithmetic (exp, log, NormalDist), which can move in the last bit
+        # with the platform math library. Floats therefore replay within 1e-12; every other observation,
+        # each declared check and every controlled outcome must match the archive exactly.
+        folder = Path(__file__).parent / 'reference_studies'
+        source = (folder / 'basel-rwa-2026-12-04-inputs.json').read_bytes()
+        archive = json.loads((folder / 'basel-rwa-2026-12-04-observed.json').read_text())
+        self.assertEqual(sha256(source).hexdigest(), archive['inputSha256'])
+        rows = execute(json.loads(source))
+        self.assertEqual(len(rows), 8)
+
+        def same(fresh, archived, path):
+            if isinstance(archived, float):
+                self.assertIs(type(fresh), float, path)
+                self.assertTrue(math.isclose(fresh, archived, rel_tol=0, abs_tol=1e-12), (path, fresh, archived))
+            elif isinstance(archived, dict):
+                self.assertEqual(set(fresh), set(archived), path)
+                for key in archived:
+                    same(fresh[key], archived[key], f'{path}.{key}')
+            elif isinstance(archived, list):
+                self.assertEqual(len(fresh), len(archived), path)
+                for index, (left, right) in enumerate(zip(fresh, archived)):
+                    same(left, right, f'{path}.{index}')
+            else:
+                self.assertEqual(fresh, archived, path)
+        for fresh, archived in zip(rows, archive['cases']):
+            self.assertEqual({k: v for k, v in fresh.items() if k != 'observed'},
+                             {k: v for k, v in archived.items() if k != 'observed'})
+            same(fresh['observed'], archived['observed'], fresh['id'])
