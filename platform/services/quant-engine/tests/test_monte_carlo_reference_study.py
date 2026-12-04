@@ -9,20 +9,29 @@ STUDIES = Path(__file__).parent / 'reference_studies'
 PROFILE = 'monte-carlo-2026-12-04'
 
 
+def load():
+    source = (STUDIES / f'{PROFILE}-inputs.json').read_bytes()
+    archive = json.loads((STUDIES / f'{PROFILE}-observed.json').read_text())
+    return source, archive
+
+
 class MonteCarloReferenceStudyTests(unittest.TestCase):
     def test_versioned_tolerance_reference_study(self):
-        source = (STUDIES / f'{PROFILE}-inputs.json').read_bytes()
-        archive = json.loads((STUDIES / f'{PROFILE}-observed.json').read_text())
+        source, archive = load()
         self.assertEqual(sha256(source).hexdigest(), archive['inputSha256'])
         rows = execute(json.loads(source))
         self.assertEqual([row['id'] for row in rows], [row['id'] for row in archive['cases']])
         self.assertEqual(sum(len(row['checks']) for row in rows), 27)
+
+    def test_controlled_outcomes_match_archive_exactly(self):
         # Floating diagnostics replay only within the pinned math environment, so they are compared by
-        # their declared tolerances; rejections and exact checks must match the archive exactly.
-        for fresh, archived in zip(rows, archive['cases']):
+        # their declared tolerances; rejections and the declared checks must match the archive exactly.
+        source, archive = load()
+        for fresh, archived in zip(execute(json.loads(source)), archive['cases']):
             if 'errorCode' in archived['observed']:
                 self.assertEqual(fresh['observed'], archived['observed'])
             self.assertEqual(fresh['checks'], archived['checks'])
+        self.assertEqual(sum('errorCode' in row['observed'] for row in archive['cases']), 3)
 
 
 if __name__ == '__main__':
