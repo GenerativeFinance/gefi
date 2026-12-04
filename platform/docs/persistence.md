@@ -92,6 +92,22 @@ Custom SQL constraints in `0002` are intentional and must be preserved in subseq
 migrations. Use `db:migrate`, not a schema push that could omit those constraints.
 Re-running the migrator is a no-op. Keep the journal with the SQL files.
 
+Before the canonical Node entry point loads tenant state or listens, it compares
+every applied migration's SHA-256 and timestamp with the journal and SQL shipped
+with that API revision. Missing, duplicate, reordered, modified or additional
+records fail startup; a readable collection of tables alone is insufficient.
+The restore fixture runs the same read-only check on source and restored databases.
+This check never applies migrations or repairs the journal. Deploy the complete
+SQL/journal directory with the API. Deployments must coordinate API and database
+versions: an older API refuses a database containing newer migrations until a
+separate reviewed compatibility policy supports that combination.
+
+Journal identity does not inspect every live table/trigger definition or prove that
+an administrator has not altered schema objects after migration. Restrict schema
+and migration administration, preserve custom constraints, and retain the existing
+live ownership, ledger, rollback and acceptance-invariant tests. A matching journal
+is a startup prerequisite, not production approval or artifact-byte recovery.
+
 The integration fixture upgrades populated baseline-schema organizations, models and
 zero-spend budgets and verifies that data survives. Existing rounds without manifests
 or nonzero legacy expenditure fail migration instead of inventing trustworthy ledger

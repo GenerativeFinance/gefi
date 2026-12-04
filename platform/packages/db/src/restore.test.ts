@@ -3,6 +3,7 @@ import postgres from "postgres";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { fileURLToPath } from "node:url";
 import { postgresRepository } from "./repository";
+import { assertPostgresMigrations } from "./migration-state";
 
 const url = process.env.TEST_DATABASE_URL;
 const restoreUrl = process.env.RESTORE_DATABASE_URL;
@@ -11,6 +12,8 @@ describe.skipIf(!restoreUrl || !url)("restored accepted-state snapshot", () => {
     const source = postgresRepository(url!), restored = postgresRepository(restoreUrl!);
     const admin = postgres(restoreUrl!);
     try {
+      await assertPostgresMigrations(url!);
+      await assertPostgresMigrations(restoreUrl!);
       const [org] = await admin`select id from organizations where slug='tenant-a'`;
       const normalize = (state: import("./index").MemoryStore) => Object.fromEntries(
         Object.entries(state).map(([key, rows]) => [key, [...rows].sort((a,b) => String((a as {id:string}).id).localeCompare(String((b as {id:string}).id)))]),
