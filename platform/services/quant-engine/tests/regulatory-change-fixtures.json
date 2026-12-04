@@ -1,0 +1,237 @@
+{
+  "model": "GF-M17",
+  "scope": "synthetic paired snapshots; not historical regulatory evidence",
+  "cases": [
+    {
+      "id": "consultation-to-final-with-renumbering",
+      "input": {
+        "requestedAssurance": "none",
+        "sourceId": "reg-source-a",
+        "jurisdiction": "illustrative",
+        "asOfDate": "2026-10-01",
+        "predecessor": {
+          "snapshotId": "snap-2026-03-02",
+          "documentVersion": "cp-1",
+          "retrievedAt": "2026-03-02",
+          "status": "consultation",
+          "publicationDate": "2026-03-01",
+          "adoptionDate": null,
+          "effectiveDate": null,
+          "passages": [
+            {
+              "id": "p1",
+              "text": "Firms must report X quarterly."
+            },
+            {
+              "id": "p2",
+              "text": "The leverage cap is 3%."
+            },
+            {
+              "id": "p3",
+              "text": "Annex A applies to all branches."
+            }
+          ]
+        },
+        "current": {
+          "snapshotId": "snap-2026-09-20",
+          "documentVersion": "rule-1",
+          "retrievedAt": "2026-09-20",
+          "status": "final",
+          "publicationDate": "2026-03-01",
+          "adoptionDate": "2026-09-15",
+          "effectiveDate": "2027-01-01",
+          "passages": [
+            {
+              "id": "p1",
+              "text": "Firms must report X monthly."
+            },
+            {
+              "id": "p2",
+              "text": "The leverage cap is 3%."
+            },
+            {
+              "id": "p4",
+              "text": "Annex A applies to all branches."
+            },
+            {
+              "id": "p5",
+              "text": "Firms must publish a liquidity disclosure."
+            }
+          ]
+        },
+        "obligationCatalogue": {
+          "version": "obligations-2026.3",
+          "entries": [
+            {
+              "obligationId": "ob-reporting",
+              "passageId": "p1",
+              "policyId": "policy-reporting",
+              "policyOwner": "compliance-reporting"
+            },
+            {
+              "obligationId": "ob-capital",
+              "passageId": "p2",
+              "policyId": "policy-capital",
+              "policyOwner": "treasury"
+            }
+          ]
+        },
+        "emittedEventKeys": []
+      },
+      "expected": {
+        "status": "final",
+        "daysUntilEffective": 92,
+        "dateFindings": [],
+        "dates": {
+          "publicationDate": "2026-03-01",
+          "adoptionDate": "2026-09-15",
+          "effectiveDate": "2027-01-01"
+        },
+        "events": [
+          {
+            "kind": "passage_modified",
+            "passageId": "p1"
+          },
+          {
+            "kind": "passage_added",
+            "passageId": "p5"
+          },
+          {
+            "kind": "passage_renumbered",
+            "passageId": "p4",
+            "previousPassageId": "p3"
+          },
+          {
+            "kind": "status_changed",
+            "before": "consultation",
+            "after": "final"
+          },
+          {
+            "kind": "adoption_date_changed",
+            "before": null,
+            "after": "2026-09-15"
+          },
+          {
+            "kind": "effective_date_changed",
+            "before": null,
+            "after": "2027-01-01",
+            "critical": true
+          }
+        ],
+        "reviewTasks": [
+          {
+            "kind": "policy_review",
+            "assignee": "compliance-reporting",
+            "policyId": "policy-reporting",
+            "passageId": "p1",
+            "applicability": "unconfirmed_human_review_required"
+          },
+          {
+            "kind": "map_change_to_obligations",
+            "assignee": "obligation_catalogue_owner",
+            "passageId": "p5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "withdrawn-consultation",
+      "input": {
+        "requestedAssurance": "none",
+        "sourceId": "reg-source-a",
+        "jurisdiction": "illustrative",
+        "asOfDate": "2026-10-01",
+        "predecessor": {
+          "snapshotId": "snap-2026-03-02",
+          "documentVersion": "cp-1",
+          "retrievedAt": "2026-03-02",
+          "status": "consultation",
+          "publicationDate": "2026-03-01",
+          "adoptionDate": null,
+          "effectiveDate": null,
+          "passages": [
+            {
+              "id": "p1",
+              "text": "Firms must report X quarterly."
+            },
+            {
+              "id": "p2",
+              "text": "The leverage cap is 3%."
+            },
+            {
+              "id": "p3",
+              "text": "Annex A applies to all branches."
+            }
+          ]
+        },
+        "current": {
+          "snapshotId": "snap-2026-09-20",
+          "documentVersion": "rule-1",
+          "retrievedAt": "2026-09-20",
+          "status": "withdrawn",
+          "publicationDate": "2026-03-01",
+          "adoptionDate": null,
+          "effectiveDate": null,
+          "passages": [
+            {
+              "id": "p1",
+              "text": "Firms must report X monthly."
+            },
+            {
+              "id": "p2",
+              "text": "The leverage cap is 3%."
+            },
+            {
+              "id": "p4",
+              "text": "Annex A applies to all branches."
+            },
+            {
+              "id": "p5",
+              "text": "Firms must publish a liquidity disclosure."
+            }
+          ]
+        },
+        "obligationCatalogue": {
+          "version": "obligations-2026.3",
+          "entries": [
+            {
+              "obligationId": "ob-reporting",
+              "passageId": "p1",
+              "policyId": "policy-reporting",
+              "policyOwner": "compliance-reporting"
+            },
+            {
+              "obligationId": "ob-capital",
+              "passageId": "p2",
+              "policyId": "policy-capital",
+              "policyOwner": "treasury"
+            }
+          ]
+        },
+        "emittedEventKeys": []
+      },
+      "expected": {
+        "status": "withdrawn",
+        "reviewTasks": [],
+        "daysUntilEffective": null,
+        "events": [
+          {
+            "kind": "passage_modified",
+            "policyAction": "no_policy_update_required_withdrawn"
+          },
+          {
+            "kind": "passage_added",
+            "policyAction": "no_policy_update_required_withdrawn"
+          },
+          {
+            "kind": "passage_renumbered"
+          },
+          {
+            "kind": "status_changed",
+            "after": "withdrawn"
+          }
+        ]
+      }
+    }
+  ]
+}
