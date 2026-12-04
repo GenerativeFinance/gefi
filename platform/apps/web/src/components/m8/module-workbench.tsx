@@ -6,9 +6,11 @@ import { MODELS, filterModels } from "@/lib/m8/model-workspace";
 import {
   draftSignature,
   fundingErrors,
+  filterGuides,
   GUIDES,
   invitationErrors,
   rebalanceProposal,
+  selectionAgainstResults,
   type LocalDraftKind,
 } from "@/lib/m8/module-workflows";
 import { useWorkspace } from "./workspace-provider";
@@ -39,6 +41,7 @@ export function ModuleWorkbench({
   const searchInput = useRef<HTMLInputElement>(null);
   const [modelClass, setClass] = useState("");
   const [modelId, setModelId] = useState("MDL-0007");
+  const detailHeading = useRef<HTMLHeadingElement>(null);
   const [fee, setFee] = useState("10");
   const [proposal, setProposal] = useState<ReturnType<
     typeof rebalanceProposal
@@ -118,6 +121,26 @@ export function ModuleWorkbench({
     );
   }
   const guideRecord = GUIDES.find((record) => record.id === guide);
+  const modelResults = filterModels({ q: search, class: modelClass });
+  const modelSelection = selectionAgainstResults(
+    modelResults.map((record) => record.id),
+    model.id,
+  );
+  const guideResults = filterGuides(search);
+  const guideSelection = selectionAgainstResults(
+    guideResults.map((record) => record.id),
+    guideRecord?.id,
+  );
+  function clearCatalogue() {
+    setSearch("");
+    setClass("");
+    searchInput.current?.focus();
+  }
+  function clearGuides() {
+    setSearch("");
+    searchInput.current?.focus();
+  }
+  const catalogueFiltered = Boolean(search || modelClass);
   return (
     <section className="col" aria-label="Connected module demo">
       <div className="call sim">
@@ -147,18 +170,6 @@ export function ModuleWorkbench({
                 onChange={(event) => setSearch(event.target.value)}
               />
             </label>
-            {search && (
-              <button
-                className="btn"
-                type="button"
-                onClick={() => {
-                  setSearch("");
-                  searchInput.current?.focus();
-                }}
-              >
-                Clear catalogue search
-              </button>
-            )}
             <label className="col sm">
               Model class
               <select
@@ -177,27 +188,36 @@ export function ModuleWorkbench({
                 ))}
               </select>
             </label>
-            <p role="status" className="sm">
-              {filterModels({ q: search, class: modelClass }).length} of{" "}
-              {MODELS.length} demo descriptors; no subscription or performance
-              claims.
+            <p role="status" aria-live="polite" className="sm">
+              {modelResults.length} of {MODELS.length} demo descriptors
+              {search ? ` match “${search}”` : ""}
+              {modelClass ? ` in class ${modelClass}` : ""}; no subscription or
+              performance claims.
             </p>
-            {!filterModels({ q: search, class: modelClass }).length ? (
+            {!modelResults.length && (
               <StatePanel title="No matching descriptors">
                 Clear search or choose another class. No data was fetched from a
                 marketplace.
               </StatePanel>
-            ) : (
+            )}
+            {catalogueFiltered && (
+              <button className="btn" type="button" onClick={clearCatalogue}>
+                Clear catalogue search and class filter
+              </button>
+            )}
+            {modelResults.length > 0 && (
               <ul className="col">
-                {filterModels({ q: search, class: modelClass }).map(
+                {modelResults.map(
                   (record) => (
                     <li key={record.id}>
                       <button
                         className="btn"
                         type="button"
+                        aria-pressed={record.id === model.id}
                         onClick={() => {
                           setModelId(record.id);
                           setPreview(null);
+                          detailHeading.current?.focus();
                         }}
                       >
                         {record.name} · {record.id} v{record.version}
@@ -208,8 +228,29 @@ export function ModuleWorkbench({
               </ul>
             )}
           </div>
-          <section className="card col">
-            <h2 className="b">
+          {modelSelection === "outside_results" ? (
+            <StatePanel title="Selected model is outside this search" tone="warning">
+              <p>
+                {model.name} v{model.version} ({model.id}) is not among the
+                current results, so its license-use draft and capability actions
+                are hidden. Choose a matching descriptor, or return to this model
+                explicitly.
+              </p>
+              <button
+                className="btn s"
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setClass("");
+                  detailHeading.current?.focus();
+                }}
+              >
+                Return to {model.name} v{model.version}
+              </button>
+            </StatePanel>
+          ) : (
+          <section className="card col" aria-label={`Selected model ${model.id}`}>
+            <h2 className="b" ref={detailHeading} tabIndex={-1}>
               {model.name} v{model.version}
             </h2>
             <p className="sm">
@@ -239,6 +280,7 @@ export function ModuleWorkbench({
               Inspect this exact model capability
             </Link>
           </section>
+          )}
         </>
       )}
       {view === "portfolio" && (
@@ -539,41 +581,36 @@ export function ModuleWorkbench({
                 onChange={(event) => setSearch(event.target.value)}
               />
             </label>
+            <p role="status" aria-live="polite" className="sm">
+              {guideResults.length} of {GUIDES.length} task guides
+              {search ? ` match “${search}”` : ""}.
+            </p>
+            {!guideResults.length && (
+              <StatePanel title="No matching guides">
+                Clear search or try runway, metadata or evidence.
+              </StatePanel>
+            )}
             {search && (
-              <button
-                className="btn"
-                type="button"
-                onClick={() => {
-                  setSearch("");
-                  searchInput.current?.focus();
-                }}
-              >
+              <button className="btn" type="button" onClick={clearGuides}>
                 Clear guide search
               </button>
             )}
             <ul>
-              {GUIDES.filter((record) =>
-                `${record.title} ${record.task}`
-                  .toLowerCase()
-                  .includes(search.toLowerCase()),
-              ).map((record) => (
+              {guideResults.map((record) => (
                 <li key={record.id}>
                   <Link href={`/learn?guide=${record.id}`}>{record.title}</Link>{" "}
                   · {record.task}
                 </li>
               ))}
             </ul>
-            {!GUIDES.some((record) =>
-              `${record.title} ${record.task}`
-                .toLowerCase()
-                .includes(search.toLowerCase()),
-            ) && (
-              <StatePanel title="No matching guides">
-                Clear search or try runway, metadata or evidence.
-              </StatePanel>
-            )}
           </section>
-          {!guideRecord ? (
+          {guideRecord && guideSelection === "outside_results" ? (
+            <StatePanel title="Open guide is outside this search" tone="warning">
+              “{guideRecord.title}” is not among the matching guides, so its
+              demo step and read marker are hidden. Clear the guide search to
+              return to it, or open a matching guide.
+            </StatePanel>
+          ) : !guideRecord ? (
             <StatePanel
               title="Guide not found"
               tone="error"

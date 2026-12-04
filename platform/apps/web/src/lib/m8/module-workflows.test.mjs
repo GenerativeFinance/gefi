@@ -5,7 +5,11 @@ import {
   invitationErrors,
   fundingErrors,
   draftSignature,
+  filterGuides,
+  GUIDES,
+  selectionAgainstResults,
 } from "./module-workflows.ts";
+import { filterModels } from "./model-workspace.ts";
 test("whole-share proposal is self-financing and fee accounting reconciles", () => {
   const proposal = rebalanceProposal(10);
   assert.ok(proposal.ok);
@@ -80,4 +84,29 @@ test("draft deduplication is independent of field order and preserves exact sour
     draftSignature(first),
     draftSignature({ ...first, scope: "PRJ-014/RUN-2292" }),
   );
+});
+
+test("#400: an empty or excluding search never leaves the selected item actionable", () => {
+  const ids = (records) => records.map((record) => record.id);
+  // Zero-result text search: the selected model is outside the (empty) results.
+  assert.deepEqual(filterModels({ q: "no-matching-model-xyz" }), []);
+  assert.equal(selectionAgainstResults(ids(filterModels({ q: "no-matching-model-xyz" })), "MDL-0007"), "outside_results");
+  // A class filter that excludes the selected model behaves the same way.
+  const selected = filterModels({}).find((record) => record.id === "MDL-0007");
+  const otherClass = ["deterministic", "predictive", "generative", "grounded_narrative"]
+    .find((value) => value !== selected.modelClass);
+  assert.equal(selectionAgainstResults(ids(filterModels({ class: otherClass })), "MDL-0007"), "outside_results");
+  // Recovery: clearing restores the full list and the selection is actionable again.
+  assert.equal(filterModels({}).length, filterModels({ q: "" , class: "" }).length);
+  assert.equal(selectionAgainstResults(ids(filterModels({})), "MDL-0007"), "in_results");
+  assert.equal(selectionAgainstResults(ids(filterModels({ q: "MDL-0007" })), "MDL-0007"), "in_results");
+  assert.equal(selectionAgainstResults([], undefined), "none");
+});
+
+test("#400: guide search scopes the open guide to matching results", () => {
+  assert.equal(filterGuides("").length, GUIDES.length);
+  assert.deepEqual(filterGuides("no-guide"), []);
+  assert.equal(selectionAgainstResults(filterGuides("no-guide").map((g) => g.id), "runway"), "outside_results");
+  assert.equal(selectionAgainstResults(filterGuides("METADATA").map((g) => g.id), "runway"), "outside_results");
+  assert.equal(selectionAgainstResults(filterGuides("runway").map((g) => g.id), "runway"), "in_results");
 });

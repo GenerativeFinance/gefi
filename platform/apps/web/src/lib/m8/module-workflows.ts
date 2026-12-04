@@ -142,3 +142,22 @@ export const GUIDES = [
     href: "/evidence?dataset=DS-0102%403",
   },
 ] as const;
+/** Guides whose title or task contains the whole query (case-insensitive). */
+export function filterGuides(query: string) {
+  const needle = query.toLowerCase();
+  return GUIDES.filter((record) =>
+    `${record.title} ${record.task}`.toLowerCase().includes(needle),
+  );
+}
+/**
+ * Whether a detail view may offer actions for its selected item. Actions are
+ * offered only when the item is one of the current filtered results, so an
+ * empty or excluding search never presents an action for a hidden item.
+ */
+export function selectionAgainstResults(
+  resultIds: readonly string[],
+  selectedId: string | undefined,
+): "in_results" | "outside_results" | "none" {
+  if (!selectedId) return "none";
+  return resultIds.includes(selectedId) ? "in_results" : "outside_results";
+}
