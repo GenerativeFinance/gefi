@@ -25,14 +25,15 @@ type Profile = {
   & Partial<ReturnType<typeof validateQuoteReference>>;
 
 // Where a frozen study input carries its money context; every result reports it at its root.
-const FROZEN_INPUT_UNIT_PATHS = new Set<string | null>(["", "/market", "/quoteArtifact", "/performance", "/operating", "/allocation", "/separation"]);
+const FROZEN_INPUT_UNIT_PATHS = new Set<string | null>(["", "/market", "/quoteArtifact", "/transaction", "/performance", "/operating", "/allocation", "/separation"]);
 
 function validateFrozenStudyUnits(plan: Plan, profile: Profile) {
   const binding = plan.unitBinding;
   if (!binding) return;
   const { inputPath, resultPath, experimentId, algorithmVersion, unitlessOutcomes } = binding;
   // A null input path binds the model identity only: these producers report token base units,
-  // peg-relative basis points or tagged dimensions rather than one root money context.
+  // peg-relative basis points or tagged dimensions, or (GF-M23/24) carry their money context inside
+  // a nested debt schedule rather than at a declared numerical context path.
   if (profile.archived_observations_sha256 !== plan.archivedObservationsSha256 || profile.experiment_id !== experimentId
       || (inputPath !== null && !FROZEN_INPUT_UNIT_PATHS.has(inputPath)) || resultPath !== "") {
     throw new Error("owner_reference_model_binding_mismatch");

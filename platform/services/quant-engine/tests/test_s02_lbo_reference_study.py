@@ -1,0 +1,21 @@
+"""GF-M23 versioned Session 02 reference study: hand-derived checks replay against the exact archive."""
+import json
+from pathlib import Path
+import unittest
+from reference_study import replay
+
+PROFILE = 'lbo-2026-12-04'
+
+
+class LboReferenceStudyTests(unittest.TestCase):
+    def test_versioned_reference_study_replays_exactly(self):
+        self.assertEqual(len(replay(PROFILE)), 7)
+
+    def test_declared_checks_and_controlled_rejections(self):
+        spec = json.loads((Path(__file__).parent / 'reference_studies' / f'{PROFILE}-inputs.json').read_text())
+        self.assertEqual(sum(len(case['checks']) for case in spec['cases']), 34)
+        self.assertEqual(sum(any(check['path'] == 'errorCode' for check in case['checks']) for case in spec['cases']), 2)
+
+
+if __name__ == '__main__':
+    unittest.main()

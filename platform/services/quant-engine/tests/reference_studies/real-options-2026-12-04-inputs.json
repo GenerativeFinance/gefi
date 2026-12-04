@@ -1,0 +1,394 @@
+{
+  "profile": "real-options-2026-12-04",
+  "module": "real_options",
+  "entry": "real_options",
+  "cases": [
+    {
+      "id": "zero-vol-delay",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "120",
+        "exerciseCostMinor": "100",
+        "salvageMinor": "0",
+        "expansionMultiplierPpm": 1000000,
+        "annualRiskFreeRatePpm": 0,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 0,
+        "steps": 8,
+        "action": "delay",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "reference": "r = q = 0: exercising now gives 120-100 = 20 and waiting never adds value; first best step 0.",
+      "checks": [
+        {
+          "path": "optionValueMinor",
+          "expected": 20.0
+        },
+        {
+          "path": "restrictedPolicyValueMinor",
+          "expected": 20.0
+        },
+        {
+          "path": "incrementalFlexibilityMinor",
+          "expected": 0.0
+        },
+        {
+          "path": "rootAction",
+          "expected": "delay"
+        },
+        {
+          "path": "method",
+          "expected": "deterministic_zero_volatility_limit"
+        },
+        {
+          "path": "physicalProbability",
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "zero-vol-expand",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "100",
+        "exerciseCostMinor": "80",
+        "salvageMinor": "0",
+        "expansionMultiplierPpm": 2000000,
+        "annualRiskFreeRatePpm": 0,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 0,
+        "steps": 8,
+        "action": "expand",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "reference": "Expand to 2x for 80: payoff 100-80 = 20 now; static value 100 -> flexible 120.",
+      "checks": [
+        {
+          "path": "flexiblePolicyValueMinor",
+          "expected": 120.0
+        },
+        {
+          "path": "restrictedPolicyValueMinor",
+          "expected": 100.0
+        },
+        {
+          "path": "incrementalFlexibilityMinor",
+          "expected": 20.0
+        },
+        {
+          "path": "rootAction",
+          "expected": "expand"
+        }
+      ]
+    },
+    {
+      "id": "zero-vol-abandon",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "40",
+        "exerciseCostMinor": "0",
+        "salvageMinor": "50",
+        "expansionMultiplierPpm": 1000000,
+        "annualRiskFreeRatePpm": 0,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 0,
+        "steps": 8,
+        "action": "abandon",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "reference": "Abandon a 40 asset for salvage 50: +10 now.",
+      "checks": [
+        {
+          "path": "flexiblePolicyValueMinor",
+          "expected": 50.0
+        },
+        {
+          "path": "restrictedPolicyValueMinor",
+          "expected": 40.0
+        },
+        {
+          "path": "incrementalFlexibilityMinor",
+          "expected": 10.0
+        },
+        {
+          "path": "rootAction",
+          "expected": "abandon"
+        }
+      ]
+    },
+    {
+      "id": "zero-vol-delay-positive-rate",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "100",
+        "exerciseCostMinor": "100",
+        "salvageMinor": "0",
+        "expansionMultiplierPpm": 1000000,
+        "annualRiskFreeRatePpm": 50000,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 0,
+        "steps": 8,
+        "action": "delay",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "reference": "At 5% the discounted payoff 100 - 100e^(-0.05 i/8) rises with i, so waiting to step 8 is best: 100 - 100e^-0.05.",
+      "checks": [
+        {
+          "path": "rootAction",
+          "expected": "continue"
+        },
+        {
+          "path": "decisionBoundary.0.step",
+          "expected": 8
+        },
+        {
+          "path": "restrictedPolicyValueMinor",
+          "expected": 0.0
+        },
+        {
+          "path": "optionValueMinor",
+          "expected": 4.877057549928599,
+          "absoluteTolerance": 1e-09
+        },
+        {
+          "path": "decisionBoundary.0.deterministicExerciseStateMinor",
+          "expected": 105.1271096376024,
+          "absoluteTolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "one-step-european-call",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "100",
+        "exerciseCostMinor": "100",
+        "salvageMinor": "0",
+        "expansionMultiplierPpm": 1000000,
+        "annualRiskFreeRatePpm": 50000,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 200000,
+        "steps": 1,
+        "action": "delay",
+        "exercisePolicy": "terminal_only",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "reference": "u = e^0.2, q = (e^0.05 - e^-0.2)/(e^0.2 - e^-0.2); value e^-0.05 q (100u - 100). Terminal-only delay excludes initial exercise from the restricted comparison.",
+      "checks": [
+        {
+          "path": "method",
+          "expected": "CRR_binomial"
+        },
+        {
+          "path": "incrementalFlexibilityMinor",
+          "expected": null
+        },
+        {
+          "path": "restrictedComparisonStatus",
+          "expected": "initial_exercise_not_in_terminal_only_policy"
+        },
+        {
+          "path": "optionValueMinor",
+          "expected": 12.16228496462394,
+          "absoluteTolerance": 1e-09
+        },
+        {
+          "path": "riskNeutralUpWeight",
+          "expected": 0.5774931963561241,
+          "absoluteTolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "american-abandonment-64",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "100",
+        "exerciseCostMinor": "0",
+        "salvageMinor": "100",
+        "expansionMultiplierPpm": 1000000,
+        "annualRiskFreeRatePpm": 50000,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 200000,
+        "steps": 64,
+        "action": "abandon",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "reference": "64-step CRR put with early exercise exceeds the 64-step European put 5.5423425528 (mpmath reference).",
+      "checks": [
+        {
+          "path": "rootAction",
+          "expected": "continue"
+        },
+        {
+          "path": "optionValueMinor",
+          "expected": 6.077526066883305,
+          "absoluteTolerance": 1e-09
+        },
+        {
+          "path": "flexiblePolicyValueMinor",
+          "expected": 106.07752606688331,
+          "absoluteTolerance": 1e-09
+        },
+        {
+          "path": "riskNeutralUpWeight",
+          "expected": 0.5093798024844851,
+          "absoluteTolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "expansion-32",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "100",
+        "exerciseCostMinor": "40",
+        "salvageMinor": "0",
+        "expansionMultiplierPpm": 1500000,
+        "annualRiskFreeRatePpm": 50000,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 300000,
+        "steps": 32,
+        "action": "expand",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "reference": "Payoff max(0.5V - 40, 0): an American call without yield is never exercised early; 32-step CRR.",
+      "checks": [
+        {
+          "path": "rootAction",
+          "expected": "continue"
+        },
+        {
+          "path": "optionValueMinor",
+          "expected": 13.218958957294651,
+          "absoluteTolerance": 1e-09
+        },
+        {
+          "path": "incrementalFlexibilityMinor",
+          "expected": 13.218958957294651,
+          "absoluteTolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "no-arbitrage-grid",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "100",
+        "exerciseCostMinor": "100",
+        "salvageMinor": "0",
+        "expansionMultiplierPpm": 1000000,
+        "annualRiskFreeRatePpm": 500000,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 10000,
+        "steps": 1,
+        "action": "delay",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "reference": "e^0.5 > u = e^0.01, so q > 1: the grid admits arbitrage.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "CRR_NO_ARBITRAGE_GRID_REQUIRED"
+        },
+        {
+          "path": "field",
+          "expected": "steps"
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-delay-salvage",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "120",
+        "exerciseCostMinor": "100",
+        "salvageMinor": "5",
+        "expansionMultiplierPpm": 1000000,
+        "annualRiskFreeRatePpm": 0,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 0,
+        "steps": 8,
+        "action": "delay",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+      },
+      "reference": "Salvage only belongs to abandonment.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "AMBIGUOUS_ACTION_TERMS"
+        },
+        {
+          "path": "field",
+          "expected": "action"
+        }
+      ]
+    },
+    {
+      "id": "physical-measure-rejected",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "expiryDate": "2027-01-01",
+        "assetValueMinor": "120",
+        "exerciseCostMinor": "100",
+        "salvageMinor": "0",
+        "expansionMultiplierPpm": 1000000,
+        "annualRiskFreeRatePpm": 0,
+        "annualYieldPpm": 0,
+        "annualVolatilityPpm": 0,
+        "steps": 8,
+        "action": "delay",
+        "exercisePolicy": "every_lattice_step",
+        "pricingMeasure": "physical"
+      },
+      "reference": "Only the assumed spanned risk-neutral measure is declared.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "REAL_OPTION_DOMAIN_POLICY"
+        },
+        {
+          "path": "field",
+          "expected": "policy"
+        }
+      ]
+    }
+  ]
+}
