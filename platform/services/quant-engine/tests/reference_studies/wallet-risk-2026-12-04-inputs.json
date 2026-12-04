@@ -1,0 +1,2846 @@
+{
+  "profile": "wallet-risk-2026-12-04",
+  "module": "wallet_risk",
+  "entry": "wallet_risk",
+  "cases": [
+    {
+      "id": "reference-graph",
+      "input": {
+        "chain": "ethereum",
+        "subjectAddress": "0x0000000000000000000000000000000000000001",
+        "asset": {
+          "symbol": "USDC",
+          "decimals": 6
+        },
+        "asOfDate": "2026-12-01",
+        "blockRange": {
+          "fromBlock": 100,
+          "toBlock": 120
+        },
+        "finality": {
+          "headBlock": 130,
+          "confirmations": 12
+        },
+        "canonicalBlocks": {
+          "100": "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306",
+          "101": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+          "102": "37834f2f25762f23e1f74a531cbe445db73d6765ebe60878a7dfbecd7d4af6e1",
+          "103": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+          "104": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+          "105": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+          "106": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+          "107": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+          "108": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+          "109": "0fd42b3f73c448b34940b339f87d07adf116b05c0227aad72e8f0ee90533e699",
+          "110": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+          "111": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+          "112": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+          "113": "6c658ee83fb7e812482494f3e416a876f63f418a0b8a1f5e76d47ee4177035cb",
+          "114": "9f1f9dce319c4700ef28ec8c53bd3cc8e6abe64c68385479ab89215806a5bdd6",
+          "115": "28dae7c8bde2f3ca608f86d0e16a214dee74c74bee011cdfdd46bc04b655bc14",
+          "116": "e5b861a6d8a966dfca7e7341cd3eb6be9901688d547a72ebed0b1f5e14f3d08d",
+          "117": "2ac878b0e2180616993b4b6aa71e61166fdc86c28d47e359d0ee537eb11d46d3",
+          "118": "85daaf6f7055cd5736287faed9603d712920092c4f8fd0097ec3b650bf27530e",
+          "119": "3038bfb575bee6a0e61945eff8784835bb2c720634e42734678c083994b7f018",
+          "120": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477"
+        },
+        "transfers": [
+          {
+            "id": "t1",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "500",
+            "blockNumber": 105,
+            "blockHash": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t2",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "1000",
+            "blockNumber": 101,
+            "blockHash": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t3",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "300",
+            "blockNumber": 103,
+            "blockHash": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t4",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "200",
+            "blockNumber": 104,
+            "blockHash": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t5",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "700",
+            "blockNumber": 110,
+            "blockHash": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t6",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "50",
+            "blockNumber": 106,
+            "blockHash": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t7",
+            "from": "0x0000000000000000000000000000000000000007",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "1",
+            "blockNumber": 107,
+            "blockHash": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t8",
+            "from": "0x0000000000000000000000000000000000000005",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "400",
+            "blockNumber": 108,
+            "blockHash": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t9",
+            "from": "0x0000000000000000000000000000000000000001",
+            "to": "0x0000000000000000000000000000000000000002",
+            "amountBaseUnits": "100",
+            "blockNumber": 111,
+            "blockHash": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t10",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "999",
+            "blockNumber": 120,
+            "blockHash": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t11",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "77",
+            "blockNumber": 109,
+            "blockHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t12",
+            "from": "0x0000000000000000000000000000000000000008",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "250",
+            "blockNumber": 112,
+            "blockHash": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+            "kind": "bridge_in",
+            "counterpartChain": "polygon"
+          },
+          {
+            "id": "t13",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "5",
+            "blockNumber": 99,
+            "blockHash": "8c1f1046219ddd216a023f792356ddf127fce372a72ec9b4cdac989ee5b0b455",
+            "kind": "transfer",
+            "counterpartChain": null
+          }
+        ],
+        "labels": [
+          {
+            "labelId": "L1",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000002"
+            },
+            "category": "mixer",
+            "basis": "observed_attribution",
+            "sourceId": "src-L1",
+            "observedOn": "2026-06-01"
+          },
+          {
+            "labelId": "L2",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000004"
+            },
+            "category": "sanctions",
+            "basis": "verified_identity",
+            "sourceId": "src-L2",
+            "observedOn": "2026-11-01"
+          },
+          {
+            "labelId": "L3",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C1"
+            },
+            "category": "scam",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L3",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L4",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C2"
+            },
+            "category": "darknet_market",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L4",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L5",
+            "chain": "polygon",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "stolen_funds",
+            "basis": "observed_attribution",
+            "sourceId": "src-L5",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L6",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "ransomware",
+            "basis": "observed_attribution",
+            "sourceId": "src-L6",
+            "observedOn": "2025-01-01"
+          },
+          {
+            "labelId": "L7",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "scam",
+            "basis": "observed_attribution",
+            "sourceId": "src-L7",
+            "observedOn": "2026-07-01"
+          },
+          {
+            "labelId": "L8",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "sanctions",
+            "basis": "observed_attribution",
+            "sourceId": "src-L8",
+            "observedOn": "2026-12-02"
+          }
+        ],
+        "clusters": [
+          {
+            "clusterId": "C1",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000005"
+            ],
+            "heuristic": "co_spend",
+            "confidencePpm": 900000,
+            "sourceId": "cluster-src-1",
+            "observedOn": "2026-09-01"
+          },
+          {
+            "clusterId": "C2",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000006"
+            ],
+            "heuristic": "behavioral",
+            "confidencePpm": 500000,
+            "sourceId": "cluster-src-2",
+            "observedOn": "2026-09-01"
+          }
+        ],
+        "retractions": [
+          {
+            "labelId": "L7",
+            "retractedOn": "2026-11-15",
+            "sourceId": "review-7",
+            "rationale": "Analyst disposition: erroneous cluster/label attribution"
+          }
+        ],
+        "policy": {
+          "maxHops": 3,
+          "dustThresholdBaseUnits": "10",
+          "maxLabelAgeDays": 365,
+          "minClusterConfidencePpm": 800000
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "X->I 1000@101, X->I 200@104, I->S 300@103, I->S 700@110: time-ordered single-path bottlenecks 300/700/200; largest 700 via t2,t5. Direct mixer 500 in, 100 out; C1 inferred scam 400. Inbound finalized 2200 = 900 attributed + 1300 unattributed; dust 1, unfinalized t10, reorg t11 and out-of-range t13 excluded.",
+      "checks": [
+        {
+          "path": "dimensions.0.inbound.indirectLargestSinglePathUpperBoundBaseUnits",
+          "expected": "700"
+        },
+        {
+          "path": "dimensions.0.inbound.sources.0.evidencePath",
+          "expected": [
+            "t2",
+            "t5"
+          ]
+        },
+        {
+          "path": "dimensions.1.inbound.directObservedBaseUnitsByAttributionBasis.observed_attribution",
+          "expected": "500"
+        },
+        {
+          "path": "dimensions.1.outbound.directObservedBaseUnitsByAttributionBasis.observed_attribution",
+          "expected": "100"
+        },
+        {
+          "path": "dimensions.3.inbound.directObservedBaseUnitsByAttributionBasis.inferred_cluster",
+          "expected": "400"
+        },
+        {
+          "path": "inboundReconciliation.unattributedCounterpartyBaseUnits",
+          "expected": "1300"
+        },
+        {
+          "path": "reasonCodes",
+          "expected": [
+            "SANCTIONS_INDIRECT_INBOUND_VERIFIED_IDENTITY",
+            "MIXER_DIRECT_INBOUND_OBSERVED_ATTRIBUTION",
+            "MIXER_DIRECT_OUTBOUND_OBSERVED_ATTRIBUTION",
+            "SCAM_DIRECT_INBOUND_INFERRED_CLUSTER"
+          ]
+        },
+        {
+          "path": "labelDecisions.4.status",
+          "expected": "excluded_other_chain_address_reuse"
+        },
+        {
+          "path": "labelDecisions.5.status",
+          "expected": "excluded_stale"
+        },
+        {
+          "path": "labelDecisions.6.status",
+          "expected": "excluded_retracted"
+        },
+        {
+          "path": "labelDecisions.7.status",
+          "expected": "excluded_after_cutoff"
+        },
+        {
+          "path": "uncertainClusterLinks.0.clusterId",
+          "expected": "C2"
+        },
+        {
+          "path": "excludedTransfers.2.reason",
+          "expected": "orphaned_reorg"
+        },
+        {
+          "path": "unresolvedBridgeBoundaries.0.transferId",
+          "expected": "t12"
+        },
+        {
+          "path": "compositeScore",
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "reorg-removes-path",
+      "input": {
+        "chain": "ethereum",
+        "subjectAddress": "0x0000000000000000000000000000000000000001",
+        "asset": {
+          "symbol": "USDC",
+          "decimals": 6
+        },
+        "asOfDate": "2026-12-01",
+        "blockRange": {
+          "fromBlock": 100,
+          "toBlock": 120
+        },
+        "finality": {
+          "headBlock": 130,
+          "confirmations": 12
+        },
+        "canonicalBlocks": {
+          "100": "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306",
+          "101": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+          "102": "37834f2f25762f23e1f74a531cbe445db73d6765ebe60878a7dfbecd7d4af6e1",
+          "103": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+          "104": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+          "105": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+          "106": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+          "107": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+          "108": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+          "109": "0fd42b3f73c448b34940b339f87d07adf116b05c0227aad72e8f0ee90533e699",
+          "110": "888df25ae35772424a560c7152a1de794440e0ea5cfee62828333a456a506e05",
+          "111": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+          "112": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+          "113": "6c658ee83fb7e812482494f3e416a876f63f418a0b8a1f5e76d47ee4177035cb",
+          "114": "9f1f9dce319c4700ef28ec8c53bd3cc8e6abe64c68385479ab89215806a5bdd6",
+          "115": "28dae7c8bde2f3ca608f86d0e16a214dee74c74bee011cdfdd46bc04b655bc14",
+          "116": "e5b861a6d8a966dfca7e7341cd3eb6be9901688d547a72ebed0b1f5e14f3d08d",
+          "117": "2ac878b0e2180616993b4b6aa71e61166fdc86c28d47e359d0ee537eb11d46d3",
+          "118": "85daaf6f7055cd5736287faed9603d712920092c4f8fd0097ec3b650bf27530e",
+          "119": "3038bfb575bee6a0e61945eff8784835bb2c720634e42734678c083994b7f018",
+          "120": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477"
+        },
+        "transfers": [
+          {
+            "id": "t1",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "500",
+            "blockNumber": 105,
+            "blockHash": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t2",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "1000",
+            "blockNumber": 101,
+            "blockHash": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t3",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "300",
+            "blockNumber": 103,
+            "blockHash": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t4",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "200",
+            "blockNumber": 104,
+            "blockHash": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t5",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "700",
+            "blockNumber": 110,
+            "blockHash": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t6",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "50",
+            "blockNumber": 106,
+            "blockHash": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t7",
+            "from": "0x0000000000000000000000000000000000000007",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "1",
+            "blockNumber": 107,
+            "blockHash": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t8",
+            "from": "0x0000000000000000000000000000000000000005",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "400",
+            "blockNumber": 108,
+            "blockHash": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t9",
+            "from": "0x0000000000000000000000000000000000000001",
+            "to": "0x0000000000000000000000000000000000000002",
+            "amountBaseUnits": "100",
+            "blockNumber": 111,
+            "blockHash": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t10",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "999",
+            "blockNumber": 120,
+            "blockHash": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t11",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "77",
+            "blockNumber": 109,
+            "blockHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t12",
+            "from": "0x0000000000000000000000000000000000000008",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "250",
+            "blockNumber": 112,
+            "blockHash": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+            "kind": "bridge_in",
+            "counterpartChain": "polygon"
+          },
+          {
+            "id": "t13",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "5",
+            "blockNumber": 99,
+            "blockHash": "8c1f1046219ddd216a023f792356ddf127fce372a72ec9b4cdac989ee5b0b455",
+            "kind": "transfer",
+            "counterpartChain": null
+          }
+        ],
+        "labels": [
+          {
+            "labelId": "L1",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000002"
+            },
+            "category": "mixer",
+            "basis": "observed_attribution",
+            "sourceId": "src-L1",
+            "observedOn": "2026-06-01"
+          },
+          {
+            "labelId": "L2",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000004"
+            },
+            "category": "sanctions",
+            "basis": "verified_identity",
+            "sourceId": "src-L2",
+            "observedOn": "2026-11-01"
+          },
+          {
+            "labelId": "L3",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C1"
+            },
+            "category": "scam",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L3",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L4",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C2"
+            },
+            "category": "darknet_market",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L4",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L5",
+            "chain": "polygon",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "stolen_funds",
+            "basis": "observed_attribution",
+            "sourceId": "src-L5",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L6",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "ransomware",
+            "basis": "observed_attribution",
+            "sourceId": "src-L6",
+            "observedOn": "2025-01-01"
+          },
+          {
+            "labelId": "L7",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "scam",
+            "basis": "observed_attribution",
+            "sourceId": "src-L7",
+            "observedOn": "2026-07-01"
+          },
+          {
+            "labelId": "L8",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "sanctions",
+            "basis": "observed_attribution",
+            "sourceId": "src-L8",
+            "observedOn": "2026-12-02"
+          }
+        ],
+        "clusters": [
+          {
+            "clusterId": "C1",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000005"
+            ],
+            "heuristic": "co_spend",
+            "confidencePpm": 900000,
+            "sourceId": "cluster-src-1",
+            "observedOn": "2026-09-01"
+          },
+          {
+            "clusterId": "C2",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000006"
+            ],
+            "heuristic": "behavioral",
+            "confidencePpm": 500000,
+            "sourceId": "cluster-src-2",
+            "observedOn": "2026-09-01"
+          }
+        ],
+        "retractions": [
+          {
+            "labelId": "L7",
+            "retractedOn": "2026-11-15",
+            "sourceId": "review-7",
+            "rationale": "Analyst disposition: erroneous cluster/label attribution"
+          }
+        ],
+        "policy": {
+          "maxHops": 3,
+          "dustThresholdBaseUnits": "10",
+          "maxLabelAgeDays": 365,
+          "minClusterConfidencePpm": 800000
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Canonical hash change at block 110 orphans I->S 700; remaining path X->I->S bottleneck min(1000,300)=300.",
+      "checks": [
+        {
+          "path": "dimensions.0.inbound.indirectLargestSinglePathUpperBoundBaseUnits",
+          "expected": "300"
+        },
+        {
+          "path": "dimensions.0.inbound.sources.0.evidencePath",
+          "expected": [
+            "t2",
+            "t3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finality-depth",
+      "input": {
+        "chain": "ethereum",
+        "subjectAddress": "0x0000000000000000000000000000000000000001",
+        "asset": {
+          "symbol": "USDC",
+          "decimals": 6
+        },
+        "asOfDate": "2026-12-01",
+        "blockRange": {
+          "fromBlock": 100,
+          "toBlock": 120
+        },
+        "finality": {
+          "headBlock": 130,
+          "confirmations": 30
+        },
+        "canonicalBlocks": {
+          "100": "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306",
+          "101": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+          "102": "37834f2f25762f23e1f74a531cbe445db73d6765ebe60878a7dfbecd7d4af6e1",
+          "103": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+          "104": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+          "105": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+          "106": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+          "107": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+          "108": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+          "109": "0fd42b3f73c448b34940b339f87d07adf116b05c0227aad72e8f0ee90533e699",
+          "110": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+          "111": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+          "112": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+          "113": "6c658ee83fb7e812482494f3e416a876f63f418a0b8a1f5e76d47ee4177035cb",
+          "114": "9f1f9dce319c4700ef28ec8c53bd3cc8e6abe64c68385479ab89215806a5bdd6",
+          "115": "28dae7c8bde2f3ca608f86d0e16a214dee74c74bee011cdfdd46bc04b655bc14",
+          "116": "e5b861a6d8a966dfca7e7341cd3eb6be9901688d547a72ebed0b1f5e14f3d08d",
+          "117": "2ac878b0e2180616993b4b6aa71e61166fdc86c28d47e359d0ee537eb11d46d3",
+          "118": "85daaf6f7055cd5736287faed9603d712920092c4f8fd0097ec3b650bf27530e",
+          "119": "3038bfb575bee6a0e61945eff8784835bb2c720634e42734678c083994b7f018",
+          "120": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477"
+        },
+        "transfers": [
+          {
+            "id": "t1",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "500",
+            "blockNumber": 105,
+            "blockHash": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t2",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "1000",
+            "blockNumber": 101,
+            "blockHash": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t3",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "300",
+            "blockNumber": 103,
+            "blockHash": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t4",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "200",
+            "blockNumber": 104,
+            "blockHash": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t5",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "700",
+            "blockNumber": 110,
+            "blockHash": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t6",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "50",
+            "blockNumber": 106,
+            "blockHash": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t7",
+            "from": "0x0000000000000000000000000000000000000007",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "1",
+            "blockNumber": 107,
+            "blockHash": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t8",
+            "from": "0x0000000000000000000000000000000000000005",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "400",
+            "blockNumber": 108,
+            "blockHash": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t9",
+            "from": "0x0000000000000000000000000000000000000001",
+            "to": "0x0000000000000000000000000000000000000002",
+            "amountBaseUnits": "100",
+            "blockNumber": 111,
+            "blockHash": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t10",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "999",
+            "blockNumber": 120,
+            "blockHash": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t11",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "77",
+            "blockNumber": 109,
+            "blockHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t12",
+            "from": "0x0000000000000000000000000000000000000008",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "250",
+            "blockNumber": 112,
+            "blockHash": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+            "kind": "bridge_in",
+            "counterpartChain": "polygon"
+          },
+          {
+            "id": "t13",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "5",
+            "blockNumber": 99,
+            "blockHash": "8c1f1046219ddd216a023f792356ddf127fce372a72ec9b4cdac989ee5b0b455",
+            "kind": "transfer",
+            "counterpartChain": null
+          }
+        ],
+        "labels": [
+          {
+            "labelId": "L1",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000002"
+            },
+            "category": "mixer",
+            "basis": "observed_attribution",
+            "sourceId": "src-L1",
+            "observedOn": "2026-06-01"
+          },
+          {
+            "labelId": "L2",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000004"
+            },
+            "category": "sanctions",
+            "basis": "verified_identity",
+            "sourceId": "src-L2",
+            "observedOn": "2026-11-01"
+          },
+          {
+            "labelId": "L3",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C1"
+            },
+            "category": "scam",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L3",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L4",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C2"
+            },
+            "category": "darknet_market",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L4",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L5",
+            "chain": "polygon",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "stolen_funds",
+            "basis": "observed_attribution",
+            "sourceId": "src-L5",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L6",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "ransomware",
+            "basis": "observed_attribution",
+            "sourceId": "src-L6",
+            "observedOn": "2025-01-01"
+          },
+          {
+            "labelId": "L7",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "scam",
+            "basis": "observed_attribution",
+            "sourceId": "src-L7",
+            "observedOn": "2026-07-01"
+          },
+          {
+            "labelId": "L8",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "sanctions",
+            "basis": "observed_attribution",
+            "sourceId": "src-L8",
+            "observedOn": "2026-12-02"
+          }
+        ],
+        "clusters": [
+          {
+            "clusterId": "C1",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000005"
+            ],
+            "heuristic": "co_spend",
+            "confidencePpm": 900000,
+            "sourceId": "cluster-src-1",
+            "observedOn": "2026-09-01"
+          },
+          {
+            "clusterId": "C2",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000006"
+            ],
+            "heuristic": "behavioral",
+            "confidencePpm": 500000,
+            "sourceId": "cluster-src-2",
+            "observedOn": "2026-09-01"
+          }
+        ],
+        "retractions": [
+          {
+            "labelId": "L7",
+            "retractedOn": "2026-11-15",
+            "sourceId": "review-7",
+            "rationale": "Analyst disposition: erroneous cluster/label attribution"
+          }
+        ],
+        "policy": {
+          "maxHops": 3,
+          "dustThresholdBaseUnits": "10",
+          "maxLabelAgeDays": 365,
+          "minClusterConfidencePpm": 800000
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Head 130 with 30 confirmations finalizes blocks <=101 only; no subject edge remains.",
+      "checks": [
+        {
+          "path": "reasonCodes",
+          "expected": []
+        }
+      ]
+    },
+    {
+      "id": "hop-limit",
+      "input": {
+        "chain": "ethereum",
+        "subjectAddress": "0x0000000000000000000000000000000000000001",
+        "asset": {
+          "symbol": "USDC",
+          "decimals": 6
+        },
+        "asOfDate": "2026-12-01",
+        "blockRange": {
+          "fromBlock": 100,
+          "toBlock": 120
+        },
+        "finality": {
+          "headBlock": 130,
+          "confirmations": 12
+        },
+        "canonicalBlocks": {
+          "100": "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306",
+          "101": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+          "102": "37834f2f25762f23e1f74a531cbe445db73d6765ebe60878a7dfbecd7d4af6e1",
+          "103": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+          "104": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+          "105": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+          "106": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+          "107": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+          "108": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+          "109": "0fd42b3f73c448b34940b339f87d07adf116b05c0227aad72e8f0ee90533e699",
+          "110": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+          "111": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+          "112": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+          "113": "6c658ee83fb7e812482494f3e416a876f63f418a0b8a1f5e76d47ee4177035cb",
+          "114": "9f1f9dce319c4700ef28ec8c53bd3cc8e6abe64c68385479ab89215806a5bdd6",
+          "115": "28dae7c8bde2f3ca608f86d0e16a214dee74c74bee011cdfdd46bc04b655bc14",
+          "116": "e5b861a6d8a966dfca7e7341cd3eb6be9901688d547a72ebed0b1f5e14f3d08d",
+          "117": "2ac878b0e2180616993b4b6aa71e61166fdc86c28d47e359d0ee537eb11d46d3",
+          "118": "85daaf6f7055cd5736287faed9603d712920092c4f8fd0097ec3b650bf27530e",
+          "119": "3038bfb575bee6a0e61945eff8784835bb2c720634e42734678c083994b7f018",
+          "120": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477"
+        },
+        "transfers": [
+          {
+            "id": "t1",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "500",
+            "blockNumber": 105,
+            "blockHash": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t2",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "1000",
+            "blockNumber": 101,
+            "blockHash": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t3",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "300",
+            "blockNumber": 103,
+            "blockHash": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t4",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "200",
+            "blockNumber": 104,
+            "blockHash": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t5",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "700",
+            "blockNumber": 110,
+            "blockHash": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t6",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "50",
+            "blockNumber": 106,
+            "blockHash": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t7",
+            "from": "0x0000000000000000000000000000000000000007",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "1",
+            "blockNumber": 107,
+            "blockHash": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t8",
+            "from": "0x0000000000000000000000000000000000000005",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "400",
+            "blockNumber": 108,
+            "blockHash": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t9",
+            "from": "0x0000000000000000000000000000000000000001",
+            "to": "0x0000000000000000000000000000000000000002",
+            "amountBaseUnits": "100",
+            "blockNumber": 111,
+            "blockHash": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t10",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "999",
+            "blockNumber": 120,
+            "blockHash": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t11",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "77",
+            "blockNumber": 109,
+            "blockHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t12",
+            "from": "0x0000000000000000000000000000000000000008",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "250",
+            "blockNumber": 112,
+            "blockHash": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+            "kind": "bridge_in",
+            "counterpartChain": "polygon"
+          },
+          {
+            "id": "t13",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "5",
+            "blockNumber": 99,
+            "blockHash": "8c1f1046219ddd216a023f792356ddf127fce372a72ec9b4cdac989ee5b0b455",
+            "kind": "transfer",
+            "counterpartChain": null
+          }
+        ],
+        "labels": [
+          {
+            "labelId": "L1",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000002"
+            },
+            "category": "mixer",
+            "basis": "observed_attribution",
+            "sourceId": "src-L1",
+            "observedOn": "2026-06-01"
+          },
+          {
+            "labelId": "L2",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000004"
+            },
+            "category": "sanctions",
+            "basis": "verified_identity",
+            "sourceId": "src-L2",
+            "observedOn": "2026-11-01"
+          },
+          {
+            "labelId": "L3",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C1"
+            },
+            "category": "scam",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L3",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L4",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C2"
+            },
+            "category": "darknet_market",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L4",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L5",
+            "chain": "polygon",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "stolen_funds",
+            "basis": "observed_attribution",
+            "sourceId": "src-L5",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L6",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "ransomware",
+            "basis": "observed_attribution",
+            "sourceId": "src-L6",
+            "observedOn": "2025-01-01"
+          },
+          {
+            "labelId": "L7",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "scam",
+            "basis": "observed_attribution",
+            "sourceId": "src-L7",
+            "observedOn": "2026-07-01"
+          },
+          {
+            "labelId": "L8",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "sanctions",
+            "basis": "observed_attribution",
+            "sourceId": "src-L8",
+            "observedOn": "2026-12-02"
+          }
+        ],
+        "clusters": [
+          {
+            "clusterId": "C1",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000005"
+            ],
+            "heuristic": "co_spend",
+            "confidencePpm": 900000,
+            "sourceId": "cluster-src-1",
+            "observedOn": "2026-09-01"
+          },
+          {
+            "clusterId": "C2",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000006"
+            ],
+            "heuristic": "behavioral",
+            "confidencePpm": 500000,
+            "sourceId": "cluster-src-2",
+            "observedOn": "2026-09-01"
+          }
+        ],
+        "retractions": [
+          {
+            "labelId": "L7",
+            "retractedOn": "2026-11-15",
+            "sourceId": "review-7",
+            "rationale": "Analyst disposition: erroneous cluster/label attribution"
+          }
+        ],
+        "policy": {
+          "maxHops": 1,
+          "dustThresholdBaseUnits": "10",
+          "maxLabelAgeDays": 365,
+          "minClusterConfidencePpm": 800000
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Sanctions source is two hops away and outside a one-hop policy.",
+      "checks": [
+        {
+          "path": "dimensions.0.exposureState",
+          "expected": "none"
+        }
+      ]
+    },
+    {
+      "id": "lowered-cluster-floor",
+      "input": {
+        "chain": "ethereum",
+        "subjectAddress": "0x0000000000000000000000000000000000000001",
+        "asset": {
+          "symbol": "USDC",
+          "decimals": 6
+        },
+        "asOfDate": "2026-12-01",
+        "blockRange": {
+          "fromBlock": 100,
+          "toBlock": 120
+        },
+        "finality": {
+          "headBlock": 130,
+          "confirmations": 12
+        },
+        "canonicalBlocks": {
+          "100": "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306",
+          "101": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+          "102": "37834f2f25762f23e1f74a531cbe445db73d6765ebe60878a7dfbecd7d4af6e1",
+          "103": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+          "104": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+          "105": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+          "106": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+          "107": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+          "108": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+          "109": "0fd42b3f73c448b34940b339f87d07adf116b05c0227aad72e8f0ee90533e699",
+          "110": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+          "111": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+          "112": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+          "113": "6c658ee83fb7e812482494f3e416a876f63f418a0b8a1f5e76d47ee4177035cb",
+          "114": "9f1f9dce319c4700ef28ec8c53bd3cc8e6abe64c68385479ab89215806a5bdd6",
+          "115": "28dae7c8bde2f3ca608f86d0e16a214dee74c74bee011cdfdd46bc04b655bc14",
+          "116": "e5b861a6d8a966dfca7e7341cd3eb6be9901688d547a72ebed0b1f5e14f3d08d",
+          "117": "2ac878b0e2180616993b4b6aa71e61166fdc86c28d47e359d0ee537eb11d46d3",
+          "118": "85daaf6f7055cd5736287faed9603d712920092c4f8fd0097ec3b650bf27530e",
+          "119": "3038bfb575bee6a0e61945eff8784835bb2c720634e42734678c083994b7f018",
+          "120": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477"
+        },
+        "transfers": [
+          {
+            "id": "t1",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "500",
+            "blockNumber": 105,
+            "blockHash": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t2",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "1000",
+            "blockNumber": 101,
+            "blockHash": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t3",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "300",
+            "blockNumber": 103,
+            "blockHash": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t4",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "200",
+            "blockNumber": 104,
+            "blockHash": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t5",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "700",
+            "blockNumber": 110,
+            "blockHash": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t6",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "50",
+            "blockNumber": 106,
+            "blockHash": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t7",
+            "from": "0x0000000000000000000000000000000000000007",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "1",
+            "blockNumber": 107,
+            "blockHash": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t8",
+            "from": "0x0000000000000000000000000000000000000005",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "400",
+            "blockNumber": 108,
+            "blockHash": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t9",
+            "from": "0x0000000000000000000000000000000000000001",
+            "to": "0x0000000000000000000000000000000000000002",
+            "amountBaseUnits": "100",
+            "blockNumber": 111,
+            "blockHash": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t10",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "999",
+            "blockNumber": 120,
+            "blockHash": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t11",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "77",
+            "blockNumber": 109,
+            "blockHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t12",
+            "from": "0x0000000000000000000000000000000000000008",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "250",
+            "blockNumber": 112,
+            "blockHash": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+            "kind": "bridge_in",
+            "counterpartChain": "polygon"
+          },
+          {
+            "id": "t13",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "5",
+            "blockNumber": 99,
+            "blockHash": "8c1f1046219ddd216a023f792356ddf127fce372a72ec9b4cdac989ee5b0b455",
+            "kind": "transfer",
+            "counterpartChain": null
+          }
+        ],
+        "labels": [
+          {
+            "labelId": "L1",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000002"
+            },
+            "category": "mixer",
+            "basis": "observed_attribution",
+            "sourceId": "src-L1",
+            "observedOn": "2026-06-01"
+          },
+          {
+            "labelId": "L2",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000004"
+            },
+            "category": "sanctions",
+            "basis": "verified_identity",
+            "sourceId": "src-L2",
+            "observedOn": "2026-11-01"
+          },
+          {
+            "labelId": "L3",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C1"
+            },
+            "category": "scam",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L3",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L4",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C2"
+            },
+            "category": "darknet_market",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L4",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L5",
+            "chain": "polygon",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "stolen_funds",
+            "basis": "observed_attribution",
+            "sourceId": "src-L5",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L6",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "ransomware",
+            "basis": "observed_attribution",
+            "sourceId": "src-L6",
+            "observedOn": "2025-01-01"
+          },
+          {
+            "labelId": "L7",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "scam",
+            "basis": "observed_attribution",
+            "sourceId": "src-L7",
+            "observedOn": "2026-07-01"
+          },
+          {
+            "labelId": "L8",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "sanctions",
+            "basis": "observed_attribution",
+            "sourceId": "src-L8",
+            "observedOn": "2026-12-02"
+          }
+        ],
+        "clusters": [
+          {
+            "clusterId": "C1",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000005"
+            ],
+            "heuristic": "co_spend",
+            "confidencePpm": 900000,
+            "sourceId": "cluster-src-1",
+            "observedOn": "2026-09-01"
+          },
+          {
+            "clusterId": "C2",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000006"
+            ],
+            "heuristic": "behavioral",
+            "confidencePpm": 500000,
+            "sourceId": "cluster-src-2",
+            "observedOn": "2026-09-01"
+          }
+        ],
+        "retractions": [
+          {
+            "labelId": "L7",
+            "retractedOn": "2026-11-15",
+            "sourceId": "review-7",
+            "rationale": "Analyst disposition: erroneous cluster/label attribution"
+          }
+        ],
+        "policy": {
+          "maxHops": 3,
+          "dustThresholdBaseUnits": "10",
+          "maxLabelAgeDays": 365,
+          "minClusterConfidencePpm": 500000
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "C2 confidence 500000 meets a 500000 floor, so its darknet label is applied as an inferred cluster link.",
+      "checks": [
+        {
+          "path": "dimensions.2.inbound.sources.0.attribution.clusterId",
+          "expected": "C2"
+        }
+      ]
+    },
+    {
+      "id": "bitcoin-bech32",
+      "input": {
+        "chain": "bitcoin",
+        "subjectAddress": "bc1qqqqsyqcyq5rqwzqfpg9scrgwpugpzysn4v0345",
+        "asset": {
+          "symbol": "BTC",
+          "decimals": 8
+        },
+        "asOfDate": "2026-12-01",
+        "blockRange": {
+          "fromBlock": 100,
+          "toBlock": 120
+        },
+        "finality": {
+          "headBlock": 130,
+          "confirmations": 12
+        },
+        "canonicalBlocks": {
+          "100": "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306",
+          "101": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+          "102": "37834f2f25762f23e1f74a531cbe445db73d6765ebe60878a7dfbecd7d4af6e1",
+          "103": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+          "104": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+          "105": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+          "106": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+          "107": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+          "108": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+          "109": "0fd42b3f73c448b34940b339f87d07adf116b05c0227aad72e8f0ee90533e699",
+          "110": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+          "111": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+          "112": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+          "113": "6c658ee83fb7e812482494f3e416a876f63f418a0b8a1f5e76d47ee4177035cb",
+          "114": "9f1f9dce319c4700ef28ec8c53bd3cc8e6abe64c68385479ab89215806a5bdd6",
+          "115": "28dae7c8bde2f3ca608f86d0e16a214dee74c74bee011cdfdd46bc04b655bc14",
+          "116": "e5b861a6d8a966dfca7e7341cd3eb6be9901688d547a72ebed0b1f5e14f3d08d",
+          "117": "2ac878b0e2180616993b4b6aa71e61166fdc86c28d47e359d0ee537eb11d46d3",
+          "118": "85daaf6f7055cd5736287faed9603d712920092c4f8fd0097ec3b650bf27530e",
+          "119": "3038bfb575bee6a0e61945eff8784835bb2c720634e42734678c083994b7f018",
+          "120": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477"
+        },
+        "transfers": [
+          {
+            "id": "b1",
+            "from": "112D2adLM3UKy4Z4giRbReR6gjWuvHUqB",
+            "to": "bc1qqqqsyqcyq5rqwzqfpg9scrgwpugpzysn4v0345",
+            "amountBaseUnits": "5000",
+            "blockNumber": 105,
+            "blockHash": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+            "kind": "transfer",
+            "counterpartChain": null
+          }
+        ],
+        "labels": [
+          {
+            "labelId": "BL1",
+            "chain": "bitcoin",
+            "target": {
+              "type": "address",
+              "value": "112D2adLM3UKy4Z4giRbReR6gjWuvHUqB"
+            },
+            "category": "ransomware",
+            "basis": "observed_attribution",
+            "sourceId": "src-BL1",
+            "observedOn": "2026-11-01"
+          },
+          {
+            "labelId": "BL2",
+            "chain": "bitcoin",
+            "target": {
+              "type": "address",
+              "value": "112D2adLM3UKy4Z4giRbReR6gjWuvHUqB"
+            },
+            "category": "mixer",
+            "basis": "observed_attribution",
+            "sourceId": "src-BL2",
+            "observedOn": "2026-11-01"
+          }
+        ],
+        "clusters": [],
+        "retractions": [],
+        "policy": {
+          "maxHops": 3,
+          "dustThresholdBaseUnits": "10",
+          "maxLabelAgeDays": 365,
+          "minClusterConfidencePpm": 800000
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "BIP173 v0 subject (bech32 1.2.0 encoding); Base58Check source (base58 2.1.1) carries two dated labels.",
+      "checks": [
+        {
+          "path": "addressValidation",
+          "expected": "bitcoin_bech32_bip173_bip350"
+        },
+        {
+          "path": "reasonCodes",
+          "expected": [
+            "MIXER_DIRECT_INBOUND_OBSERVED_ATTRIBUTION",
+            "RANSOMWARE_DIRECT_INBOUND_OBSERVED_ATTRIBUTION"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bitcoin-v1-bech32-constant",
+      "input": {
+        "chain": "bitcoin",
+        "subjectAddress": "bc1pqqqsyqcyq5rqwzqfpg9scrgwpugpzysnzs23v9ccrydpk8qarc0sagmhkq",
+        "asset": {
+          "symbol": "BTC",
+          "decimals": 8
+        },
+        "asOfDate": "2026-12-01",
+        "blockRange": {
+          "fromBlock": 100,
+          "toBlock": 120
+        },
+        "finality": {
+          "headBlock": 130,
+          "confirmations": 12
+        },
+        "canonicalBlocks": {
+          "100": "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306",
+          "101": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+          "102": "37834f2f25762f23e1f74a531cbe445db73d6765ebe60878a7dfbecd7d4af6e1",
+          "103": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+          "104": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+          "105": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+          "106": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+          "107": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+          "108": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+          "109": "0fd42b3f73c448b34940b339f87d07adf116b05c0227aad72e8f0ee90533e699",
+          "110": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+          "111": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+          "112": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+          "113": "6c658ee83fb7e812482494f3e416a876f63f418a0b8a1f5e76d47ee4177035cb",
+          "114": "9f1f9dce319c4700ef28ec8c53bd3cc8e6abe64c68385479ab89215806a5bdd6",
+          "115": "28dae7c8bde2f3ca608f86d0e16a214dee74c74bee011cdfdd46bc04b655bc14",
+          "116": "e5b861a6d8a966dfca7e7341cd3eb6be9901688d547a72ebed0b1f5e14f3d08d",
+          "117": "2ac878b0e2180616993b4b6aa71e61166fdc86c28d47e359d0ee537eb11d46d3",
+          "118": "85daaf6f7055cd5736287faed9603d712920092c4f8fd0097ec3b650bf27530e",
+          "119": "3038bfb575bee6a0e61945eff8784835bb2c720634e42734678c083994b7f018",
+          "120": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477"
+        },
+        "transfers": [
+          {
+            "id": "b1",
+            "from": "112D2adLM3UKy4Z4giRbReR6gjWuvHUqB",
+            "to": "bc1pqqqsyqcyq5rqwzqfpg9scrgwpugpzysnzs23v9ccrydpk8qarc0sagmhkq",
+            "amountBaseUnits": "5000",
+            "blockNumber": 105,
+            "blockHash": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+            "kind": "transfer",
+            "counterpartChain": null
+          }
+        ],
+        "labels": [
+          {
+            "labelId": "BL1",
+            "chain": "bitcoin",
+            "target": {
+              "type": "address",
+              "value": "112D2adLM3UKy4Z4giRbReR6gjWuvHUqB"
+            },
+            "category": "ransomware",
+            "basis": "observed_attribution",
+            "sourceId": "src-BL1",
+            "observedOn": "2026-11-01"
+          },
+          {
+            "labelId": "BL2",
+            "chain": "bitcoin",
+            "target": {
+              "type": "address",
+              "value": "112D2adLM3UKy4Z4giRbReR6gjWuvHUqB"
+            },
+            "category": "mixer",
+            "basis": "observed_attribution",
+            "sourceId": "src-BL2",
+            "observedOn": "2026-11-01"
+          }
+        ],
+        "clusters": [],
+        "retractions": [],
+        "policy": {
+          "maxHops": 3,
+          "dustThresholdBaseUnits": "10",
+          "maxLabelAgeDays": 365,
+          "minClusterConfidencePpm": 800000
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Witness v1 with the BIP173 checksum constant is invalid under BIP350.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "ADDRESS_CHAIN_MISMATCH"
+        },
+        {
+          "path": "field",
+          "expected": "subjectAddress"
+        }
+      ]
+    },
+    {
+      "id": "evm-mixed-case",
+      "input": {
+        "chain": "ethereum",
+        "subjectAddress": "0xABABABABABABABABABABABABABABABABABABABAB",
+        "asset": {
+          "symbol": "USDC",
+          "decimals": 6
+        },
+        "asOfDate": "2026-12-01",
+        "blockRange": {
+          "fromBlock": 100,
+          "toBlock": 120
+        },
+        "finality": {
+          "headBlock": 130,
+          "confirmations": 12
+        },
+        "canonicalBlocks": {
+          "100": "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306",
+          "101": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+          "102": "37834f2f25762f23e1f74a531cbe445db73d6765ebe60878a7dfbecd7d4af6e1",
+          "103": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+          "104": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+          "105": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+          "106": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+          "107": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+          "108": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+          "109": "0fd42b3f73c448b34940b339f87d07adf116b05c0227aad72e8f0ee90533e699",
+          "110": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+          "111": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+          "112": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+          "113": "6c658ee83fb7e812482494f3e416a876f63f418a0b8a1f5e76d47ee4177035cb",
+          "114": "9f1f9dce319c4700ef28ec8c53bd3cc8e6abe64c68385479ab89215806a5bdd6",
+          "115": "28dae7c8bde2f3ca608f86d0e16a214dee74c74bee011cdfdd46bc04b655bc14",
+          "116": "e5b861a6d8a966dfca7e7341cd3eb6be9901688d547a72ebed0b1f5e14f3d08d",
+          "117": "2ac878b0e2180616993b4b6aa71e61166fdc86c28d47e359d0ee537eb11d46d3",
+          "118": "85daaf6f7055cd5736287faed9603d712920092c4f8fd0097ec3b650bf27530e",
+          "119": "3038bfb575bee6a0e61945eff8784835bb2c720634e42734678c083994b7f018",
+          "120": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477"
+        },
+        "transfers": [
+          {
+            "id": "t1",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "500",
+            "blockNumber": 105,
+            "blockHash": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t2",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "1000",
+            "blockNumber": 101,
+            "blockHash": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t3",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "300",
+            "blockNumber": 103,
+            "blockHash": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t4",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "200",
+            "blockNumber": 104,
+            "blockHash": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t5",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "700",
+            "blockNumber": 110,
+            "blockHash": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t6",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "50",
+            "blockNumber": 106,
+            "blockHash": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t7",
+            "from": "0x0000000000000000000000000000000000000007",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "1",
+            "blockNumber": 107,
+            "blockHash": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t8",
+            "from": "0x0000000000000000000000000000000000000005",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "400",
+            "blockNumber": 108,
+            "blockHash": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t9",
+            "from": "0x0000000000000000000000000000000000000001",
+            "to": "0x0000000000000000000000000000000000000002",
+            "amountBaseUnits": "100",
+            "blockNumber": 111,
+            "blockHash": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t10",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "999",
+            "blockNumber": 120,
+            "blockHash": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t11",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "77",
+            "blockNumber": 109,
+            "blockHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t12",
+            "from": "0x0000000000000000000000000000000000000008",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "250",
+            "blockNumber": 112,
+            "blockHash": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+            "kind": "bridge_in",
+            "counterpartChain": "polygon"
+          },
+          {
+            "id": "t13",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "5",
+            "blockNumber": 99,
+            "blockHash": "8c1f1046219ddd216a023f792356ddf127fce372a72ec9b4cdac989ee5b0b455",
+            "kind": "transfer",
+            "counterpartChain": null
+          }
+        ],
+        "labels": [
+          {
+            "labelId": "L1",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000002"
+            },
+            "category": "mixer",
+            "basis": "observed_attribution",
+            "sourceId": "src-L1",
+            "observedOn": "2026-06-01"
+          },
+          {
+            "labelId": "L2",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000004"
+            },
+            "category": "sanctions",
+            "basis": "verified_identity",
+            "sourceId": "src-L2",
+            "observedOn": "2026-11-01"
+          },
+          {
+            "labelId": "L3",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C1"
+            },
+            "category": "scam",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L3",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L4",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C2"
+            },
+            "category": "darknet_market",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L4",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L5",
+            "chain": "polygon",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "stolen_funds",
+            "basis": "observed_attribution",
+            "sourceId": "src-L5",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L6",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "ransomware",
+            "basis": "observed_attribution",
+            "sourceId": "src-L6",
+            "observedOn": "2025-01-01"
+          },
+          {
+            "labelId": "L7",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "scam",
+            "basis": "observed_attribution",
+            "sourceId": "src-L7",
+            "observedOn": "2026-07-01"
+          },
+          {
+            "labelId": "L8",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "sanctions",
+            "basis": "observed_attribution",
+            "sourceId": "src-L8",
+            "observedOn": "2026-12-02"
+          }
+        ],
+        "clusters": [
+          {
+            "clusterId": "C1",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000005"
+            ],
+            "heuristic": "co_spend",
+            "confidencePpm": 900000,
+            "sourceId": "cluster-src-1",
+            "observedOn": "2026-09-01"
+          },
+          {
+            "clusterId": "C2",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000006"
+            ],
+            "heuristic": "behavioral",
+            "confidencePpm": 500000,
+            "sourceId": "cluster-src-2",
+            "observedOn": "2026-09-01"
+          }
+        ],
+        "retractions": [
+          {
+            "labelId": "L7",
+            "retractedOn": "2026-11-15",
+            "sourceId": "review-7",
+            "rationale": "Analyst disposition: erroneous cluster/label attribution"
+          }
+        ],
+        "policy": {
+          "maxHops": 3,
+          "dustThresholdBaseUnits": "10",
+          "maxLabelAgeDays": 365,
+          "minClusterConfidencePpm": 800000
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Mixed/upper-case EVM checksum addresses are unsupported without Keccak verification.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "ADDRESS_CASE_UNSUPPORTED"
+        },
+        {
+          "path": "field",
+          "expected": "subjectAddress"
+        }
+      ]
+    },
+    {
+      "id": "missing-canonical-block",
+      "input": {
+        "chain": "ethereum",
+        "subjectAddress": "0x0000000000000000000000000000000000000001",
+        "asset": {
+          "symbol": "USDC",
+          "decimals": 6
+        },
+        "asOfDate": "2026-12-01",
+        "blockRange": {
+          "fromBlock": 100,
+          "toBlock": 120
+        },
+        "finality": {
+          "headBlock": 130,
+          "confirmations": 12
+        },
+        "canonicalBlocks": {
+          "100": "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306",
+          "101": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+          "102": "37834f2f25762f23e1f74a531cbe445db73d6765ebe60878a7dfbecd7d4af6e1",
+          "103": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+          "104": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+          "106": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+          "107": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+          "108": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+          "109": "0fd42b3f73c448b34940b339f87d07adf116b05c0227aad72e8f0ee90533e699",
+          "110": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+          "111": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+          "112": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+          "113": "6c658ee83fb7e812482494f3e416a876f63f418a0b8a1f5e76d47ee4177035cb",
+          "114": "9f1f9dce319c4700ef28ec8c53bd3cc8e6abe64c68385479ab89215806a5bdd6",
+          "115": "28dae7c8bde2f3ca608f86d0e16a214dee74c74bee011cdfdd46bc04b655bc14",
+          "116": "e5b861a6d8a966dfca7e7341cd3eb6be9901688d547a72ebed0b1f5e14f3d08d",
+          "117": "2ac878b0e2180616993b4b6aa71e61166fdc86c28d47e359d0ee537eb11d46d3",
+          "118": "85daaf6f7055cd5736287faed9603d712920092c4f8fd0097ec3b650bf27530e",
+          "119": "3038bfb575bee6a0e61945eff8784835bb2c720634e42734678c083994b7f018",
+          "120": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477"
+        },
+        "transfers": [
+          {
+            "id": "t1",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "500",
+            "blockNumber": 105,
+            "blockHash": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t2",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "1000",
+            "blockNumber": 101,
+            "blockHash": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t3",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "300",
+            "blockNumber": 103,
+            "blockHash": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t4",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "200",
+            "blockNumber": 104,
+            "blockHash": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t5",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "700",
+            "blockNumber": 110,
+            "blockHash": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t6",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "50",
+            "blockNumber": 106,
+            "blockHash": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t7",
+            "from": "0x0000000000000000000000000000000000000007",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "1",
+            "blockNumber": 107,
+            "blockHash": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t8",
+            "from": "0x0000000000000000000000000000000000000005",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "400",
+            "blockNumber": 108,
+            "blockHash": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t9",
+            "from": "0x0000000000000000000000000000000000000001",
+            "to": "0x0000000000000000000000000000000000000002",
+            "amountBaseUnits": "100",
+            "blockNumber": 111,
+            "blockHash": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t10",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "999",
+            "blockNumber": 120,
+            "blockHash": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t11",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "77",
+            "blockNumber": 109,
+            "blockHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t12",
+            "from": "0x0000000000000000000000000000000000000008",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "250",
+            "blockNumber": 112,
+            "blockHash": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+            "kind": "bridge_in",
+            "counterpartChain": "polygon"
+          },
+          {
+            "id": "t13",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "5",
+            "blockNumber": 99,
+            "blockHash": "8c1f1046219ddd216a023f792356ddf127fce372a72ec9b4cdac989ee5b0b455",
+            "kind": "transfer",
+            "counterpartChain": null
+          }
+        ],
+        "labels": [
+          {
+            "labelId": "L1",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000002"
+            },
+            "category": "mixer",
+            "basis": "observed_attribution",
+            "sourceId": "src-L1",
+            "observedOn": "2026-06-01"
+          },
+          {
+            "labelId": "L2",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000004"
+            },
+            "category": "sanctions",
+            "basis": "verified_identity",
+            "sourceId": "src-L2",
+            "observedOn": "2026-11-01"
+          },
+          {
+            "labelId": "L3",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C1"
+            },
+            "category": "scam",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L3",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L4",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C2"
+            },
+            "category": "darknet_market",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L4",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L5",
+            "chain": "polygon",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "stolen_funds",
+            "basis": "observed_attribution",
+            "sourceId": "src-L5",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L6",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "ransomware",
+            "basis": "observed_attribution",
+            "sourceId": "src-L6",
+            "observedOn": "2025-01-01"
+          },
+          {
+            "labelId": "L7",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "scam",
+            "basis": "observed_attribution",
+            "sourceId": "src-L7",
+            "observedOn": "2026-07-01"
+          },
+          {
+            "labelId": "L8",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "sanctions",
+            "basis": "observed_attribution",
+            "sourceId": "src-L8",
+            "observedOn": "2026-12-02"
+          }
+        ],
+        "clusters": [
+          {
+            "clusterId": "C1",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000005"
+            ],
+            "heuristic": "co_spend",
+            "confidencePpm": 900000,
+            "sourceId": "cluster-src-1",
+            "observedOn": "2026-09-01"
+          },
+          {
+            "clusterId": "C2",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000006"
+            ],
+            "heuristic": "behavioral",
+            "confidencePpm": 500000,
+            "sourceId": "cluster-src-2",
+            "observedOn": "2026-09-01"
+          }
+        ],
+        "retractions": [
+          {
+            "labelId": "L7",
+            "retractedOn": "2026-11-15",
+            "sourceId": "review-7",
+            "rationale": "Analyst disposition: erroneous cluster/label attribution"
+          }
+        ],
+        "policy": {
+          "maxHops": 3,
+          "dustThresholdBaseUnits": "10",
+          "maxLabelAgeDays": 365,
+          "minClusterConfidencePpm": 800000
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Every in-range transfer block needs a declared canonical hash.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "MISSING_CANONICAL_BLOCK"
+        },
+        {
+          "path": "field",
+          "expected": "canonicalBlocks"
+        }
+      ]
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "chain": "ethereum",
+        "subjectAddress": "0x0000000000000000000000000000000000000001",
+        "asset": {
+          "symbol": "USDC",
+          "decimals": 6
+        },
+        "asOfDate": "2026-12-01",
+        "blockRange": {
+          "fromBlock": 100,
+          "toBlock": 120
+        },
+        "finality": {
+          "headBlock": 130,
+          "confirmations": 12
+        },
+        "canonicalBlocks": {
+          "100": "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306",
+          "101": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+          "102": "37834f2f25762f23e1f74a531cbe445db73d6765ebe60878a7dfbecd7d4af6e1",
+          "103": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+          "104": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+          "105": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+          "106": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+          "107": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+          "108": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+          "109": "0fd42b3f73c448b34940b339f87d07adf116b05c0227aad72e8f0ee90533e699",
+          "110": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+          "111": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+          "112": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+          "113": "6c658ee83fb7e812482494f3e416a876f63f418a0b8a1f5e76d47ee4177035cb",
+          "114": "9f1f9dce319c4700ef28ec8c53bd3cc8e6abe64c68385479ab89215806a5bdd6",
+          "115": "28dae7c8bde2f3ca608f86d0e16a214dee74c74bee011cdfdd46bc04b655bc14",
+          "116": "e5b861a6d8a966dfca7e7341cd3eb6be9901688d547a72ebed0b1f5e14f3d08d",
+          "117": "2ac878b0e2180616993b4b6aa71e61166fdc86c28d47e359d0ee537eb11d46d3",
+          "118": "85daaf6f7055cd5736287faed9603d712920092c4f8fd0097ec3b650bf27530e",
+          "119": "3038bfb575bee6a0e61945eff8784835bb2c720634e42734678c083994b7f018",
+          "120": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477"
+        },
+        "transfers": [
+          {
+            "id": "t1",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "500",
+            "blockNumber": 105,
+            "blockHash": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t2",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "1000",
+            "blockNumber": 101,
+            "blockHash": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t3",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "300",
+            "blockNumber": 103,
+            "blockHash": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t4",
+            "from": "0x0000000000000000000000000000000000000004",
+            "to": "0x0000000000000000000000000000000000000003",
+            "amountBaseUnits": "200",
+            "blockNumber": 104,
+            "blockHash": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t5",
+            "from": "0x0000000000000000000000000000000000000003",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "700",
+            "blockNumber": 110,
+            "blockHash": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t6",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "50",
+            "blockNumber": 106,
+            "blockHash": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t7",
+            "from": "0x0000000000000000000000000000000000000007",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "1",
+            "blockNumber": 107,
+            "blockHash": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t8",
+            "from": "0x0000000000000000000000000000000000000005",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "400",
+            "blockNumber": 108,
+            "blockHash": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t9",
+            "from": "0x0000000000000000000000000000000000000001",
+            "to": "0x0000000000000000000000000000000000000002",
+            "amountBaseUnits": "100",
+            "blockNumber": 111,
+            "blockHash": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t10",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "999",
+            "blockNumber": 120,
+            "blockHash": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t11",
+            "from": "0x0000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "77",
+            "blockNumber": 109,
+            "blockHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "kind": "transfer",
+            "counterpartChain": null
+          },
+          {
+            "id": "t12",
+            "from": "0x0000000000000000000000000000000000000008",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "250",
+            "blockNumber": 112,
+            "blockHash": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+            "kind": "bridge_in",
+            "counterpartChain": "polygon"
+          },
+          {
+            "id": "t13",
+            "from": "0x0000000000000000000000000000000000000006",
+            "to": "0x0000000000000000000000000000000000000001",
+            "amountBaseUnits": "5",
+            "blockNumber": 99,
+            "blockHash": "8c1f1046219ddd216a023f792356ddf127fce372a72ec9b4cdac989ee5b0b455",
+            "kind": "transfer",
+            "counterpartChain": null
+          }
+        ],
+        "labels": [
+          {
+            "labelId": "L1",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000002"
+            },
+            "category": "mixer",
+            "basis": "observed_attribution",
+            "sourceId": "src-L1",
+            "observedOn": "2026-06-01"
+          },
+          {
+            "labelId": "L2",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000004"
+            },
+            "category": "sanctions",
+            "basis": "verified_identity",
+            "sourceId": "src-L2",
+            "observedOn": "2026-11-01"
+          },
+          {
+            "labelId": "L3",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C1"
+            },
+            "category": "scam",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L3",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L4",
+            "chain": "ethereum",
+            "target": {
+              "type": "cluster",
+              "value": "C2"
+            },
+            "category": "darknet_market",
+            "basis": "inferred_cluster",
+            "sourceId": "src-L4",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L5",
+            "chain": "polygon",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "stolen_funds",
+            "basis": "observed_attribution",
+            "sourceId": "src-L5",
+            "observedOn": "2026-10-01"
+          },
+          {
+            "labelId": "L6",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "ransomware",
+            "basis": "observed_attribution",
+            "sourceId": "src-L6",
+            "observedOn": "2025-01-01"
+          },
+          {
+            "labelId": "L7",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "scam",
+            "basis": "observed_attribution",
+            "sourceId": "src-L7",
+            "observedOn": "2026-07-01"
+          },
+          {
+            "labelId": "L8",
+            "chain": "ethereum",
+            "target": {
+              "type": "address",
+              "value": "0x0000000000000000000000000000000000000006"
+            },
+            "category": "sanctions",
+            "basis": "observed_attribution",
+            "sourceId": "src-L8",
+            "observedOn": "2026-12-02"
+          }
+        ],
+        "clusters": [
+          {
+            "clusterId": "C1",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000005"
+            ],
+            "heuristic": "co_spend",
+            "confidencePpm": 900000,
+            "sourceId": "cluster-src-1",
+            "observedOn": "2026-09-01"
+          },
+          {
+            "clusterId": "C2",
+            "chain": "ethereum",
+            "members": [
+              "0x0000000000000000000000000000000000000006"
+            ],
+            "heuristic": "behavioral",
+            "confidencePpm": 500000,
+            "sourceId": "cluster-src-2",
+            "observedOn": "2026-09-01"
+          }
+        ],
+        "retractions": [
+          {
+            "labelId": "L7",
+            "retractedOn": "2026-11-15",
+            "sourceId": "review-7",
+            "rationale": "Analyst disposition: erroneous cluster/label attribution"
+          }
+        ],
+        "policy": {
+          "maxHops": 3,
+          "dustThresholdBaseUnits": "10",
+          "maxLabelAgeDays": 365,
+          "minClusterConfidencePpm": 800000
+        },
+        "requestedAssurance": "proof_required"
+      },
+      "reference": "Complete-workload proof is unsupported.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4072 @@
+{
+  "profile": "depeg-monitor-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "3d05b09ffc4e141e28eba4e25a948a430080ae7a",
+  "sourceTreeSha256": "73ec3aa69c9d3122d7894690a328a2145d1170f1da305e525b040654212daf9f",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "8e7f355a39141a0cf478127a2fce059f20f632ebf71287d2e387d5eb96191f40",
+  "moduleSha256": "6f37a6cbf1c047f72a7695a35c088298e963440b99643c0e16040b64c66173c5",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_depeg_monitor.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 7,
+  "logSha256": "ff97d3fccbd900d971379dd68e328ea8f4caa23e371998fea2818c74ed566f51",
+  "cases": [
+    {
+      "id": "reference-venues",
+      "input": {
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "pegHistory": [
+          {
+            "effectiveFrom": "2020-01-01T00:00:00Z",
+            "pegCurrency": "USD",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v1"
+          }
+        ],
+        "fxRates": [
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.085",
+            "observedAt": "2026-12-01T11:59:00Z",
+            "sourceId": "fx-feed"
+          },
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.2",
+            "observedAt": "2026-12-01T12:00:30Z",
+            "sourceId": "fx-feed-late"
+          }
+        ],
+        "quotes": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "currency": "USD",
+            "bid": "0.999",
+            "ask": "0.9994",
+            "bidDepth": "2000000",
+            "askDepth": "1500000"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "currency": "USD",
+            "bid": "0.998",
+            "ask": "0.9986",
+            "bidDepth": "1000000",
+            "askDepth": "1000000"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "currency": "EUR",
+            "bid": "0.92",
+            "ask": "0.9204",
+            "bidDepth": "800000",
+            "askDepth": "900000"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "currency": "USD",
+            "bid": "0.95",
+            "ask": "0.951",
+            "bidDepth": "1000",
+            "askDepth": "1000"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "currency": "USD",
+            "bid": "0.99",
+            "ask": "0.9902",
+            "bidDepth": "2000000",
+            "askDepth": "2000000"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "currency": "USD",
+            "bid": "0.97",
+            "ask": "0.9702",
+            "bidDepth": "5000000",
+            "askDepth": "5000000"
+          }
+        ],
+        "reserveDocuments": [
+          {
+            "documentId": "D1",
+            "kind": "attestation",
+            "periodEnd": "2026-10-31",
+            "publishedAt": "2026-11-20T09:00:00Z",
+            "sourceId": "issuer-site"
+          },
+          {
+            "documentId": "D2",
+            "kind": "attestation",
+            "periodEnd": "2026-11-30",
+            "publishedAt": "2026-12-15T09:00:00Z",
+            "sourceId": "issuer-site"
+          }
+        ],
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1"
+        },
+        "policy": {
+          "maxQuoteAgeSeconds": 300,
+          "maxFxAgeSeconds": 600,
+          "maxSpreadBps": 50,
+          "minDepthPeg": "100000",
+          "outlierBandBps": 100,
+          "minVenues": 3,
+          "warnBps": 25,
+          "alertBps": 100,
+          "clearBps": 10,
+          "renotifyAfterSeconds": 3600,
+          "maxReserveAgeDays": 45,
+          "reportingMinorDigits": 2
+        },
+        "previousAlert": null,
+        "requestedAssurance": "none"
+      },
+      "reference": "Retained mids 0.9992, 0.9983 and EUR 0.9202*1.085=0.998417; median 0.998417 -> -15.83 bp; dispersion 9 bp; depth 1500000+1000000+868000. V6 0.9701 is 282.585 bp from preliminary median 0.9983585.",
+      "checks": [
+        {
+          "path": "deviationBps",
+          "expected": {
+            "numerator": "-1583",
+            "denominator": "100"
+          }
+        },
+        {
+          "path": "deviationBpsPosted",
+          "expected": "-15.83"
+        },
+        {
+          "path": "crossVenueDispersionBpsPosted",
+          "expected": "9.00"
+        },
+        {
+          "path": "retainedDepthPegPosted",
+          "expected": "3368000.00"
+        },
+        {
+          "path": "venueDecisions.3.decision",
+          "expected": "excluded_thin_depth"
+        },
+        {
+          "path": "venueDecisions.4.decision",
+          "expected": "excluded_stale_quote"
+        },
+        {
+          "path": "venueDecisions.5.decision",
+          "expected": "excluded_outlier"
+        },
+        {
+          "path": "venueDecisions.2.fx.sourceId",
+          "expected": "fx-feed"
+        },
+        {
+          "path": "reserve.ageDays",
+          "expected": 31
+        },
+        {
+          "path": "reserve.notYetPublishedAtCutoff",
+          "expected": [
+            "D2"
+          ]
+        },
+        {
+          "path": "alert.action",
+          "expected": "none"
+        },
+        {
+          "path": "stressForecast",
+          "expected": null
+        }
+      ],
+      "observed": {
+        "model": "GF-M86",
+        "modelVersion": "depeg-monitor-1.0.0",
+        "configurationSha256": "75e3db8972fafccf095db56bcc9428ca648de93d48f68f23ffee5e3309971b03",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "peg": {
+          "pegCurrency": "USD",
+          "referenceValue": "1",
+          "effectiveFrom": "2020-01-01T00:00:00Z",
+          "sourceId": "issuer-terms-v1"
+        },
+        "aggregationPolicy": "median_of_eligible_venue_mids_then_outlier_band_around_preliminary_median",
+        "venueDecisions": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "ageSeconds": 30,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1249",
+              "denominator": "1250"
+            },
+            "spreadBps": {
+              "numerator": "5000",
+              "denominator": "1249"
+            },
+            "depthPeg": {
+              "numerator": "1500000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "ageSeconds": 45,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9983",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "60000",
+              "denominator": "9983"
+            },
+            "depthPeg": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "ageSeconds": 20,
+            "quoteCurrency": "EUR",
+            "fx": {
+              "rate": {
+                "numerator": "217",
+                "denominator": "200"
+              },
+              "observedAt": "2026-12-01T11:59:00Z",
+              "sourceId": "fx-feed",
+              "ageSeconds": 60
+            },
+            "midPeg": {
+              "numerator": "998417",
+              "denominator": "1000000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "4601"
+            },
+            "depthPeg": {
+              "numerator": "868000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "ageSeconds": 10,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1901",
+              "denominator": "2000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "1901"
+            },
+            "depthPeg": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "decision": "excluded_thin_depth"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "ageSeconds": 600,
+            "quoteCurrency": "USD",
+            "decision": "excluded_stale_quote"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "ageSeconds": 5,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9701",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "9701"
+            },
+            "depthPeg": {
+              "numerator": "5000000",
+              "denominator": "1"
+            },
+            "decision": "excluded_outlier"
+          }
+        ],
+        "eligibleVenueCount": 4,
+        "retainedVenueCount": 3,
+        "reserve": {
+          "status": "fresh",
+          "latestDocumentId": "D1",
+          "periodEnd": "2026-10-31",
+          "ageDays": 31,
+          "notYetPublishedAtCutoff": [
+            "D2"
+          ],
+          "evidenceNature": "point_in_time_document_not_continuous_proof_or_redemption_guarantee",
+          "kind": "attestation",
+          "maximumAgeDays": 45
+        },
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1",
+          "impaired": false,
+          "signal": "separate_contractual_terms_not_holder_redemption_guarantee"
+        },
+        "stressForecast": null,
+        "stressForecastStatus": "not_supplied_observed_prices_only",
+        "detectionMetrics": "not_run_permitted_labelled_event_data_required",
+        "computationStatus": "computed_observed",
+        "aggregateMidPeg": {
+          "numerator": "998417",
+          "denominator": "1000000"
+        },
+        "aggregateMidPegDecimal": "0.99841700",
+        "deviationBps": {
+          "numerator": "-1583",
+          "denominator": "100"
+        },
+        "deviationBpsPosted": "-15.83",
+        "crossVenueDispersionBps": {
+          "numerator": "9",
+          "denominator": "1"
+        },
+        "crossVenueDispersionBpsPosted": "9.00",
+        "retainedDepthPeg": {
+          "numerator": "3368000",
+          "denominator": "1"
+        },
+        "retainedDepthPegPosted": "3368000.00",
+        "freshness": {
+          "oldestRetainedQuoteAgeSeconds": 45,
+          "newestRetainedQuoteAgeSeconds": 20,
+          "maximumQuoteAgeSeconds": 300
+        },
+        "alert": {
+          "state": "normal",
+          "level": "normal",
+          "action": "none",
+          "alertId": null,
+          "notify": false,
+          "thresholdsBps": {
+            "clear": 10,
+            "warn": 25,
+            "alert": 100
+          }
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "open-warning",
+      "input": {
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "pegHistory": [
+          {
+            "effectiveFrom": "2020-01-01T00:00:00Z",
+            "pegCurrency": "USD",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v1"
+          }
+        ],
+        "fxRates": [
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.085",
+            "observedAt": "2026-12-01T11:59:00Z",
+            "sourceId": "fx-feed"
+          },
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.2",
+            "observedAt": "2026-12-01T12:00:30Z",
+            "sourceId": "fx-feed-late"
+          }
+        ],
+        "quotes": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "currency": "USD",
+            "bid": "0.9969",
+            "ask": "0.9971",
+            "bidDepth": "2000000",
+            "askDepth": "1500000"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "currency": "USD",
+            "bid": "0.9969",
+            "ask": "0.9971",
+            "bidDepth": "1000000",
+            "askDepth": "1000000"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "currency": "USD",
+            "bid": "0.9969",
+            "ask": "0.9971",
+            "bidDepth": "800000",
+            "askDepth": "900000"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "currency": "USD",
+            "bid": "0.95",
+            "ask": "0.951",
+            "bidDepth": "1000",
+            "askDepth": "1000"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "currency": "USD",
+            "bid": "0.99",
+            "ask": "0.9902",
+            "bidDepth": "2000000",
+            "askDepth": "2000000"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "currency": "USD",
+            "bid": "0.97",
+            "ask": "0.9702",
+            "bidDepth": "5000000",
+            "askDepth": "5000000"
+          }
+        ],
+        "reserveDocuments": [
+          {
+            "documentId": "D1",
+            "kind": "attestation",
+            "periodEnd": "2026-10-31",
+            "publishedAt": "2026-11-20T09:00:00Z",
+            "sourceId": "issuer-site"
+          },
+          {
+            "documentId": "D2",
+            "kind": "attestation",
+            "periodEnd": "2026-11-30",
+            "publishedAt": "2026-12-15T09:00:00Z",
+            "sourceId": "issuer-site"
+          }
+        ],
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1"
+        },
+        "policy": {
+          "maxQuoteAgeSeconds": 300,
+          "maxFxAgeSeconds": 600,
+          "maxSpreadBps": 50,
+          "minDepthPeg": "100000",
+          "outlierBandBps": 100,
+          "minVenues": 3,
+          "warnBps": 25,
+          "alertBps": 100,
+          "clearBps": 10,
+          "renotifyAfterSeconds": 3600,
+          "maxReserveAgeDays": 45,
+          "reportingMinorDigits": 2
+        },
+        "previousAlert": null,
+        "requestedAssurance": "none"
+      },
+      "reference": "Mid 0.997 -> -30 bp >= warn 25 with no prior alert.",
+      "checks": [
+        {
+          "path": "deviationBpsPosted",
+          "expected": "-30.00"
+        },
+        {
+          "path": "alert.action",
+          "expected": "open"
+        },
+        {
+          "path": "alert.alertId",
+          "expected": "USDX-2026-12-01T12:00:00Z"
+        }
+      ],
+      "observed": {
+        "model": "GF-M86",
+        "modelVersion": "depeg-monitor-1.0.0",
+        "configurationSha256": "e9892f1d9dea5dbe8cff4cd99e09f3c4068fb0c15f0ad80aaab1b4a3295f8c07",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "peg": {
+          "pegCurrency": "USD",
+          "referenceValue": "1",
+          "effectiveFrom": "2020-01-01T00:00:00Z",
+          "sourceId": "issuer-terms-v1"
+        },
+        "aggregationPolicy": "median_of_eligible_venue_mids_then_outlier_band_around_preliminary_median",
+        "venueDecisions": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "ageSeconds": 30,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "997",
+              "denominator": "1000"
+            },
+            "spreadBps": {
+              "numerator": "2000",
+              "denominator": "997"
+            },
+            "depthPeg": {
+              "numerator": "1500000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "ageSeconds": 45,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "997",
+              "denominator": "1000"
+            },
+            "spreadBps": {
+              "numerator": "2000",
+              "denominator": "997"
+            },
+            "depthPeg": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "ageSeconds": 20,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "997",
+              "denominator": "1000"
+            },
+            "spreadBps": {
+              "numerator": "2000",
+              "denominator": "997"
+            },
+            "depthPeg": {
+              "numerator": "800000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "ageSeconds": 10,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1901",
+              "denominator": "2000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "1901"
+            },
+            "depthPeg": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "decision": "excluded_thin_depth"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "ageSeconds": 600,
+            "quoteCurrency": "USD",
+            "decision": "excluded_stale_quote"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "ageSeconds": 5,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9701",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "9701"
+            },
+            "depthPeg": {
+              "numerator": "5000000",
+              "denominator": "1"
+            },
+            "decision": "excluded_outlier"
+          }
+        ],
+        "eligibleVenueCount": 4,
+        "retainedVenueCount": 3,
+        "reserve": {
+          "status": "fresh",
+          "latestDocumentId": "D1",
+          "periodEnd": "2026-10-31",
+          "ageDays": 31,
+          "notYetPublishedAtCutoff": [
+            "D2"
+          ],
+          "evidenceNature": "point_in_time_document_not_continuous_proof_or_redemption_guarantee",
+          "kind": "attestation",
+          "maximumAgeDays": 45
+        },
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1",
+          "impaired": false,
+          "signal": "separate_contractual_terms_not_holder_redemption_guarantee"
+        },
+        "stressForecast": null,
+        "stressForecastStatus": "not_supplied_observed_prices_only",
+        "detectionMetrics": "not_run_permitted_labelled_event_data_required",
+        "computationStatus": "computed_observed",
+        "aggregateMidPeg": {
+          "numerator": "997",
+          "denominator": "1000"
+        },
+        "aggregateMidPegDecimal": "0.99700000",
+        "deviationBps": {
+          "numerator": "-30",
+          "denominator": "1"
+        },
+        "deviationBpsPosted": "-30.00",
+        "crossVenueDispersionBps": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "crossVenueDispersionBpsPosted": "0.00",
+        "retainedDepthPeg": {
+          "numerator": "3300000",
+          "denominator": "1"
+        },
+        "retainedDepthPegPosted": "3300000.00",
+        "freshness": {
+          "oldestRetainedQuoteAgeSeconds": 45,
+          "newestRetainedQuoteAgeSeconds": 20,
+          "maximumQuoteAgeSeconds": 300
+        },
+        "alert": {
+          "state": "warning",
+          "level": "warning",
+          "action": "open",
+          "alertId": "USDX-2026-12-01T12:00:00Z",
+          "notify": true,
+          "thresholdsBps": {
+            "clear": 10,
+            "warn": 25,
+            "alert": 100
+          }
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "deduplicated-warning",
+      "input": {
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "pegHistory": [
+          {
+            "effectiveFrom": "2020-01-01T00:00:00Z",
+            "pegCurrency": "USD",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v1"
+          }
+        ],
+        "fxRates": [
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.085",
+            "observedAt": "2026-12-01T11:59:00Z",
+            "sourceId": "fx-feed"
+          },
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.2",
+            "observedAt": "2026-12-01T12:00:30Z",
+            "sourceId": "fx-feed-late"
+          }
+        ],
+        "quotes": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "currency": "USD",
+            "bid": "0.9969",
+            "ask": "0.9971",
+            "bidDepth": "2000000",
+            "askDepth": "1500000"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "currency": "USD",
+            "bid": "0.9969",
+            "ask": "0.9971",
+            "bidDepth": "1000000",
+            "askDepth": "1000000"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "currency": "USD",
+            "bid": "0.9969",
+            "ask": "0.9971",
+            "bidDepth": "800000",
+            "askDepth": "900000"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "currency": "USD",
+            "bid": "0.95",
+            "ask": "0.951",
+            "bidDepth": "1000",
+            "askDepth": "1000"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "currency": "USD",
+            "bid": "0.99",
+            "ask": "0.9902",
+            "bidDepth": "2000000",
+            "askDepth": "2000000"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "currency": "USD",
+            "bid": "0.97",
+            "ask": "0.9702",
+            "bidDepth": "5000000",
+            "askDepth": "5000000"
+          }
+        ],
+        "reserveDocuments": [
+          {
+            "documentId": "D1",
+            "kind": "attestation",
+            "periodEnd": "2026-10-31",
+            "publishedAt": "2026-11-20T09:00:00Z",
+            "sourceId": "issuer-site"
+          },
+          {
+            "documentId": "D2",
+            "kind": "attestation",
+            "periodEnd": "2026-11-30",
+            "publishedAt": "2026-12-15T09:00:00Z",
+            "sourceId": "issuer-site"
+          }
+        ],
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1"
+        },
+        "policy": {
+          "maxQuoteAgeSeconds": 300,
+          "maxFxAgeSeconds": 600,
+          "maxSpreadBps": 50,
+          "minDepthPeg": "100000",
+          "outlierBandBps": 100,
+          "minVenues": 3,
+          "warnBps": 25,
+          "alertBps": 100,
+          "clearBps": 10,
+          "renotifyAfterSeconds": 3600,
+          "maxReserveAgeDays": 45,
+          "reportingMinorDigits": 2
+        },
+        "previousAlert": {
+          "alertId": "USDX-2026-12-01T10:00:00Z",
+          "state": "warning",
+          "openedAt": "2026-12-01T10:00:00Z",
+          "lastNotifiedAt": "2026-12-01T11:50:00Z"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Same warning level, last notified 600 s ago < 3600 s.",
+      "checks": [
+        {
+          "path": "alert.action",
+          "expected": "continue_suppressed"
+        },
+        {
+          "path": "alert.notify",
+          "expected": false
+        }
+      ],
+      "observed": {
+        "model": "GF-M86",
+        "modelVersion": "depeg-monitor-1.0.0",
+        "configurationSha256": "d1aac31c115529e570345f5c2c6e07205be8d4b1aab18e5832afcade9d260450",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "peg": {
+          "pegCurrency": "USD",
+          "referenceValue": "1",
+          "effectiveFrom": "2020-01-01T00:00:00Z",
+          "sourceId": "issuer-terms-v1"
+        },
+        "aggregationPolicy": "median_of_eligible_venue_mids_then_outlier_band_around_preliminary_median",
+        "venueDecisions": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "ageSeconds": 30,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "997",
+              "denominator": "1000"
+            },
+            "spreadBps": {
+              "numerator": "2000",
+              "denominator": "997"
+            },
+            "depthPeg": {
+              "numerator": "1500000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "ageSeconds": 45,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "997",
+              "denominator": "1000"
+            },
+            "spreadBps": {
+              "numerator": "2000",
+              "denominator": "997"
+            },
+            "depthPeg": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "ageSeconds": 20,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "997",
+              "denominator": "1000"
+            },
+            "spreadBps": {
+              "numerator": "2000",
+              "denominator": "997"
+            },
+            "depthPeg": {
+              "numerator": "800000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "ageSeconds": 10,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1901",
+              "denominator": "2000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "1901"
+            },
+            "depthPeg": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "decision": "excluded_thin_depth"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "ageSeconds": 600,
+            "quoteCurrency": "USD",
+            "decision": "excluded_stale_quote"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "ageSeconds": 5,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9701",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "9701"
+            },
+            "depthPeg": {
+              "numerator": "5000000",
+              "denominator": "1"
+            },
+            "decision": "excluded_outlier"
+          }
+        ],
+        "eligibleVenueCount": 4,
+        "retainedVenueCount": 3,
+        "reserve": {
+          "status": "fresh",
+          "latestDocumentId": "D1",
+          "periodEnd": "2026-10-31",
+          "ageDays": 31,
+          "notYetPublishedAtCutoff": [
+            "D2"
+          ],
+          "evidenceNature": "point_in_time_document_not_continuous_proof_or_redemption_guarantee",
+          "kind": "attestation",
+          "maximumAgeDays": 45
+        },
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1",
+          "impaired": false,
+          "signal": "separate_contractual_terms_not_holder_redemption_guarantee"
+        },
+        "stressForecast": null,
+        "stressForecastStatus": "not_supplied_observed_prices_only",
+        "detectionMetrics": "not_run_permitted_labelled_event_data_required",
+        "computationStatus": "computed_observed",
+        "aggregateMidPeg": {
+          "numerator": "997",
+          "denominator": "1000"
+        },
+        "aggregateMidPegDecimal": "0.99700000",
+        "deviationBps": {
+          "numerator": "-30",
+          "denominator": "1"
+        },
+        "deviationBpsPosted": "-30.00",
+        "crossVenueDispersionBps": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "crossVenueDispersionBpsPosted": "0.00",
+        "retainedDepthPeg": {
+          "numerator": "3300000",
+          "denominator": "1"
+        },
+        "retainedDepthPegPosted": "3300000.00",
+        "freshness": {
+          "oldestRetainedQuoteAgeSeconds": 45,
+          "newestRetainedQuoteAgeSeconds": 20,
+          "maximumQuoteAgeSeconds": 300
+        },
+        "alert": {
+          "state": "warning",
+          "level": "warning",
+          "action": "continue_suppressed",
+          "alertId": "USDX-2026-12-01T10:00:00Z",
+          "notify": false,
+          "thresholdsBps": {
+            "clear": 10,
+            "warn": 25,
+            "alert": 100
+          }
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "renotify-warning",
+      "input": {
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "pegHistory": [
+          {
+            "effectiveFrom": "2020-01-01T00:00:00Z",
+            "pegCurrency": "USD",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v1"
+          }
+        ],
+        "fxRates": [
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.085",
+            "observedAt": "2026-12-01T11:59:00Z",
+            "sourceId": "fx-feed"
+          },
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.2",
+            "observedAt": "2026-12-01T12:00:30Z",
+            "sourceId": "fx-feed-late"
+          }
+        ],
+        "quotes": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "currency": "USD",
+            "bid": "0.9969",
+            "ask": "0.9971",
+            "bidDepth": "2000000",
+            "askDepth": "1500000"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "currency": "USD",
+            "bid": "0.9969",
+            "ask": "0.9971",
+            "bidDepth": "1000000",
+            "askDepth": "1000000"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "currency": "USD",
+            "bid": "0.9969",
+            "ask": "0.9971",
+            "bidDepth": "800000",
+            "askDepth": "900000"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "currency": "USD",
+            "bid": "0.95",
+            "ask": "0.951",
+            "bidDepth": "1000",
+            "askDepth": "1000"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "currency": "USD",
+            "bid": "0.99",
+            "ask": "0.9902",
+            "bidDepth": "2000000",
+            "askDepth": "2000000"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "currency": "USD",
+            "bid": "0.97",
+            "ask": "0.9702",
+            "bidDepth": "5000000",
+            "askDepth": "5000000"
+          }
+        ],
+        "reserveDocuments": [
+          {
+            "documentId": "D1",
+            "kind": "attestation",
+            "periodEnd": "2026-10-31",
+            "publishedAt": "2026-11-20T09:00:00Z",
+            "sourceId": "issuer-site"
+          },
+          {
+            "documentId": "D2",
+            "kind": "attestation",
+            "periodEnd": "2026-11-30",
+            "publishedAt": "2026-12-15T09:00:00Z",
+            "sourceId": "issuer-site"
+          }
+        ],
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1"
+        },
+        "policy": {
+          "maxQuoteAgeSeconds": 300,
+          "maxFxAgeSeconds": 600,
+          "maxSpreadBps": 50,
+          "minDepthPeg": "100000",
+          "outlierBandBps": 100,
+          "minVenues": 3,
+          "warnBps": 25,
+          "alertBps": 100,
+          "clearBps": 10,
+          "renotifyAfterSeconds": 3600,
+          "maxReserveAgeDays": 45,
+          "reportingMinorDigits": 2
+        },
+        "previousAlert": {
+          "alertId": "USDX-2026-12-01T10:00:00Z",
+          "state": "warning",
+          "openedAt": "2026-12-01T10:00:00Z",
+          "lastNotifiedAt": "2026-12-01T10:30:00Z"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Same warning level, last notified 5400 s ago.",
+      "checks": [
+        {
+          "path": "alert.action",
+          "expected": "renotify"
+        }
+      ],
+      "observed": {
+        "model": "GF-M86",
+        "modelVersion": "depeg-monitor-1.0.0",
+        "configurationSha256": "0739149ff3a20c1175d2fc539494e09f7cbcbe52e32d3945b7082a7e24360ae5",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "peg": {
+          "pegCurrency": "USD",
+          "referenceValue": "1",
+          "effectiveFrom": "2020-01-01T00:00:00Z",
+          "sourceId": "issuer-terms-v1"
+        },
+        "aggregationPolicy": "median_of_eligible_venue_mids_then_outlier_band_around_preliminary_median",
+        "venueDecisions": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "ageSeconds": 30,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "997",
+              "denominator": "1000"
+            },
+            "spreadBps": {
+              "numerator": "2000",
+              "denominator": "997"
+            },
+            "depthPeg": {
+              "numerator": "1500000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "ageSeconds": 45,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "997",
+              "denominator": "1000"
+            },
+            "spreadBps": {
+              "numerator": "2000",
+              "denominator": "997"
+            },
+            "depthPeg": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "ageSeconds": 20,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "997",
+              "denominator": "1000"
+            },
+            "spreadBps": {
+              "numerator": "2000",
+              "denominator": "997"
+            },
+            "depthPeg": {
+              "numerator": "800000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "ageSeconds": 10,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1901",
+              "denominator": "2000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "1901"
+            },
+            "depthPeg": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "decision": "excluded_thin_depth"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "ageSeconds": 600,
+            "quoteCurrency": "USD",
+            "decision": "excluded_stale_quote"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "ageSeconds": 5,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9701",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "9701"
+            },
+            "depthPeg": {
+              "numerator": "5000000",
+              "denominator": "1"
+            },
+            "decision": "excluded_outlier"
+          }
+        ],
+        "eligibleVenueCount": 4,
+        "retainedVenueCount": 3,
+        "reserve": {
+          "status": "fresh",
+          "latestDocumentId": "D1",
+          "periodEnd": "2026-10-31",
+          "ageDays": 31,
+          "notYetPublishedAtCutoff": [
+            "D2"
+          ],
+          "evidenceNature": "point_in_time_document_not_continuous_proof_or_redemption_guarantee",
+          "kind": "attestation",
+          "maximumAgeDays": 45
+        },
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1",
+          "impaired": false,
+          "signal": "separate_contractual_terms_not_holder_redemption_guarantee"
+        },
+        "stressForecast": null,
+        "stressForecastStatus": "not_supplied_observed_prices_only",
+        "detectionMetrics": "not_run_permitted_labelled_event_data_required",
+        "computationStatus": "computed_observed",
+        "aggregateMidPeg": {
+          "numerator": "997",
+          "denominator": "1000"
+        },
+        "aggregateMidPegDecimal": "0.99700000",
+        "deviationBps": {
+          "numerator": "-30",
+          "denominator": "1"
+        },
+        "deviationBpsPosted": "-30.00",
+        "crossVenueDispersionBps": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "crossVenueDispersionBpsPosted": "0.00",
+        "retainedDepthPeg": {
+          "numerator": "3300000",
+          "denominator": "1"
+        },
+        "retainedDepthPegPosted": "3300000.00",
+        "freshness": {
+          "oldestRetainedQuoteAgeSeconds": 45,
+          "newestRetainedQuoteAgeSeconds": 20,
+          "maximumQuoteAgeSeconds": 300
+        },
+        "alert": {
+          "state": "warning",
+          "level": "warning",
+          "action": "renotify",
+          "alertId": "USDX-2026-12-01T10:00:00Z",
+          "notify": true,
+          "thresholdsBps": {
+            "clear": 10,
+            "warn": 25,
+            "alert": 100
+          }
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "escalate-alert",
+      "input": {
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "pegHistory": [
+          {
+            "effectiveFrom": "2020-01-01T00:00:00Z",
+            "pegCurrency": "USD",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v1"
+          }
+        ],
+        "fxRates": [
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.085",
+            "observedAt": "2026-12-01T11:59:00Z",
+            "sourceId": "fx-feed"
+          },
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.2",
+            "observedAt": "2026-12-01T12:00:30Z",
+            "sourceId": "fx-feed-late"
+          }
+        ],
+        "quotes": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "currency": "USD",
+            "bid": "0.9849",
+            "ask": "0.9851",
+            "bidDepth": "2000000",
+            "askDepth": "1500000"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "currency": "USD",
+            "bid": "0.9849",
+            "ask": "0.9851",
+            "bidDepth": "1000000",
+            "askDepth": "1000000"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "currency": "USD",
+            "bid": "0.9849",
+            "ask": "0.9851",
+            "bidDepth": "800000",
+            "askDepth": "900000"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "currency": "USD",
+            "bid": "0.95",
+            "ask": "0.951",
+            "bidDepth": "1000",
+            "askDepth": "1000"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "currency": "USD",
+            "bid": "0.99",
+            "ask": "0.9902",
+            "bidDepth": "2000000",
+            "askDepth": "2000000"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "currency": "USD",
+            "bid": "0.97",
+            "ask": "0.9702",
+            "bidDepth": "5000000",
+            "askDepth": "5000000"
+          }
+        ],
+        "reserveDocuments": [
+          {
+            "documentId": "D1",
+            "kind": "attestation",
+            "periodEnd": "2026-10-31",
+            "publishedAt": "2026-11-20T09:00:00Z",
+            "sourceId": "issuer-site"
+          },
+          {
+            "documentId": "D2",
+            "kind": "attestation",
+            "periodEnd": "2026-11-30",
+            "publishedAt": "2026-12-15T09:00:00Z",
+            "sourceId": "issuer-site"
+          }
+        ],
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1"
+        },
+        "policy": {
+          "maxQuoteAgeSeconds": 300,
+          "maxFxAgeSeconds": 600,
+          "maxSpreadBps": 50,
+          "minDepthPeg": "100000",
+          "outlierBandBps": 100,
+          "minVenues": 3,
+          "warnBps": 25,
+          "alertBps": 100,
+          "clearBps": 10,
+          "renotifyAfterSeconds": 3600,
+          "maxReserveAgeDays": 45,
+          "reportingMinorDigits": 2
+        },
+        "previousAlert": {
+          "alertId": "USDX-2026-12-01T10:00:00Z",
+          "state": "warning",
+          "openedAt": "2026-12-01T10:00:00Z",
+          "lastNotifiedAt": "2026-12-01T11:50:00Z"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Mid 0.985 -> -150 bp >= alert 100.",
+      "checks": [
+        {
+          "path": "deviationBpsPosted",
+          "expected": "-150.00"
+        },
+        {
+          "path": "alert.state",
+          "expected": "alert"
+        },
+        {
+          "path": "alert.action",
+          "expected": "escalate"
+        }
+      ],
+      "observed": {
+        "model": "GF-M86",
+        "modelVersion": "depeg-monitor-1.0.0",
+        "configurationSha256": "208b19de980ee1c271e11438045d7bb5252bc2d5e7716e2dc30f49bd761e124c",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "peg": {
+          "pegCurrency": "USD",
+          "referenceValue": "1",
+          "effectiveFrom": "2020-01-01T00:00:00Z",
+          "sourceId": "issuer-terms-v1"
+        },
+        "aggregationPolicy": "median_of_eligible_venue_mids_then_outlier_band_around_preliminary_median",
+        "venueDecisions": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "ageSeconds": 30,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "197",
+              "denominator": "200"
+            },
+            "spreadBps": {
+              "numerator": "400",
+              "denominator": "197"
+            },
+            "depthPeg": {
+              "numerator": "1500000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "ageSeconds": 45,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "197",
+              "denominator": "200"
+            },
+            "spreadBps": {
+              "numerator": "400",
+              "denominator": "197"
+            },
+            "depthPeg": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "ageSeconds": 20,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "197",
+              "denominator": "200"
+            },
+            "spreadBps": {
+              "numerator": "400",
+              "denominator": "197"
+            },
+            "depthPeg": {
+              "numerator": "800000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "ageSeconds": 10,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1901",
+              "denominator": "2000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "1901"
+            },
+            "depthPeg": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "decision": "excluded_thin_depth"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "ageSeconds": 600,
+            "quoteCurrency": "USD",
+            "decision": "excluded_stale_quote"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "ageSeconds": 5,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9701",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "9701"
+            },
+            "depthPeg": {
+              "numerator": "5000000",
+              "denominator": "1"
+            },
+            "decision": "excluded_outlier"
+          }
+        ],
+        "eligibleVenueCount": 4,
+        "retainedVenueCount": 3,
+        "reserve": {
+          "status": "fresh",
+          "latestDocumentId": "D1",
+          "periodEnd": "2026-10-31",
+          "ageDays": 31,
+          "notYetPublishedAtCutoff": [
+            "D2"
+          ],
+          "evidenceNature": "point_in_time_document_not_continuous_proof_or_redemption_guarantee",
+          "kind": "attestation",
+          "maximumAgeDays": 45
+        },
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1",
+          "impaired": false,
+          "signal": "separate_contractual_terms_not_holder_redemption_guarantee"
+        },
+        "stressForecast": null,
+        "stressForecastStatus": "not_supplied_observed_prices_only",
+        "detectionMetrics": "not_run_permitted_labelled_event_data_required",
+        "computationStatus": "computed_observed",
+        "aggregateMidPeg": {
+          "numerator": "197",
+          "denominator": "200"
+        },
+        "aggregateMidPegDecimal": "0.98500000",
+        "deviationBps": {
+          "numerator": "-150",
+          "denominator": "1"
+        },
+        "deviationBpsPosted": "-150.00",
+        "crossVenueDispersionBps": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "crossVenueDispersionBpsPosted": "0.00",
+        "retainedDepthPeg": {
+          "numerator": "3300000",
+          "denominator": "1"
+        },
+        "retainedDepthPegPosted": "3300000.00",
+        "freshness": {
+          "oldestRetainedQuoteAgeSeconds": 45,
+          "newestRetainedQuoteAgeSeconds": 20,
+          "maximumQuoteAgeSeconds": 300
+        },
+        "alert": {
+          "state": "alert",
+          "level": "alert",
+          "action": "escalate",
+          "alertId": "USDX-2026-12-01T10:00:00Z",
+          "notify": true,
+          "thresholdsBps": {
+            "clear": 10,
+            "warn": 25,
+            "alert": 100
+          }
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "hysteresis-hold",
+      "input": {
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "pegHistory": [
+          {
+            "effectiveFrom": "2020-01-01T00:00:00Z",
+            "pegCurrency": "USD",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v1"
+          }
+        ],
+        "fxRates": [
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.085",
+            "observedAt": "2026-12-01T11:59:00Z",
+            "sourceId": "fx-feed"
+          },
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.2",
+            "observedAt": "2026-12-01T12:00:30Z",
+            "sourceId": "fx-feed-late"
+          }
+        ],
+        "quotes": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "currency": "USD",
+            "bid": "0.999",
+            "ask": "0.9994",
+            "bidDepth": "2000000",
+            "askDepth": "1500000"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "currency": "USD",
+            "bid": "0.998",
+            "ask": "0.9986",
+            "bidDepth": "1000000",
+            "askDepth": "1000000"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "currency": "EUR",
+            "bid": "0.92",
+            "ask": "0.9204",
+            "bidDepth": "800000",
+            "askDepth": "900000"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "currency": "USD",
+            "bid": "0.95",
+            "ask": "0.951",
+            "bidDepth": "1000",
+            "askDepth": "1000"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "currency": "USD",
+            "bid": "0.99",
+            "ask": "0.9902",
+            "bidDepth": "2000000",
+            "askDepth": "2000000"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "currency": "USD",
+            "bid": "0.97",
+            "ask": "0.9702",
+            "bidDepth": "5000000",
+            "askDepth": "5000000"
+          }
+        ],
+        "reserveDocuments": [
+          {
+            "documentId": "D1",
+            "kind": "attestation",
+            "periodEnd": "2026-10-31",
+            "publishedAt": "2026-11-20T09:00:00Z",
+            "sourceId": "issuer-site"
+          },
+          {
+            "documentId": "D2",
+            "kind": "attestation",
+            "periodEnd": "2026-11-30",
+            "publishedAt": "2026-12-15T09:00:00Z",
+            "sourceId": "issuer-site"
+          }
+        ],
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1"
+        },
+        "policy": {
+          "maxQuoteAgeSeconds": 300,
+          "maxFxAgeSeconds": 600,
+          "maxSpreadBps": 50,
+          "minDepthPeg": "100000",
+          "outlierBandBps": 100,
+          "minVenues": 3,
+          "warnBps": 25,
+          "alertBps": 100,
+          "clearBps": 10,
+          "renotifyAfterSeconds": 3600,
+          "maxReserveAgeDays": 45,
+          "reportingMinorDigits": 2
+        },
+        "previousAlert": {
+          "alertId": "USDX-2026-12-01T10:00:00Z",
+          "state": "warning",
+          "openedAt": "2026-12-01T10:00:00Z",
+          "lastNotifiedAt": "2026-12-01T11:50:00Z"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "|-15.83| bp is below warn 25 but not below clear 10.",
+      "checks": [
+        {
+          "path": "alert.action",
+          "expected": "continue_held_by_hysteresis"
+        },
+        {
+          "path": "alert.state",
+          "expected": "warning"
+        }
+      ],
+      "observed": {
+        "model": "GF-M86",
+        "modelVersion": "depeg-monitor-1.0.0",
+        "configurationSha256": "d56f0166a925d84c5ef466d63672788b4306095e67a401b6f26aafe91565fa20",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "peg": {
+          "pegCurrency": "USD",
+          "referenceValue": "1",
+          "effectiveFrom": "2020-01-01T00:00:00Z",
+          "sourceId": "issuer-terms-v1"
+        },
+        "aggregationPolicy": "median_of_eligible_venue_mids_then_outlier_band_around_preliminary_median",
+        "venueDecisions": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "ageSeconds": 30,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1249",
+              "denominator": "1250"
+            },
+            "spreadBps": {
+              "numerator": "5000",
+              "denominator": "1249"
+            },
+            "depthPeg": {
+              "numerator": "1500000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "ageSeconds": 45,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9983",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "60000",
+              "denominator": "9983"
+            },
+            "depthPeg": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "ageSeconds": 20,
+            "quoteCurrency": "EUR",
+            "fx": {
+              "rate": {
+                "numerator": "217",
+                "denominator": "200"
+              },
+              "observedAt": "2026-12-01T11:59:00Z",
+              "sourceId": "fx-feed",
+              "ageSeconds": 60
+            },
+            "midPeg": {
+              "numerator": "998417",
+              "denominator": "1000000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "4601"
+            },
+            "depthPeg": {
+              "numerator": "868000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "ageSeconds": 10,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1901",
+              "denominator": "2000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "1901"
+            },
+            "depthPeg": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "decision": "excluded_thin_depth"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "ageSeconds": 600,
+            "quoteCurrency": "USD",
+            "decision": "excluded_stale_quote"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "ageSeconds": 5,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9701",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "9701"
+            },
+            "depthPeg": {
+              "numerator": "5000000",
+              "denominator": "1"
+            },
+            "decision": "excluded_outlier"
+          }
+        ],
+        "eligibleVenueCount": 4,
+        "retainedVenueCount": 3,
+        "reserve": {
+          "status": "fresh",
+          "latestDocumentId": "D1",
+          "periodEnd": "2026-10-31",
+          "ageDays": 31,
+          "notYetPublishedAtCutoff": [
+            "D2"
+          ],
+          "evidenceNature": "point_in_time_document_not_continuous_proof_or_redemption_guarantee",
+          "kind": "attestation",
+          "maximumAgeDays": 45
+        },
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1",
+          "impaired": false,
+          "signal": "separate_contractual_terms_not_holder_redemption_guarantee"
+        },
+        "stressForecast": null,
+        "stressForecastStatus": "not_supplied_observed_prices_only",
+        "detectionMetrics": "not_run_permitted_labelled_event_data_required",
+        "computationStatus": "computed_observed",
+        "aggregateMidPeg": {
+          "numerator": "998417",
+          "denominator": "1000000"
+        },
+        "aggregateMidPegDecimal": "0.99841700",
+        "deviationBps": {
+          "numerator": "-1583",
+          "denominator": "100"
+        },
+        "deviationBpsPosted": "-15.83",
+        "crossVenueDispersionBps": {
+          "numerator": "9",
+          "denominator": "1"
+        },
+        "crossVenueDispersionBpsPosted": "9.00",
+        "retainedDepthPeg": {
+          "numerator": "3368000",
+          "denominator": "1"
+        },
+        "retainedDepthPegPosted": "3368000.00",
+        "freshness": {
+          "oldestRetainedQuoteAgeSeconds": 45,
+          "newestRetainedQuoteAgeSeconds": 20,
+          "maximumQuoteAgeSeconds": 300
+        },
+        "alert": {
+          "state": "warning",
+          "level": "normal",
+          "action": "continue_held_by_hysteresis",
+          "alertId": "USDX-2026-12-01T10:00:00Z",
+          "notify": false,
+          "thresholdsBps": {
+            "clear": 10,
+            "warn": 25,
+            "alert": 100
+          }
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "resolve",
+      "input": {
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "pegHistory": [
+          {
+            "effectiveFrom": "2020-01-01T00:00:00Z",
+            "pegCurrency": "USD",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v1"
+          }
+        ],
+        "fxRates": [
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.085",
+            "observedAt": "2026-12-01T11:59:00Z",
+            "sourceId": "fx-feed"
+          },
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.2",
+            "observedAt": "2026-12-01T12:00:30Z",
+            "sourceId": "fx-feed-late"
+          }
+        ],
+        "quotes": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "currency": "USD",
+            "bid": "0.9994",
+            "ask": "0.9996",
+            "bidDepth": "2000000",
+            "askDepth": "1500000"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "currency": "USD",
+            "bid": "0.9994",
+            "ask": "0.9996",
+            "bidDepth": "1000000",
+            "askDepth": "1000000"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "currency": "USD",
+            "bid": "0.9994",
+            "ask": "0.9996",
+            "bidDepth": "800000",
+            "askDepth": "900000"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "currency": "USD",
+            "bid": "0.95",
+            "ask": "0.951",
+            "bidDepth": "1000",
+            "askDepth": "1000"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "currency": "USD",
+            "bid": "0.99",
+            "ask": "0.9902",
+            "bidDepth": "2000000",
+            "askDepth": "2000000"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "currency": "USD",
+            "bid": "0.97",
+            "ask": "0.9702",
+            "bidDepth": "5000000",
+            "askDepth": "5000000"
+          }
+        ],
+        "reserveDocuments": [
+          {
+            "documentId": "D1",
+            "kind": "attestation",
+            "periodEnd": "2026-10-31",
+            "publishedAt": "2026-11-20T09:00:00Z",
+            "sourceId": "issuer-site"
+          },
+          {
+            "documentId": "D2",
+            "kind": "attestation",
+            "periodEnd": "2026-11-30",
+            "publishedAt": "2026-12-15T09:00:00Z",
+            "sourceId": "issuer-site"
+          }
+        ],
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1"
+        },
+        "policy": {
+          "maxQuoteAgeSeconds": 300,
+          "maxFxAgeSeconds": 600,
+          "maxSpreadBps": 50,
+          "minDepthPeg": "100000",
+          "outlierBandBps": 100,
+          "minVenues": 3,
+          "warnBps": 25,
+          "alertBps": 100,
+          "clearBps": 10,
+          "renotifyAfterSeconds": 3600,
+          "maxReserveAgeDays": 45,
+          "reportingMinorDigits": 2
+        },
+        "previousAlert": {
+          "alertId": "USDX-2026-12-01T10:00:00Z",
+          "state": "warning",
+          "openedAt": "2026-12-01T10:00:00Z",
+          "lastNotifiedAt": "2026-12-01T11:50:00Z"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Mid 0.9995 -> -5 bp < clear 10.",
+      "checks": [
+        {
+          "path": "alert.action",
+          "expected": "resolve"
+        }
+      ],
+      "observed": {
+        "model": "GF-M86",
+        "modelVersion": "depeg-monitor-1.0.0",
+        "configurationSha256": "9b61661cb136913e555111218f77e434ae5a49c6cc58c5c6421c248c9567dee2",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "peg": {
+          "pegCurrency": "USD",
+          "referenceValue": "1",
+          "effectiveFrom": "2020-01-01T00:00:00Z",
+          "sourceId": "issuer-terms-v1"
+        },
+        "aggregationPolicy": "median_of_eligible_venue_mids_then_outlier_band_around_preliminary_median",
+        "venueDecisions": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "ageSeconds": 30,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1999",
+              "denominator": "2000"
+            },
+            "spreadBps": {
+              "numerator": "4000",
+              "denominator": "1999"
+            },
+            "depthPeg": {
+              "numerator": "1500000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "ageSeconds": 45,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1999",
+              "denominator": "2000"
+            },
+            "spreadBps": {
+              "numerator": "4000",
+              "denominator": "1999"
+            },
+            "depthPeg": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "ageSeconds": 20,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1999",
+              "denominator": "2000"
+            },
+            "spreadBps": {
+              "numerator": "4000",
+              "denominator": "1999"
+            },
+            "depthPeg": {
+              "numerator": "800000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "ageSeconds": 10,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1901",
+              "denominator": "2000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "1901"
+            },
+            "depthPeg": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "decision": "excluded_thin_depth"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "ageSeconds": 600,
+            "quoteCurrency": "USD",
+            "decision": "excluded_stale_quote"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "ageSeconds": 5,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9701",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "9701"
+            },
+            "depthPeg": {
+              "numerator": "5000000",
+              "denominator": "1"
+            },
+            "decision": "excluded_outlier"
+          }
+        ],
+        "eligibleVenueCount": 4,
+        "retainedVenueCount": 3,
+        "reserve": {
+          "status": "fresh",
+          "latestDocumentId": "D1",
+          "periodEnd": "2026-10-31",
+          "ageDays": 31,
+          "notYetPublishedAtCutoff": [
+            "D2"
+          ],
+          "evidenceNature": "point_in_time_document_not_continuous_proof_or_redemption_guarantee",
+          "kind": "attestation",
+          "maximumAgeDays": 45
+        },
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1",
+          "impaired": false,
+          "signal": "separate_contractual_terms_not_holder_redemption_guarantee"
+        },
+        "stressForecast": null,
+        "stressForecastStatus": "not_supplied_observed_prices_only",
+        "detectionMetrics": "not_run_permitted_labelled_event_data_required",
+        "computationStatus": "computed_observed",
+        "aggregateMidPeg": {
+          "numerator": "1999",
+          "denominator": "2000"
+        },
+        "aggregateMidPegDecimal": "0.99950000",
+        "deviationBps": {
+          "numerator": "-5",
+          "denominator": "1"
+        },
+        "deviationBpsPosted": "-5.00",
+        "crossVenueDispersionBps": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "crossVenueDispersionBpsPosted": "0.00",
+        "retainedDepthPeg": {
+          "numerator": "3300000",
+          "denominator": "1"
+        },
+        "retainedDepthPegPosted": "3300000.00",
+        "freshness": {
+          "oldestRetainedQuoteAgeSeconds": 45,
+          "newestRetainedQuoteAgeSeconds": 20,
+          "maximumQuoteAgeSeconds": 300
+        },
+        "alert": {
+          "state": "normal",
+          "level": "normal",
+          "action": "resolve",
+          "alertId": "USDX-2026-12-01T10:00:00Z",
+          "notify": true,
+          "thresholdsBps": {
+            "clear": 10,
+            "warn": 25,
+            "alert": 100
+          }
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "venue-outage",
+      "input": {
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "pegHistory": [
+          {
+            "effectiveFrom": "2020-01-01T00:00:00Z",
+            "pegCurrency": "USD",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v1"
+          }
+        ],
+        "fxRates": [
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.085",
+            "observedAt": "2026-12-01T11:59:00Z",
+            "sourceId": "fx-feed"
+          },
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.2",
+            "observedAt": "2026-12-01T12:00:30Z",
+            "sourceId": "fx-feed-late"
+          }
+        ],
+        "quotes": [
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "currency": "EUR",
+            "bid": "0.92",
+            "ask": "0.9204",
+            "bidDepth": "800000",
+            "askDepth": "900000"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "currency": "USD",
+            "bid": "0.95",
+            "ask": "0.951",
+            "bidDepth": "1000",
+            "askDepth": "1000"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "currency": "USD",
+            "bid": "0.99",
+            "ask": "0.9902",
+            "bidDepth": "2000000",
+            "askDepth": "2000000"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "currency": "USD",
+            "bid": "0.97",
+            "ask": "0.9702",
+            "bidDepth": "5000000",
+            "askDepth": "5000000"
+          }
+        ],
+        "reserveDocuments": [
+          {
+            "documentId": "D1",
+            "kind": "attestation",
+            "periodEnd": "2026-10-31",
+            "publishedAt": "2026-11-20T09:00:00Z",
+            "sourceId": "issuer-site"
+          },
+          {
+            "documentId": "D2",
+            "kind": "attestation",
+            "periodEnd": "2026-11-30",
+            "publishedAt": "2026-12-15T09:00:00Z",
+            "sourceId": "issuer-site"
+          }
+        ],
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1"
+        },
+        "policy": {
+          "maxQuoteAgeSeconds": 300,
+          "maxFxAgeSeconds": 600,
+          "maxSpreadBps": 50,
+          "minDepthPeg": "100000",
+          "outlierBandBps": 100,
+          "minVenues": 3,
+          "warnBps": 25,
+          "alertBps": 100,
+          "clearBps": 10,
+          "renotifyAfterSeconds": 3600,
+          "maxReserveAgeDays": 45,
+          "reportingMinorDigits": 2
+        },
+        "previousAlert": null,
+        "requestedAssurance": "none"
+      },
+      "reference": "Only V3 and the V6 outlier remain; fewer than three eligible venues.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "insufficient_coverage"
+        },
+        {
+          "path": "alert.state",
+          "expected": "data_unavailable"
+        },
+        {
+          "path": "deviationBps",
+          "expected": null
+        }
+      ],
+      "observed": {
+        "model": "GF-M86",
+        "modelVersion": "depeg-monitor-1.0.0",
+        "configurationSha256": "fa15b4f328de40051d8f8e173de72b18bde36ea6e957152dc2b19300b7144ca2",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "peg": {
+          "pegCurrency": "USD",
+          "referenceValue": "1",
+          "effectiveFrom": "2020-01-01T00:00:00Z",
+          "sourceId": "issuer-terms-v1"
+        },
+        "aggregationPolicy": "median_of_eligible_venue_mids_then_outlier_band_around_preliminary_median",
+        "venueDecisions": [
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "ageSeconds": 20,
+            "quoteCurrency": "EUR",
+            "fx": {
+              "rate": {
+                "numerator": "217",
+                "denominator": "200"
+              },
+              "observedAt": "2026-12-01T11:59:00Z",
+              "sourceId": "fx-feed",
+              "ageSeconds": 60
+            },
+            "midPeg": {
+              "numerator": "998417",
+              "denominator": "1000000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "4601"
+            },
+            "depthPeg": {
+              "numerator": "868000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "ageSeconds": 10,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1901",
+              "denominator": "2000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "1901"
+            },
+            "depthPeg": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "decision": "excluded_thin_depth"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "ageSeconds": 600,
+            "quoteCurrency": "USD",
+            "decision": "excluded_stale_quote"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "ageSeconds": 5,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9701",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "9701"
+            },
+            "depthPeg": {
+              "numerator": "5000000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          }
+        ],
+        "eligibleVenueCount": 2,
+        "retainedVenueCount": 0,
+        "reserve": {
+          "status": "fresh",
+          "latestDocumentId": "D1",
+          "periodEnd": "2026-10-31",
+          "ageDays": 31,
+          "notYetPublishedAtCutoff": [
+            "D2"
+          ],
+          "evidenceNature": "point_in_time_document_not_continuous_proof_or_redemption_guarantee",
+          "kind": "attestation",
+          "maximumAgeDays": 45
+        },
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1",
+          "impaired": false,
+          "signal": "separate_contractual_terms_not_holder_redemption_guarantee"
+        },
+        "stressForecast": null,
+        "stressForecastStatus": "not_supplied_observed_prices_only",
+        "detectionMetrics": "not_run_permitted_labelled_event_data_required",
+        "computationStatus": "insufficient_coverage",
+        "deviationBps": null,
+        "alert": {
+          "state": "data_unavailable",
+          "action": "data_unavailable",
+          "alertId": null,
+          "notify": true
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "venue-outage-active-alert",
+      "input": {
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "pegHistory": [
+          {
+            "effectiveFrom": "2020-01-01T00:00:00Z",
+            "pegCurrency": "USD",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v1"
+          }
+        ],
+        "fxRates": [
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.085",
+            "observedAt": "2026-12-01T11:59:00Z",
+            "sourceId": "fx-feed"
+          },
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.2",
+            "observedAt": "2026-12-01T12:00:30Z",
+            "sourceId": "fx-feed-late"
+          }
+        ],
+        "quotes": [
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "currency": "EUR",
+            "bid": "0.92",
+            "ask": "0.9204",
+            "bidDepth": "800000",
+            "askDepth": "900000"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "currency": "USD",
+            "bid": "0.95",
+            "ask": "0.951",
+            "bidDepth": "1000",
+            "askDepth": "1000"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "currency": "USD",
+            "bid": "0.99",
+            "ask": "0.9902",
+            "bidDepth": "2000000",
+            "askDepth": "2000000"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "currency": "USD",
+            "bid": "0.97",
+            "ask": "0.9702",
+            "bidDepth": "5000000",
+            "askDepth": "5000000"
+          }
+        ],
+        "reserveDocuments": [
+          {
+            "documentId": "D1",
+            "kind": "attestation",
+            "periodEnd": "2026-10-31",
+            "publishedAt": "2026-11-20T09:00:00Z",
+            "sourceId": "issuer-site"
+          },
+          {
+            "documentId": "D2",
+            "kind": "attestation",
+            "periodEnd": "2026-11-30",
+            "publishedAt": "2026-12-15T09:00:00Z",
+            "sourceId": "issuer-site"
+          }
+        ],
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1"
+        },
+        "policy": {
+          "maxQuoteAgeSeconds": 300,
+          "maxFxAgeSeconds": 600,
+          "maxSpreadBps": 50,
+          "minDepthPeg": "100000",
+          "outlierBandBps": 100,
+          "minVenues": 3,
+          "warnBps": 25,
+          "alertBps": 100,
+          "clearBps": 10,
+          "renotifyAfterSeconds": 3600,
+          "maxReserveAgeDays": 45,
+          "reportingMinorDigits": 2
+        },
+        "previousAlert": {
+          "alertId": "USDX-2026-12-01T10:00:00Z",
+          "state": "warning",
+          "openedAt": "2026-12-01T10:00:00Z",
+          "lastNotifiedAt": "2026-12-01T11:50:00Z"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Missing coverage never resolves an active alert.",
+      "checks": [
+        {
+          "path": "alert.action",
+          "expected": "data_unavailable_alert_held"
+        }
+      ],
+      "observed": {
+        "model": "GF-M86",
+        "modelVersion": "depeg-monitor-1.0.0",
+        "configurationSha256": "bc0a9cd3f155d5c35afd08007520c2186fbeb3b4c74ca5663865a7961af46b42",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "peg": {
+          "pegCurrency": "USD",
+          "referenceValue": "1",
+          "effectiveFrom": "2020-01-01T00:00:00Z",
+          "sourceId": "issuer-terms-v1"
+        },
+        "aggregationPolicy": "median_of_eligible_venue_mids_then_outlier_band_around_preliminary_median",
+        "venueDecisions": [
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "ageSeconds": 20,
+            "quoteCurrency": "EUR",
+            "fx": {
+              "rate": {
+                "numerator": "217",
+                "denominator": "200"
+              },
+              "observedAt": "2026-12-01T11:59:00Z",
+              "sourceId": "fx-feed",
+              "ageSeconds": 60
+            },
+            "midPeg": {
+              "numerator": "998417",
+              "denominator": "1000000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "4601"
+            },
+            "depthPeg": {
+              "numerator": "868000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "ageSeconds": 10,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1901",
+              "denominator": "2000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "1901"
+            },
+            "depthPeg": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "decision": "excluded_thin_depth"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "ageSeconds": 600,
+            "quoteCurrency": "USD",
+            "decision": "excluded_stale_quote"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "ageSeconds": 5,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9701",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "9701"
+            },
+            "depthPeg": {
+              "numerator": "5000000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          }
+        ],
+        "eligibleVenueCount": 2,
+        "retainedVenueCount": 0,
+        "reserve": {
+          "status": "fresh",
+          "latestDocumentId": "D1",
+          "periodEnd": "2026-10-31",
+          "ageDays": 31,
+          "notYetPublishedAtCutoff": [
+            "D2"
+          ],
+          "evidenceNature": "point_in_time_document_not_continuous_proof_or_redemption_guarantee",
+          "kind": "attestation",
+          "maximumAgeDays": 45
+        },
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1",
+          "impaired": false,
+          "signal": "separate_contractual_terms_not_holder_redemption_guarantee"
+        },
+        "stressForecast": null,
+        "stressForecastStatus": "not_supplied_observed_prices_only",
+        "detectionMetrics": "not_run_permitted_labelled_event_data_required",
+        "computationStatus": "insufficient_coverage",
+        "deviationBps": null,
+        "alert": {
+          "state": "data_unavailable",
+          "action": "data_unavailable_alert_held",
+          "alertId": "USDX-2026-12-01T10:00:00Z",
+          "notify": false
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "peg-currency-change",
+      "input": {
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "pegHistory": [
+          {
+            "effectiveFrom": "2020-01-01T00:00:00Z",
+            "pegCurrency": "USD",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v1"
+          },
+          {
+            "effectiveFrom": "2026-12-01T00:00:00Z",
+            "pegCurrency": "EUR",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v2"
+          }
+        ],
+        "fxRates": [
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.085",
+            "observedAt": "2026-12-01T11:59:00Z",
+            "sourceId": "fx-feed"
+          },
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.2",
+            "observedAt": "2026-12-01T12:00:30Z",
+            "sourceId": "fx-feed-late"
+          }
+        ],
+        "quotes": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "currency": "USD",
+            "bid": "0.999",
+            "ask": "0.9994",
+            "bidDepth": "2000000",
+            "askDepth": "1500000"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "currency": "USD",
+            "bid": "0.998",
+            "ask": "0.9986",
+            "bidDepth": "1000000",
+            "askDepth": "1000000"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "currency": "EUR",
+            "bid": "0.92",
+            "ask": "0.9204",
+            "bidDepth": "800000",
+            "askDepth": "900000"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "currency": "USD",
+            "bid": "0.95",
+            "ask": "0.951",
+            "bidDepth": "1000",
+            "askDepth": "1000"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "currency": "USD",
+            "bid": "0.99",
+            "ask": "0.9902",
+            "bidDepth": "2000000",
+            "askDepth": "2000000"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "currency": "USD",
+            "bid": "0.97",
+            "ask": "0.9702",
+            "bidDepth": "5000000",
+            "askDepth": "5000000"
+          }
+        ],
+        "reserveDocuments": [
+          {
+            "documentId": "D1",
+            "kind": "attestation",
+            "periodEnd": "2026-10-31",
+            "publishedAt": "2026-11-20T09:00:00Z",
+            "sourceId": "issuer-site"
+          },
+          {
+            "documentId": "D2",
+            "kind": "attestation",
+            "periodEnd": "2026-11-30",
+            "publishedAt": "2026-12-15T09:00:00Z",
+            "sourceId": "issuer-site"
+          }
+        ],
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1"
+        },
+        "policy": {
+          "maxQuoteAgeSeconds": 300,
+          "maxFxAgeSeconds": 600,
+          "maxSpreadBps": 50,
+          "minDepthPeg": "100000",
+          "outlierBandBps": 100,
+          "minVenues": 3,
+          "warnBps": 25,
+          "alertBps": 100,
+          "clearBps": 10,
+          "renotifyAfterSeconds": 3600,
+          "maxReserveAgeDays": 45,
+          "reportingMinorDigits": 2
+        },
+        "previousAlert": null,
+        "requestedAssurance": "none"
+      },
+      "reference": "EUR peg effective before the cutoff; USD quotes need an unavailable USD->EUR rate.",
+      "checks": [
+        {
+          "path": "peg.pegCurrency",
+          "expected": "EUR"
+        },
+        {
+          "path": "venueDecisions.0.decision",
+          "expected": "excluded_no_fx_rate"
+        },
+        {
+          "path": "computationStatus",
+          "expected": "insufficient_coverage"
+        }
+      ],
+      "observed": {
+        "model": "GF-M86",
+        "modelVersion": "depeg-monitor-1.0.0",
+        "configurationSha256": "619b5882ab112ed1dbdcb4bae5c0bcbad74c04c9565a567310ad75b35ccac71e",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "peg": {
+          "pegCurrency": "EUR",
+          "referenceValue": "1",
+          "effectiveFrom": "2026-12-01T00:00:00Z",
+          "sourceId": "issuer-terms-v2"
+        },
+        "aggregationPolicy": "median_of_eligible_venue_mids_then_outlier_band_around_preliminary_median",
+        "venueDecisions": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "ageSeconds": 30,
+            "quoteCurrency": "USD",
+            "decision": "excluded_no_fx_rate"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "ageSeconds": 45,
+            "quoteCurrency": "USD",
+            "decision": "excluded_no_fx_rate"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "ageSeconds": 20,
+            "quoteCurrency": "EUR",
+            "midPeg": {
+              "numerator": "4601",
+              "denominator": "5000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "4601"
+            },
+            "depthPeg": {
+              "numerator": "800000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "ageSeconds": 10,
+            "quoteCurrency": "USD",
+            "decision": "excluded_no_fx_rate"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "ageSeconds": 600,
+            "quoteCurrency": "USD",
+            "decision": "excluded_stale_quote"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "ageSeconds": 5,
+            "quoteCurrency": "USD",
+            "decision": "excluded_no_fx_rate"
+          }
+        ],
+        "eligibleVenueCount": 1,
+        "retainedVenueCount": 0,
+        "reserve": {
+          "status": "fresh",
+          "latestDocumentId": "D1",
+          "periodEnd": "2026-10-31",
+          "ageDays": 31,
+          "notYetPublishedAtCutoff": [
+            "D2"
+          ],
+          "evidenceNature": "point_in_time_document_not_continuous_proof_or_redemption_guarantee",
+          "kind": "attestation",
+          "maximumAgeDays": 45
+        },
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1",
+          "impaired": false,
+          "signal": "separate_contractual_terms_not_holder_redemption_guarantee"
+        },
+        "stressForecast": null,
+        "stressForecastStatus": "not_supplied_observed_prices_only",
+        "detectionMetrics": "not_run_permitted_labelled_event_data_required",
+        "computationStatus": "insufficient_coverage",
+        "deviationBps": null,
+        "alert": {
+          "state": "data_unavailable",
+          "action": "data_unavailable",
+          "alertId": null,
+          "notify": true
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "stale-fx",
+      "input": {
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "pegHistory": [
+          {
+            "effectiveFrom": "2020-01-01T00:00:00Z",
+            "pegCurrency": "USD",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v1"
+          }
+        ],
+        "fxRates": [
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.085",
+            "observedAt": "2026-12-01T11:59:00Z",
+            "sourceId": "fx-feed"
+          },
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.2",
+            "observedAt": "2026-12-01T12:00:30Z",
+            "sourceId": "fx-feed-late"
+          }
+        ],
+        "quotes": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "currency": "USD",
+            "bid": "0.999",
+            "ask": "0.9994",
+            "bidDepth": "2000000",
+            "askDepth": "1500000"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "currency": "USD",
+            "bid": "0.998",
+            "ask": "0.9986",
+            "bidDepth": "1000000",
+            "askDepth": "1000000"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "currency": "EUR",
+            "bid": "0.92",
+            "ask": "0.9204",
+            "bidDepth": "800000",
+            "askDepth": "900000"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "currency": "USD",
+            "bid": "0.95",
+            "ask": "0.951",
+            "bidDepth": "1000",
+            "askDepth": "1000"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "currency": "USD",
+            "bid": "0.99",
+            "ask": "0.9902",
+            "bidDepth": "2000000",
+            "askDepth": "2000000"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "currency": "USD",
+            "bid": "0.97",
+            "ask": "0.9702",
+            "bidDepth": "5000000",
+            "askDepth": "5000000"
+          }
+        ],
+        "reserveDocuments": [
+          {
+            "documentId": "D1",
+            "kind": "attestation",
+            "periodEnd": "2026-10-31",
+            "publishedAt": "2026-11-20T09:00:00Z",
+            "sourceId": "issuer-site"
+          },
+          {
+            "documentId": "D2",
+            "kind": "attestation",
+            "periodEnd": "2026-11-30",
+            "publishedAt": "2026-12-15T09:00:00Z",
+            "sourceId": "issuer-site"
+          }
+        ],
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1"
+        },
+        "policy": {
+          "maxQuoteAgeSeconds": 300,
+          "maxFxAgeSeconds": 30,
+          "maxSpreadBps": 50,
+          "minDepthPeg": "100000",
+          "outlierBandBps": 100,
+          "minVenues": 3,
+          "warnBps": 25,
+          "alertBps": 100,
+          "clearBps": 10,
+          "renotifyAfterSeconds": 3600,
+          "maxReserveAgeDays": 45,
+          "reportingMinorDigits": 2
+        },
+        "previousAlert": null,
+        "requestedAssurance": "none"
+      },
+      "reference": "EUR rate is 60 s old against a 30 s limit.",
+      "checks": [
+        {
+          "path": "venueDecisions.2.decision",
+          "expected": "excluded_stale_fx_rate"
+        }
+      ],
+      "observed": {
+        "model": "GF-M86",
+        "modelVersion": "depeg-monitor-1.0.0",
+        "configurationSha256": "686b4a78dce2d718c7dab86b3578b712d471d5c8855b5eeef19317a6550da9eb",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "peg": {
+          "pegCurrency": "USD",
+          "referenceValue": "1",
+          "effectiveFrom": "2020-01-01T00:00:00Z",
+          "sourceId": "issuer-terms-v1"
+        },
+        "aggregationPolicy": "median_of_eligible_venue_mids_then_outlier_band_around_preliminary_median",
+        "venueDecisions": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "ageSeconds": 30,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1249",
+              "denominator": "1250"
+            },
+            "spreadBps": {
+              "numerator": "5000",
+              "denominator": "1249"
+            },
+            "depthPeg": {
+              "numerator": "1500000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "ageSeconds": 45,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9983",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "60000",
+              "denominator": "9983"
+            },
+            "depthPeg": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "ageSeconds": 20,
+            "quoteCurrency": "EUR",
+            "fx": {
+              "rate": {
+                "numerator": "217",
+                "denominator": "200"
+              },
+              "observedAt": "2026-12-01T11:59:00Z",
+              "sourceId": "fx-feed",
+              "ageSeconds": 60
+            },
+            "decision": "excluded_stale_fx_rate"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "ageSeconds": 10,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1901",
+              "denominator": "2000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "1901"
+            },
+            "depthPeg": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "decision": "excluded_thin_depth"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "ageSeconds": 600,
+            "quoteCurrency": "USD",
+            "decision": "excluded_stale_quote"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "ageSeconds": 5,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9701",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "9701"
+            },
+            "depthPeg": {
+              "numerator": "5000000",
+              "denominator": "1"
+            },
+            "decision": "excluded_outlier"
+          }
+        ],
+        "eligibleVenueCount": 3,
+        "retainedVenueCount": 2,
+        "reserve": {
+          "status": "fresh",
+          "latestDocumentId": "D1",
+          "periodEnd": "2026-10-31",
+          "ageDays": 31,
+          "notYetPublishedAtCutoff": [
+            "D2"
+          ],
+          "evidenceNature": "point_in_time_document_not_continuous_proof_or_redemption_guarantee",
+          "kind": "attestation",
+          "maximumAgeDays": 45
+        },
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1",
+          "impaired": false,
+          "signal": "separate_contractual_terms_not_holder_redemption_guarantee"
+        },
+        "stressForecast": null,
+        "stressForecastStatus": "not_supplied_observed_prices_only",
+        "detectionMetrics": "not_run_permitted_labelled_event_data_required",
+        "computationStatus": "insufficient_coverage",
+        "deviationBps": null,
+        "alert": {
+          "state": "data_unavailable",
+          "action": "data_unavailable",
+          "alertId": null,
+          "notify": true
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "stale-reserve-document",
+      "input": {
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "pegHistory": [
+          {
+            "effectiveFrom": "2020-01-01T00:00:00Z",
+            "pegCurrency": "USD",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v1"
+          }
+        ],
+        "fxRates": [
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.085",
+            "observedAt": "2026-12-01T11:59:00Z",
+            "sourceId": "fx-feed"
+          },
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.2",
+            "observedAt": "2026-12-01T12:00:30Z",
+            "sourceId": "fx-feed-late"
+          }
+        ],
+        "quotes": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "currency": "USD",
+            "bid": "0.999",
+            "ask": "0.9994",
+            "bidDepth": "2000000",
+            "askDepth": "1500000"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "currency": "USD",
+            "bid": "0.998",
+            "ask": "0.9986",
+            "bidDepth": "1000000",
+            "askDepth": "1000000"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "currency": "EUR",
+            "bid": "0.92",
+            "ask": "0.9204",
+            "bidDepth": "800000",
+            "askDepth": "900000"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "currency": "USD",
+            "bid": "0.95",
+            "ask": "0.951",
+            "bidDepth": "1000",
+            "askDepth": "1000"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "currency": "USD",
+            "bid": "0.99",
+            "ask": "0.9902",
+            "bidDepth": "2000000",
+            "askDepth": "2000000"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "currency": "USD",
+            "bid": "0.97",
+            "ask": "0.9702",
+            "bidDepth": "5000000",
+            "askDepth": "5000000"
+          }
+        ],
+        "reserveDocuments": [
+          {
+            "documentId": "D1",
+            "kind": "attestation",
+            "periodEnd": "2026-10-31",
+            "publishedAt": "2026-11-20T09:00:00Z",
+            "sourceId": "issuer-site"
+          },
+          {
+            "documentId": "D2",
+            "kind": "attestation",
+            "periodEnd": "2026-11-30",
+            "publishedAt": "2026-12-15T09:00:00Z",
+            "sourceId": "issuer-site"
+          }
+        ],
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1"
+        },
+        "policy": {
+          "maxQuoteAgeSeconds": 300,
+          "maxFxAgeSeconds": 600,
+          "maxSpreadBps": 50,
+          "minDepthPeg": "100000",
+          "outlierBandBps": 100,
+          "minVenues": 3,
+          "warnBps": 25,
+          "alertBps": 100,
+          "clearBps": 10,
+          "renotifyAfterSeconds": 3600,
+          "maxReserveAgeDays": 30,
+          "reportingMinorDigits": 2
+        },
+        "previousAlert": null,
+        "requestedAssurance": "none"
+      },
+      "reference": "Latest visible attestation period ended 31 days before the cutoff.",
+      "checks": [
+        {
+          "path": "reserve.status",
+          "expected": "stale"
+        }
+      ],
+      "observed": {
+        "model": "GF-M86",
+        "modelVersion": "depeg-monitor-1.0.0",
+        "configurationSha256": "a3c75c6b84c457595ff65445246630aafd3c5195e47329ed3e5a4714ffe05cb3",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "peg": {
+          "pegCurrency": "USD",
+          "referenceValue": "1",
+          "effectiveFrom": "2020-01-01T00:00:00Z",
+          "sourceId": "issuer-terms-v1"
+        },
+        "aggregationPolicy": "median_of_eligible_venue_mids_then_outlier_band_around_preliminary_median",
+        "venueDecisions": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "ageSeconds": 30,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1249",
+              "denominator": "1250"
+            },
+            "spreadBps": {
+              "numerator": "5000",
+              "denominator": "1249"
+            },
+            "depthPeg": {
+              "numerator": "1500000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "ageSeconds": 45,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9983",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "60000",
+              "denominator": "9983"
+            },
+            "depthPeg": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "ageSeconds": 20,
+            "quoteCurrency": "EUR",
+            "fx": {
+              "rate": {
+                "numerator": "217",
+                "denominator": "200"
+              },
+              "observedAt": "2026-12-01T11:59:00Z",
+              "sourceId": "fx-feed",
+              "ageSeconds": 60
+            },
+            "midPeg": {
+              "numerator": "998417",
+              "denominator": "1000000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "4601"
+            },
+            "depthPeg": {
+              "numerator": "868000",
+              "denominator": "1"
+            },
+            "decision": "eligible"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "ageSeconds": 10,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "1901",
+              "denominator": "2000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "1901"
+            },
+            "depthPeg": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "decision": "excluded_thin_depth"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "ageSeconds": 600,
+            "quoteCurrency": "USD",
+            "decision": "excluded_stale_quote"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "ageSeconds": 5,
+            "quoteCurrency": "USD",
+            "midPeg": {
+              "numerator": "9701",
+              "denominator": "10000"
+            },
+            "spreadBps": {
+              "numerator": "20000",
+              "denominator": "9701"
+            },
+            "depthPeg": {
+              "numerator": "5000000",
+              "denominator": "1"
+            },
+            "decision": "excluded_outlier"
+          }
+        ],
+        "eligibleVenueCount": 4,
+        "retainedVenueCount": 3,
+        "reserve": {
+          "status": "stale",
+          "latestDocumentId": "D1",
+          "periodEnd": "2026-10-31",
+          "ageDays": 31,
+          "notYetPublishedAtCutoff": [
+            "D2"
+          ],
+          "evidenceNature": "point_in_time_document_not_continuous_proof_or_redemption_guarantee",
+          "kind": "attestation",
+          "maximumAgeDays": 30
+        },
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1",
+          "impaired": false,
+          "signal": "separate_contractual_terms_not_holder_redemption_guarantee"
+        },
+        "stressForecast": null,
+        "stressForecastStatus": "not_supplied_observed_prices_only",
+        "detectionMetrics": "not_run_permitted_labelled_event_data_required",
+        "computationStatus": "computed_observed",
+        "aggregateMidPeg": {
+          "numerator": "998417",
+          "denominator": "1000000"
+        },
+        "aggregateMidPegDecimal": "0.99841700",
+        "deviationBps": {
+          "numerator": "-1583",
+          "denominator": "100"
+        },
+        "deviationBpsPosted": "-15.83",
+        "crossVenueDispersionBps": {
+          "numerator": "9",
+          "denominator": "1"
+        },
+        "crossVenueDispersionBpsPosted": "9.00",
+        "retainedDepthPeg": {
+          "numerator": "3368000",
+          "denominator": "1"
+        },
+        "retainedDepthPegPosted": "3368000.00",
+        "freshness": {
+          "oldestRetainedQuoteAgeSeconds": 45,
+          "newestRetainedQuoteAgeSeconds": 20,
+          "maximumQuoteAgeSeconds": 300
+        },
+        "alert": {
+          "state": "normal",
+          "level": "normal",
+          "action": "none",
+          "alertId": null,
+          "notify": false,
+          "thresholdsBps": {
+            "clear": 10,
+            "warn": 25,
+            "alert": 100
+          }
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "duplicate-venue",
+      "input": {
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "pegHistory": [
+          {
+            "effectiveFrom": "2020-01-01T00:00:00Z",
+            "pegCurrency": "USD",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v1"
+          }
+        ],
+        "fxRates": [
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.085",
+            "observedAt": "2026-12-01T11:59:00Z",
+            "sourceId": "fx-feed"
+          },
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.2",
+            "observedAt": "2026-12-01T12:00:30Z",
+            "sourceId": "fx-feed-late"
+          }
+        ],
+        "quotes": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "currency": "USD",
+            "bid": "0.999",
+            "ask": "0.9994",
+            "bidDepth": "2000000",
+            "askDepth": "1500000"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "currency": "USD",
+            "bid": "0.998",
+            "ask": "0.9986",
+            "bidDepth": "1000000",
+            "askDepth": "1000000"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "currency": "EUR",
+            "bid": "0.92",
+            "ask": "0.9204",
+            "bidDepth": "800000",
+            "askDepth": "900000"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "currency": "USD",
+            "bid": "0.95",
+            "ask": "0.951",
+            "bidDepth": "1000",
+            "askDepth": "1000"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "currency": "USD",
+            "bid": "0.99",
+            "ask": "0.9902",
+            "bidDepth": "2000000",
+            "askDepth": "2000000"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "currency": "USD",
+            "bid": "0.97",
+            "ask": "0.9702",
+            "bidDepth": "5000000",
+            "askDepth": "5000000"
+          },
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "currency": "USD",
+            "bid": "0.999",
+            "ask": "0.9994",
+            "bidDepth": "2000000",
+            "askDepth": "1500000"
+          }
+        ],
+        "reserveDocuments": [
+          {
+            "documentId": "D1",
+            "kind": "attestation",
+            "periodEnd": "2026-10-31",
+            "publishedAt": "2026-11-20T09:00:00Z",
+            "sourceId": "issuer-site"
+          },
+          {
+            "documentId": "D2",
+            "kind": "attestation",
+            "periodEnd": "2026-11-30",
+            "publishedAt": "2026-12-15T09:00:00Z",
+            "sourceId": "issuer-site"
+          }
+        ],
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1"
+        },
+        "policy": {
+          "maxQuoteAgeSeconds": 300,
+          "maxFxAgeSeconds": 600,
+          "maxSpreadBps": 50,
+          "minDepthPeg": "100000",
+          "outlierBandBps": 100,
+          "minVenues": 3,
+          "warnBps": 25,
+          "alertBps": 100,
+          "clearBps": 10,
+          "renotifyAfterSeconds": 3600,
+          "maxReserveAgeDays": 45,
+          "reportingMinorDigits": 2
+        },
+        "previousAlert": null,
+        "requestedAssurance": "none"
+      },
+      "reference": "One quote per venue.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "DUPLICATE_VENUE"
+        },
+        {
+          "path": "field",
+          "expected": "quotes.venueId"
+        }
+      ],
+      "observed": {
+        "errorCode": "DUPLICATE_VENUE",
+        "field": "quotes.venueId"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "stablecoin": "USDX",
+        "asOf": "2026-12-01T12:00:00Z",
+        "pegHistory": [
+          {
+            "effectiveFrom": "2020-01-01T00:00:00Z",
+            "pegCurrency": "USD",
+            "referenceValue": "1",
+            "sourceId": "issuer-terms-v1"
+          }
+        ],
+        "fxRates": [
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.085",
+            "observedAt": "2026-12-01T11:59:00Z",
+            "sourceId": "fx-feed"
+          },
+          {
+            "currency": "EUR",
+            "pegCurrency": "USD",
+            "rate": "1.2",
+            "observedAt": "2026-12-01T12:00:30Z",
+            "sourceId": "fx-feed-late"
+          }
+        ],
+        "quotes": [
+          {
+            "venueId": "V1",
+            "observedAt": "2026-12-01T11:59:30Z",
+            "currency": "USD",
+            "bid": "0.999",
+            "ask": "0.9994",
+            "bidDepth": "2000000",
+            "askDepth": "1500000"
+          },
+          {
+            "venueId": "V2",
+            "observedAt": "2026-12-01T11:59:15Z",
+            "currency": "USD",
+            "bid": "0.998",
+            "ask": "0.9986",
+            "bidDepth": "1000000",
+            "askDepth": "1000000"
+          },
+          {
+            "venueId": "V3",
+            "observedAt": "2026-12-01T11:59:40Z",
+            "currency": "EUR",
+            "bid": "0.92",
+            "ask": "0.9204",
+            "bidDepth": "800000",
+            "askDepth": "900000"
+          },
+          {
+            "venueId": "V4",
+            "observedAt": "2026-12-01T11:59:50Z",
+            "currency": "USD",
+            "bid": "0.95",
+            "ask": "0.951",
+            "bidDepth": "1000",
+            "askDepth": "1000"
+          },
+          {
+            "venueId": "V5",
+            "observedAt": "2026-12-01T11:50:00Z",
+            "currency": "USD",
+            "bid": "0.99",
+            "ask": "0.9902",
+            "bidDepth": "2000000",
+            "askDepth": "2000000"
+          },
+          {
+            "venueId": "V6",
+            "observedAt": "2026-12-01T11:59:55Z",
+            "currency": "USD",
+            "bid": "0.97",
+            "ask": "0.9702",
+            "bidDepth": "5000000",
+            "askDepth": "5000000"
+          }
+        ],
+        "reserveDocuments": [
+          {
+            "documentId": "D1",
+            "kind": "attestation",
+            "periodEnd": "2026-10-31",
+            "publishedAt": "2026-11-20T09:00:00Z",
+            "sourceId": "issuer-site"
+          },
+          {
+            "documentId": "D2",
+            "kind": "attestation",
+            "periodEnd": "2026-11-30",
+            "publishedAt": "2026-12-15T09:00:00Z",
+            "sourceId": "issuer-site"
+          }
+        ],
+        "redemption": {
+          "available": true,
+          "gated": false,
+          "feeBps": 10,
+          "minimumTokens": "100000",
+          "settlementBusinessDays": 1,
+          "sourceId": "issuer-terms-v1"
+        },
+        "policy": {
+          "maxQuoteAgeSeconds": 300,
+          "maxFxAgeSeconds": 600,
+          "maxSpreadBps": 50,
+          "minDepthPeg": "100000",
+          "outlierBandBps": 100,
+          "minVenues": 3,
+          "warnBps": 25,
+          "alertBps": 100,
+          "clearBps": 10,
+          "renotifyAfterSeconds": 3600,
+          "maxReserveAgeDays": 45,
+          "reportingMinorDigits": 2
+        },
+        "previousAlert": null,
+        "requestedAssurance": "proof_required"
+      },
+      "reference": "Complete-workload proof is unsupported.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "observed": {
+        "model": "GF-M86",
+        "modelVersion": "depeg-monitor-1.0.0",
+        "configurationSha256": "cd29fd950fbe8675f4a3ee95875925d15428a6069a2cf7980cd074c0fd59be27",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}
