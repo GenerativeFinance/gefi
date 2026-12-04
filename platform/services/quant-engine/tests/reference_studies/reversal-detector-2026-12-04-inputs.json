@@ -1,0 +1,1614 @@
+{
+ "profile": "reversal-detector-2026-12-04",
+ "module": "reversal_detector",
+ "entry": "reversal_detector",
+ "cases": [
+  {
+   "id": "hand_labels_purge_and_trade",
+   "input": {
+    "prices": [
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "107"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm"
+    ],
+    "event": {
+     "minimumMove": "0.03",
+     "priorBars": 3,
+     "horizonBars": 6
+    },
+    "features": {
+     "lookbackBars": 4
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 9
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 9,
+      "end": 18
+     }
+    ],
+    "embargoBars": 2,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "bottom",
+      "probability": "0.8"
+     },
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.5",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.001",
+     "calibrationBins": 5
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Top at bar 5 (105>max(102,103,104)); first close <=105*0.97=101.85 is bar 9 (101). Bottom at bar 10 (100<min(103,102,101)); first close >=103 is bar 13. Test windows [6,23] cover every train window [t-3,t+6], t>=0, so all 9 train bars are purged and no base rate exists. Bottom signal at 10 matches (lag 0); long 10->16: 106/100-1-2*0.001=0.058. Brier (0.8-1)^2=0.04.",
+   "checks": [
+    {
+     "path": "labels.0.bar",
+     "expected": 5
+    },
+    {
+     "path": "labels.0.confirmationBar",
+     "expected": 9
+    },
+    {
+     "path": "labels.1.bar",
+     "expected": 10
+    },
+    {
+     "path": "labels.1.confirmationBar",
+     "expected": 13
+    },
+    {
+     "path": "partitions.0.usableBars",
+     "expected": 0
+    },
+    {
+     "path": "trainingBaseRate",
+     "expected": null
+    },
+    {
+     "path": "evaluation.overall.precision",
+     "expected": 1.0
+    },
+    {
+     "path": "evaluation.overall.recall",
+     "expected": 1.0
+    },
+    {
+     "path": "evaluation.overall.cumulativeNetReturn",
+     "expected": 0.058,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.brierScore",
+     "expected": 0.04,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "separation.labelFeatureSeparation",
+     "expected": "passed"
+    }
+   ]
+  },
+  {
+   "id": "zigzag_perfect_signals",
+   "input": {
+    "prices": [
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile"
+    ],
+    "event": {
+     "minimumMove": "0.03",
+     "priorBars": 3,
+     "horizonBars": 6
+    },
+    "features": {
+     "lookbackBars": 4
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 36
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 36,
+      "end": 72
+     }
+    ],
+    "embargoBars": 2,
+    "signals": [
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     }
+    ],
+    "evaluation": {
+     "threshold": "0.5",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.001",
+     "calibrationBins": 5
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Six 12-bar zigzag cycles (+1 x6, -1 x6); probability 0.9 exactly at every local extreme gives precision and recall 1 on the purged test half with zero lead/lag.",
+   "checks": [
+    {
+     "path": "evaluation.overall.precision",
+     "expected": 1.0
+    },
+    {
+     "path": "evaluation.overall.recall",
+     "expected": 1.0
+    },
+    {
+     "path": "evaluation.overall.missedReversals",
+     "expected": 0
+    },
+    {
+     "path": "separation.overlappingTargetWindows",
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "overlapping_partitions_rejected",
+   "input": {
+    "prices": [
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile"
+    ],
+    "event": {
+     "minimumMove": "0.03",
+     "priorBars": 3,
+     "horizonBars": 6
+    },
+    "features": {
+     "lookbackBars": 4
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 37
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 36,
+      "end": 72
+     }
+    ],
+    "embargoBars": 2,
+    "signals": [
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     }
+    ],
+    "evaluation": {
+     "threshold": "0.5",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.001",
+     "calibrationBins": 5
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Train end 37 exceeds test start 36.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "PARTITION_OVERLAP"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "prices": [
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101",
+     "100",
+     "101",
+     "102",
+     "103",
+     "104",
+     "105",
+     "106",
+     "105",
+     "104",
+     "103",
+     "102",
+     "101"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile",
+     "volatile"
+    ],
+    "event": {
+     "minimumMove": "0.03",
+     "priorBars": 3,
+     "horizonBars": 6
+    },
+    "features": {
+     "lookbackBars": 4
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 36
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 36,
+      "end": 72
+     }
+    ],
+    "embargoBars": 2,
+    "signals": [
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     },
+     {
+      "direction": "top",
+      "probability": "0.1"
+     }
+    ],
+    "evaluation": {
+     "threshold": "0.5",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.001",
+     "calibrationBins": 5
+    },
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "Complete-workload proof unsupported.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}

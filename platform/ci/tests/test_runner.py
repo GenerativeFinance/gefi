@@ -52,6 +52,8 @@ class RunnerTests(unittest.TestCase):
         with patch.object(run, "execute", side_effect=one_phase):
             checks = {check["name"]: check for check in run.postgres_checks()}
         self.assertEqual(checks["postgres-persistence"]["status"], "passed")
+        self.assertEqual(checks["postgres-datasets"]["status"], "passed")
+        self.assertEqual(checks["postgres-cash"]["status"], "failed")
         self.assertEqual(checks["postgres-restore"]["status"], "failed")
         self.assertEqual(checks["postgres-restore"]["counts"], run.counts(0, 0))
 

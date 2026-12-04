@@ -1,22 +1,6 @@
-// Cloudflare Workers configuration for the GeFi marketing site (gefi.io).
-//
-// The site is a Jekyll build whose output lives in `_site/`, served as
-// Workers Static Assets. There is no `main` entrypoint: this is an
-// assets-only Worker, so Cloudflare serves `_site/` directly from the edge.
-//
-// `gefi` is a **Worker** in the Cloudflare account (not a Pages project), and
-// the repo's Git integration runs Workers Builds against it. This file must
-// therefore be Workers-shaped. It previously declared `pages_build_output_dir`
-// — a Pages-only key — which made every Workers Build fail immediately.
-//
-// `build.command` is set explicitly so wrangler does NOT fall back to its own
-// auto-detection, which used to guess `npx bundle exec jekyll build` and fail
-// because `bundle` is a Ruby gem, not an npm package. Naming the real command
-// here keeps the Ruby toolchain in charge of the Jekyll build.
-//
-// The Cloudflare *backend* (Workers, D1, R2, KV, etc.) lives in a separate
-// pnpm workspace under `infrastructure/cloudflare/` with its own per-worker
-// wrangler.toml files; this file is intentionally minimal and site-only.
+// Legacy Jekyll Worker configuration, retained for local preview.
+// The canonical website uses Cloudflare Pages with platform/wrangler.jsonc.
+// See platform/infra/pages/README.md for build, preview and production settings.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gefi",

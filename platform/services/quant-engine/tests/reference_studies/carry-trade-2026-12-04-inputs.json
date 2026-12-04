@@ -1,0 +1,348 @@
+{
+ "profile": "carry-trade-2026-12-04",
+ "module": "carry_trade",
+ "entry": "carry_trade",
+ "cases": [
+  {
+   "id": "aud_jpy_two_marks",
+   "input": {
+    "pair": {
+     "base": "AUD",
+     "quote": "JPY"
+    },
+    "dayCounts": {
+     "base": "ACT/365F",
+     "quote": "ACT/360"
+    },
+    "quote": {
+     "asOf": "2026-01-01",
+     "quotedOn": "2026-01-01",
+     "maturity": "2026-04-01",
+     "spot": "100",
+     "forwardOutright": "99.028275",
+     "baseRate": "0.05",
+     "quoteRate": "0.01",
+     "maxQuoteAgeDays": 1,
+     "maxBasisBps": "1"
+    },
+    "position": {
+     "baseNotional": "1000000",
+     "capitalQuote": "25000000",
+     "maxLeverage": "5",
+     "hedged": false,
+     "hedgeCostBps": "2",
+     "entryCostBps": "0",
+     "exitCostBps": "0"
+    },
+    "marks": [
+     {
+      "date": "2026-02-01",
+      "spot": "101",
+      "baseRate": "0.05",
+      "quoteRate": "0.01"
+     },
+     {
+      "date": "2026-04-01",
+      "spot": "99",
+      "baseRate": "0.05",
+      "quoteRate": "0.01"
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "spot_crash_funding_shock",
+      "spotMove": "-0.1",
+      "baseRateShiftBps": "0",
+      "quoteRateShiftBps": "200",
+      "volatilityMultiplier": "3"
+     },
+     {
+      "id": "unchanged",
+      "spotMove": "0",
+      "baseRateShiftBps": "0",
+      "quoteRateShiftBps": "0",
+      "volatilityMultiplier": "1"
+     }
+    ],
+    "risk": {
+     "annualVolatility": "0.12",
+     "tailZ": "2.326"
+    },
+    "minorDigits": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "AUD/JPY spot 100, AUD 5% ACT/365F, JPY 1% ACT/360, 90 days. Expected carry 1e6*.05*90/365*100 - 1e8*.01*90/360 = 1232876.712 - 250000 = 982876.712 JPY. Path 101 then 99: base holdings (1e6 + 1e6*.05*90/365)*99 - 1e8 - 1e8*.01*90/360 = -29452.055 JPY (posted -29452). Crash -10% with +200bp JPY funding: carry 1e6*.05*90/365*90 - 1e8*.03*.25 = 359589.041; MTM -1e7. Tail 1e8*.12*sqrt(.25)*3*2.326 = 41868000.",
+   "checks": [
+    {
+     "path": "expected.carryQuote",
+     "expected": 982876.712328767,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "realised.totalNetPnl",
+     "expected": -29452.054794520547,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "realised.totalNetPnlMinor",
+     "expected": "-29452"
+    },
+    {
+     "path": "realised.decompositionResidual.numerator",
+     "expected": "0"
+    },
+    {
+     "path": "scenarios.0.carry",
+     "expected": 359589.0410958904,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "scenarios.0.markToMarket",
+     "expected": -10000000.0,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "scenarios.0.tailLossAtDeclaredZ",
+     "expected": 41868000.0,
+     "absoluteTolerance": 0.0001
+    },
+    {
+     "path": "leverage",
+     "expected": 4.0
+    }
+   ]
+  },
+  {
+   "id": "stale_quote_unavailable",
+   "input": {
+    "pair": {
+     "base": "AUD",
+     "quote": "JPY"
+    },
+    "dayCounts": {
+     "base": "ACT/365F",
+     "quote": "ACT/360"
+    },
+    "quote": {
+     "asOf": "2026-01-01",
+     "quotedOn": "2025-12-29",
+     "maturity": "2026-04-01",
+     "spot": "100",
+     "forwardOutright": "99.028275",
+     "baseRate": "0.05",
+     "quoteRate": "0.01",
+     "maxQuoteAgeDays": 1,
+     "maxBasisBps": "1"
+    },
+    "position": {
+     "baseNotional": "1000000",
+     "capitalQuote": "25000000",
+     "maxLeverage": "5",
+     "hedged": false,
+     "hedgeCostBps": "2",
+     "entryCostBps": "0",
+     "exitCostBps": "0"
+    },
+    "marks": [
+     {
+      "date": "2026-02-01",
+      "spot": "101",
+      "baseRate": "0.05",
+      "quoteRate": "0.01"
+     },
+     {
+      "date": "2026-04-01",
+      "spot": "99",
+      "baseRate": "0.05",
+      "quoteRate": "0.01"
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "spot_crash_funding_shock",
+      "spotMove": "-0.1",
+      "baseRateShiftBps": "0",
+      "quoteRateShiftBps": "200",
+      "volatilityMultiplier": "3"
+     },
+     {
+      "id": "unchanged",
+      "spotMove": "0",
+      "baseRateShiftBps": "0",
+      "quoteRateShiftBps": "0",
+      "volatilityMultiplier": "1"
+     }
+    ],
+    "risk": {
+     "annualVolatility": "0.12",
+     "tailZ": "2.326"
+    },
+    "minorDigits": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "Quote age 3 days exceeds the declared 1-day limit.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "unavailable_stale_quote"
+    },
+    {
+     "path": "quoteAgeDays",
+     "expected": 3
+    }
+   ]
+  },
+  {
+   "id": "leverage_bound_infeasible",
+   "input": {
+    "pair": {
+     "base": "AUD",
+     "quote": "JPY"
+    },
+    "dayCounts": {
+     "base": "ACT/365F",
+     "quote": "ACT/360"
+    },
+    "quote": {
+     "asOf": "2026-01-01",
+     "quotedOn": "2026-01-01",
+     "maturity": "2026-04-01",
+     "spot": "100",
+     "forwardOutright": "99.028275",
+     "baseRate": "0.05",
+     "quoteRate": "0.01",
+     "maxQuoteAgeDays": 1,
+     "maxBasisBps": "1"
+    },
+    "position": {
+     "baseNotional": "1000000",
+     "capitalQuote": "25000000",
+     "maxLeverage": "3",
+     "hedged": false,
+     "hedgeCostBps": "2",
+     "entryCostBps": "0",
+     "exitCostBps": "0"
+    },
+    "marks": [
+     {
+      "date": "2026-02-01",
+      "spot": "101",
+      "baseRate": "0.05",
+      "quoteRate": "0.01"
+     },
+     {
+      "date": "2026-04-01",
+      "spot": "99",
+      "baseRate": "0.05",
+      "quoteRate": "0.01"
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "spot_crash_funding_shock",
+      "spotMove": "-0.1",
+      "baseRateShiftBps": "0",
+      "quoteRateShiftBps": "200",
+      "volatilityMultiplier": "3"
+     },
+     {
+      "id": "unchanged",
+      "spotMove": "0",
+      "baseRateShiftBps": "0",
+      "quoteRateShiftBps": "0",
+      "volatilityMultiplier": "1"
+     }
+    ],
+    "risk": {
+     "annualVolatility": "0.12",
+     "tailZ": "2.326"
+    },
+    "minorDigits": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "Quote notional 1e8 / capital 2.5e7 = 4 > 3.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "infeasible_leverage"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "pair": {
+     "base": "AUD",
+     "quote": "JPY"
+    },
+    "dayCounts": {
+     "base": "ACT/365F",
+     "quote": "ACT/360"
+    },
+    "quote": {
+     "asOf": "2026-01-01",
+     "quotedOn": "2026-01-01",
+     "maturity": "2026-04-01",
+     "spot": "100",
+     "forwardOutright": "99.028275",
+     "baseRate": "0.05",
+     "quoteRate": "0.01",
+     "maxQuoteAgeDays": 1,
+     "maxBasisBps": "1"
+    },
+    "position": {
+     "baseNotional": "1000000",
+     "capitalQuote": "25000000",
+     "maxLeverage": "5",
+     "hedged": false,
+     "hedgeCostBps": "2",
+     "entryCostBps": "0",
+     "exitCostBps": "0"
+    },
+    "marks": [
+     {
+      "date": "2026-02-01",
+      "spot": "101",
+      "baseRate": "0.05",
+      "quoteRate": "0.01"
+     },
+     {
+      "date": "2026-04-01",
+      "spot": "99",
+      "baseRate": "0.05",
+      "quoteRate": "0.01"
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "spot_crash_funding_shock",
+      "spotMove": "-0.1",
+      "baseRateShiftBps": "0",
+      "quoteRateShiftBps": "200",
+      "volatilityMultiplier": "3"
+     },
+     {
+      "id": "unchanged",
+      "spotMove": "0",
+      "baseRateShiftBps": "0",
+      "quoteRateShiftBps": "0",
+      "volatilityMultiplier": "1"
+     }
+    ],
+    "risk": {
+     "annualVolatility": "0.12",
+     "tailZ": "2.326"
+    },
+    "minorDigits": 0,
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "Complete-workload proof unsupported.",
+   "checks": [
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}

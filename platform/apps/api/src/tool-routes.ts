@@ -56,6 +56,9 @@ export function registerToolRoutes(app:Hono<AppEnv>,demo:boolean,tenantId:string
  app.post('/v1/ai/tools/:tool',async c=>{
   const store=c.get('store'),principal=c.get('principal'),actor=principal?.userId??'demo';
   const name=ToolNameSchema.safeParse(c.req.param('tool'));if(!name.success)return c.json({error:'unknown_tool'},404);
+  if (!demo && ['build_revenue_forecast', 'calculate_runway', 'generate_sensitivity_table', 'run_scenario', 'validate_model'].includes(name.data)) {
+    return c.json({ error: 'exact_cash_context_required' }, 409);
+  }
   const raw=z.record(z.string(),z.unknown()).safeParse(await c.req.json().catch(()=>null));if(!raw.success)return c.json({error:'invalid_tool_arguments'},400);
   const args=raw.data;
   if(!demo){
@@ -120,7 +123,7 @@ export function registerToolRoutes(app:Hono<AppEnv>,demo:boolean,tenantId:string
   return c.json(action==='apply'?change.result:change);
  });
  app.get('/v1/artifacts/:artifactId',c=>{
-  const a=c.get('store').artifacts.find(a=>a.id===c.req.param('artifactId'));if(!a)return c.json({error:'not_found'},404);
+  const a=c.get('store').artifacts.find(a=>a.id===c.req.param('artifactId'));if(!a||a.kind==='cash_flow_v1')return c.json({error:'not_found'},404);
   return c.body(a.content,200,{'Content-Type':a.mediaType,'Cache-Control':'private, no-store','ETag':`"sha256-${a.sha256}"`,'X-Content-SHA256':a.sha256,'X-Content-Type-Options':'nosniff'});
  });
 }
