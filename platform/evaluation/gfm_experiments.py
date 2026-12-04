@@ -14,6 +14,7 @@ statement about predictive or investment utility is made.
 import copy
 import hashlib
 import importlib
+import importlib.util
 import json
 import math
 import platform as host
@@ -117,9 +118,37 @@ def check_agreement(spec, run):
     return matched, total, observed
 
 
-def unavailable(id, unit):
-    """A registered metric that this population cannot measure (for example, no outcome labels)."""
-    return {'id': id, 'value': None, 'unit': unit, 'denominator': None, 'interval': None}
+def unavailable(id, unit, reason=None):
+    """A registered metric with no value. Either the protocol registered it as unavailable for this population (no
+    reason needed here: the protocol's availability text is the reason), or this execution could not measure it, in
+    which case the measure must say why. The reason travels in the report, never inside the metric itself."""
+    entry = {'id': id, 'value': None, 'unit': unit, 'denominator': None, 'interval': None}
+    if reason is not None:
+        if not str(reason).strip():
+            raise ValueError(f'{id}: an unmeasured metric needs a reason')
+        entry[UNMEASURED_REASON] = str(reason)
+    return entry
+
+
+UNMEASURED_REASON = '_unmeasuredReason'
+
+
+def unavailable_metrics(experiment, protocol, metrics):
+    """Move every reason out of the metrics; refuse a null that neither the protocol nor the execution explains."""
+    declared = {d['metricId']: d['availability'] for d in protocol['descriptiveMetrics'] if 'availability' in d}
+    reasons = {}
+    for entry in metrics:
+        reason = entry.pop(UNMEASURED_REASON, None)
+        if entry['value'] is not None:
+            if entry['id'] in declared or reason is not None:
+                raise RuntimeError(f"{experiment}: {entry['id']} is registered or reported unavailable but has a value")
+        elif entry['id'] in declared:
+            reasons[entry['id']] = {'source': 'protocol', 'reason': declared[entry['id']]}
+        elif reason is not None:
+            reasons[entry['id']] = {'source': 'execution', 'reason': reason}
+        else:
+            raise RuntimeError(f"{experiment}: registered metric {entry['id']} was never measured")
+    return dict(sorted(reasons.items()))
 
 
 def metric(id, value, unit, denominator=None):
@@ -378,6 +407,12 @@ def gf_m24(protocol, spec, run, observed):
 
 MEASURES = {'GF-M19': gf_m19, 'GF-M20': gf_m20, 'GF-M21': gf_m21, 'GF-M22': gf_m22, 'GF-M23': gf_m23, 'GF-M24': gf_m24}
 
+# Session 03 (s03) experiments, measured in gfm_s03_*.py against their own pre-registered protocols.
+from gfm_s03 import MEASURES as SESSION03_MEASURES  # noqa: E402
+if set(SESSION03_MEASURES) & set(MEASURES):
+    raise RuntimeError('Session 03 experiment ids overlap the Session 02 experiments')
+MEASURES.update(SESSION03_MEASURES)
+
 
 def experiments():
     return sorted(path.stem for path in PROTOCOLS.glob('GF-M*.json'))
@@ -385,10 +420,80 @@ def experiments():
 
 def measure_for(experiment):
     """Built-in measures, else evaluation/gfm_measures/gf_mNN.py exposing measure(protocol, spec, run, observed)."""
+    name = 'gfm_measures.' + experiment.lower().replace('-', '_')
     if experiment in MEASURES:
+        # One experiment, one measurement implementation: a second module would make the result depend on lookup order.
+        if importlib.util.find_spec(name) is not None:
+            raise RuntimeError(f'{experiment}: measured both in a built-in measure and in {name}')
         return MEASURES[experiment]
-    module = importlib.import_module('gfm_measures.' + experiment.lower().replace('-', '_'))
-    return module.measure
+    return importlib.import_module(name).measure
+
+
+def local_imports(path):
+    """Files under evaluation/ that a module imports, directly or transitively, found by reading its source.
+
+    Covers `import a.b`, `from a.b import c` (c may itself be a module), relative imports, and the package
+    `__init__.py` files that Python runs implicitly for any module inside a package.
+    """
+    import ast
+
+    def module_files(name):
+        """The files Python would run for an absolute module name under evaluation/: every package __init__ and the module."""
+        parts, files = name.split('.'), []
+        for i in range(1, len(parts) + 1):
+            base = HERE.joinpath(*parts[:i])
+            if (base / '__init__.py').is_file():
+                files.append(base / '__init__.py')
+            elif i == len(parts) and base.with_suffix('.py').is_file():
+                files.append(base.with_suffix('.py'))
+            else:
+                break
+        return files
+
+    def package_of(file):
+        """The package a file belongs to, as name parts: gfm_measures/gf_m85.py and gfm_measures/__init__.py -> [gfm_measures]."""
+        return list(file.resolve().relative_to(HERE).parent.parts)
+
+    seen, pending = set(), [path.resolve()]
+    pending += [f.resolve() for f in module_files('.'.join(package_of(path))) if package_of(path)]
+    while pending:
+        current = pending.pop()
+        if current in seen and current != path.resolve():
+            continue
+        seen.add(current)
+        tree = ast.parse(current.read_text(), filename=str(current))
+        for node in ast.walk(tree):
+            names = []
+            if isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                package = package_of(current)
+                if node.level:
+                    base = package[:len(package) - (node.level - 1)] if node.level - 1 <= len(package) else None
+                    if base is None:
+                        continue
+                    module = '.'.join(base + ([node.module] if node.module else []))
+                else:
+                    module = node.module or ''
+                names = [module] + [f'{module}.{alias.name}' if module else alias.name for alias in node.names]
+            for name in filter(None, names):
+                for candidate in module_files(name):
+                    if candidate.resolve() not in seen:
+                        pending.append(candidate.resolve())
+    seen.discard(path.resolve())
+    return seen
+
+
+def measurement_identity(experiment):
+    """The file whose code measures this experiment, relative to evaluation/, and its SHA-256 (no execution).
+
+    `dependencies` are the other evaluation/ files it imports (for example gfm_s03_common.py, which decides what counts
+    as computed), so a change to any code that shapes the metrics changes the identity.
+    """
+    path = Path(sys.modules[measure_for(experiment).__module__].__file__).resolve()
+    dependencies = sorted(local_imports(path), key=lambda p: p.relative_to(HERE).as_posix())
+    return {'module': path.relative_to(HERE).as_posix(), 'sha256': sha256(path.read_bytes()),
+            'dependencies': [{'module': p.relative_to(HERE).as_posix(), 'sha256': sha256(p.read_bytes())} for p in dependencies]}
 
 
 def evaluate(criteria, metrics):
@@ -415,8 +520,9 @@ def run_experiment(experiment):
     metrics += measure_for(experiment)(protocol, spec, run, observed)
     metrics.append(metric('reexecution-mismatch-count', run.reexecution_mismatches(), 'executions', len(run.calls)))
     registered = {c['metricId'] for c in protocol['criteria']} | {d['metricId'] for d in protocol['descriptiveMetrics']}
-    if {m['id'] for m in metrics} != registered:
+    if {m['id'] for m in metrics} != registered or len(metrics) != len(registered):
         raise RuntimeError(f'{experiment}: measured metrics differ from the registered metrics')
+    unavailable_reasons = unavailable_metrics(experiment, protocol, metrics)
     status, outcomes = evaluate(protocol['criteria'], metrics)
     return {
         'experimentId': experiment, 'experimentVersion': protocol['version'], 'issue': protocol['issue'],
@@ -424,7 +530,8 @@ def run_experiment(experiment):
         'population': {'study': protocol['population']['study'], 'inputSha256': protocol['population']['inputSha256'],
                        'referenceCases': len(spec['cases']), 'modelExecutions': len(run.calls)},
         'baseline': protocol['baseline'], 'criteria': protocol['criteria'], 'criterionOutcomes': outcomes,
-        'metrics': metrics, 'status': status, 'computation': 'passed' if status == 'passed' else status,
+        'measurement': measurement_identity(experiment),
+        'metrics': metrics, 'unavailableMetrics': unavailable_reasons, 'status': status, 'computation': 'passed' if status == 'passed' else status,
         'proof': 'not_run', 'proofScope': protocol['proofStatus'], 'privacy': 'not_run',
         'environment': {'python': host.python_version(), 'implementation': host.python_implementation()},
         'limitations': LIMITATIONS,
@@ -435,6 +542,10 @@ def main(argv):
     if not argv:
         print(__doc__, file=sys.stderr)
         return 2
+    if argv[0] == '--measures':
+        # Identify the measurement code of every registered experiment before anything runs.
+        print(json.dumps({experiment: measurement_identity(experiment) for experiment in experiments()}, indent=2, sort_keys=True))
+        return 0
     output = Path(argv[0])
     output.mkdir(parents=True, exist_ok=True)
     selected = argv[1:] or experiments()

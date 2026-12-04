@@ -153,6 +153,18 @@ DIGESTS = {
         "e9d5e234671a421125c63fb0ea5d05c808d0d1ca566817b52b8f8789cb1f315a",
         "2a3b5454308a276f8045fa85e44e0e4f6b783df8d44a617293bc515404b96dd8",
     ),
+    "accretion-sensitivity-2026-12-04": (
+        "198f6315b306959085dfc7e5e70d41f647904018f3e88cc91bac65cb8cfad6ea",
+        "311224cdef8bc138ef7e0d53d0df6277fcc7ef4eeabe40f35e7c0dd95f8a956f",
+    ),
+    "accretion-dated-sensitivity-2026-12-04": (
+        "32068a060be5ee337ba2f148eac40e91d7cc80d579f6a116446e94873cdc3d1b",
+        "061954e5e73c3636ceb8727dc966d2d58209dcdd9b26667a9d8c763d7e1e6fb7",
+    ),
+    "working-capital-forecast-2026-12-04": (
+        "6a2c0bd7d8b2714745e8ea6ebf092a2520e88f3a3aca0ad8d037705f7b007152",
+        "42b92d415338ba94dfcc78ee1ddc4308d8812847ddcc6671896ade559d5fb5bd",
+    ),
 }
 
 

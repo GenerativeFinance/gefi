@@ -1,0 +1,150 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M32",
+  "issue": 145,
+  "modelDefinitionId": "model-vc-method-valuation",
+  "engine": "gefi_quant.vc_valuation",
+  "population": {
+    "study": "vc-valuation-2026-12-04",
+    "inputSha256": "b55dc831329ad93654732eff5d0d6530f76ce3c059e551d01e926214039a9af2",
+    "caseIds": [
+      "reference-two-round-dilution",
+      "net-debt-bridge",
+      "annual-rate-target",
+      "full-future-dilution",
+      "ownership-above-one",
+      "dilution-after-exit",
+      "moic-with-day-count"
+    ],
+    "perturbationGrid": {
+      "dilutionRounds": {
+        "none": [],
+        "threeRounds": [
+          {
+            "date": "2027-01-01",
+            "dilutionPpm": 200000
+          },
+          {
+            "date": "2028-01-01",
+            "dilutionPpm": 250000
+          },
+          {
+            "date": "2029-01-01",
+            "dilutionPpm": 100000
+          }
+        ]
+      },
+      "exitMultiplePpm": [
+        8000000,
+        12000000
+      ],
+      "holdingPeriodExitDates": [
+        "2028-12-31",
+        "2032-12-30"
+      ],
+      "appliesTo": "dilutionRounds and exitMultiplePpm replace the corresponding input of reference-two-round-dilution (4 executions); holdingPeriodExitDates (3 and 7 whole 365-day years after 2026-01-01) replace exitDate of annual-rate-target and of reference-two-round-dilution (4 executions); every other input unchanged"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of vc-valuation-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 24,
+      "description": "Every hand-derived check of the frozen vc-valuation reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "pre-plus-investment-residual-max",
+      "metricId": "pre-plus-investment-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over executions with computationStatus computed (reference cases and grid points) of |impliedPreMoneyMinor + input investmentMinor - impliedPostMoneyMinor|, |impliedPreMoneyExactMinor + investmentMinor - impliedPostMoneyExactMinor| and |impliedPostMoneyMinor - half-even(impliedPostMoneyExactMinor)|, exact rationals, never reading prePlusInvestmentResidualMinor"
+    },
+    {
+      "id": "valuation-algebra-residual-max",
+      "metricId": "valuation-algebra-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over executions without errorCode of |exitEnterpriseValueExactMinor - V| and |exitEquityValueExactMinor - Q|, and over computed executions of |impliedPostMoneyExactMinor - Q x R / G| and |Q x requiredExitOwnership - investmentMinor x G|, where from inputs V = exitMetricMinor x exitMultiplePpm / 1e6, Q = max(0, V - exitNetDebtMinor), R = product over dilutionRounds of (1e6 - dilutionPpm) / 1e6, and G = valuePpm / 1e6 for a MOIC target (independent of dates) or ((1e6 + valuePpm) / 1e6)^(days / 365) for an annual-rate target, days = exitDate - valuationDate; exact rationals, never reading targetProceedsResidualExactMinor"
+    },
+    {
+      "id": "ownership-reconciliation-residual-max",
+      "metricId": "ownership-reconciliation-residual-max",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over executions without errorCode of |targetMoic - G| and |retention - R|, and over computed executions of |requiredCurrentOwnership - investmentMinor / impliedPostMoneyExactMinor| and |requiredExitOwnership - requiredCurrentOwnership x R|, with G and R recomputed from inputs as in valuation-algebra-residual-max; exact rationals"
+    },
+    {
+      "id": "status-classification-violation-count",
+      "metricId": "status-classification-violation-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "executions without errorCode where computationStatus is undefined but neither Q = 0 nor R = 0 (or the reverse), where an undefined output's reason is not no_exit_equity when Q = 0 and full_future_dilution otherwise or its implied valuations are not null, or where a computed output's feasibility is not feasible exactly when investmentMinor / impliedPostMoneyExactMinor <= 1 (infeasible_ownership_above_one otherwise); Q and R as in valuation-algebra-residual-max"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "multiple-sensitivity",
+      "unit": "USD minor units",
+      "method": "impliedPostMoneyExactMinor at exitMultiplePpm 12000000 minus at 8000000 for reference-two-round-dilution"
+    },
+    {
+      "metricId": "dilution-sensitivity",
+      "unit": "USD minor units",
+      "method": "impliedPostMoneyExactMinor with no dilution rounds minus with the three declared rounds for reference-two-round-dilution"
+    },
+    {
+      "metricId": "holding-period-sensitivity",
+      "unit": "USD minor units",
+      "method": "impliedPostMoneyExactMinor of annual-rate-target with exitDate 2032-12-30 minus with 2028-12-31"
+    },
+    {
+      "metricId": "required-exit-ownership-reference",
+      "unit": "ratio",
+      "method": "requiredExitOwnership for reference-two-round-dilution"
+    },
+    {
+      "metricId": "undefined-or-infeasible-count",
+      "unit": "executions",
+      "method": "executions without errorCode whose computationStatus is undefined or whose feasibility is infeasible_ownership_above_one, over reference cases and grid points"
+    }
+  ]
+}

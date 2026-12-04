@@ -13,6 +13,7 @@ import s03_reference_cases_infrastructure as infrastructure
 import s03_reference_cases_merger_kernels as merger_kernels
 import s03_reference_cases_property as property_debt
 import s03_reference_cases_runway_regulatory as runway_regulatory
+import s03_reference_cases_sensitivities as sensitivities
 import s03_reference_cases_transactions as transactions
 import s03_reference_cases_venture as venture
 
@@ -20,7 +21,7 @@ FOLDER = Path(__file__).parent / 'reference_studies'
 DATE = '2026-12-04'
 STUDIES = {**grounding.STUDIES, **banking.STUDIES, **transactions.STUDIES, **venture.STUDIES,
            **property_debt.STUDIES, **runway_regulatory.STUDIES, **merger_kernels.STUDIES,
-           **infrastructure.STUDIES}
+           **infrastructure.STUDIES, **sensitivities.STUDIES}
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or STUDIES:

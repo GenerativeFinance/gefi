@@ -1,0 +1,147 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M26",
+  "issue": 139,
+  "modelDefinitionId": "model-carve-out-model",
+  "engine": "gefi_quant.carve_out",
+  "population": {
+    "study": "carve-out-2026-12-04",
+    "inputSha256": "db3a6c86244359aa2419396c27f06d8c06e540fa97c965ac8213136f2f553553",
+    "caseIds": [
+      "reference-ledger",
+      "dependency-resolved",
+      "usage-allocation",
+      "separation-funding-blocks",
+      "unmapped-line-blocks",
+      "missing-spin-cost-line",
+      "shared-pool-mismatch"
+    ],
+    "perturbationGrid": {
+      "allocationBases": [
+        {
+          "basis": "revenue",
+          "parentDriver": "600",
+          "spinDriver": "400"
+        },
+        {
+          "basis": "headcount",
+          "parentDriver": "3",
+          "spinDriver": "1"
+        },
+        {
+          "basis": "usage",
+          "parentDriver": "1",
+          "spinDriver": "3"
+        }
+      ],
+      "transitionEndExclusive": [
+        "2026-04-01",
+        "2026-07-01",
+        "2027-01-01"
+      ],
+      "appliesTo": "reference-ledger only: full product of the 3 allocation bases (replacing basis, parentDriver and spinDriver of separation pool it) and the 3 separation.transitionEndExclusive dates, 9 executions; ledger lines, dependencies and every other field unchanged"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of carve-out-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 22,
+      "description": "Every hand-derived check of the frozen carve-out reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "perimeter-reconciliation-residual-max",
+      "metricId": "perimeter-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over executions whose columns are not null of |columns.reportedHistory.revenueMinor - sum of input ledger lines with kind revenue and perimeter spin|, |columns.reportedHistory.directCostMinor - sum of spin cost lines|, |directContributionMinor - (revenueMinor - directCostMinor)|, |sum of parent and spin revenue lines - history reportedRevenueMinor| and |sum of parent and spin cost lines + shared lines - history reportedCostMinor|, integers from inputs (ledgerResidualMinor is never read); covers reference-ledger, dependency-resolved, usage-allocation, separation-funding-blocks and every grid point"
+    },
+    {
+      "id": "allocation-residual-max",
+      "metricId": "allocation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over executions whose columns are not null of |parentAllocatedMinor + spinAllocatedMinor - input pool costMinor| per pool of separation.historicalAllocations, |columns.allocatedHistory.allocatedSharedCostMinor - sum of spinAllocatedMinor| and |allocatedContributionMinor - (directContributionMinor - allocatedSharedCostMinor)|, integers; same executions as perimeter-reconciliation-residual-max"
+    },
+    {
+      "id": "expense-sign-violation-count",
+      "metricId": "expense-sign-violation-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "over executions whose columns are not null, count of negative values among columns.reportedHistory.revenueMinor, directCostMinor, columns.allocatedHistory.allocatedSharedCostMinor, every standaloneForecast transitionFeeMinor and every parentAllocatedMinor and spinAllocatedMinor; plus one per execution returning output without errorCode whose input has a negative ledger amountMinor; same executions as above, every execution for the second part"
+    },
+    {
+      "id": "unmapped-treatment-violation-count",
+      "metricId": "unmapped-treatment-violation-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "executions returning output without errorCode where unmappedLedgerIds differs from the sorted ids of input ledger lines with perimeter unmapped, or unresolvedDiligenceCount differs from that count plus the number of input dependencies with status unresolved, or an unmapped line exists but computationStatus is not blocked_unmapped_ledger or columns or separation is not null; covers unmapped-line-blocks and every other non-error execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "allocation-method-spread",
+      "unit": "USD minor units",
+      "method": "max minus min columns.allocatedHistory.allocatedSharedCostMinor across the 3 allocation bases at transitionEndExclusive 2027-01-01 on the reference-ledger grid"
+    },
+    {
+      "metricId": "standalone-cash-need-max",
+      "unit": "USD minor units",
+      "method": "largest max(0, -closingCashMinor) over every columns.standaloneForecast period of every execution whose columns are not null"
+    },
+    {
+      "metricId": "transition-cost-exposure",
+      "unit": "USD minor units",
+      "method": "sum of columns.standaloneForecast transitionFeeMinor for reference-ledger"
+    },
+    {
+      "metricId": "transition-duration-sensitivity",
+      "unit": "USD minor units",
+      "method": "columns.standaloneForecast.0.operatingCashMinor at transitionEndExclusive 2026-04-01 minus at 2027-01-01, revenue basis, on the reference-ledger grid"
+    },
+    {
+      "metricId": "unresolved-diligence-count",
+      "unit": "items",
+      "method": "sum of unresolvedDiligenceCount over the reference cases returning output without errorCode"
+    }
+  ]
+}

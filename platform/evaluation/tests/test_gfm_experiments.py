@@ -81,11 +81,92 @@ class GfmExperimentTests(unittest.TestCase):
         self.assertEqual(gfm.evaluate(criteria, [gfm.metric('a', 0, 'u')])[0], 'inconclusive')
         self.assertEqual(gfm.evaluate(criteria, [gfm.metric('a', 0, 'other'), gfm.metric('b', 2, 'u')])[0], 'failed')
 
+    def _measure_returning(self, experiment, edit):
+        real = gfm.measure_for(experiment)
+
+        def measure(protocol, spec, run, observed):
+            return edit(real(protocol, spec, run, observed))
+        return patch.object(gfm, 'measure_for', lambda e: measure if e == experiment else real)
+
+    def test_a_registered_metric_that_was_never_measured_is_refused(self):
+        for experiment in ('GF-M21', 'GF-M88', 'GF-M42'):
+            def drop_value(metrics):
+                target = next(m for m in metrics if m['value'] is not None)
+                target.update(value=None, denominator=None)
+                return metrics
+            with self._measure_returning(experiment, drop_value):
+                with self.assertRaisesRegex(RuntimeError, 'was never measured'):
+                    gfm.run_experiment(experiment)
+
+    def test_a_protocol_unavailable_metric_cannot_carry_a_value(self):
+        def give_value(metrics):
+            target = next(m for m in metrics if m['id'] == 'market-calibration-error')
+            target.update(value=0.0)
+            return metrics
+        with self._measure_returning('GF-M88', give_value):
+            with self.assertRaisesRegex(RuntimeError, 'registered or reported unavailable but has a value'):
+                gfm.run_experiment('GF-M88')
+
+    def test_an_execution_unmeasurable_criterion_is_inconclusive_with_its_reason(self):
+        def unmeasurable(metrics):
+            i = next(i for i, m in enumerate(metrics) if m['id'] == 'drift-convention-ratio-error-max')
+            metrics[i] = gfm.unavailable(metrics[i]['id'], metrics[i]['unit'], 'test: no pathwise ratio')
+            return metrics
+        with self._measure_returning('GF-M88', unmeasurable):
+            report = gfm.run_experiment('GF-M88')
+        self.assertEqual(report['criterionOutcomes']['drift-convention-ratio-error-max'], 'inconclusive')
+        self.assertEqual(report['status'], 'inconclusive')
+        self.assertEqual(report['unavailableMetrics']['drift-convention-ratio-error-max'],
+                         {'source': 'execution', 'reason': 'test: no pathwise ratio'})
+        self.assertEqual(report['unavailableMetrics']['market-calibration-error']['source'], 'protocol')
+        self.assertTrue(all(set(m) == {'id', 'value', 'unit', 'denominator', 'interval'} for m in report['metrics']))
+        with self.assertRaises(ValueError):
+            gfm.unavailable('x', 'ratio', ' ')
+
+    def test_each_experiment_has_exactly_one_measurement_implementation(self):
+        sources = {}
+        for experiment in EXPERIMENTS:
+            module = 'gfm_measures.' + experiment.lower().replace('-', '_')
+            builtin = experiment in gfm.MEASURES
+            external = gfm.importlib.util.find_spec(module) is not None
+            self.assertTrue(builtin != external, experiment)
+            sources[experiment] = gfm.measure_for(experiment)
+        self.assertEqual(len(sources), 41)
+        with patch.dict(gfm.MEASURES, {'GF-M85': gfm.MEASURES['GF-M19']}):
+            with self.assertRaisesRegex(RuntimeError, 'measured both'):
+                gfm.measure_for('GF-M85')
+
     def test_cli_writes_one_report_per_experiment(self):
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual(gfm.main([folder, 'GF-M19', 'GF-M21']), 0)
             self.assertEqual(sorted(p.name for p in Path(folder).iterdir()), ['GF-M19.json', 'GF-M21.json'])
             self.assertEqual(json.loads((Path(folder) / 'GF-M21.json').read_text())['status'], 'passed')
+
+
+    def test_measurement_identity_binds_local_imports(self):
+        # gfm_s03_common.py decides what counts as computed for every Session 03 measure; it is part of the identity.
+        identity = gfm.measurement_identity('GF-M38')
+        self.assertEqual(identity['module'], 'gfm_s03_venture.py')
+        self.assertEqual([d['module'] for d in identity['dependencies']], ['gfm_s03_common.py'])
+        common = gfm.HERE / 'gfm_s03_common.py'
+        self.assertEqual(identity['dependencies'][0]['sha256'], gfm.sha256(common.read_bytes()))
+        # A gfm_measures module imports the runner and, through it, the Session 03 modules.
+        modules = [d['module'] for d in gfm.measurement_identity('GF-M85')['dependencies']]
+        self.assertIn('gfm_experiments.py', modules)
+        self.assertEqual(modules, sorted(modules))
+
+    def test_local_imports_cover_packages_relative_imports_and_submodules(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'pkg').mkdir()
+            files = {'pkg/__init__.py': 'SHARED = 1\n', 'pkg/measure.py': 'from .helper import f\nfrom pkg import sub\nimport top\n',
+                     'pkg/helper.py': 'from . import deep\n', 'pkg/deep.py': '', 'pkg/sub.py': '', 'top.py': 'import json\n', 'unused.py': ''}
+            for name, text in files.items():
+                (root / name).write_text(text)
+            with patch.object(gfm, 'HERE', root.resolve()):
+                found = sorted(p.relative_to(root.resolve()).as_posix() for p in gfm.local_imports((root / 'pkg/measure.py').resolve()))
+        # The package __init__ runs implicitly; relative, nested-relative and `from pkg import submodule` imports are followed.
+        self.assertEqual(found, ['pkg/__init__.py', 'pkg/deep.py', 'pkg/helper.py', 'pkg/sub.py', 'top.py'])
 
 
 if __name__ == '__main__':

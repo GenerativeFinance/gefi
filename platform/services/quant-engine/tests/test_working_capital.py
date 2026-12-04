@@ -154,6 +154,9 @@ class WorkingCapitalTests(unittest.TestCase):
     def test_versioned_reference_study_replays(self):
         self.assertEqual(len(replay('working-capital-2026-12-04')), 6)
 
+    def test_versioned_forecast_reference_study_replays(self):
+        self.assertEqual(len(replay('working-capital-forecast-2026-12-04')), 6)
+
 
 
 if __name__ == "__main__":

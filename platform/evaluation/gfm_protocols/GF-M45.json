@@ -1,0 +1,140 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M45",
+  "issue": 157,
+  "modelDefinitionId": "model-re-development-modeler",
+  "engine": "gefi_quant.re_development",
+  "population": {
+    "study": "re-development-2026-12-04",
+    "inputSha256": "e9d5e234671a421125c63fb0ea5d05c808d0d1ca566817b52b8f8789cb1f315a",
+    "caseIds": [
+      "reference-three-home-scheme",
+      "phase-b-cost-overrun",
+      "slow-absorption-unsold-home",
+      "partial-collection",
+      "doubled-loan-rate",
+      "sale-before-completion",
+      "over-collection"
+    ],
+    "perturbationGrid": {
+      "saleDelayMonths": 1,
+      "phaseACompletionDate": "2026-03-01",
+      "appliesTo": "reference-three-home-scheme only: (a) sale delay, 1 execution: contract a1 and receipt r1 are removed from month index 1 (2026-02-01) and inserted at the front of month index 2's (2026-03-01) contracts and receipts lists, completions unchanged; (b) construction delay with unchanged sales, 1 execution: phase a completionDate moved from 2026-02-01 to 2026-03-01, every other field unchanged (a1 is then contracted before availability); (c) construction delay with sales following availability, 1 execution: phase a completionDate 2026-03-01 together with the a1/r1 move of (a); costs, equity and debt actions are never shifted"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of re-development-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 25,
+      "description": "Every hand-derived check of the frozen re-development reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "unit-conservation-violation-count",
+      "metricId": "unit-conservation-violation-count",
+      "unit": "phase months",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "(month, phase) rows of months[m].units over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) where any of: contractedUnits != cumulative input contract units of that phase through month m; unsoldUnits != phase units - contractedUnits; contractedUnits > phase units or unsoldUnits < 0; completedUnits != phase units when the phase completionDate <= month m endExclusive and 0 otherwise; plus one per executed path whose unsoldUnits != sum over phases of (units - total contracted units); integers, never the engine's unitResidual. Covers the unsold-inventory case at the forecast end"
+    },
+    {
+      "id": "cost-budget-residual-max",
+      "metricId": "cost-budget-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) of, per month, |cashCostMinor - (landCostMinor + otherCashCostsMinor + sum of phaseCosts amountMinor)| from the input month, and, per phase, |spentMinor - sum over months of that phase's amountMinor|, |budgetMinor - input constructionBudgetMinor| and |varianceMinor - (recomputed spent - input budget)| (overruns stay measured variance, never capped); integers"
+    },
+    {
+      "id": "sale-before-availability-count",
+      "metricId": "sale-before-availability-count",
+      "unit": "contracts",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Input contracts, over every execution of the population including rejected ones, that are dated (month startDate) before their phase completionDate or that take the phase's cumulative contracted units above its units, counted unless the execution was rejected with errorCode SALE_BEFORE_AVAILABILITY_OR_OVERSELL; covers sale-before-completion and the construction-delay-with-unchanged-sales grid point, and every accepted execution must contain no such contract"
+    },
+    {
+      "id": "collection-reconciliation-residual-max",
+      "metricId": "collection-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) of, per month m, |collectedCashMinor - sum of input receipts of month m|, |contractedValueToDateMinor - sum of units x priceMinorPerUnit of input contracts through month m| and |receivableMinor - (contracted value through m - receipts through m)|, and per path |uncollectedContractMinor - (total contracted value - total receipts)|; integers, never the engine's collectionResidualMinor"
+    },
+    {
+      "id": "development-cash-residual-max",
+      "metricId": "development-cash-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) over observed debtSchedule.periods k of |operatingCashFlowMinor_k - (receipts_k - cash cost_k + equityContributionMinor_k)| (recomputed from the input month), |O_k + operating_k + sum drawMinor - sum (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - closingCashMinor_k| (O_0 = input openingCashMinor, O_k = closingCashMinor_{k-1}; no distributions while holding), the facility principal roll-forward |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor| chained across periods, |equityContributedToDateMinor_m - cumulative input equity|, |debtTailMinor - sum over facilities of the last observed period of (closingPrincipalMinor + unpaidInterestMinor + unpaidFeesMinor)|, |peakEquityNeedAtScheduledServiceMinor - max(0, max_k(cumulative equity_k - closingCashMinor_k + U_k + reserveCashMinor))| with U_k = sum over facilities of due - paid for fees, interest and mandatory principal; and, when developerProfitMinor is non-null, |developerProfitMinor - (total receipts - total cash cost - sum of interestPaidMinor + feesPaidMinor)|, |finalDistributionMinor - max(0, last closingCashMinor - reserveCashMinor)| and |developerMoic x total equity - finalDistributionMinor|; exact rationals"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "peak-equity-need-reference",
+      "unit": "USD minor units",
+      "method": "peakEquityNeedAtScheduledServiceMinor of reference-three-home-scheme"
+    },
+    {
+      "metricId": "developer-profit-reference",
+      "unit": "USD minor units",
+      "method": "developerProfitMinor of reference-three-home-scheme"
+    },
+    {
+      "metricId": "developer-irr-reference",
+      "unit": "annual rate",
+      "method": "developerIrr.annualRate of reference-three-home-scheme (display float from the dated IRR helper; descriptive only)"
+    },
+    {
+      "metricId": "terminal-debt-exposure-max",
+      "unit": "USD minor units",
+      "method": "largest debtTailMinor (principal plus unpaid interest and fees after the last observed month) over every executed path including grid points"
+    },
+    {
+      "metricId": "sale-timing-equity-sensitivity",
+      "unit": "USD minor units",
+      "method": "peakEquityNeedAtScheduledServiceMinor of the sale-delay grid point minus that of reference-three-home-scheme"
+    },
+    {
+      "metricId": "construction-delay-equity-sensitivity",
+      "unit": "USD minor units",
+      "method": "peakEquityNeedAtScheduledServiceMinor of the construction-delay-with-sales-following-availability grid point minus that of reference-three-home-scheme"
+    }
+  ]
+}

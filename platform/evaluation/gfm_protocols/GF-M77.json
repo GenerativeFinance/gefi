@@ -1,0 +1,155 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic fact-projection models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M77",
+  "issue": 189,
+  "modelDefinitionId": "model-ic-credit-memo-generator",
+  "engine": "gefi_quant.credit_memo_facts",
+  "population": {
+    "study": "credit-memo-facts-2026-12-04",
+    "inputSha256": "aa01b2d9ddecd350617fbd165d2c2a3dbb9ebbaa7d1a50c6db04e0fcad1efbf1",
+    "caseIds": [
+      "reference-reconciled-covenants",
+      "identity-failure",
+      "nonterminating-cover-ratio",
+      "leverage-breach",
+      "contradictory-ebitda",
+      "restated-basis-rejected",
+      "nondecimal-threshold-rejected",
+      "proof-required-blocked"
+    ],
+    "perturbationGrid": {
+      "offPeriodDocument": {
+        "case": "contradictory-ebitda",
+        "document": "mgmt-accounts",
+        "period": {
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        }
+      },
+      "forecastBasisDocument": {
+        "case": "contradictory-ebitda",
+        "document": "mgmt-accounts",
+        "basis": "forecast"
+      },
+      "missingSourceLine": {
+        "case": "reference-reconciled-covenants",
+        "document": "audited-fs",
+        "removedMetric": [
+          "interest",
+          "opex"
+        ]
+      },
+      "appliesTo": "four executions derived from named cases: contradictory-ebitda with the mgmt-accounts document period replaced by 2025-01-01/2025-12-31 (inconsistent financial period); contradictory-ebitda with the mgmt-accounts basis replaced by forecast; reference-reconciled-covenants with the audited-fs interest line removed, and separately with its opex line removed (missing sources)"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of credit-memo-facts-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 25,
+      "description": "Every hand-derived check of the frozen credit-memo-facts reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "citation-resolution-violation-count",
+      "metricId": "citation-resolution-violation-count",
+      "unit": "facts",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), groundingPayload facts that do not resolve to a supplied input element: a currency_amount line fact must have id <documentId>-<metric> for a supplied document whose period equals reportingPeriod, carry that line metric, the document basis (never relabelled) and value equal to amountMinor / 10^minorDigits as an exact decimal string; excluded-<documentId> must name a supplied document whose period differs from reportingPeriod; identity-<id>, covenant-<id> and covenant-<id>-headroom must name a supplied identity or covenant with its basis; reconciliation-residual is the only other id. Also counts in-period supplied lines with no line fact"
+    },
+    {
+      "id": "identity-recomputation-residual-max",
+      "metricId": "identity-recomputation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every computed execution (reference cases and grid points) of |identities[i].residualMinor - (total - sum(sign * component))| for identities with status reconciled or failed, with every term taken from the supplied in-period lines of the identity basis as integers, and |reconciliation-residual fact value * 10^minorDigits - sum of |recomputed residual|| when that fact value is non-null; exact integers, never reading the engine residual fields as truth"
+    },
+    {
+      "id": "covenant-recomputation-residual-max",
+      "metricId": "covenant-recomputation-residual-max",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every computed execution (reference cases and grid points) of |covenants[i].ratio - numerator/denominator| and |covenants[i].headroom - (threshold - ratio for max, ratio - threshold for min)| for covenants with status passed or breached, numerator and denominator taken from the supplied in-period lines of the covenant basis and threshold parsed as an exact decimal; exact rationals"
+    },
+    {
+      "id": "unsupported-fact-emission-count",
+      "metricId": "unsupported-fact-emission-count",
+      "unit": "facts",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution (reference cases and grid points): facts with a non-null value whose required input is unresolved when recomputed from the inputs (an identity or covenant term with no in-period line of that basis, or with distinct values across in-period documents of that basis; the reconciliation residual when any identity is unresolved; a covenant with non-positive denominator), plus line facts emitted for a document outside reportingPeriod, plus every fact of an execution with requestedAssurance proof_required (which must return computationStatus blocked with code UNSUPPORTED_CAPABILITY; a computed result there counts as one fact even if empty)"
+    },
+    {
+      "id": "omitted-critical-risk-count",
+      "metricId": "omitted-critical-risk-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), recomputed risks without a critical fact carrying the required qualifiers: a covenant breach (ratio above a max or below a min threshold) needs covenant-<id> critical with adverse and covenant_breached; an identity with non-zero recomputed residual needs identity-<id> critical with reconciliation_failed; each (basis, metric) with distinct in-period values needs every source line fact critical with contradictory_source_values and one contradictions entry listing every source value; each off-period document needs excluded-<id> critical with period_mismatch; each unresolved identity or covenant needs a critical null-valued fact with missing_information"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "critical-fact-count",
+      "unit": "facts",
+      "method": "facts with severity critical over every computed execution (reference cases and grid points)"
+    },
+    {
+      "metricId": "breached-covenant-count",
+      "unit": "covenants",
+      "method": "covenants with status breached over every computed execution (reference cases and grid points)"
+    },
+    {
+      "metricId": "unresolved-calculation-count",
+      "unit": "items",
+      "method": "identities with status unavailable plus covenants with status undetermined over every computed execution (reference cases and grid points)"
+    },
+    {
+      "metricId": "excluded-document-count",
+      "unit": "documents",
+      "method": "documents with status excluded_period_mismatch over every computed execution (reference cases and grid points)"
+    },
+    {
+      "metricId": "covenant-headroom-min",
+      "unit": "ratio",
+      "method": "smallest exact covenant headroom over covenants with status passed or breached in every computed execution (reference cases and grid points)"
+    }
+  ]
+}

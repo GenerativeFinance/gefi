@@ -133,5 +133,8 @@ class DatedAccretionTests(unittest.TestCase):
     def test_versioned_reference_study_replays(self):
         self.assertEqual(len(replay('accretion-dated-2026-12-04')), 6)
 
+    def test_versioned_sensitivity_reference_study_replays(self):
+        self.assertEqual(len(replay('accretion-dated-sensitivity-2026-12-04')), 6)
+
 
 if __name__=="__main__": unittest.main()
