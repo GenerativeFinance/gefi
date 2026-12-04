@@ -1,0 +1,2566 @@
+{
+  "profile": "fx-triangular-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "fcac7d882d42ade844ebbad38d7405b761e821a8",
+  "sourceTreeSha256": "4fbbd61325b78fa642aaec05cdfd271b80931e0527d0ffcb42769ef7495bd111",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "5fabb29cf2ad6b9cde1509ca7f6704bc924b702f7546f46b89226b518d26b9f8",
+  "moduleSha256": "26385de604564d02c7e6cec439b8e0f303212dee39d46ebaa1a35599a2883abf",
+  "command": [
+    "/usr/local/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_m62_fx_triangular.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 6,
+  "logSha256": "37530a949744f26f7f8cb6e81b0b6593549da67903e09c19053c64a06a579607",
+  "cases": [
+    {
+      "id": "consistent-round-trip",
+      "input": {
+        "startCurrency": "USD",
+        "startAmount": "1000",
+        "asOfTimestampMs": 1100,
+        "latencyMs": 0,
+        "maxQuoteAgeMs": 500,
+        "minNetBps": "0",
+        "quotes": [
+          {
+            "id": "eurusd",
+            "base": "EUR",
+            "quote": "USD",
+            "bid": "1.2",
+            "ask": "1.2",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurusd"
+          },
+          {
+            "id": "gbpusd",
+            "base": "GBP",
+            "quote": "USD",
+            "bid": "1.6",
+            "ask": "1.6",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-gbpusd"
+          },
+          {
+            "id": "eurgbp",
+            "base": "EUR",
+            "quote": "GBP",
+            "bid": "0.75",
+            "ask": "0.75",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurgbp"
+          }
+        ],
+        "latencyScenariosMs": [],
+        "partialFillScenarios": [],
+        "requestedAssurance": "none"
+      },
+      "reference": "USD->EUR at 1/1.2, EUR->GBP at 0.75, GBP->USD at 1.6: (1/1.2)*0.75*1.6 = 1; reverse 1.2/(1.6*0.75) = 1.",
+      "checks": [
+        {
+          "path": "cycles.0.path",
+          "expected": [
+            "USD",
+            "EUR",
+            "GBP",
+            "USD"
+          ]
+        },
+        {
+          "path": "cycles.0.grossFactorAfterFees.exact",
+          "expected": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.0.netBps.exact",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.1.grossFactorAfterFees.exact",
+          "expected": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "opportunityCount",
+          "expected": 0
+        }
+      ],
+      "observed": {
+        "model": "GF-M62",
+        "modelVersion": "fx-triangular-cycle-1.0.0",
+        "configurationSha256": "00202eb8b1f4e9d6c1f28b9887d82e74acf4eae9a268d011fd5d1d3691bb34c5",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "artifactType": "fx_triangular_cycle_scan",
+        "artifactVersion": 1,
+        "executionStatus": "simulated_only",
+        "startCurrency": "USD",
+        "amountUnit": "units_of_currency_named_in_path_unrounded",
+        "netBpsUnit": "basis_points_of_executed_start_notional",
+        "computationStatus": "computed_provisional",
+        "cycles": [
+          {
+            "path": [
+              "USD",
+              "EUR",
+              "GBP",
+              "USD"
+            ],
+            "status": "no_opportunity",
+            "legs": [
+              {
+                "from": "USD",
+                "to": "EUR",
+                "quoteId": "eurusd",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "1000",
+                    "denominator": "1"
+                  },
+                  "value": 1000.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "2500",
+                    "denominator": "3"
+                  },
+                  "value": 833.3333333333334
+                }
+              },
+              {
+                "from": "EUR",
+                "to": "GBP",
+                "quoteId": "eurgbp",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "2500",
+                    "denominator": "3"
+                  },
+                  "value": 833.3333333333334
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "625",
+                    "denominator": "1"
+                  },
+                  "value": 625.0
+                }
+              },
+              {
+                "from": "GBP",
+                "to": "USD",
+                "quoteId": "gbpusd",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "625",
+                    "denominator": "1"
+                  },
+                  "value": 625.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "1000",
+                    "denominator": "1"
+                  },
+                  "value": 1000.0
+                }
+              }
+            ],
+            "quoteAgesMs": [
+              100,
+              100,
+              100
+            ],
+            "staleQuoteIds": [],
+            "grossFactorAfterFees": {
+              "exact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "value": 1.0
+            },
+            "netBps": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "limitingStartNotional": {
+              "exact": {
+                "numerator": "12000",
+                "denominator": "1"
+              },
+              "value": 12000.0
+            },
+            "executedStartNotional": {
+              "exact": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "value": 1000.0
+            },
+            "finalAmount": {
+              "exact": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "value": 1000.0
+            },
+            "netPnLStartCurrency": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "maxQuoteAgeMs": 100,
+            "latencySensitivity": [],
+            "partialFills": []
+          },
+          {
+            "path": [
+              "USD",
+              "GBP",
+              "EUR",
+              "USD"
+            ],
+            "status": "no_opportunity",
+            "legs": [
+              {
+                "from": "USD",
+                "to": "GBP",
+                "quoteId": "gbpusd",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "1000",
+                    "denominator": "1"
+                  },
+                  "value": 1000.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "625",
+                    "denominator": "1"
+                  },
+                  "value": 625.0
+                }
+              },
+              {
+                "from": "GBP",
+                "to": "EUR",
+                "quoteId": "eurgbp",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "625",
+                    "denominator": "1"
+                  },
+                  "value": 625.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "2500",
+                    "denominator": "3"
+                  },
+                  "value": 833.3333333333334
+                }
+              },
+              {
+                "from": "EUR",
+                "to": "USD",
+                "quoteId": "eurusd",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "2500",
+                    "denominator": "3"
+                  },
+                  "value": 833.3333333333334
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "1000",
+                    "denominator": "1"
+                  },
+                  "value": 1000.0
+                }
+              }
+            ],
+            "quoteAgesMs": [
+              100,
+              100,
+              100
+            ],
+            "staleQuoteIds": [],
+            "grossFactorAfterFees": {
+              "exact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "value": 1.0
+            },
+            "netBps": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "limitingStartNotional": {
+              "exact": {
+                "numerator": "12000",
+                "denominator": "1"
+              },
+              "value": 12000.0
+            },
+            "executedStartNotional": {
+              "exact": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "value": 1000.0
+            },
+            "finalAmount": {
+              "exact": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "value": 1000.0
+            },
+            "netPnLStartCurrency": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "maxQuoteAgeMs": 100,
+            "latencySensitivity": [],
+            "partialFills": []
+          }
+        ],
+        "opportunityCount": 0,
+        "staleRejectionCount": 0,
+        "permittedUse": "research_simulation_only",
+        "limitations": [
+          "simulated conversion only; no routing, order placement or execution",
+          "quote sizes are displayed top-of-book quantities; queue position and market impact are not modelled",
+          "staleness uses caller-declared timestamps and latency; clock synchronisation across venues is not verified",
+          "a positive cycle at quoted prices is not evidence that all legs were simultaneously executable"
+        ],
+        "input": {
+          "startCurrency": "USD",
+          "startAmount": "1000",
+          "asOfTimestampMs": 1100,
+          "latencyMs": 0,
+          "maxQuoteAgeMs": 500,
+          "minNetBps": "0",
+          "quotes": [
+            {
+              "id": "eurusd",
+              "base": "EUR",
+              "quote": "USD",
+              "bid": "1.2",
+              "ask": "1.2",
+              "bidSize": "10000",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "0",
+              "sourceId": "synthetic-eurusd"
+            },
+            {
+              "id": "gbpusd",
+              "base": "GBP",
+              "quote": "USD",
+              "bid": "1.6",
+              "ask": "1.6",
+              "bidSize": "10000",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "0",
+              "sourceId": "synthetic-gbpusd"
+            },
+            {
+              "id": "eurgbp",
+              "base": "EUR",
+              "quote": "GBP",
+              "bid": "0.75",
+              "ask": "0.75",
+              "bidSize": "10000",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "0",
+              "sourceId": "synthetic-eurgbp"
+            }
+          ],
+          "latencyScenariosMs": [],
+          "partialFillScenarios": [],
+          "requestedAssurance": "none"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "opportunity-and-size-limit",
+      "input": {
+        "startCurrency": "USD",
+        "startAmount": "1000",
+        "asOfTimestampMs": 1100,
+        "latencyMs": 0,
+        "maxQuoteAgeMs": 500,
+        "minNetBps": "0",
+        "quotes": [
+          {
+            "id": "eurusd",
+            "base": "EUR",
+            "quote": "USD",
+            "bid": "1.2",
+            "ask": "1.2",
+            "bidSize": "10000",
+            "askSize": "1000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurusd"
+          },
+          {
+            "id": "gbpusd",
+            "base": "GBP",
+            "quote": "USD",
+            "bid": "1.6",
+            "ask": "1.6",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-gbpusd"
+          },
+          {
+            "id": "eurgbp",
+            "base": "EUR",
+            "quote": "GBP",
+            "bid": "0.76",
+            "ask": "0.76",
+            "bidSize": "500",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurgbp"
+          }
+        ],
+        "latencyScenariosMs": [],
+        "partialFillScenarios": [],
+        "requestedAssurance": "none"
+      },
+      "reference": "0.76*1.6/1.2 = 76/75, net 10000/75 = 400/3 bps. EUR ask size 1000 => 1200 USD; EURGBP bid size 500 EUR => 600 USD; limit 600; final 600*76/75 = 608.",
+      "checks": [
+        {
+          "path": "cycles.0.netBps.exact",
+          "expected": {
+            "numerator": "400",
+            "denominator": "3"
+          }
+        },
+        {
+          "path": "cycles.0.limitingStartNotional.exact",
+          "expected": {
+            "numerator": "600",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.0.finalAmount.exact",
+          "expected": {
+            "numerator": "608",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.0.netPnLStartCurrency.exact",
+          "expected": {
+            "numerator": "8",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.0.status",
+          "expected": "opportunity"
+        },
+        {
+          "path": "cycles.1.status",
+          "expected": "no_opportunity"
+        },
+        {
+          "path": "opportunityCount",
+          "expected": 1
+        }
+      ],
+      "observed": {
+        "model": "GF-M62",
+        "modelVersion": "fx-triangular-cycle-1.0.0",
+        "configurationSha256": "6e63cdaa53171f84c022f5a5732a157e51c721d01ae7291c29dae6163bd991fe",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "artifactType": "fx_triangular_cycle_scan",
+        "artifactVersion": 1,
+        "executionStatus": "simulated_only",
+        "startCurrency": "USD",
+        "amountUnit": "units_of_currency_named_in_path_unrounded",
+        "netBpsUnit": "basis_points_of_executed_start_notional",
+        "computationStatus": "computed_provisional",
+        "cycles": [
+          {
+            "path": [
+              "USD",
+              "EUR",
+              "GBP",
+              "USD"
+            ],
+            "status": "opportunity",
+            "legs": [
+              {
+                "from": "USD",
+                "to": "EUR",
+                "quoteId": "eurusd",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "600",
+                    "denominator": "1"
+                  },
+                  "value": 600.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "500",
+                    "denominator": "1"
+                  },
+                  "value": 500.0
+                }
+              },
+              {
+                "from": "EUR",
+                "to": "GBP",
+                "quoteId": "eurgbp",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "500",
+                    "denominator": "1"
+                  },
+                  "value": 500.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "380",
+                    "denominator": "1"
+                  },
+                  "value": 380.0
+                }
+              },
+              {
+                "from": "GBP",
+                "to": "USD",
+                "quoteId": "gbpusd",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "380",
+                    "denominator": "1"
+                  },
+                  "value": 380.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "608",
+                    "denominator": "1"
+                  },
+                  "value": 608.0
+                }
+              }
+            ],
+            "quoteAgesMs": [
+              100,
+              100,
+              100
+            ],
+            "staleQuoteIds": [],
+            "grossFactorAfterFees": {
+              "exact": {
+                "numerator": "76",
+                "denominator": "75"
+              },
+              "value": 1.0133333333333334
+            },
+            "netBps": {
+              "exact": {
+                "numerator": "400",
+                "denominator": "3"
+              },
+              "value": 133.33333333333334
+            },
+            "limitingStartNotional": {
+              "exact": {
+                "numerator": "600",
+                "denominator": "1"
+              },
+              "value": 600.0
+            },
+            "executedStartNotional": {
+              "exact": {
+                "numerator": "600",
+                "denominator": "1"
+              },
+              "value": 600.0
+            },
+            "finalAmount": {
+              "exact": {
+                "numerator": "608",
+                "denominator": "1"
+              },
+              "value": 608.0
+            },
+            "netPnLStartCurrency": {
+              "exact": {
+                "numerator": "8",
+                "denominator": "1"
+              },
+              "value": 8.0
+            },
+            "maxQuoteAgeMs": 100,
+            "latencySensitivity": [],
+            "partialFills": []
+          },
+          {
+            "path": [
+              "USD",
+              "GBP",
+              "EUR",
+              "USD"
+            ],
+            "status": "no_opportunity",
+            "legs": [
+              {
+                "from": "USD",
+                "to": "GBP",
+                "quoteId": "gbpusd",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "1000",
+                    "denominator": "1"
+                  },
+                  "value": 1000.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "625",
+                    "denominator": "1"
+                  },
+                  "value": 625.0
+                }
+              },
+              {
+                "from": "GBP",
+                "to": "EUR",
+                "quoteId": "eurgbp",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "625",
+                    "denominator": "1"
+                  },
+                  "value": 625.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "15625",
+                    "denominator": "19"
+                  },
+                  "value": 822.3684210526316
+                }
+              },
+              {
+                "from": "EUR",
+                "to": "USD",
+                "quoteId": "eurusd",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "15625",
+                    "denominator": "19"
+                  },
+                  "value": 822.3684210526316
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "18750",
+                    "denominator": "19"
+                  },
+                  "value": 986.8421052631579
+                }
+              }
+            ],
+            "quoteAgesMs": [
+              100,
+              100,
+              100
+            ],
+            "staleQuoteIds": [],
+            "grossFactorAfterFees": {
+              "exact": {
+                "numerator": "75",
+                "denominator": "76"
+              },
+              "value": 0.9868421052631579
+            },
+            "netBps": {
+              "exact": {
+                "numerator": "-2500",
+                "denominator": "19"
+              },
+              "value": -131.57894736842104
+            },
+            "limitingStartNotional": {
+              "exact": {
+                "numerator": "12160",
+                "denominator": "1"
+              },
+              "value": 12160.0
+            },
+            "executedStartNotional": {
+              "exact": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "value": 1000.0
+            },
+            "finalAmount": {
+              "exact": {
+                "numerator": "18750",
+                "denominator": "19"
+              },
+              "value": 986.8421052631579
+            },
+            "netPnLStartCurrency": {
+              "exact": {
+                "numerator": "-250",
+                "denominator": "19"
+              },
+              "value": -13.157894736842104
+            },
+            "maxQuoteAgeMs": 100,
+            "latencySensitivity": [],
+            "partialFills": []
+          }
+        ],
+        "opportunityCount": 1,
+        "staleRejectionCount": 0,
+        "permittedUse": "research_simulation_only",
+        "limitations": [
+          "simulated conversion only; no routing, order placement or execution",
+          "quote sizes are displayed top-of-book quantities; queue position and market impact are not modelled",
+          "staleness uses caller-declared timestamps and latency; clock synchronisation across venues is not verified",
+          "a positive cycle at quoted prices is not evidence that all legs were simultaneously executable"
+        ],
+        "input": {
+          "startCurrency": "USD",
+          "startAmount": "1000",
+          "asOfTimestampMs": 1100,
+          "latencyMs": 0,
+          "maxQuoteAgeMs": 500,
+          "minNetBps": "0",
+          "quotes": [
+            {
+              "id": "eurusd",
+              "base": "EUR",
+              "quote": "USD",
+              "bid": "1.2",
+              "ask": "1.2",
+              "bidSize": "10000",
+              "askSize": "1000",
+              "timestampMs": 1000,
+              "feeBps": "0",
+              "sourceId": "synthetic-eurusd"
+            },
+            {
+              "id": "gbpusd",
+              "base": "GBP",
+              "quote": "USD",
+              "bid": "1.6",
+              "ask": "1.6",
+              "bidSize": "10000",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "0",
+              "sourceId": "synthetic-gbpusd"
+            },
+            {
+              "id": "eurgbp",
+              "base": "EUR",
+              "quote": "GBP",
+              "bid": "0.76",
+              "ask": "0.76",
+              "bidSize": "500",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "0",
+              "sourceId": "synthetic-eurgbp"
+            }
+          ],
+          "latencyScenariosMs": [],
+          "partialFillScenarios": [],
+          "requestedAssurance": "none"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "mid-inconsistency-not-executable",
+      "input": {
+        "startCurrency": "USD",
+        "startAmount": "1000",
+        "asOfTimestampMs": 1100,
+        "latencyMs": 0,
+        "maxQuoteAgeMs": 500,
+        "minNetBps": "0",
+        "quotes": [
+          {
+            "id": "eurusd",
+            "base": "EUR",
+            "quote": "USD",
+            "bid": "1.2",
+            "ask": "1.2",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurusd"
+          },
+          {
+            "id": "gbpusd",
+            "base": "GBP",
+            "quote": "USD",
+            "bid": "1.6",
+            "ask": "1.6",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-gbpusd"
+          },
+          {
+            "id": "eurgbp",
+            "base": "EUR",
+            "quote": "GBP",
+            "bid": "0.75",
+            "ask": "0.76",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurgbp"
+          }
+        ],
+        "latencyScenariosMs": [],
+        "partialFillScenarios": [],
+        "requestedAssurance": "none"
+      },
+      "reference": "Mid 0.755 looks profitable but bid side gives exactly 1 and ask side 1.2/(1.6*0.76) = 75/76.",
+      "checks": [
+        {
+          "path": "cycles.0.netBps.exact",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.1.grossFactorAfterFees.exact",
+          "expected": {
+            "numerator": "75",
+            "denominator": "76"
+          }
+        },
+        {
+          "path": "opportunityCount",
+          "expected": 0
+        }
+      ],
+      "observed": {
+        "model": "GF-M62",
+        "modelVersion": "fx-triangular-cycle-1.0.0",
+        "configurationSha256": "341a797a132f6a22572370e6c54b5f4302c47eefcb0c71e35ed18c90a9f79d7b",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "artifactType": "fx_triangular_cycle_scan",
+        "artifactVersion": 1,
+        "executionStatus": "simulated_only",
+        "startCurrency": "USD",
+        "amountUnit": "units_of_currency_named_in_path_unrounded",
+        "netBpsUnit": "basis_points_of_executed_start_notional",
+        "computationStatus": "computed_provisional",
+        "cycles": [
+          {
+            "path": [
+              "USD",
+              "EUR",
+              "GBP",
+              "USD"
+            ],
+            "status": "no_opportunity",
+            "legs": [
+              {
+                "from": "USD",
+                "to": "EUR",
+                "quoteId": "eurusd",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "1000",
+                    "denominator": "1"
+                  },
+                  "value": 1000.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "2500",
+                    "denominator": "3"
+                  },
+                  "value": 833.3333333333334
+                }
+              },
+              {
+                "from": "EUR",
+                "to": "GBP",
+                "quoteId": "eurgbp",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "2500",
+                    "denominator": "3"
+                  },
+                  "value": 833.3333333333334
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "625",
+                    "denominator": "1"
+                  },
+                  "value": 625.0
+                }
+              },
+              {
+                "from": "GBP",
+                "to": "USD",
+                "quoteId": "gbpusd",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "625",
+                    "denominator": "1"
+                  },
+                  "value": 625.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "1000",
+                    "denominator": "1"
+                  },
+                  "value": 1000.0
+                }
+              }
+            ],
+            "quoteAgesMs": [
+              100,
+              100,
+              100
+            ],
+            "staleQuoteIds": [],
+            "grossFactorAfterFees": {
+              "exact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "value": 1.0
+            },
+            "netBps": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "limitingStartNotional": {
+              "exact": {
+                "numerator": "12000",
+                "denominator": "1"
+              },
+              "value": 12000.0
+            },
+            "executedStartNotional": {
+              "exact": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "value": 1000.0
+            },
+            "finalAmount": {
+              "exact": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "value": 1000.0
+            },
+            "netPnLStartCurrency": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "maxQuoteAgeMs": 100,
+            "latencySensitivity": [],
+            "partialFills": []
+          },
+          {
+            "path": [
+              "USD",
+              "GBP",
+              "EUR",
+              "USD"
+            ],
+            "status": "no_opportunity",
+            "legs": [
+              {
+                "from": "USD",
+                "to": "GBP",
+                "quoteId": "gbpusd",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "1000",
+                    "denominator": "1"
+                  },
+                  "value": 1000.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "625",
+                    "denominator": "1"
+                  },
+                  "value": 625.0
+                }
+              },
+              {
+                "from": "GBP",
+                "to": "EUR",
+                "quoteId": "eurgbp",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "625",
+                    "denominator": "1"
+                  },
+                  "value": 625.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "15625",
+                    "denominator": "19"
+                  },
+                  "value": 822.3684210526316
+                }
+              },
+              {
+                "from": "EUR",
+                "to": "USD",
+                "quoteId": "eurusd",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "15625",
+                    "denominator": "19"
+                  },
+                  "value": 822.3684210526316
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "18750",
+                    "denominator": "19"
+                  },
+                  "value": 986.8421052631579
+                }
+              }
+            ],
+            "quoteAgesMs": [
+              100,
+              100,
+              100
+            ],
+            "staleQuoteIds": [],
+            "grossFactorAfterFees": {
+              "exact": {
+                "numerator": "75",
+                "denominator": "76"
+              },
+              "value": 0.9868421052631579
+            },
+            "netBps": {
+              "exact": {
+                "numerator": "-2500",
+                "denominator": "19"
+              },
+              "value": -131.57894736842104
+            },
+            "limitingStartNotional": {
+              "exact": {
+                "numerator": "12160",
+                "denominator": "1"
+              },
+              "value": 12160.0
+            },
+            "executedStartNotional": {
+              "exact": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "value": 1000.0
+            },
+            "finalAmount": {
+              "exact": {
+                "numerator": "18750",
+                "denominator": "19"
+              },
+              "value": 986.8421052631579
+            },
+            "netPnLStartCurrency": {
+              "exact": {
+                "numerator": "-250",
+                "denominator": "19"
+              },
+              "value": -13.157894736842104
+            },
+            "maxQuoteAgeMs": 100,
+            "latencySensitivity": [],
+            "partialFills": []
+          }
+        ],
+        "opportunityCount": 0,
+        "staleRejectionCount": 0,
+        "permittedUse": "research_simulation_only",
+        "limitations": [
+          "simulated conversion only; no routing, order placement or execution",
+          "quote sizes are displayed top-of-book quantities; queue position and market impact are not modelled",
+          "staleness uses caller-declared timestamps and latency; clock synchronisation across venues is not verified",
+          "a positive cycle at quoted prices is not evidence that all legs were simultaneously executable"
+        ],
+        "input": {
+          "startCurrency": "USD",
+          "startAmount": "1000",
+          "asOfTimestampMs": 1100,
+          "latencyMs": 0,
+          "maxQuoteAgeMs": 500,
+          "minNetBps": "0",
+          "quotes": [
+            {
+              "id": "eurusd",
+              "base": "EUR",
+              "quote": "USD",
+              "bid": "1.2",
+              "ask": "1.2",
+              "bidSize": "10000",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "0",
+              "sourceId": "synthetic-eurusd"
+            },
+            {
+              "id": "gbpusd",
+              "base": "GBP",
+              "quote": "USD",
+              "bid": "1.6",
+              "ask": "1.6",
+              "bidSize": "10000",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "0",
+              "sourceId": "synthetic-gbpusd"
+            },
+            {
+              "id": "eurgbp",
+              "base": "EUR",
+              "quote": "GBP",
+              "bid": "0.75",
+              "ask": "0.76",
+              "bidSize": "10000",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "0",
+              "sourceId": "synthetic-eurgbp"
+            }
+          ],
+          "latencyScenariosMs": [],
+          "partialFillScenarios": [],
+          "requestedAssurance": "none"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "fees-remove-edge",
+      "input": {
+        "startCurrency": "USD",
+        "startAmount": "1000",
+        "asOfTimestampMs": 1100,
+        "latencyMs": 0,
+        "maxQuoteAgeMs": 500,
+        "minNetBps": "0",
+        "quotes": [
+          {
+            "id": "eurusd",
+            "base": "EUR",
+            "quote": "USD",
+            "bid": "1.2",
+            "ask": "1.2",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "50",
+            "sourceId": "synthetic-eurusd"
+          },
+          {
+            "id": "gbpusd",
+            "base": "GBP",
+            "quote": "USD",
+            "bid": "1.6",
+            "ask": "1.6",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "50",
+            "sourceId": "synthetic-gbpusd"
+          },
+          {
+            "id": "eurgbp",
+            "base": "EUR",
+            "quote": "GBP",
+            "bid": "0.76",
+            "ask": "0.76",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "50",
+            "sourceId": "synthetic-eurgbp"
+          }
+        ],
+        "latencyScenariosMs": [],
+        "partialFillScenarios": [],
+        "requestedAssurance": "none"
+      },
+      "reference": "76/75 * 0.995^3 = 149731381/150000000 < 1.",
+      "checks": [
+        {
+          "path": "cycles.0.grossFactorAfterFees.exact",
+          "expected": {
+            "numerator": "149731381",
+            "denominator": "150000000"
+          }
+        },
+        {
+          "path": "cycles.0.status",
+          "expected": "no_opportunity"
+        }
+      ],
+      "observed": {
+        "model": "GF-M62",
+        "modelVersion": "fx-triangular-cycle-1.0.0",
+        "configurationSha256": "37797c454e308c566b0569d64365746f6f2659e406fa3ba2c7b3c5bb73493dc3",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "artifactType": "fx_triangular_cycle_scan",
+        "artifactVersion": 1,
+        "executionStatus": "simulated_only",
+        "startCurrency": "USD",
+        "amountUnit": "units_of_currency_named_in_path_unrounded",
+        "netBpsUnit": "basis_points_of_executed_start_notional",
+        "computationStatus": "computed_provisional",
+        "cycles": [
+          {
+            "path": [
+              "USD",
+              "EUR",
+              "GBP",
+              "USD"
+            ],
+            "status": "no_opportunity",
+            "legs": [
+              {
+                "from": "USD",
+                "to": "EUR",
+                "quoteId": "eurusd",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "1000",
+                    "denominator": "1"
+                  },
+                  "value": 1000.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "4975",
+                    "denominator": "6"
+                  },
+                  "value": 829.1666666666666
+                }
+              },
+              {
+                "from": "EUR",
+                "to": "GBP",
+                "quoteId": "eurgbp",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "4975",
+                    "denominator": "6"
+                  },
+                  "value": 829.1666666666666
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "752419",
+                    "denominator": "1200"
+                  },
+                  "value": 627.0158333333334
+                }
+              },
+              {
+                "from": "GBP",
+                "to": "USD",
+                "quoteId": "gbpusd",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "752419",
+                    "denominator": "1200"
+                  },
+                  "value": 627.0158333333334
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "149731381",
+                    "denominator": "150000"
+                  },
+                  "value": 998.2092066666667
+                }
+              }
+            ],
+            "quoteAgesMs": [
+              100,
+              100,
+              100
+            ],
+            "staleQuoteIds": [],
+            "grossFactorAfterFees": {
+              "exact": {
+                "numerator": "149731381",
+                "denominator": "150000000"
+              },
+              "value": 0.9982092066666667
+            },
+            "netBps": {
+              "exact": {
+                "numerator": "-268619",
+                "denominator": "15000"
+              },
+              "value": -17.907933333333332
+            },
+            "limitingStartNotional": {
+              "exact": {
+                "numerator": "12000",
+                "denominator": "1"
+              },
+              "value": 12000.0
+            },
+            "executedStartNotional": {
+              "exact": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "value": 1000.0
+            },
+            "finalAmount": {
+              "exact": {
+                "numerator": "149731381",
+                "denominator": "150000"
+              },
+              "value": 998.2092066666667
+            },
+            "netPnLStartCurrency": {
+              "exact": {
+                "numerator": "-268619",
+                "denominator": "150000"
+              },
+              "value": -1.7907933333333332
+            },
+            "maxQuoteAgeMs": 100,
+            "latencySensitivity": [],
+            "partialFills": []
+          },
+          {
+            "path": [
+              "USD",
+              "GBP",
+              "EUR",
+              "USD"
+            ],
+            "status": "no_opportunity",
+            "legs": [
+              {
+                "from": "USD",
+                "to": "GBP",
+                "quoteId": "gbpusd",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "1000",
+                    "denominator": "1"
+                  },
+                  "value": 1000.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "4975",
+                    "denominator": "8"
+                  },
+                  "value": 621.875
+                }
+              },
+              {
+                "from": "GBP",
+                "to": "EUR",
+                "quoteId": "eurgbp",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "4975",
+                    "denominator": "8"
+                  },
+                  "value": 621.875
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "990025",
+                    "denominator": "1216"
+                  },
+                  "value": 814.1652960526316
+                }
+              },
+              {
+                "from": "EUR",
+                "to": "USD",
+                "quoteId": "eurusd",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "990025",
+                    "denominator": "1216"
+                  },
+                  "value": 814.1652960526316
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "23641797",
+                    "denominator": "24320"
+                  },
+                  "value": 972.1133634868421
+                }
+              }
+            ],
+            "quoteAgesMs": [
+              100,
+              100,
+              100
+            ],
+            "staleQuoteIds": [],
+            "grossFactorAfterFees": {
+              "exact": {
+                "numerator": "23641797",
+                "denominator": "24320000"
+              },
+              "value": 0.9721133634868421
+            },
+            "netBps": {
+              "exact": {
+                "numerator": "-678203",
+                "denominator": "2432"
+              },
+              "value": -278.86636513157896
+            },
+            "limitingStartNotional": {
+              "exact": {
+                "numerator": "2432000",
+                "denominator": "199"
+              },
+              "value": 12221.10552763819
+            },
+            "executedStartNotional": {
+              "exact": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "value": 1000.0
+            },
+            "finalAmount": {
+              "exact": {
+                "numerator": "23641797",
+                "denominator": "24320"
+              },
+              "value": 972.1133634868421
+            },
+            "netPnLStartCurrency": {
+              "exact": {
+                "numerator": "-678203",
+                "denominator": "24320"
+              },
+              "value": -27.886636513157896
+            },
+            "maxQuoteAgeMs": 100,
+            "latencySensitivity": [],
+            "partialFills": []
+          }
+        ],
+        "opportunityCount": 0,
+        "staleRejectionCount": 0,
+        "permittedUse": "research_simulation_only",
+        "limitations": [
+          "simulated conversion only; no routing, order placement or execution",
+          "quote sizes are displayed top-of-book quantities; queue position and market impact are not modelled",
+          "staleness uses caller-declared timestamps and latency; clock synchronisation across venues is not verified",
+          "a positive cycle at quoted prices is not evidence that all legs were simultaneously executable"
+        ],
+        "input": {
+          "startCurrency": "USD",
+          "startAmount": "1000",
+          "asOfTimestampMs": 1100,
+          "latencyMs": 0,
+          "maxQuoteAgeMs": 500,
+          "minNetBps": "0",
+          "quotes": [
+            {
+              "id": "eurusd",
+              "base": "EUR",
+              "quote": "USD",
+              "bid": "1.2",
+              "ask": "1.2",
+              "bidSize": "10000",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "50",
+              "sourceId": "synthetic-eurusd"
+            },
+            {
+              "id": "gbpusd",
+              "base": "GBP",
+              "quote": "USD",
+              "bid": "1.6",
+              "ask": "1.6",
+              "bidSize": "10000",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "50",
+              "sourceId": "synthetic-gbpusd"
+            },
+            {
+              "id": "eurgbp",
+              "base": "EUR",
+              "quote": "GBP",
+              "bid": "0.76",
+              "ask": "0.76",
+              "bidSize": "10000",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "50",
+              "sourceId": "synthetic-eurgbp"
+            }
+          ],
+          "latencyScenariosMs": [],
+          "partialFillScenarios": [],
+          "requestedAssurance": "none"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "stale-leg-rejected",
+      "input": {
+        "startCurrency": "USD",
+        "startAmount": "1000",
+        "asOfTimestampMs": 1100,
+        "latencyMs": 0,
+        "maxQuoteAgeMs": 500,
+        "minNetBps": "0",
+        "quotes": [
+          {
+            "id": "eurusd",
+            "base": "EUR",
+            "quote": "USD",
+            "bid": "1.2",
+            "ask": "1.2",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurusd"
+          },
+          {
+            "id": "gbpusd",
+            "base": "GBP",
+            "quote": "USD",
+            "bid": "1.6",
+            "ask": "1.6",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 500,
+            "feeBps": "0",
+            "sourceId": "synthetic-gbpusd"
+          },
+          {
+            "id": "eurgbp",
+            "base": "EUR",
+            "quote": "GBP",
+            "bid": "0.76",
+            "ask": "0.76",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurgbp"
+          }
+        ],
+        "latencyScenariosMs": [],
+        "partialFillScenarios": [],
+        "requestedAssurance": "none"
+      },
+      "reference": "GBPUSD age 600 ms > 500 ms limit rejects both cycles using it.",
+      "checks": [
+        {
+          "path": "cycles.0.status",
+          "expected": "rejected_stale_quote"
+        },
+        {
+          "path": "cycles.0.staleQuoteIds",
+          "expected": [
+            "gbpusd"
+          ]
+        },
+        {
+          "path": "staleRejectionCount",
+          "expected": 2
+        },
+        {
+          "path": "opportunityCount",
+          "expected": 0
+        }
+      ],
+      "observed": {
+        "model": "GF-M62",
+        "modelVersion": "fx-triangular-cycle-1.0.0",
+        "configurationSha256": "58822a2203d174792b9418f107b06137451a2c6286cf2441a97be32637c8ab9d",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "artifactType": "fx_triangular_cycle_scan",
+        "artifactVersion": 1,
+        "executionStatus": "simulated_only",
+        "startCurrency": "USD",
+        "amountUnit": "units_of_currency_named_in_path_unrounded",
+        "netBpsUnit": "basis_points_of_executed_start_notional",
+        "computationStatus": "computed_provisional",
+        "cycles": [
+          {
+            "path": [
+              "USD",
+              "EUR",
+              "GBP",
+              "USD"
+            ],
+            "status": "rejected_stale_quote",
+            "legs": [
+              {
+                "from": "USD",
+                "to": "EUR",
+                "quoteId": "eurusd",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "1000",
+                    "denominator": "1"
+                  },
+                  "value": 1000.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "2500",
+                    "denominator": "3"
+                  },
+                  "value": 833.3333333333334
+                }
+              },
+              {
+                "from": "EUR",
+                "to": "GBP",
+                "quoteId": "eurgbp",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "2500",
+                    "denominator": "3"
+                  },
+                  "value": 833.3333333333334
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "1900",
+                    "denominator": "3"
+                  },
+                  "value": 633.3333333333334
+                }
+              },
+              {
+                "from": "GBP",
+                "to": "USD",
+                "quoteId": "gbpusd",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "1900",
+                    "denominator": "3"
+                  },
+                  "value": 633.3333333333334
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "3040",
+                    "denominator": "3"
+                  },
+                  "value": 1013.3333333333334
+                }
+              }
+            ],
+            "quoteAgesMs": [
+              100,
+              100,
+              600
+            ],
+            "staleQuoteIds": [
+              "gbpusd"
+            ],
+            "grossFactorAfterFees": {
+              "exact": {
+                "numerator": "76",
+                "denominator": "75"
+              },
+              "value": 1.0133333333333334
+            },
+            "netBps": {
+              "exact": {
+                "numerator": "400",
+                "denominator": "3"
+              },
+              "value": 133.33333333333334
+            },
+            "limitingStartNotional": {
+              "exact": {
+                "numerator": "12000",
+                "denominator": "1"
+              },
+              "value": 12000.0
+            },
+            "executedStartNotional": {
+              "exact": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "value": 1000.0
+            },
+            "finalAmount": {
+              "exact": {
+                "numerator": "3040",
+                "denominator": "3"
+              },
+              "value": 1013.3333333333334
+            },
+            "netPnLStartCurrency": {
+              "exact": {
+                "numerator": "40",
+                "denominator": "3"
+              },
+              "value": 13.333333333333334
+            },
+            "maxQuoteAgeMs": 600,
+            "latencySensitivity": [],
+            "partialFills": []
+          },
+          {
+            "path": [
+              "USD",
+              "GBP",
+              "EUR",
+              "USD"
+            ],
+            "status": "rejected_stale_quote",
+            "legs": [
+              {
+                "from": "USD",
+                "to": "GBP",
+                "quoteId": "gbpusd",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "1000",
+                    "denominator": "1"
+                  },
+                  "value": 1000.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "625",
+                    "denominator": "1"
+                  },
+                  "value": 625.0
+                }
+              },
+              {
+                "from": "GBP",
+                "to": "EUR",
+                "quoteId": "eurgbp",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "625",
+                    "denominator": "1"
+                  },
+                  "value": 625.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "15625",
+                    "denominator": "19"
+                  },
+                  "value": 822.3684210526316
+                }
+              },
+              {
+                "from": "EUR",
+                "to": "USD",
+                "quoteId": "eurusd",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "15625",
+                    "denominator": "19"
+                  },
+                  "value": 822.3684210526316
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "18750",
+                    "denominator": "19"
+                  },
+                  "value": 986.8421052631579
+                }
+              }
+            ],
+            "quoteAgesMs": [
+              600,
+              100,
+              100
+            ],
+            "staleQuoteIds": [
+              "gbpusd"
+            ],
+            "grossFactorAfterFees": {
+              "exact": {
+                "numerator": "75",
+                "denominator": "76"
+              },
+              "value": 0.9868421052631579
+            },
+            "netBps": {
+              "exact": {
+                "numerator": "-2500",
+                "denominator": "19"
+              },
+              "value": -131.57894736842104
+            },
+            "limitingStartNotional": {
+              "exact": {
+                "numerator": "12160",
+                "denominator": "1"
+              },
+              "value": 12160.0
+            },
+            "executedStartNotional": {
+              "exact": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "value": 1000.0
+            },
+            "finalAmount": {
+              "exact": {
+                "numerator": "18750",
+                "denominator": "19"
+              },
+              "value": 986.8421052631579
+            },
+            "netPnLStartCurrency": {
+              "exact": {
+                "numerator": "-250",
+                "denominator": "19"
+              },
+              "value": -13.157894736842104
+            },
+            "maxQuoteAgeMs": 600,
+            "latencySensitivity": [],
+            "partialFills": []
+          }
+        ],
+        "opportunityCount": 0,
+        "staleRejectionCount": 2,
+        "permittedUse": "research_simulation_only",
+        "limitations": [
+          "simulated conversion only; no routing, order placement or execution",
+          "quote sizes are displayed top-of-book quantities; queue position and market impact are not modelled",
+          "staleness uses caller-declared timestamps and latency; clock synchronisation across venues is not verified",
+          "a positive cycle at quoted prices is not evidence that all legs were simultaneously executable"
+        ],
+        "input": {
+          "startCurrency": "USD",
+          "startAmount": "1000",
+          "asOfTimestampMs": 1100,
+          "latencyMs": 0,
+          "maxQuoteAgeMs": 500,
+          "minNetBps": "0",
+          "quotes": [
+            {
+              "id": "eurusd",
+              "base": "EUR",
+              "quote": "USD",
+              "bid": "1.2",
+              "ask": "1.2",
+              "bidSize": "10000",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "0",
+              "sourceId": "synthetic-eurusd"
+            },
+            {
+              "id": "gbpusd",
+              "base": "GBP",
+              "quote": "USD",
+              "bid": "1.6",
+              "ask": "1.6",
+              "bidSize": "10000",
+              "askSize": "10000",
+              "timestampMs": 500,
+              "feeBps": "0",
+              "sourceId": "synthetic-gbpusd"
+            },
+            {
+              "id": "eurgbp",
+              "base": "EUR",
+              "quote": "GBP",
+              "bid": "0.76",
+              "ask": "0.76",
+              "bidSize": "10000",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "0",
+              "sourceId": "synthetic-eurgbp"
+            }
+          ],
+          "latencyScenariosMs": [],
+          "partialFillScenarios": [],
+          "requestedAssurance": "none"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "partial-fill-residual",
+      "input": {
+        "startCurrency": "USD",
+        "startAmount": "1000",
+        "asOfTimestampMs": 1100,
+        "latencyMs": 0,
+        "maxQuoteAgeMs": 500,
+        "minNetBps": "0",
+        "quotes": [
+          {
+            "id": "eurusd",
+            "base": "EUR",
+            "quote": "USD",
+            "bid": "1.2",
+            "ask": "1.2",
+            "bidSize": "10000",
+            "askSize": "1000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurusd"
+          },
+          {
+            "id": "gbpusd",
+            "base": "GBP",
+            "quote": "USD",
+            "bid": "1.6",
+            "ask": "1.6",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-gbpusd"
+          },
+          {
+            "id": "eurgbp",
+            "base": "EUR",
+            "quote": "GBP",
+            "bid": "0.76",
+            "ask": "0.76",
+            "bidSize": "500",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurgbp"
+          }
+        ],
+        "latencyScenariosMs": [],
+        "partialFillScenarios": [
+          {
+            "id": "half-middle",
+            "legFillFractions": [
+              "1",
+              "0.5",
+              "1"
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "600 USD->500 EUR; 250 EUR->190 GBP leaves 250 EUR; 190*1.6=304 USD; PnL excluding residual -296.",
+      "checks": [
+        {
+          "path": "cycles.0.partialFills.0.finalStartCurrencyAmount.exact",
+          "expected": {
+            "numerator": "304",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.0.partialFills.0.residualInventory.EUR.exact",
+          "expected": {
+            "numerator": "250",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.0.partialFills.0.startCurrencyPnLExcludingResidual.exact",
+          "expected": {
+            "numerator": "-296",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M62",
+        "modelVersion": "fx-triangular-cycle-1.0.0",
+        "configurationSha256": "9991f49dcbf33cd44cf4c66b6d04a2cd111b67352b63dbdec02f77fe57d47631",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "artifactType": "fx_triangular_cycle_scan",
+        "artifactVersion": 1,
+        "executionStatus": "simulated_only",
+        "startCurrency": "USD",
+        "amountUnit": "units_of_currency_named_in_path_unrounded",
+        "netBpsUnit": "basis_points_of_executed_start_notional",
+        "computationStatus": "computed_provisional",
+        "cycles": [
+          {
+            "path": [
+              "USD",
+              "EUR",
+              "GBP",
+              "USD"
+            ],
+            "status": "opportunity",
+            "legs": [
+              {
+                "from": "USD",
+                "to": "EUR",
+                "quoteId": "eurusd",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "600",
+                    "denominator": "1"
+                  },
+                  "value": 600.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "500",
+                    "denominator": "1"
+                  },
+                  "value": 500.0
+                }
+              },
+              {
+                "from": "EUR",
+                "to": "GBP",
+                "quoteId": "eurgbp",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "500",
+                    "denominator": "1"
+                  },
+                  "value": 500.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "380",
+                    "denominator": "1"
+                  },
+                  "value": 380.0
+                }
+              },
+              {
+                "from": "GBP",
+                "to": "USD",
+                "quoteId": "gbpusd",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "380",
+                    "denominator": "1"
+                  },
+                  "value": 380.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "608",
+                    "denominator": "1"
+                  },
+                  "value": 608.0
+                }
+              }
+            ],
+            "quoteAgesMs": [
+              100,
+              100,
+              100
+            ],
+            "staleQuoteIds": [],
+            "grossFactorAfterFees": {
+              "exact": {
+                "numerator": "76",
+                "denominator": "75"
+              },
+              "value": 1.0133333333333334
+            },
+            "netBps": {
+              "exact": {
+                "numerator": "400",
+                "denominator": "3"
+              },
+              "value": 133.33333333333334
+            },
+            "limitingStartNotional": {
+              "exact": {
+                "numerator": "600",
+                "denominator": "1"
+              },
+              "value": 600.0
+            },
+            "executedStartNotional": {
+              "exact": {
+                "numerator": "600",
+                "denominator": "1"
+              },
+              "value": 600.0
+            },
+            "finalAmount": {
+              "exact": {
+                "numerator": "608",
+                "denominator": "1"
+              },
+              "value": 608.0
+            },
+            "netPnLStartCurrency": {
+              "exact": {
+                "numerator": "8",
+                "denominator": "1"
+              },
+              "value": 8.0
+            },
+            "maxQuoteAgeMs": 100,
+            "latencySensitivity": [],
+            "partialFills": [
+              {
+                "id": "half-middle",
+                "finalStartCurrencyAmount": {
+                  "exact": {
+                    "numerator": "304",
+                    "denominator": "1"
+                  },
+                  "value": 304.0
+                },
+                "residualInventory": {
+                  "EUR": {
+                    "exact": {
+                      "numerator": "250",
+                      "denominator": "1"
+                    },
+                    "value": 250.0
+                  }
+                },
+                "startCurrencyPnLExcludingResidual": {
+                  "exact": {
+                    "numerator": "-296",
+                    "denominator": "1"
+                  },
+                  "value": -296.0
+                },
+                "residualValuation": "not_marked_requires_separate_quote"
+              }
+            ]
+          },
+          {
+            "path": [
+              "USD",
+              "GBP",
+              "EUR",
+              "USD"
+            ],
+            "status": "no_opportunity",
+            "legs": [
+              {
+                "from": "USD",
+                "to": "GBP",
+                "quoteId": "gbpusd",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "1000",
+                    "denominator": "1"
+                  },
+                  "value": 1000.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "625",
+                    "denominator": "1"
+                  },
+                  "value": 625.0
+                }
+              },
+              {
+                "from": "GBP",
+                "to": "EUR",
+                "quoteId": "eurgbp",
+                "side": "buy_base_at_ask",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "625",
+                    "denominator": "1"
+                  },
+                  "value": 625.0
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "15625",
+                    "denominator": "19"
+                  },
+                  "value": 822.3684210526316
+                }
+              },
+              {
+                "from": "EUR",
+                "to": "USD",
+                "quoteId": "eurusd",
+                "side": "sell_base_at_bid",
+                "inputAmount": {
+                  "exact": {
+                    "numerator": "15625",
+                    "denominator": "19"
+                  },
+                  "value": 822.3684210526316
+                },
+                "outputAmount": {
+                  "exact": {
+                    "numerator": "18750",
+                    "denominator": "19"
+                  },
+                  "value": 986.8421052631579
+                }
+              }
+            ],
+            "quoteAgesMs": [
+              100,
+              100,
+              100
+            ],
+            "staleQuoteIds": [],
+            "grossFactorAfterFees": {
+              "exact": {
+                "numerator": "75",
+                "denominator": "76"
+              },
+              "value": 0.9868421052631579
+            },
+            "netBps": {
+              "exact": {
+                "numerator": "-2500",
+                "denominator": "19"
+              },
+              "value": -131.57894736842104
+            },
+            "limitingStartNotional": {
+              "exact": {
+                "numerator": "12160",
+                "denominator": "1"
+              },
+              "value": 12160.0
+            },
+            "executedStartNotional": {
+              "exact": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "value": 1000.0
+            },
+            "finalAmount": {
+              "exact": {
+                "numerator": "18750",
+                "denominator": "19"
+              },
+              "value": 986.8421052631579
+            },
+            "netPnLStartCurrency": {
+              "exact": {
+                "numerator": "-250",
+                "denominator": "19"
+              },
+              "value": -13.157894736842104
+            },
+            "maxQuoteAgeMs": 100,
+            "latencySensitivity": [],
+            "partialFills": [
+              {
+                "id": "half-middle",
+                "finalStartCurrencyAmount": {
+                  "exact": {
+                    "numerator": "9375",
+                    "denominator": "19"
+                  },
+                  "value": 493.42105263157896
+                },
+                "residualInventory": {
+                  "GBP": {
+                    "exact": {
+                      "numerator": "625",
+                      "denominator": "2"
+                    },
+                    "value": 312.5
+                  }
+                },
+                "startCurrencyPnLExcludingResidual": {
+                  "exact": {
+                    "numerator": "-9625",
+                    "denominator": "19"
+                  },
+                  "value": -506.57894736842104
+                },
+                "residualValuation": "not_marked_requires_separate_quote"
+              }
+            ]
+          }
+        ],
+        "opportunityCount": 1,
+        "staleRejectionCount": 0,
+        "permittedUse": "research_simulation_only",
+        "limitations": [
+          "simulated conversion only; no routing, order placement or execution",
+          "quote sizes are displayed top-of-book quantities; queue position and market impact are not modelled",
+          "staleness uses caller-declared timestamps and latency; clock synchronisation across venues is not verified",
+          "a positive cycle at quoted prices is not evidence that all legs were simultaneously executable"
+        ],
+        "input": {
+          "startCurrency": "USD",
+          "startAmount": "1000",
+          "asOfTimestampMs": 1100,
+          "latencyMs": 0,
+          "maxQuoteAgeMs": 500,
+          "minNetBps": "0",
+          "quotes": [
+            {
+              "id": "eurusd",
+              "base": "EUR",
+              "quote": "USD",
+              "bid": "1.2",
+              "ask": "1.2",
+              "bidSize": "10000",
+              "askSize": "1000",
+              "timestampMs": 1000,
+              "feeBps": "0",
+              "sourceId": "synthetic-eurusd"
+            },
+            {
+              "id": "gbpusd",
+              "base": "GBP",
+              "quote": "USD",
+              "bid": "1.6",
+              "ask": "1.6",
+              "bidSize": "10000",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "0",
+              "sourceId": "synthetic-gbpusd"
+            },
+            {
+              "id": "eurgbp",
+              "base": "EUR",
+              "quote": "GBP",
+              "bid": "0.76",
+              "ask": "0.76",
+              "bidSize": "500",
+              "askSize": "10000",
+              "timestampMs": 1000,
+              "feeBps": "0",
+              "sourceId": "synthetic-eurgbp"
+            }
+          ],
+          "latencyScenariosMs": [],
+          "partialFillScenarios": [
+            {
+              "id": "half-middle",
+              "legFillFractions": [
+                "1",
+                "0.5",
+                "1"
+              ]
+            }
+          ],
+          "requestedAssurance": "none"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "no-inverse-synthesis",
+      "input": {
+        "startCurrency": "USD",
+        "startAmount": "1000",
+        "asOfTimestampMs": 1100,
+        "latencyMs": 0,
+        "maxQuoteAgeMs": 500,
+        "minNetBps": "0",
+        "quotes": [
+          {
+            "id": "eurusd",
+            "base": "EUR",
+            "quote": "USD",
+            "bid": "1.2",
+            "ask": "1.2",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurusd"
+          },
+          {
+            "id": "gbpusd",
+            "base": "GBP",
+            "quote": "USD",
+            "bid": "1.6",
+            "ask": "1.6",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-gbpusd"
+          },
+          {
+            "id": "usdjpy",
+            "base": "USD",
+            "quote": "JPY",
+            "bid": "150",
+            "ask": "150",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-usdjpy"
+          }
+        ],
+        "latencyScenariosMs": [],
+        "partialFillScenarios": [],
+        "requestedAssurance": "none"
+      },
+      "reference": "No EUR/GBP pair: no supported cycle is formed.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "NO_SUPPORTED_CYCLE"
+        }
+      ],
+      "observed": {
+        "errorCode": "NO_SUPPORTED_CYCLE",
+        "field": "quotes"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

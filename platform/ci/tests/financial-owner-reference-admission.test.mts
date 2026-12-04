@@ -361,3 +361,39 @@ test("binds the GF-M19..GF-M24 transaction model identities and root money units
   }
   validateOwnerReferenceReport(report, source);
 });
+
+test("binds the Session 06 GF-M42..M45 adapter and GF-M61..M68 trading studies to model identity", () => {
+  const report = envelope();
+  const admitted = validateOwnerReferenceReport(report, source);
+  const expected: Record<string, [number, number]> = {
+    "project-finance-sensitivity-2026-12-04": [4, 17], "tariff-escalation-2026-12-04": [4, 20], "ppa-settlement-2026-12-04": [7, 13],
+    "re-development-appraisal-2026-12-04": [5, 12], "merger-arbitrage-2026-12-04": [12, 36], "fx-triangular-2026-12-04": [7, 25],
+    "calendar-spread-2026-12-04": [9, 20], "vol-arb-2026-12-04": [7, 18], "market-making-2026-12-04": [2, 10],
+    "hft-signal-2026-12-04": [5, 19], "multifactor-ranking-2026-12-04": [9, 22], "momentum-screener-2026-12-04": [5, 24],
+  };
+  const counts = Object.fromEntries(admitted.filter(row => row.profile in expected)
+    .map(row => [row.profile, [row.observations.length, Object.values(row.metrics).reduce((sum, metric) => sum + metric.matched, 0)]]));
+  assert.deepEqual(counts, expected);
+
+  for (const profileId of Object.keys(expected)) {
+    const profile = report.profiles.find(row => row.profile === profileId)!;
+    // Identity only: these producers report rates, ratios, price units or nested currencies, not a root money context.
+    assert.equal(plans.find(plan => plan.id === profileId)!.unitBinding!.inputPath, null);
+    const computed = profile.observations.find(row => row.observed?.model)!;
+    const version = computed.observed!.modelVersion;
+    computed.observed!.modelVersion = "substituted-1.0.0";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /model_binding_mismatch/, profileId);
+    computed.observed!.modelVersion = version;
+    computed.observed!.experimentStatus = "passed";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /model_binding_mismatch/, profileId);
+    computed.observed!.experimentStatus = "not_run";
+    const rejected = profile.observations.find(row => row.observed?.errorCode);
+    if (rejected) {
+      const code = rejected.observed!.errorCode;
+      rejected.observed!.errorCode = "REPLACED";
+      assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/, profileId);
+      rejected.observed!.errorCode = code;
+    }
+  }
+  assert.deepEqual(validateOwnerReferenceReport(report, source).length, plans.length);
+});
