@@ -41,7 +41,7 @@ class Run:
         self.root=root;root.mkdir();self.credentials=credentials;self.fingerprints=fingerprints;self.artifact=artifact;self.calls=[];self.counter=0
         enrollment={fingerprints[name]:name for name in fingerprints if name not in ("coordinator","unenrolled")}
         self.context={"profile":"public-artifact-transport-component-v1","roundId":"public-round-1","artifactDigest":sha(artifact),"rosterDigest":digest(enrollment),"policyDigest":digest({"participants":3,"recipients":3,"threshold":2,"allowRelease":allow}),"relation":"transported_bytes_only_unverified_relation"}
-        config={**self.role_config("coordinator"),"enrollment":enrollment,"revoked":list(revoked),"allowRelease":allow,"expectedArtifactDigest":sha(artifact),"contextDigest":digest(self.context)}
+        config={**self.role_config("coordinator"),"enrollment":enrollment,"revoked":list(revoked),"allowRelease":allow,"expectedArtifactDigest":sha(artifact),"context":self.context,"contextDigest":digest(self.context)}
         self.config_path=root/"coordinator.json";self.config_path.write_text(json.dumps(config))
         self.process=subprocess.Popen([sys.executable,str(HERE/"role.py"),"coordinator","--config",str(self.config_path),"--ready",str(root/"ready.json"),"--report",str(root/"coordinator-report.json")],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
         for _ in range(200):
@@ -72,6 +72,7 @@ class Run:
         else:self.process.terminate()
         self.process.wait(timeout=5)
         if self.process.returncode!=(-9 if crash else 0):raise RuntimeError(self.process.stderr.read().decode())
+        self.process.stderr.close()
         coordinator=json.loads((self.root/"coordinator-report.json").read_text())
         sent=sum(c["application_bytes_sent"] for c in self.calls);received=sum(c["application_bytes_received"] for c in self.calls)
         if sent!=coordinator["application_bytes_received"] or received!=coordinator["application_bytes_sent"]:raise RuntimeError("actual transport byte reconciliation failed")
