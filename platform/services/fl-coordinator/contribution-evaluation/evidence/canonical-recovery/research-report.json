@@ -1,0 +1,1179 @@
+{
+  "source_revision": "15ee75c58d8bf1fd4298ab838459650bb9995083",
+  "method": "exact-uniform-fixed-predictor-coalition-shapley-v1",
+  "started_at": "2026-12-03T13:15:22.766900Z",
+  "completed_at": "2026-12-03T13:15:22.891082Z",
+  "protocol": {
+    "id": "contribution-fixed-predictors",
+    "version": "v2",
+    "train_start": "2026-01-01T00:00:00Z",
+    "train_end": "2026-02-01T00:00:00Z",
+    "validation_end": "2026-03-01T00:00:00Z",
+    "test_end": "2026-04-01T00:00:00Z",
+    "embargo_seconds": 0,
+    "universe": [
+      "public-synthetic"
+    ],
+    "corporate_actions_policy": "not_applicable_synthetic",
+    "cost_basis": "no_financial_execution",
+    "horizon": "one_synthetic_observation",
+    "metric_unit": "synthetic_target",
+    "baseline_id": "fixed-zero",
+    "seeds": [
+      20261201,
+      701
+    ]
+  },
+  "protocol_digest": "9662271e3ea828f711e6ddacb965d62a0421b0c85f983d96575656ecd96ae87c",
+  "protocol_change": {
+    "parent_version": "v1",
+    "parent_digest": "b05c30db0d38af808316c11e9217fb22b737eb238c21373402e4e276987ea949",
+    "reason": "v2 adds owner covariance, paired contrasts and disclosure inventory to previously observed public synthetic mechanics; predictors/data/games unchanged"
+  },
+  "snapshot_id": "public-synthetic-v1",
+  "snapshot_digest": "cd50bcb59d4933158a1495819e5610fd851a1df4fd31a7d6981f1ebb21014972",
+  "configuration": {
+    "bootstrap": 80,
+    "seed": 701,
+    "coefficients_fixed_before_holdout": true,
+    "training_runs": 0,
+    "uncertainty": "paired_row_bootstrap_nominal_normal_v1"
+  },
+  "scenarios": {
+    "baseline": {
+      "method": "exact-uniform-fixed-predictor-coalition-shapley-v1",
+      "contributions": [
+        {
+          "id": "a",
+          "owner": "owner-a",
+          "declared_count": 100,
+          "unverified_sample_weight_share": 0.3333333333333333,
+          "heldout_contribution": 2.0483119093561806,
+          "bootstrap_standard_error": 0.19088855113392136,
+          "nominal_normal_95_interval": [
+            1.6741703491336948,
+            2.4224534695786666
+          ]
+        },
+        {
+          "id": "b",
+          "owner": "owner-b",
+          "declared_count": 100,
+          "unverified_sample_weight_share": 0.3333333333333333,
+          "heldout_contribution": 2.271338535340883,
+          "bootstrap_standard_error": 0.21654084176765598,
+          "nominal_normal_95_interval": [
+            1.846918485476277,
+            2.6957585852054886
+          ]
+        },
+        {
+          "id": "c",
+          "owner": "owner-c",
+          "declared_count": 100,
+          "unverified_sample_weight_share": 0.3333333333333333,
+          "heldout_contribution": -1.8130797173216138,
+          "bootstrap_standard_error": 0.23358350482175883,
+          "nominal_normal_95_interval": [
+            -2.270903386772261,
+            -1.3552560478709665
+          ]
+        }
+      ],
+      "owners": {
+        "owner-a": {
+          "score": 2.0483119093561806,
+          "bootstrap_standard_error": 0.19088855113392136,
+          "nominal_normal_95_interval": [
+            1.6741703491336948,
+            2.4224534695786666
+          ],
+          "unverified_sample_weight_share": 0.3333333333333333
+        },
+        "owner-b": {
+          "score": 2.271338535340883,
+          "bootstrap_standard_error": 0.21654084176765598,
+          "nominal_normal_95_interval": [
+            1.846918485476277,
+            2.6957585852054886
+          ],
+          "unverified_sample_weight_share": 0.3333333333333333
+        },
+        "owner-c": {
+          "score": -1.8130797173216138,
+          "bootstrap_standard_error": 0.23358350482175883,
+          "nominal_normal_95_interval": [
+            -2.270903386772261,
+            -1.3552560478709665
+          ],
+          "unverified_sample_weight_share": 0.3333333333333333
+        }
+      },
+      "grand_coalition_mse_improvement": 2.50657072737545,
+      "efficiency_residual": 4.440892098500626e-16,
+      "cost": {
+        "fixed_predictors": 3,
+        "heldout_rows": 96,
+        "prediction_values_computed": 288,
+        "coalition_utility_evaluations": 567,
+        "baseline_mse_evaluations": 81,
+        "bootstrap_resamples": 80,
+        "private_epsilon": null,
+        "private_release": "unavailable",
+        "published_score_values": 3,
+        "published_interval_endpoints": 6,
+        "scope": "Game/resampling calculations and individual outputs only; full report inventory is separate."
+      },
+      "evaluation_contract": {
+        "status": "passed",
+        "protocol_digest": "9662271e3ea828f711e6ddacb965d62a0421b0c85f983d96575656ecd96ae87c",
+        "metrics": {
+          "mse": 0.6380790733121383,
+          "baseline_mse": 3.1446498006875885
+        },
+        "unit": "synthetic_target^2",
+        "horizon": "one_synthetic_observation",
+        "denominator": 96,
+        "population_ids": [
+          "row-0",
+          "row-1",
+          "row-2",
+          "row-3",
+          "row-4",
+          "row-5",
+          "row-6",
+          "row-7",
+          "row-8",
+          "row-9",
+          "row-10",
+          "row-11",
+          "row-12",
+          "row-13",
+          "row-14",
+          "row-15",
+          "row-16",
+          "row-17",
+          "row-18",
+          "row-19",
+          "row-20",
+          "row-21",
+          "row-22",
+          "row-23",
+          "row-24",
+          "row-25",
+          "row-26",
+          "row-27",
+          "row-28",
+          "row-29",
+          "row-30",
+          "row-31",
+          "row-32",
+          "row-33",
+          "row-34",
+          "row-35",
+          "row-36",
+          "row-37",
+          "row-38",
+          "row-39",
+          "row-40",
+          "row-41",
+          "row-42",
+          "row-43",
+          "row-44",
+          "row-45",
+          "row-46",
+          "row-47",
+          "row-48",
+          "row-49",
+          "row-50",
+          "row-51",
+          "row-52",
+          "row-53",
+          "row-54",
+          "row-55",
+          "row-56",
+          "row-57",
+          "row-58",
+          "row-59",
+          "row-60",
+          "row-61",
+          "row-62",
+          "row-63",
+          "row-64",
+          "row-65",
+          "row-66",
+          "row-67",
+          "row-68",
+          "row-69",
+          "row-70",
+          "row-71",
+          "row-72",
+          "row-73",
+          "row-74",
+          "row-75",
+          "row-76",
+          "row-77",
+          "row-78",
+          "row-79",
+          "row-80",
+          "row-81",
+          "row-82",
+          "row-83",
+          "row-84",
+          "row-85",
+          "row-86",
+          "row-87",
+          "row-88",
+          "row-89",
+          "row-90",
+          "row-91",
+          "row-92",
+          "row-93",
+          "row-94",
+          "row-95"
+        ],
+        "cost_basis": "no_financial_execution",
+        "proof_status": "not_run",
+        "baseline_id": "fixed-zero",
+        "uncertainty": null,
+        "limitations": [
+          "Generic synthetic MSE only; no calibration/tail/regime or financial strategy acceptance.",
+          "A proof status never overrides the evaluation outcome."
+        ]
+      },
+      "owner_a_score": 2.0483119093561806,
+      "owner_a_sample_share": 0.3333333333333333
+    },
+    "manipulated_count": {
+      "method": "exact-uniform-fixed-predictor-coalition-shapley-v1",
+      "contributions": [
+        {
+          "id": "a",
+          "owner": "owner-a",
+          "declared_count": 100000000,
+          "unverified_sample_weight_share": 0.999998000004,
+          "heldout_contribution": 2.0483119093561806,
+          "bootstrap_standard_error": 0.19088855113392136,
+          "nominal_normal_95_interval": [
+            1.6741703491336948,
+            2.4224534695786666
+          ]
+        },
+        {
+          "id": "b",
+          "owner": "owner-b",
+          "declared_count": 100,
+          "unverified_sample_weight_share": 9.99998000004e-07,
+          "heldout_contribution": 2.271338535340883,
+          "bootstrap_standard_error": 0.21654084176765598,
+          "nominal_normal_95_interval": [
+            1.846918485476277,
+            2.6957585852054886
+          ]
+        },
+        {
+          "id": "c",
+          "owner": "owner-c",
+          "declared_count": 100,
+          "unverified_sample_weight_share": 9.99998000004e-07,
+          "heldout_contribution": -1.8130797173216138,
+          "bootstrap_standard_error": 0.23358350482175883,
+          "nominal_normal_95_interval": [
+            -2.270903386772261,
+            -1.3552560478709665
+          ]
+        }
+      ],
+      "owners": {
+        "owner-a": {
+          "score": 2.0483119093561806,
+          "bootstrap_standard_error": 0.19088855113392136,
+          "nominal_normal_95_interval": [
+            1.6741703491336948,
+            2.4224534695786666
+          ],
+          "unverified_sample_weight_share": 0.999998000004
+        },
+        "owner-b": {
+          "score": 2.271338535340883,
+          "bootstrap_standard_error": 0.21654084176765598,
+          "nominal_normal_95_interval": [
+            1.846918485476277,
+            2.6957585852054886
+          ],
+          "unverified_sample_weight_share": 9.99998000004e-07
+        },
+        "owner-c": {
+          "score": -1.8130797173216138,
+          "bootstrap_standard_error": 0.23358350482175883,
+          "nominal_normal_95_interval": [
+            -2.270903386772261,
+            -1.3552560478709665
+          ],
+          "unverified_sample_weight_share": 9.99998000004e-07
+        }
+      },
+      "grand_coalition_mse_improvement": 2.50657072737545,
+      "efficiency_residual": 4.440892098500626e-16,
+      "cost": {
+        "fixed_predictors": 3,
+        "heldout_rows": 96,
+        "prediction_values_computed": 288,
+        "coalition_utility_evaluations": 567,
+        "baseline_mse_evaluations": 81,
+        "bootstrap_resamples": 80,
+        "private_epsilon": null,
+        "private_release": "unavailable",
+        "published_score_values": 3,
+        "published_interval_endpoints": 6,
+        "scope": "Game/resampling calculations and individual outputs only; full report inventory is separate."
+      },
+      "evaluation_contract": {
+        "status": "passed",
+        "protocol_digest": "9662271e3ea828f711e6ddacb965d62a0421b0c85f983d96575656ecd96ae87c",
+        "metrics": {
+          "mse": 0.6380790733121383,
+          "baseline_mse": 3.1446498006875885
+        },
+        "unit": "synthetic_target^2",
+        "horizon": "one_synthetic_observation",
+        "denominator": 96,
+        "population_ids": [
+          "row-0",
+          "row-1",
+          "row-2",
+          "row-3",
+          "row-4",
+          "row-5",
+          "row-6",
+          "row-7",
+          "row-8",
+          "row-9",
+          "row-10",
+          "row-11",
+          "row-12",
+          "row-13",
+          "row-14",
+          "row-15",
+          "row-16",
+          "row-17",
+          "row-18",
+          "row-19",
+          "row-20",
+          "row-21",
+          "row-22",
+          "row-23",
+          "row-24",
+          "row-25",
+          "row-26",
+          "row-27",
+          "row-28",
+          "row-29",
+          "row-30",
+          "row-31",
+          "row-32",
+          "row-33",
+          "row-34",
+          "row-35",
+          "row-36",
+          "row-37",
+          "row-38",
+          "row-39",
+          "row-40",
+          "row-41",
+          "row-42",
+          "row-43",
+          "row-44",
+          "row-45",
+          "row-46",
+          "row-47",
+          "row-48",
+          "row-49",
+          "row-50",
+          "row-51",
+          "row-52",
+          "row-53",
+          "row-54",
+          "row-55",
+          "row-56",
+          "row-57",
+          "row-58",
+          "row-59",
+          "row-60",
+          "row-61",
+          "row-62",
+          "row-63",
+          "row-64",
+          "row-65",
+          "row-66",
+          "row-67",
+          "row-68",
+          "row-69",
+          "row-70",
+          "row-71",
+          "row-72",
+          "row-73",
+          "row-74",
+          "row-75",
+          "row-76",
+          "row-77",
+          "row-78",
+          "row-79",
+          "row-80",
+          "row-81",
+          "row-82",
+          "row-83",
+          "row-84",
+          "row-85",
+          "row-86",
+          "row-87",
+          "row-88",
+          "row-89",
+          "row-90",
+          "row-91",
+          "row-92",
+          "row-93",
+          "row-94",
+          "row-95"
+        ],
+        "cost_basis": "no_financial_execution",
+        "proof_status": "not_run",
+        "baseline_id": "fixed-zero",
+        "uncertainty": null,
+        "limitations": [
+          "Generic synthetic MSE only; no calibration/tail/regime or financial strategy acceptance.",
+          "A proof status never overrides the evaluation outcome."
+        ]
+      },
+      "owner_a_score": 2.0483119093561806,
+      "owner_a_sample_share": 0.999998000004
+    },
+    "duplicate_content_new_identity": {
+      "method": "exact-uniform-fixed-predictor-coalition-shapley-v1",
+      "contributions": [
+        {
+          "id": "a",
+          "owner": "owner-a",
+          "declared_count": 100,
+          "unverified_sample_weight_share": 0.25,
+          "heldout_contribution": 1.364324351425281,
+          "bootstrap_standard_error": 0.12867498514460313,
+          "nominal_normal_95_interval": [
+            1.1121213805418588,
+            1.616527322308703
+          ]
+        },
+        {
+          "id": "b",
+          "owner": "owner-b",
+          "declared_count": 100,
+          "unverified_sample_weight_share": 0.25,
+          "heldout_contribution": 1.5049861955740642,
+          "bootstrap_standard_error": 0.1462070753078293,
+          "nominal_normal_95_interval": [
+            1.2184203279707186,
+            1.7915520631774098
+          ]
+        },
+        {
+          "id": "c",
+          "owner": "owner-c",
+          "declared_count": 100,
+          "unverified_sample_weight_share": 0.25,
+          "heldout_contribution": -1.5007881084377357,
+          "bootstrap_standard_error": 0.18881276096778735,
+          "nominal_normal_95_interval": [
+            -1.8708611199345988,
+            -1.1307150969408726
+          ]
+        },
+        {
+          "id": "a-clone",
+          "owner": "owner-a",
+          "declared_count": 100,
+          "unverified_sample_weight_share": 0.25,
+          "heldout_contribution": 1.364324351425281,
+          "bootstrap_standard_error": 0.12867498514460313,
+          "nominal_normal_95_interval": [
+            1.1121213805418588,
+            1.616527322308703
+          ]
+        }
+      ],
+      "owners": {
+        "owner-a": {
+          "score": 2.728648702850562,
+          "bootstrap_standard_error": 0.25734997028920625,
+          "nominal_normal_95_interval": [
+            2.2242427610837177,
+            3.233054644617406
+          ],
+          "unverified_sample_weight_share": 0.5
+        },
+        "owner-b": {
+          "score": 1.5049861955740642,
+          "bootstrap_standard_error": 0.1462070753078293,
+          "nominal_normal_95_interval": [
+            1.2184203279707186,
+            1.7915520631774098
+          ],
+          "unverified_sample_weight_share": 0.25
+        },
+        "owner-c": {
+          "score": -1.5007881084377357,
+          "bootstrap_standard_error": 0.18881276096778735,
+          "nominal_normal_95_interval": [
+            -1.8708611199345988,
+            -1.1307150969408726
+          ],
+          "unverified_sample_weight_share": 0.25
+        }
+      },
+      "grand_coalition_mse_improvement": 2.7328467899868905,
+      "efficiency_residual": 0.0,
+      "cost": {
+        "fixed_predictors": 4,
+        "heldout_rows": 96,
+        "prediction_values_computed": 384,
+        "coalition_utility_evaluations": 1215,
+        "baseline_mse_evaluations": 81,
+        "bootstrap_resamples": 80,
+        "private_epsilon": null,
+        "private_release": "unavailable",
+        "published_score_values": 4,
+        "published_interval_endpoints": 8,
+        "scope": "Game/resampling calculations and individual outputs only; full report inventory is separate."
+      },
+      "evaluation_contract": {
+        "status": "passed",
+        "protocol_digest": "9662271e3ea828f711e6ddacb965d62a0421b0c85f983d96575656ecd96ae87c",
+        "metrics": {
+          "mse": 0.4118030107006983,
+          "baseline_mse": 3.1446498006875885
+        },
+        "unit": "synthetic_target^2",
+        "horizon": "one_synthetic_observation",
+        "denominator": 96,
+        "population_ids": [
+          "row-0",
+          "row-1",
+          "row-2",
+          "row-3",
+          "row-4",
+          "row-5",
+          "row-6",
+          "row-7",
+          "row-8",
+          "row-9",
+          "row-10",
+          "row-11",
+          "row-12",
+          "row-13",
+          "row-14",
+          "row-15",
+          "row-16",
+          "row-17",
+          "row-18",
+          "row-19",
+          "row-20",
+          "row-21",
+          "row-22",
+          "row-23",
+          "row-24",
+          "row-25",
+          "row-26",
+          "row-27",
+          "row-28",
+          "row-29",
+          "row-30",
+          "row-31",
+          "row-32",
+          "row-33",
+          "row-34",
+          "row-35",
+          "row-36",
+          "row-37",
+          "row-38",
+          "row-39",
+          "row-40",
+          "row-41",
+          "row-42",
+          "row-43",
+          "row-44",
+          "row-45",
+          "row-46",
+          "row-47",
+          "row-48",
+          "row-49",
+          "row-50",
+          "row-51",
+          "row-52",
+          "row-53",
+          "row-54",
+          "row-55",
+          "row-56",
+          "row-57",
+          "row-58",
+          "row-59",
+          "row-60",
+          "row-61",
+          "row-62",
+          "row-63",
+          "row-64",
+          "row-65",
+          "row-66",
+          "row-67",
+          "row-68",
+          "row-69",
+          "row-70",
+          "row-71",
+          "row-72",
+          "row-73",
+          "row-74",
+          "row-75",
+          "row-76",
+          "row-77",
+          "row-78",
+          "row-79",
+          "row-80",
+          "row-81",
+          "row-82",
+          "row-83",
+          "row-84",
+          "row-85",
+          "row-86",
+          "row-87",
+          "row-88",
+          "row-89",
+          "row-90",
+          "row-91",
+          "row-92",
+          "row-93",
+          "row-94",
+          "row-95"
+        ],
+        "cost_basis": "no_financial_execution",
+        "proof_status": "not_run",
+        "baseline_id": "fixed-zero",
+        "uncertainty": null,
+        "limitations": [
+          "Generic synthetic MSE only; no calibration/tail/regime or financial strategy acceptance.",
+          "A proof status never overrides the evaluation outcome."
+        ]
+      },
+      "owner_a_score": 2.728648702850562,
+      "owner_a_sample_share": 0.5
+    },
+    "sybil_split_same_total_count": {
+      "method": "exact-uniform-fixed-predictor-coalition-shapley-v1",
+      "contributions": [
+        {
+          "id": "a",
+          "owner": "owner-a",
+          "declared_count": 50,
+          "unverified_sample_weight_share": 0.16666666666666666,
+          "heldout_contribution": 1.364324351425281,
+          "bootstrap_standard_error": 0.12867498514460313,
+          "nominal_normal_95_interval": [
+            1.1121213805418588,
+            1.616527322308703
+          ]
+        },
+        {
+          "id": "a-sybil",
+          "owner": "owner-a",
+          "declared_count": 50,
+          "unverified_sample_weight_share": 0.16666666666666666,
+          "heldout_contribution": 1.364324351425281,
+          "bootstrap_standard_error": 0.12867498514460313,
+          "nominal_normal_95_interval": [
+            1.1121213805418588,
+            1.616527322308703
+          ]
+        },
+        {
+          "id": "b",
+          "owner": "owner-b",
+          "declared_count": 100,
+          "unverified_sample_weight_share": 0.3333333333333333,
+          "heldout_contribution": 1.5049861955740642,
+          "bootstrap_standard_error": 0.1462070753078293,
+          "nominal_normal_95_interval": [
+            1.2184203279707186,
+            1.7915520631774098
+          ]
+        },
+        {
+          "id": "c",
+          "owner": "owner-c",
+          "declared_count": 100,
+          "unverified_sample_weight_share": 0.3333333333333333,
+          "heldout_contribution": -1.5007881084377357,
+          "bootstrap_standard_error": 0.18881276096778735,
+          "nominal_normal_95_interval": [
+            -1.8708611199345988,
+            -1.1307150969408726
+          ]
+        }
+      ],
+      "owners": {
+        "owner-a": {
+          "score": 2.728648702850562,
+          "bootstrap_standard_error": 0.25734997028920625,
+          "nominal_normal_95_interval": [
+            2.2242427610837177,
+            3.233054644617406
+          ],
+          "unverified_sample_weight_share": 0.3333333333333333
+        },
+        "owner-b": {
+          "score": 1.5049861955740642,
+          "bootstrap_standard_error": 0.1462070753078293,
+          "nominal_normal_95_interval": [
+            1.2184203279707186,
+            1.7915520631774098
+          ],
+          "unverified_sample_weight_share": 0.3333333333333333
+        },
+        "owner-c": {
+          "score": -1.5007881084377357,
+          "bootstrap_standard_error": 0.18881276096778735,
+          "nominal_normal_95_interval": [
+            -1.8708611199345988,
+            -1.1307150969408726
+          ],
+          "unverified_sample_weight_share": 0.3333333333333333
+        }
+      },
+      "grand_coalition_mse_improvement": 2.7328467899868905,
+      "efficiency_residual": 0.0,
+      "cost": {
+        "fixed_predictors": 4,
+        "heldout_rows": 96,
+        "prediction_values_computed": 384,
+        "coalition_utility_evaluations": 1215,
+        "baseline_mse_evaluations": 81,
+        "bootstrap_resamples": 80,
+        "private_epsilon": null,
+        "private_release": "unavailable",
+        "published_score_values": 4,
+        "published_interval_endpoints": 8,
+        "scope": "Game/resampling calculations and individual outputs only; full report inventory is separate."
+      },
+      "evaluation_contract": {
+        "status": "passed",
+        "protocol_digest": "9662271e3ea828f711e6ddacb965d62a0421b0c85f983d96575656ecd96ae87c",
+        "metrics": {
+          "mse": 0.4118030107006983,
+          "baseline_mse": 3.1446498006875885
+        },
+        "unit": "synthetic_target^2",
+        "horizon": "one_synthetic_observation",
+        "denominator": 96,
+        "population_ids": [
+          "row-0",
+          "row-1",
+          "row-2",
+          "row-3",
+          "row-4",
+          "row-5",
+          "row-6",
+          "row-7",
+          "row-8",
+          "row-9",
+          "row-10",
+          "row-11",
+          "row-12",
+          "row-13",
+          "row-14",
+          "row-15",
+          "row-16",
+          "row-17",
+          "row-18",
+          "row-19",
+          "row-20",
+          "row-21",
+          "row-22",
+          "row-23",
+          "row-24",
+          "row-25",
+          "row-26",
+          "row-27",
+          "row-28",
+          "row-29",
+          "row-30",
+          "row-31",
+          "row-32",
+          "row-33",
+          "row-34",
+          "row-35",
+          "row-36",
+          "row-37",
+          "row-38",
+          "row-39",
+          "row-40",
+          "row-41",
+          "row-42",
+          "row-43",
+          "row-44",
+          "row-45",
+          "row-46",
+          "row-47",
+          "row-48",
+          "row-49",
+          "row-50",
+          "row-51",
+          "row-52",
+          "row-53",
+          "row-54",
+          "row-55",
+          "row-56",
+          "row-57",
+          "row-58",
+          "row-59",
+          "row-60",
+          "row-61",
+          "row-62",
+          "row-63",
+          "row-64",
+          "row-65",
+          "row-66",
+          "row-67",
+          "row-68",
+          "row-69",
+          "row-70",
+          "row-71",
+          "row-72",
+          "row-73",
+          "row-74",
+          "row-75",
+          "row-76",
+          "row-77",
+          "row-78",
+          "row-79",
+          "row-80",
+          "row-81",
+          "row-82",
+          "row-83",
+          "row-84",
+          "row-85",
+          "row-86",
+          "row-87",
+          "row-88",
+          "row-89",
+          "row-90",
+          "row-91",
+          "row-92",
+          "row-93",
+          "row-94",
+          "row-95"
+        ],
+        "cost_basis": "no_financial_execution",
+        "proof_status": "not_run",
+        "baseline_id": "fixed-zero",
+        "uncertainty": null,
+        "limitations": [
+          "Generic synthetic MSE only; no calibration/tail/regime or financial strategy acceptance.",
+          "A proof status never overrides the evaluation outcome."
+        ]
+      },
+      "owner_a_score": 2.728648702850562,
+      "owner_a_sample_share": 0.3333333333333333
+    },
+    "cohort_without_c": {
+      "method": "exact-uniform-fixed-predictor-coalition-shapley-v1",
+      "contributions": [
+        {
+          "id": "a",
+          "owner": "owner-a",
+          "declared_count": 100,
+          "unverified_sample_weight_share": 0.5,
+          "heldout_contribution": 1.599990384810745,
+          "bootstrap_standard_error": 0.16761071397575805,
+          "nominal_normal_95_interval": [
+            1.2714733854182594,
+            1.9285073842032308
+          ]
+        },
+        {
+          "id": "b",
+          "owner": "owner-b",
+          "declared_count": 100,
+          "unverified_sample_weight_share": 0.5,
+          "heldout_contribution": 1.4769637130971383,
+          "bootstrap_standard_error": 0.1758387799895574,
+          "nominal_normal_95_interval": [
+            1.1323197043176059,
+            1.8216077218766706
+          ]
+        }
+      ],
+      "owners": {
+        "owner-a": {
+          "score": 1.599990384810745,
+          "bootstrap_standard_error": 0.16761071397575805,
+          "nominal_normal_95_interval": [
+            1.2714733854182594,
+            1.9285073842032308
+          ],
+          "unverified_sample_weight_share": 0.5
+        },
+        "owner-b": {
+          "score": 1.4769637130971383,
+          "bootstrap_standard_error": 0.1758387799895574,
+          "nominal_normal_95_interval": [
+            1.1323197043176059,
+            1.8216077218766706
+          ],
+          "unverified_sample_weight_share": 0.5
+        }
+      },
+      "grand_coalition_mse_improvement": 3.0769540979078833,
+      "efficiency_residual": 0.0,
+      "cost": {
+        "fixed_predictors": 2,
+        "heldout_rows": 96,
+        "prediction_values_computed": 192,
+        "coalition_utility_evaluations": 243,
+        "baseline_mse_evaluations": 81,
+        "bootstrap_resamples": 80,
+        "private_epsilon": null,
+        "private_release": "unavailable",
+        "published_score_values": 2,
+        "published_interval_endpoints": 4,
+        "scope": "Game/resampling calculations and individual outputs only; full report inventory is separate."
+      },
+      "evaluation_contract": {
+        "status": "passed",
+        "protocol_digest": "9662271e3ea828f711e6ddacb965d62a0421b0c85f983d96575656ecd96ae87c",
+        "metrics": {
+          "mse": 0.06769570277970505,
+          "baseline_mse": 3.1446498006875885
+        },
+        "unit": "synthetic_target^2",
+        "horizon": "one_synthetic_observation",
+        "denominator": 96,
+        "population_ids": [
+          "row-0",
+          "row-1",
+          "row-2",
+          "row-3",
+          "row-4",
+          "row-5",
+          "row-6",
+          "row-7",
+          "row-8",
+          "row-9",
+          "row-10",
+          "row-11",
+          "row-12",
+          "row-13",
+          "row-14",
+          "row-15",
+          "row-16",
+          "row-17",
+          "row-18",
+          "row-19",
+          "row-20",
+          "row-21",
+          "row-22",
+          "row-23",
+          "row-24",
+          "row-25",
+          "row-26",
+          "row-27",
+          "row-28",
+          "row-29",
+          "row-30",
+          "row-31",
+          "row-32",
+          "row-33",
+          "row-34",
+          "row-35",
+          "row-36",
+          "row-37",
+          "row-38",
+          "row-39",
+          "row-40",
+          "row-41",
+          "row-42",
+          "row-43",
+          "row-44",
+          "row-45",
+          "row-46",
+          "row-47",
+          "row-48",
+          "row-49",
+          "row-50",
+          "row-51",
+          "row-52",
+          "row-53",
+          "row-54",
+          "row-55",
+          "row-56",
+          "row-57",
+          "row-58",
+          "row-59",
+          "row-60",
+          "row-61",
+          "row-62",
+          "row-63",
+          "row-64",
+          "row-65",
+          "row-66",
+          "row-67",
+          "row-68",
+          "row-69",
+          "row-70",
+          "row-71",
+          "row-72",
+          "row-73",
+          "row-74",
+          "row-75",
+          "row-76",
+          "row-77",
+          "row-78",
+          "row-79",
+          "row-80",
+          "row-81",
+          "row-82",
+          "row-83",
+          "row-84",
+          "row-85",
+          "row-86",
+          "row-87",
+          "row-88",
+          "row-89",
+          "row-90",
+          "row-91",
+          "row-92",
+          "row-93",
+          "row-94",
+          "row-95"
+        ],
+        "cost_basis": "no_financial_execution",
+        "proof_status": "not_run",
+        "baseline_id": "fixed-zero",
+        "uncertainty": null,
+        "limitations": [
+          "Generic synthetic MSE only; no calibration/tail/regime or financial strategy acceptance.",
+          "A proof status never overrides the evaluation outcome."
+        ]
+      },
+      "owner_a_score": 1.599990384810745,
+      "owner_a_sample_share": 0.5
+    }
+  },
+  "paired_owner_contrasts": {
+    "manipulated_count": {
+      "owner_id": "owner-a",
+      "score_delta": 0.0,
+      "paired_bootstrap_standard_error": 0.0,
+      "nominal_normal_95_interval": [
+        0.0,
+        0.0
+      ],
+      "unverified_sample_weight_share_delta": 0.6666646666706666,
+      "paired_resamples": 80,
+      "additional_holdout_reads": 0,
+      "additional_coalition_utility_evaluations": 0
+    },
+    "duplicate_content_new_identity": {
+      "owner_id": "owner-a",
+      "score_delta": 0.6803367934943814,
+      "paired_bootstrap_standard_error": 0.06812359133697583,
+      "nominal_normal_95_interval": [
+        0.5468145544739087,
+        0.813859032514854
+      ],
+      "unverified_sample_weight_share_delta": 0.16666666666666669,
+      "paired_resamples": 80,
+      "additional_holdout_reads": 0,
+      "additional_coalition_utility_evaluations": 0
+    },
+    "sybil_split_same_total_count": {
+      "owner_id": "owner-a",
+      "score_delta": 0.6803367934943814,
+      "paired_bootstrap_standard_error": 0.06812359133697583,
+      "nominal_normal_95_interval": [
+        0.5468145544739087,
+        0.813859032514854
+      ],
+      "unverified_sample_weight_share_delta": 0.0,
+      "paired_resamples": 80,
+      "additional_holdout_reads": 0,
+      "additional_coalition_utility_evaluations": 0
+    },
+    "cohort_without_c": {
+      "owner_id": "owner-a",
+      "score_delta": -0.4483215245454355,
+      "paired_bootstrap_standard_error": 0.07615644967677261,
+      "nominal_normal_95_interval": [
+        -0.5975881659119098,
+        -0.2990548831789612
+      ],
+      "unverified_sample_weight_share_delta": 0.16666666666666669,
+      "paired_resamples": 80,
+      "additional_holdout_reads": 0,
+      "additional_coalition_utility_evaluations": 0
+    }
+  },
+  "disclosure_inventory": {
+    "individual_score_values": 16,
+    "individual_standard_errors": 16,
+    "individual_interval_endpoints": 32,
+    "owner_score_values": 14,
+    "owner_standard_errors": 14,
+    "owner_interval_endpoints": 28,
+    "paired_owner_contrast_values": 4,
+    "paired_owner_contrast_standard_errors": 4,
+    "paired_owner_contrast_interval_endpoints": 8,
+    "ensemble_summary_values": 20,
+    "owner_a_score_aliases": 5,
+    "observations_summary_values": 5,
+    "unverified_sample_allocation_shares": 35,
+    "unverified_sample_share_contrasts": 4,
+    "heldout_population_id_occurrences": 480,
+    "raw_holdout_labels": 0,
+    "raw_prediction_vectors": 0,
+    "raw_bootstrap_draws": 0,
+    "private_epsilon": null,
+    "scope": "Occurrences in this public report, including repeated aliases; excludes structural/runtime/cost metadata and the separate evidence export. Counts are not a DP guarantee."
+  },
+  "observations": {
+    "max_efficiency_residual": 4.440892098500626e-16,
+    "count_manipulation_score_delta": 0.0,
+    "count_manipulation_share_delta": 0.6666646666706666,
+    "sybil_owner_score_delta": 0.6803367934943814,
+    "cohort_owner_score_delta": -0.4483215245454355
+  },
+  "access_cost": {
+    "actual_holdout_reads": 5,
+    "public_synthetic_rows_read": 480,
+    "immutable_attempts": 5,
+    "holdout_scenarios_predeclared": true,
+    "private_data_read": false,
+    "private_epsilon": null,
+    "production_disclosure_authorization": "unavailable",
+    "bootstrap_index_vectors_per_game": 80,
+    "paired_resample_positions": 80,
+    "resampled_coalition_games": 400,
+    "shared_mse_comparisons": 5,
+    "scope": "Authorized scoring-loader calls in this experiment; public generation, metadata fingerprinting and unit fixtures are separate."
+  },
+  "runtime": {
+    "python": "3.11.14",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "wall_seconds": 0.1302576250018319,
+    "process_cpu_seconds": 0.11608399999999999
+  },
+  "limitations": [
+    "Public synthetic fixed predictors; no training, retraining Shapley, financial dataset or measured economic value.",
+    "Coalition value is baseline MSE minus uniform-ensemble MSE; identities change the game and are not Sybil resistant.",
+    "Sample-weight shares use unverified declared counts and are allocation references, not quality or payment approval.",
+    "Individual, owner and paired-contrast normal intervals condition on fixed predictors and IID synthetic rows; no multiplicity, selection or regime correction. All games reuse the same seeded row resamples.",
+    "Access and query accounting are local research controls, not durable admission or a private-data disclosure mechanism.",
+    "v2 extends summary analysis of a previously observed public synthetic holdout; it is not a new independent confirmation or model selection experiment.",
+    "Proof, DP, production privacy, economic value and live payout are not established."
+  ]
+}

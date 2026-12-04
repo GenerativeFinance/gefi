@@ -1,0 +1,145 @@
+{
+  "schemaVersion": "gefi.domain.v1",
+  "experimentId": "contribution-sensitivity",
+  "experimentVersion": "v2",
+  "attemptId": "attempt-public-v2",
+  "status": "passed",
+  "sourceRevision": "15ee75c58d8bf1fd4298ab838459650bb9995083",
+  "manifestId": "05defb9fa14d315a502adf3733cc60586b40416197945b36495ce615fce8374f",
+  "parentAttemptId": null,
+  "environmentDigest": "e5373ae8bceb64a83c2bd8031a6e8f93c58507e6ff7bca6395c5f1c0ae45a1a9",
+  "dataVersions": [
+    "public-synthetic-v1"
+  ],
+  "configurationDigest": "3d070e983bd8d72aa7290403688542880882a5cdf250e6601727ed0ec9085a82",
+  "criteria": [
+    {
+      "id": "exact-game-efficiency",
+      "metricId": "max-efficiency-residual",
+      "unit": "synthetic_target^2",
+      "operator": "lte",
+      "threshold": 1e-10,
+      "description": "Exact Shapley allocations sum to fixed-predictor grand-coalition improvement within float tolerance"
+    },
+    {
+      "id": "count-independent-score",
+      "metricId": "count-manipulation-score-delta",
+      "unit": "synthetic_target^2",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "This uniform fixed-predictor game does not use unverified sample counts"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "max-efficiency-residual",
+      "value": 4.440892098500626e-16,
+      "unit": "synthetic_target^2",
+      "denominator": 5,
+      "interval": null
+    },
+    {
+      "id": "count-manipulation-score-delta",
+      "value": 0,
+      "unit": "synthetic_target^2",
+      "denominator": 3,
+      "interval": null
+    },
+    {
+      "id": "heldout-a",
+      "value": 2.0483119093561806,
+      "unit": "synthetic_target^2",
+      "denominator": 96,
+      "interval": [
+        1.6741703491336948,
+        2.4224534695786666
+      ]
+    },
+    {
+      "id": "heldout-b",
+      "value": 2.271338535340883,
+      "unit": "synthetic_target^2",
+      "denominator": 96,
+      "interval": [
+        1.846918485476277,
+        2.6957585852054886
+      ]
+    },
+    {
+      "id": "heldout-c",
+      "value": -1.8130797173216138,
+      "unit": "synthetic_target^2",
+      "denominator": 96,
+      "interval": [
+        -2.270903386772261,
+        -1.3552560478709665
+      ]
+    },
+    {
+      "id": "owner-a-delta-manipulated_count",
+      "value": 0,
+      "unit": "synthetic_target^2",
+      "denominator": 96,
+      "interval": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "owner-a-delta-duplicate_content_new_identity",
+      "value": 0.6803367934943814,
+      "unit": "synthetic_target^2",
+      "denominator": 96,
+      "interval": [
+        0.5468145544739087,
+        0.813859032514854
+      ]
+    },
+    {
+      "id": "owner-a-delta-sybil_split_same_total_count",
+      "value": 0.6803367934943814,
+      "unit": "synthetic_target^2",
+      "denominator": 96,
+      "interval": [
+        0.5468145544739087,
+        0.813859032514854
+      ]
+    },
+    {
+      "id": "owner-a-delta-cohort_without_c",
+      "value": -0.4483215245454355,
+      "unit": "synthetic_target^2",
+      "denominator": 96,
+      "interval": [
+        -0.5975881659119098,
+        -0.2990548831789612
+      ]
+    }
+  ],
+  "states": {
+    "computation": "passed",
+    "proof": "not_run",
+    "privacy": "not_run",
+    "review": "unreviewed"
+  },
+  "limitations": [
+    "Public synthetic fixed predictors; no training, retraining Shapley, financial dataset or measured economic value.",
+    "Coalition value is baseline MSE minus uniform-ensemble MSE; identities change the game and are not Sybil resistant.",
+    "Sample-weight shares use unverified declared counts and are allocation references, not quality or payment approval.",
+    "Individual, owner and paired-contrast normal intervals condition on fixed predictors and IID synthetic rows; no multiplicity, selection or regime correction. All games reuse the same seeded row resamples.",
+    "Access and query accounting are local research controls, not durable admission or a private-data disclosure mechanism.",
+    "v2 extends summary analysis of a previously observed public synthetic holdout; it is not a new independent confirmation or model selection experiment.",
+    "Proof, DP, production privacy, economic value and live payout are not established.",
+    "Manifest/evidence repositories are the existing in-memory research implementations. Declared resource ceilings are not OS-enforced memory limits."
+  ],
+  "artifacts": [
+    {
+      "role": "research-report",
+      "sha256": "949dabed6f9545e40773fffbb08f92cf1579792b29cb44a99cbbf1bfc8c5b53f"
+    },
+    {
+      "role": "test-summary",
+      "sha256": "4579e53e03a4e500c63e61e929753fa80056091541c73f6557a94b35066c1b3b"
+    }
+  ]
+}
