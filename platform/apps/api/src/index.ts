@@ -451,7 +451,11 @@ export function createApp(
     return c.json({ ...budget, epsilonReserved: store.budgetReservations.filter(r => r.modelId === budget.modelId && r.status === "reserved").reduce((sum, r) => sum + r.epsilon, 0) });
   });
 
-  app.get("/v1/audit", (c) => c.json({ items: c.get("store").auditEvents.slice(-100) }));
+  app.get("/v1/audit", (c) => {
+    // Cash runs carry project permissions and current dataset rights.
+    const items = c.get("store").auditEvents.filter(event => event.subjectType !== "cash_run").slice(-100);
+    return c.json({ items }, 200, { "Cache-Control": "private, no-store" });
+  });
 
   return app;
 }

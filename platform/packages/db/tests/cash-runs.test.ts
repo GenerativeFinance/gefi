@@ -224,6 +224,10 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(result.manifest.body.modelVersionId).toBe(`${model}-v1`);
     expect((await sql`select id from domain_cash_runs where idempotency_key='durable-main'`).length).toBe(1);
     expect((await sql`select id from domain_run_attempts where run_id=${result.runId}`).length).toBe(1);
+    expect((await sql`select id from audit_events where subject_type='cash_run' and subject_id=${result.runId}`).length).toBe(1);
+    const audit = await app.request("/v1/audit", { headers });
+    expect(audit.status).toBe(200);
+    expect((await audit.json()).items.some((event: { subjectId: string }) => event.subjectId === result.runId)).toBe(false);
     expect((await execute("durable-main", { ...input, input: { ...input.input, horizonMonths: 3 } })).status).toBe(409);
     const artifact = await another.request(result.artifact.uri, { headers });
     const json = await artifact.text();

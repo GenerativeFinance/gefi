@@ -46,6 +46,9 @@ can have `"receipts":[]` and
 stored observation. Receipt metadata can outlive permission to retrieve its
 bytes. The artifact route checks current policy before and after the
 storage read, including the original cash policy when applicable.
+Cash-run audit events remain in the durable audit log. Use the project-scoped
+run and evidence reads for that activity. The organization audit endpoint
+omits cash-run events.
 
 An expired credential returns `401 {"error":"unauthorized"}`. Revoked project
 access or an unknown project/evidence combination returns
