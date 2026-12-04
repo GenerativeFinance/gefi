@@ -12,6 +12,10 @@ Two methods share one interface so they are compared on identical inputs:
 1.1.0 (ENG-28 development attempt 1): columns are scaled before solving, so large minor-unit
 amounts no longer read as a singular design, and the outlier-robust fit replaces plain least
 squares, whose AR estimate collapsed towards zero when lump receipts dominated the residuals.
+1.2.0 (a moving-block innovation bootstrap) was withdrawn after development attempt 3.
+1.3.0 (ENG-28 development attempt 2): each path draws its receipt coefficients from their
+least-squares covariance, inflated by (1 + rho) / (1 - rho) for AR(1) errors, and its cost
+coefficients from theirs, so estimation uncertainty is no longer omitted.
 * ``seasonal_naive_bootstrap`` (the preregistered baseline): each month repeats the last
   observed same calendar month, scaled by one bootstrapped year-over-year log change per path.
   It ignores the scenario condition.
@@ -37,13 +41,13 @@ import re
 from .cash import NumericalError, amount, format_money, integer
 from .reference_common import blocked, fields, metadata
 
-VERSION = "cashflow-generator-1.1.0"
+VERSION = "cashflow-generator-1.3.0"
 METHODS = ("seasonal_ar_bootstrap", "seasonal_naive_bootstrap")
 MONTH = re.compile(r"(\d{4})-(0[1-9]|1[0-2])")
 RHO_LIMIT = 0.95
 LIMITATIONS = [
     "Generated paths are synthetic scenarios conditional on the supplied history and condition; they are not forecasts of record.",
-    "Parameter uncertainty of the fitted trend, seasonality and cost model is not propagated.",
+    "Parameter uncertainty is a Gaussian approximation with an AR(1) variance inflation, not a full refit per path.",
     "Paths exclude equity and debt financing; a zero-cash crossing means operating cash exhaustion absent new financing.",
     "Bitwise reproducibility holds for one platform and Python build; libm differences can move a rounded minor unit.",
 ]
@@ -84,6 +88,34 @@ def _ols(rows, ys):
     xty = [math.fsum(r[i] * y for r, y in zip(rows, ys)) for i in range(k)]
     beta = _solve(xtx, xty)
     return None if beta is None else [b / scale[i] for i, b in enumerate(beta)]
+
+
+def _chol_cov(rows, sigma2):
+    """Cholesky factor of sigma2 (X'X)^-1, solved on RMS-scaled columns; None when not positive definite."""
+    k = len(rows[0])
+    scale = [math.sqrt(math.fsum(r[i] ** 2 for r in rows) / len(rows)) or 1.0 for i in range(k)]
+    xs = [[x / scale[i] for i, x in enumerate(r)] for r in rows]
+    xtx = [[math.fsum(r[i] * r[j] for r in xs) for j in range(k)] for i in range(k)]
+    cols = [_solve(xtx, [1.0 if j == i else 0.0 for j in range(k)]) for i in range(k)]
+    if any(c is None for c in cols):
+        return None
+    cov = [[sigma2 * cols[j][i] / (scale[i] * scale[j]) for j in range(k)] for i in range(k)]
+    low = [[0.0] * k for _ in range(k)]
+    for i in range(k):
+        for j in range(i + 1):
+            v = cov[i][j] - math.fsum(low[i][m] * low[j][m] for m in range(j))
+            if i == j:
+                if v <= 0:
+                    return None
+                low[i][i] = math.sqrt(v)
+            else:
+                low[i][j] = v / low[j][j]
+    return low
+
+
+def _draw(center, low, rng):
+    z = [rng.gauss(0.0, 1.0) for _ in center]
+    return [c + math.fsum(low[i][m] * z[m] for m in range(i + 1)) for i, c in enumerate(center)]
 
 
 def _outliers(resid):
@@ -152,8 +184,15 @@ def _fit_generator(history, start, min_months):
     paid = {h["index"]: h["payments"] for h in obs}
     draws = [(resid[i] - rho * resid[p], math.log(paid[i] / expected[i])) for i, p in pairs]
     jumps = [resid[i] - (rho * resid[i - 1] if i - 1 in resid and i - 1 not in jumps_at else 0.0) for i in sorted(jumps_at)]
+    s2 = math.fsum(resid[i] ** 2 for i in core) / (len(core) - len(beta))
+    beta_low = _chol_cov([rows[i] for i in core], s2 * (1 + rho) / (1 - rho))
+    cost_rows = [[1.0, float(h["receipts"])] for h in obs]
+    s2c = math.fsum((h["payments"] - expected[h["index"]]) ** 2 for h in obs) / (len(obs) - 2)
+    cost_low = _chol_cov(cost_rows, s2c)
+    if beta_low is None or cost_low is None:
+        return None, ("infeasible", "singular_design")
     last = max(core)
-    return {"beta": beta, "cost": cost, "rho": rho, "draws": draws, "jumps": jumps, "jumpRate": len(jumps_at) / len(obs),
+    return {"beta": beta, "cost": cost, "betaLow": beta_low, "costLow": cost_low, "rho": rho, "draws": draws, "jumps": jumps, "jumpRate": len(jumps_at) / len(obs),
             "lastIndex": last, "lastResidual": resid[last], "observedMonths": len(obs), "stressMonths": stress_n}, None
 
 
@@ -223,12 +262,13 @@ def generate_cash_flow_scenarios(c: dict) -> dict:
         receipts, payments = [], []
         if c["method"] == METHODS[0]:
             e = fit["lastResidual"] * fit["rho"] ** (origin - 1 - fit["lastIndex"])
+            beta, cost = _draw(fit["beta"], fit["betaLow"], rng), _draw(fit["cost"], fit["costLow"], rng)
             for i, stressed in zip(horizon, condition):
                 a, u = fit["draws"][rng.randrange(len(fit["draws"]))]
                 e = fit["rho"] * e + a
                 jump = fit["jumps"][rng.randrange(len(fit["jumps"]))] if fit["jumps"] and rng.random() < fit["jumpRate"] else 0.0
-                r = math.exp(math.fsum(b * x for b, x in zip(fit["beta"], _design(i, start, stressed))) + e + jump)
-                expected = fit["cost"][0] + fit["cost"][1] * r
+                r = math.exp(math.fsum(b * x for b, x in zip(beta, _design(i, start, stressed))) + e + jump)
+                expected = cost[0] + cost[1] * r
                 if expected <= 0:
                     return {**base, "computationStatus": "infeasible", "reason": "payment_model_nonpositive_in_horizon",
                             "paths": [], "projectedZeroCash": None}
