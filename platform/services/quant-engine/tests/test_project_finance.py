@@ -6,6 +6,7 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.project_finance import project_finance
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(
     Path(__file__).with_name("project-finance-fixtures.json").read_text()
@@ -50,6 +51,9 @@ class ProjectFinanceTests(unittest.TestCase):
             mutate(config)
             with self.assertRaises(NumericalError):
                 project_finance(config)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('project-finance-2026-12-04')), 7)
 
 
 if __name__ == "__main__":

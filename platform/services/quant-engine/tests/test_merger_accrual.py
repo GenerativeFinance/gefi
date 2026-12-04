@@ -9,6 +9,7 @@ from gefi_quant.merger_accrual import merger_accrual_forecast
 from merger_accrual_cases import reference_accrual
 from merger_accrual_cases import reference_accrual_cases
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 
 class MergerAccrualTests(unittest.TestCase):
@@ -115,6 +116,9 @@ class MergerAccrualTests(unittest.TestCase):
         self.assertEqual(r["forecastBalanceSheetStatus"],"unavailable_forecast_or_funding")
         self.assertEqual(r["forecast"]["uncomputedPeriodCount"],2)
         self.assertEqual(r["periods"],[])
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('merger-accrual-2026-12-04')), 7)
 
 
 if __name__=="__main__": unittest.main()

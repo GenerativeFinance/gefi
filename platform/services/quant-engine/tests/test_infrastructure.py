@@ -3,6 +3,7 @@ from pathlib import Path
 from gefi_quant.infrastructure import infrastructure
 from gefi_quant.cash import NumericalError
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(
     Path(__file__).with_name("infrastructure-fixtures.json").read_text()
@@ -42,3 +43,6 @@ class InfraTests(unittest.TestCase):
             c["project"]["periods"][-1]["maintenanceCapexMinor"] = value
             with self.assertRaises(NumericalError):
                 infrastructure(c)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('infrastructure-2026-12-04')), 7)
