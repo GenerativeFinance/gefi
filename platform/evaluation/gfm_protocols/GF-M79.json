@@ -1,0 +1,159 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic fact-projection models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M79",
+  "issue": 191,
+  "modelDefinitionId": "model-scenario-narrative-engine",
+  "engine": "gefi_quant.scenario_comparison",
+  "population": {
+    "study": "scenario-comparison-2026-12-04",
+    "inputSha256": "2a872eb00fe82ecd144ff755384312edfdb225a2d71df67dbfa1e59f322359fb",
+    "caseIds": [
+      "reference-adverse",
+      "contradictory-attribution",
+      "milder-cet1",
+      "incomplete-run-blocked",
+      "horizon-mixing-rejected",
+      "proof-required-blocked"
+    ],
+    "perturbationGrid": {
+      "crossRunMixing": {
+        "case": "reference-adverse",
+        "scenario.numericalSemanticsId": "stress-semantics-v4",
+        "scenario.period": {
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        },
+        "scenario.currency": "USD"
+      },
+      "incompleteBaseline": {
+        "case": "reference-adverse",
+        "baseline.status": "failed"
+      },
+      "thresholdLimit": {
+        "case": "reference-adverse",
+        "scenario.thresholds.cet1-floor.limit": "15"
+      },
+      "missingDecomposition": {
+        "case": "reference-adverse",
+        "scenario.contributors": null,
+        "attributionMetric": null
+      },
+      "appliesTo": "six executions derived from reference-adverse: three cross-run mixes, each changing one scenario field (numericalSemanticsId, period, currency) and expected to be rejected; baseline status failed (incomplete run); the cet1-floor limit raised to 15 (breached in both runs); contributors and attributionMetric both null (no decomposition supplied)"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of scenario-comparison-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 25,
+      "description": "Every hand-derived check of the frozen scenario-comparison reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "quantitative-statement-mismatch-count",
+      "metricId": "quantitative-statement-mismatch-count",
+      "unit": "facts",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), non-null facts of baselinePayload and scenarioPayload whose value differs from the text recomputed from the supplied run results rendered half-even at places: <metric>-level of each run; the delta fact equals scenario - baseline; <metric>-delta-percent equals (scenario - baseline) / baseline * 100; contributor-<id> equals the supplied contribution; threshold-<id> equals the supplied limit string; attribution-residual equals (scenario - baseline of attributionMetric) - sum of contributions"
+    },
+    {
+      "id": "exact-delta-residual-max",
+      "metricId": "exact-delta-residual-max",
+      "unit": "metric units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every computed execution (reference cases and grid points) of |deltas[i].delta - (scenario value - baseline value)| and |attribution.residual - ((scenario - baseline) - sum of contributions)|, each in its metric own unit (percentage points for percent metrics, currency for currency amounts), supplied decimal strings parsed as exact rationals"
+    },
+    {
+      "id": "sign-unit-error-count",
+      "metricId": "sign-unit-error-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), per metric: delta kind not delta_percentage_point with unit percentage_point for percent metrics or not delta_absolute in the metric unit otherwise, or both kinds emitted; currency not the run currency for currency amounts (null otherwise); direction qualifier or deltas[i].direction not matching the sign of the recomputed delta; signReversal not equal to (baseline > 0 > scenario or baseline < 0 < scenario); delta-percent non-null at a zero, negative or sign-changing baseline, or its missing reason not zero_baseline or sign_change_or_negative_baseline as recomputed; a non-null delta-percent without a direction qualifier"
+    },
+    {
+      "id": "critical-warning-omission-count",
+      "metricId": "critical-warning-omission-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), recomputed warnings without a critical fact: each sign reversal needs its delta fact critical with sign_reversal; each threshold whose recomputed state (within_both, breached_in_scenario, restored_in_scenario, breached_in_both from the supplied limit and comparison) is not within_both needs threshold-<id> critical with that state, and thresholds[i].status must equal the recomputed state; a non-zero recomputed attribution residual needs attribution-residual critical with attribution_contradiction and attribution.status contradictory_totals"
+    },
+    {
+      "id": "unsupported-emission-count",
+      "metricId": "unsupported-emission-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions over every execution (reference cases and grid points) that return computationStatus computed although baseline and scenario differ in numericalSemanticsId, period, horizonMonths or currency, either run status is not completed, or requestedAssurance is proof_required; plus computed executions without supplied contributors that emit any contributor or attribution-residual fact or an attribution status other than unavailable"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "sign-reversal-count",
+      "unit": "metrics",
+      "method": "deltas with signReversal true over every computed execution (reference cases and grid points)"
+    },
+    {
+      "metricId": "unavailable-relative-change-count",
+      "unit": "facts",
+      "method": "delta-percent facts with null value over every computed execution (reference cases and grid points)"
+    },
+    {
+      "metricId": "threshold-breach-count",
+      "unit": "thresholds",
+      "method": "threshold crossings whose status is not within_both over every computed execution (reference cases and grid points)"
+    },
+    {
+      "metricId": "attribution-residual-contradictory",
+      "unit": "percentage points",
+      "method": "exact attribution.residual of contradictory-attribution"
+    },
+    {
+      "metricId": "cet1-delta-reference",
+      "unit": "percentage points",
+      "method": "exact deltas delta of cet1_ratio for reference-adverse"
+    },
+    {
+      "metricId": "rejected-or-blocked-count",
+      "unit": "executions",
+      "method": "executions returning an errorCode or computationStatus blocked over the whole population"
+    }
+  ]
+}
