@@ -4,13 +4,13 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { DOMAIN_VERSION } from "../../packages/schemas/src/domain/common.ts";
 import type { ExperimentPlan } from "../../packages/schemas/src/domain/evidence.ts";
-import { GFM_ROLE, loadProtocols, validateReport } from "../gfm-experiment-admission.mts";
+import { GFM_ROLE, SESSION03_EXPERIMENTS, loadProtocols, validateReport } from "../gfm-experiment-admission.mts";
 
 const folder = new URL("../../evaluation/gfm_protocols/", import.meta.url).pathname;
 const protocols = loadProtocols(folder);
 
-function fixture(index = 0) {
-  const { protocol, bytes } = protocols[index];
+function fixture(experimentId = "GF-M19") {
+  const { protocol, bytes } = protocols.find(p => p.protocol.experimentId === experimentId)!;
   const sha = createHash("sha256").update(bytes).digest("hex");
   const plan = { schemaVersion: DOMAIN_VERSION, id: protocol.experimentId, version: protocol.version,
     scope: { tenantId: "t", projectId: "p" }, manifestId: "0".repeat(64), criteria: protocol.criteria,
@@ -26,14 +26,24 @@ function fixture(index = 0) {
   return { protocol, sha, plan, report };
 }
 
-test("loads exactly the six pre-registered GF-M19..GF-M24 protocols with test-only splits", () => {
-  assert.deepEqual(protocols.map(p => p.protocol.experimentId), ["GF-M19", "GF-M20", "GF-M21", "GF-M22", "GF-M23", "GF-M24"]);
+test("loads exactly the pre-registered Session 02 and Session 03 protocols with test-only splits", () => {
+  const session02 = ["GF-M19", "GF-M20", "GF-M21", "GF-M22", "GF-M23", "GF-M24"];
+  assert.deepEqual(protocols.map(p => p.protocol.experimentId), [...session02, ...SESSION03_EXPERIMENTS].sort());
   for (const { protocol } of protocols) {
     assert.equal(protocol.declaredBeforeExecution, true);
     assert.ok(protocol.criteria.every(c => ["eq", "lte", "gte"].includes(c.operator) && Number.isFinite(c.threshold)));
   }
-  const issues = protocols.map(p => JSON.parse(readFileSync(`${folder}${p.protocol.experimentId}.json`, "utf8")).issue);
-  assert.deepEqual(issues, [132, 133, 134, 135, 136, 137]);
+  const issue = (id: string) => JSON.parse(readFileSync(`${folder}${id}.json`, "utf8")).issue;
+  assert.deepEqual(session02.map(issue), [132, 133, 134, 135, 136, 137]);
+  // Each Session 03 protocol names its catalogue issue (#113 for GF-M38) and registers both fixed criteria.
+  for (const id of SESSION03_EXPERIMENTS) {
+    const model = Number(id.slice(4));
+    assert.equal(issue(id), model === 38 ? 113 : model <= 37 ? 113 + model : 112 + model, id);
+    const { protocol } = protocols.find(p => p.protocol.experimentId === id)!;
+    assert.equal(JSON.parse(readFileSync(`${folder}${id}.json`, "utf8")).registeredBy, "Session 03 (s03)", id);
+    assert.equal(protocol.criteria[0].id, "reference-check-agreement", id);
+    assert.equal(protocol.criteria.at(-1)!.id, "reexecution-mismatch-count", id);
+  }
 });
 
 test("recomputes the outcome from the plan instead of trusting the producer", () => {
@@ -56,7 +66,7 @@ test("rejects a changed protocol, criteria, population, unit, metric set or assu
     ["unit", r => { r.metrics[0] = { ...r.metrics[0], unit: "cases" }; }, /gfm_metric_unit/],
   ];
   for (const [name, mutate, error] of cases) {
-    const { protocol, sha, plan, report } = fixture(2);
+    const { protocol, sha, plan, report } = fixture("GF-M21");
     mutate(report);
     assert.throws(() => validateReport(report as never, protocol, sha, plan), error, name);
   }

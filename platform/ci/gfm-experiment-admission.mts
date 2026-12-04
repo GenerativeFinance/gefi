@@ -5,13 +5,18 @@ import { evaluate, type EvidenceRepository, type ExperimentPlan, type Experiment
 import { buildManifest, type ManifestRepository, type RunManifest } from "../packages/schemas/src/domain/manifests.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 
-/** Session 02 GF-M19..GF-M24 catalogue experiments, admitted through the shared #73
+/** Session 02 GF-M19..GF-M24 and Session 03 catalogue experiments, admitted through the shared #73
  * ExperimentPlan/ExperimentResult contracts. Plans are frozen from the protocols committed
  * before execution; the outcome is re-evaluated here from the measured metrics.
  */
 export const GFM_SCOPE = "registered_catalogue_experiment";
 export const GFM_ROLE = "gfm-experiment-report";
-const EXPERIMENTS = ["GF-M19", "GF-M20", "GF-M21", "GF-M22", "GF-M23", "GF-M24"];
+const SESSION02 = ["GF-M19", "GF-M20", "GF-M21", "GF-M22", "GF-M23", "GF-M24"];
+/** Session 03 (s03) experiments, admitted through the same contracts from their own protocols. */
+export const SESSION03_EXPERIMENTS = ["GF-M17", "GF-M18", "GF-M25", "GF-M26", "GF-M27", "GF-M28", "GF-M29", "GF-M30", "GF-M31", "GF-M32",
+  "GF-M38", "GF-M42", "GF-M43", "GF-M44", "GF-M45", "GF-M46", "GF-M47", "GF-M48", "GF-M49", "GF-M77", "GF-M78", "GF-M79", "GF-M80",
+  "GF-M81", "GF-M82", "GF-M83", "GF-M84"];
+const EXPERIMENTS = [...SESSION02, ...SESSION03_EXPERIMENTS].sort();
 
 type Protocol = {
   experimentId: string; version: string; modelDefinitionId: string; declaredBeforeExecution: boolean;
