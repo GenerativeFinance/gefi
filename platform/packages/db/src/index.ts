@@ -115,6 +115,8 @@ export type MemoryStore = {
   runAttempts: RunAttemptRow[];
   runOutputs: RunOutputRow[];
   cashRuns: CashRunRow[];
+  cashReviews: CashReviewRow[];
+  cashReviewDecisions: CashReviewDecisionRow[];
   domainProjects: DomainProjectRow[];
   projectGrants: ProjectGrantRow[];
   datasetProviderGrants: DatasetProviderGrantRow[];
@@ -175,6 +177,8 @@ export function createMemoryStore(): MemoryStore {
   runAttempts: [],
   runOutputs: [],
   cashRuns: [],
+  cashReviews: [],
+  cashReviewDecisions: [],
   domainProjects: [],
   projectGrants: [],
   datasetProviderGrants: [],
@@ -310,6 +314,37 @@ export type CashRunRow = {
   idempotencyKey: string;
   inputHash: string;
   createdBy: string;
+  createdAt: Date;
+};
+
+/** One immutable request to review the exact output bytes of one cash run. */
+export type CashReviewRow = {
+  id: string;
+  organizationId: string;
+  projectId: string;
+  runId: string;
+  manifestId: string;
+  attemptId: string;
+  resultId: string;
+  receiptId: string;
+  artifactSha256: string;
+  bindingDigest: string;
+  requestedBy: string;
+  reviewerIds: string[];
+  reason: string;
+  idempotencyKey: string;
+  inputHash: string;
+  createdAt: Date;
+};
+
+export type CashReviewDecisionRow = {
+  id: string;
+  organizationId: string;
+  projectId: string;
+  reviewId: string;
+  actorId: string;
+  decision: "approve" | "reject";
+  reason: string;
   createdAt: Date;
 };
 

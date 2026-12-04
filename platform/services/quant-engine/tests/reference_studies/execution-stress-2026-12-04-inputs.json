@@ -1,0 +1,840 @@
+{
+  "profile": "execution-stress-2026-12-04",
+  "module": "execution_stress",
+  "entry": "evaluate_execution_stress",
+  "cases": [
+    {
+      "id": "buy-shock-gap-penalty-tail",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          300
+        ],
+        "participationCap": "1",
+        "markets": [
+          {
+            "id": "A",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 300,
+                "midPriceMinor": "1010"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "cases": [
+          {
+            "id": "A-base",
+            "market": "A",
+            "kind": "base"
+          },
+          {
+            "id": "A-shock",
+            "market": "A",
+            "kind": "market_shock",
+            "startBucket": 1,
+            "priceShockMinor": "40",
+            "volumeMultiplier": "0.1"
+          },
+          {
+            "id": "A-gap",
+            "market": "A",
+            "kind": "missing_liquidity",
+            "missingBuckets": [
+              0
+            ]
+          }
+        ],
+        "policies": [
+          {
+            "id": "wait",
+            "schedule": [
+              0,
+              100
+            ]
+          }
+        ],
+        "learnedPolicy": null,
+        "completionPenaltyBps": "100",
+        "tailQuantile": "0.5",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "scenarios.1.marketVolumes",
+          "expected": [
+            100,
+            30
+          ]
+        },
+        {
+          "path": "scenarios.1.midPricesMinor",
+          "expected": [
+            "1000",
+            "1050"
+          ]
+        },
+        {
+          "path": "policies.twap.runs.1.totalShortfallBps",
+          "expected": {
+            "numerator": "250",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policies.twap.runs.1.penalisedShortfallBps",
+          "expected": {
+            "numerator": "270",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policies.twap.runs.2.penalisedShortfallBps",
+          "expected": {
+            "numerator": "150",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policies.twap.summary.tail.totalShortfallBps.valueAtRiskBps",
+          "expected": {
+            "numerator": "100",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policies.twap.summary.tail.totalShortfallBps.conditionalValueAtRiskBps",
+          "expected": {
+            "numerator": "200",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policies.twap.summary.tail.penalisedShortfallBps.conditionalValueAtRiskBps",
+          "expected": {
+            "numerator": "230",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "TWAP [50,50]: base 50@1010 -> 50 bps; shock (mid 1050, vol 30) 30@1050 + 20 unfilled @1050 -> 2500 minor = 250 bps, penalty 100*20/100 = 20 -> 270; gap 50@1010 + 50 unfilled @1010 = 100 (+50) bps; alpha .5, N 3, k 2: VaR 100, CVaR 100+150/1.5 = 200; penalised VaR 150, CVaR 150+120/1.5 = 230."
+    },
+    {
+      "id": "supplied-wait-vs-twap-worst-tail",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          300
+        ],
+        "participationCap": "1",
+        "markets": [
+          {
+            "id": "A",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 300,
+                "midPriceMinor": "1010"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "cases": [
+          {
+            "id": "A-base",
+            "market": "A",
+            "kind": "base"
+          },
+          {
+            "id": "A-shock",
+            "market": "A",
+            "kind": "market_shock",
+            "startBucket": 1,
+            "priceShockMinor": "40",
+            "volumeMultiplier": "0.1"
+          },
+          {
+            "id": "A-gap",
+            "market": "A",
+            "kind": "missing_liquidity",
+            "missingBuckets": [
+              0
+            ]
+          }
+        ],
+        "policies": [
+          {
+            "id": "wait",
+            "schedule": [
+              0,
+              100
+            ]
+          }
+        ],
+        "learnedPolicy": null,
+        "completionPenaltyBps": "100",
+        "tailQuantile": "0.9",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "policies.wait.runs.1.penalisedShortfallBps",
+          "expected": {
+            "numerator": "570",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policies.wait.summary.tail.penalisedShortfallBps.tailResolution",
+          "expected": "worst_scenario_only"
+        },
+        {
+          "path": "policyMinusBaseline.wait.twap.meanPenalisedShortfallBps",
+          "expected": {
+            "numerator": "100",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policyMinusBaseline.wait.twap.cvarPenalisedShortfallBps",
+          "expected": {
+            "numerator": "300",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policyMinusBaseline.wait.twap.completionRate",
+          "expected": {
+            "numerator": "1",
+            "denominator": "3"
+          }
+        }
+      ],
+      "reference": "wait [0,100]: 100, 30@1050+70 unfilled @1050 = 500 (+70) bps, 100 -> penalised 100,570,100 (mean 770/3) vs TWAP 50,270,150 (mean 470/3): +100; alpha .9, k = ceil(2.7) = 3 -> CVaR = worst: 570-270 = 300; completion 2/3-1/3."
+    },
+    {
+      "id": "zero-penalty-vwap-front-loaded",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          300
+        ],
+        "participationCap": "1",
+        "markets": [
+          {
+            "id": "A",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 300,
+                "midPriceMinor": "1010"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "cases": [
+          {
+            "id": "A-base",
+            "market": "A",
+            "kind": "base"
+          },
+          {
+            "id": "A-shock",
+            "market": "A",
+            "kind": "market_shock",
+            "startBucket": 1,
+            "priceShockMinor": "40",
+            "volumeMultiplier": "0.1"
+          },
+          {
+            "id": "A-gap",
+            "market": "A",
+            "kind": "missing_liquidity",
+            "missingBuckets": [
+              0
+            ]
+          }
+        ],
+        "policies": [
+          {
+            "id": "wait",
+            "schedule": [
+              0,
+              100
+            ]
+          }
+        ],
+        "learnedPolicy": null,
+        "completionPenaltyBps": "0",
+        "tailQuantile": "0.5",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "baselineSchedules.vwap",
+          "expected": [
+            25,
+            75
+          ]
+        },
+        {
+          "path": "policies.vwap.runs.1.totalShortfallBps",
+          "expected": {
+            "numerator": "375",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policies.vwap.summary.tail.penalisedShortfallBps.conditionalValueAtRiskBps",
+          "expected": {
+            "numerator": "850",
+            "denominator": "3"
+          }
+        },
+        {
+          "path": "policies.arrival_front_loaded.runs.2.penalisedShortfallBps",
+          "expected": {
+            "numerator": "100",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policies.arrival_front_loaded.runs.2.completionPenaltyMinor",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "VWAP 100*100/400 = 25, 75: shock 30@1050 + 45 unfilled @1050 = 3750 minor = 375 bps; totals 75,375,100, k 2: VaR 100, CVaR 100+275/1.5 = 850/3; front-loaded [100,0] in gap: 100 unfilled @1010 = 100 bps, penalty 0."
+    },
+    {
+      "id": "sell-negative-shock",
+      "input": {
+        "order": {
+          "side": "sell",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          100
+        ],
+        "participationCap": "1",
+        "markets": [
+          {
+            "id": "S",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "990"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "cases": [
+          {
+            "id": "s",
+            "market": "S",
+            "kind": "base"
+          },
+          {
+            "id": "s-shock",
+            "market": "S",
+            "kind": "market_shock",
+            "startBucket": 1,
+            "priceShockMinor": "-20",
+            "volumeMultiplier": "1"
+          }
+        ],
+        "policies": [],
+        "learnedPolicy": null,
+        "completionPenaltyBps": "100",
+        "tailQuantile": "0.5",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "policies.twap.runs.0.totalShortfallBps",
+          "expected": {
+            "numerator": "50",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policies.twap.runs.1.totalShortfallBps",
+          "expected": {
+            "numerator": "150",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policies.arrival_front_loaded.runs.1.totalShortfallBps",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "Sell 100 [50,50]: 50*(1000-990) = 500 minor = 50 bps; shocked mid 990-20 = 970: 50*30 = 1500 = 150 bps; front-loaded [100,0] sells all at 1000 -> 0."
+    },
+    {
+      "id": "unavailable-and-infeasible-retained",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          300
+        ],
+        "participationCap": "0.1",
+        "markets": [
+          {
+            "id": "A",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 300,
+                "midPriceMinor": "1010"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "cases": [
+          {
+            "id": "base",
+            "market": "A",
+            "kind": "base"
+          },
+          {
+            "id": "dark",
+            "market": "A",
+            "kind": "missing_liquidity",
+            "missingBuckets": [
+              1,
+              0
+            ]
+          },
+          {
+            "id": "halt",
+            "market": "A",
+            "kind": "market_shock",
+            "startBucket": 0,
+            "priceShockMinor": "0",
+            "volumeMultiplier": "0"
+          }
+        ],
+        "policies": [],
+        "learnedPolicy": null,
+        "completionPenaltyBps": "100",
+        "tailQuantile": "0.5",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "scenarios.0.scenarioStatus",
+          "expected": "infeasible_full_completion"
+        },
+        {
+          "path": "scenarios.0.capacityShares",
+          "expected": 40
+        },
+        {
+          "path": "scenarios.1.scenarioStatus",
+          "expected": "unavailable_no_liquidity"
+        },
+        {
+          "path": "scenarios.2.scenarioStatus",
+          "expected": "unavailable_no_liquidity"
+        },
+        {
+          "path": "policies.twap.runs.0.filledShares",
+          "expected": 40
+        },
+        {
+          "path": "policies.twap.runs.1.penalisedShortfallBps",
+          "expected": {
+            "numerator": "200",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policies.twap.summary.completionRate",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "cap .1: floor(10)+floor(30) = 40 < 100 -> infeasible; all-null or volume*0 -> unavailable; dark: 100 unfilled @1010 = 100 bps + penalty 100 = 200; no case completes."
+    },
+    {
+      "id": "learned-policy-same-cases",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          100
+        ],
+        "participationCap": "1",
+        "markets": [
+          {
+            "id": "B",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 100,
+                "midPriceMinor": "1050"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "cases": [
+          {
+            "id": "b",
+            "market": "B",
+            "kind": "base"
+          },
+          {
+            "id": "b-shock",
+            "market": "B",
+            "kind": "market_shock",
+            "startBucket": 0,
+            "priceShockMinor": "10",
+            "volumeMultiplier": "0.5"
+          }
+        ],
+        "policies": [],
+        "learnedPolicy": {
+          "trainScenarios": [
+            {
+              "id": "rise",
+              "buckets": [
+                {
+                  "bucket": 0,
+                  "marketVolume": 100,
+                  "midPriceMinor": "1000"
+                },
+                {
+                  "bucket": 1,
+                  "marketVolume": 100,
+                  "midPriceMinor": "1100"
+                }
+              ],
+              "temporaryImpact": "0",
+              "permanentImpact": "0",
+              "impactFamily": "linear"
+            }
+          ],
+          "learning": {
+            "seed": 7,
+            "episodes": 30,
+            "learningRate": "1",
+            "epsilon": "1",
+            "remainingBins": 4,
+            "actionGrid": [
+              "0",
+              "0.5",
+              "1"
+            ],
+            "curveChunk": 10
+          }
+        },
+        "completionPenaltyBps": "100",
+        "tailQuantile": "0.5",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "policies.learned.runs.0.proposedSchedule",
+          "expected": [
+            100,
+            0
+          ]
+        },
+        {
+          "path": "policies.learned.runs.1.totalShortfallBps",
+          "expected": {
+            "numerator": "350",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policies.twap.runs.0.totalShortfallBps",
+          "expected": {
+            "numerator": "250",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "policyMinusBaseline.learned.twap.meanTotalShortfallBps",
+          "expected": {
+            "numerator": "-125",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "learnedPolicyProvenance.modelVersion",
+          "expected": "execution-policy-1.0.0"
+        }
+      ],
+      "reference": "Training on rise 1000->1100 makes trade-all-now greedy (reward 0 vs -500/-1000). Base 1000/1050: learned 0, TWAP 50*50 = 2500 = 250 bps; shock +10, volumes 50: 50@1010 + 50@1060 = 3500 = 350 bps for both; mean diff 175-300."
+    },
+    {
+      "id": "invalid-tail-quantile",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          300
+        ],
+        "participationCap": "1",
+        "markets": [
+          {
+            "id": "A",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 300,
+                "midPriceMinor": "1010"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "cases": [
+          {
+            "id": "A-base",
+            "market": "A",
+            "kind": "base"
+          },
+          {
+            "id": "A-shock",
+            "market": "A",
+            "kind": "market_shock",
+            "startBucket": 1,
+            "priceShockMinor": "40",
+            "volumeMultiplier": "0.1"
+          },
+          {
+            "id": "A-gap",
+            "market": "A",
+            "kind": "missing_liquidity",
+            "missingBuckets": [
+              0
+            ]
+          }
+        ],
+        "policies": [
+          {
+            "id": "wait",
+            "schedule": [
+              0,
+              100
+            ]
+          }
+        ],
+        "learnedPolicy": null,
+        "completionPenaltyBps": "100",
+        "tailQuantile": "1",
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "TAIL_QUANTILE_RANGE"
+        },
+        {
+          "path": "field",
+          "expected": "tailQuantile"
+        }
+      ],
+      "reference": "alpha must lie in (0,1); alpha = 1 leaves (1-alpha)*N = 0 in the CVaR denominator."
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "order": {
+          "side": "buy",
+          "quantity": 100,
+          "arrivalPriceMinor": "1000",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "forecastVolumes": [
+          100,
+          300
+        ],
+        "participationCap": "1",
+        "markets": [
+          {
+            "id": "A",
+            "buckets": [
+              {
+                "bucket": 0,
+                "marketVolume": 100,
+                "midPriceMinor": "1000"
+              },
+              {
+                "bucket": 1,
+                "marketVolume": 300,
+                "midPriceMinor": "1010"
+              }
+            ],
+            "temporaryImpact": "0",
+            "permanentImpact": "0",
+            "impactFamily": "linear"
+          }
+        ],
+        "cases": [
+          {
+            "id": "A-base",
+            "market": "A",
+            "kind": "base"
+          },
+          {
+            "id": "A-shock",
+            "market": "A",
+            "kind": "market_shock",
+            "startBucket": 1,
+            "priceShockMinor": "40",
+            "volumeMultiplier": "0.1"
+          },
+          {
+            "id": "A-gap",
+            "market": "A",
+            "kind": "missing_liquidity",
+            "missingBuckets": [
+              0
+            ]
+          }
+        ],
+        "policies": [
+          {
+            "id": "wait",
+            "schedule": [
+              0,
+              100
+            ]
+          }
+        ],
+        "learnedPolicy": null,
+        "completionPenaltyBps": "100",
+        "tailQuantile": "0.5",
+        "requestedAssurance": "proof_required"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        },
+        {
+          "path": "experimentStatus",
+          "expected": "not_run"
+        }
+      ],
+      "reference": "Complete-workload proof is unsupported; proof_required returns blocked."
+    }
+  ]
+}
