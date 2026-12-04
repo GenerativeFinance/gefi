@@ -1,0 +1,130 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 02 (s02)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M20",
+  "issue": 133,
+  "modelDefinitionId": "model-real-options-valuation",
+  "engine": "gefi_quant.real_options",
+  "population": {
+    "study": "real-options-2026-12-04",
+    "inputSha256": "ad97d19b59e31575ba338c94c7691a9ef991f61bb83b3222be92e16cf8a99771",
+    "caseIds": [
+      "zero-vol-delay",
+      "zero-vol-expand",
+      "zero-vol-abandon",
+      "zero-vol-delay-positive-rate",
+      "one-step-european-call",
+      "american-abandonment-64",
+      "expansion-32",
+      "no-arbitrage-grid",
+      "ambiguous-delay-salvage",
+      "physical-measure-rejected"
+    ],
+    "perturbationGrid": {
+      "europeanCallSteps": [
+        128,
+        256,
+        512
+      ],
+      "abandonBoundarySteps": [
+        128,
+        256,
+        512
+      ],
+      "sensitivityBumps": {
+        "annualVolatilityPpm": 10000,
+        "annualRiskFreeRatePpm": 10000,
+        "expiryDays": 30
+      },
+      "base": "asset 100, exercise 100, rate 5%, yield 0, volatility 20%, one year ACT/365F, from one-step-european-call and american-abandonment-64"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation and closed form",
+    "source": "reference checks of real-options-2026-12-04 (50-digit mpmath CRR recursion) and the Black-Scholes closed form computed independently with math.erf"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 37,
+      "description": "Every hand-derived check of the frozen real-options reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "convergence-error-512",
+      "metricId": "convergence-error-512",
+      "unit": "USD minor units",
+      "operator": "lte",
+      "threshold": 0.008,
+      "description": "absolute error of the 512-step terminal-only delay option against the closed form; limit pre-registered in real-options-reference-protocol.json (commit 133bec9)"
+    },
+    {
+      "id": "decision-boundary-stability",
+      "metricId": "decision-boundary-stability",
+      "unit": "USD minor units",
+      "operator": "lte",
+      "threshold": 5.0,
+      "description": "max pairwise abandonment-boundary difference at time fraction 0.5 across 128/256/512 steps; limit pre-registered in real-options-reference-protocol.json"
+    },
+    {
+      "id": "negative-flexibility-count",
+      "metricId": "negative-flexibility-count",
+      "unit": "cases",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "computed cases or grid points whose flexible policy value is below the restricted policy value by more than 1e-9"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "policy-value",
+      "unit": "USD minor units",
+      "method": "flexible policy value of the 512-step American abandonment base"
+    },
+    {
+      "metricId": "volatility-sensitivity",
+      "unit": "USD minor units",
+      "method": "value change of the 512-step delay option for +1 percentage point volatility"
+    },
+    {
+      "metricId": "discount-rate-sensitivity",
+      "unit": "USD minor units",
+      "method": "value change of the 512-step delay option for +1 percentage point risk-free rate"
+    },
+    {
+      "metricId": "timing-sensitivity",
+      "unit": "USD minor units",
+      "method": "value change of the 512-step delay option for a 30-day later expiry"
+    }
+  ]
+}

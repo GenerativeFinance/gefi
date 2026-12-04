@@ -1,0 +1,114 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 02 (s02)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M23",
+  "issue": 136,
+  "modelDefinitionId": "model-lbo-model",
+  "engine": "gefi_quant.lbo",
+  "population": {
+    "study": "lbo-2026-12-04",
+    "inputSha256": "cc1efb3d637475dfd9f99929e8250ed5c2f2627bd022be305562f64a7f0a04f0",
+    "caseIds": [
+      "sweep-and-exit",
+      "early-exit-stub",
+      "insolvent-exit",
+      "exit-costs-exceed-value",
+      "unfunded-entry",
+      "exit-beyond-periods",
+      "unsupported-policy"
+    ],
+    "perturbationGrid": {
+      "exitValueScalePpm": [
+        800000,
+        900000,
+        1000000,
+        1100000,
+        1200000
+      ],
+      "appliesTo": "sweep-and-exit with exit enterprise value scaled"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of lbo-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 34,
+      "description": "Every hand-derived check of the frozen lbo reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "negative-debt-count",
+      "metricId": "negative-debt-count",
+      "unit": "facility periods",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "facility-period closing principal below zero over computed cases and grid points"
+    },
+    {
+      "id": "exit-reconciliation-residual-max",
+      "metricId": "exit-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max |exit available - exit costs paid - creditor payout - equity proceeds - exit residual| over computed cases and grid points"
+    },
+    {
+      "id": "entry-funding-residual-max",
+      "metricId": "entry-funding-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max |sources - uses| over computed cases"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "minimum-debt-service-coverage",
+      "unit": "ratio",
+      "method": "smallest finite debt-service coverage over computed cases"
+    },
+    {
+      "metricId": "irr-sensitivity",
+      "unit": "annual rate",
+      "method": "IRR at exit scale 1.1 minus IRR at 0.9 for sweep-and-exit"
+    },
+    {
+      "metricId": "undefined-or-multiple-irr-count",
+      "unit": "cases",
+      "method": "computed cases and grid points whose IRR status is not a unique root"
+    }
+  ]
+}
