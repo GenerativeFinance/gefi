@@ -2,6 +2,8 @@
 
 These are the catalogue experiments for Liquidation Valuation, Real Options Valuation, Merger Model, Accretion / Dilution, LBO Model and MBO Model (issues #132–#137).
 
+The 27 Session 03 experiments follow the same procedure and are recorded in [GFM-EXPERIMENTS-S03.md](GFM-EXPERIMENTS-S03.md).
+
 ## Files
 
 | Step | File |
