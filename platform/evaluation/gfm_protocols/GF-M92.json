@@ -1,0 +1,361 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 02 (s02)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reserving-gap study, the declared tail and representation grid, and a time-separated backtest on the synthetic mature triangle declared below: for each truncation valuation date Y-12-31 only cells whose development end date is on or before that date are supplied to the engine, and the later cells (to 72 months) are held out as the runoff outcome; development factors are estimated inside each run from its own truncated triangle only, and tail factors, a priori ultimates and the synthetic square are fixed in this protocol before any execution",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-03 (reserving-gap-2026-12-03 and reserving-2026-12-03), identified by inputSha256, and the synthetic mature triangle declared in this protocol on 2026-12-04; inside each backtest run the information cutoff is its truncation valuationDate.",
+  "dataRights": "public synthetic hand-constructed cases and a synthetic formula-generated mature triangle; no customer, market, personal or historical claims data, so backtest errors are not evidence of accuracy on real portfolios",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M92",
+  "issue": 204,
+  "modelDefinitionId": "model-reserving-engine",
+  "engine": "gefi_quant.reserving",
+  "population": {
+    "study": "reserving-gap-2026-12-03",
+    "inputSha256": "e6c226c50718e8b006e3599b7afc026056356b95b81ebf61d1f577142c215c58",
+    "caseIds": [
+      "chain_ladder",
+      "paid_bf",
+      "incurred_bf",
+      "tail",
+      "sparse",
+      "recovery",
+      "zero_denominator",
+      "missing_tail",
+      "incremental",
+      "override",
+      "internal_incremental_gap"
+    ],
+    "additionalStudies": [
+      {
+        "study": "reserving-2026-12-03",
+        "inputSha256": "cc114dda93c8b816a7e49f41892af72fd1c3fb7b72d4c95aa51b347c1964dad3",
+        "caseIds": [
+          "chain_ladder",
+          "paid_bf",
+          "incurred_bf",
+          "tail",
+          "sparse",
+          "recovery",
+          "zero_denominator",
+          "missing_tail",
+          "incremental",
+          "override"
+        ],
+        "role": "earlier freeze of the first 10 primary cases; its own hand-derived checks are re-evaluated (additional-study-check-agreement)"
+      }
+    ],
+    "perturbationGrid": {
+      "tailFactors": {
+        "values": [
+          "1",
+          "1.02",
+          "1.05"
+        ],
+        "appliesTo": "chain_ladder and paid_bf: tail.factor replaced by the value (author, source and rationale kept)"
+      },
+      "representationSwap": {
+        "appliesTo": [
+          "chain_ladder",
+          "paid_bf",
+          "incurred_bf",
+          "tail",
+          "recovery",
+          "zero_denominator",
+          "missing_tail",
+          "incremental",
+          "override"
+        ],
+        "method": "every reference case whose rows are a known prefix followed by missing cells; the triangle is converted outside the engine (cumulative -> incremental by differences, incremental -> cumulative by running sums) and representation flipped, all else unchanged"
+      },
+      "undocumentedRecovery": {
+        "appliesTo": "recovery",
+        "change": "recoveries replaced by [] (the -10 increment at 2023/24 months is left undocumented); a computed result is a violation"
+      },
+      "backtest": {
+        "accidentYears": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020
+        ],
+        "developmentMonths": [
+          12,
+          24,
+          36,
+          48,
+          60,
+          72
+        ],
+        "construction": "cumulative cell = ultimate x share; ultimates (USD minor units) 2015 1000000, 2016 1100000, 2017 1000 (sparse cohort), 2018 1200000, 2019 1250000, 2020 1300000; paid shares 2015-2017 [0.40,0.65,0.80,0.90,0.96,1.00], 2018-2020 [0.50,0.75,0.88,0.95,0.98,1.00] (faster settlement from 2018); incurred shares 2015-2017 [0.70,0.85,0.93,0.97,0.99,1.00], 2018-2020 [0.75,0.90,0.96,0.98,0.99,1.00]; fully developed at 72 months so the true tail is exactly 1",
+        "paidCumulativeMinor": [
+          [
+            "400000",
+            "650000",
+            "800000",
+            "900000",
+            "960000",
+            "1000000"
+          ],
+          [
+            "440000",
+            "715000",
+            "880000",
+            "990000",
+            "1056000",
+            "1100000"
+          ],
+          [
+            "400",
+            "650",
+            "800",
+            "900",
+            "960",
+            "1000"
+          ],
+          [
+            "600000",
+            "900000",
+            "1056000",
+            "1140000",
+            "1176000",
+            "1200000"
+          ],
+          [
+            "625000",
+            "937500",
+            "1100000",
+            "1187500",
+            "1225000",
+            "1250000"
+          ],
+          [
+            "650000",
+            "975000",
+            "1144000",
+            "1235000",
+            "1274000",
+            "1300000"
+          ]
+        ],
+        "incurredCumulativeMinor": [
+          [
+            "700000",
+            "850000",
+            "930000",
+            "970000",
+            "990000",
+            "1000000"
+          ],
+          [
+            "770000",
+            "935000",
+            "1023000",
+            "1067000",
+            "1089000",
+            "1100000"
+          ],
+          [
+            "700",
+            "850",
+            "930",
+            "970",
+            "990",
+            "1000"
+          ],
+          [
+            "900000",
+            "1080000",
+            "1152000",
+            "1176000",
+            "1188000",
+            "1200000"
+          ],
+          [
+            "937500",
+            "1125000",
+            "1200000",
+            "1225000",
+            "1237500",
+            "1250000"
+          ],
+          [
+            "975000",
+            "1170000",
+            "1248000",
+            "1274000",
+            "1287000",
+            "1300000"
+          ]
+        ],
+        "sparseCohort": "2017: low volume and its 24-month paid and incurred cells are withheld (null) in every truncation",
+        "aPrioriUltimateMinor": [
+          "1050000",
+          "1155000",
+          "1050",
+          "1155000",
+          "1260000",
+          "1295000"
+        ],
+        "aPrioriBasis": "expected loss ratio 0.70 x synthetic premium 1500000, 1650000, 1500, 1650000, 1800000, 1850000",
+        "truncationValuationDates": [
+          "2020-12-31",
+          "2021-12-31",
+          "2022-12-31",
+          "2023-12-31",
+          "2024-12-31"
+        ],
+        "truncation": "cell (year i, age a) supplied iff i + a/12 - 1 <= truncation year; paidToDateMinor / reportedToDateMinor = latest supplied paid / incurred cell of the cohort",
+        "runs": "each truncation x basis {paid, incurred} x method {chain_ladder, bornhuetter_ferguson}; representation cumulative; tail {factor \"1\", authorId actuary, sourceId tail-v1, rationale \"Synthetic square fully developed at 72 months\"}; overrides [], recoveries []",
+        "runoffOutcome": "actual ultimate = 72-month paid cell (equal to the 72-month incurred cell); evaluated pairs = (truncation, cohort) with latest supplied age < 72 and a computed ultimate"
+      }
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation, constructed ground truth and independent recomputation",
+    "source": "reference text and checks of reserving-gap-2026-12-03-inputs.json and reserving-2026-12-03-inputs.json; held-out cells of the synthetic square declared here; conversions, factors and reserves recomputed outside the engine with exact rationals and half-even posting"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 25,
+      "description": "Every hand-derived check of the frozen reserving-gap reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "additional-study-check-agreement",
+      "metricId": "additional-study-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 22,
+      "description": "Every hand-derived check of the additional frozen study reserving-2026-12-03 matches (count registered when that study was frozen)"
+    },
+    {
+      "id": "conversion-mismatch-count",
+      "metricId": "conversion-mismatch-count",
+      "unit": "cells",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "cells, over every cohort of every engine output that has cohorts (reference, grid and backtest), whose cumulativeMinor or incrementalMinor differs from the independent conversion of the input row (differences or running sums; a cell is missing iff it or a needed earlier cell is missing, so missing is never zero)"
+    },
+    {
+      "id": "representation-invariance-mismatch-count",
+      "metricId": "representation-invariance-mismatch-count",
+      "unit": "cases",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "representationSwap cases whose per-cohort status, ultimateMinor, outstandingMinor and ibnrMinor or per-factor selectedFactor differ from the unswapped execution"
+    },
+    {
+      "id": "reserve-reconciliation-residual-max",
+      "metricId": "reserve-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every computed cohort of every run of |ultimate - recomputed ultimate| (selected factors recomputed as volume-weighted ratios over paired years with overrides substituted; chain-ladder half-even(latest x CDF x tail), BF half-even(latest + prior x (1 - 1/CDF))), |outstanding - (ultimate - input paid)|, |ibnr - (ultimate - input reported)|, |case - (reported - paid)|, |outstanding - case - ibnr|, and for complete outputs |each total - sum of cohort values|; bridge residual fields are not read"
+    },
+    {
+      "id": "recovery-documentation-violation-count",
+      "metricId": "recovery-documentation-violation-count",
+      "unit": "cells",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "negative incremental cells in any computed output without a documented recovery of exactly that amount at that accident year and month in the input, plus 1 if the undocumentedRecovery variant returns a result instead of a rejection (documented recoveries are permitted)"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "runoff-error-paid-chain-ladder",
+      "unit": "ratio",
+      "method": "backtest, paid basis, chain_ladder: sum |projected ultimate - actual ultimate| / sum actual ultimate over evaluated pairs (n = pairs)"
+    },
+    {
+      "metricId": "runoff-error-paid-bf",
+      "unit": "ratio",
+      "method": "backtest, paid basis, bornhuetter_ferguson: sum |projected ultimate - actual ultimate| / sum actual ultimate over evaluated pairs (n = pairs)"
+    },
+    {
+      "metricId": "runoff-error-incurred-chain-ladder",
+      "unit": "ratio",
+      "method": "backtest, incurred basis, chain_ladder: sum |projected ultimate - actual ultimate| / sum actual ultimate over evaluated pairs (n = pairs)"
+    },
+    {
+      "metricId": "runoff-error-incurred-bf",
+      "unit": "ratio",
+      "method": "backtest, incurred basis, bornhuetter_ferguson: sum |projected ultimate - actual ultimate| / sum actual ultimate over evaluated pairs (n = pairs)"
+    },
+    {
+      "metricId": "maturity-bias-max-abs-paid-chain-ladder",
+      "unit": "ratio",
+      "method": "backtest, paid basis, chain_ladder: for each latest supplied age 12..60, signed bias sum(projected - actual) / sum actual over evaluated pairs at that age; report the maximum absolute value (per-age values in the detail)"
+    },
+    {
+      "metricId": "maturity-bias-max-abs-paid-bf",
+      "unit": "ratio",
+      "method": "backtest, paid basis, bornhuetter_ferguson: for each latest supplied age 12..60, signed bias sum(projected - actual) / sum actual over evaluated pairs at that age; report the maximum absolute value (per-age values in the detail)"
+    },
+    {
+      "metricId": "maturity-bias-max-abs-incurred-chain-ladder",
+      "unit": "ratio",
+      "method": "backtest, incurred basis, chain_ladder: for each latest supplied age 12..60, signed bias sum(projected - actual) / sum actual over evaluated pairs at that age; report the maximum absolute value (per-age values in the detail)"
+    },
+    {
+      "metricId": "maturity-bias-max-abs-incurred-bf",
+      "unit": "ratio",
+      "method": "backtest, incurred basis, bornhuetter_ferguson: for each latest supplied age 12..60, signed bias sum(projected - actual) / sum actual over evaluated pairs at that age; report the maximum absolute value (per-age values in the detail)"
+    },
+    {
+      "metricId": "interval-coverage",
+      "unit": "ratio",
+      "method": "share of held-out actual ultimates inside the reported reserve interval",
+      "availability": "unavailable: the engine returns point estimates only (intervalCoverage not_run); no stochastic reserve interval exists to evaluate"
+    },
+    {
+      "metricId": "tail-factor-sensitivity-chain-ladder",
+      "unit": "USD minor units",
+      "method": "chain_ladder totals.ultimateMinor at tail 1.05 minus tail 1"
+    },
+    {
+      "metricId": "tail-factor-sensitivity-bf",
+      "unit": "USD minor units",
+      "method": "paid_bf totals.ultimateMinor at tail 1.05 minus tail 1"
+    },
+    {
+      "metricId": "method-difference-reference",
+      "unit": "USD minor units",
+      "method": "totals.ultimateMinor of paid_bf minus chain_ladder (identical inputs apart from method)"
+    },
+    {
+      "metricId": "method-difference-backtest-max-abs",
+      "unit": "ratio",
+      "method": "max over evaluated backtest pairs on the paid basis of |BF ultimate - chain-ladder ultimate| / actual ultimate"
+    }
+  ]
+}

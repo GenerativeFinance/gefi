@@ -5,13 +5,12 @@ import { evaluate, type EvidenceRepository, type ExperimentPlan, type Experiment
 import { buildManifest, type ManifestRepository, type RunManifest } from "../packages/schemas/src/domain/manifests.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 
-/** Session 02 GF-M19..GF-M24 catalogue experiments, admitted through the shared #73
+/** Session 02 GF-M catalogue experiments (GF-M19..GF-M24, GF-M85..GF-M92), admitted through the shared #73
  * ExperimentPlan/ExperimentResult contracts. Plans are frozen from the protocols committed
  * before execution; the outcome is re-evaluated here from the measured metrics.
  */
 export const GFM_SCOPE = "registered_catalogue_experiment";
 export const GFM_ROLE = "gfm-experiment-report";
-const EXPERIMENTS = ["GF-M19", "GF-M20", "GF-M21", "GF-M22", "GF-M23", "GF-M24"];
 
 type Protocol = {
   experimentId: string; version: string; modelDefinitionId: string; declaredBeforeExecution: boolean;
@@ -28,8 +27,8 @@ type Report = {
 
 export function loadProtocols(folder: string) {
   const names = readdirSync(folder).filter(name => name.endsWith(".json")).sort();
-  if (JSON.stringify(names) !== JSON.stringify(EXPERIMENTS.map(id => `${id}.json`))) throw new Error("gfm_protocol_coverage");
-  return EXPERIMENTS.map(id => {
+  if (!names.length || names.some(name => !/^GF-M\d{2}\.json$/.test(name))) throw new Error("gfm_protocol_coverage");
+  return names.map(name => name.slice(0, -5)).map(id => {
     const bytes = readFileSync(join(folder, `${id}.json`));
     const protocol = JSON.parse(bytes.toString("utf8")) as Protocol;
     if (protocol.experimentId !== id || protocol.declaredBeforeExecution !== true || protocol.dataSplit.train.length
