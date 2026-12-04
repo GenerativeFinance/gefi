@@ -1,0 +1,141 @@
+{
+  "issue": 59,
+  "scope": "migration_history_startup_restore_prerequisite",
+  "sourceRevision": "29cf466e9f94ea6ed90b6ba052d3e03e19fc6439",
+  "baseRevision": "0bdf5303e378aea707739472e506d319cd755f25",
+  "branch": "codex/s03/59-durable-recovery",
+  "runtime": {
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "platform": "darwin-arm64"
+  },
+  "sourceSha256": {
+    "platform/apps/api/src/serve.ts": "19b30abed3747caa327f13a94dab15cd2baf2a8daa99f386798c6f146588bf6e",
+    "platform/apps/api/src/serve-startup.test.ts": "be4cea2694b3ec0e46c2ee0047e7af27604c7357014690e7a831a2e2c5e565bd",
+    "platform/packages/db/src/migration-state.ts": "cd8981e0be2f551ad54a2f4fee3bbd2efe1ff027489323e7dd1bc63cb03bda92",
+    "platform/packages/db/src/migration-state.test.ts": "a3a6279dc319aa898a10e92a971ca3b4855d3178b5dfcf971984070da4cb948f",
+    "platform/packages/db/src/repository.test.ts": "cac413ee5a2d0562b41427f88e7eb9f32efde7b597b298d8e5a9c16b34172ae9",
+    "platform/packages/db/src/restore.test.ts": "fc407c2e10d261b1a35e0da0d43515efaee170853ec2a800720345eea62d09a5",
+    "platform/packages/db/src/index.ts": "ad1c324f99d9d68be11152f1b84928f259ce3b24ebb093e5f788dc25753e3b5e",
+    "platform/docs/persistence.md": "8f4bac5d1be39ccc235e7ae68a4228f7f67d6bc438337e4a2fa53ed5630b72a7"
+  },
+  "logs": [
+    {
+      "name": "startup-before",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gefi/api",
+        "exec",
+        "vitest",
+        "run",
+        "src/serve-startup.test.ts"
+      ],
+      "exitCode": 1,
+      "log": "startup-before.txt",
+      "logSha256": "7d18ee78e83e07e30bcd7253b5413ad03d84ebedbdb6420915aff9e36bdf087e"
+    },
+    {
+      "name": "startup-after",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gefi/api",
+        "exec",
+        "vitest",
+        "run",
+        "src/serve-startup.test.ts"
+      ],
+      "exitCode": 0,
+      "log": "startup-after.txt",
+      "logSha256": "2954303e4e408a62a499bffc882abc26e3de68cc5b42821c95d1fa71c4c91822"
+    },
+    {
+      "name": "migration-unit",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gefi/db",
+        "exec",
+        "vitest",
+        "run",
+        "src/migration-state.test.ts"
+      ],
+      "exitCode": 0,
+      "log": "migration-unit.txt",
+      "logSha256": "bd0faa82482616804886871d2c8e52d26d8238a6e3a0577541e1b1c5bc0293aa"
+    },
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gefi/api",
+        "--filter",
+        "@gefi/db",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "log": "typecheck.txt",
+      "logSha256": "bf2fcd50e94c5ab830510b1b50c21e9e4a6b3c97403628d07a78b4d5f4d90a0a"
+    },
+    {
+      "name": "api-tests",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gefi/api",
+        "test"
+      ],
+      "exitCode": 0,
+      "log": "api-tests.txt",
+      "logSha256": "99e49e58a2785538821eb8f326824c10516d9d92c509cf6d60c2da29abd2a858"
+    },
+    {
+      "name": "db-tests",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gefi/db",
+        "test"
+      ],
+      "exitCode": 0,
+      "log": "db-tests.txt",
+      "logSha256": "8ceda6159f318099ef8a9ea24ffc8b842de3ed614e439de11a9e6bed8d90294d"
+    }
+  ],
+  "baseline": {
+    "startupChecksFailed": 3,
+    "startupChecksPassed": 1,
+    "source": "base plus new regression file"
+  },
+  "actualLocalResults": {
+    "startup": {
+      "passed": 4,
+      "failed": 0
+    },
+    "migrationUnit": {
+      "passed": 2,
+      "failed": 0
+    },
+    "api": {
+      "passed": 60,
+      "skipped": 1
+    },
+    "db": {
+      "passed": 6,
+      "skipped": 149
+    },
+    "apiDbTypecheck": "passed",
+    "dbIntegrationTypecheck": "passed"
+  },
+  "livePostgres": {
+    "status": "not_run_locally",
+    "reason": "Docker and PostgreSQL executables absent; hosted gate pending"
+  },
+  "limitations": [
+    "Local database tests with missing URLs are explicitly skipped, not PostgreSQL success.",
+    "Journal identity does not attest live schema definitions or external artifact bytes.",
+    "No automatic migration/repair, production activation, or issue59 closure."
+  ]
+}

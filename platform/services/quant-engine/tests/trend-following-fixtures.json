@@ -1,0 +1,113 @@
+{
+  "model": "GF-M51",
+  "references": "independent hand calculation; see TREND-FOLLOWING-HANDOFF.md",
+  "cases": [
+    {
+      "id": "momentum_roll_gap_not_pnl_with_costs",
+      "input": {
+        "priceAdjustmentPolicy": "explicit_roll_closes",
+        "bars": [
+          {
+            "date": "2027-01-04",
+            "contractId": "F1",
+            "close": "100",
+            "rollFromClose": null
+          },
+          {
+            "date": "2027-01-05",
+            "contractId": "F1",
+            "close": "110",
+            "rollFromClose": null
+          },
+          {
+            "date": "2027-01-06",
+            "contractId": "F1",
+            "close": "99",
+            "rollFromClose": null
+          },
+          {
+            "date": "2027-01-07",
+            "contractId": "F2",
+            "close": "200",
+            "rollFromClose": "99"
+          },
+          {
+            "date": "2027-01-08",
+            "contractId": "F2",
+            "close": "220",
+            "rollFromClose": null
+          }
+        ],
+        "parameters": {
+          "rule": "time_series_momentum",
+          "fastBars": 1,
+          "slowBars": 1
+        },
+        "executionLagBars": 1,
+        "exposurePolicy": "long_short_unit",
+        "breakoutHoldPolicy": "hold_until_opposite",
+        "costBpsPerUnitTurnover": 10,
+        "regimes": [
+          {
+            "id": "after_roll",
+            "startDate": "2027-01-07",
+            "endDate": "2027-01-08"
+          }
+        ],
+        "sensitivityGrid": [],
+        "walkForward": null,
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "bars": [
+          {
+            "signal": null,
+            "exposureOverNextInterval": "0.000000000000"
+          },
+          {
+            "signal": 1,
+            "exposureOverNextInterval": "1.000000000000"
+          },
+          {
+            "signal": -1,
+            "exposureOverNextInterval": "-1.000000000000",
+            "researchEquity": "0.899000000000"
+          },
+          {
+            "signal": 0,
+            "exposureOverNextInterval": "0.000000000000",
+            "researchEquity": "0.897202000000"
+          },
+          {
+            "signal": 1,
+            "researchEquity": "0.896304798000"
+          }
+        ],
+        "strategy": {
+          "grossReturn": "-0.100000000000",
+          "netReturn": "-0.103695202000",
+          "maxDrawdown": "0.103695202000",
+          "turnover": "4.000000000000",
+          "averageAbsoluteExposure": "0.500000000000",
+          "averageNetExposure": "0.000000000000",
+          "intervals": 4
+        },
+        "costTotal": "0.004000000000",
+        "baseline": {
+          "grossReturn": "0.089000000000",
+          "netReturn": "0.088010000000",
+          "maxDrawdown": "0.100000000000",
+          "turnover": "1.000000000000"
+        },
+        "regimes": [
+          {
+            "id": "after_roll",
+            "intervals": 2,
+            "netReturn": "-0.002998000000",
+            "buyAndHoldNetReturn": "0.100000000000"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -66,7 +66,7 @@ async function launch(job:string,attempt:string,useGenuineWork:boolean,statement
   async function event(name:string){for(let i=0;i<10000;i++){const found=events.find(e=>e.event===name);if(found)return found;if(closed)throw new Error('native driver failed: '+stderr);await sleep(2);}throw new Error('native driver event timeout: '+name);}
   const prepared=await event('prepared');unlinkSync(path);const fence=prepared.execution.fence;
   assert.equal(prepared.execution.job_id,job);assert.equal(prepared.execution.attempt_id,attempt);assert.equal(prepared.execution.worker_subject,subject);
-  return{child,exit,events,event,prepared,fence,stderr:()=>stderr};
+  return{child,exit,events,event,prepared,fence,nativeBinarySha256:hash(readFileSync(config.backend)),stderr:()=>stderr};
 }
 async function observe(job:string,handle:any){
   const pid=handle.prepared.observations.find((x:any)=>x.jobId)?.pid;assert.ok(pid);
@@ -80,7 +80,7 @@ async function finish(handle:any,confirm=true){
   for(const observed of result.outcome.observations.filter((x:any)=>x.exit)){
     assert.equal(observed.exit.reaped,true);assert.equal(observed.exit.cleanupComplete,true);assert.equal(existsSync(`/proc/${observed.pid}`),false);
   }
-  const record={execution:result.execution,confirmedReaped:true,outcome:result.outcome,events:handle.events,driverExitCode:code};executions.push(record);
+  const record={execution:result.execution,sourceRevision:source,nativeBinarySha256:handle.nativeBinarySha256,driverSha256:hash(readFileSync(driver)),confirmedReaped:true,outcome:result.outcome,events:handle.events,driverExitCode:code};executions.push(record);
   if(confirm)stops.set(key(result.execution.job_id,result.execution.attempt_id,result.execution.worker_subject,result.execution.fence),record);
   return record;
 }

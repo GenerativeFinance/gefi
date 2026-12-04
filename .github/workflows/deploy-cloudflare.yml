@@ -137,9 +137,6 @@ jobs:
       - name: Deploy gefi-api (edge)
         run: pnpm --filter @gefi/worker-api exec wrangler deploy --env "$DEPLOY_ENV"
 
-      - name: Deploy gefi-web
-        run: pnpm --filter @gefi/worker-web exec wrangler deploy --env "$DEPLOY_ENV"
-
       - name: Smoke test /health
         run: |
           if [ "$DEPLOY_ENV" = "prod" ]; then

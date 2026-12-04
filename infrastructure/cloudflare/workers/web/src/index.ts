@@ -1,17 +1,4 @@
-/**
- * gefi-web — edge headers + redirects in front of the apex domain.
- *
- * Two deployment modes:
- *   1. **Header proxy (today):** `ASSETS` is unset. The Worker fetches the
- *      upstream origin (GitHub Pages, accessed via Cloudflare's origin
- *      transform) and re-emits the response with the strict header set.
- *   2. **Pages bound (future):** when we migrate the marketing site to
- *      Cloudflare Pages, the Pages project's `[ASSETS]` binding will be
- *      mounted here. The Worker becomes the canonical front door.
- *
- * Either way the response a browser sees is identical — same headers, same
- * redirects, same /health endpoint.
- */
+/** Legacy standalone header proxy, retained for local development and tests. */
 
 import { applyHeaders } from "@gefi/shared-headers";
 import type { WebEnv } from "@gefi/shared-types";

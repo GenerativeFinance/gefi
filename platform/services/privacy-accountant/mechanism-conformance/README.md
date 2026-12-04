@@ -12,7 +12,7 @@ python3.11 platform/services/privacy-accountant/mechanism-conformance/run.py --n
 
 Commit source before running. The output retains exact source hashes, tool versions, actual probe output, conditional epsilon and independent capability states. `productionRelease:blocked_sampler_unavailable` must remain. Session01 owns durable reservations/exposure/release; this audit performs no ledger writes or private disclosures. Identical retries, changed release identities and post-disclosure failures remain covered by the existing owner handoff corpus and durable ledger gates, not a new ledger here.
 
-The canonical Python coordinator is also explicitly seeded/public simulation: it averages example gradients within each participant, clips that participant contribution, adds seeded NumPy perturbations and sample-weights aggregates. That is neither an enforced fixed-denominator central release nor a validated deployed sampler. Its epsilon remains unavailable. No inference of production randomness is made from historical PRNG comments.
+The canonical Python coordinator is explicitly seeded/public simulation: it averages example gradients within each participant, jointly clips the weight/bias gradient with a 1e-12 norm offset, adds participant-local seeded NumPy perturbations, applies the learning rate and takes an equal-client mean of model deltas. It does not sample-weight the aggregate. Centered toy masks cancel in that mean. This path does not execute the accountant's hypothesized central release mechanism; spent epsilon remains null. Importing Flower does not execute a Flower strategy. See the coordinator's `mechanism-audit` for independently reconstructed public executions.
 
 ## Executed observation
 

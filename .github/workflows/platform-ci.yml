@@ -74,6 +74,8 @@ jobs:
             "TEST_NATIVE_VERIFIER_SOURCE_REVISION=$candidate_revision" \
             "TEST_NATIVE_VERIFIER_BIN=$RUNNER_TEMP/verifier-build/debug/gefi-zk-verifier" >> "$GITHUB_ENV"
       - name: Counted tests, typecheck, lint and production build
+        env:
+          TEST_CASH_PYTHON: ${{ steps.accountant-python.outputs.python-path }}
         run: python ci/run.py typescript
       - name: Upload normalized results only
         if: always()

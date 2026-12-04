@@ -64,9 +64,14 @@ from round reads, including owner reads.
    retains its required edge JWT gate. Local development must run both Workers.
 3. Clients select their data plane using the existing `?region=eu|us` parameter
    on the public edge. GitHub access tokens are opaque; they do not contain a
-   jurisdiction to peek at. Region selection is routing only; authorization
-   still uses D1 and the regional checks. Onboarding must select the intended
-   region, and subsequent calls must use the same region.
+   jurisdiction to decode. Region selection routes the request. Authorization
+   uses the selected data plane's D1 membership and regional checks. In
+   production, a credentialed cross-region request returns
+   `503 region_unavailable` when its service binding or edge signing key is
+   missing, or the forwarding call fails. It never checks membership in the
+   edge's local D1 as a fallback. A regional Worker uses its configured region
+   after verifying the edge credential. Onboarding and subsequent calls must
+   select the same region.
 4. Use a configured app-issued token to onboard, then call `/v1/auth/me` and a
    permitted round read. Revoke it in GitHub and verify the next request is 401.
    Test a provider outage/missing secret and confirm 503 without a demo user.
@@ -97,7 +102,8 @@ pnpm --filter @gefi/worker-api build
 Vitest covers the API credential matrix, provider errors, envelope validation,
 revocation, removed memberships, same-region foreign tenant admins, participant
 secrets, enrollment state, tenant binding and jurisdiction. The runtime script
-bundles the actual Workers and runs a private service binding, real D1 migrations,
-queries, and R2 submission in workerd. Only GitHub HTTP is mocked; no production
-data or credentials are used. This supplements the repository's pre-existing
-skipped live integration test and does not count that test as passed.
+bundles the actual Workers and exercises the edge, regional and private identity
+bindings, separate regional D1 databases, and R2 submission in workerd. It
+verifies that loss of the regional binding cannot authenticate a valid local
+member. GitHub HTTP uses fixtures. This supplements the repository's
+pre-existing skipped live integration test.
