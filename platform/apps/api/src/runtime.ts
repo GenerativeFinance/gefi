@@ -18,8 +18,8 @@ export function createRuntime(
   governance?: GovernanceAdapter | GovernanceEvidenceServices,
   billing?: BillingOptions,
   numericVerifier?: NumericVerifierOptions,
-  cash?: CashRunOptions,
   jobs?: JobWorkerOptions,
+  cash?: CashRunOptions,
 ) {
   const config = readRuntimeConfig(env);
   requireSupportedRuntime(config);

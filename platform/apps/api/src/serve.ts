@@ -7,7 +7,7 @@ import { createRuntime } from "./runtime.js";
 const identity = createNodeIdentity(process.env);
 const cash = await cashOptionsFromEnvironment(process.env);
 const { app, config, readiness, repository, tenantId } = createRuntime(
-  process.env, identity, undefined, undefined, undefined, undefined, cash,
+  process.env, identity, undefined, undefined, undefined, undefined, undefined, cash,
 );
 const closeResources = () => Promise.allSettled([readiness.close(), repository.close()]);
 

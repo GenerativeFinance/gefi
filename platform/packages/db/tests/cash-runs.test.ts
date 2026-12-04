@@ -72,7 +72,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     if (!configured) throw new Error("cash_fixture_python_required");
     options = configured;
     producer = options.producer;
-    runtime = createRuntime(env, security, undefined, undefined, undefined, undefined, options);
+    runtime = createRuntime(env, security, undefined, undefined, undefined, undefined, undefined, options);
     app = runtime.app;
     another = open(second, options);
     if (restored) return;
