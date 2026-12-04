@@ -278,6 +278,55 @@ test("binds the Session 03 GF-M17/18, M25..M32, M38, M46..M49 and M77..M84 studi
   assert.deepEqual(validateOwnerReferenceReport(report, source).length, plans.length);
 });
 
+test("binds the Session 03 GF-M21, M22, M28 kernel and GF-M42..M45 core studies to model identity and money context", () => {
+  const report = envelope();
+  const admitted = validateOwnerReferenceReport(report, source);
+  const names = ["merger-forecast", "merger-accrual", "accretion-forecast", "accretion-dated", "purchase-journals",
+    "project-finance", "infrastructure", "renewable", "re-development"].map(name => `${name}-2026-12-04`);
+  const counts = Object.fromEntries(admitted.filter(row => names.includes(row.profile))
+    .map(row => [row.profile, [row.observations.length, Object.values(row.metrics).reduce((sum, metric) => sum + metric.matched, 0)]]));
+  assert.deepEqual(counts, {
+    "merger-forecast-2026-12-04": [7, 24], "merger-accrual-2026-12-04": [7, 22], "accretion-forecast-2026-12-04": [7, 22],
+    "accretion-dated-2026-12-04": [6, 23], "purchase-journals-2026-12-04": [8, 24], "project-finance-2026-12-04": [7, 24],
+    "infrastructure-2026-12-04": [7, 23], "renewable-2026-12-04": [6, 25], "re-development-2026-12-04": [7, 25],
+  });
+
+  for (const profileId of names) {
+    const profile = report.profiles.find(row => row.profile === profileId)!;
+    const computed = profile.observations.find(row => row.observed?.model)!;
+    const version = computed.observed!.modelVersion;
+    computed.observed!.modelVersion = "substituted-1.0.0";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /model_binding_mismatch/, profileId);
+    computed.observed!.modelVersion = version;
+    const rejected = profile.observations.find(row => row.observed?.errorCode)!;
+    const code = rejected.observed!.errorCode;
+    rejected.observed!.errorCode = "REPLACED";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/, profileId);
+    rejected.observed!.errorCode = code;
+  }
+
+  const nested = (c: Case, ...keys: string[]) => keys.reduce((value, key) => value[key] as Record<string, unknown>, c.input!);
+  for (const [profileId, context] of [["merger-forecast-2026-12-04", (c: Case) => nested(c, "transaction")],
+    ["accretion-forecast-2026-12-04", (c: Case) => nested(c, "forecast", "transaction")],
+    ["accretion-dated-2026-12-04", (c: Case) => nested(c, "forecast", "transaction")],
+    ["purchase-journals-2026-12-04", (c: Case) => nested(c, "stepup", "allocation")],
+    ["project-finance-2026-12-04", (c: Case) => c.input!], ["infrastructure-2026-12-04", (c: Case) => nested(c, "project")],
+    ["renewable-2026-12-04", (c: Case) => nested(c, "project")], ["re-development-2026-12-04", (c: Case) => nested(c, "debt")]] as const) {
+    const profile = report.profiles.find(row => row.profile === profileId)!;
+    const computed = profile.observations.find(row => row.observed?.model)!;
+    const digits = computed.observed!.minorDigits;
+    computed.observed!.minorDigits = 3;
+    assert.throws(() => validateOwnerReferenceReport(report, source), /numerical_unit_mismatch/, profileId);
+    computed.observed!.minorDigits = digits;
+    const money = context(computed);
+    const currency = money.currency;
+    money.currency = currency === "EUR" ? "USD" : "EUR";
+    assert.throws(() => validateOwnerReferenceReport(report, source), /numerical_unit_mismatch/, profileId);
+    money.currency = currency;
+  }
+  assert.deepEqual(validateOwnerReferenceReport(report, source).length, plans.length);
+});
+
 test("binds the GF-M19..GF-M24 transaction model identities and root money units", () => {
   const report = envelope();
   const admitted = validateOwnerReferenceReport(report, source);

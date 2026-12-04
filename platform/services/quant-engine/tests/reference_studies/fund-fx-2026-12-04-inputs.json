@@ -1,0 +1,898 @@
+{
+  "profile": "fund-fx-2026-12-04",
+  "module": "fund_fx",
+  "entry": "fund_performance_fx",
+  "cases": [
+    {
+      "id": "eur-gross-usd-net",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90000",
+            "residualCurrency": "EUR",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "100000",
+                "distributionMinor": "0",
+                "currency": "EUR"
+              },
+              {
+                "id": "d1",
+                "date": "2026-07-01",
+                "contributionMinor": "0",
+                "distributionMinor": "30000",
+                "currency": "EUR"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "100000",
+            "residualCurrency": "USD",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "115000",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "d1",
+                "date": "2026-07-01",
+                "contributionMinor": "0",
+                "distributionMinor": "34000",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "sourceCurrencies": {
+          "EUR": 2
+        },
+        "fx": {
+          "sourceId": "caller-fx-1",
+          "quoteConvention": "reporting_major_per_source_major",
+          "rates": [
+            {
+              "currency": "EUR",
+              "date": "2026-01-01",
+              "rate": "1.10"
+            },
+            {
+              "currency": "EUR",
+              "date": "2026-07-01",
+              "rate": "1.20"
+            },
+            {
+              "currency": "EUR",
+              "date": "2026-12-31",
+              "rate": "1.20"
+            },
+            {
+              "currency": "EUR",
+              "date": "2027-01-01",
+              "rate": "1.25"
+            }
+          ]
+        },
+        "conversionPolicy": {
+          "flowRateDate": "flow_date",
+          "residualRateDate": "as_of_date",
+          "rounding": "half_even_per_amount"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed_provisional"
+        },
+        {
+          "path": "fundPerformance.gross.paidInMinor",
+          "expected": "110000"
+        },
+        {
+          "path": "fundPerformance.gross.distributedMinor",
+          "expected": "36000"
+        },
+        {
+          "path": "fundPerformance.gross.residualValueMinor",
+          "expected": "112500"
+        },
+        {
+          "path": "fundPerformance.gross.tvpi.numerator",
+          "expected": "27"
+        },
+        {
+          "path": "fundPerformance.gross.tvpi.denominator",
+          "expected": "20"
+        },
+        {
+          "path": "fundPerformance.net.tvpi.numerator",
+          "expected": "134"
+        },
+        {
+          "path": "fundPerformance.net.tvpi.denominator",
+          "expected": "115"
+        },
+        {
+          "path": "gross.rateCoverage.requiredRateCount",
+          "expected": 3
+        },
+        {
+          "path": "net.rateCoverage.requiredRateCount",
+          "expected": 0
+        }
+      ],
+      "reference": "EUR cents: 100000*1.10=110000, 30000*1.20=36000, NAV 90000*1.25=112500; TVPI 148500/110000=27/20; USD net (34000+100000)/115000=134/115"
+    },
+    {
+      "id": "jpy-half-even-rounding",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "residualCurrency": "JPY",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2026-01-01",
+                "contributionMinor": "12345",
+                "distributionMinor": "0",
+                "currency": "JPY"
+              },
+              {
+                "id": "b",
+                "date": "2026-03-01",
+                "contributionMinor": "0",
+                "distributionMinor": "1001",
+                "currency": "JPY"
+              },
+              {
+                "id": "c",
+                "date": "2026-05-01",
+                "contributionMinor": "5",
+                "distributionMinor": "7",
+                "currency": "JPY"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "residualCurrency": "JPY",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2026-01-01",
+                "contributionMinor": "12345",
+                "distributionMinor": "0",
+                "currency": "JPY"
+              },
+              {
+                "id": "b",
+                "date": "2026-03-01",
+                "contributionMinor": "0",
+                "distributionMinor": "1001",
+                "currency": "JPY"
+              },
+              {
+                "id": "c",
+                "date": "2026-05-01",
+                "contributionMinor": "5",
+                "distributionMinor": "7",
+                "currency": "JPY"
+              }
+            ]
+          }
+        },
+        "sourceCurrencies": {
+          "JPY": 0
+        },
+        "fx": {
+          "sourceId": "caller-fx-1",
+          "quoteConvention": "reporting_major_per_source_major",
+          "rates": [
+            {
+              "currency": "JPY",
+              "date": "2026-01-01",
+              "rate": "0.0067"
+            },
+            {
+              "currency": "JPY",
+              "date": "2026-03-01",
+              "rate": "0.0065"
+            },
+            {
+              "currency": "JPY",
+              "date": "2026-05-01",
+              "rate": "0.005"
+            },
+            {
+              "currency": "JPY",
+              "date": "2027-01-01",
+              "rate": "0.0066"
+            }
+          ]
+        },
+        "conversionPolicy": {
+          "flowRateDate": "flow_date",
+          "residualRateDate": "as_of_date",
+          "rounding": "half_even_per_amount"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "gross.records.0.contribution.roundedMinor",
+          "expected": "8271"
+        },
+        {
+          "path": "gross.records.0.contribution.roundingResidualMinor",
+          "expected": {
+            "numerator": "-3",
+            "denominator": "20"
+          }
+        },
+        {
+          "path": "gross.records.1.distribution.roundedMinor",
+          "expected": "651"
+        },
+        {
+          "path": "gross.records.2.contribution.roundedMinor",
+          "expected": "2"
+        },
+        {
+          "path": "gross.records.2.distribution.roundedMinor",
+          "expected": "4"
+        },
+        {
+          "path": "gross.totals.roundingResidualTotalMinor",
+          "expected": {
+            "numerator": "1",
+            "denominator": "5"
+          }
+        },
+        {
+          "path": "fundPerformance.gross.paidInMinor",
+          "expected": "8273"
+        }
+      ],
+      "reference": "x100 scale: 12345*0.67=8271.15->8271 (-3/20); 1001*0.65=650.65->651 (+7/20); 5*0.5=2.5->2, 7*0.5=3.5->4 (half-even, -1/2,+1/2); total 1/5; paid 8271+2"
+    },
+    {
+      "id": "jpy-contribution-rounds-to-zero",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "1000",
+            "residualCurrency": "JPY",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c",
+                "date": "2026-01-01",
+                "contributionMinor": "1",
+                "distributionMinor": "0",
+                "currency": "JPY"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "1000",
+            "residualCurrency": "JPY",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c",
+                "date": "2026-01-01",
+                "contributionMinor": "1",
+                "distributionMinor": "0",
+                "currency": "JPY"
+              }
+            ]
+          }
+        },
+        "sourceCurrencies": {
+          "JPY": 0
+        },
+        "fx": {
+          "sourceId": "caller-fx-1",
+          "quoteConvention": "reporting_major_per_source_major",
+          "rates": [
+            {
+              "currency": "JPY",
+              "date": "2026-01-01",
+              "rate": "0.004"
+            },
+            {
+              "currency": "JPY",
+              "date": "2027-01-01",
+              "rate": "0.0066"
+            }
+          ]
+        },
+        "conversionPolicy": {
+          "flowRateDate": "flow_date",
+          "residualRateDate": "as_of_date",
+          "rounding": "half_even_per_amount"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "gross.totals.nonzeroRoundedToZero",
+          "expected": [
+            "c"
+          ]
+        },
+        {
+          "path": "gross.totals.exactPaidInMinor",
+          "expected": {
+            "numerator": "2",
+            "denominator": "5"
+          }
+        },
+        {
+          "path": "fundPerformance.gross.dpi.status",
+          "expected": "undefined"
+        },
+        {
+          "path": "gross.ratioRoundingEffect.tvpi.status",
+          "expected": "not_comparable"
+        },
+        {
+          "path": "gross.ratioRoundingEffect.tvpi.reason",
+          "expected": "paid_in_rounded_to_zero"
+        }
+      ],
+      "reference": "1 JPY * 0.004 * 100 = 0.4 cents -> 0; exact paid-in 2/5 but reported paid-in 0, so ratios are undefined and not compared"
+    },
+    {
+      "id": "missing-distribution-date-rate",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90000",
+            "residualCurrency": "EUR",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "100000",
+                "distributionMinor": "0",
+                "currency": "EUR"
+              },
+              {
+                "id": "d1",
+                "date": "2026-07-01",
+                "contributionMinor": "0",
+                "distributionMinor": "30000",
+                "currency": "EUR"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "100000",
+            "residualCurrency": "USD",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "115000",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "d1",
+                "date": "2026-07-01",
+                "contributionMinor": "0",
+                "distributionMinor": "34000",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "sourceCurrencies": {
+          "EUR": 2
+        },
+        "fx": {
+          "sourceId": "caller-fx-1",
+          "quoteConvention": "reporting_major_per_source_major",
+          "rates": [
+            {
+              "currency": "EUR",
+              "date": "2026-01-01",
+              "rate": "1.10"
+            },
+            {
+              "currency": "EUR",
+              "date": "2026-12-31",
+              "rate": "1.20"
+            },
+            {
+              "currency": "EUR",
+              "date": "2027-01-01",
+              "rate": "1.25"
+            }
+          ]
+        },
+        "conversionPolicy": {
+          "flowRateDate": "flow_date",
+          "residualRateDate": "as_of_date",
+          "rounding": "half_even_per_amount"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "unavailable_missing_fx_rate"
+        },
+        {
+          "path": "fundPerformance",
+          "expected": null
+        },
+        {
+          "path": "gross.status",
+          "expected": "unavailable_missing_fx_rate"
+        },
+        {
+          "path": "gross.rateCoverage.missingRates",
+          "expected": [
+            {
+              "currency": "EUR",
+              "date": "2026-07-01"
+            }
+          ]
+        },
+        {
+          "path": "gross.rateCoverage.coveredRateCount",
+          "expected": 2
+        },
+        {
+          "path": "net.status",
+          "expected": "converted"
+        }
+      ],
+      "reference": "Required EUR rates on 2026-01-01, 2026-07-01, 2027-01-01; 2026-07-01 removed -> 2 of 3 covered, no interpolation from 1.10/1.20 neighbours"
+    },
+    {
+      "id": "residual-at-mark-date-rate",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 31,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90000",
+            "residualCurrency": "EUR",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "100000",
+                "distributionMinor": "0",
+                "currency": "EUR"
+              },
+              {
+                "id": "d1",
+                "date": "2026-07-01",
+                "contributionMinor": "0",
+                "distributionMinor": "30000",
+                "currency": "EUR"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "100000",
+            "residualCurrency": "USD",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "115000",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "d1",
+                "date": "2026-07-01",
+                "contributionMinor": "0",
+                "distributionMinor": "34000",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "sourceCurrencies": {
+          "EUR": 2
+        },
+        "fx": {
+          "sourceId": "caller-fx-1",
+          "quoteConvention": "reporting_major_per_source_major",
+          "rates": [
+            {
+              "currency": "EUR",
+              "date": "2026-01-01",
+              "rate": "1.10"
+            },
+            {
+              "currency": "EUR",
+              "date": "2026-07-01",
+              "rate": "1.20"
+            },
+            {
+              "currency": "EUR",
+              "date": "2026-12-31",
+              "rate": "1.20"
+            },
+            {
+              "currency": "EUR",
+              "date": "2027-01-01",
+              "rate": "1.25"
+            }
+          ]
+        },
+        "conversionPolicy": {
+          "flowRateDate": "flow_date",
+          "residualRateDate": "mark_date",
+          "rounding": "half_even_per_amount"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "gross.residualValue.rateDate",
+          "expected": "2026-12-31"
+        },
+        {
+          "path": "fundPerformance.gross.residualValueMinor",
+          "expected": "108000"
+        },
+        {
+          "path": "fundPerformance.gross.markFreshness.ageDays",
+          "expected": 1
+        },
+        {
+          "path": "fundPerformance.gross.tvpi",
+          "expected": {
+            "status": "finite",
+            "numerator": "72",
+            "denominator": "55"
+          }
+        }
+      ],
+      "reference": "NAV 90000*1.20 (mark-date rate) = 108000; TVPI (36000+108000)/110000 = 72/55; mark age 1 day"
+    },
+    {
+      "id": "usd-cents-into-jpy",
+      "input": {
+        "performance": {
+          "currency": "JPY",
+          "minorDigits": 0,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "residualCurrency": "JPY",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c",
+                "date": "2026-01-01",
+                "contributionMinor": "12345",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "0",
+            "residualCurrency": "JPY",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c",
+                "date": "2026-01-01",
+                "contributionMinor": "12345",
+                "distributionMinor": "0",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "sourceCurrencies": {
+          "USD": 2
+        },
+        "fx": {
+          "sourceId": "caller-fx-1",
+          "quoteConvention": "reporting_major_per_source_major",
+          "rates": [
+            {
+              "currency": "USD",
+              "date": "2026-01-01",
+              "rate": "150.5"
+            }
+          ]
+        },
+        "conversionPolicy": {
+          "flowRateDate": "flow_date",
+          "residualRateDate": "as_of_date",
+          "rounding": "half_even_per_amount"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "gross.records.0.contribution.roundedMinor",
+          "expected": "18579"
+        },
+        {
+          "path": "gross.records.0.contribution.roundingResidualMinor",
+          "expected": {
+            "numerator": "-9",
+            "denominator": "40"
+          }
+        },
+        {
+          "path": "gross.rateCoverage.requiredRateCount",
+          "expected": 1
+        }
+      ],
+      "reference": "scale 10^(0-2): 12345*150.5/100 = 18579.225 -> 18579, residual -0.225 = -9/40; JPY NAV needs no rate"
+    },
+    {
+      "id": "undeclared-flow-currency",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90000",
+            "residualCurrency": "EUR",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "100000",
+                "distributionMinor": "0",
+                "currency": "EUR"
+              },
+              {
+                "id": "d1",
+                "date": "2026-07-01",
+                "contributionMinor": "0",
+                "distributionMinor": "30000",
+                "currency": "EUR"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "100000",
+            "residualCurrency": "USD",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "115000",
+                "distributionMinor": "0",
+                "currency": "GBP"
+              },
+              {
+                "id": "d1",
+                "date": "2026-07-01",
+                "contributionMinor": "0",
+                "distributionMinor": "34000",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "sourceCurrencies": {
+          "EUR": 2
+        },
+        "fx": {
+          "sourceId": "caller-fx-1",
+          "quoteConvention": "reporting_major_per_source_major",
+          "rates": [
+            {
+              "currency": "EUR",
+              "date": "2026-01-01",
+              "rate": "1.10"
+            },
+            {
+              "currency": "EUR",
+              "date": "2026-07-01",
+              "rate": "1.20"
+            },
+            {
+              "currency": "EUR",
+              "date": "2026-12-31",
+              "rate": "1.20"
+            },
+            {
+              "currency": "EUR",
+              "date": "2027-01-01",
+              "rate": "1.25"
+            }
+          ]
+        },
+        "conversionPolicy": {
+          "flowRateDate": "flow_date",
+          "residualRateDate": "as_of_date",
+          "rounding": "half_even_per_amount"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "FX_CURRENCY_UNDECLARED"
+        }
+      ],
+      "reference": "GBP is neither the reporting currency nor declared in sourceCurrencies"
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "performance": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "asOfDate": "2027-01-01",
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "markPolicy": "carry_mark_to_asof_with_age",
+          "gross": {
+            "basis": "portfolio_before_fund_fees_expenses_carry",
+            "residualValueMinor": "90000",
+            "residualCurrency": "EUR",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "100000",
+                "distributionMinor": "0",
+                "currency": "EUR"
+              },
+              {
+                "id": "d1",
+                "date": "2026-07-01",
+                "contributionMinor": "0",
+                "distributionMinor": "30000",
+                "currency": "EUR"
+              }
+            ]
+          },
+          "net": {
+            "basis": "investor_after_all_fees_expenses_carry",
+            "residualValueMinor": "100000",
+            "residualCurrency": "USD",
+            "markDate": "2027-01-01",
+            "flows": [
+              {
+                "id": "c1",
+                "date": "2026-01-01",
+                "contributionMinor": "115000",
+                "distributionMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "d1",
+                "date": "2026-07-01",
+                "contributionMinor": "0",
+                "distributionMinor": "34000",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        "sourceCurrencies": {
+          "EUR": 2
+        },
+        "fx": {
+          "sourceId": "caller-fx-1",
+          "quoteConvention": "reporting_major_per_source_major",
+          "rates": [
+            {
+              "currency": "EUR",
+              "date": "2026-01-01",
+              "rate": "1.10"
+            },
+            {
+              "currency": "EUR",
+              "date": "2026-07-01",
+              "rate": "1.20"
+            },
+            {
+              "currency": "EUR",
+              "date": "2026-12-31",
+              "rate": "1.20"
+            },
+            {
+              "currency": "EUR",
+              "date": "2027-01-01",
+              "rate": "1.25"
+            }
+          ]
+        },
+        "conversionPolicy": {
+          "flowRateDate": "flow_date",
+          "residualRateDate": "as_of_date",
+          "rounding": "half_even_per_amount"
+        },
+        "requestedAssurance": "proof_required"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "reference": "complete-workload proof is unsupported for GF-M40"
+    }
+  ]
+}

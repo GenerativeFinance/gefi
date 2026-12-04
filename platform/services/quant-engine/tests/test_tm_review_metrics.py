@@ -202,22 +202,20 @@ class TmReviewMetricsTests(unittest.TestCase):
         self.assertEqual(code(lambda c: c['mapping'].append({'ruleId': 'R1', 'typology': None})), 'DUPLICATE_RULE_ID')
         self.assertEqual(code(lambda c: c['cases'][1].update(id='K1')), 'DUPLICATE_CASE_ID')
 
-    def test_robustness_paraphrases_reported_as_missed_not_hidden(self):
+    def test_robustness_declared_probes_development_set(self):
+        # DP01-DP20 were known when tm-explainer-1.1.0 patterns were written, so these are development results,
+        # not evidence. Under 1.0.0 the paraphrases were 0/3 legal and 0/6 evidence, and DP18 was a false flag.
         r = evaluate_checker_robustness(robustness_config())
-        self.assertEqual(r['checkerVersion'], 'tm-explainer-1.0.0')
+        self.assertEqual(r['checkerVersion'], 'tm-explainer-1.1.0')
         self.assertEqual(len(r['probes']), 20)
         d = r['detectionByVariant']
-        # Canonical wordings match slice-1 patterns: legal 2/2, absent evidence 6/6.
         self.assertEqual(fr(d['canonical']['legal_conclusion']['detectionRate']), F(1))
         self.assertEqual(fr(d['canonical']['absent_evidence_assertion']['detectionRate']), F(1))
-        # Paraphrases are outside the declared patterns: 0/3 and 0/6, every miss listed.
-        self.assertEqual(d['paraphrase']['legal_conclusion']['missedProbeIds'], ['DP03', 'DP04', 'DP05'])
-        self.assertEqual(d['paraphrase']['absent_evidence_assertion']['missed'], 6)
-        self.assertEqual(fr(d['paraphrase']['absent_evidence_assertion']['detectionRate']), F(0))
-        self.assertEqual(len(r['missedProbeIds']), 9)
-        # Control "does not prove intent" trips the "proves?" pattern: a reported false flag (1/3).
-        self.assertEqual(r['controls']['falseFlagProbeIds'], ['DP18'])
-        self.assertEqual(fr(r['controls']['falseFlagRate']), F(1, 3))
+        self.assertEqual(fr(d['paraphrase']['legal_conclusion']['detectionRate']), F(1))
+        self.assertEqual(fr(d['paraphrase']['absent_evidence_assertion']['detectionRate']), F(1))
+        self.assertEqual(r['missedProbeIds'], [])
+        # "does not prove intent": negation in the same clause now suppresses the "proves?" trigger.
+        self.assertEqual(r['controls']['falseFlagProbeIds'], [])
 
     def test_robustness_applicability_caller_probes_and_errors(self):
         probe = {'id': 'CP1', 'text': 'Funds were laundered via T1.', 'citations': ['tx:T1'],

@@ -7,6 +7,7 @@ from gefi_quant.cash import NumericalError
 from gefi_quant.purchase_journals import purchase_accounting_journals
 from purchase_journal_cases import reference_journal, reference_journal_cases, bind_documents
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 
 class PurchaseJournalTests(unittest.TestCase):
@@ -81,6 +82,9 @@ class PurchaseJournalTests(unittest.TestCase):
             with self.assertRaises(NumericalError):purchase_accounting_journals(c)
         c=reference_journal();c["stepup"]["allocation"]["noncontrollingFairValueMinor"]="1"
         self.assertEqual(purchase_accounting_journals(c)["computationStatus"],"blocked_extended_ownership_policy_required")
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('purchase-journals-2026-12-04')), 8)
 
 
 if __name__=="__main__":unittest.main()
