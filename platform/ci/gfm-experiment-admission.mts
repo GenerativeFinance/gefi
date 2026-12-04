@@ -39,6 +39,7 @@ type Report = {
   population: { inputSha256: string; modelExecutions: number }; proof: string; privacy: string; limitations: string[];
   /** Why each null metric has no value: registered unavailable by the protocol, or unmeasurable in this execution. */
   unavailableMetrics?: Record<string, { source: "protocol" | "execution"; reason: string }>;
+  environment?: { python?: string; implementation?: string };
 };
 
 export function loadProtocols(folder: string) {
@@ -59,7 +60,12 @@ export function loadProtocols(folder: string) {
   });
 }
 
-export function validateReport(report: Report, protocol: Protocol, protocolSha256: string, plan: ExperimentPlan) {
+/** `pythonVersion` is the admitting run's own `python --version` output, which its environment digest records. */
+export function validateReport(report: Report, protocol: Protocol, protocolSha256: string, plan: ExperimentPlan, pythonVersion?: string) {
+  // The report must come from the interpreter whose identity the admitted result records.
+  if (pythonVersion !== undefined && `Python ${report.environment?.python}` !== pythonVersion.trim()) {
+    throw new Error(`gfm_environment_mismatch:${protocol.experimentId}`);
+  }
   const registered = [...protocol.criteria.map(c => c.metricId), ...protocol.descriptiveMetrics.map(d => d.metricId)].sort();
   if (report.experimentId !== protocol.experimentId || report.experimentVersion !== protocol.version
       || report.modelDefinitionId !== protocol.modelDefinitionId || report.protocolSha256 !== protocolSha256
@@ -102,7 +108,7 @@ export function unavailableLimitations(report: Pick<Report, "unavailableMetrics"
 export async function admitGfmExperiments(opts: {
   runs: ManifestRepository; evidence: EvidenceRepository; context: Admission;
   scope: { tenantId: string; projectId: string }; sourceRevision: string; sourceDigest: string; environmentDigest: string; policy: string;
-  engine: RunManifest["body"]["engine"]; protocols: string; output: string; observe: () => string;
+  engine: RunManifest["body"]["engine"]; protocols: string; output: string; observe: () => string; pythonVersion: string;
 }) {
   const { runs, evidence, context, scope, sourceRevision, sourceDigest, environmentDigest, output } = opts;
   const frozen = [];
@@ -130,7 +136,7 @@ export async function admitGfmExperiments(opts: {
   return Promise.all(frozen.map(async ({ protocol, protocolSha256, parameters, manifest, plan, criteriaDigest, startedAt, attempt }) => {
     const bytes = readFileSync(join(reports, `${protocol.experimentId}.json`));
     const report = JSON.parse(bytes.toString("utf8")) as Report;
-    const status = validateReport(report, protocol, protocolSha256, plan);
+    const status = validateReport(report, protocol, protocolSha256, plan, opts.pythonVersion);
     const completedAt = new Date().toISOString();
     const artifact = { id: `gfm-experiment-${protocol.experimentId}`, bytes: bytes.length, sha256: await bytesDigest(bytes), mediaType: "application/json" };
     const receipt = await runs.recordOutput(context, { id: `${protocol.experimentId}-receipt-1`, scope, manifestId: manifest.manifestId,

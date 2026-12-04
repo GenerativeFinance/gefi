@@ -25,7 +25,7 @@ function fixture(experimentId = "GF-M19") {
   const report = { experimentId: protocol.experimentId, experimentVersion: protocol.version, modelDefinitionId: protocol.modelDefinitionId,
     protocolSha256: sha, status: "passed", criteria: structuredClone(protocol.criteria), criterionOutcomes: {}, metrics,
     population: { inputSha256: protocol.population.inputSha256, modelExecutions: protocol.population.caseIds.length },
-    proof: "not_run", privacy: "not_run", limitations: ["synthetic"],
+    proof: "not_run", privacy: "not_run", limitations: ["synthetic"], environment: { python: "3.12.14", implementation: "CPython" },
     unavailableMetrics: Object.fromEntries(protocol.descriptiveMetrics.filter(d => d.availability)
       .map(d => [d.metricId, { source: "protocol", reason: d.availability! }])) as Record<string, { source: string; reason: string }> };
   return { protocol, sha, plan, report };
@@ -165,6 +165,18 @@ test("admits a null metric only with its reason and rejects a registered metric 
   report.status = "inconclusive";
   assert.equal(validateReport(report as never, protocol, sha, plan), "inconclusive");
   assert.ok(unavailableLimitations(report as never).includes(`metric ${criterion.metricId} has no value (execution): no recovered implied volatility`));
+});
+
+test("rejects a report from another experiment or another interpreter", () => {
+  const { protocol, sha, plan } = fixture("GF-M21");
+  // A substituted report file: GF-M22's valid report presented as GF-M21's.
+  const other = fixture("GF-M22").report;
+  assert.throws(() => validateReport(other as never, protocol, sha, plan), /gfm_report_mismatch:GF-M21/);
+  const { report } = fixture("GF-M21");
+  assert.equal(validateReport(report as never, protocol, sha, plan, "Python 3.12.14\n"), "passed");
+  assert.throws(() => validateReport(report as never, protocol, sha, plan, "Python 3.13.18"), /gfm_environment_mismatch:GF-M21/);
+  delete (report as { environment?: unknown }).environment;
+  assert.throws(() => validateReport(report as never, protocol, sha, plan, "Python 3.12.14"), /gfm_environment_mismatch:GF-M21/);
 });
 
 test("admits a valid experiment whose scientific criterion failed, with the measured value preserved", () => {

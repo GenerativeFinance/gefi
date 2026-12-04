@@ -244,7 +244,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
   const gfmRunnerBytes = readFileSync(gfmRunner);
   const gfmExperiments = await admitGfmExperiments({
     runs, evidence, context, scope, sourceRevision: before, sourceDigest, environmentDigest, policy, output,
-    protocols: join(root, "evaluation/gfm_protocols"),
+    protocols: join(root, "evaluation/gfm_protocols"), pythonVersion: runtime.python,
     engine: { id: "gfm-experiment-runner", sha256: await bytesDigest(gfmRunnerBytes), bytes: gfmRunnerBytes.length, mediaType: "text/x-python" },
     observe() {
       const reports = join(output, "gfm-reports");
