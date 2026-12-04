@@ -1,0 +1,410 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 02 (s02)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of both frozen reference studies plus the declared synthetic known-parameter markets; inside each synthetic market every quote carries a declared role (calibration or holdout) fixed in perturbationGrid before execution, and held-out error uses only holdout-role quotes or tenors absent from the fit",
+    "rationale": "Each synthetic market is calibrated independently (bounded weighted isotonic total-variance knots); nothing is trained or tuned across cases, so there is no cross-case training or validation data. Holdout roles are declared per market and never reused for fitting."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-03, identified by inputSha256, plus synthetic quotes generated deterministically from the known parameters declared in perturbationGrid; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases and synthetic known-parameter quotes; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M89",
+  "issue": 201,
+  "modelDefinitionId": "model-volatility-surface-service",
+  "engine": "gefi_quant.quote_iv",
+  "population": {
+    "study": "quote-iv-2026-12-03",
+    "inputSha256": "ad14f9bcd9fde6477e1907205c2e710dd70f3ab50ed6195663a199def160af7b",
+    "caseIds": [
+      "independent-atm-call",
+      "independent-atm-put",
+      "independent-itm-call",
+      "independent-otm-put",
+      "independent-otm-call",
+      "independent-itm-put",
+      "independent-discounted",
+      "independent-negative-rate-discount",
+      "independent-two-year",
+      "independent-two-year-low-vol",
+      "independent-one-year-high-vol",
+      "matched-call-put",
+      "failed-call-put-spread",
+      "spread-parity-not-midpoint-equality",
+      "crossed",
+      "unsupported-contract",
+      "ask-below-intrinsic",
+      "bid-above-upper",
+      "expiry",
+      "expiry-price-mismatch",
+      "zero-vol-atm",
+      "zero-vol-unidentifiable-tail",
+      "upper-bound-no-finite-iv",
+      "near-upper-unidentifiable",
+      "root-outside-bracket",
+      "bounded-nonconvergence",
+      "declared-conditioning-threshold",
+      "invalid-calendar",
+      "inconsistent-day-count",
+      "negative-year-fraction-at-expiry",
+      "leap-one-day-analytical-inverse",
+      "proof-required"
+    ],
+    "perturbationGrid": {
+      "knownSurface": {
+        "valuationDate": "2025-01-01",
+        "currency": "USD",
+        "minorDigits": 2,
+        "underlyingId": "synthetic-forward-gfm89",
+        "sourceId": "synthetic-known-parameter-gfm89",
+        "forward": "100",
+        "discountFactors": [
+          "1",
+          "0.95"
+        ],
+        "tenors": [
+          {
+            "expiryDate": "2025-04-01",
+            "days": 90,
+            "volatility": "0.25"
+          },
+          {
+            "expiryDate": "2025-07-01",
+            "days": 181,
+            "volatility": "0.22"
+          },
+          {
+            "expiryDate": "2026-01-01",
+            "days": 365,
+            "volatility": "0.20"
+          },
+          {
+            "expiryDate": "2027-01-01",
+            "days": 730,
+            "volatility": "0.20"
+          }
+        ],
+        "knownTotalVariance": "sigma^2 * days/365 per tenor: 0.25^2*90/365, 0.22^2*181/365, 0.04, 0.08 (strictly increasing, so no pooling is needed)",
+        "strikes": [
+          "80",
+          "90",
+          "100",
+          "110",
+          "120"
+        ],
+        "optionType": "put for strike < forward, call otherwise",
+        "pricing": "independent Black-76 with math.erf computed by the measure, rounded half-even to 12 decimals; bid = ask = mid unless a variant says otherwise",
+        "yearFraction": "days/365 rounded half-even to 12 decimals",
+        "quoteIvSolver": {
+          "maxVolatility": "5",
+          "priceTolerance": "0.0000000001",
+          "volatilityTolerance": "0.0000000001",
+          "minimumVega": "0.000000001",
+          "maxIterations": 128,
+          "parityTolerance": "0.0000000001"
+        },
+        "curveConfiguration": {
+          "modelPolicy": "flat_strike_black_total_variance",
+          "weights": "every quote weight \"1\"",
+          "minimumCalibrationQuotes": 2,
+          "requireHoldout": "true only in the holdout variant",
+          "maximumTotalVariance": "4",
+          "maxMerges": 15,
+          "maximumWeightedVarianceRMSE": "0.0001",
+          "maximumAbsolutePriceResidual": "0.0001",
+          "diagnosticMoneyness": [
+            "0.8",
+            "0.9",
+            "1",
+            "1.1",
+            "1.2"
+          ],
+          "diagnosticTolerance": "0.0000000001",
+          "sensitivityBump": "0.000001",
+          "requestedAssurance": "none"
+        },
+        "queries": {
+          "expiryDates": [
+            "2025-02-15",
+            "2025-05-16",
+            "2026-07-02"
+          ],
+          "strikes": [
+            "80",
+            "85",
+            "90",
+            "95",
+            "100",
+            "105",
+            "110",
+            "115",
+            "120"
+          ],
+          "optionType": "call",
+          "outsideRepresentation": [
+            {
+              "expiryDate": "2027-07-01",
+              "strike": "100"
+            },
+            {
+              "expiryDate": "2026-07-02",
+              "strike": "130"
+            }
+          ],
+          "note": "27 in-representation call queries plus 2 that must be unavailable (beyond the last calibrated tenor; moneyness 1.3 outside [0.8, 1.2]); the forward and discount factor of the market"
+        }
+      },
+      "markets": [
+        {
+          "id": "exact-d1",
+          "discountFactor": "1",
+          "roles": "all calibration"
+        },
+        {
+          "id": "exact-d095",
+          "discountFactor": "0.95",
+          "roles": "all calibration"
+        },
+        {
+          "id": "holdout-tenor",
+          "discountFactor": "1",
+          "roles": "2025-07-01 quotes holdout, others calibration",
+          "requireHoldout": true
+        },
+        {
+          "id": "sparse-tenor",
+          "discountFactor": "1",
+          "roles": "only the 2027-01-01 quotes are supplied, all calibration; the other 15 known quotes are priced externally as held-out"
+        },
+        {
+          "id": "noisy-within-spreads",
+          "discountFactor": "1",
+          "roles": "all calibration",
+          "midOffsetsByStrikeIndex": [
+            "0.01",
+            "-0.01",
+            "0.01",
+            "-0.01",
+            "0.01"
+          ],
+          "halfSpread": "0.02",
+          "note": "mid = known price + offset; bid = mid - halfSpread, ask = mid + halfSpread"
+        }
+      ],
+      "parameterBumps": {
+        "base": "exact-d1",
+        "tenor": "2026-01-01",
+        "volatilityBumps": [
+          "-0.001",
+          "0.001"
+        ],
+        "knownTotalVarianceChange": "((0.20+delta)^2 - 0.04) * 1"
+      },
+      "inconsistentMarkets": [
+        {
+          "id": "calendar-inverted",
+          "change": "exact-d1 with volatility 0.40 at 2026-01-01 and 0.10 at 2027-01-01 (known total variance 0.16 then 0.02)"
+        },
+        {
+          "id": "strike-convexity-violated",
+          "change": "exact-d1 with the 2026-01-01 quotes replaced by calls at strikes 80, 100, 120 with zero-spread mids 21, 11, 0.5 (slopes -0.5 then -0.525)"
+        },
+        {
+          "id": "parity-failed",
+          "change": "exact-d1 plus a 2026-01-01 strike-100 put with zero-spread mid equal to the strike-100 call mid + 2 (required C-P = 0)"
+        },
+        {
+          "id": "crossed",
+          "change": "exact-d1 with the 2026-01-01 strike-100 call bid = price + 0.01 and ask = price - 0.01"
+        }
+      ],
+      "appliesTo": "each market and bump is a quote_iv input (run through the runner) whose artifact feeds one black_variance_curve call (direct import), with the declared queries"
+    },
+    "additionalStudies": [
+      {
+        "study": "black-variance-curve-2026-12-03",
+        "inputSha256": "d8d4b9284a6f1592adfe86d044de7f57e44fe80d42fec3b69c32192a1ecbe1b1",
+        "caseIds": [
+          "known-constant-volatility",
+          "sparse-tenor-with-zero-anchor",
+          "inconsistent-term-market-rejected",
+          "unequal-weight-pool",
+          "bounded-merge-failure",
+          "binding-upper-variance",
+          "zero-variance-bound",
+          "linear-variance-not-linear-volatility",
+          "no-extrapolation",
+          "frozen-heldout-quote",
+          "heldout-beyond-horizon",
+          "required-holdout-absent",
+          "noisy-within-spreads",
+          "inconsistent-strike-market",
+          "input-exclusion-preserved",
+          "pooled-parameter-sensitivity",
+          "insufficient-data",
+          "unsupported-proof",
+          "diagnostic-grid-binary64-collapse"
+        ],
+        "module": "black_variance_curve",
+        "entry": "black_variance_curve",
+        "role": "surface fit; executed by the measure through a direct import because the runner executes only the primary module"
+      }
+    ],
+    "primarySelection": "quote_iv is the primary runner population although black_variance_curve is the surface fit: black_variance_curve outputs include measuredRuntimeSeconds and executionArtifactSha256, which change on every call, so the runner byte-identical re-execution criterion would fail by construction. The fit is executed by the measure with its own replay criterion excluding only those two fields."
+  },
+  "baseline": {
+    "kind": "constructed ground truth, closed form and independent hand derivation",
+    "source": "known volatilities and total variances declared in perturbationGrid; independent Black-76 prices (math.erf) computed outside the engine; reference checks of quote-iv-2026-12-03 (80-digit mpmath) and black-variance-curve-2026-12-03; inconsistency of the declared inconsistent markets by construction"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 85,
+      "description": "Every hand-derived check of the frozen quote-iv reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "curve-reference-check-agreement",
+      "metricId": "curve-reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 58,
+      "description": "Every hand-derived check of the frozen black-variance-curve reference study matches, evaluated with the same check rule (count registered when the study was frozen)"
+    },
+    {
+      "id": "known-volatility-recovery-error-max",
+      "metricId": "known-volatility-recovery-error-max",
+      "unit": "annualized decimal volatility",
+      "operator": "lte",
+      "threshold": 1e-09,
+      "description": "exact-d1 and exact-d095: max |impliedVolatility - known volatility|. A priori: bisection half-width volatilityTolerance/2 = 5e-11 plus (12-decimal rounding 5e-13 + binary64 pricing difference 1e-12)/vega with vega >= 1 on every grid quote (checked by the measure from the closed form; metric missing otherwise)"
+    },
+    {
+      "id": "known-total-variance-error-max",
+      "metricId": "known-total-variance-error-max",
+      "unit": "annualized decimal volatility squared times ACT/365F years",
+      "operator": "lte",
+      "threshold": 2e-09,
+      "description": "exact-d1 and exact-d095: max |fitted knot totalVarianceExact - known sigma^2*T|. Known variances are increasing so each knot is the weighted mean of its targets; error <= 2*sigma*T*1e-9 <= 1e-9 for sigma <= 0.25, T <= 2; 2e-9 is the tolerance registered in black-variance-curve-2026-12-03"
+    },
+    {
+      "id": "price-bound-violation-count",
+      "metricId": "price-bound-violation-count",
+      "unit": "prices",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "every engine price (quote_iv reconstructedPrice of accepted quotes, black_variance_curve quoteResiduals fittedPrice and query price) outside [D*max(F-K,0), D*F] for calls or [D*max(K-F,0), D*K] for puts by more than 1e-12*D*max(F,K) (binary64 bound), bounds recomputed from inputs"
+    },
+    {
+      "id": "strike-arbitrage-violation-count",
+      "metricId": "strike-arbitrage-violation-count",
+      "unit": "comparisons",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "for every market, bump and query tenor with computed query prices on the 9-strike grid: adjacent call prices increasing in strike, vertical spreads steeper than -D, or negative second differences, each by more than 1e-10*D*F (the registered diagnosticTolerance in normalized price units)"
+    },
+    {
+      "id": "calendar-arbitrage-violation-count",
+      "metricId": "calendar-arbitrage-violation-count",
+      "unit": "comparisons",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "exact-rational comparisons where fitted knot totalVarianceExact (accepted or candidate curve) is negative, above maximumTotalVariance or decreasing in yearFractionExact, or query totalVarianceExact at a fixed strike decreases with query tenor"
+    },
+    {
+      "id": "interpolation-mismatch-count",
+      "metricId": "interpolation-mismatch-count",
+      "unit": "queries",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "queries whose totalVarianceExact differs (exact rationals) from linear total-variance interpolation of the curve definition knots with a (0,0) anchor computed by the measure, plus the two outside-representation queries not returned as unavailable_outside_representation"
+    },
+    {
+      "id": "inconsistent-market-acceptance-count",
+      "metricId": "inconsistent-market-acceptance-count",
+      "unit": "markets",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "declared inconsistent markets for which black_variance_curve returns accepted true or a non-null curve"
+    },
+    {
+      "id": "curve-replay-mismatch-count",
+      "metricId": "curve-replay-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "a second execution of every black_variance_curve call made by the measure (frozen study and grid) returns identical canonical JSON after removing only measuredRuntimeSeconds and executionArtifactSha256, and leaves the input unchanged"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "weighted-fit-error",
+      "unit": "USD per underlying unit",
+      "method": "noisy-within-spreads: sqrt(sum w*(P_fit - mid)^2 / sum w) over calibration quotes, P_fit priced by the measure (math.erf Black-76) from the candidate curve exact knot variances"
+    },
+    {
+      "metricId": "heldout-error",
+      "unit": "USD per underlying unit",
+      "method": "holdout-tenor: same weighted RMSE over the holdout-role quotes, priced from the measure interpolation of the candidate knots"
+    },
+    {
+      "metricId": "sparse-tenor-heldout-error",
+      "unit": "USD per underlying unit",
+      "method": "sparse-tenor: RMSE of the 15 known quotes at the three uncalibrated tenors priced from the interpolated candidate knot"
+    },
+    {
+      "metricId": "parameter-stability",
+      "unit": "ratio",
+      "method": "max over the two bumps and all knots of |change in fitted totalVarianceExact| / |known total-variance change| (weighted isotonic projection is sup-norm non-expansive, so about 1 is expected; not thresholded)"
+    },
+    {
+      "metricId": "input-arbitrage-flag-count",
+      "unit": "markets",
+      "method": "markets (excluding quote exclusions) whose mid-quotes, converted to normalized calls by put-call parity, violate strike monotonicity or convexity by more than 1e-10, recomputed by the measure"
+    },
+    {
+      "metricId": "noisy-market-accepted",
+      "unit": "markets",
+      "method": "1 if black_variance_curve accepts noisy-within-spreads, else 0"
+    },
+    {
+      "metricId": "calibration-runtime",
+      "unit": "seconds",
+      "method": "wall-clock perf_counter seconds around the exact-d1 black_variance_curve call, measured by the measure (not the engine measuredRuntimeSeconds field)"
+    },
+    {
+      "metricId": "market-heldout-error",
+      "unit": "USD per underlying unit",
+      "method": "held-out pricing error on observed market option quotes",
+      "availability": "unavailable: no licensed or permitted market option quote data in this public synthetic population"
+    },
+    {
+      "metricId": "realised-volatility-forecast-error",
+      "unit": "annualized decimal volatility",
+      "method": "error of forecast against realised volatility",
+      "availability": "unavailable: no realised return history and no forecasting model in this engine; implied surfaces are not realised-volatility predictions"
+    }
+  ]
+}

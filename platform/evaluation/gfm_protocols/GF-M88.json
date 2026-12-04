@@ -1,0 +1,549 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 02 (s02)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid; sampled grid points are pseudo-random paths generated from the declared seeds and streams, so the whole population is fixed before execution",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, plus synthetic paths generated deterministically from the seeds and parameters declared in perturbationGrid; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases and simulated synthetic paths (labelled synthetic); no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M88",
+  "issue": 200,
+  "modelDefinitionId": "model-monte-carlo-simulation-service",
+  "engine": "gefi_quant.monte_carlo",
+  "population": {
+    "study": "monte-carlo-2026-12-04",
+    "inputSha256": "21734403e3c2b08dc7c62ce48f9d0b66e4e838a8b46bb63429bb2cda0de5d1e7",
+    "caseIds": [
+      "zero-volatility-constant",
+      "zero-volatility-four-steps",
+      "arithmetic-drift-sampled",
+      "log-return-mean-single-path",
+      "singular-perfect-correlation",
+      "non-psd-correlation",
+      "resource-limit",
+      "currency-rejected"
+    ],
+    "archivedObserved": {
+      "file": "monte-carlo-2026-12-04-observed.json",
+      "sha256": "f255fe2186123c01b36be3bac80deab85c39ec635d6464f33f061f691707eb27",
+      "recordedEnvironment": "CPython 3.13.18, Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39 (fields python and os of the archive)"
+    },
+    "perturbationGrid": {
+      "commonInput": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "stream": "54",
+        "samplePaths": 5,
+        "correlation": "identity of the state count unless a variant declares one"
+      },
+      "zeroVolatility": {
+        "driftConvention": [
+          "arithmetic_sde_drift",
+          "log_return_mean"
+        ],
+        "annualDriftPpm": [
+          -50000,
+          0,
+          100000
+        ],
+        "schedule": [
+          {
+            "steps": 1,
+            "stepDays": 365
+          },
+          {
+            "steps": 4,
+            "stepDays": 73
+          },
+          {
+            "steps": 12,
+            "stepDays": 30
+          }
+        ],
+        "state": {
+          "id": "index",
+          "initialLevel": 100,
+          "annualVolatilityPpm": 0
+        },
+        "paths": 64,
+        "seed": "42",
+        "appliesTo": "full cross product (18 executions); expected level after k steps is 100*exp(mu*k*stepDays/365) under both conventions because sigma=0"
+      },
+      "sampled": {
+        "seeds": [
+          "42",
+          "7",
+          "2026"
+        ],
+        "paths": 8192,
+        "variants": [
+          {
+            "id": "base-arithmetic",
+            "driftConvention": "arithmetic_sde_drift",
+            "steps": 1,
+            "stepDays": 365,
+            "states": [
+              {
+                "id": "index",
+                "initialLevel": 100,
+                "annualDriftPpm": 50000,
+                "annualVolatilityPpm": 200000
+              }
+            ]
+          },
+          {
+            "id": "base-log-return",
+            "driftConvention": "log_return_mean",
+            "steps": 1,
+            "stepDays": 365,
+            "states": [
+              {
+                "id": "index",
+                "initialLevel": 100,
+                "annualDriftPpm": 50000,
+                "annualVolatilityPpm": 200000
+              }
+            ]
+          },
+          {
+            "id": "multi-step-arithmetic",
+            "driftConvention": "arithmetic_sde_drift",
+            "steps": 12,
+            "stepDays": 30,
+            "states": [
+              {
+                "id": "index",
+                "initialLevel": 100,
+                "annualDriftPpm": 20000,
+                "annualVolatilityPpm": 300000
+              }
+            ]
+          },
+          {
+            "id": "multi-step-log-return",
+            "driftConvention": "log_return_mean",
+            "steps": 12,
+            "stepDays": 30,
+            "states": [
+              {
+                "id": "index",
+                "initialLevel": 100,
+                "annualDriftPpm": 20000,
+                "annualVolatilityPpm": 300000
+              }
+            ]
+          },
+          {
+            "id": "correlated-two-state",
+            "driftConvention": "arithmetic_sde_drift",
+            "steps": 1,
+            "stepDays": 365,
+            "correlation": [
+              [
+                1,
+                0.5
+              ],
+              [
+                0.5,
+                1
+              ]
+            ],
+            "states": [
+              {
+                "id": "a",
+                "initialLevel": 100,
+                "annualDriftPpm": 50000,
+                "annualVolatilityPpm": 200000
+              },
+              {
+                "id": "b",
+                "initialLevel": 50,
+                "annualDriftPpm": 0,
+                "annualVolatilityPpm": 400000
+              }
+            ]
+          }
+        ],
+        "driftConventionPairs": [
+          [
+            "base-arithmetic",
+            "base-log-return"
+          ],
+          [
+            "multi-step-arithmetic",
+            "multi-step-log-return"
+          ]
+        ],
+        "extraStreamReplay": {
+          "variant": "base-arithmetic",
+          "seed": "42",
+          "stream": "55"
+        },
+        "appliesTo": "every variant at every seed (15 executions) plus the extra stream (1 execution); terminal law of each state is lognormal with log-mean m*T and log-variance sigma^2*T, m = mu - sigma^2/2 (arithmetic_sde_drift) or mu (log_return_mean), T = steps*stepDays/365"
+      },
+      "convergence": {
+        "variant": "base-arithmetic",
+        "seed": "42",
+        "paths": [
+          256,
+          1024,
+          4096,
+          16384
+        ]
+      },
+      "invalidCovariance": {
+        "stateTemplate": {
+          "initialLevel": 100,
+          "annualDriftPpm": 0,
+          "annualVolatilityPpm": 200000
+        },
+        "steps": 1,
+        "stepDays": 365,
+        "paths": 16,
+        "seed": "42",
+        "driftConvention": "arithmetic_sde_drift",
+        "invalid": [
+          {
+            "id": "asymmetric",
+            "states": 2,
+            "correlation": [
+              [
+                1,
+                0.5
+              ],
+              [
+                0.4,
+                1
+              ]
+            ]
+          },
+          {
+            "id": "unit-diagonal-violated",
+            "states": 2,
+            "correlation": [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                0.9
+              ]
+            ]
+          },
+          {
+            "id": "entry-above-one",
+            "states": 2,
+            "correlation": [
+              [
+                1,
+                1.1
+              ],
+              [
+                1.1,
+                1
+              ]
+            ]
+          },
+          {
+            "id": "non-numeric-entry",
+            "states": 2,
+            "correlation": [
+              [
+                1,
+                "0.5"
+              ],
+              [
+                "0.5",
+                1
+              ]
+            ]
+          },
+          {
+            "id": "boolean-entry",
+            "states": 2,
+            "correlation": [
+              [
+                1,
+                true
+              ],
+              [
+                true,
+                1
+              ]
+            ]
+          },
+          {
+            "id": "shape-mismatch",
+            "states": 2,
+            "correlation": [
+              [
+                1
+              ]
+            ]
+          },
+          {
+            "id": "ragged",
+            "states": 2,
+            "correlation": [
+              [
+                1,
+                0
+              ],
+              [
+                0
+              ]
+            ]
+          },
+          {
+            "id": "indefinite-equicorrelated",
+            "states": 3,
+            "correlation": [
+              [
+                1,
+                -0.6,
+                -0.6
+              ],
+              [
+                -0.6,
+                1,
+                -0.6
+              ],
+              [
+                -0.6,
+                -0.6,
+                1
+              ]
+            ],
+            "groundTruth": "smallest eigenvalue 1+2*rho = -0.2 < 0"
+          }
+        ],
+        "valid": [
+          {
+            "id": "identity",
+            "states": 2,
+            "correlation": [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "id": "perfect-negative",
+            "states": 2,
+            "correlation": [
+              [
+                1,
+                -1
+              ],
+              [
+                -1,
+                1
+              ]
+            ],
+            "groundTruth": "eigenvalues 0 and 2 (PSD, singular)"
+          },
+          {
+            "id": "equicorrelated-positive",
+            "states": 3,
+            "correlation": [
+              [
+                1,
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                1,
+                0.5
+              ],
+              [
+                0.5,
+                0.5,
+                1
+              ]
+            ],
+            "groundTruth": "eigenvalues 2, 0.5, 0.5"
+          },
+          {
+            "id": "equicorrelated-boundary",
+            "states": 3,
+            "correlation": [
+              [
+                1,
+                -0.5,
+                -0.5
+              ],
+              [
+                -0.5,
+                1,
+                -0.5
+              ],
+              [
+                -0.5,
+                -0.5,
+                1
+              ]
+            ],
+            "groundTruth": "eigenvalues 0, 1.5, 1.5 (PSD, singular boundary)"
+          }
+        ],
+        "appliesTo": "state ids s0..s(n-1) from stateTemplate; ground truth is by construction (equicorrelation eigenvalues 1+(n-1)rho and 1-rho)"
+      }
+    }
+  },
+  "baseline": {
+    "kind": "closed form and independent hand derivation",
+    "source": "lognormal closed forms E[S^k] = S0^k exp(k*m*T + k^2*sigma^2*T/2) and quantiles S0 exp(m*T + sigma*sqrt(T)*z_p) computed outside the engine with math and statistics.NormalDist; reference checks of monte-carlo-2026-12-04 (5 analytic standard errors, registered when the study was frozen); correlation validity by construction"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 27,
+      "description": "Every hand-derived check of the frozen Monte Carlo reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "zero-volatility-violation-count",
+      "metricId": "zero-volatility-violation-count",
+      "unit": "values",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "zeroVolatility grid: values among every samplePaths level, every meanPath entry and terminalMean whose relative difference from the closed form 100*exp(mu*t) exceeds 1e-9. A priori bound: at most 120 steps x 3 binary64 roundings plus at most 20000 summands, each at most 2^-53 relative, is below 3e-12"
+    },
+    {
+      "id": "moment-tolerance-violation-count",
+      "metricId": "moment-tolerance-violation-count",
+      "unit": "tests",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "sampled grid (36 tests: 6 state results per seed x 3 seeds x 2 moments): |terminalMean - E[S]| > 5*sqrt((E[S^2]-E[S]^2)/n) or |terminalSecondMoment - E[S^2]| > 5*sqrt((E[S^4]-E[S^2]^2)/n), with every moment from the closed form (not the engine analytic fields). k = 5 matches the study registration; under the normal approximation the family-wise false-failure probability is at most 36 x 5.7e-7 = 2.1e-5"
+    },
+    {
+      "id": "drift-convention-ratio-error-max",
+      "metricId": "drift-convention-ratio-error-max",
+      "unit": "ratio",
+      "operator": "lte",
+      "threshold": 1e-09,
+      "description": "For each drift-convention pair at each seed (same seed and normals), max relative error of terminalMean and of every samplePaths level ratio (log_return_mean / arithmetic_sde_drift) against exp(sigma^2*T/2). Pathwise identity; the same binary64 bound as above (< 3e-12) applies"
+    },
+    {
+      "id": "covariance-misclassification-count",
+      "metricId": "covariance-misclassification-count",
+      "unit": "matrices",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "invalidCovariance grid: invalid matrices that do not return errorCode in {CORRELATION_SHAPE, INVALID_CORRELATION, CORRELATION_NOT_PSD} with field correlation, plus valid (PSD, including singular) matrices that do not compute"
+    },
+    {
+      "id": "seed-collision-count",
+      "metricId": "seed-collision-count",
+      "unit": "pairs",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "pairs of sampled executions of the same variant with different seed or stream whose terminal arrays are identical (a continuous law makes equality an RNG wiring defect)"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged (repeated-seed replay)"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "mean-standard-error",
+      "unit": "index level",
+      "method": "meanStandardError reported for base-arithmetic, seed 42, 8192 paths"
+    },
+    {
+      "metricId": "mean-standard-error-ratio",
+      "unit": "ratio",
+      "method": "reported meanStandardError divided by the closed-form standard error sqrt((E[S^2]-E[S]^2)/n), same execution"
+    },
+    {
+      "metricId": "quantile-standard-error",
+      "unit": "index level",
+      "method": "batch standardError reported for the 0.5 quantile, base-arithmetic, seed 42, 8192 paths"
+    },
+    {
+      "metricId": "quantile-standard-error-ratio",
+      "unit": "ratio",
+      "method": "that standardError divided by the asymptotic sqrt(p(1-p)/n)/f(q_p) of the lognormal closed form"
+    },
+    {
+      "metricId": "quantile-error-z-max",
+      "unit": "standard errors",
+      "method": "max over the sampled grid and the five reported probabilities of |level - q_p| / (sqrt(p(1-p)/n)/f(q_p)) with closed-form q_p and density"
+    },
+    {
+      "metricId": "moment-error-z-max",
+      "unit": "standard errors",
+      "method": "max |z| of the 36 moment tests"
+    },
+    {
+      "metricId": "convergence-error-z-max",
+      "unit": "standard errors",
+      "method": "max over the convergence grid of |terminalMean - E[S]| / closed-form standard error"
+    },
+    {
+      "metricId": "convergence-standard-error-slope",
+      "unit": "log-log slope",
+      "method": "least-squares slope of log(reported meanStandardError) on log(paths) over the convergence grid (theory -0.5)"
+    },
+    {
+      "metricId": "simulated-path-count",
+      "unit": "paths",
+      "method": "sum of input paths over every computed execution made by the measure (grids, not the frozen study)"
+    },
+    {
+      "metricId": "simulation-runtime",
+      "unit": "seconds",
+      "method": "wall-clock perf_counter seconds of the 16384-path convergence execution, measured by the measure around the call"
+    },
+    {
+      "metricId": "failed-sample-count",
+      "unit": "samples",
+      "method": "sum of reported failedSampleCount plus non-finite or non-positive values found outside the engine in samplePaths, meanPath and quantile levels, plus valid-grid executions returning NONFINITE_SIMULATED_PATH"
+    },
+    {
+      "metricId": "market-calibration-error",
+      "unit": "ratio",
+      "method": "error of simulated against realised distributions",
+      "availability": "unavailable: population is public synthetic only; no market data, and a seed does not establish real-world calibration"
+    },
+    {
+      "metricId": "archived-replay-mismatch-count",
+      "unit": "cases",
+      "method": "frozen cases whose fresh output (canonical JSON) differs from the observed record in the archived observed file identified by population.archivedObserved.sha256 (same seed, pinned Python/platform math environment). A mismatch in another environment is reported as a failed replay, not excused Reported, not thresholded: binary64 paths replay byte-identically only in the pinned math environment that recorded the archive, and CI may run another Python build; distributional criteria above are environment-independent."
+    }
+  ]
+}
