@@ -38,10 +38,13 @@ import math
 import random
 import re
 
-from .cash import NumericalError, amount, format_money, integer
+from .cash import NumericalError, amount, checked, format_money, integer
 from .reference_common import blocked, fields, metadata
 
-VERSION = "cashflow-generator-1.3.0"
+# 1.3.1: generated amounts and running balances are checked against the int64 minor-unit range
+# (AMOUNT_RANGE) and a horizon past 9999-12 is refused (DATE_RANGE). Outputs are unchanged on every
+# input where 1.3.0 produced in-range amounts and valid month labels.
+VERSION = "cashflow-generator-1.3.1"
 METHODS = ("seasonal_ar_bootstrap", "seasonal_naive_bootstrap")
 MONTH = re.compile(r"(\d{4})-(0[1-9]|1[0-2])")
 RHO_LIMIT = 0.95
@@ -209,6 +212,20 @@ def _fit_baseline(history, min_months):
     return {"observed": obs, "draws": yoy, "observedMonths": len(obs)}, None
 
 
+def _exp(x: float, field: str) -> float:
+    try:
+        return math.exp(x)
+    except OverflowError:
+        raise NumericalError("AMOUNT_RANGE", field) from None
+
+
+def _minor(x: float, field: str) -> int:
+    """A generated amount in integer minor units, inside the int64 range."""
+    if not math.isfinite(x):
+        raise NumericalError("AMOUNT_RANGE", field)
+    return checked(round(x), field)
+
+
 def generate_cash_flow_scenarios(c: dict) -> dict:
     fields(c, "requestedAssurance method currency minorDigits origin history openingCashMinor condition paths seed minHistoryMonths",
            "cashFlowScenarios")
@@ -245,6 +262,8 @@ def generate_cash_flow_scenarios(c: dict) -> dict:
         raise NumericalError("HISTORY_CUTOFF", "history")
     start = history[0]["index"]
     horizon = [origin + h for h in range(len(condition))]
+    if horizon[-1] > 9999 * 12 + 11:
+        raise NumericalError("DATE_RANGE", "condition")
 
     base = {**meta, "method": c["method"], "currency": currency, "minorDigits": digits, "origin": c["origin"],
             "horizonMonths": [_label(i) for i in horizon], "condition": condition,
@@ -267,13 +286,13 @@ def generate_cash_flow_scenarios(c: dict) -> dict:
                 a, u = fit["draws"][rng.randrange(len(fit["draws"]))]
                 e = fit["rho"] * e + a
                 jump = fit["jumps"][rng.randrange(len(fit["jumps"]))] if fit["jumps"] and rng.random() < fit["jumpRate"] else 0.0
-                r = math.exp(math.fsum(b * x for b, x in zip(beta, _design(i, start, stressed))) + e + jump)
+                r = _exp(math.fsum(b * x for b, x in zip(beta, _design(i, start, stressed))) + e + jump, "receiptsMinor")
                 expected = cost[0] + cost[1] * r
                 if expected <= 0:
                     return {**base, "computationStatus": "infeasible", "reason": "payment_model_nonpositive_in_horizon",
                             "paths": [], "projectedZeroCash": None}
-                receipts.append(round(r))
-                payments.append(round(expected * math.exp(u)))
+                receipts.append(_minor(r, "receiptsMinor"))
+                payments.append(_minor(expected * _exp(u, "paymentsMinor"), "paymentsMinor"))
         else:
             gr, gp = fit["draws"][rng.randrange(len(fit["draws"]))]
             for i in horizon:
@@ -282,17 +301,17 @@ def generate_cash_flow_scenarios(c: dict) -> dict:
                     return {**base, "computationStatus": "insufficient_history", "reason": f"no same-month anchor for {_label(i)}",
                             "paths": [], "projectedZeroCash": None}
                 anchor = fit["observed"][i - 12 * years]
-                receipts.append(round(anchor["receipts"] * math.exp(gr * years)))
-                payments.append(round(anchor["payments"] * math.exp(gp * years)))
+                receipts.append(_minor(anchor["receipts"] * _exp(gr * years, "receiptsMinor"), "receiptsMinor"))
+                payments.append(_minor(anchor["payments"] * _exp(gp * years, "paymentsMinor"), "paymentsMinor"))
         closing, balance = [], opening
         for r, p in zip(receipts, payments):
-            balance += r - p
+            balance = checked(balance + r - p, "closingCashMinor")
             closing.append(balance)
         out.append((receipts, payments, closing))
 
     crossings = [next((k for k, v in enumerate(cl) if v <= 0), None) for _, _, cl in out]
     hit = sum(k is not None for k in crossings)
-    cumulative = [cl[-1] - opening for _, _, cl in out]
+    cumulative = [checked(cl[-1] - opening, "cumulativeNetMinor") for _, _, cl in out]
     return {**base, "computationStatus": "computed", "pathLabel": "generated_synthetic_scenario",
             "fit": {"observedMonths": fit["observedMonths"], "draws": len(fit["draws"]),
                     **({"rho": fit["rho"], "stressLogEffect": fit["beta"][4], "stressMonths": fit["stressMonths"],

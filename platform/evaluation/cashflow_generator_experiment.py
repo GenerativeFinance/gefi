@@ -27,6 +27,7 @@ import json
 import math
 import platform
 import random
+import re
 import resource
 import subprocess
 import sys
@@ -211,7 +212,7 @@ def run(protocol, stage, *, overrides=None):
     units, excluded = build_units(data, protocol, stage)
     manifest = fold_manifest(units, protocol, stage)
     seed = protocol["seeds"]["registered"]
-    tau, lo90, hi90 = 0.05, 0.05, 0.95
+    tau = 0.05
 
     cutoff_violations = sum(any(dgp.month_index(h["month"]) >= u["origin"] for h in u["history"]) for u in units)
     if units:  # canary: one future month must be refused by the producer
@@ -318,6 +319,12 @@ def run(protocol, stage, *, overrides=None):
             "intervalLevel": 0.9, "blockLength": protocol["secondary"]["blockLength"], "bootstrapReps": boot["replications"],
             "seed": protocol["secondary"]["seed"], "dmLags": protocol["secondary"]["dmLags"], "tailLevel": 0.95, "worstK": 5,
             "proofStatus": "unsupported"})
+        # The library's own fixture wording ("no model experiment advanced") does not describe this run.
+        compare["limitations"] = [
+            "moving-block bootstrap and Diebold-Mariano on rows ordered by origin; entities scored at several origins "
+            "are not resampled as clusters (the registered primary uses an entity-cluster bootstrap)",
+            "descriptive secondary comparison of medians; not a registered criterion",
+            "synthetic population only (synthetic-cashflow-dgp)"]
 
     # Seed dispersion of the primary metric (descriptive; the decision uses the registered seed).
     dispersion = None
@@ -451,12 +458,22 @@ def decide(protocol, result):
     return {"status": status, "criteria": outcomes, "proofOverridesStatus": False}
 
 
+PRIMARY_THRESHOLD = math.nextafter(0.0, -1.0)
+
+
 def to_contract(protocol, result):
     """#73 ExperimentPlan criteria and ExperimentResult metrics for this protocol and result.
 
-    The contract has gte/lte/eq only: a `within` band becomes a gte and an lte criterion, and
-    the primary interval rule becomes lte 0 on the bootstrap interval (#73 evaluates lte as
-    passed when the interval's upper end is <= threshold, failed when its lower end is above).
+    The contract has gte/lte/eq only: a `within` band becomes a gte and an lte criterion. The
+    primary rule (passed if the interval's upper end < 0, failed if its lower end > 0) becomes lte
+    on the bootstrap interval with threshold PRIMARY_THRESHOLD, the largest float below 0. #73
+    passes lte when upper <= threshold, which is exactly upper < 0, so a pass is never over-claimed.
+    One boundary differs: a lower end of exactly 0.0 is inconclusive under the registered rule but
+    failed under #73; `boundaryNote` says so.
+
+    `states.computation` is the #73 plan-level rule applied to these criteria and metrics, so it is
+    always a #73 Status. #73 has no `incomplete`; when the registered status differs (for example
+    incomplete, which #73 reports as failed), `registeredStatus` keeps it and a limitation explains.
     """
     criteria, metrics = [], []
     for c in protocol["criteria"]:
@@ -465,7 +482,7 @@ def to_contract(protocol, result):
             criteria += [{**base, "id": f"{c['id']}-lower", "operator": "gte", "threshold": c["threshold"][0]},
                          {**base, "id": f"{c['id']}-upper", "operator": "lte", "threshold": c["threshold"][1]}]
         elif c["operator"] == "interval_below_zero":
-            criteria.append({**base, "id": c["id"], "operator": "lte", "threshold": 0})
+            criteria.append({**base, "id": c["id"], "operator": "lte", "threshold": PRIMARY_THRESHOLD})
         else:
             criteria.append({**base, "id": c["id"], "operator": {"eq": "eq", "le": "lte"}[c["operator"]],
                              "threshold": c["threshold"]})
@@ -475,16 +492,51 @@ def to_contract(protocol, result):
         metrics.append({"id": metric_id, "value": m["value"], "unit": m["unit"],
                         "denominator": m["denominator"] if m["denominator"] else None,
                         "interval": None if interval is None else [interval["lower"], interval["upper"]]})
+    computation = contract_status(criteria, metrics)
+    registered = result["decision"]["status"]
+    limitations = ["synthetic population only; no claim about real entities"]
+    if registered != computation:
+        limitations.append(f"registered status {registered!r} differs from the #73 rule's {computation!r}: "
+                           "#73 has no incomplete status, and missing generator outputs fail its completeness criterion")
     return {"criteria": criteria, "metrics": metrics,
-            "states": {"computation": "passed" if result["decision"]["status"] == "passed" else result["decision"]["status"],
-                       "proof": "not_run", "privacy": "not_run", "review": "unreviewed"},
+            "states": {"computation": computation, "proof": "not_run", "privacy": "not_run", "review": "unreviewed"},
+            "registeredStatus": registered, "limitations": limitations,
+            "boundaryNote": "primary: a bootstrap lower end of exactly 0.0 is inconclusive under the registered rule "
+                            "and failed under #73 lte; an upper end of exactly 0.0 is inconclusive under both",
             "note": "proof stays not_run: no relation is implemented for the complete generator"}
+
+
+def criterion_outcome(criterion, metric):
+    """The #73 per-criterion rule (packages/schemas/src/domain/evidence.ts `evaluate`)."""
+    if metric is None or metric["value"] is None or metric["unit"] != criterion["unit"]:
+        return "inconclusive"
+    low, high = metric["interval"] if metric["interval"] else (metric["value"], metric["value"])
+    t = criterion["threshold"]
+    if criterion["operator"] == "gte":
+        return "passed" if low >= t else "failed" if high < t else "inconclusive"
+    if criterion["operator"] == "lte":
+        return "passed" if high <= t else "failed" if low > t else "inconclusive"
+    return "passed" if low == high == t else "failed" if t < low or t > high else "inconclusive"
+
+
+def contract_status(criteria, metrics):
+    """The #73 plan-level rule: any failed -> failed, else any inconclusive -> inconclusive, else passed."""
+    by_id = {m["id"]: m for m in metrics}
+    outcomes = {criterion_outcome(c, by_id.get(c["metricId"])) for c in criteria}
+    return "failed" if "failed" in outcomes else "inconclusive" if "inconclusive" in outcomes else "passed"
 
 
 def git(*args):
     """Git output, or "" when git cannot answer (for example a protocol outside the repository)."""
     done = subprocess.run(["git", *args], cwd=HERE, capture_output=True, text=True)
     return done.stdout.strip() if done.returncode == 0 else ""
+
+
+def next_attempt(folder, stage):
+    """One more than the highest numbered `<stage>-attempt-N.json` result; derived files do not count."""
+    pattern = re.compile(rf"{stage}-attempt-(\d+)\.json")
+    numbers = [int(m.group(1)) for f in folder.iterdir() if (m := pattern.fullmatch(f.name))]
+    return max(numbers, default=0) + 1
 
 
 def main(argv=None):
@@ -494,10 +546,17 @@ def main(argv=None):
     protocol = json.loads(PROTOCOL.read_text())
     dirty = git("status", "--porcelain", "--", ".", "../services/quant-engine")
     registered = git("log", "-1", "--format=%H", "--", str(PROTOCOL))
-    if args.stage == "final" and (dirty or not registered or protocol.get("registration") != "registered"):
-        raise SystemExit("final holdout needs a registered, committed protocol and a clean tree")
+    if args.stage == "final":
+        if protocol.get("registration") != "registered":
+            raise SystemExit("final holdout needs a registered protocol")
+        if not registered:
+            raise SystemExit("final holdout needs a committed protocol")
+        if dirty:
+            raise SystemExit("final holdout needs a clean tree")
+        if protocol["engine"]["version"] != GENERATOR_VERSION:
+            raise SystemExit(f"final holdout: protocol binds {protocol['engine']['version']}, code is {GENERATOR_VERSION}")
     RESULTS.mkdir(parents=True, exist_ok=True)
-    attempt = 1 + len(list(RESULTS.glob(f"{args.stage}-attempt-*.json")))
+    attempt = next_attempt(RESULTS, args.stage)
     path = RESULTS / f"{args.stage}-attempt-{attempt}.json"
     result = run(protocol, args.stage)
     result.update({"attempt": attempt, "sourceRevision": git("rev-parse", "HEAD"), "treeDirty": bool(dirty),

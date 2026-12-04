@@ -1,11 +1,12 @@
 {
+ "boundaryNote": "primary: a bootstrap lower end of exactly 0.0 is inconclusive under the registered rule and failed under #73 lte; an upper end of exactly 0.0 is inconclusive under both",
  "criteria": [
   {
    "description": "Mean over scored units of scaled CRPS(model) - CRPS(baseline) for the 6-month cumulative net; passed if the 95% entity-cluster bootstrap upper bound < 0, failed if the lower bound > 0, else inconclusive. No minimum effect size is claimed.",
    "id": "primary-scaled-crps",
    "metricId": "scaled-crps-difference",
    "operator": "lte",
-   "threshold": 0,
+   "threshold": -5e-324,
    "unit": "months of receipts"
   },
   {
@@ -121,6 +122,9 @@
    "unit": "bytes"
   }
  ],
+ "limitations": [
+  "synthetic population only; no claim about real entities"
+ ],
  "metrics": [
   {
    "denominator": 5856000,
@@ -211,6 +215,7 @@
   }
  ],
  "note": "proof stays not_run: no relation is implemented for the complete generator",
+ "registeredStatus": "passed",
  "states": {
   "computation": "passed",
   "privacy": "not_run",

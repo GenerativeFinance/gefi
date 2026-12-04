@@ -101,17 +101,42 @@ class Pipeline(unittest.TestCase):
         with self.assertRaises(ValueError):
             x.fold_manifest(units, too_long, "development")
 
-    def test_final_stage_requires_a_registered_protocol(self):
+    def test_final_stage_gates_each_refuse_on_their_own(self):
+        """Each clause is tested with the others satisfied; run() must never start."""
+        def attempt(protocol, log="c" * 40, status=""):
+            saved = (x.PROTOCOL, x.git, x.run)
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "protocol.json"
+                path.write_text(json.dumps(protocol))
+                x.PROTOCOL = path
+                x.git = lambda *args: log if args[0] == "log" else status if args[0] == "status" else ""
+                x.run = lambda *a, **k: self.fail("a refused final stage started a run")
+                try:
+                    with self.assertRaises(SystemExit) as raised:
+                        x.main(["--stage", "final"])
+                    return str(raised.exception)
+                finally:
+                    x.PROTOCOL, x.git, x.run = saved
+
+        current = dict(PROTOCOL, engine=dict(PROTOCOL["engine"], version=x.GENERATOR_VERSION))
+        self.assertIn("registered protocol", attempt(dict(current, registration="draft")))
+        self.assertIn("committed protocol", attempt(current, log=""))
+        self.assertIn("clean tree", attempt(current, status=" M cashflow_generator_experiment.py"))
+        # Protocol v1 binds cashflow-generator-1.3.0; the code is now 1.3.1, so v1 admits no further holdout run.
+        self.assertIn("protocol binds cashflow-generator-1.3.0", attempt(PROTOCOL))
+
+    def test_attempt_numbers_ignore_derived_files(self):
         with tempfile.TemporaryDirectory() as folder:
-            draft = Path(folder) / "draft.json"
-            draft.write_text(json.dumps(dict(PROTOCOL, registration="draft")))
-            saved = x.PROTOCOL
-            x.PROTOCOL = draft
-            try:
-                with self.assertRaises(SystemExit):
-                    x.main(["--stage", "final"])
-            finally:
-                x.PROTOCOL = saved
+            root = Path(folder)
+            self.assertEqual(x.next_attempt(root, "final"), 1)
+            for name in ("final-attempt-1.json", "final-attempt-1.contract.json", "final-attempt-3.json",
+                         "development-attempt-7.json", "final-attempt-x.json"):
+                (root / name).write_text("{}")
+            self.assertEqual(x.next_attempt(root, "final"), 4)
+            self.assertEqual(x.next_attempt(x.RESULTS, "final"), 2)  # one holdout read so far
+
+
+STATUS_73 = ("not_run", "blocked", "failed", "passed", "inconclusive")  # packages/schemas/src/domain/common.ts
 
 
 def contract_outcome(criterion, metric):
@@ -138,6 +163,33 @@ class ContractHandoff(unittest.TestCase):
                 self.assertEqual(combined, result["decision"]["criteria"][c["id"]], (name, c["id"]))
             for m in contract["metrics"]:
                 self.assertTrue(m["denominator"] is None or m["denominator"] > 0)
+            # Plan level: states.computation is a #73 Status and equals the #73 rule over every criterion.
+            every = {contract_outcome(k, metrics[k["metricId"]]) for k in contract["criteria"]}
+            overall = "failed" if "failed" in every else "inconclusive" if "inconclusive" in every else "passed"
+            self.assertIn(contract["states"]["computation"], STATUS_73)
+            self.assertEqual(contract["states"]["computation"], overall, name)
+            self.assertEqual(contract["registeredStatus"], result["decision"]["status"])
+        dev1 = x.to_contract(PROTOCOL, json.loads((x.RESULTS / "development-attempt-1.json").read_text()))
+        self.assertEqual((dev1["registeredStatus"], dev1["states"]["computation"]), ("incomplete", "failed"))
+        self.assertIn("no incomplete status", dev1["limitations"][-1])
+
+    def test_primary_boundaries(self):
+        result = json.loads((x.RESULTS / "final-attempt-1.json").read_text())
+        tiny = 5e-324
+
+        def both(lower, upper):
+            r = json.loads(json.dumps(result))
+            r["metrics"]["scaled-crps-difference"]["interval"] = {"lower": lower, "upper": upper}
+            registered = x.decide(PROTOCOL, r)["criteria"]["primary-scaled-crps"]
+            contract = x.to_contract(PROTOCOL, r)
+            k = next(c for c in contract["criteria"] if c["id"] == "primary-scaled-crps")
+            m = next(m for m in contract["metrics"] if m["id"] == k["metricId"])
+            return registered, contract_outcome(k, m)
+
+        self.assertEqual(both(-0.3, -tiny), ("passed", "passed"))
+        self.assertEqual(both(-0.3, 0.0), ("inconclusive", "inconclusive"))  # lte 0 would have passed this
+        self.assertEqual(both(tiny, 0.3), ("failed", "failed"))
+        self.assertEqual(both(0.0, 0.3), ("inconclusive", "failed"))  # the one documented boundary difference
 
     def test_stored_final_handoff_matches_the_result(self):
         result = json.loads((x.RESULTS / "final-attempt-1.json").read_text())

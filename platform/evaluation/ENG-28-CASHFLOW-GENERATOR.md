@@ -14,7 +14,7 @@ The complete generator's proof status is **unsupported**: `proof_required` retur
 | Conditioning | Reported monthly history before the origin (receipts, payments, stress flags), opening cash at the origin, and the scenario condition: a stress flag per horizon month (scored with the realised macro stress path). |
 | Generator | `gefi_quant.cashflow_generator`, method `seasonal_ar_bootstrap`. Per entity, log receipts are regressed on a trend, one annual harmonic and stress, refitted without outlier months. AR(1) residuals are driven by bootstrapped innovations, and outlier months are drawn as jumps. Payments are fixed plus variable cost with paired residuals. Coefficient uncertainty is drawn per path. |
 | Baseline | Method `seasonal_naive_bootstrap`: the last observed same month, scaled by one bootstrapped year-over-year log change per path. Same inputs; it ignores the condition by design. |
-| Data | `evaluation/synthetic_cashflow_dgp.py` (`synthetic-cashflow-dgp-1.0.0`, seed 87). 240 entities, 2019-01..2026-12, three declared stress episodes, 1% missing reports, lump receipts, a quarterly pattern and December bonuses. The generator models none of these last three. |
+| Data | `evaluation/synthetic_cashflow_dgp.py` (`synthetic-cashflow-dgp-1.0.0`, seed 87). 240 entities, 2019-01..2026-12, three declared stress episodes, 1% missing reports, lump receipts, a quarterly pattern and December bonuses. The generator does not model the quarterly pattern or the bonuses; it approximates lumps only by drawing detected outlier months as jumps. Entity growth `trend` is Gaussian with mean 0.003 and SD 0.004 per month (see the correction below). |
 | Partitions | Development: entities e000–e079, origins 2023-01..2024-04. Final: entities e080–e239, origins 2025-01..2026-07, quarterly. Entity and time holdout. |
 | Cutoff | Data for months before the origin only. The producer refuses later months (`HISTORY_CUTOFF`), `backtest.rolling_origin` checks feature, vintage and horizon timestamps, and a canary future month must be refused. |
 | Cash semantics (#65/#113) | Static runway (opening cash ÷ last observed monthly net burn: `finite`, `unbounded`, `missing`, `nonpositive_opening_cash`) is reported beside, never as, the projected zero-cash crossing of generated paths (closing operating cash ≤ 0, absent new financing). |
@@ -58,6 +58,8 @@ Provenance:
 - **Secondary #86 comparison** (`compare_forecasts`, medians, absolute loss):
   - Status `passed`: mean loss difference −0.271, block-bootstrap interval [−0.308, −0.234].
   - Diebold–Mariano statistic −17.4.
+  - Caveat: this interval and statistic treat the 976 rows as one series ordered by origin. Entities scored at several origins are not resampled as clusters, which the registered primary does. The #86 follow-up adds cluster resampling; its reanalysis of these retained rows is reported there.
+  - The retained file's `secondaryComparison.limitations` contains the #86 library's fixture text "no model experiment advanced". It does not describe this run. Later runs replace it with this run's own limitations; the retained attempt is not rewritten.
 
 ### Representative failure cases (model worse than baseline)
 
@@ -71,10 +73,19 @@ The worst five are listed in the result file.
 ### Limitations
 
 - The intervals remain somewhat narrow: 0.868 and 0.454 against nominal 0.90 and 0.50, inside their bands.
-- The generator's functional form is close to the synthetic process, which favours it. The unmodelled parts are the quarterly pattern, lumps and bonuses.
+- The generator's functional form is close to the synthetic process, which favours it. The quarterly pattern and bonuses are unmodelled; lumps are approximated by an empirical jump draw.
 - Coefficient uncertainty is a Gaussian approximation with an AR(1) inflation.
 - Bitwise reproducibility is claimed for one platform and Python build only (CPython 3.13, Linux x86_64).
 - Nothing here is evidence about real entities.
+
+## Corrections after the final attempt (review, 2026-12-04)
+
+The retained result files are unchanged. These corrections change no registered criterion, threshold or outcome.
+
+- **Declared DGP semantics.** The protocol's `"trend": [0.003, 0.004]` looks like the other [low, high] ranges, but the process draws it as N(mean 0.003, SD 0.004). Under seed 87 the entity trends run from −0.0094 to +0.0142 per month: 44 of 240 are negative and 29 lie inside [0.003, 0.004]. The final attempt was produced under this Gaussian draw. The registered protocol file is not edited, because its digest identifies the registration.
+- **Generator 1.3.1.** Generated amounts, running balances and cumulative net are now checked against the int64 minor-unit range (`AMOUNT_RANGE`). A horizon past 9999-12 raises `DATE_RANGE`. Version 1.3.0 returned `computed` with out-of-range closing cash on extreme valid inputs. On the development population, 1.3.1 reproduces development attempt 4 (1.3.0) exactly: same unit-score digest, metrics and decision, apart from wall time and memory. The final result stays a 1.3.0 result. The runner now refuses a final stage whose protocol binds a different generator version, so protocol v1 admits no further holdout run.
+- **#73 handoff.** `states.computation` is now the #73 plan-level rule applied to the mapped criteria, so it is always a #73 `Status`. `registeredStatus` keeps the protocol's status: development attempt 1 is `incomplete` there and `failed` under #73. The primary criterion's threshold is the largest float below 0, so #73 `lte` passes exactly when the upper bound is < 0. One boundary still differs (`boundaryNote`): a lower bound of exactly 0.0 is inconclusive in the protocol and failed in #73.
+- **Attempt numbering.** `final-attempt-1.contract.json` matched the old attempt glob, which would have numbered the next holdout read 3. Only `<stage>-attempt-N.json` files now count.
 
 ## All attempts (retained)
 
@@ -91,9 +102,9 @@ Thresholds, baseline, partitions, seeds and the synthetic process are unchanged 
 ## Files and commands
 
 - Protocol: `evaluation/protocols/eng28-cashflow-generator-v1.json`. Results: `evaluation/results/eng28/*.json`.
-- `final-attempt-1.contract.json` maps the result to #73 `ExperimentPlan` criteria and `ExperimentResult` metrics. Each `within` band becomes a gte and an lte criterion, and the primary becomes lte 0 on its interval. A test checks that the #73 rule reproduces every registered outcome.
-- `example-output.json` is an actual generator output for holdout unit `e089@2025-07`, with paths reduced to 3 for display. Its static runway is `unbounded` while the stress-conditioned paths project about −USD 112k cumulative net, which shows why the two are kept apart.
-- Bounded PR suite: `evaluation/tests/test_cashflow_generator_experiment.py` (12 tests, under 1 s) and `services/quant-engine/tests/test_cashflow_generator.py` (9 tests).
+- `final-attempt-1.contract.json` maps the result to #73 `ExperimentPlan` criteria and `ExperimentResult` metrics. Each `within` band becomes a gte and an lte criterion. The primary becomes lte on its interval, with the largest float below 0 as threshold. A test checks that the #73 rule reproduces every registered per-criterion outcome and the plan-level computation state for all stored attempts, and tests the primary boundaries.
+- `example-output.json` is an actual generator output (1.3.0) for holdout unit `e089@2025-07`, with paths reduced to 3 for display. Its static runway is `unbounded` while the stress-conditioned paths project about −USD 112k cumulative net, which shows why the two are kept apart.
+- Bounded PR suite: `evaluation/tests/test_cashflow_generator_experiment.py` (14 tests, under 1 s) and `services/quant-engine/tests/test_cashflow_generator.py` (10 tests).
 - Larger evaluation (about 2 minutes on one CPU), from `platform/`:
   - `PYTHONPATH=evaluation:services/quant-engine python3 evaluation/cashflow_generator_experiment.py --stage development`
   - `PYTHONPATH=evaluation:services/quant-engine python3 evaluation/cashflow_generator_experiment.py --stage final`

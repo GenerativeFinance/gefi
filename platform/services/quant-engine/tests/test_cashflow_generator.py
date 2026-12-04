@@ -33,7 +33,7 @@ def config(method="seasonal_ar_bootstrap", **kw):
 
 class Generator(unittest.TestCase):
     def test_version_and_proof_required_is_blocked(self):
-        self.assertEqual(VERSION, "cashflow-generator-1.3.0")
+        self.assertEqual(VERSION, "cashflow-generator-1.3.1")
         out = generate(config(requestedAssurance="proof_required"))
         self.assertEqual((out["computationStatus"], out["code"], out["assurance"]),
                          ("blocked", "UNSUPPORTED_CAPABILITY", "unsupported_complete_workload"))
@@ -115,6 +115,27 @@ class Generator(unittest.TestCase):
         fails("CONDITION_TERMS", condition=[1, 0])
         fails("UNKNOWN_METHOD", method="gan")
         fails("INVALID_INTEGER", paths=0)
+
+    def test_amount_and_date_ranges(self):
+        def fails(code, field, **kw):
+            with self.assertRaises(NumericalError) as raised:
+                generate(config(**kw))
+            self.assertEqual((raised.exception.code, raised.exception.field), (code, field))
+
+        # Receipts near 3.7e18 minor units are valid inputs, but 24 months of them push closing cash
+        # past 2**63 - 1; 1.3.0 emitted '92716512270246819776' here.
+        big = [dict(r, receiptsMinor=str(int(r["receiptsMinor"]) * 2_000_000_000_000),
+                    paymentsMinor=str(int(r["paymentsMinor"]) * 2_000_000_000_000)) for r in noise_free()]
+        fails("AMOUNT_RANGE", "closingCashMinor", history=big, openingCashMinor="9000000000000000000", condition=[False] * 24)
+        rows = [{"month": label(i), "receiptsMinor": "100000", "paymentsMinor": "1", "stress": False}
+                for i in range(2022 * 12, 2025 * 12)]
+        fails("AMOUNT_RANGE", "closingCashMinor", method="seasonal_naive_bootstrap", history=rows,
+              openingCashMinor="9223372036854700000")
+        # The last horizon month may be 9999-12 but not later.
+        late = noise_free(9999 * 12 + 11 - 60)
+        fails("DATE_RANGE", "condition", history=late, origin="9999-12", condition=[False] * 2)
+        out = generate(config("seasonal_naive_bootstrap", history=late, origin="9999-12", condition=[False]))
+        self.assertEqual((out["computationStatus"], out["horizonMonths"]), ("computed", ["9999-12"]))
 
     def test_same_seed_reproduces_and_seeds_differ(self):
         a, b, c = generate(config(seed=11)), generate(config(seed=11)), generate(config(seed=12))

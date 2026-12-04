@@ -1,10 +1,14 @@
 """Explicit synthetic generating process for the ENG-28 (#87) cash-flow generator experiment.
 
 Monthly operating receipts and payments, in USD minor units, for independent synthetic entities.
-Every parameter range is declared in the experiment protocol. The process is designed so the
-generator is close to, but not exactly, well specified: it omits the quarterly harmonic, lump
-receipts and December payment bonuses, and it does not model cost noise structure. Results on
-this population support claims about this synthetic population only.
+Every parameter is declared in the experiment protocol. Two-element fields are [low, high] ranges
+drawn uniformly (receiptsLevelMinor log-uniformly), except `trend`, which is a Gaussian
+[mean, sd]: N(0.003, 0.004) per month. Under the registered seed the 240 entity trends run from
+-0.0094 to +0.0142 and 44 are negative. The process is designed so the generator is close to,
+but not exactly, well specified: the generator does not model the quarterly harmonic or December
+payment bonuses, approximates lump receipts only by an empirical jump draw of detected outlier
+months (1.1.0 onwards), and does not model cost noise structure. Results on this population
+support claims about this synthetic population only.
 
 Per entity e and month t (from its start month to the last month):
   log R_t = log R0 + g (t - start) + a1 sin(2 pi (m - phi1) / 12) + a4 sin(2 pi (m - phi4) / 3)
