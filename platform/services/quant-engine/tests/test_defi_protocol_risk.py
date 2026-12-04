@@ -1,6 +1,7 @@
 import copy
 import unittest
 from gefi_quant.cash import NumericalError
+from reference_study import replay
 from gefi_quant.defi_protocol_risk import defi_protocol_risk
 from defi_protocol_risk_cases import config, upgraded, A1, H4
 
@@ -95,6 +96,9 @@ class DefiProtocolRiskTests(unittest.TestCase):
             c = config(); mutate(c)
             with self.assertRaisesRegex(NumericalError, code):
                 defi_protocol_risk(c)
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('defi-protocol-risk-2026-12-04')), 6)
 
 
 if __name__ == '__main__':

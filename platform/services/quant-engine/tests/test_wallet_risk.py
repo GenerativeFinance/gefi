@@ -1,6 +1,7 @@
 import copy
 import unittest
 from gefi_quant.cash import NumericalError
+from reference_study import replay
 from gefi_quant.wallet_risk import wallet_risk, address
 from wallet_risk_cases import config, bitcoin, h, BITCOIN_VALID, BITCOIN_INVALID, Z, S, X
 
@@ -106,6 +107,9 @@ class WalletRiskTests(unittest.TestCase):
         self.assertEqual(dim(r, 'mixer')['inbound']['directObservedBaseUnitsByAttributionBasis']['observed_attribution'], str(2 ** 255))
         self.assertEqual(r['inboundReconciliation']['finalizedInboundBaseUnits'], str(2 ** 255 + 1700))
         self.assertEqual(X, '0x' + format(4, '040x'))
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('wallet-risk-2026-12-04')), 10)
 
 
 if __name__ == '__main__':

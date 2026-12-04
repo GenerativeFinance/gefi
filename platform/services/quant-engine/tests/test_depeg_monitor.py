@@ -1,6 +1,7 @@
 import copy
 import unittest
 from gefi_quant.cash import NumericalError
+from reference_study import replay
 from gefi_quant.depeg_monitor import depeg_monitor
 from depeg_monitor_cases import config, usd, warning
 
@@ -102,6 +103,9 @@ class DepegMonitorTests(unittest.TestCase):
                 depeg_monitor(c)
         c = config(); c['quotes'][0].update(bid='0.9995', ask='0.999')
         self.assertEqual(decisions(depeg_monitor(c))['V1'], 'excluded_crossed_quote')
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('depeg-monitor-2026-12-04')), 14)
 
 
 if __name__ == '__main__':

@@ -2,6 +2,7 @@ import copy
 from fractions import Fraction as F
 import unittest
 from gefi_quant.cash import NumericalError
+from reference_study import replay
 from gefi_quant.underwriting_pricing import underwriting_pricing
 from underwriting_pricing_cases import config, policy
 
@@ -77,6 +78,9 @@ class UnderwritingPricingTests(unittest.TestCase):
         r = underwriting_pricing(c)
         self.assertEqual((r['computationStatus'], cell(r, 'A')['status'], r['quote']['premiumMinor']),
                          ('unavailable', 'unavailable_no_portfolio_losses', None))
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('underwriting-pricing-2026-12-04')), 6)
 
 
 if __name__ == '__main__':
