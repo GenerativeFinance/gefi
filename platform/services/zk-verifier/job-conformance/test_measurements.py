@@ -20,6 +20,12 @@ class MeasurementTests(unittest.TestCase):
         self.assertTrue(all(r['perAttemptCpuSeconds'] is None and r['gpuUsage'] is None and r['costMicros'] is None for r in rows))
         self.assertEqual(rows[1]['configuredPerProcessAddressSpaceBytes'],512)
         self.assertEqual(rows[1]['observedProcessPeakRssBytes'],10)
+        rejected=fixture(); rejected['executions'][0]['outcome'].pop('execution')
+        rejected['executions'][0]['outcome']['error']='old_key_context_rejected'
+        early=normalize(rejected)
+        self.assertEqual(early[-1]['earlyRejection'],'old_key_context_rejected')
+        self.assertEqual(early[-1]['executionIdentitySource'],'trusted_host_invocation')
+        self.assertEqual(early[-1]['execution'],rejected['executions'][0]['execution'])
 
     def test_duplicate_and_reordered_delivery_do_not_inflate_or_erase_measurements(self):
         rows=normalize(fixture()); original=reconcile(rows)

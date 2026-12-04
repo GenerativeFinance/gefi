@@ -22,7 +22,13 @@ def normalize(report):
     records = []
     for execution in report['executions']:
         identity = execution['execution']
-        if execution['outcome']['execution'] != identity:
+        outcome = execution['outcome']
+        # Pre-verification rejection is returned by the driver with an error
+        # and cleanup observations, before WorkerClient builds its full result.
+        # Its tuple comes from the already registered trusted host invocation.
+        if 'execution' not in outcome and not isinstance(outcome.get('error'), str):
+            raise ValueError('missing_execution_identity')
+        if outcome.get('execution', identity) != identity:
             raise ValueError('execution_identity_mismatch')
         if execution['sourceRevision'] != report['sourceRevision']:
             raise ValueError('source_identity_mismatch')
@@ -45,6 +51,7 @@ def normalize(report):
             proc, exit_ = observed.get('processObservation') or {}, observed.get('exit') or {}
             event = observed.get('event') or 'native_operation_observed'
             record = {'execution':identity, 'sourceRevision':execution['sourceRevision'],
+                      'executionIdentitySource':'trusted_host_invocation', 'earlyRejection':outcome.get('error'),
                       'nativeBinarySha256':execution['nativeBinarySha256'], 'driverSha256':execution['driverSha256'],
                       'observationSequence':sequence, 'event':event, 'pid':pid, 'keyContextId':context,
                       'nativeOperationId':observed.get('jobId'),
