@@ -1,0 +1,993 @@
+{
+  "profile": "monte-carlo-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "03cc15dfe1f8c90d20dca51232acf994fd1c8515",
+  "sourceTreeSha256": "28d70909617e3b518e638a56aec2b39709c93d437ef458251533d86ec2d3b55e",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "21734403e3c2b08dc7c62ce48f9d0b66e4e838a8b46bb63429bb2cda0de5d1e7",
+  "moduleSha256": "712dd169623a6937a554797d8c1b8dd22428fa7de52f5c524408dbc37c29e22b",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_monte_carlo_reference_study.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 2,
+  "logSha256": "e40d66d7f424a8398c223253dbe2edd456c6224cf9dabd683e2e4e34afa06819",
+  "cases": [
+    {
+      "id": "zero-volatility-constant",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 1,
+        "paths": 4,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "correlation": [
+          [
+            1
+          ]
+        ],
+        "samplePaths": 1,
+        "states": [
+          {
+            "id": "index",
+            "initialLevel": 100,
+            "annualDriftPpm": 0,
+            "annualVolatilityPpm": 0
+          }
+        ]
+      },
+      "reference": "exp(0)=1 exactly: every level stays 100; one annual step ends 2027-01-01.",
+      "checks": [
+        {
+          "path": "terminal.0.terminalMean",
+          "expected": 100
+        },
+        {
+          "path": "terminal.0.terminalSampleVariance",
+          "expected": 0
+        },
+        {
+          "path": "meanPath",
+          "expected": [
+            [
+              100
+            ]
+          ]
+        },
+        {
+          "path": "samplePaths.0.levels.1.0",
+          "expected": 100
+        },
+        {
+          "path": "failedSampleCount",
+          "expected": 0
+        },
+        {
+          "path": "endDate",
+          "expected": "2027-01-01"
+        }
+      ],
+      "observed": {
+        "model": "GF-M88",
+        "modelVersion": "monte-carlo-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "method": "synthetic_correlated_geometric_index",
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "driftConvention": "arithmetic_sde_drift",
+        "startDate": "2026-01-01",
+        "endDate": "2027-01-01",
+        "paths": 4,
+        "steps": 1,
+        "failedSampleCount": 0,
+        "terminal": [
+          {
+            "id": "index",
+            "terminalMean": 100.0,
+            "terminalSecondMoment": 10000.0,
+            "terminalSampleVariance": 0.0,
+            "meanStandardError": 0.0,
+            "analyticMean": 100.0,
+            "analyticSecondMoment": 10000.0,
+            "quantiles": [
+              {
+                "probability": 0.05,
+                "level": 100.0,
+                "standardError": null
+              },
+              {
+                "probability": 0.25,
+                "level": 100.0,
+                "standardError": null
+              },
+              {
+                "probability": 0.5,
+                "level": 100.0,
+                "standardError": null
+              },
+              {
+                "probability": 0.75,
+                "level": 100.0,
+                "standardError": null
+              },
+              {
+                "probability": 0.95,
+                "level": 100.0,
+                "standardError": null
+              }
+            ],
+            "quantileStandardErrorMethod": "unavailable_requires_256_paths",
+            "batchPathsUsed": 0,
+            "meanErrorFromDeclaredProcess": 0.0
+          }
+        ],
+        "meanPath": [
+          [
+            100.0
+          ]
+        ],
+        "samplePaths": [
+          {
+            "pathIndex": 0,
+            "levels": [
+              [
+                100
+              ],
+              [
+                100.0
+              ]
+            ]
+          }
+        ],
+        "convergenceStatus": "precision_reported_no_universal_acceptance_threshold",
+        "runtimeStatus": "measured_by_runner_not_pure_function",
+        "replayScope": "pinned_python_platform_math_environment",
+        "calibrationStatus": "not_calibrated",
+        "trainedGenerativeModel": false
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "zero-volatility-four-steps",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 73,
+        "steps": 4,
+        "paths": 2,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "correlation": [
+          [
+            1
+          ]
+        ],
+        "samplePaths": 2,
+        "states": [
+          {
+            "id": "index",
+            "initialLevel": 100,
+            "annualDriftPpm": 100000,
+            "annualVolatilityPpm": 0
+          }
+        ]
+      },
+      "reference": "Four 73/365 steps at 10% drift: 100*exp(0.08); 292 days after 2026-01-01 is 2026-10-20.",
+      "checks": [
+        {
+          "path": "endDate",
+          "expected": "2026-10-20"
+        },
+        {
+          "path": "terminal.0.terminalMean",
+          "expected": 108.32870676749586,
+          "absoluteTolerance": 1e-09
+        }
+      ],
+      "observed": {
+        "model": "GF-M88",
+        "modelVersion": "monte-carlo-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "method": "synthetic_correlated_geometric_index",
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "driftConvention": "arithmetic_sde_drift",
+        "startDate": "2026-01-01",
+        "endDate": "2026-10-20",
+        "paths": 2,
+        "steps": 4,
+        "failedSampleCount": 0,
+        "terminal": [
+          {
+            "id": "index",
+            "terminalMean": 108.32870676749583,
+            "terminalSecondMoment": 11735.108709918097,
+            "terminalSampleVariance": 0.0,
+            "meanStandardError": 0.0,
+            "analyticMean": 108.32870676749586,
+            "analyticSecondMoment": 11735.108709918102,
+            "quantiles": [
+              {
+                "probability": 0.05,
+                "level": 108.32870676749583,
+                "standardError": null
+              },
+              {
+                "probability": 0.25,
+                "level": 108.32870676749583,
+                "standardError": null
+              },
+              {
+                "probability": 0.5,
+                "level": 108.32870676749583,
+                "standardError": null
+              },
+              {
+                "probability": 0.75,
+                "level": 108.32870676749583,
+                "standardError": null
+              },
+              {
+                "probability": 0.95,
+                "level": 108.32870676749583,
+                "standardError": null
+              }
+            ],
+            "quantileStandardErrorMethod": "unavailable_requires_256_paths",
+            "batchPathsUsed": 0,
+            "meanErrorFromDeclaredProcess": -2.842170943040401e-14
+          }
+        ],
+        "meanPath": [
+          [
+            102.02013400267558
+          ],
+          [
+            104.08107741923881
+          ],
+          [
+            106.18365465453594
+          ],
+          [
+            108.32870676749583
+          ]
+        ],
+        "samplePaths": [
+          {
+            "pathIndex": 0,
+            "levels": [
+              [
+                100
+              ],
+              [
+                102.02013400267558
+              ],
+              [
+                104.08107741923881
+              ],
+              [
+                106.18365465453594
+              ],
+              [
+                108.32870676749583
+              ]
+            ]
+          },
+          {
+            "pathIndex": 1,
+            "levels": [
+              [
+                100
+              ],
+              [
+                102.02013400267558
+              ],
+              [
+                104.08107741923881
+              ],
+              [
+                106.18365465453594
+              ],
+              [
+                108.32870676749583
+              ]
+            ]
+          }
+        ],
+        "convergenceStatus": "precision_reported_no_universal_acceptance_threshold",
+        "runtimeStatus": "measured_by_runner_not_pure_function",
+        "replayScope": "pinned_python_platform_math_environment",
+        "calibrationStatus": "not_calibrated",
+        "trainedGenerativeModel": false
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "arithmetic-drift-sampled",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 1,
+        "paths": 8192,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "correlation": [
+          [
+            1
+          ]
+        ],
+        "samplePaths": 2,
+        "states": [
+          {
+            "id": "index",
+            "initialLevel": 100,
+            "annualDriftPpm": 50000,
+            "annualVolatilityPpm": 200000
+          }
+        ]
+      },
+      "reference": "Pre-registered protocol: arithmetic drift analytic mean 100e^0.05, second moment 10^4 e^0.14; sampled mean error within 5 analytic SE+1e-10 and second moment within 5 SE+1e-8 for seed 42 stream 54, 8192 paths.",
+      "checks": [
+        {
+          "path": "terminal.0.quantileStandardErrorMethod",
+          "expected": "16_equal_nonoverlapping_batch_quantiles"
+        },
+        {
+          "path": "terminal.0.batchPathsUsed",
+          "expected": 8192
+        },
+        {
+          "path": "terminal.0.analyticMean",
+          "expected": 105.1271096376024,
+          "absoluteTolerance": 1e-09
+        },
+        {
+          "path": "terminal.0.analyticSecondMoment",
+          "expected": 11502.737988572273,
+          "absoluteTolerance": 1e-07
+        },
+        {
+          "path": "terminal.0.meanErrorFromDeclaredProcess",
+          "expected": 0,
+          "absoluteTolerance": 1.1732138288262122
+        },
+        {
+          "path": "terminal.0.terminalSecondMoment",
+          "expected": 11502.737988572273,
+          "absoluteTolerance": 264.6912622127184
+        }
+      ],
+      "observed": {
+        "model": "GF-M88",
+        "modelVersion": "monte-carlo-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "method": "synthetic_correlated_geometric_index",
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "driftConvention": "arithmetic_sde_drift",
+        "startDate": "2026-01-01",
+        "endDate": "2027-01-01",
+        "paths": 8192,
+        "steps": 1,
+        "failedSampleCount": 0,
+        "terminal": [
+          {
+            "id": "index",
+            "terminalMean": 105.11418508593941,
+            "terminalSecondMoment": 11498.856091156822,
+            "terminalSampleVariance": 449.91910664164294,
+            "meanStandardError": 0.2343539330744551,
+            "analyticMean": 105.12710963760242,
+            "analyticSecondMoment": 11502.737988572273,
+            "quantiles": [
+              {
+                "probability": 0.05,
+                "level": 73.77814482699794,
+                "standardError": 0.30157451555050563
+              },
+              {
+                "probability": 0.25,
+                "level": 90.06955276379877,
+                "standardError": 0.280278994706079
+              },
+              {
+                "probability": 0.5,
+                "level": 103.16685575794028,
+                "standardError": 0.2660874555099786
+              },
+              {
+                "probability": 0.75,
+                "level": 118.31271472514722,
+                "standardError": 0.26813920307517297
+              },
+              {
+                "probability": 0.95,
+                "level": 142.7323314557504,
+                "standardError": 0.6889553769654486
+              }
+            ],
+            "quantileStandardErrorMethod": "16_equal_nonoverlapping_batch_quantiles",
+            "batchPathsUsed": 8192,
+            "meanErrorFromDeclaredProcess": -0.01292455166300499
+          }
+        ],
+        "meanPath": [
+          [
+            105.11418508593964
+          ]
+        ],
+        "samplePaths": [
+          {
+            "pathIndex": 0,
+            "levels": [
+              [
+                100
+              ],
+              [
+                85.1404963869398
+              ]
+            ]
+          },
+          {
+            "pathIndex": 1,
+            "levels": [
+              [
+                100
+              ],
+              [
+                105.35923885819216
+              ]
+            ]
+          }
+        ],
+        "convergenceStatus": "precision_reported_no_universal_acceptance_threshold",
+        "runtimeStatus": "measured_by_runner_not_pure_function",
+        "replayScope": "pinned_python_platform_math_environment",
+        "calibrationStatus": "not_calibrated",
+        "trainedGenerativeModel": false
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "log-return-mean-single-path",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 1,
+        "paths": 1,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "log_return_mean",
+        "correlation": [
+          [
+            1
+          ]
+        ],
+        "samplePaths": 1,
+        "states": [
+          {
+            "id": "index",
+            "initialLevel": 100,
+            "annualDriftPpm": 50000,
+            "annualVolatilityPpm": 200000
+          }
+        ]
+      },
+      "reference": "Log-return-mean convention adds sigma^2/2: analytic mean 100e^(0.05+0.02); one path has no variance or batch SE.",
+      "checks": [
+        {
+          "path": "terminal.0.terminalSampleVariance",
+          "expected": null
+        },
+        {
+          "path": "terminal.0.meanStandardError",
+          "expected": null
+        },
+        {
+          "path": "terminal.0.quantileStandardErrorMethod",
+          "expected": "unavailable_requires_256_paths"
+        },
+        {
+          "path": "terminal.0.analyticMean",
+          "expected": 107.25081812542165,
+          "absoluteTolerance": 1e-09
+        }
+      ],
+      "observed": {
+        "model": "GF-M88",
+        "modelVersion": "monte-carlo-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "method": "synthetic_correlated_geometric_index",
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "driftConvention": "log_return_mean",
+        "startDate": "2026-01-01",
+        "endDate": "2027-01-01",
+        "paths": 1,
+        "steps": 1,
+        "failedSampleCount": 0,
+        "terminal": [
+          {
+            "id": "index",
+            "terminalMean": 86.86044850449916,
+            "terminalSecondMoment": 7544.73751440275,
+            "terminalSampleVariance": null,
+            "meanStandardError": null,
+            "analyticMean": 107.25081812542166,
+            "analyticSecondMoment": 11972.173631218102,
+            "quantiles": [
+              {
+                "probability": 0.05,
+                "level": 86.86044850449916,
+                "standardError": null
+              },
+              {
+                "probability": 0.25,
+                "level": 86.86044850449916,
+                "standardError": null
+              },
+              {
+                "probability": 0.5,
+                "level": 86.86044850449916,
+                "standardError": null
+              },
+              {
+                "probability": 0.75,
+                "level": 86.86044850449916,
+                "standardError": null
+              },
+              {
+                "probability": 0.95,
+                "level": 86.86044850449916,
+                "standardError": null
+              }
+            ],
+            "quantileStandardErrorMethod": "unavailable_requires_256_paths",
+            "batchPathsUsed": 0,
+            "meanErrorFromDeclaredProcess": -20.3903696209225
+          }
+        ],
+        "meanPath": [
+          [
+            86.86044850449916
+          ]
+        ],
+        "samplePaths": [
+          {
+            "pathIndex": 0,
+            "levels": [
+              [
+                100
+              ],
+              [
+                86.86044850449916
+              ]
+            ]
+          }
+        ],
+        "convergenceStatus": "precision_reported_no_universal_acceptance_threshold",
+        "runtimeStatus": "measured_by_runner_not_pure_function",
+        "replayScope": "pinned_python_platform_math_environment",
+        "calibrationStatus": "not_calibrated",
+        "trainedGenerativeModel": false
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "singular-perfect-correlation",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 1,
+        "paths": 4,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "correlation": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "samplePaths": 2,
+        "states": [
+          {
+            "id": "a",
+            "initialLevel": 100,
+            "annualDriftPpm": 50000,
+            "annualVolatilityPpm": 200000
+          },
+          {
+            "id": "b",
+            "initialLevel": 100,
+            "annualDriftPpm": 50000,
+            "annualVolatilityPpm": 200000
+          }
+        ]
+      },
+      "reference": "A PSD singular correlation is supported; each state keeps the arithmetic analytic mean.",
+      "checks": [
+        {
+          "path": "failedSampleCount",
+          "expected": 0
+        },
+        {
+          "path": "terminal.0.analyticMean",
+          "expected": 105.1271096376024,
+          "absoluteTolerance": 1e-09
+        },
+        {
+          "path": "terminal.1.analyticMean",
+          "expected": 105.1271096376024,
+          "absoluteTolerance": 1e-09
+        }
+      ],
+      "observed": {
+        "model": "GF-M88",
+        "modelVersion": "monte-carlo-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "method": "synthetic_correlated_geometric_index",
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "driftConvention": "arithmetic_sde_drift",
+        "startDate": "2026-01-01",
+        "endDate": "2027-01-01",
+        "paths": 4,
+        "steps": 1,
+        "failedSampleCount": 0,
+        "terminal": [
+          {
+            "id": "a",
+            "terminalMean": 92.30731297771064,
+            "terminalSecondMoment": 8600.949017505438,
+            "terminalSampleVariance": 107.07865112054861,
+            "meanStandardError": 5.173940739913548,
+            "analyticMean": 105.12710963760242,
+            "analyticSecondMoment": 11502.737988572273,
+            "quantiles": [
+              {
+                "probability": 0.05,
+                "level": 85.55401468651975,
+                "standardError": null
+              },
+              {
+                "probability": 0.25,
+                "level": 87.20808788483954,
+                "standardError": null
+              },
+              {
+                "probability": 0.5,
+                "level": 88.20833874811026,
+                "standardError": null
+              },
+              {
+                "probability": 0.75,
+                "level": 93.30756384098137,
+                "standardError": null
+              },
+              {
+                "probability": 0.95,
+                "level": 104.79917519034205,
+                "standardError": null
+              }
+            ],
+            "quantileStandardErrorMethod": "unavailable_requires_256_paths",
+            "batchPathsUsed": 0,
+            "meanErrorFromDeclaredProcess": -12.819796659891779
+          },
+          {
+            "id": "b",
+            "terminalMean": 92.30731297771064,
+            "terminalSecondMoment": 8600.949017505438,
+            "terminalSampleVariance": 107.07865112054861,
+            "meanStandardError": 5.173940739913548,
+            "analyticMean": 105.12710963760242,
+            "analyticSecondMoment": 11502.737988572273,
+            "quantiles": [
+              {
+                "probability": 0.05,
+                "level": 85.55401468651975,
+                "standardError": null
+              },
+              {
+                "probability": 0.25,
+                "level": 87.20808788483954,
+                "standardError": null
+              },
+              {
+                "probability": 0.5,
+                "level": 88.20833874811026,
+                "standardError": null
+              },
+              {
+                "probability": 0.75,
+                "level": 93.30756384098137,
+                "standardError": null
+              },
+              {
+                "probability": 0.95,
+                "level": 104.79917519034205,
+                "standardError": null
+              }
+            ],
+            "quantileStandardErrorMethod": "unavailable_requires_256_paths",
+            "batchPathsUsed": 0,
+            "meanErrorFromDeclaredProcess": -12.819796659891779
+          }
+        ],
+        "meanPath": [
+          [
+            92.30731297771064,
+            92.30731297771064
+          ]
+        ],
+        "samplePaths": [
+          {
+            "pathIndex": 0,
+            "levels": [
+              [
+                100,
+                100
+              ],
+              [
+                85.1404963869398,
+                85.1404963869398
+              ]
+            ]
+          },
+          {
+            "pathIndex": 1,
+            "levels": [
+              [
+                100,
+                100
+              ],
+              [
+                87.89728505080612,
+                87.89728505080612
+              ]
+            ]
+          }
+        ],
+        "convergenceStatus": "precision_reported_no_universal_acceptance_threshold",
+        "runtimeStatus": "measured_by_runner_not_pure_function",
+        "replayScope": "pinned_python_platform_math_environment",
+        "calibrationStatus": "not_calibrated",
+        "trainedGenerativeModel": false
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "non-psd-correlation",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 1,
+        "paths": 4,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "correlation": [
+          [
+            1,
+            0.9,
+            -0.9
+          ],
+          [
+            0.9,
+            1,
+            0.9
+          ],
+          [
+            -0.9,
+            0.9,
+            1
+          ]
+        ],
+        "samplePaths": 2,
+        "states": [
+          {
+            "id": "a",
+            "initialLevel": 100,
+            "annualDriftPpm": 0,
+            "annualVolatilityPpm": 0
+          },
+          {
+            "id": "b",
+            "initialLevel": 100,
+            "annualDriftPpm": 0,
+            "annualVolatilityPpm": 0
+          },
+          {
+            "id": "c",
+            "initialLevel": 100,
+            "annualDriftPpm": 0,
+            "annualVolatilityPpm": 0
+          }
+        ]
+      },
+      "reference": "Pairwise-valid but indefinite matrix (determinant 1-3*0.81-2*0.729<0).",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "CORRELATION_NOT_PSD"
+        },
+        {
+          "path": "field",
+          "expected": "correlation"
+        }
+      ],
+      "observed": {
+        "errorCode": "CORRELATION_NOT_PSD",
+        "field": "correlation"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "resource-limit",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 120,
+        "paths": 20000,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "correlation": [
+          [
+            1
+          ]
+        ],
+        "samplePaths": 2,
+        "states": [
+          {
+            "id": "index",
+            "initialLevel": 100,
+            "annualDriftPpm": 50000,
+            "annualVolatilityPpm": 200000
+          }
+        ]
+      },
+      "reference": "20000*120*1 exceeds 250000 state updates.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "SIMULATION_RESOURCE_LIMIT"
+        },
+        {
+          "path": "field",
+          "expected": "paths_steps_states"
+        }
+      ],
+      "observed": {
+        "errorCode": "SIMULATION_RESOURCE_LIMIT",
+        "field": "paths_steps_states"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "currency-rejected",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": "USD",
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 1,
+        "paths": 8192,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "correlation": [
+          [
+            1
+          ]
+        ],
+        "samplePaths": 2,
+        "states": [
+          {
+            "id": "index",
+            "initialLevel": 100,
+            "annualDriftPpm": 50000,
+            "annualVolatilityPpm": 200000
+          }
+        ]
+      },
+      "reference": "Index paths are dimensionless; no currency is inferred.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "UNSUPPORTED_SIMULATION_POLICY"
+        },
+        {
+          "path": "field",
+          "expected": "policy"
+        }
+      ],
+      "observed": {
+        "errorCode": "UNSUPPORTED_SIMULATION_POLICY",
+        "field": "policy"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}
