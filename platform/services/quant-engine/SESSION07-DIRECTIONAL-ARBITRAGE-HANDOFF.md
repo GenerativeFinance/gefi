@@ -181,8 +181,15 @@ recorded at `1d33f51`. A future change needs a new versioned receipt.
 - **#81.** Map the model-local fields: units, horizon, missing-value policy and
   permitted use are already emitted per producer.
 - **#73.** Ingest these outputs into the shared result envelope with digests.
-- **#67.** Admit the studies into the financial tier. Session 02 has done this
-  for earlier producers.
+- **#67.** Admitted. `platform/evaluation/s07_model_references.py` replays the seven
+  studies under the shared time-aware protocol, and seven plans in
+  `platform/ci/financial-owner-reference-plans.json` pin their fixture, receipt and
+  protocol digests. Cutoffs are the carry quote as-of date, the fixed-income
+  settlement date and the first macro signal date. The four bar-indexed studies
+  use the study date. Each plan binds model identity only (`inputPath: null`), and
+  its rejected cases are pinned as controlled outcomes. Stat-arb, convertible and
+  fixed-income re-execute every check rather than requiring byte-identical floats.
+  The failed `stat-arb-2026-12-04` receipt is not admitted.
 - **UI.** Adoption in `platform/apps/web` is not started.
 - **Empirical work.** Permitted market, release and positioning data,
   preregistered splits and thresholds, and held-out evaluation are all needed.

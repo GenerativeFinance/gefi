@@ -1,0 +1,202 @@
+"""Check the Session 07 frozen model references (GF-M54..GF-M60) against their declared cutoffs.
+
+The carry quote as-of date, the fixed-income settlement date and the first macro signal date are
+each case's information cutoff. The reversal, statistical arbitrage, pairs and convertible
+references are bar-indexed or dateless synthetic inputs, so they are evaluated at the study date.
+The statistical arbitrage, convertible lattice and fixed-income price paths use libm floats, so
+those studies re-execute every declared check instead of requiring byte-identical observations.
+"""
+from datetime import datetime, timedelta
+
+from frozen_owner_study import frozen_report, study_split
+from harness import Protocol, Sample
+
+STUDY_DATE = "2026-12-04"
+OUTCOME = {"code": "controlled outcome code", "errorCode": "controlled outcome code"}
+
+
+def _instant(value):
+    return value if "T" in value else value + "T00:00:00Z"
+
+
+def _after(value, seconds):
+    moment = datetime.fromisoformat(_instant(value).replace("Z", "+00:00")) + timedelta(seconds=seconds)
+    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _dateless(case):
+    return STUDY_DATE
+
+
+STUDIES = {
+    "reversal-detector-2026-12-04": {
+        "experiment": "GF-M54", "producer": "gefi_quant.reversal_detector.reversal_detector",
+        "input_digest": "572e6329570dda9a1d5b56ca129ea69a79509088002c2dfbece5eae20ef532f6",
+        "archive_digest": "099ffba14732cf94e9cdfa3e86a9c7dfd30a7233ee654cd2d2350de8f634ad87",
+        "universe": "Frozen synthetic close series with hand-labelled reversals and supplied probabilities.",
+        "costs": "Declared per-trade cost and fill delay from each case.",
+        "horizon": "Declared prior and horizon bars per case",
+        "baseline": "session07-independent-reversal-hand-reference",
+        "cutoff": _dateless, "vintage": lambda c: f'bars{len(c["prices"])}',
+        "units": {
+            **OUTCOME, "computationStatus": "tagged reversal outcome",
+            "evaluation.brierScore": "mean squared probability error",
+            "evaluation.overall.cumulativeNetReturn": "fractional net return",
+            "evaluation.overall.missedReversals": "count of reversals",
+            "evaluation.overall.precision": "fraction of signalled reversals",
+            "evaluation.overall.recall": "fraction of labelled reversals",
+            "labels.0.bar": "bar index", "labels.0.confirmationBar": "bar index",
+            "labels.1.bar": "bar index", "labels.1.confirmationBar": "bar index",
+            "partitions.0.usableBars": "count of bars",
+            "separation.labelFeatureSeparation": "separation status tag",
+            "separation.overlappingTargetWindows": "count of overlapping windows",
+            "trainingBaseRate": "fraction of training bars",
+        },
+    },
+    "macro-signal-2026-12-04": {
+        "experiment": "GF-M55", "producer": "gefi_quant.macro_signal.macro_signal",
+        "input_digest": "9f9f0667e4bb96c907dd6223f923746604de6b59cf451870348561414f9c4961",
+        "archive_digest": "3cac4280ff453abc2477842e70336487731366db89e7010113b7b7be4ef8e112",
+        "universe": "Frozen synthetic release vintages, consensus snapshots and three asset returns.",
+        "costs": "Declared turnover cost from each case.",
+        "horizon": "Declared one-day signal-to-trade lag and per-event forward return",
+        "baseline": "session07-independent-macro-hand-reference",
+        "cutoff": lambda c: c["events"][0]["signalOn"], "vintage": lambda c: c["events"][-1]["signalOn"],
+        "units": {
+            **OUTCOME,
+            "events.0.baselines.simpleSurprise": "fractional net return",
+            "events.0.baselines.unchangedExposure": "fractional net return",
+            "events.0.informationCoefficient": "rank correlation",
+            "events.0.netReturn": "fractional net return",
+            "events.0.positions.usd": "fraction of capital",
+            "events.0.themeAttribution.growth": "fractional gross return",
+            "events.0.themeAttribution.inflation": "fractional gross return",
+            "events.1.inputsUsed.1.firstReleaseValue": "series release value",
+            "events.1.inputsUsed.1.period": "release period (YYYY-MM)",
+            "events.1.netReturn": "fractional net return",
+            "summary.signal.total": "count of events",
+        },
+    },
+    "carry-trade-2026-12-04": {
+        "experiment": "GF-M56", "producer": "gefi_quant.carry_trade.carry_trade",
+        "input_digest": "d78712195bdb8d59c2c3224ed02b3379dd427eb67271d6a5b382c880e13746c9",
+        "archive_digest": "4a4ce7d51e5176727fb861fb2f33ab5360f2596563aca896e6f9131002139e3a",
+        "universe": "One frozen synthetic AUD/JPY forward quote with two daily marks.",
+        "costs": "Declared quote funding and hedge costs from each case.",
+        "horizon": "Quoted forward tenor from the quote as-of date",
+        "baseline": "session07-independent-carry-hand-reference",
+        "cutoff": lambda c: c["quote"]["asOf"], "vintage": lambda c: f'{c["pair"]["base"]}{c["pair"]["quote"]}-{c["quote"]["asOf"]}',
+        "units": {
+            "code": "controlled outcome code", "computationStatus": "tagged carry outcome",
+            "expected.carryQuote": "JPY (quote currency)",
+            "leverage": "gross notional over capital",
+            "quoteAgeDays": "calendar days",
+            "realised.decompositionResidual.numerator": "JPY rational residual numerator",
+            "realised.totalNetPnl": "JPY (quote currency)",
+            "realised.totalNetPnlMinor": "JPY minor units",
+            "scenarios.0.carry": "JPY (quote currency)",
+            "scenarios.0.markToMarket": "JPY (quote currency)",
+            "scenarios.0.tailLossAtDeclaredZ": "JPY (quote currency)",
+        },
+    },
+    "stat-arb-deterministic-2026-12-04": {
+        "experiment": "GF-M57", "producer": "gefi_quant.stat_arb.stat_arb",
+        "input_digest": "4977215e8c1529c065bc836cde7a1c2e9327bd260d1be718020f9cd0eb5d8c15",
+        "archive_digest": "87f9027c27d4c77dc665a5942da63b7665f46cedbb838a537a6ec3bcad246473",
+        "universe": "Frozen six-name synthetic universe with one declared delisting.",
+        "costs": "Declared turnover cost and per-bar borrow on short gross.",
+        "horizon": "Declared signal bars inside each walk-forward test range",
+        "baseline": "session07-independent-stat-arb-hand-reference",
+        "cutoff": _dateless, "vintage": lambda c: f'folds{len(c["folds"])}', "exact_archive": False,
+        "units": {
+            **OUTCOME,
+            "folds.0.innerValidation": "bar index range",
+            "folds.0.listedNames": "count of names",
+            "folds.0.multipleTesting.none.candidates": "count of names",
+            "folds.0.outOfSample.delistings": "asset identifiers",
+            "folds.0.selectedThreshold": "residual z-score",
+            "folds.1.listedNames": "count of names",
+            "separation.testRanges": "bar index ranges",
+        },
+    },
+    "pairs-trading-2026-12-04": {
+        "experiment": "GF-M58", "producer": "gefi_quant.pairs_trading.pairs_trading",
+        "input_digest": "09269f95cfc48535f44d9f0167e96c96fab26260d69b872c8522627d0eaae5a2",
+        "archive_digest": "d173d30c1ebbbeb5f0f6fe7ff4d7aa7b3248ad641f75ccdf9a802be5e83fba84",
+        "universe": "One frozen synthetic pair with a three-bar residual spike.",
+        "costs": "Declared per-unit cost and fill delay from each case.",
+        "horizon": "Declared rolling fit window and held-out bar range",
+        "baseline": "session07-independent-pairs-hand-reference",
+        "cutoff": _dateless, "vintage": lambda c: f'bars{len(c["y"])}',
+        "units": {
+            **OUTCOME,
+            "formation.rejectsUnitRoot": "declared critical value comparison",
+            "heldOut.timeInPosition": "fraction of held-out bars",
+            "heldOut.trades.0.entryBar": "bar index", "heldOut.trades.0.exitBar": "bar index",
+            "heldOut.trades.0.grossPnl": "price units per unit of spread",
+            "heldOut.trades.0.hedgeRatio": "units of second leg per unit of first",
+        },
+    },
+    "convertible-arb-2026-12-04": {
+        "experiment": "GF-M59", "producer": "gefi_quant.convertible_arb.convertible_arb",
+        "input_digest": "087dd73aaf4e12254ff53623700078eef05fefb85fb69d2105b9c9c63949e5f6",
+        "archive_digest": "597a6174a640956fee522031904844deaed486f614a4920afe89eb0fe11897ba",
+        "universe": "Frozen synthetic convertible bonds at the straight-bond and Black-Scholes limits.",
+        "costs": "Declared transaction costs from each case.",
+        "horizon": "Bond maturity in years from valuation",
+        "baseline": "session07-independent-convertible-hand-reference",
+        "cutoff": _dateless, "vintage": lambda c: f'{c["bond"].get("id", "bond")}-steps{c["model"].get("steps")}', "exact_archive": False,
+        "units": {
+            **OUTCOME,
+            "checks.continuity": "consistency check outcome", "checks.treeDelta": "consistency check outcome",
+            "equityComponent": "price per bond face", "value": "price per bond face",
+        },
+    },
+    "fixed-income-arb-2026-12-04": {
+        "experiment": "GF-M60", "producer": "gefi_quant.fixed_income_arb.fixed_income_arb",
+        "input_digest": "1df66f4cfe1aeb5dd60f16bc21f04fea8ff6b4ba434a1e83a95e16661b316bec",
+        "archive_digest": "e4a5228b05799e97f0628be63012d404093b2770ede127e9336bce29ae7e4b2a",
+        "universe": "Two frozen synthetic fixed-coupon bonds with declared yield paths.",
+        "costs": "Declared entry and exit costs in basis points of price, repo and haircuts.",
+        "horizon": "Settlement date to the last declared path mark",
+        "baseline": "session07-independent-fixed-income-hand-reference",
+        "cutoff": lambda c: c["settlement"], "vintage": lambda c: f'{c["long"]["id"]}-{c["short"]["id"]}-{c["settlement"]}',
+        "exact_archive": False,
+        "units": {
+            **OUTCOME,
+            "entrySpreadBps": "basis points of yield",
+            "legs.long.accruedPer100": "rational price per 100 face",
+            "legs.long.dirtyPrice": "price per 100 face",
+            "legs.long.nextCoupon": "UTC date", "legs.short.accruedPer100": "rational price per 100 face",
+            "legs.short.nextCoupon": "UTC date",
+            "paths.0.cashFlows.0.date": "UTC date", "paths.0.cashFlows.0.leg": "hedge leg tag",
+            "paths.0.convergence": "convergence status tag", "paths.1.convergence": "convergence status tag",
+        },
+    },
+}
+
+
+def _split(profile, study):
+    def make(cases):
+        protocol = Protocol(
+            profile, "v1", "2025-01-01T00:00:00Z", "2025-07-01T00:00:00Z", "2026-01-01T00:00:00Z", "2027-01-01T00:00:00Z",
+            0, tuple(case["id"] for case in cases), study["universe"], study["costs"], study["horizon"],
+            "criterion comparisons", study["baseline"], (0,),
+        )
+        samples = []
+        for case in cases:
+            cutoff = _instant(study["cutoff"](case["input"]))
+            # The frozen reference is evaluated immediately after its information cutoff.
+            samples.append(Sample(case["id"], case["id"], cutoff, cutoff, _after(cutoff, 1), study["vintage"](case["input"]), (0,), 0))
+        return study_split(protocol, samples)
+    return make
+
+
+def run_s07_model_reference(profile):
+    study = STUDIES[profile]
+    return frozen_report(profile, study["input_digest"], study["archive_digest"], study["units"], _split(profile, study),
+                         study["experiment"], study["producer"], require_exact_archive=study.get("exact_archive", True))
+
+
+def run_s07_model_references():
+    return [run_s07_model_reference(profile) for profile in STUDIES]

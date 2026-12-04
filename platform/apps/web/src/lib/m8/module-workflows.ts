@@ -142,22 +142,23 @@ export const GUIDES = [
     href: "/evidence?dataset=DS-0102%403",
   },
 ] as const;
-/** Guides whose title or task contains the whole query (case-insensitive). */
+/** Guides whose title or task contains the whole query (case-insensitive); an empty query matches all. */
 export function filterGuides(query: string) {
-  const needle = query.toLowerCase();
+  const q = query.toLowerCase();
   return GUIDES.filter((record) =>
-    `${record.title} ${record.task}`.toLowerCase().includes(needle),
+    `${record.title} ${record.task}`.toLowerCase().includes(q),
   );
 }
 /**
- * Whether a detail view may offer actions for its selected item. Actions are
- * offered only when the item is one of the current filtered results, so an
- * empty or excluding search never presents an action for a hidden item.
+ * Where a selected item stands relative to the current filtered results.
+ * "result": it is one of the results, so its actions belong to a result.
+ * "outside": the filter excludes it; its actions must not be offered until it is restored.
+ * "missing": no item is selected.
  */
-export function selectionAgainstResults(
-  resultIds: readonly string[],
+export function selectionPlacement(
+  results: readonly { id: string }[],
   selectedId: string | undefined,
-): "in_results" | "outside_results" | "none" {
-  if (!selectedId) return "none";
-  return resultIds.includes(selectedId) ? "in_results" : "outside_results";
+): "result" | "outside" | "missing" {
+  if (!selectedId) return "missing";
+  return results.some((record) => record.id === selectedId) ? "result" : "outside";
 }

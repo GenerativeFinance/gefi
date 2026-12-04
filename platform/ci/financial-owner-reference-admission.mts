@@ -34,7 +34,8 @@ function validateFrozenStudyUnits(plan: Plan, profile: Profile) {
   const { inputPath, resultPath, experimentId, algorithmVersion, unitlessOutcomes } = binding;
   // A null input path binds the model identity only: these producers report token base units,
   // peg-relative basis points or tagged dimensions, or (GF-M23/24) carry their money context inside
-  // a nested debt schedule rather than at a declared numerical context path.
+  // a nested debt schedule rather than at a declared numerical context path. GF-M54..M60 report bar
+  // indices, fractional returns, per-100 prices or a quote currency nested in the pair, so bind identity only.
   if (profile.archived_observations_sha256 !== plan.archivedObservationsSha256 || profile.experiment_id !== experimentId
       || (inputPath !== null && !FROZEN_INPUT_UNIT_PATHS.has(inputPath)) || resultPath !== "") {
     throw new Error("owner_reference_model_binding_mismatch");

@@ -5,11 +5,7 @@ import {
   invitationErrors,
   fundingErrors,
   draftSignature,
-  filterGuides,
-  GUIDES,
-  selectionAgainstResults,
 } from "./module-workflows.ts";
-import { filterModels } from "./model-workspace.ts";
 test("whole-share proposal is self-financing and fee accounting reconciles", () => {
   const proposal = rebalanceProposal(10);
   assert.ok(proposal.ok);
@@ -85,28 +81,24 @@ test("draft deduplication is independent of field order and preserves exact sour
     draftSignature({ ...first, scope: "PRJ-014/RUN-2292" }),
   );
 });
-
-test("#400: an empty or excluding search never leaves the selected item actionable", () => {
-  const ids = (records) => records.map((record) => record.id);
-  // Zero-result text search: the selected model is outside the (empty) results.
-  assert.deepEqual(filterModels({ q: "no-matching-model-xyz" }), []);
-  assert.equal(selectionAgainstResults(ids(filterModels({ q: "no-matching-model-xyz" })), "MDL-0007"), "outside_results");
-  // A class filter that excludes the selected model behaves the same way.
-  const selected = filterModels({}).find((record) => record.id === "MDL-0007");
-  const otherClass = ["deterministic", "predictive", "generative", "grounded_narrative"]
-    .find((value) => value !== selected.modelClass);
-  assert.equal(selectionAgainstResults(ids(filterModels({ class: otherClass })), "MDL-0007"), "outside_results");
-  // Recovery: clearing restores the full list and the selection is actionable again.
-  assert.equal(filterModels({}).length, filterModels({ q: "" , class: "" }).length);
-  assert.equal(selectionAgainstResults(ids(filterModels({})), "MDL-0007"), "in_results");
-  assert.equal(selectionAgainstResults(ids(filterModels({ q: "MDL-0007" })), "MDL-0007"), "in_results");
-  assert.equal(selectionAgainstResults([], undefined), "none");
-});
-
-test("#400: guide search scopes the open guide to matching results", () => {
-  assert.equal(filterGuides("").length, GUIDES.length);
+test("guide search matches title or task and an empty query keeps every guide", async () => {
+  const { filterGuides, GUIDES } = await import("./module-workflows.ts");
+  assert.deepEqual(filterGuides("").map((g) => g.id), GUIDES.map((g) => g.id));
+  assert.deepEqual(filterGuides("RUNWAY").map((g) => g.id), ["runway"]);
+  assert.deepEqual(filterGuides("reviewer").map((g) => g.id), ["evidence"]);
   assert.deepEqual(filterGuides("no-guide"), []);
-  assert.equal(selectionAgainstResults(filterGuides("no-guide").map((g) => g.id), "runway"), "outside_results");
-  assert.equal(selectionAgainstResults(filterGuides("METADATA").map((g) => g.id), "runway"), "outside_results");
-  assert.equal(selectionAgainstResults(filterGuides("runway").map((g) => g.id), "runway"), "in_results");
+});
+test("a selection excluded by the filter is outside the results, never a result", async () => {
+  const { selectionPlacement, filterGuides } = await import("./module-workflows.ts");
+  const { filterModels } = await import("./model-workspace.ts");
+  assert.equal(selectionPlacement(filterModels({ q: "" }), "MDL-0007"), "result");
+  assert.equal(selectionPlacement(filterModels({ q: "no-matching-model-xyz" }), "MDL-0007"), "outside");
+  const selected = filterModels({}).find((m) => m.id === "MDL-0007");
+  const otherClass = filterModels({}).find((m) => m.modelClass !== selected.modelClass).modelClass;
+  const byClass = filterModels({ class: otherClass });
+  assert.ok(byClass.length > 0);
+  assert.equal(selectionPlacement(byClass, "MDL-0007"), "outside");
+  assert.equal(selectionPlacement(filterGuides("metadata"), "runway"), "outside");
+  assert.equal(selectionPlacement(filterGuides("runway"), "runway"), "result");
+  assert.equal(selectionPlacement(filterGuides(""), undefined), "missing");
 });
