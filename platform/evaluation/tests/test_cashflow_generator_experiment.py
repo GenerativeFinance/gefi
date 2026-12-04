@@ -4,6 +4,7 @@ The full development and final stages are run by `cashflow_generator_experiment.
 these tests use a reduced population and never touch the holdout entities.
 """
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -79,6 +80,9 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(set(self.result["decision"]["criteria"]), {c["id"] for c in PROTOCOL["criteria"]})
         self.assertEqual(self.result["proofStatus"], "unsupported")
         self.assertEqual(self.result["stage"], "development")
+        limitations = self.result["secondaryComparison"]["limitations"]
+        self.assertIn("bootstrap and DM assume a stationary loss differential", limitations)
+        self.assertFalse(any("no model experiment advanced" in text for text in limitations))
 
     def test_holdout_entities_and_labels_are_never_touched_in_development(self):
         entities = {u["entity"] for u in self.result["units"]}
@@ -152,7 +156,10 @@ def contract_outcome(criterion, metric):
 
 class ContractHandoff(unittest.TestCase):
     def test_contract_mapping_reproduces_every_registered_outcome(self):
-        for name in ("development-attempt-1", "development-attempt-4", "final-attempt-1"):
+        names = sorted(f.stem for f in x.RESULTS.iterdir() if re.fullmatch(r"(development|final)-attempt-\d+\.json", f.name))
+        self.assertEqual(names, ["development-attempt-1", "development-attempt-2", "development-attempt-3",
+                                 "development-attempt-4", "final-attempt-1"])
+        for name in names:
             result = json.loads((x.RESULTS / f"{name}.json").read_text())
             contract = x.to_contract(PROTOCOL, result)
             metrics = {m["id"]: m for m in contract["metrics"]}
@@ -171,7 +178,7 @@ class ContractHandoff(unittest.TestCase):
             self.assertEqual(contract["registeredStatus"], result["decision"]["status"])
         dev1 = x.to_contract(PROTOCOL, json.loads((x.RESULTS / "development-attempt-1.json").read_text()))
         self.assertEqual((dev1["registeredStatus"], dev1["states"]["computation"]), ("incomplete", "failed"))
-        self.assertIn("no incomplete status", dev1["limitations"][-1])
+        self.assertIn("missing generator outputs fail its completeness criterion", dev1["limitations"][-1])
 
     def test_primary_boundaries(self):
         result = json.loads((x.RESULTS / "final-attempt-1.json").read_text())
@@ -190,6 +197,12 @@ class ContractHandoff(unittest.TestCase):
         self.assertEqual(both(-0.3, 0.0), ("inconclusive", "inconclusive"))  # lte 0 would have passed this
         self.assertEqual(both(tiny, 0.3), ("failed", "failed"))
         self.assertEqual(both(0.0, 0.3), ("inconclusive", "failed"))  # the one documented boundary difference
+        r = json.loads(json.dumps(result))
+        r["metrics"]["scaled-crps-difference"]["interval"] = {"lower": 0.0, "upper": 1.0}
+        r["decision"] = x.decide(PROTOCOL, r)
+        contract = x.to_contract(PROTOCOL, r)
+        self.assertEqual((contract["registeredStatus"], contract["states"]["computation"]), ("inconclusive", "failed"))
+        self.assertIn("lower bound is exactly 0.0", contract["limitations"][-1])
 
     def test_stored_final_handoff_matches_the_result(self):
         result = json.loads((x.RESULTS / "final-attempt-1.json").read_text())

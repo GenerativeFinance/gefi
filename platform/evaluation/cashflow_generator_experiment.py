@@ -321,6 +321,7 @@ def run(protocol, stage, *, overrides=None):
             "proofStatus": "unsupported"})
         # The library's own fixture wording ("no model experiment advanced") does not describe this run.
         compare["limitations"] = [
+            "bootstrap and DM assume a stationary loss differential",
             "moving-block bootstrap and Diebold-Mariano on rows ordered by origin; entities scored at several origins "
             "are not resampled as clusters (the registered primary uses an entity-cluster bootstrap)",
             "descriptive secondary comparison of medians; not a registered criterion",
@@ -497,13 +498,27 @@ def to_contract(protocol, result):
     limitations = ["synthetic population only; no claim about real entities"]
     if registered != computation:
         limitations.append(f"registered status {registered!r} differs from the #73 rule's {computation!r}: "
-                           "#73 has no incomplete status, and missing generator outputs fail its completeness criterion")
+                           + status_difference(protocol, result, registered, computation))
     return {"criteria": criteria, "metrics": metrics,
             "states": {"computation": computation, "proof": "not_run", "privacy": "not_run", "review": "unreviewed"},
             "registeredStatus": registered, "limitations": limitations,
             "boundaryNote": "primary: a bootstrap lower end of exactly 0.0 is inconclusive under the registered rule "
                             "and failed under #73 lte; an upper end of exactly 0.0 is inconclusive under both",
             "note": "proof stays not_run: no relation is implemented for the complete generator"}
+
+
+def status_difference(protocol, result, registered, computation):
+    """Why the registered and #73 statuses differ, by cause."""
+    decision = result["decision"]["criteria"]
+    if registered == "incomplete":
+        missing = [k for k, v in decision.items() if v == "missing"]
+        if missing:
+            return f"#73 has no incomplete status; criteria without a metric value ({', '.join(missing)}) are inconclusive in #73"
+        return "#73 has no incomplete status; missing generator outputs fail its completeness criterion"
+    primary = next(c["id"] for c in protocol["criteria"] if c["operator"] == "interval_below_zero")
+    if decision.get(primary) == "inconclusive" and computation == "failed":
+        return "the primary interval's lower bound is exactly 0.0 (see boundaryNote)"
+    return "the protocol and #73 rules disagree on this result"
 
 
 def criterion_outcome(criterion, metric):
