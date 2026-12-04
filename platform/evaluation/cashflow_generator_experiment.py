@@ -451,6 +451,36 @@ def decide(protocol, result):
     return {"status": status, "criteria": outcomes, "proofOverridesStatus": False}
 
 
+def to_contract(protocol, result):
+    """#73 ExperimentPlan criteria and ExperimentResult metrics for this protocol and result.
+
+    The contract has gte/lte/eq only: a `within` band becomes a gte and an lte criterion, and
+    the primary interval rule becomes lte 0 on the bootstrap interval (#73 evaluates lte as
+    passed when the interval's upper end is <= threshold, failed when its lower end is above).
+    """
+    criteria, metrics = [], []
+    for c in protocol["criteria"]:
+        base = {"metricId": c["metricId"], "unit": c["unit"], "description": c["description"]}
+        if c["operator"] == "within":
+            criteria += [{**base, "id": f"{c['id']}-lower", "operator": "gte", "threshold": c["threshold"][0]},
+                         {**base, "id": f"{c['id']}-upper", "operator": "lte", "threshold": c["threshold"][1]}]
+        elif c["operator"] == "interval_below_zero":
+            criteria.append({**base, "id": c["id"], "operator": "lte", "threshold": 0})
+        else:
+            criteria.append({**base, "id": c["id"], "operator": {"eq": "eq", "le": "lte"}[c["operator"]],
+                             "threshold": c["threshold"]})
+    for metric_id in sorted({c["metricId"] for c in protocol["criteria"]}):
+        m = result["metrics"][metric_id]
+        interval = m.get("interval")
+        metrics.append({"id": metric_id, "value": m["value"], "unit": m["unit"],
+                        "denominator": m["denominator"] if m["denominator"] else None,
+                        "interval": None if interval is None else [interval["lower"], interval["upper"]]})
+    return {"criteria": criteria, "metrics": metrics,
+            "states": {"computation": "passed" if result["decision"]["status"] == "passed" else result["decision"]["status"],
+                       "proof": "not_run", "privacy": "not_run", "review": "unreviewed"},
+            "note": "proof stays not_run: no relation is implemented for the complete generator"}
+
+
 def git(*args):
     """Git output, or "" when git cannot answer (for example a protocol outside the repository)."""
     done = subprocess.run(["git", *args], cwd=HERE, capture_output=True, text=True)

@@ -114,5 +114,37 @@ class Pipeline(unittest.TestCase):
                 x.PROTOCOL = saved
 
 
+def contract_outcome(criterion, metric):
+    """The #73 evaluation rule (packages/schemas/src/domain/evidence.ts), re-stated for the check."""
+    low, high = (metric["interval"] if metric["interval"] else (metric["value"], metric["value"]))
+    t = criterion["threshold"]
+    if criterion["operator"] == "gte":
+        return "passed" if low >= t else "failed" if high < t else "inconclusive"
+    if criterion["operator"] == "lte":
+        return "passed" if high <= t else "failed" if low > t else "inconclusive"
+    return "passed" if metric["value"] == t else "failed"
+
+
+class ContractHandoff(unittest.TestCase):
+    def test_contract_mapping_reproduces_every_registered_outcome(self):
+        for name in ("development-attempt-1", "development-attempt-4", "final-attempt-1"):
+            result = json.loads((x.RESULTS / f"{name}.json").read_text())
+            contract = x.to_contract(PROTOCOL, result)
+            metrics = {m["id"]: m for m in contract["metrics"]}
+            for c in PROTOCOL["criteria"]:
+                mapped = [k for k in contract["criteria"] if k["id"] in (c["id"], f"{c['id']}-lower", f"{c['id']}-upper")]
+                outcomes = {contract_outcome(k, metrics[k["metricId"]]) for k in mapped}
+                combined = "failed" if "failed" in outcomes else "inconclusive" if "inconclusive" in outcomes else "passed"
+                self.assertEqual(combined, result["decision"]["criteria"][c["id"]], (name, c["id"]))
+            for m in contract["metrics"]:
+                self.assertTrue(m["denominator"] is None or m["denominator"] > 0)
+
+    def test_stored_final_handoff_matches_the_result(self):
+        result = json.loads((x.RESULTS / "final-attempt-1.json").read_text())
+        stored = json.loads((x.RESULTS / "final-attempt-1.contract.json").read_text())
+        self.assertEqual(stored, json.loads(json.dumps(x.to_contract(PROTOCOL, result))))
+        self.assertEqual(stored["states"]["proof"], "not_run")
+
+
 if __name__ == "__main__":
     unittest.main()

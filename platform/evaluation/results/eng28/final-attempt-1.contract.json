@@ -1,0 +1,220 @@
+{
+ "criteria": [
+  {
+   "description": "Mean over scored units of scaled CRPS(model) - CRPS(baseline) for the 6-month cumulative net; passed if the 95% entity-cluster bootstrap upper bound < 0, failed if the lower bound > 0, else inconclusive. No minimum effect size is claimed.",
+   "id": "primary-scaled-crps",
+   "metricId": "scaled-crps-difference",
+   "operator": "lte",
+   "threshold": 0,
+   "unit": "months of receipts"
+  },
+  {
+   "description": "Closing cash equals opening cash plus cumulative receipts minus payments, exactly in integers, for every generated path-month of both methods.",
+   "id": "accounting-identity",
+   "metricId": "accounting-identity-violation-count",
+   "operator": "eq",
+   "threshold": 0,
+   "unit": "path-months"
+  },
+  {
+   "description": "Generated receipts and payments are non-negative.",
+   "id": "nonnegative-flows",
+   "metricId": "negative-flow-violation-count",
+   "operator": "eq",
+   "threshold": 0,
+   "unit": "path-months"
+  },
+  {
+   "description": "Every unit's model and baseline output regenerates byte-identically with the same seed on the same platform.",
+   "id": "reexecution",
+   "metricId": "reexecution-mismatch-count",
+   "operator": "eq",
+   "threshold": 0,
+   "unit": "generator outputs"
+  },
+  {
+   "description": "No history month at or after the origin enters a unit, and the producer refuses the canary.",
+   "id": "information-cutoff",
+   "metricId": "information-cutoff-violation-count",
+   "operator": "eq",
+   "threshold": 0,
+   "unit": "units plus canary"
+  },
+  {
+   "description": "Eligible labelled units with a non-computed model or baseline outcome; any makes the result incomplete.",
+   "id": "completeness",
+   "metricId": "generator-output-missing-count",
+   "operator": "eq",
+   "threshold": 0,
+   "unit": "eligible labelled units"
+  },
+  {
+   "description": "Share of scored units whose realised cumulative net lies in the model's central 90% interval. Band: about 900 units with intra-entity correlation (design effect up to 2) gives a standard error near 0.014, so +/-0.04 is about 2.8 standard errors.",
+   "id": "coverage-90-lower",
+   "metricId": "coverage-90",
+   "operator": "gte",
+   "threshold": 0.86,
+   "unit": "fraction of units"
+  },
+  {
+   "description": "Share of scored units whose realised cumulative net lies in the model's central 90% interval. Band: about 900 units with intra-entity correlation (design effect up to 2) gives a standard error near 0.014, so +/-0.04 is about 2.8 standard errors.",
+   "id": "coverage-90-upper",
+   "metricId": "coverage-90",
+   "operator": "lte",
+   "threshold": 0.94,
+   "unit": "fraction of units"
+  },
+  {
+   "description": "Same for the central 50% interval; standard error near 0.024, so +/-0.06 is about 2.5 standard errors.",
+   "id": "coverage-50-lower",
+   "metricId": "coverage-50",
+   "operator": "gte",
+   "threshold": 0.44,
+   "unit": "fraction of units"
+  },
+  {
+   "description": "Same for the central 50% interval; standard error near 0.024, so +/-0.06 is about 2.5 standard errors.",
+   "id": "coverage-50-upper",
+   "metricId": "coverage-50",
+   "operator": "lte",
+   "threshold": 0.56,
+   "unit": "fraction of units"
+  },
+  {
+   "description": "Adverse-tail calibration: share of units whose realised cumulative net is below the model's 5% quantile; standard error near 0.010, so +/-0.03 is about 3 standard errors.",
+   "id": "lower-tail-05-lower",
+   "metricId": "lower-tail-exceedance-05",
+   "operator": "gte",
+   "threshold": 0.02,
+   "unit": "fraction of units"
+  },
+  {
+   "description": "Adverse-tail calibration: share of units whose realised cumulative net is below the model's 5% quantile; standard error near 0.010, so +/-0.03 is about 3 standard errors.",
+   "id": "lower-tail-05-upper",
+   "metricId": "lower-tail-exceedance-05",
+   "operator": "lte",
+   "threshold": 0.08,
+   "unit": "fraction of units"
+  },
+  {
+   "description": "With common random numbers, mean generated horizon receipts under an all-stress condition are below those under an all-normal condition for every scored unit (the true effect is negative for every entity).",
+   "id": "stress-sensitivity",
+   "metricId": "stress-sensitivity-sign-violation-count",
+   "operator": "eq",
+   "threshold": 0,
+   "unit": "units"
+  },
+  {
+   "description": "Compute bound for the whole stage on one CPU, including re-execution and seed dispersion.",
+   "id": "wall-time",
+   "metricId": "wall-seconds",
+   "operator": "lte",
+   "threshold": 900,
+   "unit": "seconds"
+  },
+  {
+   "description": "Peak resident memory of the run.",
+   "id": "memory",
+   "metricId": "peak-rss-bytes",
+   "operator": "lte",
+   "threshold": 1073741824,
+   "unit": "bytes"
+  }
+ ],
+ "metrics": [
+  {
+   "denominator": 5856000,
+   "id": "accounting-identity-violation-count",
+   "interval": null,
+   "unit": "path-months",
+   "value": 0
+  },
+  {
+   "denominator": 976,
+   "id": "coverage-50",
+   "interval": null,
+   "unit": "fraction of units",
+   "value": 0.45389344262295084
+  },
+  {
+   "denominator": 976,
+   "id": "coverage-90",
+   "interval": null,
+   "unit": "fraction of units",
+   "value": 0.867827868852459
+  },
+  {
+   "denominator": 976,
+   "id": "generator-output-missing-count",
+   "interval": null,
+   "unit": "eligible labelled units",
+   "value": 0
+  },
+  {
+   "denominator": 977,
+   "id": "information-cutoff-violation-count",
+   "interval": null,
+   "unit": "units plus canary",
+   "value": 0
+  },
+  {
+   "denominator": 976,
+   "id": "lower-tail-exceedance-05",
+   "interval": null,
+   "unit": "fraction of units",
+   "value": 0.05225409836065574
+  },
+  {
+   "denominator": 5856000,
+   "id": "negative-flow-violation-count",
+   "interval": null,
+   "unit": "path-months",
+   "value": 0
+  },
+  {
+   "denominator": null,
+   "id": "peak-rss-bytes",
+   "interval": null,
+   "unit": "bytes",
+   "value": 70631424
+  },
+  {
+   "denominator": 1952,
+   "id": "reexecution-mismatch-count",
+   "interval": null,
+   "unit": "generator outputs",
+   "value": 0
+  },
+  {
+   "denominator": 976,
+   "id": "scaled-crps-difference",
+   "interval": [
+    -0.21975338443977263,
+    -0.17233056274225364
+   ],
+   "unit": "months of receipts",
+   "value": -0.19543942062314362
+  },
+  {
+   "denominator": 976,
+   "id": "stress-sensitivity-sign-violation-count",
+   "interval": null,
+   "unit": "units",
+   "value": 0
+  },
+  {
+   "denominator": null,
+   "id": "wall-seconds",
+   "interval": null,
+   "unit": "seconds",
+   "value": 106.84304810100002
+  }
+ ],
+ "note": "proof stays not_run: no relation is implemented for the complete generator",
+ "states": {
+  "computation": "passed",
+  "privacy": "not_run",
+  "proof": "not_run",
+  "review": "unreviewed"
+ }
+}
