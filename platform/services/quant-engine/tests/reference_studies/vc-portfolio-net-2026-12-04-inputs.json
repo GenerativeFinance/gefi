@@ -1,0 +1,990 @@
+{
+  "profile": "vc-portfolio-net-2026-12-04",
+  "module": "vc_portfolio_net",
+  "entry": "vc_portfolio_net",
+  "cases": [
+    {
+      "id": "four-kind-bridge",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            }
+          ]
+        },
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2026-03-31",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "fx",
+            "date": "2026-06-30",
+            "kind": "fund_expense",
+            "amountMinor": "25",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "ci",
+            "date": "2026-12-15",
+            "kind": "carried_interest",
+            "amountMinor": "40",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "cb",
+            "date": "2026-12-31",
+            "kind": "carry_clawback",
+            "amountMinor": "10",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          }
+        ],
+        "benchmark": {
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "netStatus",
+          "expected": "computed_provisional"
+        },
+        {
+          "path": "amounts.netPaidInMinor",
+          "expected": "1075"
+        },
+        {
+          "path": "amounts.netDistributedMinor",
+          "expected": "170"
+        },
+        {
+          "path": "amounts.netNavMinor",
+          "expected": "1050"
+        },
+        {
+          "path": "netMetrics.dpi",
+          "expected": {
+            "numerator": "34",
+            "denominator": "215"
+          }
+        },
+        {
+          "path": "netMetrics.rvpi",
+          "expected": {
+            "numerator": "42",
+            "denominator": "43"
+          }
+        },
+        {
+          "path": "netMetrics.tvpi",
+          "expected": {
+            "numerator": "244",
+            "denominator": "215"
+          }
+        },
+        {
+          "path": "tvpiBridge.grossTvpi",
+          "expected": {
+            "numerator": "5",
+            "denominator": "4"
+          }
+        },
+        {
+          "path": "tvpiBridge.components.managementFees",
+          "expected": {
+            "numerator": "-5",
+            "denominator": "86"
+          }
+        },
+        {
+          "path": "tvpiBridge.components.fundExpenses",
+          "expected": {
+            "numerator": "-5",
+            "denominator": "172"
+          }
+        },
+        {
+          "path": "tvpiBridge.components.carriedInterest",
+          "expected": {
+            "numerator": "-8",
+            "denominator": "215"
+          }
+        },
+        {
+          "path": "tvpiBridge.components.carryClawback",
+          "expected": {
+            "numerator": "2",
+            "denominator": "215"
+          }
+        },
+        {
+          "path": "tvpiBridge.residual",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "benchmark.status",
+          "expected": "unavailable_no_approved_cohort"
+        }
+      ],
+      "reference": "P=1000,D=200,NAV=480+570=1050; netP=1000+50+25=1075, netD=200-40+10=170; TVPI 1220/1075=244/215; fee -1250*50/(1000*1075)=-5/86, expense -5/172, carry -40/1075=-8/215, clawback 10/1075=2/215; 5/4-5/86-5/172-8/215+2/215=976/860=244/215."
+    },
+    {
+      "id": "empty-ledger-net-equals-gross",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            }
+          ]
+        },
+        "feeLedger": [],
+        "benchmark": {
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "netStatus",
+          "expected": "computed_provisional_empty_fee_ledger"
+        },
+        {
+          "path": "netMetrics.dpi",
+          "expected": {
+            "numerator": "1",
+            "denominator": "5"
+          }
+        },
+        {
+          "path": "netMetrics.rvpi",
+          "expected": {
+            "numerator": "21",
+            "denominator": "20"
+          }
+        },
+        {
+          "path": "netMetrics.tvpi",
+          "expected": {
+            "numerator": "5",
+            "denominator": "4"
+          }
+        },
+        {
+          "path": "tvpiBridge.components.managementFees",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "tvpiBridge.residual",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "reference": "no recorded entries: net = gross, DPI 200/1000=1/5, RVPI 1050/1000=21/20, TVPI 1250/1000=5/4; all components 0."
+    },
+    {
+      "id": "carry-exceeds-distributions-infeasible",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            }
+          ]
+        },
+        "feeLedger": [
+          {
+            "id": "ci",
+            "date": "2026-12-15",
+            "kind": "carried_interest",
+            "amountMinor": "250",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          }
+        ],
+        "benchmark": {
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "netStatus",
+          "expected": "infeasible_net_carry_exceeds_gross_distributions"
+        },
+        {
+          "path": "netMetrics.tvpi",
+          "expected": null
+        },
+        {
+          "path": "amounts.netDistributedMinor",
+          "expected": null
+        },
+        {
+          "path": "tvpiBridge.status",
+          "expected": "not_applicable_infeasible_net_carry_exceeds_gross_distributions"
+        },
+        {
+          "path": "amounts.carriedInterestMinor",
+          "expected": "250"
+        }
+      ],
+      "reference": "carry 250 > gross LP distributions 200 would make net distributions -50: reported infeasible, no net metric."
+    },
+    {
+      "id": "approved-benchmark-flags-only",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            }
+          ]
+        },
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2026-03-31",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "fx",
+            "date": "2026-06-30",
+            "kind": "fund_expense",
+            "amountMinor": "25",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "ci",
+            "date": "2026-12-15",
+            "kind": "carried_interest",
+            "amountMinor": "40",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "cb",
+            "date": "2026-12-31",
+            "kind": "carry_clawback",
+            "amountMinor": "10",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          }
+        ],
+        "benchmark": {
+          "cohortId": "cohort-2026",
+          "vintage": 2026,
+          "valuationPolicy": "ipev-2022",
+          "dataPermission": "approved"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "benchmark.status",
+          "expected": "comparable_flags_only_no_peer_statistics"
+        },
+        {
+          "path": "benchmark.flags",
+          "expected": []
+        },
+        {
+          "path": "benchmark.peerStatistics",
+          "expected": null
+        }
+      ],
+      "reference": "all four comparability elements present and approved; still no peer statistic is produced in this version."
+    },
+    {
+      "id": "coverage-and-unapproved-permission",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            },
+            {
+              "id": "B",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "b1",
+                  "date": "2026-02-01",
+                  "kind": "invest",
+                  "shares": "10",
+                  "amountMinor": "0"
+                }
+              ],
+              "mark": {
+                "id": "mb",
+                "date": "2027-01-01",
+                "valueMinor": "0",
+                "companyFullyDilutedUnits": "100"
+              }
+            }
+          ]
+        },
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2026-03-31",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "fx",
+            "date": "2026-06-30",
+            "kind": "fund_expense",
+            "amountMinor": "25",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "ci",
+            "date": "2026-12-15",
+            "kind": "carried_interest",
+            "amountMinor": "40",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "cb",
+            "date": "2026-12-31",
+            "kind": "carry_clawback",
+            "amountMinor": "10",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          }
+        ],
+        "benchmark": {
+          "cohortId": "c1",
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": "none"
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "cashFlowCoverage.share",
+          "expected": {
+            "numerator": "1",
+            "denominator": "2"
+          }
+        },
+        {
+          "path": "cashFlowCoverage.positions.1.reasons",
+          "expected": [
+            "zero_amount_invest:b1"
+          ]
+        },
+        {
+          "path": "cashFlowCoverage.positions.0.complete",
+          "expected": true
+        },
+        {
+          "path": "staleMarks.countShare",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "benchmark.flags",
+          "expected": [
+            "vintage_missing",
+            "valuation_policy_missing",
+            "data_permission_not_approved"
+          ]
+        },
+        {
+          "path": "benchmark.status",
+          "expected": "unavailable_no_approved_cohort"
+        }
+      ],
+      "reference": "A has positive invest/sell amounts; B invests 10 units for 0 minor -> incomplete; coverage 1/2; no stale marks 0/2."
+    },
+    {
+      "id": "look-ahead-fee-entry",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            }
+          ]
+        },
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2027-01-02",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          }
+        ],
+        "benchmark": {
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "LOOK_AHEAD"
+        },
+        {
+          "path": "field",
+          "expected": "feeLedger.date"
+        }
+      ],
+      "reference": "fee dated one day after slice-1 asOf 2027-01-01 is look-ahead."
+    },
+    {
+      "id": "fee-currency-mismatch",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            }
+          ]
+        },
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2026-03-31",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "currency": "EUR",
+            "sourceRef": "ledger-2026"
+          }
+        ],
+        "benchmark": {
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null
+        },
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "FEE_CURRENCY_MISMATCH"
+        },
+        {
+          "path": "field",
+          "expected": "feeLedger.currency"
+        }
+      ],
+      "reference": "EUR fee in a USD fund is refused rather than implicitly converted."
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "portfolio": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "asOfDate": "2027-01-01",
+          "openingCashMinor": "1000",
+          "fundingEvents": [],
+          "lpDistributions": [
+            {
+              "id": "d1",
+              "date": "2026-12-15",
+              "amountMinor": "200"
+            }
+          ],
+          "maxMarkAgeDays": 0,
+          "stalePolicy": "block",
+          "fxQuotes": [],
+          "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+          "positions": [
+            {
+              "id": "A",
+              "currency": "USD",
+              "minorDigits": 2,
+              "sector": "tech",
+              "vintage": 2026,
+              "events": [
+                {
+                  "id": "seed",
+                  "date": "2026-01-01",
+                  "kind": "invest",
+                  "shares": "100",
+                  "amountMinor": "200"
+                },
+                {
+                  "id": "follow",
+                  "date": "2026-06-01",
+                  "kind": "invest",
+                  "shares": "50",
+                  "amountMinor": "150"
+                },
+                {
+                  "id": "exit",
+                  "date": "2026-12-01",
+                  "kind": "sell",
+                  "shares": "30",
+                  "amountMinor": "120"
+                }
+              ],
+              "mark": {
+                "id": "m1",
+                "date": "2027-01-01",
+                "valueMinor": "480",
+                "companyFullyDilutedUnits": "1000"
+              }
+            }
+          ]
+        },
+        "feeLedger": [
+          {
+            "id": "mf",
+            "date": "2026-03-31",
+            "kind": "management_fee",
+            "amountMinor": "50",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "fx",
+            "date": "2026-06-30",
+            "kind": "fund_expense",
+            "amountMinor": "25",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "ci",
+            "date": "2026-12-15",
+            "kind": "carried_interest",
+            "amountMinor": "40",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          },
+          {
+            "id": "cb",
+            "date": "2026-12-31",
+            "kind": "carry_clawback",
+            "amountMinor": "10",
+            "currency": "USD",
+            "sourceRef": "ledger-2026"
+          }
+        ],
+        "benchmark": {
+          "cohortId": null,
+          "vintage": null,
+          "valuationPolicy": null,
+          "dataPermission": null
+        },
+        "requestedAssurance": "proof_required"
+      },
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        },
+        {
+          "path": "experimentStatus",
+          "expected": "not_run"
+        }
+      ],
+      "reference": "complete-workload proof is unsupported."
+    }
+  ]
+}
