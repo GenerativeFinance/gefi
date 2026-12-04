@@ -2,7 +2,7 @@
 
 Evaluation only, over caller-supplied data. Analyst review actions and timestamps are taken as versioned labels
 (never retraining inputs); the typology "classifier" is a declared rule -> typology mapping applied to rules whose
-condition slice 1 (`tm-explainer-1.0.0`, unchanged) reproduces from admitted evidence; the robustness probes run
+condition slice 1 (`tm_explainer`, version reported as `checkerVersion`) reproduces from admitted evidence; the robustness probes run
 slice 1's pattern checker on canonical and paraphrased sentences and report every miss. No language model,
 typology model or analyst is simulated, and no threshold is declared.
 """
