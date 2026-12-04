@@ -206,7 +206,13 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         job.leaseUntil = new Date(Math.min(until, time + spec.leaseSeconds * 1000)).toISOString();
         row.currentAttemptId = attemptKey;
         row.workerSubject = principal.subject;
-        return commit(state, row, job, time, null, attemptKey);
+        const view = commit(state, row, job, time, null, attemptKey);
+        // Preserve which subject and fence held this attempt; recovery later clears both from the job row.
+        state.jobAttemptBindings.push({
+          id: attemptKey, organizationId, projectId: scope.projectId, jobId: row.id, attempt: job.attempt,
+          workerSubject: principal.subject, fence: job.fence, revision: row.revision, createdAt: new Date(time),
+        });
+        return view;
       });
     },
     heartbeat(scope: Scope, id: string, fence: number) {

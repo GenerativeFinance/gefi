@@ -502,6 +502,52 @@ export const domainJobEvents = pgTable("domain_job_events", {
   }),
 ]);
 
+/** The exact worker subject and fence that held each reserved attempt. Written once at reservation. */
+export const domainJobAttemptBindings = pgTable("domain_job_attempt_bindings", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  jobId: text("job_id").notNull(),
+  attempt: integer("attempt").notNull(),
+  workerSubject: text("worker_subject").notNull(),
+  fence: integer("fence").notNull(),
+  revision: integer("revision").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_job_attempt_binding_tuple").on(table.organizationId, table.id, table.jobId, table.workerSubject, table.fence),
+  foreignKey({ name: "domain_job_attempt_binding_job", columns: [table.organizationId, table.jobId], foreignColumns: [domainJobs.organizationId, domainJobs.id] }),
+  foreignKey({ name: "domain_job_attempt_binding_reservation", columns: [table.organizationId, table.id], foreignColumns: [domainJobEvents.organizationId, domainJobEvents.attemptId] }),
+  foreignKey({ name: "domain_job_attempt_binding_revision", columns: [table.organizationId, table.jobId, table.revision], foreignColumns: [domainJobEvents.organizationId, domainJobEvents.jobId, domainJobEvents.revision] }),
+]);
+
+/** Evidence-only supervisor lifecycle observations. Nothing reads them for stop, completion or capacity. */
+export const domainJobObservations = pgTable("domain_job_observations", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  jobId: text("job_id").notNull(),
+  attemptId: text("attempt_id").notNull(),
+  workerSubject: text("worker_subject").notNull(),
+  fence: integer("fence").notNull(),
+  sourceRevision: text("source_revision").notNull(),
+  nativeBinarySha256: text("native_binary_sha256").notNull(),
+  driverSha256: text("driver_sha256").notNull(),
+  observationSequence: integer("observation_sequence").notNull(),
+  event: text("event").notNull(),
+  record: jsonb("record").notNull(),
+  recordDigest: text("record_digest").notNull(),
+  recordedBy: uuid("recorded_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_job_observation_sequence").on(table.organizationId, table.attemptId, table.observationSequence),
+  foreignKey({ name: "domain_job_observation_binding",
+    columns: [table.organizationId, table.attemptId, table.jobId, table.workerSubject, table.fence],
+    foreignColumns: [domainJobAttemptBindings.organizationId, domainJobAttemptBindings.id, domainJobAttemptBindings.jobId,
+      domainJobAttemptBindings.workerSubject, domainJobAttemptBindings.fence] }),
+]);
+
 export const domainCashRuns = pgTable("domain_cash_runs", {
   id: uuid("id").primaryKey(),
   organizationId: uuid("organization_id").notNull().references(() => organizations.id),
