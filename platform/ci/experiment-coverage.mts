@@ -58,13 +58,17 @@ export function experimentCoverage(input: CoverageInput) {
   }
 
   const references = new Map<string, object[]>();
+  // Reference studies of shared components (for example the cash kernel) are not catalogue models: list them apart.
+  const sharedComponents: object[] = [];
   for (const id of input.referenceResultIds) {
     const { result, manifest } = read(input, id, NUMERICAL_CONFORMANCE_SCOPE);
-    if (!byDefinition.has(manifest.body.modelDefinitionId)) throw new Error(`coverage_unknown_model:${id}`);
-    const list = references.get(manifest.body.modelDefinitionId) ?? [];
-    list.push({ studyId: String(manifest.body.parameters.profile ?? manifest.body.modelVersionId), resultId: result.id,
-      status: result.wire.status, attemptId: result.attemptId, manifestId: result.manifestId, artifacts: artifacts(input, result) });
-    references.set(manifest.body.modelDefinitionId, list);
+    const study = { studyId: String(manifest.body.parameters.profile ?? manifest.body.modelVersionId), resultId: result.id,
+      status: result.wire.status, attemptId: result.attemptId, manifestId: result.manifestId, artifacts: artifacts(input, result) };
+    if (!byDefinition.has(manifest.body.modelDefinitionId)) {
+      sharedComponents.push({ componentId: manifest.body.modelDefinitionId, ...study });
+      continue;
+    }
+    references.set(manifest.body.modelDefinitionId, [...(references.get(manifest.body.modelDefinitionId) ?? []), study]);
   }
 
   const experiments = new Map<string, ReturnType<typeof attemptOf>[]>();
@@ -140,5 +144,6 @@ export function experimentCoverage(input: CoverageInput) {
       admittedVersions: 0,
     },
     models,
+    sharedComponents,
   });
 }

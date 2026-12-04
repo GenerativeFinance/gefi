@@ -100,6 +100,19 @@ test("connects model, producer version, protocol, every attempt, result and arti
   assert.ok(!JSON.stringify(coverage).includes("report GF-M38"));
 });
 
+test("lists a shared component's reference study apart from the catalogue models", async () => {
+  const input = await fixture();
+  const component = await record(input.runs, input.evidence, input.context as never, {
+    body: { ...manifestBody, modelDefinitionId: "cashflow-core", modelVersionId: "cash-owner-reference",
+      parameters: { scope: NUMERICAL_CONFORMANCE_SCOPE, profile: "cash-owner-reference" } },
+    planId: "numerical-conformance-cash-owner-reference", attempts: [{ id: "cash-attempt", parent: null, status: "passed", value: 0 }],
+  });
+  const coverage = experimentCoverage({ ...input, referenceResultIds: [...input.referenceResultIds, ...component] });
+  assert.deepEqual(coverage.sharedComponents.map(c => [(c as { componentId: string }).componentId, (c as { studyId: string }).studyId]),
+    [["cashflow-core", "cash-owner-reference"]]);
+  assert.equal(coverage.models.filter(m => m.referenceStudies.length).length, 1);
+});
+
 test("shows reference-study success separately when no experiment result is admitted", async () => {
   const input = await fixture();
   const coverage = experimentCoverage({ ...input, experimentResultIds: [] });
