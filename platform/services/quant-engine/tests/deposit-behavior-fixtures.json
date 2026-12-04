@@ -1,0 +1,277 @@
+{
+  "model": "GF-M83",
+  "scope": "hand-computed synthetic panel; no holdout, no forecast-accuracy evidence",
+  "cases": [
+    {
+      "id": "beta-km-surge-cutoff",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "informationCutoff": "2026-12-31",
+        "balanceReferenceDate": "2026-06-30",
+        "surgeDefinitionId": "transient-inflow-v1",
+        "retentionHorizonsDays": [
+          90,
+          180,
+          365
+        ],
+        "segments": [
+          "retail",
+          "sme"
+        ],
+        "rateObservations": [
+          {
+            "segment": "retail",
+            "date": "2026-01-01",
+            "depositRatePpm": 10000,
+            "policyRatePpm": 40000
+          },
+          {
+            "segment": "retail",
+            "date": "2026-04-01",
+            "depositRatePpm": 12000,
+            "policyRatePpm": 45000
+          },
+          {
+            "segment": "retail",
+            "date": "2026-07-01",
+            "depositRatePpm": 15000,
+            "policyRatePpm": 55000
+          },
+          {
+            "segment": "retail",
+            "date": "2026-10-01",
+            "depositRatePpm": 16000,
+            "policyRatePpm": 60000
+          },
+          {
+            "segment": "retail",
+            "date": "2027-01-15",
+            "depositRatePpm": 30000,
+            "policyRatePpm": 60000
+          },
+          {
+            "segment": "sme",
+            "date": "2026-01-01",
+            "depositRatePpm": 5000,
+            "policyRatePpm": 40000
+          },
+          {
+            "segment": "sme",
+            "date": "2026-07-01",
+            "depositRatePpm": 9000,
+            "policyRatePpm": 55000
+          }
+        ],
+        "accounts": [
+          {
+            "id": "r1",
+            "segment": "retail",
+            "openDate": "2026-01-01",
+            "exit": {
+              "date": "2026-04-11",
+              "kind": "customer_closure"
+            },
+            "snapshots": [
+              {
+                "date": "2026-01-01",
+                "balanceMinor": "1000",
+                "surgeMinor": "0"
+              }
+            ]
+          },
+          {
+            "id": "r2",
+            "segment": "retail",
+            "openDate": "2026-01-01",
+            "exit": {
+              "date": "2026-05-21",
+              "kind": "internal_migration"
+            },
+            "snapshots": [
+              {
+                "date": "2026-01-01",
+                "balanceMinor": "2000",
+                "surgeMinor": "0"
+              }
+            ]
+          },
+          {
+            "id": "r3",
+            "segment": "retail",
+            "openDate": "2026-01-01",
+            "exit": {
+              "date": "2026-07-20",
+              "kind": "customer_closure"
+            },
+            "snapshots": [
+              {
+                "date": "2026-06-30",
+                "balanceMinor": "3000",
+                "surgeMinor": "1000"
+              }
+            ]
+          },
+          {
+            "id": "r4",
+            "segment": "retail",
+            "openDate": "2026-01-01",
+            "exit": {
+              "date": "2027-02-01",
+              "kind": "customer_closure"
+            },
+            "snapshots": [
+              {
+                "date": "2026-06-30",
+                "balanceMinor": "4000",
+                "surgeMinor": "0"
+              },
+              {
+                "date": "2026-12-31",
+                "balanceMinor": "5000",
+                "surgeMinor": "0"
+              }
+            ]
+          },
+          {
+            "id": "r5",
+            "segment": "retail",
+            "openDate": "2026-01-01",
+            "exit": null,
+            "snapshots": [
+              {
+                "date": "2026-06-30",
+                "balanceMinor": "1000",
+                "surgeMinor": "0"
+              },
+              {
+                "date": "2026-12-31",
+                "balanceMinor": "6000",
+                "surgeMinor": "4000"
+              },
+              {
+                "date": "2027-01-31",
+                "balanceMinor": "9999",
+                "surgeMinor": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "excludedAfterCutoff": {
+          "rateObservations": 1,
+          "accountEvents": 1,
+          "balanceSnapshots": 1,
+          "accountsOpenedAfterCutoff": 0
+        },
+        "segments": [
+          {
+            "segment": "retail",
+            "pricingBeta": {
+              "status": "estimated",
+              "observations": 3,
+              "beta": {
+                "numerator": "3",
+                "denominator": "10"
+              },
+              "interceptPpm": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "cumulativeBeta": {
+                "numerator": "3",
+                "denominator": "10"
+              }
+            },
+            "accounts": {
+              "inCohort": 5,
+              "customerClosures": 2,
+              "internalMigrations": 1,
+              "openAtCutoff": 2,
+              "withSurgeFlag": 2
+            },
+            "retention": {
+              "atHorizons": [
+                {
+                  "day": 90,
+                  "survival": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  },
+                  "atRisk": 5
+                },
+                {
+                  "day": 180,
+                  "survival": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  },
+                  "atRisk": 3
+                },
+                {
+                  "day": 365,
+                  "survival": {
+                    "numerator": "8",
+                    "denominator": "15"
+                  },
+                  "atRisk": 0,
+                  "status": "beyond_follow_up"
+                }
+              ]
+            },
+            "retentionMigrationAsExit": [
+              {
+                "day": 90
+              },
+              {
+                "day": 180,
+                "survival": {
+                  "numerator": "3",
+                  "denominator": "5"
+                }
+              },
+              {
+                "day": 365,
+                "survival": {
+                  "numerator": "2",
+                  "denominator": "5"
+                }
+              }
+            ],
+            "balances": {
+              "allBalancesMinor": {
+                "reference": "8000",
+                "cutoff": "11000",
+                "growth": {
+                  "numerator": "3",
+                  "denominator": "8"
+                }
+              },
+              "excludingSurgeMinor": {
+                "reference": "7000",
+                "cutoff": "7000",
+                "growth": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "denominatorAccounts": 5
+            }
+          },
+          {
+            "segment": "sme",
+            "pricingBeta": {
+              "status": "unavailable",
+              "reason": "fewer_than_three_rate_changes"
+            },
+            "accounts": {
+              "inCohort": 0
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

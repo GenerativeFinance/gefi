@@ -1,0 +1,606 @@
+{
+  "scope": "partial_numerical_fixture_evidence",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "f2e5894b4c9c4c74bfe632b4bdb486b865b64b31",
+  "pythonVersion": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "floatAbsoluteTolerance": 0,
+  "moneyToleranceMinor": "0",
+  "cases": [
+    {
+      "id": "ifrs9-stages-weighted-bridge",
+      "input": {
+        "requestedAssurance": "none",
+        "framework": "ifrs9",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "periodsPerYear": 1,
+        "policy": {
+          "stageAssignment": "lifetime_pd_ratio_rule",
+          "sicrLifetimePdRatio": "2",
+          "dpdBackstop": 30
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "weight": "0.6"
+          },
+          {
+            "id": "down",
+            "weight": "0.4"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "loan-a",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.04",
+            "daysPastDue": 0,
+            "creditImpaired": false
+          },
+          {
+            "id": "loan-b",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.03",
+            "daysPastDue": 0,
+            "creditImpaired": false
+          },
+          {
+            "id": "loan-c",
+            "eadMinor": [
+              "1000000",
+              "500000"
+            ],
+            "eirPpm": 100000,
+            "marginalPd": {
+              "base": [
+                "0.02",
+                "0.03"
+              ],
+              "down": [
+                "0.05",
+                "0.06"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.4",
+                "0.4"
+              ],
+              "down": [
+                "0.5",
+                "0.5"
+              ]
+            },
+            "stage": null,
+            "originationLifetimePd": "0.04",
+            "daysPastDue": 0,
+            "creditImpaired": true
+          }
+        ],
+        "priorAllowances": [
+          {
+            "id": "loan-a",
+            "allowanceMinor": "12000",
+            "stage": 1
+          },
+          {
+            "id": "loan-b",
+            "allowanceMinor": "13000",
+            "stage": 1
+          },
+          {
+            "id": "loan-d",
+            "allowanceMinor": "5000",
+            "stage": 1
+          }
+        ]
+      },
+      "expected": {
+        "framework": "ifrs9",
+        "allowanceMinor": "474843",
+        "exposures": [
+          {
+            "id": "loan-a",
+            "stage": 1,
+            "measurement": "twelve_month",
+            "horizonPeriods": 1,
+            "weightedEcl": {
+              "numerator": "148000",
+              "denominator": "11"
+            },
+            "allowanceMinor": "13455"
+          },
+          {
+            "id": "loan-b",
+            "stage": 2,
+            "stageReasons": [
+              "lifetime_pd_ratio"
+            ],
+            "measurement": "lifetime",
+            "allowanceMinor": "21388"
+          },
+          {
+            "id": "loan-c",
+            "stage": 3,
+            "measurement": "lifetime_credit_impaired",
+            "allowanceMinor": "440000"
+          }
+        ],
+        "stageAllowancesMinor": {
+          "1": "13455",
+          "2": "21388",
+          "3": "440000"
+        },
+        "bridge": {
+          "openingMinor": "30000",
+          "movements": {
+            "derecognised": "-5000",
+            "new_exposures": "440000",
+            "remeasurement": "1455",
+            "transfer_stage_1_to_2": "8388"
+          },
+          "closingMinor": "474843",
+          "residualMinor": "0"
+        }
+      },
+      "observed": {
+        "model": "GF-M81",
+        "modelVersion": "ecl-1.0.0",
+        "configurationSha256": "6eccb1dc2b27ecb47f335955e307c9feb212ba6bcc63745f12a24aaa287426f3",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "framework": "ifrs9",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "exposures": [
+          {
+            "id": "loan-a",
+            "stage": 1,
+            "stageReasons": [
+              "no_significant_increase"
+            ],
+            "measurement": "twelve_month",
+            "horizonPeriods": 1,
+            "weightedLifetimePd": {
+              "numerator": "37",
+              "denominator": "500"
+            },
+            "scenarioEcl": {
+              "base": {
+                "numerator": "80000",
+                "denominator": "11"
+              },
+              "down": {
+                "numerator": "250000",
+                "denominator": "11"
+              }
+            },
+            "weightedEcl": {
+              "numerator": "148000",
+              "denominator": "11"
+            },
+            "allowanceMinor": "13455"
+          },
+          {
+            "id": "loan-b",
+            "stage": 2,
+            "stageReasons": [
+              "lifetime_pd_ratio"
+            ],
+            "measurement": "lifetime",
+            "horizonPeriods": 2,
+            "weightedLifetimePd": {
+              "numerator": "37",
+              "denominator": "500"
+            },
+            "scenarioEcl": {
+              "base": {
+                "numerator": "1480000",
+                "denominator": "121"
+              },
+              "down": {
+                "numerator": "4250000",
+                "denominator": "121"
+              }
+            },
+            "weightedEcl": {
+              "numerator": "2588000",
+              "denominator": "121"
+            },
+            "allowanceMinor": "21388"
+          },
+          {
+            "id": "loan-c",
+            "stage": 3,
+            "stageReasons": [
+              "credit_impaired"
+            ],
+            "measurement": "lifetime_credit_impaired",
+            "horizonPeriods": 0,
+            "weightedLifetimePd": {
+              "numerator": "37",
+              "denominator": "500"
+            },
+            "scenarioEcl": {
+              "base": {
+                "numerator": "400000",
+                "denominator": "1"
+              },
+              "down": {
+                "numerator": "500000",
+                "denominator": "1"
+              }
+            },
+            "weightedEcl": {
+              "numerator": "440000",
+              "denominator": "1"
+            },
+            "allowanceMinor": "440000"
+          }
+        ],
+        "allowanceMinor": "474843",
+        "exactWeightedEcl": {
+          "numerator": "57456000",
+          "denominator": "121"
+        },
+        "postingRoundingResidual": {
+          "numerator": "3",
+          "denominator": "121"
+        },
+        "stageAllowancesMinor": {
+          "1": "13455",
+          "2": "21388",
+          "3": "440000"
+        },
+        "scenarioOnlyEcl": {
+          "base": {
+            "numerator": "50760000",
+            "denominator": "121"
+          },
+          "down": {
+            "numerator": "67500000",
+            "denominator": "121"
+          }
+        },
+        "bridge": {
+          "openingMinor": "30000",
+          "movements": {
+            "derecognised": "-5000",
+            "new_exposures": "440000",
+            "remeasurement": "1455",
+            "transfer_stage_1_to_2": "8388"
+          },
+          "closingMinor": "474843",
+          "residualMinor": "0"
+        },
+        "calibration": "supplied_pd_lgd_not_validated",
+        "accountingPolicyCompliance": "not_established"
+      },
+      "executionWallSeconds": 0.0006924719999688023
+    },
+    {
+      "id": "cecl-straight-line-reversion",
+      "input": {
+        "requestedAssurance": "none",
+        "framework": "cecl",
+        "currency": "USD",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "periodsPerYear": 1,
+        "policy": {
+          "forecastPeriods": 1,
+          "reversionPeriods": 2,
+          "reversion": "straight_line",
+          "historicalLossRate": "0.01",
+          "discounting": "undiscounted"
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "weight": "1"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "loan-a",
+            "eadMinor": [
+              "1000000",
+              "750000",
+              "500000",
+              "250000"
+            ],
+            "eirPpm": 50000,
+            "marginalPd": {
+              "base": [
+                "0.04",
+                "0.04",
+                "0.04",
+                "0.04"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.5",
+                "0.5",
+                "0.5",
+                "0.5"
+              ]
+            }
+          }
+        ],
+        "priorAllowances": [
+          {
+            "id": "loan-a",
+            "allowanceMinor": "40000",
+            "stage": null
+          }
+        ]
+      },
+      "expected": {
+        "framework": "cecl",
+        "allowanceMinor": "41667",
+        "exposures": [
+          {
+            "stage": null,
+            "measurement": "lifetime",
+            "weightedEcl": {
+              "numerator": "125000",
+              "denominator": "3"
+            }
+          }
+        ],
+        "bridge": {
+          "movements": {
+            "remeasurement": "1667"
+          },
+          "residualMinor": "0"
+        }
+      },
+      "observed": {
+        "model": "GF-M81",
+        "modelVersion": "ecl-1.0.0",
+        "configurationSha256": "b9cdeb272e4ac79894db76743187948afa45c642bac8a71a09afa23ba6e46c2b",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "framework": "cecl",
+        "currency": "USD",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "exposures": [
+          {
+            "id": "loan-a",
+            "stage": null,
+            "stageReasons": null,
+            "measurement": "lifetime",
+            "horizonPeriods": 4,
+            "weightedLifetimePd": {
+              "numerator": "4",
+              "denominator": "25"
+            },
+            "scenarioEcl": {
+              "base": {
+                "numerator": "125000",
+                "denominator": "3"
+              }
+            },
+            "weightedEcl": {
+              "numerator": "125000",
+              "denominator": "3"
+            },
+            "allowanceMinor": "41667"
+          }
+        ],
+        "allowanceMinor": "41667",
+        "exactWeightedEcl": {
+          "numerator": "125000",
+          "denominator": "3"
+        },
+        "postingRoundingResidual": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "stageAllowancesMinor": null,
+        "scenarioOnlyEcl": {
+          "base": {
+            "numerator": "125000",
+            "denominator": "3"
+          }
+        },
+        "bridge": {
+          "openingMinor": "40000",
+          "movements": {
+            "remeasurement": "1667"
+          },
+          "closingMinor": "41667",
+          "residualMinor": "0"
+        },
+        "calibration": "supplied_pd_lgd_not_validated",
+        "accountingPolicyCompliance": "not_established"
+      },
+      "executionWallSeconds": 0.00016242399999555346
+    },
+    {
+      "id": "cecl-immediate-reversion",
+      "input": {
+        "requestedAssurance": "none",
+        "framework": "cecl",
+        "currency": "USD",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "periodsPerYear": 1,
+        "policy": {
+          "forecastPeriods": 1,
+          "reversionPeriods": 0,
+          "reversion": "immediate",
+          "historicalLossRate": "0.01",
+          "discounting": "undiscounted"
+        },
+        "scenarios": [
+          {
+            "id": "base",
+            "weight": "1"
+          }
+        ],
+        "exposures": [
+          {
+            "id": "loan-a",
+            "eadMinor": [
+              "1000000",
+              "750000",
+              "500000",
+              "250000"
+            ],
+            "eirPpm": 50000,
+            "marginalPd": {
+              "base": [
+                "0.04",
+                "0.04",
+                "0.04",
+                "0.04"
+              ]
+            },
+            "lgd": {
+              "base": [
+                "0.5",
+                "0.5",
+                "0.5",
+                "0.5"
+              ]
+            }
+          }
+        ],
+        "priorAllowances": [
+          {
+            "id": "loan-a",
+            "allowanceMinor": "40000",
+            "stage": null
+          }
+        ]
+      },
+      "expected": {
+        "allowanceMinor": "35000"
+      },
+      "observed": {
+        "model": "GF-M81",
+        "modelVersion": "ecl-1.0.0",
+        "configurationSha256": "5885df1db4fa529cab168e85290065eae720387645a5f90b5fea45753860dda1",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "framework": "cecl",
+        "currency": "USD",
+        "minorDigits": 2,
+        "reportingDate": "2026-12-31",
+        "exposures": [
+          {
+            "id": "loan-a",
+            "stage": null,
+            "stageReasons": null,
+            "measurement": "lifetime",
+            "horizonPeriods": 4,
+            "weightedLifetimePd": {
+              "numerator": "4",
+              "denominator": "25"
+            },
+            "scenarioEcl": {
+              "base": {
+                "numerator": "35000",
+                "denominator": "1"
+              }
+            },
+            "weightedEcl": {
+              "numerator": "35000",
+              "denominator": "1"
+            },
+            "allowanceMinor": "35000"
+          }
+        ],
+        "allowanceMinor": "35000",
+        "exactWeightedEcl": {
+          "numerator": "35000",
+          "denominator": "1"
+        },
+        "postingRoundingResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "stageAllowancesMinor": null,
+        "scenarioOnlyEcl": {
+          "base": {
+            "numerator": "35000",
+            "denominator": "1"
+          }
+        },
+        "bridge": {
+          "openingMinor": "40000",
+          "movements": {
+            "remeasurement": "-5000"
+          },
+          "closingMinor": "35000",
+          "residualMinor": "0"
+        },
+        "calibration": "supplied_pd_lgd_not_validated",
+        "accountingPolicyCompliance": "not_established"
+      },
+      "executionWallSeconds": 0.0001774229999682575
+    }
+  ]
+}
