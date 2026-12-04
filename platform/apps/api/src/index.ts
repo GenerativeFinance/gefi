@@ -1,5 +1,6 @@
 import { registerProjectModelRoutes } from "./project-model-routes.js";
 import { registerProjectEvidenceRoutes } from "./project-evidence-routes.js";
+import { registerJobObservationRoutes } from "./job-observation-routes.js";
 import { registerCashRoutes } from "./cash-routes.js";
 import type { CashRunOptions } from "./cash-runs.js";
 import {registerBillingRoutes,type BillingOptions} from "./billing.js";
@@ -8,7 +9,7 @@ import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isProjectEvidenceRoute, type ApiSecurity, type Principal } from "./authorization.js";
+import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isJobObservationRoute, isProjectEvidenceRoute, type ApiSecurity, type Principal } from "./authorization.js";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { randomUUID } from "node:crypto";
@@ -97,7 +98,7 @@ export function createApp(
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
@@ -261,6 +262,8 @@ export function createApp(
   registerGovernanceRoutes(app,repository,tenantId,governance);
   registerCashRoutes(app, repository, tenantId, cash);
   registerProjectModelRoutes(app, repository, cash);
+  // Before the generic project evidence route, which would otherwise match this path.
+  registerJobObservationRoutes(app, repository);
   registerProjectEvidenceRoutes(app, repository);
   registerToolRoutes(app, demo, tenantId);
 

@@ -502,6 +502,115 @@ export const domainJobEvents = pgTable("domain_job_events", {
   }),
 ]);
 
+/** The exact worker subject and fence that held each reserved attempt. Written once at reservation. */
+export const domainJobAttemptBindings = pgTable("domain_job_attempt_bindings", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  jobId: text("job_id").notNull(),
+  attempt: integer("attempt").notNull(),
+  workerSubject: text("worker_subject").notNull(),
+  fence: integer("fence").notNull(),
+  revision: integer("revision").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_job_attempt_binding_tuple").on(table.organizationId, table.id, table.jobId, table.workerSubject, table.fence),
+  foreignKey({ name: "domain_job_attempt_binding_job", columns: [table.organizationId, table.jobId], foreignColumns: [domainJobs.organizationId, domainJobs.id] }),
+  foreignKey({ name: "domain_job_attempt_binding_reservation", columns: [table.organizationId, table.id], foreignColumns: [domainJobEvents.organizationId, domainJobEvents.attemptId] }),
+  foreignKey({ name: "domain_job_attempt_binding_revision", columns: [table.organizationId, table.jobId, table.revision], foreignColumns: [domainJobEvents.organizationId, domainJobEvents.jobId, domainJobEvents.revision] }),
+]);
+
+/** Evidence-only supervisor lifecycle observations. Nothing reads them for stop, completion or capacity. */
+export const domainJobObservations = pgTable("domain_job_observations", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  jobId: text("job_id").notNull(),
+  attemptId: text("attempt_id").notNull(),
+  workerSubject: text("worker_subject").notNull(),
+  fence: integer("fence").notNull(),
+  sourceRevision: text("source_revision").notNull(),
+  nativeBinarySha256: text("native_binary_sha256").notNull(),
+  driverSha256: text("driver_sha256").notNull(),
+  observationSequence: integer("observation_sequence").notNull(),
+  event: text("event").notNull(),
+  record: jsonb("record").notNull(),
+  recordDigest: text("record_digest").notNull(),
+  recordedBy: uuid("recorded_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  unique("domain_job_observation_sequence").on(table.organizationId, table.attemptId, table.observationSequence),
+  foreignKey({ name: "domain_job_observation_binding",
+    columns: [table.organizationId, table.attemptId, table.jobId, table.workerSubject, table.fence],
+    foreignColumns: [domainJobAttemptBindings.organizationId, domainJobAttemptBindings.id, domainJobAttemptBindings.jobId,
+      domainJobAttemptBindings.workerSubject, domainJobAttemptBindings.fence] }),
+]);
+
+/**
+ * Immutable dispatch grant for one public transport release to one pinned recipient (#79/#76).
+ * A grant only exists once its privacy release is already charged as possible or disclosed.
+ */
+export const transportDispatchGrants = pgTable("transport_dispatch_grants", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  scopeId: uuid("scope_id").notNull(),
+  releaseId: uuid("release_id").notNull(),
+  grantKey: text("grant_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  binding: jsonb("binding").notNull(),
+  bindingHash: text("binding_hash").notNull(),
+  artifactDigest: text("artifact_digest").notNull(),
+  recipientFingerprint: text("recipient_fingerprint").notNull(),
+  workerSubject: text("worker_subject").notNull(),
+  maxAttempts: integer("max_attempts").notNull(),
+  issuedBy: uuid("issued_by").notNull().references(() => users.id),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("transport_dispatch_grant_key").on(table.releaseId, table.grantKey),
+  unique("transport_dispatch_grant_owner").on(table.id, table.organizationId, table.releaseId),
+  foreignKey({ name: "transport_dispatch_grant_release", columns: [table.releaseId, table.organizationId, table.scopeId],
+    foreignColumns: [privacyReleases.id, privacyReleases.organizationId, privacyReleases.scopeId] }),
+]);
+
+/** One immutable row per send attempt; the attempt number is the fence. */
+export const transportDispatchAttempts = pgTable("transport_dispatch_attempts", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  grantId: uuid("grant_id").notNull(),
+  releaseId: uuid("release_id").notNull(),
+  attemptNumber: integer("attempt_number").notNull(),
+  nonceHash: text("nonce_hash").notNull(),
+  transportEpoch: text("transport_epoch").notNull(),
+  openedBy: text("opened_by").notNull(),
+  leaseUntil: timestamp("lease_until", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("transport_dispatch_attempt_fence").on(table.grantId, table.attemptNumber),
+  unique("transport_dispatch_attempt_nonce").on(table.nonceHash),
+  unique("transport_dispatch_attempt_owner").on(table.id, table.organizationId, table.grantId),
+  foreignKey({ name: "transport_dispatch_attempt_grant", columns: [table.grantId, table.organizationId, table.releaseId],
+    foreignColumns: [transportDispatchGrants.id, transportDispatchGrants.organizationId, transportDispatchGrants.releaseId] }),
+]);
+
+/** At most one immutable outcome per attempt. Outcomes never confirm, cancel or refund the release. */
+export const transportDispatchOutcomes = pgTable("transport_dispatch_outcomes", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  grantId: uuid("grant_id").notNull(),
+  attemptId: uuid("attempt_id").notNull(),
+  outcome: text("outcome").notNull(),
+  detailCode: text("detail_code").notNull(),
+  recordedBy: text("recorded_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("transport_dispatch_outcome_attempt").on(table.attemptId),
+  foreignKey({ name: "transport_dispatch_outcome_owner", columns: [table.attemptId, table.organizationId, table.grantId],
+    foreignColumns: [transportDispatchAttempts.id, transportDispatchAttempts.organizationId, transportDispatchAttempts.grantId] }),
+]);
+
 export const domainCashRuns = pgTable("domain_cash_runs", {
   id: uuid("id").primaryKey(),
   organizationId: uuid("organization_id").notNull().references(() => organizations.id),
@@ -562,6 +671,43 @@ export const domainCashReviewDecisions = pgTable("domain_cash_review_decisions",
   unique("domain_cash_review_decision_once").on(table.reviewId, table.actorId),
   foreignKey({ name: "domain_cash_review_decision_review", columns: [table.organizationId, table.projectId, table.reviewId],
     foreignColumns: [domainCashReviews.organizationId, domainCashReviews.projectId, domainCashReviews.id] }),
+]);
+
+export const domainModelActivations = pgTable("domain_model_activations", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  definitionId: text("definition_id").notNull(),
+  versionId: text("version_id").notNull(),
+  capability: text("capability").notNull(),
+  experimentId: text("experiment_id").notNull(),
+  resultId: text("result_id").notNull(),
+  record: jsonb("record").notNull(),
+  recordDigest: text("record_digest").notNull(),
+  approvedBy: uuid("approved_by").notNull().references(() => users.id),
+  reason: text("reason").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_model_activation_idempotency").on(table.organizationId, table.approvedBy, table.idempotencyKey),
+  unique("domain_model_activation_scope").on(table.organizationId, table.projectId, table.id),
+  foreignKey({ name: "domain_model_activation_version", columns: [table.organizationId, table.versionId], foreignColumns: [domainModelVersions.organizationId, domainModelVersions.id] }),
+  foreignKey({ name: "domain_model_activation_result", columns: [table.organizationId, table.resultId], foreignColumns: [domainExperimentResults.organizationId, domainExperimentResults.id] }),
+]);
+
+export const domainModelActivationRevocations = pgTable("domain_model_activation_revocations", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  activationId: uuid("activation_id").notNull(),
+  revokedBy: uuid("revoked_by").notNull().references(() => users.id),
+  reason: text("reason").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_model_activation_revoked_once").on(table.activationId),
+  foreignKey({ name: "domain_model_activation_revocation_scope", columns: [table.organizationId, table.projectId, table.activationId],
+    foreignColumns: [domainModelActivations.organizationId, domainModelActivations.projectId, domainModelActivations.id] }),
 ]);
 
 const datasetScope = () => ({

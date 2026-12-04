@@ -117,6 +117,8 @@ export type MemoryStore = {
   cashRuns: CashRunRow[];
   cashReviews: CashReviewRow[];
   cashReviewDecisions: CashReviewDecisionRow[];
+  modelActivations: ModelActivationRow[];
+  modelActivationRevocations: ModelActivationRevocationRow[];
   domainProjects: DomainProjectRow[];
   projectGrants: ProjectGrantRow[];
   datasetProviderGrants: DatasetProviderGrantRow[];
@@ -129,6 +131,11 @@ export type MemoryStore = {
   registryModelVersions: RegistryModelVersionRow[];
   durableJobs: DurableJobRow[];
   durableJobEvents: DurableJobEventRow[];
+  jobAttemptBindings: JobAttemptBindingRow[];
+  jobObservations: JobObservationRow[];
+  transportDispatchGrants: TransportDispatchGrantRow[];
+  transportDispatchOutcomes: TransportDispatchOutcomeRow[];
+  transportDispatchAttempts: TransportDispatchAttemptRow[];
   protectedPrivacyScopes: ProtectedPrivacyScope[];
   modelPrivacyPolicies: ModelPrivacyPolicy[];
   privacyReleases: PrivacyRelease[];
@@ -179,6 +186,8 @@ export function createMemoryStore(): MemoryStore {
   cashRuns: [],
   cashReviews: [],
   cashReviewDecisions: [],
+  modelActivations: [],
+  modelActivationRevocations: [],
   domainProjects: [],
   projectGrants: [],
   datasetProviderGrants: [],
@@ -191,6 +200,11 @@ export function createMemoryStore(): MemoryStore {
   registryModelVersions: [],
   durableJobs: [],
   durableJobEvents: [],
+  jobAttemptBindings: [],
+  jobObservations: [],
+  transportDispatchGrants: [],
+  transportDispatchOutcomes: [],
+  transportDispatchAttempts: [],
   protectedPrivacyScopes: [],
     modelPrivacyPolicies: [],
     privacyReleases: [],
@@ -348,6 +362,35 @@ export type CashReviewDecisionRow = {
   createdAt: Date;
 };
 
+/** One approved, project-scoped capability activation bound to one catalogue experiment result. */
+export type ModelActivationRow = {
+  id: string;
+  organizationId: string;
+  projectId: string;
+  definitionId: string;
+  versionId: string;
+  capability: string;
+  experimentId: string;
+  resultId: string;
+  record: unknown;
+  recordDigest: string;
+  approvedBy: string;
+  reason: string;
+  idempotencyKey: string;
+  inputHash: string;
+  createdAt: Date;
+};
+
+export type ModelActivationRevocationRow = {
+  id: string;
+  organizationId: string;
+  projectId: string;
+  activationId: string;
+  revokedBy: string;
+  reason: string;
+  createdAt: Date;
+};
+
 export type ExperimentPlanRow = { id: string; organizationId: string; projectId: string; manifestId: string; plan: unknown; createdAt: Date };
 export type ExperimentResultRow = { id: string; organizationId: string; projectId: string; manifestId: string; planId: string; runId: string | null; attemptId: string | null; result: unknown; createdAt: Date };
 
@@ -355,6 +398,25 @@ export type RegistryModelVersionRow = { id: string; organizationId: string; proj
 
 export type DurableJobRow = { id: string; organizationId: string; projectId: string; manifestId: string; idempotencyKey: string; revision: number; currentAttemptId: string | null; workerSubject: string | null; completedReceiptId: string | null; body: unknown; createdAt: Date };
 export type DurableJobEventRow = { id: string; organizationId: string; jobId: string; revision: number; attemptId: string | null; event: unknown; createdAt: Date };
+export type JobAttemptBindingRow = { id: string; organizationId: string; projectId: string; jobId: string; attempt: number; workerSubject: string; fence: number; revision: number; createdAt: Date };
+export type JobObservationRow = {
+  id: string; organizationId: string; projectId: string; jobId: string; attemptId: string; workerSubject: string; fence: number;
+  sourceRevision: string; nativeBinarySha256: string; driverSha256: string; observationSequence: number; event: string;
+  record: unknown; recordDigest: string; recordedBy: string; createdAt: Date;
+};
+
+export type TransportDispatchGrantRow = {
+  id: string; organizationId: string; scopeId: string; releaseId: string; grantKey: string; inputHash: string; binding: unknown;
+  bindingHash: string; artifactDigest: string; recipientFingerprint: string; workerSubject: string; maxAttempts: number;
+  issuedBy: string; expiresAt: Date; createdAt: Date;
+};
+export type TransportDispatchAttemptRow = {
+  id: string; organizationId: string; grantId: string; releaseId: string; attemptNumber: number; nonceHash: string;
+  transportEpoch: string; openedBy: string; leaseUntil: Date; createdAt: Date;
+};
+export type TransportDispatchOutcomeRow = {
+  id: string; organizationId: string; grantId: string; attemptId: string; outcome: string; detailCode: string; recordedBy: string; createdAt: Date;
+};
 
 export type ProtectedPrivacyScope={id:string;organizationId:string;unitIdentityHash:string;delta:number;maxEpsilon:number;accountantVersion:string;revision:number;createdAt:Date};
 export type ModelPrivacyPolicy={id:string;organizationId:string;scopeId:string;modelId:string;version:number;policy:Record<string,unknown>;policyHash:string;createdAt:Date};

@@ -40,7 +40,7 @@ operator provisions these rows with the database provisioning role. The
 application unit of work rejects writes to authority rows. Project and
 provider grants reference a current organization membership. Expiration,
 revocation, project archival and membership removal take effect on the next
-transaction. Project permissions are evaluated separately for each project. Migration 0018 adds `results:review`, which lets a member decide on an exact cash result review. See [cash-api.md](cash-api.md).
+transaction. Project permissions are evaluated separately for each project. Migration 0018 adds `results:review`, which lets a member decide on an exact cash result review. See [cash-api.md](cash-api.md). Migration 0019 adds `models:activate`, which lets an owner or admin activate an admitted model capability for one project. See [model-capabilities.md](model-capabilities.md).
 
 Provision the project, member grant and provider grant first. Use
 `createProvisionedDatasetRepository` for provider-owned metadata admission,
