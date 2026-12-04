@@ -26,14 +26,15 @@ function fixture(index = 0) {
   return { protocol, sha, plan, report };
 }
 
-test("loads exactly the six pre-registered GF-M19..GF-M24 protocols with test-only splits", () => {
-  assert.deepEqual(protocols.map(p => p.protocol.experimentId), ["GF-M19", "GF-M20", "GF-M21", "GF-M22", "GF-M23", "GF-M24"]);
+test("loads exactly the fourteen pre-registered GF-M19..GF-M24 and GF-M85..GF-M92 protocols with test-only splits", () => {
+  assert.deepEqual(protocols.map(p => p.protocol.experimentId), ["GF-M19", "GF-M20", "GF-M21", "GF-M22", "GF-M23", "GF-M24",
+    "GF-M85", "GF-M86", "GF-M87", "GF-M88", "GF-M89", "GF-M90", "GF-M91", "GF-M92"]);
   for (const { protocol } of protocols) {
     assert.equal(protocol.declaredBeforeExecution, true);
     assert.ok(protocol.criteria.every(c => ["eq", "lte", "gte"].includes(c.operator) && Number.isFinite(c.threshold)));
   }
   const issues = protocols.map(p => JSON.parse(readFileSync(`${folder}${p.protocol.experimentId}.json`, "utf8")).issue);
-  assert.deepEqual(issues, [132, 133, 134, 135, 136, 137]);
+  assert.deepEqual(issues, [132, 133, 134, 135, 136, 137, 197, 198, 199, 200, 201, 202, 203, 204]);
 });
 
 test("recomputes the outcome from the plan instead of trusting the producer", () => {

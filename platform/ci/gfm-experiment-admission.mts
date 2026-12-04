@@ -5,7 +5,7 @@ import { evaluate, type EvidenceRepository, type ExperimentPlan, type Experiment
 import { buildManifest, type ManifestRepository, type RunManifest } from "../packages/schemas/src/domain/manifests.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 
-/** Session 02 GF-M19..GF-M24 catalogue experiments, admitted through the shared #73
+/** Session 02 GF-M catalogue experiments (GF-M19..GF-M24, GF-M85..GF-M92), admitted through the shared #73
  * ExperimentPlan/ExperimentResult contracts. Plans are frozen from the protocols committed
  * before execution; the outcome is re-evaluated here from the measured metrics.
  */
