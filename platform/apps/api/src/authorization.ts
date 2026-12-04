@@ -42,6 +42,23 @@ export function isCashRoute(method: string, path: string) {
       /^\/v1\/financial\/(cash-projects\/[^/]+\/contexts|cash-runs\/[^/]+(\/artifact)?)$/.test(path));
 }
 
+/** Project-scoped review of one exact cash result; project grants decide who may review. */
+export function isCashReviewRoute(method: string, path: string) {
+  const review = /^\/v1\/financial\/cash-runs\/[^/]+\/reviews/;
+  return method === "GET" && new RegExp(review.source + "(?:\\/[^/]+(?:\\/export)?)?$").test(path) ||
+    method === "POST" && new RegExp(review.source + "(?:\\/[^/]+\\/decisions)?$").test(path);
+}
+
+/** Project-scoped activation and revocation of one admitted model version capability. */
+export function isModelActivationRoute(method: string, path: string) {
+  return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/activations(?:\/[^/]+\/revocations)?$/.test(path);
+}
+
+/** Evidence-only job lifecycle observations: supervisors append, project readers retrieve. */
+export function isJobObservationRoute(method: string, path: string) {
+  return (method === "GET" || method === "POST") && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/observations$/.test(path);
+}
+
 export function isProjectEvidenceRoute(method: string, path: string) {
   return method === "GET" && (/^\/v1\/projects\/[^/]+\/model-registry(?:\/[^/]+)?$/.test(path) ||
     /^\/v1\/projects\/[^/]+\/(runs|attempts|receipts|experiments|evidence)\/[^/]+(?:\/(artifact|publication))?$/.test(path));
@@ -51,6 +68,21 @@ export function isProjectEvidenceRoute(method: string, path: string) {
 export function authorizeRoute(principal: Principal, method: string, path: string): void {
   const governanceRead=method==='GET'&&/^\/v1\/governance\/reviews\/[^/]+(?:\/artifacts\/[^/]+)?$/.test(path);
   const governanceReview=method==='POST'&&/^\/v1\/governance\/reviews\/[^/]+\/(decisions|findings|remediation)$/.test(path);
+  if (isCashReviewRoute(method, path)) {
+    const decision = method === "POST" && path.endsWith("/decisions");
+    if (principal.role === "support") throw new AccessError(403, "permission_denied");
+    if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
+  if (isModelActivationRoute(method, path)) {
+    if (["owner", "admin"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
+  if (isJobObservationRoute(method, path)) {
+    if (["reviewer", "support"].includes(principal.role)) throw new AccessError(403, "permission_denied");
+    if (method === "GET" || ["owner", "admin", "developer"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
   if(['reviewer','support'].includes(principal.role)) {
     if(governanceRead||(principal.role==='reviewer'&&governanceReview))return;
     throw new AccessError(403,'permission_denied');

@@ -1,0 +1,355 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 02 (s02)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid; the constructed label truth sets and address expectations below are declared ground truth for these synthetic cases only",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases with constructed (not real-world) attribution labels; no customer, market, on-chain or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M85",
+  "issue": 197,
+  "modelDefinitionId": "model-wallet-risk-scorer",
+  "engine": "gefi_quant.wallet_risk",
+  "population": {
+    "study": "wallet-risk-2026-12-04",
+    "inputSha256": "40b385ed68030004020f71880fc0662dd865afcbf7ecf53d18ebf179372adb69",
+    "caseIds": [
+      "reference-graph",
+      "reorg-removes-path",
+      "finality-depth",
+      "hop-limit",
+      "lowered-cluster-floor",
+      "bitcoin-bech32",
+      "bitcoin-v1-bech32-constant",
+      "evm-mixed-case",
+      "missing-canonical-block",
+      "proof-required-blocked"
+    ],
+    "perturbationGrid": {
+      "base": "reference-graph input unless a variant names another case; each variant changes only the stated fields of a deep copy",
+      "reorgOrphanedBlocks": {
+        "values": [
+          103,
+          105,
+          108,
+          110
+        ],
+        "apply": "canonicalBlocks[str(block)] is replaced by 'f'*64, so every transfer at that block is non-canonical (orphaned by a reorg)"
+      },
+      "dustThresholdBaseUnits": {
+        "values": [
+          "0",
+          "10",
+          "51",
+          "1001"
+        ],
+        "apply": "policy.dustThresholdBaseUnits replaced"
+      },
+      "bridgeVariants": [
+        {
+          "transferId": "t1",
+          "kind": "bridge_in",
+          "counterpartChain": "polygon"
+        },
+        {
+          "transferId": "t2",
+          "kind": "bridge_in",
+          "counterpartChain": "arbitrum"
+        },
+        {
+          "transferId": "t9",
+          "kind": "bridge_out",
+          "counterpartChain": "polygon"
+        }
+      ],
+      "labelVariants": [
+        {
+          "id": "retract-L3-before-cutoff",
+          "change": "append retraction {labelId L3, retractedOn 2026-11-20, sourceId review-g1, rationale \"Constructed erroneous cluster label\"}",
+          "constructedTruth": [
+            "L1",
+            "L2"
+          ]
+        },
+        {
+          "id": "retract-L3-after-cutoff",
+          "change": "append retraction {labelId L3, retractedOn 2026-12-03, sourceId review-g2, rationale \"Constructed retraction published after the cutoff\"}",
+          "constructedTruth": [
+            "L1",
+            "L2",
+            "L3"
+          ]
+        },
+        {
+          "id": "C1-confidence-below-floor",
+          "change": "clusters C1 confidencePpm 799999",
+          "constructedTruth": [
+            "L1",
+            "L2"
+          ]
+        },
+        {
+          "id": "C1-observed-after-cutoff",
+          "change": "clusters C1 observedOn 2026-12-02",
+          "constructedTruth": [
+            "L1",
+            "L2"
+          ]
+        },
+        {
+          "id": "reused-address-other-chain",
+          "change": "append label {labelId L9, chain polygon, target address 0x0000000000000000000000000000000000000002, category sanctions, basis observed_attribution, sourceId src-L9, observedOn 2026-11-01}",
+          "constructedTruth": [
+            "L1",
+            "L2",
+            "L3"
+          ]
+        },
+        {
+          "id": "L1-age-at-limit",
+          "change": "labels L1 observedOn 2025-12-01 (365 days before asOfDate, equal to maxLabelAgeDays)",
+          "constructedTruth": [
+            "L1",
+            "L2",
+            "L3"
+          ]
+        },
+        {
+          "id": "L1-age-over-limit",
+          "change": "labels L1 observedOn 2025-11-30 (366 days)",
+          "constructedTruth": [
+            "L2",
+            "L3"
+          ]
+        }
+      ],
+      "constructedTruthForReferenceCases": {
+        "reference-graph": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "reorg-removes-path": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "finality-depth": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "hop-limit": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "lowered-cluster-floor": [
+          "L1",
+          "L2",
+          "L3",
+          "L4"
+        ],
+        "bitcoin-bech32": [
+          "BL1",
+          "BL2"
+        ],
+        "inheritance": "reorg, dust, bridge and cutoff variants inherit the truth set of their base case; address variants inherit bitcoin-bech32 or reference-graph as named"
+      },
+      "cutoffReproducibilityVariants": [
+        {
+          "id": "reversed-transfer-order",
+          "change": "transfers list reversed"
+        },
+        {
+          "id": "reversed-canonical-key-order",
+          "change": "canonicalBlocks rebuilt with keys inserted in descending order (same mapping)"
+        },
+        {
+          "id": "post-range-transfer",
+          "change": "append transfer {id t99, from 0x0000000000000000000000000000000000000004, to 0x0000000000000000000000000000000000000001, amountBaseUnits \"999\", blockNumber 125, blockHash \"e\"*64, kind transfer, counterpartChain null}, outside blockRange 100-120"
+        }
+      ],
+      "addressVariants": [
+        {
+          "id": "btc-subject-on-ethereum",
+          "base": "reference-graph",
+          "change": "subjectAddress 112D2adLM3UKy4Z4giRbReR6gjWuvHUqB",
+          "expected": {
+            "errorCode": "ADDRESS_CHAIN_MISMATCH",
+            "field": "subjectAddress"
+          }
+        },
+        {
+          "id": "evm-subject-on-bitcoin",
+          "base": "bitcoin-bech32",
+          "change": "subjectAddress 0x0000000000000000000000000000000000000001",
+          "expected": {
+            "errorCode": "ADDRESS_CHAIN_MISMATCH",
+            "field": "subjectAddress"
+          }
+        },
+        {
+          "id": "base58-bad-checksum",
+          "base": "bitcoin-bech32",
+          "change": "subjectAddress 112D2adLM3UKy4Z4giRbReR6gjWuvHUqC (last character altered; Base58Check checksum fails)",
+          "expected": {
+            "errorCode": "ADDRESS_CHAIN_MISMATCH",
+            "field": "subjectAddress"
+          }
+        },
+        {
+          "id": "bip350-v1-valid",
+          "base": "bitcoin-bech32",
+          "change": "subjectAddress and transfers b1.to set to bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0 (BIP350 valid test vector)",
+          "expected": {
+            "addressValidation": "bitcoin_bech32_bip173_bip350"
+          }
+        }
+      ],
+      "eligibilityRule": "independent of the engine: a transfer is eligible iff fromBlock <= blockNumber <= toBlock, canonicalBlocks[str(blockNumber)] == blockHash, headBlock - blockNumber + 1 >= confirmations and amount >= dustThresholdBaseUnits; dust-excluded means it passes the first three tests but not the amount test"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation and constructed ground truth",
+    "source": "reference text and checks of wallet-risk-2026-12-04-inputs.json; constructed label truth sets and address expectations declared in this protocol from the documented attribution rules (chain scope, cutoff, retraction, maxLabelAgeDays, cluster confidence floor), BIP173/BIP350 and Base58Check; transfer eligibility, reconciliation and path checks recomputed outside the engine with exact integers"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 30,
+      "description": "Every hand-derived check of the frozen wallet-risk reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "exposure-reconciliation-residual-max",
+      "metricId": "exposure-reconciliation-residual-max",
+      "unit": "token base units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions of |recomputed eligible inbound to subject - finalizedInboundBaseUnits|, |finalizedInbound - attributed - unattributed|, |recomputed dust-excluded inbound - dustExcludedBaseUnits| and |recomputed inbound from addresses targeted by constructed-truth labels (address targets and cluster members), regardless of transfer kind - attributedCounterpartyBaseUnits|, using the eligibilityRule"
+    },
+    {
+      "id": "evidence-path-violation-count",
+      "metricId": "evidence-path-violation-count",
+      "unit": "evidence paths",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "evidence sources over every computed execution whose evidencePath contains an ineligible transfer (reorg, unfinalized, out of range, dust), is not a contiguous simple path between subject and counterparty in the stated direction, is not time ordered (non-decreasing block along the flow), has length != minimumHops or > maxHops, or whose evidencePathUpperBoundBaseUnits != min amount on the path"
+    },
+    {
+      "id": "bridge-traversal-count",
+      "metricId": "bridge-traversal-count",
+      "unit": "evidence paths",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "inbound evidence paths containing a bridge_in transfer or outbound evidence paths containing a bridge_out transfer: cross-chain boundaries must be reported, not traced"
+    },
+    {
+      "id": "constructed-label-precision",
+      "metricId": "constructed-label-precision",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 1,
+      "description": "pooled over computed executions with a declared truth set: |applied label ids (labelDecisions status applied) intersect truth| / |applied|. Ground truth is constructed for these synthetic cases, so 1 is an exact invariant of the documented rules, not real-world precision"
+    },
+    {
+      "id": "constructed-label-recall",
+      "metricId": "constructed-label-recall",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 1,
+      "description": "pooled over the same executions: |applied intersect truth| / |truth|; constructed ground truth, not real-world recall"
+    },
+    {
+      "id": "graph-cutoff-reproducibility-mismatch-count",
+      "metricId": "graph-cutoff-reproducibility-mismatch-count",
+      "unit": "variants",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "cutoffReproducibilityVariants whose graphCutoff.includedTransferGraphSha256, graphCutoff.canonicalBlocksSha256, dimensions, reasonCodes or inboundReconciliation differ from the reference-graph execution"
+    },
+    {
+      "id": "address-compatibility-mismatch-count",
+      "metricId": "address-compatibility-mismatch-count",
+      "unit": "variants",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "addressVariants whose errorCode/field or addressValidation differs from the declared expectation (BIP173/BIP350, Base58Check, EVM chain scope)"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "attribution-freshness-max-age",
+      "unit": "days",
+      "method": "max of asOfDate - observedOn, computed from input dates, over labels with status applied in reference-graph and every labelVariant execution"
+    },
+    {
+      "metricId": "review-queue-volume",
+      "unit": "review items",
+      "method": "total reviewQueue entries over every computed execution"
+    },
+    {
+      "metricId": "false-positive-review-volume",
+      "unit": "review items",
+      "method": "evidence sources (category x direction x counterparty) over every computed execution whose attribution.labelId is not in that execution's constructed truth set, i.e. review work created by a constructed-erroneous label (synthetic ground truth)"
+    },
+    {
+      "metricId": "uncertain-cluster-link-count",
+      "unit": "links",
+      "method": "total uncertainClusterLinks over every computed execution"
+    },
+    {
+      "metricId": "unresolved-bridge-boundary-count",
+      "unit": "boundaries",
+      "method": "total unresolvedBridgeBoundaries over the bridgeVariants executions"
+    },
+    {
+      "metricId": "reorg-exposure-sensitivity",
+      "unit": "token base units",
+      "method": "max over reorgOrphanedBlocks of |finalizedInboundBaseUnits(variant) - finalizedInboundBaseUnits(reference-graph)|"
+    },
+    {
+      "metricId": "dust-exposure-sensitivity",
+      "unit": "token base units",
+      "method": "max minus min finalizedInboundBaseUnits across the dustThresholdBaseUnits grid"
+    },
+    {
+      "metricId": "real-world-label-precision-recall",
+      "unit": "ratio",
+      "method": "precision/recall of risk labels against verified real-world outcomes",
+      "availability": "unavailable: no permitted real-world attribution ground truth or adjudicated wallet outcomes in this public synthetic population"
+    },
+    {
+      "metricId": "real-world-false-positive-review-rate",
+      "unit": "ratio",
+      "method": "share of manual-review items dismissed by reviewers on real cases",
+      "availability": "unavailable: no real review queue or reviewer dispositions exist for this population"
+    }
+  ]
+}

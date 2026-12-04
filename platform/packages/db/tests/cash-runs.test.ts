@@ -19,6 +19,7 @@ import { createRegistryModelVersions } from "../../../apps/api/src/registry-mode
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
 import { postgresRepository } from "../src/repository.js";
 import { CashFlowArtifactV1 } from "../../schemas/src/financial-cash-v1.js";
+import { admitRunwayVersion, runwayEngine } from "./runway-activation-fixture.js";
 
 const url = process.env.TEST_CASH_DATABASE_URL;
 const restored = process.env.TEST_CASH_RESTORED === "1";
@@ -39,15 +40,26 @@ const input = {
     monthlyReceiptsMinor: "100", monthlyPaymentsMinor: "103", growthPpm: 0, collectionDelayDays: 0, events: [] },
 };
 const headers = { authorization: "Bearer gho_cashfixture", "content-type": "application/json" };
+// Result reviewers, a read-only project member and a member of another organization.
+const reviewerOne = "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1";
+const reviewerTwo = "a2a2a2a2-a2a2-4a2a-8a2a-a2a2a2a2a2a2";
+const readOnly = "a3a3a3a3-a3a3-4a3a-8a3a-a3a3a3a3a3a3";
+const foreignUser = "a4a4a4a4-a4a4-4a4a-8a4a-a4a4a4a4a4a4";
+const foreignOrg = "a5a5a5a5-a5a5-4a5a-8a5a-a5a5a5a5a5a5";
+const tokens: Record<string, string> = {
+  "Bearer gho_cashfixture": subject, "Bearer gho_reviewerone": "github|2001", "Bearer gho_reviewertwo": "github|2002",
+  "Bearer gho_readonly": "github|2003", "Bearer gho_foreign": "github|2004",
+};
+const as = (token: string) => ({ ...headers, authorization: `Bearer gho_${token}` });
 const security: ApiSecurity = {
   mode: "authenticated", audience: "cash-fixture",
   verifyIdentity: async request => {
-    const authorization = request.headers.get("authorization");
+    const authorization = request.headers.get("authorization") ?? "";
     const expired = authorization === "Bearer gho_expiredfixture";
-    if (authorization !== headers.authorization && !expired) return { active: false };
+    if (!tokens[authorization] && !expired) return { active: false };
     const iat = Math.floor(Date.now() / 1000) - (expired ? 90 : 0);
     return { active: true, credential_type: "user",
-      claims: { iss: "https://github.com", sub: subject, aud: "cash-fixture", iat, exp: iat + 60 } };
+      claims: { iss: "https://github.com", sub: tokens[authorization] ?? subject, aud: "cash-fixture", iat, exp: iat + 60 } };
   },
 };
 const hash = (bytes: string) => createHash("sha256").update(bytes).digest("hex");
@@ -61,6 +73,8 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
   let runtime: ReturnType<typeof createRuntime>;
   let app: ReturnType<typeof createApp>;
   let another: ReturnType<typeof createApp>;
+  let runway: Awaited<ReturnType<typeof admitRunwayVersion>>;
+  let rerun: Awaited<ReturnType<typeof admitRunwayVersion>>;
   const open = (repository: typeof first, cash?: CashRunOptions) =>
     createApp(repository, org, security, undefined, undefined, undefined, undefined, cash);
   const execute = async (key: string, payload = input, target = app, path = base) =>
@@ -83,7 +97,19 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     await sql`insert into organizations(id,name,slug) values (${org},'Cash fixture','cash-fixture')`;
     await sql`insert into users(id,email,display_name,identity_subject) values (${user},'cash@example.test','Cash fixture',${subject})`;
     await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner')`;
+    await sql`insert into users(id,email,display_name,identity_subject) values
+      (${reviewerOne},'reviewer-one@example.test','Reviewer one','github|2001'),
+      (${reviewerTwo},'reviewer-two@example.test','Reviewer two','github|2002'),
+      (${readOnly},'read-only@example.test','Read only','github|2003'),
+      (${foreignUser},'foreign@example.test','Foreign','github|2004')`;
+    await sql`insert into organizations(id,name,slug) values (${foreignOrg},'Foreign fixture','foreign-fixture')`;
+    await sql`insert into memberships(organization_id,user_id,role) values (${org},${reviewerOne},'reviewer'),
+      (${org},${reviewerTwo},'analyst'), (${org},${readOnly},'viewer'), (${foreignOrg},${foreignUser},'owner')`;
     await sql`insert into domain_projects(organization_id,id) values (${org},${project}), (${org},'limited')`;
+    await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values
+      (${org},${project},${reviewerOne},ARRAY['runs:read','evidence:read','models:read','results:review']),
+      (${org},${project},${reviewerTwo},ARRAY['runs:read','evidence:read','models:read','results:review']),
+      (${org},${project},${readOnly},ARRAY['runs:read','evidence:read','models:read'])`;
     await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
       values (${org},${project},${user},ARRAY['runs:read','runs:write','models:read','models:write','evidence:read','evidence:write','evidence:publish','datasets:read','datasets:write']),
         (${org},'limited',${user},ARRAY['runs:read'])`;
@@ -181,6 +207,8 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     });
     await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
       values (${org},${project},${model},${scenario},1,'USD',2,ARRAY['snapshot-1'])`;
+    runway = await admitRunwayVersion(first, principal, project, producer, { versionId: "runway-v1", tag: "runway-1.0.0", planVersion: "v1" });
+    rerun = await admitRunwayVersion(first, principal, project, producer, { versionId: "runway-v2", tag: "runway-1.0.1", planVersion: "v1-rerun" });
   }, 30_000);
   afterAll(async () => { await Promise.all([sql.end(), first.close(), second.close(), runtime?.repository.close(), runtime?.readiness.close()]); });
 
@@ -202,7 +230,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       evidenceStatus: "bound", exactCash: { status: "available" }, source: { sourceRevision: producer.sourceRevision },
     });
     const full = await app.request(versionUrl + "?definitionId=model-startup-runway-tracker&capability=deterministic", { headers });
-    expect(await full.json()).toEqual({ status: "blocked", reason: "model_not_implemented" });
+    expect(await full.json()).toEqual({ status: "blocked", reason: "model_not_implemented", catalogueAvailability: "planned" });
     const contexts = await app.request(`/v1/financial/cash-projects/${project}/contexts`, { headers });
     expect(await contexts.json()).toMatchObject({ contexts: [{ modelId: model, scenarioId: scenario, modelVersion: 1, currency: "USD", minorDigits: 2 }] });
     expect((await execute("bad-project", { ...input, projectId: "unauthorized" })).status).toBe(403);
@@ -322,6 +350,264 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     const bytes = await (await another.request(body.artifact.uri, { headers })).json();
     expect(bytes.result.staticRunway).toEqual({ status: "unbounded", unit: "months", numerator: null, denominator: null });
   }, 30_000);
+
+  it.runIf(!restored)("reviews one exact cash result and exports only the approved bytes", async () => {
+    const [row] = await sql`select id, receipt_id, attempt_id, result_id from domain_cash_runs where idempotency_key='durable-main'`;
+    const runUrl = `${base}/${row.id}`;
+    const run = await (await app.request(runUrl, { headers })).json();
+    const request = (key: string, body: unknown, token = "cashfixture") =>
+      app.request(`${runUrl}/reviews`, { method: "POST", headers: { ...as(token), "Idempotency-Key": key }, body: JSON.stringify(body) });
+    const ask = { reviewerIds: [reviewerOne, reviewerTwo], reason: "Base scenario cash result for board pack" };
+
+    expect((await app.request(`${runUrl}/reviews`, { method: "POST", body: JSON.stringify(ask) })).status).toBe(401);
+    expect((await app.request(`${runUrl}/reviews`, { method: "POST", headers, body: JSON.stringify(ask) })).status).toBe(400);
+    expect((await request("self", { ...ask, reviewerIds: [user] })).status).toBe(403);
+    expect((await request("no-permission", { ...ask, reviewerIds: [readOnly] })).status).toBe(403);
+    expect((await request("unknown", { ...ask, reviewerIds: ["b0b0b0b0-b0b0-4b0b-8b0b-b0b0b0b0b0b0"] })).status).toBe(403);
+    expect((await request("duplicate", { ...ask, reviewerIds: [reviewerOne, reviewerOne] })).status).toBe(403);
+    expect((await request("by-reviewer", { ...ask, reviewerIds: [reviewerTwo] }, "reviewerone")).status).toBe(403);
+    const blocked = await (await execute("proof-required", { ...input, proofRequired: true })).json();
+    const unreviewable = await app.request(`${base}/${blocked.runId}/reviews`, { method: "POST",
+      headers: { ...headers, "Idempotency-Key": "blocked" }, body: JSON.stringify(ask) });
+    expect(unreviewable.status).toBe(404);
+    expect(await unreviewable.json()).toEqual({ error: "cash_output_unavailable" });
+
+    const created = await request("board-pack", ask);
+    expect(created.status).toBe(201);
+    const review = await created.json();
+    expect(review).toMatchObject({ runId: row.id, projectId: project, effectiveStatus: "pending", export: null, decisions: [],
+      binding: { runId: row.id, receiptId: row.receipt_id, manifestId: run.manifest.manifestId, attemptId: row.attempt_id, resultId: row.result_id,
+        evidenceId: run.evidenceId, artifact: run.receipt.artifact } });
+    expect(review.run.receipt).toEqual(run.receipt);
+    expect(await (await request("board-pack", ask)).json()).toMatchObject({ reviewId: review.reviewId });
+    expect((await request("board-pack", { ...ask, reason: "changed" })).status).toBe(409);
+    const reviewUrl = `${runUrl}/reviews/${review.reviewId}`;
+    const decide = (token: string, decision: string, reason = "Totals reconcile to inputs") =>
+      another.request(`${reviewUrl}/decisions`, { method: "POST", headers: as(token), body: JSON.stringify({ decision, reason }) });
+
+    expect((await app.request(`${reviewUrl}/export`, { headers })).status).toBe(403);
+    expect((await decide("cashfixture", "approve")).status).toBe(403);
+    expect((await decide("readonly", "approve")).status).toBe(403);
+    expect((await app.request(reviewUrl, { headers: as("readonly") })).status).toBe(200);
+    expect((await app.request(reviewUrl, { headers: as("foreign") })).status).toBe(403);
+    expect((await app.request(`${base}/${randomUUID()}/reviews/${review.reviewId}`, { headers })).status).toBe(404);
+
+    const first = await decide("reviewerone", "approve");
+    expect(first.status).toBe(200);
+    expect(await first.json()).toMatchObject({ effectiveStatus: "pending", decisions: [{ reviewerId: reviewerOne, decision: "approve", counted: true }] });
+    expect((await decide("reviewerone", "approve")).status).toBe(200);
+    expect((await decide("reviewerone", "reject")).status).toBe(409);
+    const approved = await (await decide("reviewertwo", "approve")).json();
+    expect(approved).toMatchObject({ effectiveStatus: "approved",
+      export: { uri: `${reviewUrl}/export`, sha256: run.receipt.artifact.sha256 } });
+
+    const exported = await another.request(`${reviewUrl}/export`, { headers: as("readonly") });
+    expect(exported.status).toBe(200);
+    const bytes = await exported.text();
+    expect(hash(bytes)).toBe(run.receipt.artifact.sha256);
+    expect(bytes).toBe(await (await app.request(run.artifact.uri, { headers })).text());
+    expect(exported.headers.get("X-Content-SHA256")).toBe(run.receipt.artifact.sha256);
+    expect(exported.headers.get("X-GeFi-Cash-Review")).toBe(review.reviewId);
+    expect(exported.headers.get("X-GeFi-Review-Binding")).toBe(review.bindingDigest);
+    expect(exported.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(await (await app.request(`${runUrl}/reviews`, { headers })).json()).toMatchObject({
+      runId: row.id, reviews: [{ reviewId: review.reviewId, effectiveStatus: "approved" }] });
+
+    await sql`update domain_project_grants set expires_at=now() where user_id=${reviewerTwo}`;
+    try {
+      expect(await (await app.request(reviewUrl, { headers })).json()).toMatchObject({ effectiveStatus: "pending",
+        decisions: [{ counted: true }, { reviewerId: reviewerTwo, counted: false }] });
+      expect((await app.request(`${reviewUrl}/export`, { headers })).status).toBe(403);
+    } finally { await sql`update domain_project_grants set expires_at=null where user_id=${reviewerTwo}`; }
+    await sql`update domain_cash_policies set revoked_at=now() where project_id=${project}`;
+    try {
+      expect((await app.request(reviewUrl, { headers })).status).toBe(403);
+      expect((await app.request(`${reviewUrl}/export`, { headers })).status).toBe(403);
+    } finally { await sql`update domain_cash_policies set revoked_at=null where project_id=${project}`; }
+
+    const second = await (await request("second-opinion", { ...ask, reviewerIds: [reviewerOne] })).json();
+    const rejected = await another.request(`${runUrl}/reviews/${second.reviewId}/decisions`, { method: "POST",
+      headers: as("reviewerone"), body: JSON.stringify({ decision: "reject", reason: "Collection delay assumption is unsupported" }) });
+    expect(await rejected.json()).toMatchObject({ effectiveStatus: "rejected", export: null });
+    expect((await app.request(`${runUrl}/reviews/${second.reviewId}/export`, { headers })).status).toBe(403);
+
+    await expect(sql`update domain_cash_reviews set reason='edited' where id=${review.reviewId}`).rejects.toMatchObject({ code: "23514" });
+    await expect(sql`update domain_cash_review_decisions set decision='reject' where review_id=${review.reviewId}`).rejects.toMatchObject({ code: "23514" });
+    await expect(sql`insert into domain_cash_review_decisions(id,organization_id,project_id,review_id,actor_id,decision,reason,created_at)
+      values (${randomUUID()},${org},${project},${review.reviewId},${readOnly},'approve','not assigned',now())`).rejects.toMatchObject({ code: "23514" });
+    await expect(sql`insert into domain_cash_reviews(id,organization_id,project_id,run_id,manifest_id,attempt_id,result_id,receipt_id,
+      artifact_sha256,binding_digest,requested_by,reviewer_ids,reason,idempotency_key,input_hash,created_at)
+      select ${randomUUID()},organization_id,project_id,id,manifest_id,attempt_id,result_id,receipt_id,${"f".repeat(64)},${"e".repeat(64)},
+        ${reviewerOne},ARRAY[${user}]::uuid[],'creator reviews own run','sql-direct',${"d".repeat(64)},now()
+      from domain_cash_runs where id=${row.id}`).rejects.toMatchObject({ code: "23514" });
+    const audit = await (await app.request("/v1/audit", { headers })).json();
+    expect(audit.items.some((event: { kind: string }) => event.kind.startsWith("financial.cash.review"))).toBe(false);
+    expect((await sql`select kind from audit_events where subject_id=${row.id} and kind like 'financial.cash.review.%'`).length).toBe(6);
+  }, 30_000);
+
+  it.runIf(!restored)("activates one admitted runway capability per project and blocks it on revocation or supersession", async () => {
+    const registry = `/v1/projects/${project}/model-registry`;
+    const versionUrl = `${registry}/runway-v1`;
+    const capabilityUrl = `${versionUrl}?definitionId=model-startup-runway-tracker&capability=deterministic`;
+    const activate = (key: string, body: Record<string, unknown>, url = versionUrl, token = "cashfixture") =>
+      app.request(`${url}/activations`, { method: "POST", headers: { ...as(token), "Idempotency-Key": key }, body: JSON.stringify(body) });
+    const ask = { capability: "deterministic", experimentResultId: runway.resultId,
+      permittedUse: ["Deterministic runway projection for this project's planning"],
+      limitations: ["Reference agreement on the public GF-M38 study only"], reason: "GF-M38 passed against runway-1.0.0" };
+
+    expect(await (await app.request(capabilityUrl, { headers })).json()).toEqual({ status: "blocked", reason: "model_not_implemented",
+      catalogueAvailability: "planned" });
+    expect((await app.request(`${versionUrl}/activations`, { method: "POST", body: JSON.stringify(ask) })).status).toBe(401);
+    expect((await activate("analyst", ask, versionUrl, "reviewertwo")).status).toBe(403);
+    const denied = await activate("no-grant", ask);
+    expect(denied.status).toBe(403);
+    expect(await denied.json()).toEqual({ error: "model_activation_permission_required" });
+    await sql`update domain_project_grants set permissions = permissions || ARRAY['models:activate'] where user_id=${user} and project_id=${project}`;
+    expect((await activate("foreign", ask, versionUrl, "foreign")).status).toBe(403);
+    expect((await app.request(`${versionUrl}/activations`, { method: "POST", headers, body: JSON.stringify(ask) })).status).toBe(400);
+    const reject = async (key: string, body: Record<string, unknown>, url = versionUrl) => {
+      const response = await activate(key, body, url);
+      return { status: response.status, body: await response.json() };
+    };
+    expect(await reject("proof", { ...ask, capability: "genuine_proof" })).toMatchObject({ status: 409, body: { reason: "capability_not_activatable" } });
+    expect(await reject("federation", { ...ask, capability: "federation" })).toMatchObject({ status: 409, body: { reason: "capability_not_activatable" } });
+    expect(await reject("prediction", { ...ask, capability: "prediction" })).toMatchObject({ status: 409, body: { reason: "unsupported_capability" } });
+    // GF-M38 evidence was admitted with runway-1.0.0, not with the cash component's version or another runway version.
+    expect(await reject("cash-version", ask, `${registry}/${model}-v1`)).toMatchObject({ status: 409, body: { reason: "evidence_not_admitted_with_version" } });
+    expect(await reject("other-version", ask, `${registry}/runway-v2`)).toMatchObject({ status: 409, body: { reason: "evidence_not_admitted_with_version" } });
+    // The cash component's own conformance evidence is not the catalogue experiment.
+    const [conformance] = await sql`select result->>'id' as id from domain_experiment_results where result->>'experimentId'='cash-component-conformance'`;
+    expect(await reject("conformance", { ...ask, experimentResultId: conformance.id }, `${registry}/${model}-v1`))
+      .toMatchObject({ status: 409, body: { reason: "catalogue_experiment_mismatch" } });
+    expect((await activate("missing", ask, `${registry}/runway-missing`)).status).toBe(404);
+
+    const created = await activate("runway-activation", ask);
+    expect(created.status).toBe(201);
+    const activation = await created.json();
+    expect(activation).toMatchObject({ capability: "deterministic", status: "active", reason: null, approvedBy: user, revocation: null,
+      record: { definitionId: "model-startup-runway-tracker", experimentId: "GF-M38", experimentVersion: "v1", capability: "deterministic",
+        modelVersion: { id: "runway-v1", version: "runway-1.0.0", engine: runwayEngine },
+        source: { sourceRevision: producer.sourceRevision, sourceDigest: runwayEngine.sha256, environmentDigest: producer.environmentDigest },
+        manifestId: runway.manifestId, resultId: runway.resultId, outputs: [{ role: "gfm-experiment-report", mediaType: "application/json" }],
+        outcome: { status: "passed", computation: "passed", evaluated: "passed" }, permittedUse: ask.permittedUse,
+        proof: { capability: "unsupported", status: "not_run" } } });
+    expect(activation.record.outcome.metrics).toHaveLength(6);
+    expect(activation.record.limitations).toEqual(expect.arrayContaining(ask.limitations));
+    expect(await (await activate("runway-activation", ask)).json()).toMatchObject({ activationId: activation.activationId });
+    expect((await activate("runway-activation", { ...ask, reason: "changed" })).status).toBe(409);
+    expect(await (await activate("second", ask)).json()).toEqual({ error: "activation_exists" });
+
+    const available = await (await another.request(capabilityUrl, { headers: as("readonly") })).json();
+    expect(available).toMatchObject({ status: "available", definitionId: "model-startup-runway-tracker", versionId: "runway-v1",
+      activationId: activation.activationId, catalogueAvailability: "planned", record: { manifestId: runway.manifestId } });
+    // Without evidence:read, a caller sees availability and the record digest, never the evidence, approvers or reasons.
+    await sql`update domain_project_grants set permissions = array_remove(permissions, 'evidence:read') where user_id=${readOnly} and project_id=${project}`;
+    try {
+      const redacted = await (await app.request(capabilityUrl, { headers: as("readonly") })).json();
+      expect(redacted).toMatchObject({ status: "available", activationId: activation.activationId });
+      expect(redacted).not.toHaveProperty("record");
+      const detail = await (await app.request(versionUrl, { headers: as("readonly") })).json();
+      expect(detail.activations).toEqual([{ activationId: activation.activationId, capability: "deterministic", status: "active",
+        reason: null, recordDigest: activation.recordDigest, createdAt: activation.createdAt, revocation: null }]);
+      expect((await app.request(`/v1/projects/${project}/experiments/${runway.resultId}`, { headers: as("readonly") })).status).toBe(404);
+    } finally {
+      await sql`update domain_project_grants set permissions = permissions || ARRAY['evidence:read'] where user_id=${readOnly} and project_id=${project}`;
+    }
+    expect(await (await app.request(`${versionUrl}?definitionId=model-startup-runway-tracker&capability=genuine_proof`, { headers })).json())
+      .toMatchObject({ status: "blocked" });
+    expect(await (await app.request(`${registry}/${model}-v1?definitionId=model-startup-runway-tracker&capability=deterministic`, { headers })).json())
+      .toMatchObject({ status: "blocked", reason: "accepted_implementation_evidence_unavailable" });
+    const listed = await (await app.request(registry, { headers })).json();
+    expect(listed.definitions.find((item: { id: string }) => item.id === "model-startup-runway-tracker")).toMatchObject({
+      availability: "planned", projectAvailability: "implemented", activeCapabilities: ["deterministic"] });
+    expect(listed.definitions.filter((item: { projectAvailability: string }) => item.projectAvailability === "implemented")).toHaveLength(1);
+    expect(await (await app.request(versionUrl, { headers })).json()).toMatchObject({ activations: [{ activationId: activation.activationId, status: "active" }],
+      exactCash: { status: "blocked" } });
+    expect((await app.request(capabilityUrl, { headers: as("foreign") })).status).toBe(403);
+    expect((await app.request(`/v1/projects/limited/model-registry/runway-v1`, { headers })).status).toBe(404);
+
+    // A later retry of the same plan supersedes the admitted result, even when the retry fails.
+    const rerunAsk = { ...ask, experimentResultId: rerun.resultId, reason: "Rerun version" };
+    const rerunActivation = await (await activate("rerun", rerunAsk, `${registry}/runway-v2`)).json();
+    expect(rerunActivation).toMatchObject({ status: "active", record: { modelVersion: { id: "runway-v2" } } });
+    await rerun.retry({ "reference-check-agreement": 23 });
+    expect(await (await app.request(`${registry}/runway-v2`, { headers })).json()).toMatchObject({
+      activations: [{ activationId: rerunActivation.activationId, status: "blocked", reason: "superseded_by_later_attempt" }] });
+    expect(await (await app.request(`${registry}/runway-v2?definitionId=model-startup-runway-tracker&capability=deterministic`, { headers })).json())
+      .toMatchObject({ status: "blocked" });
+    expect(await reject("rerun-again", { ...rerunAsk, reason: "again" }, `${registry}/runway-v2`))
+      .toMatchObject({ status: 409, body: { reason: "superseded_by_later_attempt" } });
+
+    // Revocation is immediate and permanent for that activation; a fresh decision creates a new one.
+    const revocationUrl = `${registry}/runway-v2/activations/${rerunActivation.activationId}/revocations`;
+    expect((await app.request(revocationUrl, { method: "POST", headers: as("reviewertwo"), body: JSON.stringify({ reason: "x" }) })).status).toBe(403);
+    const revoked = await (await app.request(revocationUrl, { method: "POST", headers, body: JSON.stringify({ reason: "Superseded by a failed rerun" }) })).json();
+    expect(revoked).toMatchObject({ status: "revoked", reason: "activation_revoked", revocation: { revokedBy: user } });
+    const temporary = await (await activate("temporary", { ...ask, reason: "temporary" })).json();
+    expect(temporary).toEqual({ error: "activation_exists" });
+    const v1Revocation = `${versionUrl}/activations/${activation.activationId}/revocations`;
+    expect(await (await app.request(v1Revocation, { method: "POST", headers, body: JSON.stringify({ reason: "Board asked for re-approval" }) })).json())
+      .toMatchObject({ status: "revoked" });
+    expect(await (await app.request(capabilityUrl, { headers })).json()).toMatchObject({ status: "blocked" });
+    const renewed = await activate("runway-renewed", { ...ask, reason: "Re-approved after board review" });
+    expect(renewed.status).toBe(201);
+    const current = await renewed.json();
+    expect(current.record).toEqual(activation.record);
+    expect(await (await app.request(capabilityUrl, { headers })).json()).toMatchObject({ status: "available", activationId: current.activationId });
+
+    // Grant removal blocks activation without rewriting history; the database refuses edits and mismatched bindings.
+    await sql`update domain_project_grants set permissions = array_remove(permissions, 'models:activate') where user_id=${user} and project_id=${project}`;
+    expect(await (await activate("after-grant-removal", { ...ask, reason: "later" })).json()).toEqual({ error: "model_activation_permission_required" });
+    await expect(sql`update domain_model_activations set reason='edited' where id=${current.activationId}`).rejects.toMatchObject({ code: "23514" });
+    await expect(sql`delete from domain_model_activation_revocations where activation_id=${activation.activationId}`).rejects.toMatchObject({ code: "23514" });
+    const forged = (overrides: { versionId?: string; resultId?: string; capability?: string; record?: unknown }) =>
+      sql`insert into domain_model_activations(id,organization_id,project_id,definition_id,version_id,capability,experiment_id,result_id,
+        record,record_digest,approved_by,reason,idempotency_key,input_hash,created_at)
+        select ${randomUUID()},organization_id,project_id,definition_id,coalesce(${overrides.versionId ?? null}::text,version_id),
+          coalesce(${overrides.capability ?? null}::text,capability),experiment_id,coalesce(${overrides.resultId ?? null}::text,result_id),
+          coalesce(${overrides.record ? JSON.stringify(overrides.record) : null}::jsonb,record),record_digest,approved_by,reason,
+          ${"forged-" + randomUUID().slice(0, 8)},input_hash,now()
+        from domain_model_activations where id=${current.activationId}`;
+    await expect(forged({ versionId: `${project}:${model}-v1` })).rejects.toMatchObject({ code: "23514" });
+    await expect(forged({ resultId: `${project}:runway-v2-attempt-2-result` })).rejects.toMatchObject({ code: "23514" });
+    await expect(forged({ capability: "genuine_proof", record: { ...current.record, capability: "genuine_proof" } })).rejects.toMatchObject({ code: "23514" });
+    await expect(forged({ record: { ...current.record, proof: { capability: "verified" } } })).rejects.toMatchObject({ code: "23514" });
+    await expect(forged({ record: { ...current.record, proof: undefined } })).rejects.toMatchObject({ code: "23514" });
+    await expect(forged({ record: { ...current.record, definitionId: undefined } })).rejects.toMatchObject({ code: "23514" });
+    // Positive control: the same insert-select with no override is accepted, then rolled back.
+    await expect(sql.begin(async tx => {
+      await tx`insert into domain_model_activations select ${randomUUID()}::uuid,organization_id,project_id,definition_id,version_id,capability,
+        experiment_id,result_id,record,record_digest,approved_by,reason,'control',input_hash,created_at
+        from domain_model_activations where id=${current.activationId}`;
+      throw new Error("rollback_control");
+    })).rejects.toThrow("rollback_control");
+    expect((await sql`select kind from audit_events where subject_type='model_activation'`).map(row => row.kind).sort()).toEqual([
+      "models.activation.approved", "models.activation.approved", "models.activation.approved",
+      "models.activation.revoked", "models.activation.revoked"]);
+  }, 30_000);
+
+  it.runIf(restored)("reopens the current runway activation with the same provenance after restore", async () => {
+    const [row] = await sql`select id, record_digest from domain_model_activations where idempotency_key='runway-renewed'`;
+    const response = await another.request(`/v1/projects/${project}/model-registry/runway-v1?definitionId=model-startup-runway-tracker&capability=deterministic`,
+      { headers: as("readonly") });
+    expect(await response.json()).toMatchObject({ status: "available", activationId: row.id, record: { modelVersion: { engine: runwayEngine } } });
+    const version = await (await app.request(`/v1/projects/${project}/model-registry/runway-v1`, { headers })).json();
+    expect(version.activations.map((view: { status: string }) => view.status).sort()).toEqual(["active", "revoked"]);
+    expect(version.activations.find((view: { activationId: string }) => view.activationId === row.id).recordDigest).toBe(row.record_digest);
+    const rerun = await (await app.request(`/v1/projects/${project}/model-registry/runway-v2`, { headers })).json();
+    expect(rerun.activations).toMatchObject([{ status: "revoked" }]);
+  });
+
+  it.runIf(restored)("reopens an approved review and exports the same bytes after restore", async () => {
+    const [review] = await sql`select id, run_id, artifact_sha256 from domain_cash_reviews where idempotency_key='board-pack'`;
+    const url = `${base}/${review.run_id}/reviews/${review.id}`;
+    const reopened = await another.request(url, { headers: as("reviewertwo") });
+    expect(reopened.status).toBe(200);
+    expect(await reopened.json()).toMatchObject({ effectiveStatus: "approved", export: { sha256: review.artifact_sha256 } });
+    const exported = await app.request(`${url}/export`, { headers });
+    expect(exported.status).toBe(200);
+    expect(hash(await exported.text())).toBe(review.artifact_sha256);
+  });
 
   it.runIf(restored)("returns identical bytes from the restored database with a new API instance", async () => {
     const [row] = await sql`select id from domain_cash_runs where idempotency_key='durable-main'`;

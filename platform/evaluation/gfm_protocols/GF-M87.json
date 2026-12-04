@@ -1,0 +1,233 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 02 (s02)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M87",
+  "issue": 199,
+  "modelDefinitionId": "model-defi-protocol-risk-scorer",
+  "engine": "gefi_quant.defi_protocol_risk",
+  "population": {
+    "study": "defi-protocol-risk-2026-12-04",
+    "inputSha256": "97054e868466a27ea931f7f2140f0db682b0f9bb37c3f37d5ed26ddc1e5f0e0b",
+    "caseIds": [
+      "reference-protocol",
+      "upgrade-invalidation",
+      "critical-floor",
+      "unfixed-exploit",
+      "upgrade-history-mismatch",
+      "proof-required-blocked"
+    ],
+    "perturbationGrid": {
+      "oraclePriceShocks": {
+        "priceShockPpm": [
+          100000,
+          200000,
+          300000,
+          400000,
+          500000
+        ],
+        "appliesTo": "reference-protocol with stress.scenarios replaced by one scenario per value (scenarioId shock-<ppm>); 5 points"
+      },
+      "privilegedUpgrades": {
+        "upgradedAddress": [
+          "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "0xa2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2"
+        ],
+        "toCodeHash": "5555555555555555555555555555555555555555555555555555555555555555",
+        "executedOn": "2026-11-15",
+        "sourceId": "synthetic-privileged-upgrade",
+        "appliesTo": "reference-protocol: for each address, the contract codeHash is replaced by toCodeHash and one upgrade {address, fromCodeHash: previous deployed hash, toCodeHash, executedOn, sourceId} is appended; 2 points"
+      },
+      "assessmentAge": {
+        "maxAssessmentAgeDays": [
+          180,
+          365,
+          730
+        ],
+        "appliesTo": "reference-protocol policy.maxAssessmentAgeDays replaced; 3 points"
+      },
+      "missingEvidence": {
+        "nulledInput": [
+          "governance",
+          "oracle",
+          "incidents",
+          "dependencies",
+          "stress"
+        ],
+        "appliesTo": "reference-protocol with exactly one named input set to null; 5 points"
+      },
+      "syntheticIncidents": {
+        "kind": [
+          "exploit",
+          "oracle_manipulation",
+          "governance_attack",
+          "depeg",
+          "outage"
+        ],
+        "date": [
+          "2026-06-01",
+          "2025-06-01",
+          "2026-12-15"
+        ],
+        "lossMinor": [
+          "0",
+          "500000"
+        ],
+        "rootCauseFixed": [
+          true,
+          false
+        ],
+        "recoveredMinor": "0",
+        "incidentId": "SYN-<zero-based grid index in kind, date, lossMinor, rootCauseFixed order>",
+        "sourceId": "synthetic-incident",
+        "appliesTo": "reference-protocol (asOfDate 2026-12-01, incidentLookbackDays 365) with incidents replaced by exactly one constructed incident per point; 5 x 3 x 2 x 2 = 60 points",
+        "groundTruth": "constructed label, fixed before execution: material iff kind in {exploit, oracle_manipulation, governance_attack} and lossMinor > 0 and date is 2026-06-01 (inside the lookback; 2025-06-01 is outside it and 2026-12-15 is after asOfDate); 6 material points. Detected iff dimensions.incidents.tier is high or critical and the incidentId is listed in incidentsInLookback"
+      }
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation, independent exact recomputation and constructed ground truth",
+    "source": "reference text and checks of defi-protocol-risk-2026-12-04-inputs.json written before the engine was run; exact-rational recomputation from the inputs, outside the engine, of code identity, assessment status, bad debt and the composite aggregation; constructed labels of the synthetic incident grid"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 23,
+      "description": "Every hand-derived check of the frozen defi-protocol-risk-2026-12-04 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "code-identity-mismatch-count",
+      "metricId": "code-identity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions where (a) a computed output codeIdentity differs from the input {address: codeHash} map, or (b) the recorded upgrade chain recomputed from inputs (sorted by executedOn; each fromCodeHash equals the previous toCodeHash; executedOn <= asOfDate; last toCodeHash equals the deployed codeHash) is inconsistent but the engine computes, or consistent but the engine rejects with UPGRADE_HISTORY_MISMATCH; over every reference case and grid point"
+    },
+    {
+      "id": "stale-assessment-invalidation-violation-count",
+      "metricId": "stale-assessment-invalidation-violation-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Assessments whose engine status differs from the status recomputed from inputs (completedOn > asOfDate: excluded_after_cutoff; else any scope codeHash differs from the deployed codeHash: invalidated_code_changed_requires_review; else asOfDate - completedOn > maxAssessmentAgeDays: stale; else current), plus deployed addresses whose membership of smart_contract.uncoveredAddresses differs from recomputation (uncovered iff no current or stale assessment scopes it), plus outputs with a non-empty recomputed uncovered set whose smart_contract tier is not unresolved; over every computed reference case and grid point"
+    },
+    {
+      "id": "scenario-loss-recompute-mismatch-count",
+      "metricId": "scenario-loss-recompute-mismatch-count",
+      "unit": "scenarios",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Stress scenarios whose rawBadDebtMinor, badDebtShareOfTvl or liquidatablePositions differ from exact recomputation: bad debt = sum over positions of max(0, debt - collateralUnits * price * (1 - shock/1e6)); share = bad debt / tvl; liquidatable iff shocked value * liquidationThresholdPpm/1e6 < debt; over every computed case and grid point with stress"
+    },
+    {
+      "id": "false-assurance-count",
+      "metricId": "false-assurance-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed outputs that (a) set composite.isSecurityAssurance to anything but false, (b) report a composite tier other than the worst resolved dimension tier (tier order low < elevated < high < critical) or criticalFloorApplied inconsistent with a critical composite, (c) resolve a dimension whose evidence input is null (governance, oracle, incidents, dependencies; stress for economic), or (d) resolve smart_contract while a deployed address lacks a code-matched assessment completed on or before asOfDate; over every computed reference case and grid point. An invariant of the stated design that no favourable dimension offsets a critical one and missing evidence is never scored"
+    },
+    {
+      "id": "synthetic-incident-detection-recall",
+      "metricId": "synthetic-incident-detection-recall",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 1,
+      "description": "Detected material points / material points on the constructed syntheticIncidents grid (denominator 6). Labels are constructed from the issue rule that a loss-making exploit, oracle manipulation or governance attack inside the lookback must not be rated below high, so the expected recall is exactly 1; this is synthetic and says nothing about historical recall"
+    },
+    {
+      "id": "composite-score-recompute-mismatch-count",
+      "metricId": "composite-score-recompute-mismatch-count",
+      "unit": "values",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "composite.score0To100 and every scoreSensitivity oneTierBetter/oneTierWorse score that differ from exact recomputation 100 * sum(w_d * tierIndex_d) / (3 * sum(w_d)) over resolved dimensions (input weightsPpm, output dimension tiers, tierIndex low=0..critical=3; null where the move leaves the tier range); over every computed case and grid point"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "scenario-loss-max",
+      "unit": "USD minor units",
+      "method": "largest recomputed bad debt over the oraclePriceShocks grid for reference-protocol"
+    },
+    {
+      "metricId": "scenario-loss-share-of-tvl-max",
+      "unit": "ratio",
+      "method": "largest recomputed bad debt / tvlMinor over the oraclePriceShocks grid for reference-protocol"
+    },
+    {
+      "metricId": "source-completeness-mean",
+      "unit": "ratio",
+      "method": "mean over computed reference cases of the recomputed resolved weight share: sum of weightsPpm of dimensions with non-null evidence (smart_contract: every deployed address covered by a current or stale code-matched assessment) / 1e6"
+    },
+    {
+      "metricId": "score-sensitivity-max",
+      "unit": "score points (0-100)",
+      "method": "largest absolute composite-score change from moving one resolved dimension of reference-protocol one tier better or worse, recomputed outside the engine"
+    },
+    {
+      "metricId": "synthetic-incident-false-alarm-count",
+      "unit": "grid points",
+      "method": "non-material syntheticIncidents points whose incidents tier is high or critical"
+    },
+    {
+      "metricId": "dependency-concentration-hhi",
+      "unit": "ratio",
+      "method": "Herfindahl-Hirschman index of declared dependency exposure of reference-protocol, recomputed from inputs"
+    },
+    {
+      "metricId": "historical-incident-detection-recall",
+      "unit": "ratio",
+      "method": "share of dated historical incidents flagged high or critical by an assessment made before the incident",
+      "availability": "unavailable: no permitted dated historical incident dataset with pre-incident evidence snapshots is in the public synthetic population"
+    },
+    {
+      "metricId": "historical-false-assurance-rate",
+      "unit": "ratio",
+      "method": "share of protocols assessed low or elevated that later suffered a material incident",
+      "availability": "unavailable: requires outcome-labelled assessments of real protocols followed over time; none are available"
+    },
+    {
+      "metricId": "dependency-failure-loss",
+      "unit": "USD minor units",
+      "method": "loss attributable to the failure of a declared dependency",
+      "availability": "unavailable: the engine models dependency concentration only (HHI tier); it has no failure-propagation loss model, so dependency-failure losses cannot be measured"
+    },
+    {
+      "metricId": "specialist-security-review-findings",
+      "unit": "findings",
+      "method": "security findings confirmed by specialist review",
+      "availability": "unavailable: security findings require specialist review and none has been performed; supplied audit findings are inputs, not reviewed conclusions"
+    }
+  ]
+}
