@@ -198,7 +198,7 @@ jobs:
   required:
     name: Platform / Required
     if: always()
-    needs: [typescript, python, rust, contracts, genuine, native_resources, native_artifact, native_job, native_distribution]
+    needs: [typescript, python, rust, contracts, research, financial, genuine, native_resources, native_artifact, native_job, native_distribution]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -209,6 +209,11 @@ jobs:
           merge-multiple: true
           path: platform/ci-results
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.tier == 'research')
+        with:
+          name: research-summary
+          path: platform/ci-results
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         if: github.event_name == 'workflow_dispatch' && (inputs.tier == 'genuine' || inputs.tier == 'release')
         with:
           pattern: '*-${{ github.sha }}'
@@ -217,7 +222,7 @@ jobs:
         if: always()
         env:
           CI_JOB_RESULTS: ${{ toJSON(needs) }}
-          CI_VALIDATION_TIER: ${{ inputs.tier || 'pr' }}
+          CI_VALIDATION_TIER: ${{ inputs.tier || (github.event_name == 'schedule' && 'research') || 'pr' }}
         run: python3 ci/aggregate.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
@@ -295,9 +300,14 @@ jobs:
         with:
           python-version: "3.12.14"
       - run: pnpm install --frozen-lockfile
-      - run: python -m unittest discover -v -s ci/tests -p test_financial_owner_evidence.py
-      - run: pnpm --filter @gefi/api exec tsx --test ../../ci/tests/financial-owner-observations.test.mts ../../ci/tests/financial-owner-reference-admission.test.mts
-      - run: pnpm --filter @gefi/api exec tsx ../../ci/financial-conformance.mts
+      - run: python ci/run.py financial
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: platform-financial
+          path: platform/ci-results/financial.json
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
