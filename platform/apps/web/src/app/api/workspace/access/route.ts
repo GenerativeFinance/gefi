@@ -1,0 +1,74 @@
+import { forwardControlRequest } from "@/lib/control-proxy";
+import {
+  workspaceIdentity,
+  workspaceProjects,
+} from "@/lib/m8/workspace-access";
+
+const headers = { "cache-control": "private, no-store" };
+
+function failure(status: number) {
+  return new Response(null, { status, headers });
+}
+
+export async function GET(request: Request) {
+  const authorization = request.headers.get("authorization");
+  if (!authorization) return failure(401);
+
+  // Only the owner API interprets an inbound credential and checks membership.
+  const upstreamRequest = new Request(
+    new URL("/api/workspace/access", request.url),
+    {
+      headers: { authorization, accept: "application/json" },
+      signal: request.signal,
+    },
+  );
+  const identityResponse = await forwardControlRequest(upstreamRequest, [
+    "v1",
+    "auth",
+    "me",
+  ]);
+  if (!identityResponse.ok) {
+    await identityResponse.body?.cancel();
+    return failure(accessStatus(identityResponse));
+  }
+  const identity = workspaceIdentity.safeParse(
+    await identityResponse.json().catch(() => null),
+  );
+  if (!identity.success) return failure(503);
+
+  // Demo identity alone cannot establish access. Discovery must also confirm current grants.
+  const projectResponse = await forwardControlRequest(upstreamRequest, [
+    "v1",
+    "projects",
+  ]);
+  if (!projectResponse.ok) {
+    if (projectResponse.status === 404) {
+      const error = await projectResponse.json().catch(() => null);
+      // The discovery handler uses this envelope when its membership recheck fails.
+      return failure(error?.error === "not_found" ? 403 : 503);
+    }
+    await projectResponse.body?.cancel();
+    return failure(accessStatus(projectResponse));
+  }
+  const projects = workspaceProjects.safeParse(
+    await projectResponse.json().catch(() => null),
+  );
+  if (
+    !projects.success ||
+    projects.data.organizationId !== identity.data.organizationId
+  ) {
+    return failure(503);
+  }
+
+  return Response.json(
+    {
+      ...identity.data,
+      projectIds: [...new Set(projects.data.projectIds)],
+    },
+    { headers },
+  );
+}
+
+function accessStatus(response: Response) {
+  return [401, 403, 499].includes(response.status) ? response.status : 503;
+}
