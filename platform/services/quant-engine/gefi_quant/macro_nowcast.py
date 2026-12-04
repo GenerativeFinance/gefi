@@ -209,16 +209,19 @@ def evaluate_nowcasts(c):
         base = errors((p['b'], p['a']) for p in group)
         revisions = [abs(p['f'] - p['p']) for p in group if p['p'] is not None]
         covered = sum(1 for p in group if p['lo'] <= p['a'] <= p['hi'])
+        model_mae = sum((abs(p['f'] - p['a']) for p in group), F(0)) / len(group)
+        base_mae = sum((abs(p['b'] - p['a']) for p in group), F(0)) / len(group)
         return {'model': model, 'baseline': base, 'intervalCoverage': text(F(covered, len(group))),
                 'meanAbsoluteRevision': text(sum(revisions, F(0)) / len(revisions)) if revisions else None,
-                'relativeMae': None if base['mae'] in (None, '0.000000000000') else text(F(model['mae']) / F(base['mae']))}
+                'relativeMae': None if base_mae == 0 else text(model_mae / base_mae)}
 
     result = {**evaluation_meta('GF-M01', 'macro-nowcast-evaluation-1.0.0'), 'registrationId': c['registration']['id'],
               'overall': summary(parsed),
               'byGeography': {g: summary([p for p in parsed if p['g'] == g]) for g in sorted({p['g'] for p in parsed})},
               'byHorizon': {h: summary([p for p in parsed if p['h'] == h]) for h in sorted({p['h'] for p in parsed})}}
     limit = reg['thresholds'].get('maxRelativeMae')
-    rel = result['overall']['relativeMae']
+    model_mae = sum((abs(p['f'] - p['a']) for p in parsed), F(0))
+    base_mae = sum((abs(p['b'] - p['a']) for p in parsed), F(0))
     result['criteria'] = {'maxRelativeMae': text(limit) if limit is not None else None,
-                          'met': None if limit is None or rel is None else F(rel) <= limit}
+                          'met': None if limit is None or base_mae == 0 else model_mae / base_mae <= limit}
     return result

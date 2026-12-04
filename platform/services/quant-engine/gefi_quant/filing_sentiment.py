@@ -136,6 +136,7 @@ def measure(f, owner, negations, window, language):
     tone = counts['positive'] + counts['negative']
     measured = any(s['status'] == 'measured' for s in sections)
     return {'status': 'measured' if measured else 'abstained', 'sections': sections, 'spans': spans,
+            'tone': F(counts['positive'] - counts['negative'], tone) if tone else None,
             'aggregates': {'termCounts': counts, 'words': words,
                            'netTone': text(F(counts['positive'] - counts['negative'], tone)) if tone else None,
                            'per1000Words': {c: text(F(1000 * v, words)) for c, v in counts.items()} if words else None,
@@ -169,7 +170,7 @@ def analyse_filing(c):
         comparison = {'filingId': prior['id'], 'version': prior['version'], 'publishedAt': prior['publishedAt'],
                       'relation': 'amendment' if prior['id'] == f['id'] else 'prior_filing', 'status': before['status'],
                       'termCountChange': {k: a['termCounts'][k] - b['termCounts'][k] for k in CATEGORIES},
-                      'netToneChange': None if a['netTone'] is None or b['netTone'] is None else text(F(a['netTone']) - F(b['netTone']))}
+                      'netToneChange': None if result['tone'] is None or before['tone'] is None else text(result['tone'] - before['tone'])}
     return {**meta, 'computationStatus': 'completed', 'measurementStatus': result['status'],
             'filing': {k: f[k] for k in ('id', 'issuerId', 'version', 'language', 'publishedAt', 'sourceFormat')},
             'lexicon': {'id': c['lexicon']['id'], 'version': c['lexicon']['version']},

@@ -1,6 +1,5 @@
 import copy
 import unittest
-from decimal import Decimal
 from fractions import Fraction as F
 from gefi_quant.yield_curve import curve_snapshot, rolling_forecast, discount, rate_from_discount, parse_curve, interpolated_df
 from gefi_quant.cash import NumericalError
