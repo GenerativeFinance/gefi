@@ -205,16 +205,72 @@ def underwriting_cases():
     ]
 
 
+def monte_carlo_cases():
+    base = dict(process='correlated_geometric_index', currency=None, stateUnit='dimensionless_index_level', timeBasis='ACT/365F',
+                startDate='2026-01-01', stepDays=365, steps=1, paths=8192, rng='pcg32-xsh-rr-64-32-box-muller-v1', seed='42',
+                stream='54', driftConvention='arithmetic_sde_drift', correlation=[[1]], samplePaths=2,
+                states=[dict(id='index', initialLevel=100, annualDriftPpm=50000, annualVolatilityPpm=200000)])
+
+    def make(**changes):
+        data = json.loads(json.dumps(base))
+        data.update(changes)
+        return data
+
+    def state(mu, sigma, sid='index'):
+        return dict(id=sid, initialLevel=100, annualDriftPpm=mu, annualVolatilityPpm=sigma)
+
+    def tol(path, expected, tolerance):
+        return {'path': path, 'expected': expected, 'absoluteTolerance': tolerance}
+
+    # mpmath 1.3.0 at 50 digits: 100e^0.05, 100e^0.07, 100e^0.08, 10^4 e^0.14 and the
+    # monte-carlo-reference-protocol.json bounds 5*SE+1e-10 and 5*SE2+1e-8 for n=8192.
+    e05, e07, e08, second = 105.12710963760240397, 107.25081812542164791, 108.32870676749585544, 11502.737988572272681
+    cases = [
+        case('zero-volatility-constant', make(paths=4, samplePaths=1, states=[state(0, 0)]),
+             'exp(0)=1 exactly: every level stays 100; one annual step ends 2027-01-01.',
+             terminal__0__terminalMean=100, terminal__0__terminalSampleVariance=0, meanPath=[[100]],
+             samplePaths__0__levels__1__0=100, failedSampleCount=0, endDate='2027-01-01'),
+        case('zero-volatility-four-steps', make(paths=2, steps=4, stepDays=73, states=[state(100000, 0)]),
+             'Four 73/365 steps at 10% drift: 100*exp(0.08); 292 days after 2026-01-01 is 2026-10-20.', endDate='2026-10-20'),
+        case('arithmetic-drift-sampled', make(),
+             'Pre-registered protocol: arithmetic drift analytic mean 100e^0.05, second moment 10^4 e^0.14; sampled mean error '
+             'within 5 analytic SE+1e-10 and second moment within 5 SE+1e-8 for seed 42 stream 54, 8192 paths.',
+             terminal__0__quantileStandardErrorMethod='16_equal_nonoverlapping_batch_quantiles', terminal__0__batchPathsUsed=8192),
+        case('log-return-mean-single-path', make(paths=1, samplePaths=1, driftConvention='log_return_mean'),
+             'Log-return-mean convention adds sigma^2/2: analytic mean 100e^(0.05+0.02); one path has no variance or batch SE.',
+             terminal__0__terminalSampleVariance=None, terminal__0__meanStandardError=None,
+             terminal__0__quantileStandardErrorMethod='unavailable_requires_256_paths'),
+        case('singular-perfect-correlation', make(paths=4, states=[state(50000, 200000, 'a'), state(50000, 200000, 'b')], correlation=[[1, 1], [1, 1]]),
+             'A PSD singular correlation is supported; each state keeps the arithmetic analytic mean.', failedSampleCount=0),
+        case('non-psd-correlation', make(paths=4, states=[state(0, 0, 'a'), state(0, 0, 'b'), state(0, 0, 'c')],
+                                         correlation=[[1, 0.9, -0.9], [0.9, 1, 0.9], [-0.9, 0.9, 1]]),
+             'Pairwise-valid but indefinite matrix (determinant 1-3*0.81-2*0.729<0).', errorCode='CORRELATION_NOT_PSD', field='correlation'),
+        case('resource-limit', make(paths=20000, steps=120), '20000*120*1 exceeds 250000 state updates.',
+             errorCode='SIMULATION_RESOURCE_LIMIT', field='paths_steps_states'),
+        case('currency-rejected', make(currency='USD'), 'Index paths are dimensionless; no currency is inferred.',
+             errorCode='UNSUPPORTED_SIMULATION_POLICY', field='policy'),
+    ]
+    cases[1]['checks'].append(tol('terminal.0.terminalMean', e08, 1e-9))
+    cases[2]['checks'] += [tol('terminal.0.analyticMean', e05, 1e-9), tol('terminal.0.analyticSecondMoment', second, 1e-7),
+                           tol('terminal.0.meanErrorFromDeclaredProcess', 0, 1.1732138288262121),
+                           tol('terminal.0.terminalSecondMoment', second, 264.69126221271842)]
+    cases[3]['checks'].append(tol('terminal.0.analyticMean', e07, 1e-9))
+    cases[4]['checks'] += [tol('terminal.0.analyticMean', e05, 1e-9), tol('terminal.1.analyticMean', e05, 1e-9)]
+    return cases
+
+
 STUDIES = {
     'wallet-risk': ('wallet_risk', 'wallet_risk', wallet_cases),
     'depeg-monitor': ('depeg_monitor', 'depeg_monitor', depeg_cases),
     'defi-protocol-risk': ('defi_protocol_risk', 'defi_protocol_risk', defi_cases),
     'underwriting-pricing': ('underwriting_pricing', 'underwriting_pricing', underwriting_cases),
 }
+# Added separately for the Session 03 GF-M88 producer; run explicitly by name.
+EXPLICIT = {'monte-carlo': ('monte_carlo', 'monte_carlo', monte_carlo_cases)}
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or STUDIES:
-        module, entry, make = STUDIES[name]
+        module, entry, make = {**STUDIES, **EXPLICIT}[name]
         profile = f'{name}-{DATE}'
         path = FOLDER / f'{profile}-inputs.json'
         if path.exists():
