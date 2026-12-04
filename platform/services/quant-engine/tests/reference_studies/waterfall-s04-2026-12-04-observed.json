@@ -1,0 +1,710 @@
+{
+  "profile": "waterfall-s04-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "ae4228e5324d94ef0cc557dda7b97aa64e0a0b1f",
+  "sourceTreeSha256": "95d9b320b3a75b1803e298d5ad43cea206bd327bd2d164ff3d659c2c1f179d3d",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "22f4e703cc24c14afe09a6636ee987ce013b42d4e732790a7e193e20ddec96e4",
+  "moduleSha256": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221",
+  "command": [
+    "/usr/local/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/tmp/claude-0/s/554534159807/scratchpad/integ/platform/services/quant-engine/tests",
+    "-p",
+    "test_waterfall_grid.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 14,
+  "logSha256": "687a6a1906ee26d0565b89b8aed01290c04053ec569c57493b592013c2250190",
+  "cases": [
+    {
+      "id": "nonparticipating-below-conversion",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "150",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "reference": "Pref 1x of 100 paid first; common takes 150-100=50; as-converted 150/2=75 < 100 so keep preference.",
+      "checks": [
+        {
+          "path": "classes.0.payoutMinor",
+          "expected": "50"
+        },
+        {
+          "path": "classes.1.payoutMinor",
+          "expected": "100"
+        },
+        {
+          "path": "classes.1.election",
+          "expected": "preference"
+        }
+      ],
+      "observed": {
+        "model": "GF-M35",
+        "modelVersion": "waterfall-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "150",
+        "classes": [
+          {
+            "classId": "common",
+            "payoutExactMinor": {
+              "numerator": "50",
+              "denominator": "1"
+            },
+            "payoutMinor": "50",
+            "election": "common",
+            "preferenceClaimMinor": "0",
+            "participationCapMinor": null
+          },
+          {
+            "classId": "preferred",
+            "payoutExactMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "payoutMinor": "100",
+            "election": "preference",
+            "preferenceClaimMinor": "100",
+            "participationCapMinor": null
+          }
+        ],
+        "conservationResidualMinor": "0",
+        "exactConservationResidualMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "electionProfilesEvaluated": 2,
+        "unresolvedClauseCount": 0
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "conversion-tie-keeps-preference",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "200",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "reference": "At 200 converting pays 200/2=100, equal to the 100 preference; the declared tie rule keeps the preference.",
+      "checks": [
+        {
+          "path": "classes.1.election",
+          "expected": "preference"
+        },
+        {
+          "path": "classes.1.payoutExactMinor",
+          "expected": {
+            "numerator": "100",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "classes.0.payoutExactMinor",
+          "expected": {
+            "numerator": "100",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M35",
+        "modelVersion": "waterfall-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "200",
+        "classes": [
+          {
+            "classId": "common",
+            "payoutExactMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "payoutMinor": "100",
+            "election": "common",
+            "preferenceClaimMinor": "0",
+            "participationCapMinor": null
+          },
+          {
+            "classId": "preferred",
+            "payoutExactMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "payoutMinor": "100",
+            "election": "preference",
+            "preferenceClaimMinor": "100",
+            "participationCapMinor": null
+          }
+        ],
+        "conservationResidualMinor": "0",
+        "exactConservationResidualMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "electionProfilesEvaluated": 2,
+        "unresolvedClauseCount": 0
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "non-integer-threshold-converted",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "243",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "70",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "reference": "243*70/170=1701/17=100.06>100 so convert; common 2430/17=142.94; floors 142+100, the spare unit goes to the larger remainder (common).",
+      "checks": [
+        {
+          "path": "classes.1.election",
+          "expected": "converted_common"
+        },
+        {
+          "path": "classes.1.payoutExactMinor",
+          "expected": {
+            "numerator": "1701",
+            "denominator": "17"
+          }
+        },
+        {
+          "path": "classes.0.payoutExactMinor",
+          "expected": {
+            "numerator": "2430",
+            "denominator": "17"
+          }
+        },
+        {
+          "path": "classes.0.payoutMinor",
+          "expected": "143"
+        },
+        {
+          "path": "classes.1.payoutMinor",
+          "expected": "100"
+        }
+      ],
+      "observed": {
+        "model": "GF-M35",
+        "modelVersion": "waterfall-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "243",
+        "classes": [
+          {
+            "classId": "common",
+            "payoutExactMinor": {
+              "numerator": "2430",
+              "denominator": "17"
+            },
+            "payoutMinor": "143",
+            "election": "common",
+            "preferenceClaimMinor": "0",
+            "participationCapMinor": null
+          },
+          {
+            "classId": "preferred",
+            "payoutExactMinor": {
+              "numerator": "1701",
+              "denominator": "17"
+            },
+            "payoutMinor": "100",
+            "election": "converted_common",
+            "preferenceClaimMinor": "100",
+            "participationCapMinor": null
+          }
+        ],
+        "conservationResidualMinor": "0",
+        "exactConservationResidualMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "electionProfilesEvaluated": 2,
+        "unresolvedClauseCount": 0
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "participating-cap-3x",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "700",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": 3000000,
+            "conversionRight": "never"
+          }
+        ]
+      },
+      "reference": "Pref 100 plus half of 600 would be 400 > cap 3x100=300; capped at 300, common gets 700-300=400.",
+      "checks": [
+        {
+          "path": "classes.1.payoutMinor",
+          "expected": "300"
+        },
+        {
+          "path": "classes.0.payoutMinor",
+          "expected": "400"
+        },
+        {
+          "path": "classes.1.participationCapMinor",
+          "expected": "300"
+        }
+      ],
+      "observed": {
+        "model": "GF-M35",
+        "modelVersion": "waterfall-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "700",
+        "classes": [
+          {
+            "classId": "common",
+            "payoutExactMinor": {
+              "numerator": "400",
+              "denominator": "1"
+            },
+            "payoutMinor": "400",
+            "election": "common",
+            "preferenceClaimMinor": "0",
+            "participationCapMinor": null
+          },
+          {
+            "classId": "preferred",
+            "payoutExactMinor": {
+              "numerator": "300",
+              "denominator": "1"
+            },
+            "payoutMinor": "300",
+            "election": "preference",
+            "preferenceClaimMinor": "100",
+            "participationCapMinor": "300"
+          }
+        ],
+        "conservationResidualMinor": "0",
+        "exactConservationResidualMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "electionProfilesEvaluated": 1,
+        "unresolvedClauseCount": 0
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "equal-rank-insufficient",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "200",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "a",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "never"
+          },
+          {
+            "id": "b",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "300",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "never"
+          }
+        ]
+      },
+      "reference": "Equal-rank claims 100 and 300 exceed 200; split by claim 1:3 gives 50 and 150; common receives nothing.",
+      "checks": [
+        {
+          "path": "classes.0.payoutExactMinor",
+          "expected": {
+            "numerator": "50",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "classes.1.payoutExactMinor",
+          "expected": {
+            "numerator": "150",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "classes.2.payoutMinor",
+          "expected": "0"
+        }
+      ],
+      "observed": {
+        "model": "GF-M35",
+        "modelVersion": "waterfall-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "200",
+        "classes": [
+          {
+            "classId": "a",
+            "payoutExactMinor": {
+              "numerator": "50",
+              "denominator": "1"
+            },
+            "payoutMinor": "50",
+            "election": "preference",
+            "preferenceClaimMinor": "100",
+            "participationCapMinor": null
+          },
+          {
+            "classId": "b",
+            "payoutExactMinor": {
+              "numerator": "150",
+              "denominator": "1"
+            },
+            "payoutMinor": "150",
+            "election": "preference",
+            "preferenceClaimMinor": "300",
+            "participationCapMinor": null
+          },
+          {
+            "classId": "common",
+            "payoutExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "payoutMinor": "0",
+            "election": "common",
+            "preferenceClaimMinor": "0",
+            "participationCapMinor": null
+          }
+        ],
+        "conservationResidualMinor": "0",
+        "exactConservationResidualMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "electionProfilesEvaluated": 1,
+        "unresolvedClauseCount": 0
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "junior-and-common-short",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "150",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "senior",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          },
+          {
+            "id": "junior",
+            "kind": "non_participating",
+            "seniority": 1,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "reference": "Senior claim 100 paid in full, junior receives the remaining 50 of its 100, common is excluded with 0.",
+      "checks": [
+        {
+          "path": "classes.2.payoutMinor",
+          "expected": "100"
+        },
+        {
+          "path": "classes.1.payoutMinor",
+          "expected": "50"
+        },
+        {
+          "path": "classes.0.payoutMinor",
+          "expected": "0"
+        }
+      ],
+      "observed": {
+        "model": "GF-M35",
+        "modelVersion": "waterfall-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "150",
+        "classes": [
+          {
+            "classId": "common",
+            "payoutExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "payoutMinor": "0",
+            "election": "common",
+            "preferenceClaimMinor": "0",
+            "participationCapMinor": null
+          },
+          {
+            "classId": "junior",
+            "payoutExactMinor": {
+              "numerator": "50",
+              "denominator": "1"
+            },
+            "payoutMinor": "50",
+            "election": "preference",
+            "preferenceClaimMinor": "100",
+            "participationCapMinor": null
+          },
+          {
+            "classId": "senior",
+            "payoutExactMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "payoutMinor": "100",
+            "election": "preference",
+            "preferenceClaimMinor": "100",
+            "participationCapMinor": null
+          }
+        ],
+        "conservationResidualMinor": "0",
+        "exactConservationResidualMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "electionProfilesEvaluated": 4,
+        "unresolvedClauseCount": 0
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "invalid-nonparticipating-cap",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "100",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "common",
+            "kind": "common",
+            "seniority": 100,
+            "asConvertedShares": "100",
+            "investedMinor": "0",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "already_common"
+          },
+          {
+            "id": "preferred",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": 2000000,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "reference": "A participation cap on a nonparticipating class is an unresolved clause and must block.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "UNRESOLVED_PREFERENCE_CLAUSE"
+        },
+        {
+          "path": "field",
+          "expected": "preferred"
+        }
+      ],
+      "observed": {
+        "errorCode": "UNRESOLVED_PREFERENCE_CLAUSE",
+        "field": "preferred"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "invalid-no-common-residual",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "proceedsMinor": "100",
+        "electionPolicy": "class_best_response_preference_on_tie",
+        "roundingPolicy": "largest_remainder_id_tie",
+        "classes": [
+          {
+            "id": "preferred",
+            "kind": "non_participating",
+            "seniority": 0,
+            "asConvertedShares": "100",
+            "investedMinor": "100",
+            "preferenceMultiplePpm": 1000000,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "elect_common"
+          }
+        ]
+      },
+      "reference": "Without a common residual class the remainder above preferences has no declared recipient.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "COMMON_RESIDUAL_CLASS_REQUIRED"
+        }
+      ],
+      "observed": {
+        "errorCode": "COMMON_RESIDUAL_CLASS_REQUIRED",
+        "field": "classes"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

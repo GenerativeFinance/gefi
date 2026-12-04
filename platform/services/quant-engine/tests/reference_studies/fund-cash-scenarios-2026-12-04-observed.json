@@ -1,0 +1,1729 @@
+{
+  "profile": "fund-cash-scenarios-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "ae4228e5324d94ef0cc557dda7b97aa64e0a0b1f",
+  "sourceTreeSha256": "95d9b320b3a75b1803e298d5ad43cea206bd327bd2d164ff3d659c2c1f179d3d",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "8c39a834e9a9a377ad523e32924b78662b25cf08b9168d78f0865b85179eac50",
+  "moduleSha256": "44241e88dee691541094288b557fe1308e09501eeed1163de6245a8eacdcc36e",
+  "command": [
+    "/usr/local/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/tmp/claude-0/s/554534159807/scratchpad/integ/platform/services/quant-engine/tests",
+    "-p",
+    "test_fund_cash_scenarios.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 12,
+  "logSha256": "adb572493c87b1ba1be776344d9484720f6301aba5d0d82aa0a2273a2e714fca",
+  "cases": [
+    {
+      "id": "deterministic-mode",
+      "input": {
+        "requestedAssurance": "none",
+        "mode": "deterministic",
+        "base": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "investmentPeriodEndExclusive": "2030-01-01",
+          "recyclingEndExclusive": "2030-01-01",
+          "recyclingLimitMinor": "0",
+          "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+          "openingPolicy": "new_fund_zero_prior_activity",
+          "lps": [
+            {
+              "id": "lpA",
+              "commitmentMinor": "100",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "ordinaryCallMinor": "100",
+              "recallCallMinor": "0",
+              "investmentsMinor": "80",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "10",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01",
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "30",
+              "lpDistributionsMinor": "30",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01",
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            }
+          ]
+        },
+        "timing": null
+      },
+      "reference": "unshifted: P0 100-80-10 = 10, P1 +30-30 = 10, P2 10; no gap; LP distributions 30",
+      "checks": [
+        {
+          "path": "plan.periods.0.closingCashMinor",
+          "expected": "10"
+        },
+        {
+          "path": "plan.periods.2.closingCashMinor",
+          "expected": "10"
+        },
+        {
+          "path": "baseline.maxFundingGapMinor",
+          "expected": "0"
+        },
+        {
+          "path": "baseline.totalDistributedMinor",
+          "expected": "30"
+        },
+        {
+          "path": "dispersion.status",
+          "expected": "not_applicable_deterministic"
+        },
+        {
+          "path": "callNotices",
+          "expected": "not_issued_forecast_only"
+        }
+      ],
+      "observed": {
+        "model": "GF-M39",
+        "modelVersion": "fund-cash-scenarios-1.0.0",
+        "configurationSha256": "7219db03fe3f76d007f6dc74617ea3f4c1657d62bb7773463e3071ecc822b182",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "mode": "deterministic",
+        "units": {
+          "money": "integer minor units of base.currency as decimal strings",
+          "delay": "whole slice-1 periods (non-negative)",
+          "weight": "exact probability ratio",
+          "quantile": "exact probability ratio, nearest-rank order statistic"
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "callNotices": "not_issued_forecast_only",
+        "baseline": {
+          "planStatus": "funded_plan",
+          "maxFundingGapMinor": "0",
+          "minClosingCashMinor": "10",
+          "totalCalledMinor": "100",
+          "totalDistributedMinor": "30",
+          "endingUnfundedOriginalCommitmentMinor": "0"
+        },
+        "computationStatus": "computed_provisional",
+        "plan": {
+          "model": "GF-M39",
+          "modelVersion": "fund-cash-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "openingCashMinor": "0",
+              "actualContributionsMinor": "100",
+              "closingCashMinor": "10",
+              "closingRecyclingReserveMinor": "0",
+              "fundingGapMinor": "0",
+              "lps": [
+                {
+                  "lpId": "lpA",
+                  "ordinaryCallMinor": "100",
+                  "recallCallMinor": "0",
+                  "actualContributionMinor": "100",
+                  "distributionMinor": "0",
+                  "unfundedOriginalCommitmentMinor": "0",
+                  "uncalledOriginalCommitmentMinor": "0",
+                  "unpaidCallsMinor": "0",
+                  "recallableUncalledMinor": "0",
+                  "commitmentResidualMinor": "0"
+                }
+              ],
+              "cumulativeRecycledInvestmentMinor": "0",
+              "cashResidualMinor": "0",
+              "recyclingResidualMinor": "0"
+            },
+            {
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01",
+              "openingCashMinor": "10",
+              "actualContributionsMinor": "0",
+              "closingCashMinor": "10",
+              "closingRecyclingReserveMinor": "0",
+              "fundingGapMinor": "0",
+              "lps": [
+                {
+                  "lpId": "lpA",
+                  "ordinaryCallMinor": "0",
+                  "recallCallMinor": "0",
+                  "actualContributionMinor": "0",
+                  "distributionMinor": "30",
+                  "unfundedOriginalCommitmentMinor": "0",
+                  "uncalledOriginalCommitmentMinor": "0",
+                  "unpaidCallsMinor": "0",
+                  "recallableUncalledMinor": "0",
+                  "commitmentResidualMinor": "0"
+                }
+              ],
+              "cumulativeRecycledInvestmentMinor": "0",
+              "cashResidualMinor": "0",
+              "recyclingResidualMinor": "0"
+            },
+            {
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01",
+              "openingCashMinor": "10",
+              "actualContributionsMinor": "0",
+              "closingCashMinor": "10",
+              "closingRecyclingReserveMinor": "0",
+              "fundingGapMinor": "0",
+              "lps": [
+                {
+                  "lpId": "lpA",
+                  "ordinaryCallMinor": "0",
+                  "recallCallMinor": "0",
+                  "actualContributionMinor": "0",
+                  "distributionMinor": "0",
+                  "unfundedOriginalCommitmentMinor": "0",
+                  "uncalledOriginalCommitmentMinor": "0",
+                  "unpaidCallsMinor": "0",
+                  "recallableUncalledMinor": "0",
+                  "commitmentResidualMinor": "0"
+                }
+              ],
+              "cumulativeRecycledInvestmentMinor": "0",
+              "cashResidualMinor": "0",
+              "recyclingResidualMinor": "0"
+            }
+          ],
+          "computationStatus": "funded_plan",
+          "endingUnfundedOriginalCommitmentMinor": "0",
+          "endingRecallableUncalledMinor": "0",
+          "forecastError": {
+            "status": "unavailable",
+            "reason": "no_realised_observations"
+          },
+          "noticeStatus": "simulation_only_not_issued"
+        },
+        "scenarios": null,
+        "dispersion": {
+          "status": "not_applicable_deterministic"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "seeded-two-point-seed1",
+      "input": {
+        "requestedAssurance": "none",
+        "mode": "seeded_timing",
+        "base": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "investmentPeriodEndExclusive": "2030-01-01",
+          "recyclingEndExclusive": "2030-01-01",
+          "recyclingLimitMinor": "0",
+          "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+          "openingPolicy": "new_fund_zero_prior_activity",
+          "lps": [
+            {
+              "id": "lpA",
+              "commitmentMinor": "100",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "ordinaryCallMinor": "100",
+              "recallCallMinor": "0",
+              "investmentsMinor": "80",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "10",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01",
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "30",
+              "lpDistributionsMinor": "30",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01",
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            }
+          ]
+        },
+        "timing": {
+          "seed": 1,
+          "scenarioCount": 4,
+          "investmentDelays": [
+            {
+              "delayPeriods": 0,
+              "weight": "0.5"
+            },
+            {
+              "delayPeriods": 1,
+              "weight": "0.5"
+            }
+          ],
+          "distributionDelays": [
+            {
+              "delayPeriods": 0,
+              "weight": "0.5"
+            },
+            {
+              "delayPeriods": 2,
+              "weight": "0.5"
+            }
+          ],
+          "quantiles": [
+            "0.25",
+            "0.5",
+            "0.9"
+          ]
+        }
+      },
+      "reference": "LCG s=(6364136223846793005*s+1442695040888963407) mod 2^64 from seed 1 gives u=.4232,.5094,.6484,.3829,.7954,.5005,.5539,.0654 -> delays (0,2),(1,0),(1,2),(1,0); delayed call gives P0 cash -10 gap 10; gaps [0,10,10,10] and distributed [0,0,30,30] at nearest ranks 1,2,4",
+      "checks": [
+        {
+          "path": "scenarios.0.sampledDelayPeriods",
+          "expected": [
+            0,
+            2
+          ]
+        },
+        {
+          "path": "scenarios.1.sampledDelayPeriods",
+          "expected": [
+            1,
+            0
+          ]
+        },
+        {
+          "path": "scenarios.2.sampledDelayPeriods",
+          "expected": [
+            1,
+            2
+          ]
+        },
+        {
+          "path": "scenarios.3.sampledDelayPeriods",
+          "expected": [
+            1,
+            0
+          ]
+        },
+        {
+          "path": "scenarios.0.beyondTerm.droppedLpDistributionsMinor",
+          "expected": "30"
+        },
+        {
+          "path": "scenarios.1.minClosingCashMinor",
+          "expected": "-10"
+        },
+        {
+          "path": "unfundedScenarioCount",
+          "expected": 3
+        },
+        {
+          "path": "dispersion.metrics.maxFundingGapMinor.quantiles.0.value",
+          "expected": "0"
+        },
+        {
+          "path": "dispersion.metrics.maxFundingGapMinor.quantiles.1.value",
+          "expected": "10"
+        },
+        {
+          "path": "dispersion.metrics.totalDistributedMinor.quantiles.1.value",
+          "expected": "0"
+        },
+        {
+          "path": "dispersion.metrics.totalDistributedMinor.quantiles.2.value",
+          "expected": "30"
+        }
+      ],
+      "observed": {
+        "model": "GF-M39",
+        "modelVersion": "fund-cash-scenarios-1.0.0",
+        "configurationSha256": "b3e09e7a03f2cb0512803b0fe561491497de010206655fb6325d58d147e5a1a7",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "mode": "seeded_timing",
+        "units": {
+          "money": "integer minor units of base.currency as decimal strings",
+          "delay": "whole slice-1 periods (non-negative)",
+          "weight": "exact probability ratio",
+          "quantile": "exact probability ratio, nearest-rank order statistic"
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "callNotices": "not_issued_forecast_only",
+        "baseline": {
+          "planStatus": "funded_plan",
+          "maxFundingGapMinor": "0",
+          "minClosingCashMinor": "10",
+          "totalCalledMinor": "100",
+          "totalDistributedMinor": "30",
+          "endingUnfundedOriginalCommitmentMinor": "0"
+        },
+        "computationStatus": "computed_provisional",
+        "generator": {
+          "algorithm": "lcg64",
+          "multiplier": "6364136223846793005",
+          "increment": "1442695040888963407",
+          "modulus": "2^64",
+          "seed": 1,
+          "drawRule": "advance then pick first delay with state/2^64 < cumulative weight",
+          "drawOrder": "scenario, then timingItems order"
+        },
+        "investmentDelays": [
+          {
+            "delayPeriods": 0,
+            "weight": {
+              "numerator": "1",
+              "denominator": "2"
+            }
+          },
+          {
+            "delayPeriods": 1,
+            "weight": {
+              "numerator": "1",
+              "denominator": "2"
+            }
+          }
+        ],
+        "distributionDelays": [
+          {
+            "delayPeriods": 0,
+            "weight": {
+              "numerator": "1",
+              "denominator": "2"
+            }
+          },
+          {
+            "delayPeriods": 2,
+            "weight": {
+              "numerator": "1",
+              "denominator": "2"
+            }
+          }
+        ],
+        "timingItems": [
+          {
+            "itemIndex": 0,
+            "periodIndex": 0,
+            "kind": "investment_call"
+          },
+          {
+            "itemIndex": 1,
+            "periodIndex": 1,
+            "kind": "distribution_exit"
+          }
+        ],
+        "beyondTermPolicy": "dropped_from_scenario_and_counted",
+        "scenarioCount": 4,
+        "feasibleScenarioCount": 4,
+        "infeasibleScenarioCount": 0,
+        "unfundedScenarioCount": 3,
+        "scenarios": [
+          {
+            "scenarioIndex": 0,
+            "sampledDelayPeriods": [
+              0,
+              2
+            ],
+            "status": "computed",
+            "errorCode": null,
+            "errorField": null,
+            "beyondTerm": {
+              "investmentCallItems": 0,
+              "distributionExitItems": 1,
+              "droppedCallMinor": "0",
+              "droppedInvestmentsMinor": "0",
+              "droppedPortfolioDistributionsMinor": "30",
+              "droppedLpDistributionsMinor": "30"
+            },
+            "planStatus": "funded_plan",
+            "maxFundingGapMinor": "0",
+            "minClosingCashMinor": "10",
+            "totalCalledMinor": "100",
+            "totalDistributedMinor": "0",
+            "endingUnfundedOriginalCommitmentMinor": "0"
+          },
+          {
+            "scenarioIndex": 1,
+            "sampledDelayPeriods": [
+              1,
+              0
+            ],
+            "status": "computed",
+            "errorCode": null,
+            "errorField": null,
+            "beyondTerm": {
+              "investmentCallItems": 0,
+              "distributionExitItems": 0,
+              "droppedCallMinor": "0",
+              "droppedInvestmentsMinor": "0",
+              "droppedPortfolioDistributionsMinor": "0",
+              "droppedLpDistributionsMinor": "0"
+            },
+            "planStatus": "unfunded_plan",
+            "maxFundingGapMinor": "10",
+            "minClosingCashMinor": "-10",
+            "totalCalledMinor": "100",
+            "totalDistributedMinor": "30",
+            "endingUnfundedOriginalCommitmentMinor": "0"
+          },
+          {
+            "scenarioIndex": 2,
+            "sampledDelayPeriods": [
+              1,
+              2
+            ],
+            "status": "computed",
+            "errorCode": null,
+            "errorField": null,
+            "beyondTerm": {
+              "investmentCallItems": 0,
+              "distributionExitItems": 1,
+              "droppedCallMinor": "0",
+              "droppedInvestmentsMinor": "0",
+              "droppedPortfolioDistributionsMinor": "30",
+              "droppedLpDistributionsMinor": "30"
+            },
+            "planStatus": "unfunded_plan",
+            "maxFundingGapMinor": "10",
+            "minClosingCashMinor": "-10",
+            "totalCalledMinor": "100",
+            "totalDistributedMinor": "0",
+            "endingUnfundedOriginalCommitmentMinor": "0"
+          },
+          {
+            "scenarioIndex": 3,
+            "sampledDelayPeriods": [
+              1,
+              0
+            ],
+            "status": "computed",
+            "errorCode": null,
+            "errorField": null,
+            "beyondTerm": {
+              "investmentCallItems": 0,
+              "distributionExitItems": 0,
+              "droppedCallMinor": "0",
+              "droppedInvestmentsMinor": "0",
+              "droppedPortfolioDistributionsMinor": "0",
+              "droppedLpDistributionsMinor": "0"
+            },
+            "planStatus": "unfunded_plan",
+            "maxFundingGapMinor": "10",
+            "minClosingCashMinor": "-10",
+            "totalCalledMinor": "100",
+            "totalDistributedMinor": "30",
+            "endingUnfundedOriginalCommitmentMinor": "0"
+          }
+        ],
+        "dispersion": {
+          "status": "computed",
+          "method": "nearest_rank_rank_ceil_p_times_n_over_feasible_scenarios",
+          "scenarioCount": 4,
+          "metrics": {
+            "maxFundingGapMinor": {
+              "min": "0",
+              "max": "10",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "0"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 2,
+                  "value": "10"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 4,
+                  "value": "10"
+                }
+              ]
+            },
+            "minClosingCashMinor": {
+              "min": "-10",
+              "max": "10",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "-10"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 2,
+                  "value": "-10"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 4,
+                  "value": "10"
+                }
+              ]
+            },
+            "totalCalledMinor": {
+              "min": "100",
+              "max": "100",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "100"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 2,
+                  "value": "100"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 4,
+                  "value": "100"
+                }
+              ]
+            },
+            "totalDistributedMinor": {
+              "min": "0",
+              "max": "30",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "0"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 2,
+                  "value": "0"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 4,
+                  "value": "30"
+                }
+              ]
+            },
+            "endingUnfundedOriginalCommitmentMinor": {
+              "min": "0",
+              "max": "0",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "0"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 2,
+                  "value": "0"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 4,
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        "plan": null
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "infeasible-investment-window",
+      "input": {
+        "requestedAssurance": "none",
+        "mode": "seeded_timing",
+        "base": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "investmentPeriodEndExclusive": "2027-01-01",
+          "recyclingEndExclusive": "2030-01-01",
+          "recyclingLimitMinor": "0",
+          "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+          "openingPolicy": "new_fund_zero_prior_activity",
+          "lps": [
+            {
+              "id": "lpA",
+              "commitmentMinor": "100",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "ordinaryCallMinor": "100",
+              "recallCallMinor": "0",
+              "investmentsMinor": "80",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "10",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01",
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "30",
+              "lpDistributionsMinor": "30",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01",
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            }
+          ]
+        },
+        "timing": {
+          "seed": 1,
+          "scenarioCount": 4,
+          "investmentDelays": [
+            {
+              "delayPeriods": 0,
+              "weight": "0.5"
+            },
+            {
+              "delayPeriods": 1,
+              "weight": "0.5"
+            }
+          ],
+          "distributionDelays": [
+            {
+              "delayPeriods": 0,
+              "weight": "0.5"
+            },
+            {
+              "delayPeriods": 2,
+              "weight": "0.5"
+            }
+          ],
+          "quantiles": [
+            "0.25",
+            "0.5",
+            "0.9"
+          ]
+        }
+      },
+      "reference": "same draws; investment window ends 2027-01-01 so delay 1 moves investment into P1 ending 2028 -> rejected; only scenario 0 (gap 0) is feasible",
+      "checks": [
+        {
+          "path": "scenarios.0.status",
+          "expected": "computed"
+        },
+        {
+          "path": "scenarios.1.status",
+          "expected": "infeasible_shifted_plan"
+        },
+        {
+          "path": "scenarios.1.errorCode",
+          "expected": "INVESTMENT_PERIOD_EXCEEDED"
+        },
+        {
+          "path": "scenarios.1.maxFundingGapMinor",
+          "expected": null
+        },
+        {
+          "path": "feasibleScenarioCount",
+          "expected": 1
+        },
+        {
+          "path": "infeasibleScenarioCount",
+          "expected": 3
+        },
+        {
+          "path": "dispersion.metrics.maxFundingGapMinor.max",
+          "expected": "0"
+        }
+      ],
+      "observed": {
+        "model": "GF-M39",
+        "modelVersion": "fund-cash-scenarios-1.0.0",
+        "configurationSha256": "0311c08f06aa2d9b4a240f176e486bd9717f7aaac34960c7da472b3844f920b1",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "mode": "seeded_timing",
+        "units": {
+          "money": "integer minor units of base.currency as decimal strings",
+          "delay": "whole slice-1 periods (non-negative)",
+          "weight": "exact probability ratio",
+          "quantile": "exact probability ratio, nearest-rank order statistic"
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "callNotices": "not_issued_forecast_only",
+        "baseline": {
+          "planStatus": "funded_plan",
+          "maxFundingGapMinor": "0",
+          "minClosingCashMinor": "10",
+          "totalCalledMinor": "100",
+          "totalDistributedMinor": "30",
+          "endingUnfundedOriginalCommitmentMinor": "0"
+        },
+        "computationStatus": "computed_provisional",
+        "generator": {
+          "algorithm": "lcg64",
+          "multiplier": "6364136223846793005",
+          "increment": "1442695040888963407",
+          "modulus": "2^64",
+          "seed": 1,
+          "drawRule": "advance then pick first delay with state/2^64 < cumulative weight",
+          "drawOrder": "scenario, then timingItems order"
+        },
+        "investmentDelays": [
+          {
+            "delayPeriods": 0,
+            "weight": {
+              "numerator": "1",
+              "denominator": "2"
+            }
+          },
+          {
+            "delayPeriods": 1,
+            "weight": {
+              "numerator": "1",
+              "denominator": "2"
+            }
+          }
+        ],
+        "distributionDelays": [
+          {
+            "delayPeriods": 0,
+            "weight": {
+              "numerator": "1",
+              "denominator": "2"
+            }
+          },
+          {
+            "delayPeriods": 2,
+            "weight": {
+              "numerator": "1",
+              "denominator": "2"
+            }
+          }
+        ],
+        "timingItems": [
+          {
+            "itemIndex": 0,
+            "periodIndex": 0,
+            "kind": "investment_call"
+          },
+          {
+            "itemIndex": 1,
+            "periodIndex": 1,
+            "kind": "distribution_exit"
+          }
+        ],
+        "beyondTermPolicy": "dropped_from_scenario_and_counted",
+        "scenarioCount": 4,
+        "feasibleScenarioCount": 1,
+        "infeasibleScenarioCount": 3,
+        "unfundedScenarioCount": 0,
+        "scenarios": [
+          {
+            "scenarioIndex": 0,
+            "sampledDelayPeriods": [
+              0,
+              2
+            ],
+            "status": "computed",
+            "errorCode": null,
+            "errorField": null,
+            "beyondTerm": {
+              "investmentCallItems": 0,
+              "distributionExitItems": 1,
+              "droppedCallMinor": "0",
+              "droppedInvestmentsMinor": "0",
+              "droppedPortfolioDistributionsMinor": "30",
+              "droppedLpDistributionsMinor": "30"
+            },
+            "planStatus": "funded_plan",
+            "maxFundingGapMinor": "0",
+            "minClosingCashMinor": "10",
+            "totalCalledMinor": "100",
+            "totalDistributedMinor": "0",
+            "endingUnfundedOriginalCommitmentMinor": "0"
+          },
+          {
+            "scenarioIndex": 1,
+            "sampledDelayPeriods": [
+              1,
+              0
+            ],
+            "status": "infeasible_shifted_plan",
+            "errorCode": "INVESTMENT_PERIOD_EXCEEDED",
+            "errorField": "period",
+            "beyondTerm": {
+              "investmentCallItems": 0,
+              "distributionExitItems": 0,
+              "droppedCallMinor": "0",
+              "droppedInvestmentsMinor": "0",
+              "droppedPortfolioDistributionsMinor": "0",
+              "droppedLpDistributionsMinor": "0"
+            },
+            "maxFundingGapMinor": null,
+            "minClosingCashMinor": null,
+            "totalCalledMinor": null,
+            "totalDistributedMinor": null,
+            "endingUnfundedOriginalCommitmentMinor": null,
+            "planStatus": null
+          },
+          {
+            "scenarioIndex": 2,
+            "sampledDelayPeriods": [
+              1,
+              2
+            ],
+            "status": "infeasible_shifted_plan",
+            "errorCode": "INVESTMENT_PERIOD_EXCEEDED",
+            "errorField": "period",
+            "beyondTerm": {
+              "investmentCallItems": 0,
+              "distributionExitItems": 1,
+              "droppedCallMinor": "0",
+              "droppedInvestmentsMinor": "0",
+              "droppedPortfolioDistributionsMinor": "30",
+              "droppedLpDistributionsMinor": "30"
+            },
+            "maxFundingGapMinor": null,
+            "minClosingCashMinor": null,
+            "totalCalledMinor": null,
+            "totalDistributedMinor": null,
+            "endingUnfundedOriginalCommitmentMinor": null,
+            "planStatus": null
+          },
+          {
+            "scenarioIndex": 3,
+            "sampledDelayPeriods": [
+              1,
+              0
+            ],
+            "status": "infeasible_shifted_plan",
+            "errorCode": "INVESTMENT_PERIOD_EXCEEDED",
+            "errorField": "period",
+            "beyondTerm": {
+              "investmentCallItems": 0,
+              "distributionExitItems": 0,
+              "droppedCallMinor": "0",
+              "droppedInvestmentsMinor": "0",
+              "droppedPortfolioDistributionsMinor": "0",
+              "droppedLpDistributionsMinor": "0"
+            },
+            "maxFundingGapMinor": null,
+            "minClosingCashMinor": null,
+            "totalCalledMinor": null,
+            "totalDistributedMinor": null,
+            "endingUnfundedOriginalCommitmentMinor": null,
+            "planStatus": null
+          }
+        ],
+        "dispersion": {
+          "status": "computed",
+          "method": "nearest_rank_rank_ceil_p_times_n_over_feasible_scenarios",
+          "scenarioCount": 1,
+          "metrics": {
+            "maxFundingGapMinor": {
+              "min": "0",
+              "max": "0",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "0"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 1,
+                  "value": "0"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 1,
+                  "value": "0"
+                }
+              ]
+            },
+            "minClosingCashMinor": {
+              "min": "10",
+              "max": "10",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "10"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 1,
+                  "value": "10"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 1,
+                  "value": "10"
+                }
+              ]
+            },
+            "totalCalledMinor": {
+              "min": "100",
+              "max": "100",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "100"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 1,
+                  "value": "100"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 1,
+                  "value": "100"
+                }
+              ]
+            },
+            "totalDistributedMinor": {
+              "min": "0",
+              "max": "0",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "0"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 1,
+                  "value": "0"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 1,
+                  "value": "0"
+                }
+              ]
+            },
+            "endingUnfundedOriginalCommitmentMinor": {
+              "min": "0",
+              "max": "0",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "0"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 1,
+                  "value": "0"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 1,
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        "plan": null
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "all-items-beyond-term",
+      "input": {
+        "requestedAssurance": "none",
+        "mode": "seeded_timing",
+        "base": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "investmentPeriodEndExclusive": "2030-01-01",
+          "recyclingEndExclusive": "2030-01-01",
+          "recyclingLimitMinor": "0",
+          "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+          "openingPolicy": "new_fund_zero_prior_activity",
+          "lps": [
+            {
+              "id": "lpA",
+              "commitmentMinor": "100",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "ordinaryCallMinor": "100",
+              "recallCallMinor": "0",
+              "investmentsMinor": "80",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "10",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01",
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "30",
+              "lpDistributionsMinor": "30",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01",
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            }
+          ]
+        },
+        "timing": {
+          "seed": 0,
+          "scenarioCount": 2,
+          "investmentDelays": [
+            {
+              "delayPeriods": 3,
+              "weight": "1"
+            }
+          ],
+          "distributionDelays": [
+            {
+              "delayPeriods": 3,
+              "weight": "1"
+            }
+          ],
+          "quantiles": [
+            "0.25",
+            "0.5",
+            "0.9"
+          ]
+        }
+      },
+      "reference": "delay 3 from P0/P1 reaches index 3/4 >= 3 periods: both bundles dropped; only fees 10 remain so cash -10 gap 10, 100 uncalled",
+      "checks": [
+        {
+          "path": "scenarios.0.beyondTerm.investmentCallItems",
+          "expected": 1
+        },
+        {
+          "path": "scenarios.0.beyondTerm.droppedCallMinor",
+          "expected": "100"
+        },
+        {
+          "path": "scenarios.0.beyondTerm.droppedInvestmentsMinor",
+          "expected": "80"
+        },
+        {
+          "path": "scenarios.1.minClosingCashMinor",
+          "expected": "-10"
+        },
+        {
+          "path": "scenarios.1.totalCalledMinor",
+          "expected": "0"
+        },
+        {
+          "path": "scenarios.1.endingUnfundedOriginalCommitmentMinor",
+          "expected": "100"
+        },
+        {
+          "path": "dispersion.metrics.maxFundingGapMinor.min",
+          "expected": "10"
+        },
+        {
+          "path": "unfundedScenarioCount",
+          "expected": 2
+        }
+      ],
+      "observed": {
+        "model": "GF-M39",
+        "modelVersion": "fund-cash-scenarios-1.0.0",
+        "configurationSha256": "3320c6286347030708eed5a89062c164e52c2273aa38f52cad97e3a468605f09",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "mode": "seeded_timing",
+        "units": {
+          "money": "integer minor units of base.currency as decimal strings",
+          "delay": "whole slice-1 periods (non-negative)",
+          "weight": "exact probability ratio",
+          "quantile": "exact probability ratio, nearest-rank order statistic"
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "callNotices": "not_issued_forecast_only",
+        "baseline": {
+          "planStatus": "funded_plan",
+          "maxFundingGapMinor": "0",
+          "minClosingCashMinor": "10",
+          "totalCalledMinor": "100",
+          "totalDistributedMinor": "30",
+          "endingUnfundedOriginalCommitmentMinor": "0"
+        },
+        "computationStatus": "computed_provisional",
+        "generator": {
+          "algorithm": "lcg64",
+          "multiplier": "6364136223846793005",
+          "increment": "1442695040888963407",
+          "modulus": "2^64",
+          "seed": 0,
+          "drawRule": "advance then pick first delay with state/2^64 < cumulative weight",
+          "drawOrder": "scenario, then timingItems order"
+        },
+        "investmentDelays": [
+          {
+            "delayPeriods": 3,
+            "weight": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "distributionDelays": [
+          {
+            "delayPeriods": 3,
+            "weight": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "timingItems": [
+          {
+            "itemIndex": 0,
+            "periodIndex": 0,
+            "kind": "investment_call"
+          },
+          {
+            "itemIndex": 1,
+            "periodIndex": 1,
+            "kind": "distribution_exit"
+          }
+        ],
+        "beyondTermPolicy": "dropped_from_scenario_and_counted",
+        "scenarioCount": 2,
+        "feasibleScenarioCount": 2,
+        "infeasibleScenarioCount": 0,
+        "unfundedScenarioCount": 2,
+        "scenarios": [
+          {
+            "scenarioIndex": 0,
+            "sampledDelayPeriods": [
+              3,
+              3
+            ],
+            "status": "computed",
+            "errorCode": null,
+            "errorField": null,
+            "beyondTerm": {
+              "investmentCallItems": 1,
+              "distributionExitItems": 1,
+              "droppedCallMinor": "100",
+              "droppedInvestmentsMinor": "80",
+              "droppedPortfolioDistributionsMinor": "30",
+              "droppedLpDistributionsMinor": "30"
+            },
+            "planStatus": "unfunded_plan",
+            "maxFundingGapMinor": "10",
+            "minClosingCashMinor": "-10",
+            "totalCalledMinor": "0",
+            "totalDistributedMinor": "0",
+            "endingUnfundedOriginalCommitmentMinor": "100"
+          },
+          {
+            "scenarioIndex": 1,
+            "sampledDelayPeriods": [
+              3,
+              3
+            ],
+            "status": "computed",
+            "errorCode": null,
+            "errorField": null,
+            "beyondTerm": {
+              "investmentCallItems": 1,
+              "distributionExitItems": 1,
+              "droppedCallMinor": "100",
+              "droppedInvestmentsMinor": "80",
+              "droppedPortfolioDistributionsMinor": "30",
+              "droppedLpDistributionsMinor": "30"
+            },
+            "planStatus": "unfunded_plan",
+            "maxFundingGapMinor": "10",
+            "minClosingCashMinor": "-10",
+            "totalCalledMinor": "0",
+            "totalDistributedMinor": "0",
+            "endingUnfundedOriginalCommitmentMinor": "100"
+          }
+        ],
+        "dispersion": {
+          "status": "computed",
+          "method": "nearest_rank_rank_ceil_p_times_n_over_feasible_scenarios",
+          "scenarioCount": 2,
+          "metrics": {
+            "maxFundingGapMinor": {
+              "min": "10",
+              "max": "10",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "10"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 1,
+                  "value": "10"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 2,
+                  "value": "10"
+                }
+              ]
+            },
+            "minClosingCashMinor": {
+              "min": "-10",
+              "max": "-10",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "-10"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 1,
+                  "value": "-10"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 2,
+                  "value": "-10"
+                }
+              ]
+            },
+            "totalCalledMinor": {
+              "min": "0",
+              "max": "0",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "0"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 1,
+                  "value": "0"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 2,
+                  "value": "0"
+                }
+              ]
+            },
+            "totalDistributedMinor": {
+              "min": "0",
+              "max": "0",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "0"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 1,
+                  "value": "0"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 2,
+                  "value": "0"
+                }
+              ]
+            },
+            "endingUnfundedOriginalCommitmentMinor": {
+              "min": "100",
+              "max": "100",
+              "quantiles": [
+                {
+                  "p": "0.25",
+                  "rank": 1,
+                  "value": "100"
+                },
+                {
+                  "p": "0.5",
+                  "rank": 1,
+                  "value": "100"
+                },
+                {
+                  "p": "0.9",
+                  "rank": 2,
+                  "value": "100"
+                }
+              ]
+            }
+          }
+        },
+        "plan": null
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "weights-not-summing",
+      "input": {
+        "requestedAssurance": "none",
+        "mode": "seeded_timing",
+        "base": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "investmentPeriodEndExclusive": "2030-01-01",
+          "recyclingEndExclusive": "2030-01-01",
+          "recyclingLimitMinor": "0",
+          "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+          "openingPolicy": "new_fund_zero_prior_activity",
+          "lps": [
+            {
+              "id": "lpA",
+              "commitmentMinor": "100",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "ordinaryCallMinor": "100",
+              "recallCallMinor": "0",
+              "investmentsMinor": "80",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "10",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01",
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "30",
+              "lpDistributionsMinor": "30",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01",
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            }
+          ]
+        },
+        "timing": {
+          "seed": 1,
+          "scenarioCount": 4,
+          "investmentDelays": [
+            {
+              "delayPeriods": 0,
+              "weight": "0.5"
+            },
+            {
+              "delayPeriods": 1,
+              "weight": "0.4"
+            }
+          ],
+          "distributionDelays": [
+            {
+              "delayPeriods": 0,
+              "weight": "0.5"
+            },
+            {
+              "delayPeriods": 2,
+              "weight": "0.5"
+            }
+          ],
+          "quantiles": [
+            "0.25",
+            "0.5",
+            "0.9"
+          ]
+        }
+      },
+      "reference": "0.5 + 0.4 = 0.9 != 1, so the declared delay distribution is rejected",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "WEIGHTS_SUM"
+        },
+        {
+          "path": "field",
+          "expected": "investmentDelays"
+        }
+      ],
+      "observed": {
+        "errorCode": "WEIGHTS_SUM",
+        "field": "investmentDelays"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "requestedAssurance": "proof_required",
+        "mode": "seeded_timing",
+        "base": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "investmentPeriodEndExclusive": "2030-01-01",
+          "recyclingEndExclusive": "2030-01-01",
+          "recyclingLimitMinor": "0",
+          "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+          "openingPolicy": "new_fund_zero_prior_activity",
+          "lps": [
+            {
+              "id": "lpA",
+              "commitmentMinor": "100",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "ordinaryCallMinor": "100",
+              "recallCallMinor": "0",
+              "investmentsMinor": "80",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "10",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01",
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "30",
+              "lpDistributionsMinor": "30",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "startDate": "2028-01-01",
+              "endExclusive": "2029-01-01",
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "investmentsMinor": "0",
+              "recycledInvestmentMinor": "0",
+              "feesMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            }
+          ]
+        },
+        "timing": {
+          "seed": 1,
+          "scenarioCount": 4,
+          "investmentDelays": [
+            {
+              "delayPeriods": 0,
+              "weight": "0.5"
+            },
+            {
+              "delayPeriods": 1,
+              "weight": "0.5"
+            }
+          ],
+          "distributionDelays": [
+            {
+              "delayPeriods": 0,
+              "weight": "0.5"
+            },
+            {
+              "delayPeriods": 2,
+              "weight": "0.5"
+            }
+          ],
+          "quantiles": [
+            "0.25",
+            "0.5",
+            "0.9"
+          ]
+        }
+      },
+      "reference": "complete-workload proof is unsupported, so a proof-required run is blocked",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        },
+        {
+          "path": "experimentStatus",
+          "expected": "not_run"
+        }
+      ],
+      "observed": {
+        "model": "GF-M39",
+        "modelVersion": "fund-cash-scenarios-1.0.0",
+        "configurationSha256": "890ed8a2a8fb17d45b777fa61694b857c1fe32463fd310440b2287f951c60e91",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

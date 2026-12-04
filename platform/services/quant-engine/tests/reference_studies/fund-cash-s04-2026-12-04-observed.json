@@ -1,0 +1,770 @@
+{
+  "profile": "fund-cash-s04-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "ae4228e5324d94ef0cc557dda7b97aa64e0a0b1f",
+  "sourceTreeSha256": "95d9b320b3a75b1803e298d5ad43cea206bd327bd2d164ff3d659c2c1f179d3d",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "7ef92dab9f4e0dce730452b18eaa9b577b1704ed7aace157940699b859a08b05",
+  "moduleSha256": "dd58d15e266c19f26274e6a43425ad33ecd885799683a32f5cf0f5e7829c53a8",
+  "command": [
+    "/usr/local/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/tmp/claude-0/s/554534159807/scratchpad/integ/platform/services/quant-engine/tests",
+    "-p",
+    "test_fund_cash_scenarios.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 12,
+  "logSha256": "adb572493c87b1ba1be776344d9484720f6301aba5d0d82aa0a2273a2e714fca",
+  "cases": [
+    {
+      "id": "single-lp-funded",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "investmentPeriodEndExclusive": "2030-01-01",
+        "recyclingEndExclusive": "2030-01-01",
+        "recyclingLimitMinor": "0",
+        "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+        "openingPolicy": "new_fund_zero_prior_activity",
+        "lps": [
+          {
+            "id": "lpA",
+            "commitmentMinor": "100",
+            "callFulfillmentPpm": 1000000
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "ordinaryCallMinor": "100",
+            "recallCallMinor": "0",
+            "investmentsMinor": "80",
+            "recycledInvestmentMinor": "0",
+            "feesMinor": "10",
+            "expensesMinor": "0",
+            "portfolioDistributionsMinor": "0",
+            "lpDistributionsMinor": "0",
+            "recallableLpDistributionsMinor": "0",
+            "retainedForRecyclingMinor": "0"
+          }
+        ]
+      },
+      "reference": "cash 0+100 paid-80 invested-10 fees = 10; no reserve so gap 0; 100 committed - 100 paid = 0 unfunded",
+      "checks": [
+        {
+          "path": "periods.0.closingCashMinor",
+          "expected": "10"
+        },
+        {
+          "path": "periods.0.fundingGapMinor",
+          "expected": "0"
+        },
+        {
+          "path": "computationStatus",
+          "expected": "funded_plan"
+        },
+        {
+          "path": "endingUnfundedOriginalCommitmentMinor",
+          "expected": "0"
+        }
+      ],
+      "observed": {
+        "model": "GF-M39",
+        "modelVersion": "fund-cash-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "openingCashMinor": "0",
+            "actualContributionsMinor": "100",
+            "closingCashMinor": "10",
+            "closingRecyclingReserveMinor": "0",
+            "fundingGapMinor": "0",
+            "lps": [
+              {
+                "lpId": "lpA",
+                "ordinaryCallMinor": "100",
+                "recallCallMinor": "0",
+                "actualContributionMinor": "100",
+                "distributionMinor": "0",
+                "unfundedOriginalCommitmentMinor": "0",
+                "uncalledOriginalCommitmentMinor": "0",
+                "unpaidCallsMinor": "0",
+                "recallableUncalledMinor": "0",
+                "commitmentResidualMinor": "0"
+              }
+            ],
+            "cumulativeRecycledInvestmentMinor": "0",
+            "cashResidualMinor": "0",
+            "recyclingResidualMinor": "0"
+          }
+        ],
+        "computationStatus": "funded_plan",
+        "endingUnfundedOriginalCommitmentMinor": "0",
+        "endingRecallableUncalledMinor": "0",
+        "forecastError": {
+          "status": "unavailable",
+          "reason": "no_realised_observations"
+        },
+        "noticeStatus": "simulation_only_not_issued"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "partial-default-gap",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "investmentPeriodEndExclusive": "2030-01-01",
+        "recyclingEndExclusive": "2030-01-01",
+        "recyclingLimitMinor": "0",
+        "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+        "openingPolicy": "new_fund_zero_prior_activity",
+        "lps": [
+          {
+            "id": "lpA",
+            "commitmentMinor": "60",
+            "callFulfillmentPpm": 1000000
+          },
+          {
+            "id": "lpB",
+            "commitmentMinor": "40",
+            "callFulfillmentPpm": 500000
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "ordinaryCallMinor": "50",
+            "recallCallMinor": "0",
+            "investmentsMinor": "45",
+            "recycledInvestmentMinor": "0",
+            "feesMinor": "0",
+            "expensesMinor": "0",
+            "portfolioDistributionsMinor": "0",
+            "lpDistributionsMinor": "0",
+            "recallableLpDistributionsMinor": "0",
+            "retainedForRecyclingMinor": "0"
+          }
+        ]
+      },
+      "reference": "call 50 split 60:40 = 30/20; lpB pays 50% = 10, total paid 40; cash 40-45 = -5, gap 5; unfunded (60-30)+(40-10) = 60",
+      "checks": [
+        {
+          "path": "periods.0.lps.0.ordinaryCallMinor",
+          "expected": "30"
+        },
+        {
+          "path": "periods.0.lps.1.ordinaryCallMinor",
+          "expected": "20"
+        },
+        {
+          "path": "periods.0.actualContributionsMinor",
+          "expected": "40"
+        },
+        {
+          "path": "periods.0.closingCashMinor",
+          "expected": "-5"
+        },
+        {
+          "path": "periods.0.fundingGapMinor",
+          "expected": "5"
+        },
+        {
+          "path": "periods.0.lps.1.unpaidCallsMinor",
+          "expected": "10"
+        },
+        {
+          "path": "computationStatus",
+          "expected": "unfunded_plan"
+        },
+        {
+          "path": "endingUnfundedOriginalCommitmentMinor",
+          "expected": "60"
+        }
+      ],
+      "observed": {
+        "model": "GF-M39",
+        "modelVersion": "fund-cash-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "openingCashMinor": "0",
+            "actualContributionsMinor": "40",
+            "closingCashMinor": "-5",
+            "closingRecyclingReserveMinor": "0",
+            "fundingGapMinor": "5",
+            "lps": [
+              {
+                "lpId": "lpA",
+                "ordinaryCallMinor": "30",
+                "recallCallMinor": "0",
+                "actualContributionMinor": "30",
+                "distributionMinor": "0",
+                "unfundedOriginalCommitmentMinor": "30",
+                "uncalledOriginalCommitmentMinor": "30",
+                "unpaidCallsMinor": "0",
+                "recallableUncalledMinor": "0",
+                "commitmentResidualMinor": "0"
+              },
+              {
+                "lpId": "lpB",
+                "ordinaryCallMinor": "20",
+                "recallCallMinor": "0",
+                "actualContributionMinor": "10",
+                "distributionMinor": "0",
+                "unfundedOriginalCommitmentMinor": "30",
+                "uncalledOriginalCommitmentMinor": "20",
+                "unpaidCallsMinor": "10",
+                "recallableUncalledMinor": "0",
+                "commitmentResidualMinor": "0"
+              }
+            ],
+            "cumulativeRecycledInvestmentMinor": "0",
+            "cashResidualMinor": "0",
+            "recyclingResidualMinor": "0"
+          }
+        ],
+        "computationStatus": "unfunded_plan",
+        "endingUnfundedOriginalCommitmentMinor": "60",
+        "endingRecallableUncalledMinor": "0",
+        "forecastError": {
+          "status": "unavailable",
+          "reason": "no_realised_observations"
+        },
+        "noticeStatus": "simulation_only_not_issued"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "distribution-recallable",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "investmentPeriodEndExclusive": "2030-01-01",
+        "recyclingEndExclusive": "2030-01-01",
+        "recyclingLimitMinor": "0",
+        "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+        "openingPolicy": "new_fund_zero_prior_activity",
+        "lps": [
+          {
+            "id": "lpA",
+            "commitmentMinor": "60",
+            "callFulfillmentPpm": 1000000
+          },
+          {
+            "id": "lpB",
+            "commitmentMinor": "40",
+            "callFulfillmentPpm": 1000000
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "ordinaryCallMinor": "100",
+            "recallCallMinor": "0",
+            "investmentsMinor": "100",
+            "recycledInvestmentMinor": "0",
+            "feesMinor": "0",
+            "expensesMinor": "0",
+            "portfolioDistributionsMinor": "0",
+            "lpDistributionsMinor": "0",
+            "recallableLpDistributionsMinor": "0",
+            "retainedForRecyclingMinor": "0"
+          },
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2028-01-01",
+            "ordinaryCallMinor": "0",
+            "recallCallMinor": "0",
+            "investmentsMinor": "0",
+            "recycledInvestmentMinor": "0",
+            "feesMinor": "0",
+            "expensesMinor": "0",
+            "portfolioDistributionsMinor": "50",
+            "lpDistributionsMinor": "50",
+            "recallableLpDistributionsMinor": "25",
+            "retainedForRecyclingMinor": "0"
+          }
+        ]
+      },
+      "reference": "distribution 50 by commitment 60:40 = 30/20; recallable 25 within 30:20 = 15/10; cash 100-100 then +50-50 = 0",
+      "checks": [
+        {
+          "path": "periods.1.lps.0.distributionMinor",
+          "expected": "30"
+        },
+        {
+          "path": "periods.1.lps.1.distributionMinor",
+          "expected": "20"
+        },
+        {
+          "path": "periods.1.lps.0.recallableUncalledMinor",
+          "expected": "15"
+        },
+        {
+          "path": "periods.1.lps.1.recallableUncalledMinor",
+          "expected": "10"
+        },
+        {
+          "path": "periods.1.closingCashMinor",
+          "expected": "0"
+        },
+        {
+          "path": "endingRecallableUncalledMinor",
+          "expected": "25"
+        }
+      ],
+      "observed": {
+        "model": "GF-M39",
+        "modelVersion": "fund-cash-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "openingCashMinor": "0",
+            "actualContributionsMinor": "100",
+            "closingCashMinor": "0",
+            "closingRecyclingReserveMinor": "0",
+            "fundingGapMinor": "0",
+            "lps": [
+              {
+                "lpId": "lpA",
+                "ordinaryCallMinor": "60",
+                "recallCallMinor": "0",
+                "actualContributionMinor": "60",
+                "distributionMinor": "0",
+                "unfundedOriginalCommitmentMinor": "0",
+                "uncalledOriginalCommitmentMinor": "0",
+                "unpaidCallsMinor": "0",
+                "recallableUncalledMinor": "0",
+                "commitmentResidualMinor": "0"
+              },
+              {
+                "lpId": "lpB",
+                "ordinaryCallMinor": "40",
+                "recallCallMinor": "0",
+                "actualContributionMinor": "40",
+                "distributionMinor": "0",
+                "unfundedOriginalCommitmentMinor": "0",
+                "uncalledOriginalCommitmentMinor": "0",
+                "unpaidCallsMinor": "0",
+                "recallableUncalledMinor": "0",
+                "commitmentResidualMinor": "0"
+              }
+            ],
+            "cumulativeRecycledInvestmentMinor": "0",
+            "cashResidualMinor": "0",
+            "recyclingResidualMinor": "0"
+          },
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2028-01-01",
+            "openingCashMinor": "0",
+            "actualContributionsMinor": "0",
+            "closingCashMinor": "0",
+            "closingRecyclingReserveMinor": "0",
+            "fundingGapMinor": "0",
+            "lps": [
+              {
+                "lpId": "lpA",
+                "ordinaryCallMinor": "0",
+                "recallCallMinor": "0",
+                "actualContributionMinor": "0",
+                "distributionMinor": "30",
+                "unfundedOriginalCommitmentMinor": "0",
+                "uncalledOriginalCommitmentMinor": "0",
+                "unpaidCallsMinor": "0",
+                "recallableUncalledMinor": "15",
+                "commitmentResidualMinor": "0"
+              },
+              {
+                "lpId": "lpB",
+                "ordinaryCallMinor": "0",
+                "recallCallMinor": "0",
+                "actualContributionMinor": "0",
+                "distributionMinor": "20",
+                "unfundedOriginalCommitmentMinor": "0",
+                "uncalledOriginalCommitmentMinor": "0",
+                "unpaidCallsMinor": "0",
+                "recallableUncalledMinor": "10",
+                "commitmentResidualMinor": "0"
+              }
+            ],
+            "cumulativeRecycledInvestmentMinor": "0",
+            "cashResidualMinor": "0",
+            "recyclingResidualMinor": "0"
+          }
+        ],
+        "computationStatus": "funded_plan",
+        "endingUnfundedOriginalCommitmentMinor": "0",
+        "endingRecallableUncalledMinor": "25",
+        "forecastError": {
+          "status": "unavailable",
+          "reason": "no_realised_observations"
+        },
+        "noticeStatus": "simulation_only_not_issued"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "retained-recycling",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "investmentPeriodEndExclusive": "2030-01-01",
+        "recyclingEndExclusive": "2030-01-01",
+        "recyclingLimitMinor": "50",
+        "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+        "openingPolicy": "new_fund_zero_prior_activity",
+        "lps": [
+          {
+            "id": "lpA",
+            "commitmentMinor": "100",
+            "callFulfillmentPpm": 1000000
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "ordinaryCallMinor": "100",
+            "recallCallMinor": "0",
+            "investmentsMinor": "90",
+            "recycledInvestmentMinor": "0",
+            "feesMinor": "0",
+            "expensesMinor": "0",
+            "portfolioDistributionsMinor": "0",
+            "lpDistributionsMinor": "0",
+            "recallableLpDistributionsMinor": "0",
+            "retainedForRecyclingMinor": "0"
+          },
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2028-01-01",
+            "ordinaryCallMinor": "0",
+            "recallCallMinor": "0",
+            "investmentsMinor": "0",
+            "recycledInvestmentMinor": "0",
+            "feesMinor": "0",
+            "expensesMinor": "0",
+            "portfolioDistributionsMinor": "20",
+            "lpDistributionsMinor": "0",
+            "recallableLpDistributionsMinor": "0",
+            "retainedForRecyclingMinor": "20"
+          },
+          {
+            "startDate": "2028-01-01",
+            "endExclusive": "2029-01-01",
+            "ordinaryCallMinor": "0",
+            "recallCallMinor": "0",
+            "investmentsMinor": "12",
+            "recycledInvestmentMinor": "12",
+            "feesMinor": "0",
+            "expensesMinor": "0",
+            "portfolioDistributionsMinor": "0",
+            "lpDistributionsMinor": "0",
+            "recallableLpDistributionsMinor": "0",
+            "retainedForRecyclingMinor": "0"
+          }
+        ]
+      },
+      "reference": "cash 100-90 = 10, +20 = 30, -12 = 18; reserve 0+20 = 20, 20-12 = 8; gap max(0, 8-18) = 0; recycling is not a new call",
+      "checks": [
+        {
+          "path": "periods.0.closingCashMinor",
+          "expected": "10"
+        },
+        {
+          "path": "periods.1.closingCashMinor",
+          "expected": "30"
+        },
+        {
+          "path": "periods.2.closingCashMinor",
+          "expected": "18"
+        },
+        {
+          "path": "periods.1.closingRecyclingReserveMinor",
+          "expected": "20"
+        },
+        {
+          "path": "periods.2.closingRecyclingReserveMinor",
+          "expected": "8"
+        },
+        {
+          "path": "periods.2.cumulativeRecycledInvestmentMinor",
+          "expected": "12"
+        },
+        {
+          "path": "periods.2.fundingGapMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.2.actualContributionsMinor",
+          "expected": "0"
+        }
+      ],
+      "observed": {
+        "model": "GF-M39",
+        "modelVersion": "fund-cash-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "openingCashMinor": "0",
+            "actualContributionsMinor": "100",
+            "closingCashMinor": "10",
+            "closingRecyclingReserveMinor": "0",
+            "fundingGapMinor": "0",
+            "lps": [
+              {
+                "lpId": "lpA",
+                "ordinaryCallMinor": "100",
+                "recallCallMinor": "0",
+                "actualContributionMinor": "100",
+                "distributionMinor": "0",
+                "unfundedOriginalCommitmentMinor": "0",
+                "uncalledOriginalCommitmentMinor": "0",
+                "unpaidCallsMinor": "0",
+                "recallableUncalledMinor": "0",
+                "commitmentResidualMinor": "0"
+              }
+            ],
+            "cumulativeRecycledInvestmentMinor": "0",
+            "cashResidualMinor": "0",
+            "recyclingResidualMinor": "0"
+          },
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2028-01-01",
+            "openingCashMinor": "10",
+            "actualContributionsMinor": "0",
+            "closingCashMinor": "30",
+            "closingRecyclingReserveMinor": "20",
+            "fundingGapMinor": "0",
+            "lps": [
+              {
+                "lpId": "lpA",
+                "ordinaryCallMinor": "0",
+                "recallCallMinor": "0",
+                "actualContributionMinor": "0",
+                "distributionMinor": "0",
+                "unfundedOriginalCommitmentMinor": "0",
+                "uncalledOriginalCommitmentMinor": "0",
+                "unpaidCallsMinor": "0",
+                "recallableUncalledMinor": "0",
+                "commitmentResidualMinor": "0"
+              }
+            ],
+            "cumulativeRecycledInvestmentMinor": "0",
+            "cashResidualMinor": "0",
+            "recyclingResidualMinor": "0"
+          },
+          {
+            "startDate": "2028-01-01",
+            "endExclusive": "2029-01-01",
+            "openingCashMinor": "30",
+            "actualContributionsMinor": "0",
+            "closingCashMinor": "18",
+            "closingRecyclingReserveMinor": "8",
+            "fundingGapMinor": "0",
+            "lps": [
+              {
+                "lpId": "lpA",
+                "ordinaryCallMinor": "0",
+                "recallCallMinor": "0",
+                "actualContributionMinor": "0",
+                "distributionMinor": "0",
+                "unfundedOriginalCommitmentMinor": "0",
+                "uncalledOriginalCommitmentMinor": "0",
+                "unpaidCallsMinor": "0",
+                "recallableUncalledMinor": "0",
+                "commitmentResidualMinor": "0"
+              }
+            ],
+            "cumulativeRecycledInvestmentMinor": "12",
+            "cashResidualMinor": "0",
+            "recyclingResidualMinor": "0"
+          }
+        ],
+        "computationStatus": "funded_plan",
+        "endingUnfundedOriginalCommitmentMinor": "0",
+        "endingRecallableUncalledMinor": "0",
+        "forecastError": {
+          "status": "unavailable",
+          "reason": "no_realised_observations"
+        },
+        "noticeStatus": "simulation_only_not_issued"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "recycling-source-exhausted",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "investmentPeriodEndExclusive": "2030-01-01",
+        "recyclingEndExclusive": "2030-01-01",
+        "recyclingLimitMinor": "50",
+        "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+        "openingPolicy": "new_fund_zero_prior_activity",
+        "lps": [
+          {
+            "id": "lpA",
+            "commitmentMinor": "100",
+            "callFulfillmentPpm": 1000000
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "ordinaryCallMinor": "100",
+            "recallCallMinor": "0",
+            "investmentsMinor": "90",
+            "recycledInvestmentMinor": "0",
+            "feesMinor": "0",
+            "expensesMinor": "0",
+            "portfolioDistributionsMinor": "0",
+            "lpDistributionsMinor": "0",
+            "recallableLpDistributionsMinor": "0",
+            "retainedForRecyclingMinor": "0"
+          },
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2028-01-01",
+            "ordinaryCallMinor": "0",
+            "recallCallMinor": "0",
+            "investmentsMinor": "0",
+            "recycledInvestmentMinor": "0",
+            "feesMinor": "0",
+            "expensesMinor": "0",
+            "portfolioDistributionsMinor": "20",
+            "lpDistributionsMinor": "0",
+            "recallableLpDistributionsMinor": "0",
+            "retainedForRecyclingMinor": "20"
+          },
+          {
+            "startDate": "2028-01-01",
+            "endExclusive": "2029-01-01",
+            "ordinaryCallMinor": "0",
+            "recallCallMinor": "0",
+            "investmentsMinor": "25",
+            "recycledInvestmentMinor": "25",
+            "feesMinor": "0",
+            "expensesMinor": "0",
+            "portfolioDistributionsMinor": "0",
+            "lpDistributionsMinor": "0",
+            "recallableLpDistributionsMinor": "0",
+            "retainedForRecyclingMinor": "0"
+          }
+        ]
+      },
+      "reference": "retained pool 20 minus recycled 25 = -5 < 0, so the plan is rejected rather than recycling unretained cash",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "RECYCLING_SOURCE_EXHAUSTED"
+        },
+        {
+          "path": "field",
+          "expected": "period"
+        }
+      ],
+      "observed": {
+        "errorCode": "RECYCLING_SOURCE_EXHAUSTED",
+        "field": "period"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "invalid-currency",
+      "input": {
+        "currency": "usd",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "investmentPeriodEndExclusive": "2030-01-01",
+        "recyclingEndExclusive": "2030-01-01",
+        "recyclingLimitMinor": "0",
+        "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+        "openingPolicy": "new_fund_zero_prior_activity",
+        "lps": [
+          {
+            "id": "lpA",
+            "commitmentMinor": "100",
+            "callFulfillmentPpm": 1000000
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "ordinaryCallMinor": "100",
+            "recallCallMinor": "0",
+            "investmentsMinor": "80",
+            "recycledInvestmentMinor": "0",
+            "feesMinor": "0",
+            "expensesMinor": "0",
+            "portfolioDistributionsMinor": "0",
+            "lpDistributionsMinor": "0",
+            "recallableLpDistributionsMinor": "0",
+            "retainedForRecyclingMinor": "0"
+          }
+        ]
+      },
+      "reference": "currency must be three upper-case letters; usd is rejected",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INVALID_CURRENCY"
+        },
+        {
+          "path": "field",
+          "expected": "currency"
+        }
+      ],
+      "observed": {
+        "errorCode": "INVALID_CURRENCY",
+        "field": "currency"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

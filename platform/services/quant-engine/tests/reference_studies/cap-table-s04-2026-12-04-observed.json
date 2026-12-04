@@ -1,0 +1,867 @@
+{
+  "profile": "cap-table-s04-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "ae4228e5324d94ef0cc557dda7b97aa64e0a0b1f",
+  "sourceTreeSha256": "95d9b320b3a75b1803e298d5ad43cea206bd327bd2d164ff3d659c2c1f179d3d",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "a730fbc7d82e13e5763541f74b36390b52fdf502d2eaaed812eb2640111b1cd7",
+  "moduleSha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
+  "command": [
+    "/usr/local/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/tmp/claude-0/s/554534159807/scratchpad/integ/platform/services/quant-engine/tests",
+    "-p",
+    "test_cap_table_ledger.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 13,
+  "logSha256": "fd504a43689cbd303b916afe4cfb938d9f4ff285d314993ab57c681fba3d7465",
+  "cases": [
+    {
+      "id": "transfer_quarter",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "1000"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "0",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "t",
+            "date": "2026-03-01",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "alice",
+              "shares": "250"
+            }
+          }
+        ]
+      },
+      "reference": "alice 250 of 1000 outstanding = 1/4; founder keeps 1000-250 = 750; no options or pool.",
+      "checks": [
+        {
+          "path": "positions.alice",
+          "expected": "250"
+        },
+        {
+          "path": "positions.founder",
+          "expected": "750"
+        },
+        {
+          "path": "outstandingShares",
+          "expected": "1000"
+        },
+        {
+          "path": "ownership.0.holder",
+          "expected": "alice"
+        },
+        {
+          "path": "ownership.0.outstandingOwnership",
+          "expected": {
+            "numerator": "1",
+            "denominator": "4"
+          }
+        },
+        {
+          "path": "ownershipResidualShares",
+          "expected": "0"
+        }
+      ],
+      "observed": {
+        "model": "GF-M34",
+        "modelVersion": "cap-table-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "positions": {
+          "alice": "250",
+          "founder": "750"
+        },
+        "awards": [],
+        "unallocatedPoolShares": "0",
+        "outstandingShares": "1000",
+        "issuedShares": "1000",
+        "knownFullyDilutedShares": "1000",
+        "fullyDilutedStatus": "complete_for_supported_policy",
+        "unresolvedInstrumentCount": 0,
+        "ownership": [
+          {
+            "holder": "alice",
+            "outstandingShares": "250",
+            "optionShares": "0",
+            "outstandingOwnership": {
+              "numerator": "1",
+              "denominator": "4"
+            },
+            "knownFullyDilutedOwnership": {
+              "numerator": "1",
+              "denominator": "4"
+            }
+          },
+          {
+            "holder": "founder",
+            "outstandingShares": "750",
+            "optionShares": "0",
+            "outstandingOwnership": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "knownFullyDilutedOwnership": {
+              "numerator": "3",
+              "denominator": "4"
+            }
+          }
+        ],
+        "unallocatedPoolOwnership": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "ownershipResidualShares": "0",
+        "cashRaisedAndExerciseMinor": "0",
+        "trace": [
+          {
+            "id": "t",
+            "date": "2026-03-01",
+            "type": "transfer",
+            "status": "applied",
+            "outstandingBefore": "1000",
+            "outstandingAfter": "1000",
+            "knownFullyDilutedBefore": "1000",
+            "knownFullyDilutedAfter": "1000",
+            "outstandingResidualShares": "0",
+            "fullyDilutedResidualShares": "0"
+          }
+        ],
+        "openingOutstandingShares": "1000",
+        "openingKnownFullyDilutedShares": "1000"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "grant_vest_exercise",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "900"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "100",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "g",
+            "date": "2026-02-01",
+            "type": "grant",
+            "payload": {
+              "id": "a1",
+              "holder": "emp",
+              "shares": "60",
+              "vestedShares": "0",
+              "exercisePriceMinorPerShare": "5"
+            }
+          },
+          {
+            "id": "v",
+            "date": "2026-03-01",
+            "type": "vest",
+            "payload": {
+              "awardId": "a1",
+              "shares": "30"
+            }
+          },
+          {
+            "id": "x",
+            "date": "2026-04-01",
+            "type": "exercise",
+            "payload": {
+              "awardId": "a1",
+              "shares": "30"
+            }
+          }
+        ]
+      },
+      "reference": "pool 100-60=40; exercise 30 at 5 = 150 cash; outstanding 900+30=930; FD 930+30 options+40 pool = 1000; emp (30+30)/1000 = 3/50; pool 40/1000 = 1/25.",
+      "checks": [
+        {
+          "path": "positions.emp",
+          "expected": "30"
+        },
+        {
+          "path": "outstandingShares",
+          "expected": "930"
+        },
+        {
+          "path": "unallocatedPoolShares",
+          "expected": "40"
+        },
+        {
+          "path": "knownFullyDilutedShares",
+          "expected": "1000"
+        },
+        {
+          "path": "cashRaisedAndExerciseMinor",
+          "expected": "150"
+        },
+        {
+          "path": "ownership.0.knownFullyDilutedOwnership",
+          "expected": {
+            "numerator": "3",
+            "denominator": "50"
+          }
+        },
+        {
+          "path": "unallocatedPoolOwnership",
+          "expected": {
+            "numerator": "1",
+            "denominator": "25"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M34",
+        "modelVersion": "cap-table-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "positions": {
+          "emp": "30",
+          "founder": "900"
+        },
+        "awards": [
+          {
+            "id": "a1",
+            "holder": "emp",
+            "shares": "30",
+            "vestedShares": "0",
+            "exercisePriceMinorPerShare": "5"
+          }
+        ],
+        "unallocatedPoolShares": "40",
+        "outstandingShares": "930",
+        "issuedShares": "930",
+        "knownFullyDilutedShares": "1000",
+        "fullyDilutedStatus": "complete_for_supported_policy",
+        "unresolvedInstrumentCount": 0,
+        "ownership": [
+          {
+            "holder": "emp",
+            "outstandingShares": "30",
+            "optionShares": "30",
+            "outstandingOwnership": {
+              "numerator": "1",
+              "denominator": "31"
+            },
+            "knownFullyDilutedOwnership": {
+              "numerator": "3",
+              "denominator": "50"
+            }
+          },
+          {
+            "holder": "founder",
+            "outstandingShares": "900",
+            "optionShares": "0",
+            "outstandingOwnership": {
+              "numerator": "30",
+              "denominator": "31"
+            },
+            "knownFullyDilutedOwnership": {
+              "numerator": "9",
+              "denominator": "10"
+            }
+          }
+        ],
+        "unallocatedPoolOwnership": {
+          "numerator": "1",
+          "denominator": "25"
+        },
+        "ownershipResidualShares": "0",
+        "cashRaisedAndExerciseMinor": "150",
+        "trace": [
+          {
+            "id": "g",
+            "date": "2026-02-01",
+            "type": "grant",
+            "status": "applied",
+            "outstandingBefore": "900",
+            "outstandingAfter": "900",
+            "knownFullyDilutedBefore": "1000",
+            "knownFullyDilutedAfter": "1000",
+            "outstandingResidualShares": "0",
+            "fullyDilutedResidualShares": "0"
+          },
+          {
+            "id": "v",
+            "date": "2026-03-01",
+            "type": "vest",
+            "status": "applied",
+            "outstandingBefore": "900",
+            "outstandingAfter": "900",
+            "knownFullyDilutedBefore": "1000",
+            "knownFullyDilutedAfter": "1000",
+            "outstandingResidualShares": "0",
+            "fullyDilutedResidualShares": "0"
+          },
+          {
+            "id": "x",
+            "date": "2026-04-01",
+            "type": "exercise",
+            "status": "applied",
+            "outstandingBefore": "900",
+            "outstandingAfter": "930",
+            "knownFullyDilutedBefore": "1000",
+            "knownFullyDilutedAfter": "1000",
+            "outstandingResidualShares": "0",
+            "fullyDilutedResidualShares": "0",
+            "exerciseCashMinor": "150"
+          }
+        ],
+        "openingOutstandingShares": "900",
+        "openingKnownFullyDilutedShares": "1000"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "split_three_for_two",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "1000"
+          }
+        ],
+        "awards": [
+          {
+            "id": "a1",
+            "holder": "emp",
+            "shares": "100",
+            "vestedShares": "20",
+            "exercisePriceMinorPerShare": "9"
+          }
+        ],
+        "unallocatedPoolShares": "200",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "s",
+            "date": "2026-05-01",
+            "type": "split",
+            "payload": {
+              "numerator": 3,
+              "denominator": 2
+            }
+          }
+        ]
+      },
+      "reference": "3/2 split: 1000->1500, pool 200->300, options 100->150, vested 20->30, strike 9*2/3 = 6; FD 1300*3/2 = 1950.",
+      "checks": [
+        {
+          "path": "positions.founder",
+          "expected": "1500"
+        },
+        {
+          "path": "unallocatedPoolShares",
+          "expected": "300"
+        },
+        {
+          "path": "awards.0.shares",
+          "expected": "150"
+        },
+        {
+          "path": "awards.0.vestedShares",
+          "expected": "30"
+        },
+        {
+          "path": "awards.0.exercisePriceMinorPerShare",
+          "expected": "6"
+        },
+        {
+          "path": "knownFullyDilutedShares",
+          "expected": "1950"
+        },
+        {
+          "path": "trace.0.fullyDilutedResidualShares",
+          "expected": "0"
+        }
+      ],
+      "observed": {
+        "model": "GF-M34",
+        "modelVersion": "cap-table-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "positions": {
+          "founder": "1500"
+        },
+        "awards": [
+          {
+            "id": "a1",
+            "holder": "emp",
+            "shares": "150",
+            "vestedShares": "30",
+            "exercisePriceMinorPerShare": "6"
+          }
+        ],
+        "unallocatedPoolShares": "300",
+        "outstandingShares": "1500",
+        "issuedShares": "1500",
+        "knownFullyDilutedShares": "1950",
+        "fullyDilutedStatus": "complete_for_supported_policy",
+        "unresolvedInstrumentCount": 0,
+        "ownership": [
+          {
+            "holder": "emp",
+            "outstandingShares": "0",
+            "optionShares": "150",
+            "outstandingOwnership": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "knownFullyDilutedOwnership": {
+              "numerator": "1",
+              "denominator": "13"
+            }
+          },
+          {
+            "holder": "founder",
+            "outstandingShares": "1500",
+            "optionShares": "0",
+            "outstandingOwnership": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "knownFullyDilutedOwnership": {
+              "numerator": "10",
+              "denominator": "13"
+            }
+          }
+        ],
+        "unallocatedPoolOwnership": {
+          "numerator": "2",
+          "denominator": "13"
+        },
+        "ownershipResidualShares": "0",
+        "cashRaisedAndExerciseMinor": "0",
+        "trace": [
+          {
+            "id": "s",
+            "date": "2026-05-01",
+            "type": "split",
+            "status": "applied",
+            "outstandingBefore": "1000",
+            "outstandingAfter": "1500",
+            "knownFullyDilutedBefore": "1300",
+            "knownFullyDilutedAfter": "1950",
+            "outstandingResidualShares": "0",
+            "fullyDilutedResidualShares": "0"
+          }
+        ],
+        "openingOutstandingShares": "1000",
+        "openingKnownFullyDilutedShares": "1300"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "round_post_money_topup",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "800"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "200",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "r",
+            "date": "2026-06-01",
+            "type": "round",
+            "payload": {
+              "investor": "inv",
+              "preMoneyMinor": "10000",
+              "investmentMinor": "2500",
+              "poolTopupShares": "250",
+              "poolTiming": "post_money",
+              "pricingBasis": "known_fully_diluted_including_unallocated"
+            }
+          }
+        ]
+      },
+      "reference": "post-money top-up: price 10000/(800+200) = 10, new 2500/10 = 250; pool 200+250 = 450; FD 1000+250+250 = 1500; post 12500.",
+      "checks": [
+        {
+          "path": "positions.inv",
+          "expected": "250"
+        },
+        {
+          "path": "unallocatedPoolShares",
+          "expected": "450"
+        },
+        {
+          "path": "knownFullyDilutedShares",
+          "expected": "1500"
+        },
+        {
+          "path": "trace.0.priceExactMinorPerShare",
+          "expected": {
+            "numerator": "10",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "trace.0.postMoneyMinor",
+          "expected": "12500"
+        },
+        {
+          "path": "cashRaisedAndExerciseMinor",
+          "expected": "2500"
+        }
+      ],
+      "observed": {
+        "model": "GF-M34",
+        "modelVersion": "cap-table-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "positions": {
+          "founder": "800",
+          "inv": "250"
+        },
+        "awards": [],
+        "unallocatedPoolShares": "450",
+        "outstandingShares": "1050",
+        "issuedShares": "1050",
+        "knownFullyDilutedShares": "1500",
+        "fullyDilutedStatus": "complete_for_supported_policy",
+        "unresolvedInstrumentCount": 0,
+        "ownership": [
+          {
+            "holder": "founder",
+            "outstandingShares": "800",
+            "optionShares": "0",
+            "outstandingOwnership": {
+              "numerator": "16",
+              "denominator": "21"
+            },
+            "knownFullyDilutedOwnership": {
+              "numerator": "8",
+              "denominator": "15"
+            }
+          },
+          {
+            "holder": "inv",
+            "outstandingShares": "250",
+            "optionShares": "0",
+            "outstandingOwnership": {
+              "numerator": "5",
+              "denominator": "21"
+            },
+            "knownFullyDilutedOwnership": {
+              "numerator": "1",
+              "denominator": "6"
+            }
+          }
+        ],
+        "unallocatedPoolOwnership": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "ownershipResidualShares": "0",
+        "cashRaisedAndExerciseMinor": "2500",
+        "trace": [
+          {
+            "id": "r",
+            "date": "2026-06-01",
+            "type": "round",
+            "status": "applied",
+            "outstandingBefore": "800",
+            "outstandingAfter": "1050",
+            "knownFullyDilutedBefore": "1000",
+            "knownFullyDilutedAfter": "1500",
+            "outstandingResidualShares": "0",
+            "fullyDilutedResidualShares": "0",
+            "priceExactMinorPerShare": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "newShares": "250",
+            "postMoneyMinor": "12500",
+            "poolTiming": "post_money"
+          }
+        ],
+        "openingOutstandingShares": "800",
+        "openingKnownFullyDilutedShares": "1000"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "round_pre_money_fractional_blocked",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "800"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "200",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "r",
+            "date": "2026-06-01",
+            "type": "round",
+            "payload": {
+              "investor": "inv",
+              "preMoneyMinor": "10000",
+              "investmentMinor": "2500",
+              "poolTopupShares": "250",
+              "poolTiming": "pre_money",
+              "pricingBasis": "known_fully_diluted_including_unallocated"
+            }
+          }
+        ]
+      },
+      "reference": "pre-money top-up: price 10000/(1000+250) = 8, new 2500/8 = 312.5 shares, fractional -> blocked.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "FRACTIONAL_SHARE_OR_STRIKE_UNSUPPORTED"
+        },
+        {
+          "path": "field",
+          "expected": "event"
+        }
+      ],
+      "observed": {
+        "errorCode": "FRACTIONAL_SHARE_OR_STRIKE_UNSUPPORTED",
+        "field": "event"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "overdrawn_transfer",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "500"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "0",
+        "unresolvedInstruments": [],
+        "events": [
+          {
+            "id": "t1",
+            "date": "2026-03-01",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "bob",
+              "shares": "300"
+            }
+          },
+          {
+            "id": "t2",
+            "date": "2026-03-01",
+            "type": "transfer",
+            "payload": {
+              "from": "founder",
+              "to": "carol",
+              "shares": "300"
+            }
+          }
+        ]
+      },
+      "reference": "founder 500 - 300 = 200 remaining < 300 for the second transfer -> rejected.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INSUFFICIENT_SHARES"
+        },
+        {
+          "path": "field",
+          "expected": "founder"
+        }
+      ],
+      "observed": {
+        "errorCode": "INSUFFICIENT_SHARES",
+        "field": "founder"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "unresolved_instrument",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "single_common_class_whole_shares_no_treasury",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "1000"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "0",
+        "unresolvedInstruments": [
+          {
+            "id": "safe1",
+            "kind": "unknown_terms"
+          }
+        ],
+        "events": []
+      },
+      "reference": "one unresolved instrument: known FD only 1000 founder shares, complete FD claim unavailable.",
+      "checks": [
+        {
+          "path": "fullyDilutedStatus",
+          "expected": "unavailable_unresolved_instruments"
+        },
+        {
+          "path": "unresolvedInstrumentCount",
+          "expected": 1
+        },
+        {
+          "path": "knownFullyDilutedShares",
+          "expected": "1000"
+        }
+      ],
+      "observed": {
+        "model": "GF-M34",
+        "modelVersion": "cap-table-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "positions": {
+          "founder": "1000"
+        },
+        "awards": [],
+        "unallocatedPoolShares": "0",
+        "outstandingShares": "1000",
+        "issuedShares": "1000",
+        "knownFullyDilutedShares": "1000",
+        "fullyDilutedStatus": "unavailable_unresolved_instruments",
+        "unresolvedInstrumentCount": 1,
+        "ownership": [
+          {
+            "holder": "founder",
+            "outstandingShares": "1000",
+            "optionShares": "0",
+            "outstandingOwnership": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "knownFullyDilutedOwnership": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "unallocatedPoolOwnership": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "ownershipResidualShares": "0",
+        "cashRaisedAndExerciseMinor": "0",
+        "trace": [],
+        "openingOutstandingShares": "1000",
+        "openingKnownFullyDilutedShares": "1000"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "invalid_security_policy",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingDate": "2026-01-01",
+        "asOfDate": "2026-12-31",
+        "securityPolicy": "preferred_as_common",
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "1000"
+          }
+        ],
+        "awards": [],
+        "unallocatedPoolShares": "0",
+        "unresolvedInstruments": [],
+        "events": []
+      },
+      "reference": "only single_common_class_whole_shares_no_treasury is supported.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "UNSUPPORTED_SECURITY_RIGHTS"
+        },
+        {
+          "path": "field",
+          "expected": "securityPolicy"
+        }
+      ],
+      "observed": {
+        "errorCode": "UNSUPPORTED_SECURITY_RIGHTS",
+        "field": "securityPolicy"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

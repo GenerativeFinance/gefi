@@ -1,0 +1,2369 @@
+{
+  "profile": "capital-budgeting-sensitivity-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "ae4228e5324d94ef0cc557dda7b97aa64e0a0b1f",
+  "sourceTreeSha256": "95d9b320b3a75b1803e298d5ad43cea206bd327bd2d164ff3d659c2c1f179d3d",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "700383540b416450bf979c74e3878b62034f50e788c68eed803b62da7268d814",
+  "moduleSha256": "606cf217cafd0126e40bfc9ab7a0192785ae292525995e813cf8c952d718f26b",
+  "command": [
+    "/usr/local/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/tmp/claude-0/s/554534159807/scratchpad/integ/platform/services/quant-engine/tests",
+    "-p",
+    "test_capital_budgeting_sensitivity.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 12,
+  "logSha256": "00c5ebca2bcacead46060b7c550f0c117c7be78dea5fc19db31dac8f9d3ceec1",
+  "cases": [
+    {
+      "id": "single-crossover-ranking-flip",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 100000,
+        "cashFlowBasis": "nominal_after_tax",
+        "paybackConvention": "first_nonnegative_observation_after_investment",
+        "capitalBudgetMinor": "100",
+        "projects": [
+          {
+            "id": "A",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": "m",
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-100"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "0"
+              },
+              {
+                "date": "2028-01-01",
+                "amountMinor": "150"
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": "m",
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-100"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "125"
+              },
+              {
+                "date": "2028-01-01",
+                "amountMinor": "0"
+              }
+            ]
+          }
+        ],
+        "rateGridPpm": [
+          0,
+          100000,
+          210000
+        ],
+        "inflation": {
+          "basis": "nominal",
+          "inflationPpm": 0,
+          "convertTo": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "A-B = [0,-125,150]: 125/(1+r) = 150/(1+r)^2 -> 1+r = 1.2; A leads below 20% (0%: 50 vs 25), B above (21%: 400/121 > 35900/14641)",
+      "checks": [
+        {
+          "path": "grid.0.selectedProjectIds",
+          "expected": [
+            "A"
+          ]
+        },
+        {
+          "path": "grid.1.selectedProjectIds",
+          "expected": [
+            "A"
+          ]
+        },
+        {
+          "path": "grid.2.selectedProjectIds",
+          "expected": [
+            "B"
+          ]
+        },
+        {
+          "path": "grid.0.projects.0.npvExactMinor",
+          "expected": {
+            "numerator": "50",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "grid.1.projects.0.npvExactMinor",
+          "expected": {
+            "numerator": "2900",
+            "denominator": "121"
+          }
+        },
+        {
+          "path": "grid.2.projects.1.npvExactMinor",
+          "expected": {
+            "numerator": "400",
+            "denominator": "121"
+          }
+        },
+        {
+          "path": "grid.2.projects.1.npvRank",
+          "expected": 1
+        },
+        {
+          "path": "consecutiveRateChanges.0.npvRankChanges",
+          "expected": []
+        },
+        {
+          "path": "selectedSetChanges.0.fromRatePpm",
+          "expected": 100000
+        },
+        {
+          "path": "selectedSetChanges.0.toRatePpm",
+          "expected": 210000
+        },
+        {
+          "path": "crossovers.0.status",
+          "expected": "unique"
+        },
+        {
+          "path": "crossovers.0.rootsOnFlowBasis.0.ratePerPeriod",
+          "expected": 0.2,
+          "absoluteTolerance": 1e-12
+        }
+      ],
+      "observed": {
+        "model": "GF-M41",
+        "modelVersion": "capital-budgeting-sensitivity-1.0.0",
+        "configurationSha256": "0903543ccb51a8ca944d2acc3eeee6460bc9ba402553f3da2341233903450dcd",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "slice1ModelVersion": "capital-budgeting-1.0.0",
+        "currency": "USD",
+        "minorDigits": 2,
+        "units": {
+          "money": "integer_minor_units_of_currency_exact_ratio_when_fractional",
+          "ratePpm": "parts_per_million_per_explicit_period",
+          "rate": "ratio_per_explicit_period",
+          "inflationPpm": "parts_per_million_per_explicit_period",
+          "profitabilityIndex": "dimensionless_ratio",
+          "rank": "competition_rank_1_highest_ties_share_rank",
+          "periodIndex": "index_on_declared_valuation_date_grid"
+        },
+        "basis": {
+          "suppliedFlowBasis": "nominal",
+          "rateBasis": "nominal",
+          "convertTo": null,
+          "analysisBasis": "nominal",
+          "inflationPpmPerPeriod": 0,
+          "flowConversion": "exact_factor_(1+i)^t_on_period_index",
+          "rateConversion": "exact_fisher_(1+n)=(1+r)(1+i)",
+          "slice1RerunBasis": "nominal"
+        },
+        "discountRate": {
+          "suppliedPpm": 100000,
+          "nominal": {
+            "numerator": "1",
+            "denominator": "10"
+          },
+          "real": {
+            "numerator": "1",
+            "denominator": "10"
+          },
+          "analysisBasis": {
+            "numerator": "1",
+            "denominator": "10"
+          }
+        },
+        "projectFlows": [
+          {
+            "id": "A",
+            "suppliedFlowsMinor": [
+              "-100",
+              "0",
+              "150"
+            ],
+            "nominalFlowsExactMinor": [
+              {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              {
+                "numerator": "150",
+                "denominator": "1"
+              }
+            ],
+            "realFlowsExactMinor": [
+              {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              {
+                "numerator": "150",
+                "denominator": "1"
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "suppliedFlowsMinor": [
+              "-100",
+              "125",
+              "0"
+            ],
+            "nominalFlowsExactMinor": [
+              {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              {
+                "numerator": "125",
+                "denominator": "1"
+              },
+              {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            ],
+            "realFlowsExactMinor": [
+              {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              {
+                "numerator": "125",
+                "denominator": "1"
+              },
+              {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            ]
+          }
+        ],
+        "fisherIdentity": [
+          {
+            "id": "A",
+            "nominalNpvAtNominalRateExactMinor": {
+              "numerator": "2900",
+              "denominator": "121"
+            },
+            "realNpvAtRealRateExactMinor": {
+              "numerator": "2900",
+              "denominator": "121"
+            },
+            "residualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "status": "exact_identity"
+          },
+          {
+            "id": "B",
+            "nominalNpvAtNominalRateExactMinor": {
+              "numerator": "150",
+              "denominator": "11"
+            },
+            "realNpvAtRealRateExactMinor": {
+              "numerator": "150",
+              "denominator": "11"
+            },
+            "residualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "status": "exact_identity"
+          }
+        ],
+        "fisherIdentityMaxAbsResidualExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "grid": [
+          {
+            "ratePpm": 0,
+            "rateBasis": "nominal",
+            "rateOnFlowBasis": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rateOnAnalysisBasis": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slice1RatePpm": 0,
+            "status": "computed_provisional",
+            "projects": [
+              {
+                "id": "A",
+                "npvExactMinor": {
+                  "numerator": "50",
+                  "denominator": "1"
+                },
+                "npvMinor": "50",
+                "profitabilityIndex": {
+                  "status": "finite",
+                  "numerator": "3",
+                  "denominator": "2"
+                },
+                "npvRank": 1,
+                "piRank": 1
+              },
+              {
+                "id": "B",
+                "npvExactMinor": {
+                  "numerator": "25",
+                  "denominator": "1"
+                },
+                "npvMinor": "25",
+                "profitabilityIndex": {
+                  "status": "finite",
+                  "numerator": "5",
+                  "denominator": "4"
+                },
+                "npvRank": 2,
+                "piRank": 2
+              }
+            ],
+            "selectedProjectIds": [
+              "A"
+            ],
+            "selectedNpvExactMinor": {
+              "numerator": "50",
+              "denominator": "1"
+            },
+            "committedCapitalMinor": "100",
+            "unusedCapitalMinor": "0",
+            "feasibleSubsetsEvaluated": 3,
+            "fisherIdentityMaxAbsResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "ratePpm": 100000,
+            "rateBasis": "nominal",
+            "rateOnFlowBasis": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "rateOnAnalysisBasis": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "slice1RatePpm": 100000,
+            "status": "computed_provisional",
+            "projects": [
+              {
+                "id": "A",
+                "npvExactMinor": {
+                  "numerator": "2900",
+                  "denominator": "121"
+                },
+                "npvMinor": "24",
+                "profitabilityIndex": {
+                  "status": "finite",
+                  "numerator": "150",
+                  "denominator": "121"
+                },
+                "npvRank": 1,
+                "piRank": 1
+              },
+              {
+                "id": "B",
+                "npvExactMinor": {
+                  "numerator": "150",
+                  "denominator": "11"
+                },
+                "npvMinor": "14",
+                "profitabilityIndex": {
+                  "status": "finite",
+                  "numerator": "25",
+                  "denominator": "22"
+                },
+                "npvRank": 2,
+                "piRank": 2
+              }
+            ],
+            "selectedProjectIds": [
+              "A"
+            ],
+            "selectedNpvExactMinor": {
+              "numerator": "2900",
+              "denominator": "121"
+            },
+            "committedCapitalMinor": "100",
+            "unusedCapitalMinor": "0",
+            "feasibleSubsetsEvaluated": 3,
+            "fisherIdentityMaxAbsResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "ratePpm": 210000,
+            "rateBasis": "nominal",
+            "rateOnFlowBasis": {
+              "numerator": "21",
+              "denominator": "100"
+            },
+            "rateOnAnalysisBasis": {
+              "numerator": "21",
+              "denominator": "100"
+            },
+            "slice1RatePpm": 210000,
+            "status": "computed_provisional",
+            "projects": [
+              {
+                "id": "A",
+                "npvExactMinor": {
+                  "numerator": "35900",
+                  "denominator": "14641"
+                },
+                "npvMinor": "2",
+                "profitabilityIndex": {
+                  "status": "finite",
+                  "numerator": "15000",
+                  "denominator": "14641"
+                },
+                "npvRank": 2,
+                "piRank": 2
+              },
+              {
+                "id": "B",
+                "npvExactMinor": {
+                  "numerator": "400",
+                  "denominator": "121"
+                },
+                "npvMinor": "3",
+                "profitabilityIndex": {
+                  "status": "finite",
+                  "numerator": "125",
+                  "denominator": "121"
+                },
+                "npvRank": 1,
+                "piRank": 1
+              }
+            ],
+            "selectedProjectIds": [
+              "B"
+            ],
+            "selectedNpvExactMinor": {
+              "numerator": "400",
+              "denominator": "121"
+            },
+            "committedCapitalMinor": "100",
+            "unusedCapitalMinor": "0",
+            "feasibleSubsetsEvaluated": 3,
+            "fisherIdentityMaxAbsResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "consecutiveRateChanges": [
+          {
+            "fromRatePpm": 0,
+            "toRatePpm": 100000,
+            "status": "compared",
+            "npvRankChanges": [],
+            "piRankChanges": [],
+            "selectedSetChanged": false
+          },
+          {
+            "fromRatePpm": 100000,
+            "toRatePpm": 210000,
+            "status": "compared",
+            "npvRankChanges": [
+              {
+                "id": "A",
+                "fromRank": 1,
+                "toRank": 2
+              },
+              {
+                "id": "B",
+                "fromRank": 2,
+                "toRank": 1
+              }
+            ],
+            "piRankChanges": [
+              {
+                "id": "A",
+                "fromRank": 1,
+                "toRank": 2
+              },
+              {
+                "id": "B",
+                "fromRank": 2,
+                "toRank": 1
+              }
+            ],
+            "selectedSetChanged": true
+          }
+        ],
+        "selectedSetChanges": [
+          {
+            "fromRatePpm": 100000,
+            "toRatePpm": 210000,
+            "fromSelectedProjectIds": [
+              "A"
+            ],
+            "toSelectedProjectIds": [
+              "B"
+            ]
+          }
+        ],
+        "crossovers": [
+          {
+            "projectIds": [
+              "A",
+              "B"
+            ],
+            "alignment": "equal_length",
+            "differenceFlowsMinor": [
+              "0",
+              "-125",
+              "150"
+            ],
+            "status": "unique",
+            "reason": null,
+            "rootsOnFlowBasis": [
+              {
+                "ratePerPeriod": 0.200000000000191,
+                "lowerRate": {
+                  "numerator": "2199023255551",
+                  "denominator": "10995116277761"
+                },
+                "upperRate": {
+                  "numerator": "4398046511113",
+                  "denominator": "21990232555511"
+                },
+                "npvResidualMinorAtMidpoint": {
+                  "numerator": "-2565527131476925",
+                  "denominator": "154742504910672534362390528"
+                }
+              }
+            ],
+            "rootsOnAnalysisBasis": [
+              {
+                "lowerRate": {
+                  "numerator": "2199023255551",
+                  "denominator": "10995116277761"
+                },
+                "upperRate": {
+                  "numerator": "4398046511113",
+                  "denominator": "21990232555511"
+                },
+                "ratePerPeriod": 0.200000000000191
+              }
+            ]
+          }
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "two-crossovers-two-switches",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 100000,
+        "cashFlowBasis": "nominal_after_tax",
+        "paybackConvention": "first_nonnegative_observation_after_investment",
+        "capitalBudgetMinor": "100",
+        "projects": [
+          {
+            "id": "X",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": "m",
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-100"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "230"
+              },
+              {
+                "date": "2028-01-01",
+                "amountMinor": "-100"
+              }
+            ]
+          },
+          {
+            "id": "Y",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": "m",
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "0"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "0"
+              },
+              {
+                "date": "2028-01-01",
+                "amountMinor": "32"
+              }
+            ]
+          }
+        ],
+        "rateGridPpm": [
+          50000,
+          150000,
+          250000
+        ],
+        "inflation": {
+          "basis": "nominal",
+          "inflationPpm": 0,
+          "convertTo": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "X-Y = [-100,230,-132] roots 10%,20%; 25%: X=-100+184-64=20, Y=32/1.5625=512/25; X PI=184/164=46/41; Y has no cost so PI undefined",
+      "checks": [
+        {
+          "path": "crossovers.0.status",
+          "expected": "multiple"
+        },
+        {
+          "path": "crossovers.0.rootsOnFlowBasis.0.ratePerPeriod",
+          "expected": 0.1,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "crossovers.0.rootsOnFlowBasis.1.ratePerPeriod",
+          "expected": 0.2,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "grid.0.selectedProjectIds",
+          "expected": [
+            "Y"
+          ]
+        },
+        {
+          "path": "grid.1.selectedProjectIds",
+          "expected": [
+            "X"
+          ]
+        },
+        {
+          "path": "grid.2.selectedProjectIds",
+          "expected": [
+            "Y"
+          ]
+        },
+        {
+          "path": "grid.2.projects.0.npvExactMinor",
+          "expected": {
+            "numerator": "20",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "grid.2.projects.1.npvExactMinor",
+          "expected": {
+            "numerator": "512",
+            "denominator": "25"
+          }
+        },
+        {
+          "path": "grid.2.projects.1.piRank",
+          "expected": null
+        },
+        {
+          "path": "grid.2.projects.0.profitabilityIndex.numerator",
+          "expected": "46"
+        },
+        {
+          "path": "selectedSetChanges.1.fromRatePpm",
+          "expected": 150000
+        }
+      ],
+      "observed": {
+        "model": "GF-M41",
+        "modelVersion": "capital-budgeting-sensitivity-1.0.0",
+        "configurationSha256": "ae060d90213f82fdf11c335f889c1924e55823e09d90b20f2ae5bb2d58921f37",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "slice1ModelVersion": "capital-budgeting-1.0.0",
+        "currency": "USD",
+        "minorDigits": 2,
+        "units": {
+          "money": "integer_minor_units_of_currency_exact_ratio_when_fractional",
+          "ratePpm": "parts_per_million_per_explicit_period",
+          "rate": "ratio_per_explicit_period",
+          "inflationPpm": "parts_per_million_per_explicit_period",
+          "profitabilityIndex": "dimensionless_ratio",
+          "rank": "competition_rank_1_highest_ties_share_rank",
+          "periodIndex": "index_on_declared_valuation_date_grid"
+        },
+        "basis": {
+          "suppliedFlowBasis": "nominal",
+          "rateBasis": "nominal",
+          "convertTo": null,
+          "analysisBasis": "nominal",
+          "inflationPpmPerPeriod": 0,
+          "flowConversion": "exact_factor_(1+i)^t_on_period_index",
+          "rateConversion": "exact_fisher_(1+n)=(1+r)(1+i)",
+          "slice1RerunBasis": "nominal"
+        },
+        "discountRate": {
+          "suppliedPpm": 100000,
+          "nominal": {
+            "numerator": "1",
+            "denominator": "10"
+          },
+          "real": {
+            "numerator": "1",
+            "denominator": "10"
+          },
+          "analysisBasis": {
+            "numerator": "1",
+            "denominator": "10"
+          }
+        },
+        "projectFlows": [
+          {
+            "id": "X",
+            "suppliedFlowsMinor": [
+              "-100",
+              "230",
+              "-100"
+            ],
+            "nominalFlowsExactMinor": [
+              {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              {
+                "numerator": "230",
+                "denominator": "1"
+              },
+              {
+                "numerator": "-100",
+                "denominator": "1"
+              }
+            ],
+            "realFlowsExactMinor": [
+              {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              {
+                "numerator": "230",
+                "denominator": "1"
+              },
+              {
+                "numerator": "-100",
+                "denominator": "1"
+              }
+            ]
+          },
+          {
+            "id": "Y",
+            "suppliedFlowsMinor": [
+              "0",
+              "0",
+              "32"
+            ],
+            "nominalFlowsExactMinor": [
+              {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              {
+                "numerator": "32",
+                "denominator": "1"
+              }
+            ],
+            "realFlowsExactMinor": [
+              {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              {
+                "numerator": "32",
+                "denominator": "1"
+              }
+            ]
+          }
+        ],
+        "fisherIdentity": [
+          {
+            "id": "X",
+            "nominalNpvAtNominalRateExactMinor": {
+              "numerator": "3200",
+              "denominator": "121"
+            },
+            "realNpvAtRealRateExactMinor": {
+              "numerator": "3200",
+              "denominator": "121"
+            },
+            "residualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "status": "exact_identity"
+          },
+          {
+            "id": "Y",
+            "nominalNpvAtNominalRateExactMinor": {
+              "numerator": "3200",
+              "denominator": "121"
+            },
+            "realNpvAtRealRateExactMinor": {
+              "numerator": "3200",
+              "denominator": "121"
+            },
+            "residualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "status": "exact_identity"
+          }
+        ],
+        "fisherIdentityMaxAbsResidualExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "grid": [
+          {
+            "ratePpm": 50000,
+            "rateBasis": "nominal",
+            "rateOnFlowBasis": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "rateOnAnalysisBasis": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "slice1RatePpm": 50000,
+            "status": "computed_provisional",
+            "projects": [
+              {
+                "id": "X",
+                "npvExactMinor": {
+                  "numerator": "12500",
+                  "denominator": "441"
+                },
+                "npvMinor": "28",
+                "profitabilityIndex": {
+                  "status": "finite",
+                  "numerator": "966",
+                  "denominator": "841"
+                },
+                "npvRank": 2,
+                "piRank": 1
+              },
+              {
+                "id": "Y",
+                "npvExactMinor": {
+                  "numerator": "12800",
+                  "denominator": "441"
+                },
+                "npvMinor": "29",
+                "profitabilityIndex": {
+                  "status": "undefined",
+                  "reason": "no_discounted_cost"
+                },
+                "npvRank": 1,
+                "piRank": null
+              }
+            ],
+            "selectedProjectIds": [
+              "Y"
+            ],
+            "selectedNpvExactMinor": {
+              "numerator": "12800",
+              "denominator": "441"
+            },
+            "committedCapitalMinor": "100",
+            "unusedCapitalMinor": "0",
+            "feasibleSubsetsEvaluated": 3,
+            "fisherIdentityMaxAbsResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "ratePpm": 150000,
+            "rateBasis": "nominal",
+            "rateOnFlowBasis": {
+              "numerator": "3",
+              "denominator": "20"
+            },
+            "rateOnAnalysisBasis": {
+              "numerator": "3",
+              "denominator": "20"
+            },
+            "slice1RatePpm": 150000,
+            "status": "computed_provisional",
+            "projects": [
+              {
+                "id": "X",
+                "npvExactMinor": {
+                  "numerator": "12900",
+                  "denominator": "529"
+                },
+                "npvMinor": "24",
+                "profitabilityIndex": {
+                  "status": "finite",
+                  "numerator": "1058",
+                  "denominator": "929"
+                },
+                "npvRank": 1,
+                "piRank": 1
+              },
+              {
+                "id": "Y",
+                "npvExactMinor": {
+                  "numerator": "12800",
+                  "denominator": "529"
+                },
+                "npvMinor": "24",
+                "profitabilityIndex": {
+                  "status": "undefined",
+                  "reason": "no_discounted_cost"
+                },
+                "npvRank": 2,
+                "piRank": null
+              }
+            ],
+            "selectedProjectIds": [
+              "X"
+            ],
+            "selectedNpvExactMinor": {
+              "numerator": "12900",
+              "denominator": "529"
+            },
+            "committedCapitalMinor": "100",
+            "unusedCapitalMinor": "0",
+            "feasibleSubsetsEvaluated": 3,
+            "fisherIdentityMaxAbsResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "ratePpm": 250000,
+            "rateBasis": "nominal",
+            "rateOnFlowBasis": {
+              "numerator": "1",
+              "denominator": "4"
+            },
+            "rateOnAnalysisBasis": {
+              "numerator": "1",
+              "denominator": "4"
+            },
+            "slice1RatePpm": 250000,
+            "status": "computed_provisional",
+            "projects": [
+              {
+                "id": "X",
+                "npvExactMinor": {
+                  "numerator": "20",
+                  "denominator": "1"
+                },
+                "npvMinor": "20",
+                "profitabilityIndex": {
+                  "status": "finite",
+                  "numerator": "46",
+                  "denominator": "41"
+                },
+                "npvRank": 2,
+                "piRank": 1
+              },
+              {
+                "id": "Y",
+                "npvExactMinor": {
+                  "numerator": "512",
+                  "denominator": "25"
+                },
+                "npvMinor": "20",
+                "profitabilityIndex": {
+                  "status": "undefined",
+                  "reason": "no_discounted_cost"
+                },
+                "npvRank": 1,
+                "piRank": null
+              }
+            ],
+            "selectedProjectIds": [
+              "Y"
+            ],
+            "selectedNpvExactMinor": {
+              "numerator": "512",
+              "denominator": "25"
+            },
+            "committedCapitalMinor": "100",
+            "unusedCapitalMinor": "0",
+            "feasibleSubsetsEvaluated": 3,
+            "fisherIdentityMaxAbsResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "consecutiveRateChanges": [
+          {
+            "fromRatePpm": 50000,
+            "toRatePpm": 150000,
+            "status": "compared",
+            "npvRankChanges": [
+              {
+                "id": "X",
+                "fromRank": 2,
+                "toRank": 1
+              },
+              {
+                "id": "Y",
+                "fromRank": 1,
+                "toRank": 2
+              }
+            ],
+            "piRankChanges": [],
+            "selectedSetChanged": true
+          },
+          {
+            "fromRatePpm": 150000,
+            "toRatePpm": 250000,
+            "status": "compared",
+            "npvRankChanges": [
+              {
+                "id": "X",
+                "fromRank": 1,
+                "toRank": 2
+              },
+              {
+                "id": "Y",
+                "fromRank": 2,
+                "toRank": 1
+              }
+            ],
+            "piRankChanges": [],
+            "selectedSetChanged": true
+          }
+        ],
+        "selectedSetChanges": [
+          {
+            "fromRatePpm": 50000,
+            "toRatePpm": 150000,
+            "fromSelectedProjectIds": [
+              "Y"
+            ],
+            "toSelectedProjectIds": [
+              "X"
+            ]
+          },
+          {
+            "fromRatePpm": 150000,
+            "toRatePpm": 250000,
+            "fromSelectedProjectIds": [
+              "X"
+            ],
+            "toSelectedProjectIds": [
+              "Y"
+            ]
+          }
+        ],
+        "crossovers": [
+          {
+            "projectIds": [
+              "X",
+              "Y"
+            ],
+            "alignment": "equal_length",
+            "differenceFlowsMinor": [
+              "-100",
+              "230",
+              "-132"
+            ],
+            "status": "multiple",
+            "reason": null,
+            "rootsOnFlowBasis": [
+              {
+                "ratePerPeriod": 0.10000000000016049,
+                "lowerRate": {
+                  "numerator": "6597069766643",
+                  "denominator": "65970697666573"
+                },
+                "upperRate": {
+                  "numerator": "8796093022251",
+                  "denominator": "87960930222037"
+                },
+                "npvResidualMinorAtMidpoint": {
+                  "numerator": "307863255776741",
+                  "denominator": "232113757366008801543585792"
+                }
+              },
+              {
+                "ratePerPeriod": 0.1999999999999132,
+                "lowerRate": {
+                  "numerator": "12094627905509",
+                  "denominator": "60473139527707"
+                },
+                "upperRate": {
+                  "numerator": "16126170540739",
+                  "denominator": "80630852703549"
+                },
+                "npvResidualMinorAtMidpoint": {
+                  "numerator": "1539316278885175",
+                  "denominator": "2553251331026096816979443712"
+                }
+              }
+            ],
+            "rootsOnAnalysisBasis": [
+              {
+                "lowerRate": {
+                  "numerator": "6597069766643",
+                  "denominator": "65970697666573"
+                },
+                "upperRate": {
+                  "numerator": "8796093022251",
+                  "denominator": "87960930222037"
+                },
+                "ratePerPeriod": 0.10000000000016049
+              },
+              {
+                "lowerRate": {
+                  "numerator": "12094627905509",
+                  "denominator": "60473139527707"
+                },
+                "upperRate": {
+                  "numerator": "16126170540739",
+                  "denominator": "80630852703549"
+                },
+                "ratePerPeriod": 0.1999999999999132
+              }
+            ]
+          }
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "unequal-length-zero-extension",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 100000,
+        "cashFlowBasis": "nominal_after_tax",
+        "paybackConvention": "first_nonnegative_observation_after_investment",
+        "capitalBudgetMinor": "200",
+        "projects": [
+          {
+            "id": "S",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": null,
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-100"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "121"
+              }
+            ]
+          },
+          {
+            "id": "L",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": null,
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-100"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "0"
+              },
+              {
+                "date": "2028-01-01",
+                "amountMinor": "144"
+              }
+            ]
+          }
+        ],
+        "rateGridPpm": [
+          0
+        ],
+        "inflation": {
+          "basis": "nominal",
+          "inflationPpm": 0,
+          "convertTo": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "121/(1+r) = 144/(1+r)^2 -> 1+r = 144/121, r = 23/121; at 0%: S=21, L=44, budget 200 takes both",
+      "checks": [
+        {
+          "path": "crossovers.0.alignment",
+          "expected": "declared_grid_trailing_absent_observations_contribute_zero"
+        },
+        {
+          "path": "crossovers.0.differenceFlowsMinor",
+          "expected": [
+            "0",
+            "121",
+            "-144"
+          ]
+        },
+        {
+          "path": "crossovers.0.rootsOnFlowBasis.0.ratePerPeriod",
+          "expected": 0.19008264462809918,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "grid.0.projects.0.npvExactMinor",
+          "expected": {
+            "numerator": "21",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "grid.0.projects.1.npvExactMinor",
+          "expected": {
+            "numerator": "44",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "grid.0.selectedProjectIds",
+          "expected": [
+            "L",
+            "S"
+          ]
+        }
+      ],
+      "observed": {
+        "model": "GF-M41",
+        "modelVersion": "capital-budgeting-sensitivity-1.0.0",
+        "configurationSha256": "05f5b994349f5419b3df046c67be29a90ce2cd2ef46a43df259a098ed33098c4",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "slice1ModelVersion": "capital-budgeting-1.0.0",
+        "currency": "USD",
+        "minorDigits": 2,
+        "units": {
+          "money": "integer_minor_units_of_currency_exact_ratio_when_fractional",
+          "ratePpm": "parts_per_million_per_explicit_period",
+          "rate": "ratio_per_explicit_period",
+          "inflationPpm": "parts_per_million_per_explicit_period",
+          "profitabilityIndex": "dimensionless_ratio",
+          "rank": "competition_rank_1_highest_ties_share_rank",
+          "periodIndex": "index_on_declared_valuation_date_grid"
+        },
+        "basis": {
+          "suppliedFlowBasis": "nominal",
+          "rateBasis": "nominal",
+          "convertTo": null,
+          "analysisBasis": "nominal",
+          "inflationPpmPerPeriod": 0,
+          "flowConversion": "exact_factor_(1+i)^t_on_period_index",
+          "rateConversion": "exact_fisher_(1+n)=(1+r)(1+i)",
+          "slice1RerunBasis": "nominal"
+        },
+        "discountRate": {
+          "suppliedPpm": 100000,
+          "nominal": {
+            "numerator": "1",
+            "denominator": "10"
+          },
+          "real": {
+            "numerator": "1",
+            "denominator": "10"
+          },
+          "analysisBasis": {
+            "numerator": "1",
+            "denominator": "10"
+          }
+        },
+        "projectFlows": [
+          {
+            "id": "S",
+            "suppliedFlowsMinor": [
+              "-100",
+              "121"
+            ],
+            "nominalFlowsExactMinor": [
+              {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              {
+                "numerator": "121",
+                "denominator": "1"
+              }
+            ],
+            "realFlowsExactMinor": [
+              {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              {
+                "numerator": "121",
+                "denominator": "1"
+              }
+            ]
+          },
+          {
+            "id": "L",
+            "suppliedFlowsMinor": [
+              "-100",
+              "0",
+              "144"
+            ],
+            "nominalFlowsExactMinor": [
+              {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              {
+                "numerator": "144",
+                "denominator": "1"
+              }
+            ],
+            "realFlowsExactMinor": [
+              {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              {
+                "numerator": "144",
+                "denominator": "1"
+              }
+            ]
+          }
+        ],
+        "fisherIdentity": [
+          {
+            "id": "S",
+            "nominalNpvAtNominalRateExactMinor": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "realNpvAtRealRateExactMinor": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "residualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "status": "exact_identity"
+          },
+          {
+            "id": "L",
+            "nominalNpvAtNominalRateExactMinor": {
+              "numerator": "2300",
+              "denominator": "121"
+            },
+            "realNpvAtRealRateExactMinor": {
+              "numerator": "2300",
+              "denominator": "121"
+            },
+            "residualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "status": "exact_identity"
+          }
+        ],
+        "fisherIdentityMaxAbsResidualExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "grid": [
+          {
+            "ratePpm": 0,
+            "rateBasis": "nominal",
+            "rateOnFlowBasis": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "rateOnAnalysisBasis": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slice1RatePpm": 0,
+            "status": "computed_provisional",
+            "projects": [
+              {
+                "id": "S",
+                "npvExactMinor": {
+                  "numerator": "21",
+                  "denominator": "1"
+                },
+                "npvMinor": "21",
+                "profitabilityIndex": {
+                  "status": "finite",
+                  "numerator": "121",
+                  "denominator": "100"
+                },
+                "npvRank": 2,
+                "piRank": 2
+              },
+              {
+                "id": "L",
+                "npvExactMinor": {
+                  "numerator": "44",
+                  "denominator": "1"
+                },
+                "npvMinor": "44",
+                "profitabilityIndex": {
+                  "status": "finite",
+                  "numerator": "36",
+                  "denominator": "25"
+                },
+                "npvRank": 1,
+                "piRank": 1
+              }
+            ],
+            "selectedProjectIds": [
+              "L",
+              "S"
+            ],
+            "selectedNpvExactMinor": {
+              "numerator": "65",
+              "denominator": "1"
+            },
+            "committedCapitalMinor": "200",
+            "unusedCapitalMinor": "0",
+            "feasibleSubsetsEvaluated": 4,
+            "fisherIdentityMaxAbsResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "consecutiveRateChanges": [],
+        "selectedSetChanges": [],
+        "crossovers": [
+          {
+            "projectIds": [
+              "S",
+              "L"
+            ],
+            "alignment": "declared_grid_trailing_absent_observations_contribute_zero",
+            "differenceFlowsMinor": [
+              "0",
+              "121",
+              "-144"
+            ],
+            "status": "unique",
+            "reason": null,
+            "rootsOnFlowBasis": [
+              {
+                "ratePerPeriod": 0.1900826446278118,
+                "lowerRate": {
+                  "numerator": "101155069755131",
+                  "denominator": "532163627843845"
+                },
+                "upperRate": {
+                  "numerator": "2809863048761",
+                  "denominator": "14782322995655"
+                },
+                "npvResidualMinorAtMidpoint": {
+                  "numerator": "-273532104711668225",
+                  "denominator": "11141460353568422474092118016"
+                }
+              }
+            ],
+            "rootsOnAnalysisBasis": [
+              {
+                "lowerRate": {
+                  "numerator": "101155069755131",
+                  "denominator": "532163627843845"
+                },
+                "upperRate": {
+                  "numerator": "2809863048761",
+                  "denominator": "14782322995655"
+                },
+                "ratePerPeriod": 0.1900826446278118
+              }
+            ]
+          }
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "nominal-flows-converted-to-real",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 210000,
+        "cashFlowBasis": "nominal_after_tax",
+        "paybackConvention": "first_nonnegative_observation_after_investment",
+        "capitalBudgetMinor": "100",
+        "projects": [
+          {
+            "id": "N",
+            "capitalCommitmentMinor": "0",
+            "requires": [],
+            "exclusionGroup": null,
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-1000"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "1100"
+              },
+              {
+                "date": "2028-01-01",
+                "amountMinor": "1210"
+              }
+            ]
+          }
+        ],
+        "rateGridPpm": [
+          150000,
+          210000
+        ],
+        "inflation": {
+          "basis": "nominal",
+          "inflationPpm": 100000,
+          "convertTo": "real"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "1100/1.1=1000, 1210/1.21=1000; 1.21/1.1=1.1 so real 10%; -1000+1000/1.1+1000/1.21=89000/121; 1.15/1.1-1=1/22",
+      "checks": [
+        {
+          "path": "discountRate.real",
+          "expected": {
+            "numerator": "1",
+            "denominator": "10"
+          }
+        },
+        {
+          "path": "projectFlows.0.realFlowsExactMinor.1",
+          "expected": {
+            "numerator": "1000",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "projectFlows.0.realFlowsExactMinor.2",
+          "expected": {
+            "numerator": "1000",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "fisherIdentity.0.realNpvAtRealRateExactMinor",
+          "expected": {
+            "numerator": "89000",
+            "denominator": "121"
+          }
+        },
+        {
+          "path": "fisherIdentity.0.residualExactMinor",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "grid.0.rateOnAnalysisBasis",
+          "expected": {
+            "numerator": "1",
+            "denominator": "22"
+          }
+        },
+        {
+          "path": "grid.1.fisherIdentityMaxAbsResidualExactMinor",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M41",
+        "modelVersion": "capital-budgeting-sensitivity-1.0.0",
+        "configurationSha256": "fff66b9679044d63c7a908c1c6e0fa44edab3e10af0aa32bd5968bf2a256b1bb",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "slice1ModelVersion": "capital-budgeting-1.0.0",
+        "currency": "USD",
+        "minorDigits": 2,
+        "units": {
+          "money": "integer_minor_units_of_currency_exact_ratio_when_fractional",
+          "ratePpm": "parts_per_million_per_explicit_period",
+          "rate": "ratio_per_explicit_period",
+          "inflationPpm": "parts_per_million_per_explicit_period",
+          "profitabilityIndex": "dimensionless_ratio",
+          "rank": "competition_rank_1_highest_ties_share_rank",
+          "periodIndex": "index_on_declared_valuation_date_grid"
+        },
+        "basis": {
+          "suppliedFlowBasis": "nominal",
+          "rateBasis": "nominal",
+          "convertTo": "real",
+          "analysisBasis": "real",
+          "inflationPpmPerPeriod": 100000,
+          "flowConversion": "exact_factor_(1+i)^t_on_period_index",
+          "rateConversion": "exact_fisher_(1+n)=(1+r)(1+i)",
+          "slice1RerunBasis": "nominal"
+        },
+        "discountRate": {
+          "suppliedPpm": 210000,
+          "nominal": {
+            "numerator": "21",
+            "denominator": "100"
+          },
+          "real": {
+            "numerator": "1",
+            "denominator": "10"
+          },
+          "analysisBasis": {
+            "numerator": "1",
+            "denominator": "10"
+          }
+        },
+        "projectFlows": [
+          {
+            "id": "N",
+            "suppliedFlowsMinor": [
+              "-1000",
+              "1100",
+              "1210"
+            ],
+            "nominalFlowsExactMinor": [
+              {
+                "numerator": "-1000",
+                "denominator": "1"
+              },
+              {
+                "numerator": "1100",
+                "denominator": "1"
+              },
+              {
+                "numerator": "1210",
+                "denominator": "1"
+              }
+            ],
+            "realFlowsExactMinor": [
+              {
+                "numerator": "-1000",
+                "denominator": "1"
+              },
+              {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              {
+                "numerator": "1000",
+                "denominator": "1"
+              }
+            ]
+          }
+        ],
+        "fisherIdentity": [
+          {
+            "id": "N",
+            "nominalNpvAtNominalRateExactMinor": {
+              "numerator": "89000",
+              "denominator": "121"
+            },
+            "realNpvAtRealRateExactMinor": {
+              "numerator": "89000",
+              "denominator": "121"
+            },
+            "residualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "status": "exact_identity"
+          }
+        ],
+        "fisherIdentityMaxAbsResidualExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "grid": [
+          {
+            "ratePpm": 150000,
+            "rateBasis": "nominal",
+            "rateOnFlowBasis": {
+              "numerator": "3",
+              "denominator": "20"
+            },
+            "rateOnAnalysisBasis": {
+              "numerator": "1",
+              "denominator": "22"
+            },
+            "slice1RatePpm": 150000,
+            "status": "computed_provisional",
+            "projects": [
+              {
+                "id": "N",
+                "npvExactMinor": {
+                  "numerator": "461000",
+                  "denominator": "529"
+                },
+                "npvMinor": "871",
+                "profitabilityIndex": {
+                  "status": "finite",
+                  "numerator": "990",
+                  "denominator": "529"
+                },
+                "npvRank": 1,
+                "piRank": 1
+              }
+            ],
+            "selectedProjectIds": [
+              "N"
+            ],
+            "selectedNpvExactMinor": {
+              "numerator": "461000",
+              "denominator": "529"
+            },
+            "committedCapitalMinor": "0",
+            "unusedCapitalMinor": "100",
+            "feasibleSubsetsEvaluated": 2,
+            "fisherIdentityMaxAbsResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "ratePpm": 210000,
+            "rateBasis": "nominal",
+            "rateOnFlowBasis": {
+              "numerator": "21",
+              "denominator": "100"
+            },
+            "rateOnAnalysisBasis": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "slice1RatePpm": 210000,
+            "status": "computed_provisional",
+            "projects": [
+              {
+                "id": "N",
+                "npvExactMinor": {
+                  "numerator": "89000",
+                  "denominator": "121"
+                },
+                "npvMinor": "736",
+                "profitabilityIndex": {
+                  "status": "finite",
+                  "numerator": "210",
+                  "denominator": "121"
+                },
+                "npvRank": 1,
+                "piRank": 1
+              }
+            ],
+            "selectedProjectIds": [
+              "N"
+            ],
+            "selectedNpvExactMinor": {
+              "numerator": "89000",
+              "denominator": "121"
+            },
+            "committedCapitalMinor": "0",
+            "unusedCapitalMinor": "100",
+            "feasibleSubsetsEvaluated": 2,
+            "fisherIdentityMaxAbsResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "consecutiveRateChanges": [
+          {
+            "fromRatePpm": 150000,
+            "toRatePpm": 210000,
+            "status": "compared",
+            "npvRankChanges": [],
+            "piRankChanges": [],
+            "selectedSetChanged": false
+          }
+        ],
+        "selectedSetChanges": [],
+        "crossovers": []
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "real-flows-nominal-grid-non-integer-row",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 210000,
+        "cashFlowBasis": "nominal_after_tax",
+        "paybackConvention": "first_nonnegative_observation_after_investment",
+        "capitalBudgetMinor": "100",
+        "projects": [
+          {
+            "id": "N",
+            "capitalCommitmentMinor": "0",
+            "requires": [],
+            "exclusionGroup": null,
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-1000"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "1000"
+              },
+              {
+                "date": "2028-01-01",
+                "amountMinor": "1000"
+              }
+            ]
+          }
+        ],
+        "rateGridPpm": [
+          150000,
+          210000
+        ],
+        "inflation": {
+          "basis": "real",
+          "inflationPpm": 100000,
+          "convertTo": "real"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "nominal 15% -> real 1.15/1.1-1 = 1/22 = 45454.54.. ppm, not rerunnable; nominal 21% -> real 100000 ppm exactly",
+      "checks": [
+        {
+          "path": "grid.0.status",
+          "expected": "unavailable_converted_rate_not_integer_ppm"
+        },
+        {
+          "path": "grid.0.rateOnFlowBasis",
+          "expected": {
+            "numerator": "1",
+            "denominator": "22"
+          }
+        },
+        {
+          "path": "grid.0.slice1RatePpm",
+          "expected": null
+        },
+        {
+          "path": "grid.1.slice1RatePpm",
+          "expected": 100000
+        },
+        {
+          "path": "grid.1.projects.0.npvExactMinor",
+          "expected": {
+            "numerator": "89000",
+            "denominator": "121"
+          }
+        },
+        {
+          "path": "consecutiveRateChanges.0.status",
+          "expected": "unavailable_row"
+        },
+        {
+          "path": "fisherIdentity.0.nominalNpvAtNominalRateExactMinor",
+          "expected": {
+            "numerator": "89000",
+            "denominator": "121"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M41",
+        "modelVersion": "capital-budgeting-sensitivity-1.0.0",
+        "configurationSha256": "6b6899b61254a519a7297b7e1e4f1f6e0bd714e8400f123c63d0d16f3f470a3d",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "slice1ModelVersion": "capital-budgeting-1.0.0",
+        "currency": "USD",
+        "minorDigits": 2,
+        "units": {
+          "money": "integer_minor_units_of_currency_exact_ratio_when_fractional",
+          "ratePpm": "parts_per_million_per_explicit_period",
+          "rate": "ratio_per_explicit_period",
+          "inflationPpm": "parts_per_million_per_explicit_period",
+          "profitabilityIndex": "dimensionless_ratio",
+          "rank": "competition_rank_1_highest_ties_share_rank",
+          "periodIndex": "index_on_declared_valuation_date_grid"
+        },
+        "basis": {
+          "suppliedFlowBasis": "real",
+          "rateBasis": "nominal",
+          "convertTo": "real",
+          "analysisBasis": "real",
+          "inflationPpmPerPeriod": 100000,
+          "flowConversion": "exact_factor_(1+i)^t_on_period_index",
+          "rateConversion": "exact_fisher_(1+n)=(1+r)(1+i)",
+          "slice1RerunBasis": "real"
+        },
+        "discountRate": {
+          "suppliedPpm": 210000,
+          "nominal": {
+            "numerator": "21",
+            "denominator": "100"
+          },
+          "real": {
+            "numerator": "1",
+            "denominator": "10"
+          },
+          "analysisBasis": {
+            "numerator": "1",
+            "denominator": "10"
+          }
+        },
+        "projectFlows": [
+          {
+            "id": "N",
+            "suppliedFlowsMinor": [
+              "-1000",
+              "1000",
+              "1000"
+            ],
+            "nominalFlowsExactMinor": [
+              {
+                "numerator": "-1000",
+                "denominator": "1"
+              },
+              {
+                "numerator": "1100",
+                "denominator": "1"
+              },
+              {
+                "numerator": "1210",
+                "denominator": "1"
+              }
+            ],
+            "realFlowsExactMinor": [
+              {
+                "numerator": "-1000",
+                "denominator": "1"
+              },
+              {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              {
+                "numerator": "1000",
+                "denominator": "1"
+              }
+            ]
+          }
+        ],
+        "fisherIdentity": [
+          {
+            "id": "N",
+            "nominalNpvAtNominalRateExactMinor": {
+              "numerator": "89000",
+              "denominator": "121"
+            },
+            "realNpvAtRealRateExactMinor": {
+              "numerator": "89000",
+              "denominator": "121"
+            },
+            "residualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "status": "exact_identity"
+          }
+        ],
+        "fisherIdentityMaxAbsResidualExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "grid": [
+          {
+            "ratePpm": 150000,
+            "rateBasis": "nominal",
+            "rateOnFlowBasis": {
+              "numerator": "1",
+              "denominator": "22"
+            },
+            "rateOnAnalysisBasis": {
+              "numerator": "1",
+              "denominator": "22"
+            },
+            "slice1RatePpm": null,
+            "status": "unavailable_converted_rate_not_integer_ppm"
+          },
+          {
+            "ratePpm": 210000,
+            "rateBasis": "nominal",
+            "rateOnFlowBasis": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "rateOnAnalysisBasis": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "slice1RatePpm": 100000,
+            "status": "computed_provisional",
+            "projects": [
+              {
+                "id": "N",
+                "npvExactMinor": {
+                  "numerator": "89000",
+                  "denominator": "121"
+                },
+                "npvMinor": "736",
+                "profitabilityIndex": {
+                  "status": "finite",
+                  "numerator": "210",
+                  "denominator": "121"
+                },
+                "npvRank": 1,
+                "piRank": 1
+              }
+            ],
+            "selectedProjectIds": [
+              "N"
+            ],
+            "selectedNpvExactMinor": {
+              "numerator": "89000",
+              "denominator": "121"
+            },
+            "committedCapitalMinor": "0",
+            "unusedCapitalMinor": "100",
+            "feasibleSubsetsEvaluated": 2,
+            "fisherIdentityMaxAbsResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "consecutiveRateChanges": [
+          {
+            "fromRatePpm": 150000,
+            "toRatePpm": 210000,
+            "status": "unavailable_row",
+            "npvRankChanges": null,
+            "piRankChanges": null,
+            "selectedSetChanged": null
+          }
+        ],
+        "selectedSetChanges": [],
+        "crossovers": []
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "basis-mismatch-refused",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 210000,
+        "cashFlowBasis": "nominal_after_tax",
+        "paybackConvention": "first_nonnegative_observation_after_investment",
+        "capitalBudgetMinor": "100",
+        "projects": [
+          {
+            "id": "N",
+            "capitalCommitmentMinor": "0",
+            "requires": [],
+            "exclusionGroup": null,
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-1000"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "1000"
+              },
+              {
+                "date": "2028-01-01",
+                "amountMinor": "1000"
+              }
+            ]
+          }
+        ],
+        "rateGridPpm": [
+          210000
+        ],
+        "inflation": {
+          "basis": "real",
+          "inflationPpm": 100000,
+          "convertTo": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "real flows with a nominal (nominal_after_tax) rate and no convertTo is refused",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "BASIS_MISMATCH"
+        },
+        {
+          "path": "field",
+          "expected": "inflation.convertTo"
+        }
+      ],
+      "observed": {
+        "errorCode": "BASIS_MISMATCH",
+        "field": "inflation.convertTo"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "unsorted-grid",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 100000,
+        "cashFlowBasis": "nominal_after_tax",
+        "paybackConvention": "first_nonnegative_observation_after_investment",
+        "capitalBudgetMinor": "100",
+        "projects": [
+          {
+            "id": "A",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": "m",
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-100"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "0"
+              },
+              {
+                "date": "2028-01-01",
+                "amountMinor": "150"
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": "m",
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-100"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "125"
+              },
+              {
+                "date": "2028-01-01",
+                "amountMinor": "0"
+              }
+            ]
+          }
+        ],
+        "rateGridPpm": [
+          100000,
+          0
+        ],
+        "inflation": {
+          "basis": "nominal",
+          "inflationPpm": 0,
+          "convertTo": null
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "grid must be strictly increasing so consecutive comparisons are defined",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "RATE_GRID_ORDER"
+        },
+        {
+          "path": "field",
+          "expected": "rateGridPpm"
+        }
+      ],
+      "observed": {
+        "errorCode": "RATE_GRID_ORDER",
+        "field": "rateGridPpm"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof-required-blocked",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "periodDays": 365,
+        "discountRatePpmPerPeriod": 100000,
+        "cashFlowBasis": "nominal_after_tax",
+        "paybackConvention": "first_nonnegative_observation_after_investment",
+        "capitalBudgetMinor": "100",
+        "projects": [
+          {
+            "id": "A",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": "m",
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-100"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "0"
+              },
+              {
+                "date": "2028-01-01",
+                "amountMinor": "150"
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "capitalCommitmentMinor": "100",
+            "requires": [],
+            "exclusionGroup": "m",
+            "cashFlows": [
+              {
+                "date": "2026-01-01",
+                "amountMinor": "-100"
+              },
+              {
+                "date": "2027-01-01",
+                "amountMinor": "125"
+              },
+              {
+                "date": "2028-01-01",
+                "amountMinor": "0"
+              }
+            ]
+          }
+        ],
+        "rateGridPpm": [
+          0
+        ],
+        "inflation": {
+          "basis": "nominal",
+          "inflationPpm": 0,
+          "convertTo": null
+        },
+        "requestedAssurance": "proof_required"
+      },
+      "reference": "complete-workload proof is unsupported",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        },
+        {
+          "path": "experimentStatus",
+          "expected": "not_run"
+        }
+      ],
+      "observed": {
+        "model": "GF-M41",
+        "modelVersion": "capital-budgeting-sensitivity-1.0.0",
+        "configurationSha256": "177b87709645749729265f7cece3a24cf860e833af5d7ed2da75f7cb4197d54c",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}
