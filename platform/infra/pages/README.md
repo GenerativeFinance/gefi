@@ -12,7 +12,7 @@ Connect the existing Cloudflare Pages project `gefi` to `GenerativeFinance/gefi`
 | Build command | `pnpm --filter @gefi/web build:pages` |
 | Build output relative to root | `apps/web/.pages` |
 | Toolchain | Node `24.22.3`, pnpm `10.33.3` |
-| Runtime | `platform/wrangler.jsonc` sets `nodejs_compat` and the compatibility date |
+| Runtime | `platform/wrangler.jsonc` sets `nodejs_compat`, `fetch_redirect_error` and the compatibility date |
 
 Install dependencies from `platform/pnpm-lock.yaml` with the pinned pnpm. Pages' native Git integration posts the deployment status and preview link on same-repository PRs. Check the generated URL in the status. The project name and its assigned `pages.dev` hostname can differ. After the migration lands, update pre-existing PR branches to include it before rebuilding their branch heads.
 
