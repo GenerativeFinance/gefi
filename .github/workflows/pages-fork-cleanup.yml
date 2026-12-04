@@ -1,0 +1,33 @@
+name: Remove closed fork preview branch
+
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  cleanup:
+    if: github.event.pull_request.head.repo.id != github.event.repository.id
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: read
+    concurrency:
+      group: gefi-pages-fork-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    steps:
+      # The base workflow uses only GitHub's numeric PR identity and never checks out PR code.
+      - name: Delete the reserved orphan branch after a fork PR closes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)" == closed ]] || exit 0
+          refs="repos/$GITHUB_REPOSITORY/git"
+          branch="pages-fork-pr-$PR"
+          count="$(gh api "$refs/matching-refs/heads/$branch" --jq "[.[] | select(.ref == \"refs/heads/$branch\")] | length")"
+          if [[ "$count" == 1 ]]; then
+            gh api --silent --method DELETE "$refs/refs/heads/$branch"
+          fi

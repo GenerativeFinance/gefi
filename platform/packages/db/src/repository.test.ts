@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { postgresRepository } from "./repository";
+import { assertPostgresMigrations } from "./migration-state";
 
 const url = process.env.TEST_DATABASE_URL;
 const migrationsFolder = fileURLToPath(new URL("../drizzle", import.meta.url));
@@ -160,5 +161,56 @@ describe.skipIf(!url)("PostgreSQL durable runtime (dedicated *_test database)", 
       await expect(sql`update round_manifests set manifest='{}'::jsonb where round_id=${roundId}`).rejects.toMatchObject({code:"23514"});
       await expect(sql`update training_rounds set status='completed',completed_at=now() where status='enrolling'`).rejects.toMatchObject({code:"23514"});
     } finally { await repository.close(); }
+  });
+
+  it("refuses incomplete or substituted migration history even when all tenant tables are readable", async () => {
+    const repository = postgresRepository(url!);
+    const history = await sql`select id, hash, created_at from drizzle.__drizzle_migrations order by id`;
+    const first = history[0];
+    try {
+      await assertPostgresMigrations(url!);
+      await sql`update drizzle.__drizzle_migrations set hash=${"0".repeat(64)} where id=${first.id}`;
+      // This was the only previous startup prerequisite, and still succeeds.
+      await repository.transaction(tenant, async state => { expect(state.organizations).toHaveLength(1); });
+      await expect(assertPostgresMigrations(url!)).rejects.toThrow("database_migration_history_mismatch");
+      await sql`update drizzle.__drizzle_migrations set hash=${first.hash} where id=${first.id}`;
+      await sql`delete from drizzle.__drizzle_migrations where id=${first.id}`;
+      await expect(assertPostgresMigrations(url!)).rejects.toThrow("database_migration_history_mismatch");
+    } finally {
+      // Return the disposable fixture to its exact prior migration identity.
+      await sql`delete from drizzle.__drizzle_migrations where id=${first.id}`;
+      await sql`insert into drizzle.__drizzle_migrations(id,hash,created_at) values(${first.id},${first.hash},${first.created_at})`;
+      await repository.close();
+    }
+    await assertPostgresMigrations(url!);
+    expect(await sql`select id, hash, created_at from drizzle.__drizzle_migrations order by id`).toEqual(history);
+  });
+
+  it("requires only read-only journal grants for a restricted application role", async () => {
+    const role = `gefi_api_${randomUUID().replaceAll("-", "")}`;
+    const password = randomUUID(); // Generated disposable fixture credential, not a deployment secret.
+    const connection = new URL(url!);
+    connection.username = role; connection.password = password;
+    // CREATE ROLE's PASSWORD clause requires a SQL literal, not a prepared parameter.
+    // Both interpolated values are generated UUIDs, with no caller-controlled SQL.
+    await sql.unsafe(`create role "${role}" login password '${password}'`);
+    const restricted = postgres(connection.toString());
+    const repository = postgresRepository(connection.toString());
+    try {
+      await sql`grant usage on schema public to ${sql(role)}`;
+      await sql`grant select on all tables in schema public to ${sql(role)}`;
+      await repository.transaction(tenant, async state => { expect(state.organizations).toHaveLength(1); });
+      await expect(assertPostgresMigrations(connection.toString())).rejects.toMatchObject({ code: "42501" });
+      await sql`grant usage on schema drizzle to ${sql(role)}`;
+      await expect(assertPostgresMigrations(connection.toString())).rejects.toMatchObject({ code: "42501" });
+      await sql`grant select on table drizzle.__drizzle_migrations to ${sql(role)}`;
+      await assertPostgresMigrations(connection.toString());
+      await expect(restricted`update drizzle.__drizzle_migrations set hash=hash`).rejects.toMatchObject({ code: "42501" });
+      await expect(restricted`create table drizzle.api_must_not_create(id int)`).rejects.toMatchObject({ code: "42501" });
+    } finally {
+      await repository.close(); await restricted.end();
+      await sql`drop owned by ${sql(role)}`;
+      await sql`drop role ${sql(role)}`;
+    }
   });
 });

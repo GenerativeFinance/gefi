@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "bundle exec jekyll build",
-    "deploy": "wrangler deploy",
-    "preview": "wrangler dev"
+    "build": "cd platform && corepack pnpm --filter @gefi/web build:pages",
+    "preview": "cd platform && corepack pnpm --filter @gefi/web exec wrangler pages dev --cwd ../..",
+    "build:legacy-jekyll": "bundle exec jekyll build",
+    "preview:legacy-worker": "wrangler dev"
   },
   "devDependencies": {
     "wrangler": "^4.169.1"

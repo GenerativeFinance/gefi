@@ -118,6 +118,19 @@ describe("Regional sibling JWT gate", () => {
     expect(body.region).toBe("eu");
   });
 
+  it("keeps regional request context pinned to the regional Worker", async () => {
+    const env = regionalEnv();
+    const token = await signInternalJwt("eu", SECRET);
+    const res = await worker.fetch(
+      new Request("https://eu.api.gefi.io/?region=us", { headers: { "X-Gefi-Edge-JWT": token } }),
+      env,
+      ctx,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("X-Gefi-Region")).toBe("eu");
+    expect(await res.json()).toMatchObject({ region: "eu" });
+  });
+
   it("lets /health through without any JWT (monitoring)", async () => {
     const env = regionalEnv();
     const res = await worker.fetch(
@@ -182,6 +195,30 @@ describe("Public edge forwarding", () => {
     expect(body.service).toBe("gefi-api");
     expect(body.region).toBe("eu");
   });
+
+  it.each(["binding missing", "signing key missing", "binding unavailable"])(
+    "fails closed before local authentication when the regional %s",
+    async (failure) => {
+      const env = edgeEnv({ withRegionalEU: failure !== "binding missing" });
+      if (failure === "signing key missing") env.INTERNAL_SIGNING_KEY = "";
+      if (failure === "binding unavailable") {
+        env.REGIONAL_EU = { async fetch() { throw new Error("regional outage"); } } as unknown as Fetcher;
+      }
+      let localAuthCalls = 0;
+      env.AUTH_USER_AUDIENCE = "gefi-api:user:prod";
+      env.AUTH = { async fetch() { localAuthCalls++; return new Response(null, { status: 401 }); } } as unknown as Fetcher;
+      const res = await worker.fetch(
+        new Request("https://api.gefi.io/v1/auth/me?region=eu", { headers: { Authorization: "Bearer gho_valid" } }),
+        env,
+        ctx,
+      );
+      expect(res.status).toBe(503);
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+      expect(res.headers.get("X-Gefi-Forwarded")).toBeNull();
+      expect(await res.json()).toEqual({ ok: false, error: "region_unavailable" });
+      expect(localAuthCalls).toBe(0);
+    },
+  );
 
   it("handles same-region requests locally without forwarding", async () => {
     const env = edgeEnv({ withRegionalEU: true });

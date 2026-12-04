@@ -3,6 +3,12 @@ import path from "path";
 import { readWebConfig } from "./runtime-config.mjs";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: "/dashboard", destination: "/home", permanent: false },
+      { source: "/dashboard.html", destination: "/home", permanent: false },
+    ];
+  },
   transpilePackages: ["@gefi/schemas"],
   outputFileTracingRoot: path.join(__dirname, "../.."),
 };

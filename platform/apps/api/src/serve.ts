@@ -1,4 +1,5 @@
 import { serve } from "@hono/node-server";
+import { assertPostgresMigrations } from "@gefi/db";
 import { createNodeIdentity } from "./node-identity.js";
 import { createRuntime } from "./runtime.js";
 
@@ -14,6 +15,7 @@ try {
 }
 if (repository.kind === "postgres") {
   try {
+    await assertPostgresMigrations(config.databaseUrl!);
     await repository.transaction(tenantId, async () => {});
   } catch {
     await closeResources();

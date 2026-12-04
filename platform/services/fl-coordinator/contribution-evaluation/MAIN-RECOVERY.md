@@ -1,0 +1,9 @@
+# Main consumer recovery — 4 December 2026
+
+The earlier #317 was merged into #313's branch after that parent had merged to main. Main at85dea260 therefore still lacked the accepted contribution-evaluation folder. This branch restores its exact f2937c2 files; experiment.py, evidence.mts and tests/test_experiment.py match their accepted hashes. Historical evidence keeps its original source/runtime IDs.
+
+Fresh tested source49797ded passed12Python methods, zero skips, and the unchanged TypeScript adapter registered its manifest/plan before computing scores, stored actual report bytes and exported through current main's ManifestRepository/EvidenceRepository. Fresh artifacts and source-reuse identities are in evidence/main-consumer-recovery. CPython3.11.14, Node26.8.1, tsx4.23.15 and zod4.6.7 were actually used; this is a local Node26 consumer compatibility observation, not a claim to rerun the prior Node24 environment. Existing exact locked dependency links were reused; no lockfile changed.
+
+The method remains exact uniform fixed-predictor coalition Shapley on96public synthetic rows,5declared games and80paired bootstrap resamples. Count-independent score delta is0, while sample shares change; Sybil/cohort results retain sensitivity rather than resistance. Paired owner uncertainty and raw/export disclosure inventories remain intact; the export contains9metric points and14interval endpoints. Private epsilon remains null, privacy/proof not_run, and scores cannot authorize payment. The accepted repositories here are in-memory research consumers; this does not claim durable admission, an approved real-data study, financial value or new independent validation.
+
+Session02 owns canonical promotion; the existing experiment adapter is executable using `CONTRIBUTION_PYTHON` and the existing Node/tsx tooling. A private dataset/fixed financial model requires permitted use and preregistered evaluation before any new study.

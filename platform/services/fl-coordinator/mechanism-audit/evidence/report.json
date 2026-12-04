@@ -1,0 +1,61 @@
+{
+  "sourceRevision": "4b2a639c8e4968de59e19212429dde19062e3cd0",
+  "status": "passed",
+  "testsRun": 12,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "runtime": {
+    "python": "3.11.14",
+    "numpy": "2.2.6",
+    "platform": "macOS-26.5.2-arm64-arm-64bit"
+  },
+  "elapsedWallSeconds": 0.4908329170139041,
+  "sourceSha256": {
+    "platform/services/fl-coordinator/coordinator.py": "1a09e745ff7235491ad0adb1d5132aff682208750382cd80ed82999e962c4cab",
+    "platform/services/fl-coordinator/flower_app.py": "758d5e1a358429d83bdcde55df34aeb311ee30d217c507cf458a212250c9361f",
+    "platform/services/fl-coordinator/test_mechanism_path.py": "341e36d030d4f64b67aec2c2078e211b144ba40b966154bdba891234cb34170b",
+    "platform/services/fl-coordinator/test_simulation_boundary.py": "a6ee146346d4feeb3092a57c18f0ff5c05ebba718ee5d1ca81680fa74dbba496",
+    "platform/services/fl-coordinator/mechanism-audit/run.py": "3cc4c8a888f9321f78a2ae234ac968e73a23075e9236b949b67e47fad0e15f83"
+  },
+  "mechanism": {
+    "profile": "public-seeded-participant-gradient-simulation-v1",
+    "data_scope": "public_synthetic",
+    "participant_gradient": "mean_of_example_gradients_with_joint_weight_bias_l2_clip",
+    "clipping_norm_offset": 1e-12,
+    "perturbation": "participant_local_seeded_numpy_normal_after_clipping",
+    "randomness": "single_shared_public_seeded_generator_masks_then_participant_noise",
+    "aggregation": "equal_client_mean_of_model_deltas",
+    "sample_weighted": false,
+    "masking": "single_process_centered_masks_cancel_in_mean",
+    "accountant_profile_executed": false,
+    "epsilon_spent": null,
+    "production_release": "blocked_sampler_unavailable"
+  },
+  "privacy": {
+    "clip_norm": 1.0,
+    "noise_multiplier": 1.1,
+    "sampling_rate": 1.0,
+    "round_number": 0,
+    "delta": 1e-05,
+    "epsilon_spent": null,
+    "epsilon_total": 4.0,
+    "accountant_version": null
+  },
+  "observations": {
+    "publicSeed": 42,
+    "clients": 3,
+    "rowsPerClient": 180,
+    "heldOutSyntheticRows": 400,
+    "syntheticAccuracy": 0.695
+  },
+  "limitations": [
+    "One process on one host; all public synthetic updates, masks and seeds are available in that process.",
+    "Participant means are jointly clipped before participant-local seeded perturbation and learning-rate scaling.",
+    "Equal-client mean, including unequal-row-count oracle; no sample-weighted aggregation.",
+    "Noise is generated per participant using the shared seeded generator after mask generation. The hypothesized central Gaussian accountant mechanism was not executed.",
+    "Public seed permits reconstruction of perturbation; clipping and numerical normal samples do not establish differential privacy.",
+    "Synthetic held-out accuracy is descriptive; it does not validate a real financial model or approve payments.",
+    "No private exposure, durable ledger dispatch or production sampler is exercised."
+  ]
+}

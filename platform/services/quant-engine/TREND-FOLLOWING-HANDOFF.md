@@ -1,0 +1,40 @@
+# GF-M51 numerical handoff — trend-following-1.0.0
+
+Refs #163. Session 08. `gefi_quant.trend_following.trend_following` produces
+**research** trend signals and a labelled research equity curve. It places no
+orders and is not generative AI. Shared bar/return accounting lives in
+`gefi_quant.directional_common` (reused by GF-M53 helpers).
+
+**Data.** Policy `explicit_roll_closes` only: each bar has date, contractId, close
+and `rollFromClose`. A contract change requires the outgoing contract's same-day
+close, which closes the held interval; the incoming close is the next base, so a
+roll gap is never P&L. Missing/unexpected roll closes, unordered dates and
+non-positive prices fail. Up to 1000 bars; exact Fraction arithmetic.
+
+**Rules.** `moving_average_crossover` (fast < slow), `time_series_momentum`
+(index_t vs index_{t-slow}) and `channel_breakout` (close vs extremes of the
+*prior* `slow` bars, optionally held until the opposite break). Signals use only
+the roll-aware index through bar t and are `null` during warm-up. Exposure over
+(t, t+1] is the signal closed at t − lag + 1, with `executionLagBars` ≥ 1.
+`long_short_unit` or `long_only_unit`. Cost = declared bps × |Δexposure|.
+
+**Outputs.** Per bar signal, next-interval exposure and research equity; gross and
+net return, max drawdown, turnover, average absolute/net exposure, total cost;
+the buy-and-hold unit baseline with the same costs; caller-declared regime
+windows; an in-sample parameter grid labelled descriptive only; and optional
+walk-forward folds (train strictly before test, selection by train net return
+then candidate order, every fold retained including losses).
+
+**Evidence.** One hand case (momentum through a roll, 10 bps costs) and 7
+collected methods: future-bar perturbation leaves all earlier signals/exposures
+unchanged for three rules; one-bar timestamp shifts shift signals and lag 2 shifts
+exposures by exactly one bar; on an alternating series the lagged rule loses
+while a deliberately leaked next-return rule wins (look-ahead would make them
+equal); roll scale invariance and roll validation; cost = turnover × rate;
+walk-forward selection unchanged by test-period price changes; policy/assurance
+boundaries. `trend-following-observed.json` records outputs and environment.
+
+No historical market data is connected, so no performance, regime or parameter
+result is claimed. GF-M51 stays `not_run`; complete-workload proof unsupported.
+Statistical acceptance needs a preregistered point-in-time universe, cutoff,
+baseline and thresholds. #81/#73/#67 remain integration gates.

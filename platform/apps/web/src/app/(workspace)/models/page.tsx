@@ -22,6 +22,6 @@ export default async function RegistryPage({ searchParams }: {
     </nav>
     {source === "catalogue" ? <Catalogue query={value("q") ?? ""} family={value("family") ?? ""} />
       : source === "demo" ? <Registry source="demo" query={{ q: value("q"), class: value("class"), project, sort: value("sort") }} />
-      : <StatePanel title="Persisted registry unavailable" tone="warning" action={{href:"/models",label:"Browse repository specifications"}}>The authenticated model-version and capability service is unavailable.</StatePanel>}
+      : <StatePanel title="Persisted registry unavailable" tone="warning" action={{href:"/workspace/access",label:"Check authorized workspace access"}}>The authenticated model-version and capability service is unavailable.</StatePanel>}
   </Shell>;
 }
