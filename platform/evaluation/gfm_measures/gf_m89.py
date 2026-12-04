@@ -305,7 +305,7 @@ def measure(protocol, spec, run, observed):
     return [
         metric('curve-reference-check-agreement', matched, 'checks', total),
         maybe('known-volatility-recovery-error-max', None if low_vega or not recovery_points else recovery, VOL, recovery_points,
-              'a grid quote had no recovered implied volatility or vega below 1, so the a-priori bound does not apply'),
+              'a grid quote had no recovered implied volatility or vega below 1, or an exact market returned no quotes, so the a-priori bound does not apply'),
         maybe('known-total-variance-error-max', None if tv_missing else tv_error,
               'annualized decimal volatility squared times ACT/365F years', tv_points,
               'the exact-d1 or exact-d095 fit did not return a knot for every tenor'),
