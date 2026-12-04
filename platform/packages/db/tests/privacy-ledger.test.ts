@@ -188,9 +188,13 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
  const pause=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
  it('issues a transport grant only on a charged release and fences leased attempts without changing the charge',async()=>{
   const f=await fixture(),release=await reserve(f,0,'transport-grant'),dispatch=createTransportDispatch(repo,org,{leaseMs:1000});
-  await expect(issuer().issue(worker,release.id,grantRequest('denied'))).rejects.toThrow('privacy_ledger_permission_required');
+  await expect(issuer().issue(worker,release.id,grantRequest('denied'))).rejects.toThrow('transport_grant_permission_required');
+  // A refused issuance charges nothing: the release stays reserved.
+  await expect(issuer().issue(principal,release.id,{...grantRequest('non-member'),workerSubject:'github|999'})).rejects.toThrow('transport_worker_not_member');
+  expect((await db`select state from privacy_releases where id=${release.id}`)[0].state).toBe('reserved');
+  expect((await ledger().readCompleteProtectedScope(principal,f.scope)).actual).toEqual([]);
   const grant=await issuer().issue(principal,release.id,grantRequest('first'));
-  expect(grant).toMatchObject({releaseId:release.id,artifactDigest:release.artifactDigest,recipientFingerprint:transportBinding.recipientFingerprint,maxAttempts:3,workerSubject:'github|402',binding:{...transportBinding,ledgerReleaseId:release.id,artifactDigest:release.artifactDigest}});
+  expect(grant).toMatchObject({releaseId:release.id,artifactDigest:release.artifactDigest,recipientFingerprint:transportBinding.recipientFingerprint,maxAttempts:3,workerSubject:'github|402',accountingEffect:'none_exposure_already_charged',binding:{...transportBinding,ledgerReleaseId:release.id,artifactDigest:release.artifactDigest}});
   expect((await ledger().readCompleteProtectedScope(principal,f.scope)).actual.map(e=>e.exposure_id)).toEqual([release.id]);
   expect((await issuer().issue(principal,release.id,grantRequest('first'))).grantId).toBe(grant.grantId);
   await expect(issuer().issue(principal,release.id,grantRequest('first',2))).rejects.toThrow('transport_grant_idempotency_conflict');
@@ -201,10 +205,14 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
   // PostgreSQL itself refuses a grant whose release is not yet charged.
   await expect(db`insert into transport_dispatch_grants(id,organization_id,scope_id,release_id,grant_key,input_hash,binding,binding_hash,artifact_digest,recipient_fingerprint,worker_subject,max_attempts,issued_by,expires_at,created_at)
    select ${randomUUID()},organization_id,scope_id,${reserved.id},'forged',input_hash,jsonb_set(jsonb_set(binding,'{ledgerReleaseId}',to_jsonb(${reserved.id}::text)),'{artifactDigest}',to_jsonb(${reserved.artifactDigest}::text)),binding_hash,${reserved.artifactDigest},recipient_fingerprint,worker_subject,max_attempts,issued_by,now()+interval '1 hour',now()
-   from transport_dispatch_grants where id=${grant.grantId}`).rejects.toMatchObject({code:'23514'});
-  await expect(db`insert into transport_dispatch_grants(id,organization_id,scope_id,release_id,grant_key,input_hash,binding,binding_hash,artifact_digest,recipient_fingerprint,worker_subject,max_attempts,issued_by,expires_at,created_at)
-   select ${randomUUID()},organization_id,scope_id,release_id,'missing-key',input_hash,binding-'relation',binding_hash,artifact_digest,recipient_fingerprint,worker_subject,max_attempts,issued_by,expires_at,now()
-   from transport_dispatch_grants where id=${grant.grantId}`).rejects.toMatchObject({code:'23514'});
+   from transport_dispatch_grants where id=${grant.grantId}`).rejects.toThrow(/requires a charged release/);
+  const forgeGrant=(key:string,binding:string,worker='worker_subject',issuer='issued_by')=>db.unsafe(`insert into transport_dispatch_grants(id,organization_id,scope_id,release_id,grant_key,input_hash,binding,binding_hash,artifact_digest,recipient_fingerprint,worker_subject,max_attempts,issued_by,expires_at,created_at)
+   select '${randomUUID()}',organization_id,scope_id,release_id,'${key}',input_hash,${binding},binding_hash,artifact_digest,recipient_fingerprint,${worker},max_attempts,${issuer},expires_at,now()
+   from transport_dispatch_grants where id='${grant.grantId}'`);
+  await expect(forgeGrant('missing-key',"binding-'relation'")).rejects.toThrow(/valid_transport_dispatch_grant/);
+  await expect(forgeGrant('numeric-round',"jsonb_set(binding,'{transportRoundId}','123')")).rejects.toThrow(/valid_transport_dispatch_grant/);
+  await expect(forgeGrant('non-member-worker','binding',"'github|999'")).rejects.toThrow(/not a current member/);
+  await expect(forgeGrant('viewer-issuer','binding','worker_subject',`'${workerUser}'::uuid`)).rejects.toThrow(/not a current member/);
 
   await expect(dispatch.openAttempt('github|402',grant.grantId,opening(grant,hash('n0'),{bindingHash:hash('other')}))).rejects.toThrow('grant_binding_mismatch');
   await expect(dispatch.openAttempt('github|402',grant.grantId,opening(grant,hash('n0'),{recipientFingerprint:hash('recipient-2')}))).rejects.toThrow('grant_binding_mismatch');
@@ -223,6 +231,7 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
   expect(await dispatch.openAttempt('github|402',grant.grantId,opening(grant,hash('n2')))).toMatchObject({status:201,body:{attemptNumber:2}});
   // Attempt 2 crashes without an outcome; after its lease it is settled as possibly sent, never as not sent.
   await pause(2100);
+  expect((await dispatch.read('github|402',grant.grantId)).nextAttemptNumber).toBe(3);
   expect(await dispatch.openAttempt('github|402',grant.grantId,opening(grant,hash('n3'),{transportEpoch:'f'.repeat(32)}))).toMatchObject({status:201,body:{attemptNumber:3}});
   await expect(outcome(2,hash('n2'),'not_sent','late_report')).rejects.toThrow('attempt_outcome_conflict');
   expect(await outcome(3,hash('n3'),'handed_off','receiver_accepted')).toMatchObject({status:201});
@@ -240,19 +249,25 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
   expect((await db`select kind from privacy_release_events where release_id=${release.id} order by created_at`).map(r=>r.kind)).toEqual(['release.reserved','disclosure.possible','transport.grant_issued']);
 
   // Append-only rows and a dense, settled fence, enforced by PostgreSQL.
-  await expect(db`update transport_dispatch_outcomes set outcome='not_sent' where grant_id=${grant.grantId}`).rejects.toMatchObject({code:'23514'});
-  await expect(db`delete from transport_dispatch_attempts where grant_id=${grant.grantId}`).rejects.toMatchObject({code:'23514'});
-  await expect(db`update transport_dispatch_grants set max_attempts=5 where id=${grant.grantId}`).rejects.toMatchObject({code:'23514'});
-  const second=await issuer().issue(principal,release.id,grantRequest('second',5));
+  await expect(db`update transport_dispatch_outcomes set detail_code='edited' where grant_id=${grant.grantId} and recorded_by='github|402'`).rejects.toThrow(/append-only/);
+  await expect(db`delete from transport_dispatch_attempts where grant_id=${grant.grantId}`).rejects.toThrow(/append-only/);
+  await expect(db`update transport_dispatch_grants set max_attempts=5 where id=${grant.grantId}`).rejects.toThrow(/append-only/);
+  const forgeAttempt=(grantId:string,n:number,nonce:string,openedBy='github|402',created="now()",lease="now()+interval '5 seconds'")=>db.unsafe(`insert into transport_dispatch_attempts(id,organization_id,grant_id,release_id,attempt_number,nonce_hash,transport_epoch,opened_by,lease_until,created_at)
+   values ('${randomUUID()}','${org}','${grantId}','${release.id}',${n},'${hash(nonce)}','${'e'.repeat(32)}','${openedBy}',${lease},${created})`);
+  await expect(forgeAttempt(grant.grantId,4,'past-max')).rejects.toThrow(/outside its grant/);
+  const second=await issuer().issue(principal,release.id,grantRequest('second',5)),longLease=createTransportDispatch(repo,org,{leaseMs:30000});
+  await expect(forgeAttempt(second.grantId,1,'beyond-db-lease','github|402',"now()+interval '40 seconds'","now()+interval '60 seconds'")).rejects.toThrow(/lease is not current/);
   await expect(db`insert into transport_dispatch_attempts(id,organization_id,grant_id,release_id,attempt_number,nonce_hash,transport_epoch,opened_by,lease_until,created_at)
-   values (${randomUUID()},${org},${second.grantId},${release.id},2,${hash('skip')},${'e'.repeat(32)},'github|402',now()+interval '5 seconds',now())`).rejects.toMatchObject({code:'23514'});
+   values (${randomUUID()},${org},${second.grantId},${release.id},2,${hash('skip')},${'e'.repeat(32)},'github|402',now()+interval '5 seconds',now())`).rejects.toThrow(/fence is not current/);
   await expect(db`insert into transport_dispatch_attempts(id,organization_id,grant_id,release_id,attempt_number,nonce_hash,transport_epoch,opened_by,lease_until,created_at)
-   values (${randomUUID()},${org},${second.grantId},${release.id},1,${hash('impostor')},${'e'.repeat(32)},'github|401',now()+interval '5 seconds',now())`).rejects.toMatchObject({code:'23514'});
-  await dispatch.openAttempt('github|402',second.grantId,opening(second,hash('s1')));
-  await expect(db`insert into transport_dispatch_outcomes(id,organization_id,grant_id,attempt_id,outcome,detail_code,recorded_by,created_at)
-   select ${randomUUID()},organization_id,grant_id,id,'lease_expired_unknown','forged','system:lease_expiry',now() from transport_dispatch_attempts where grant_id=${second.grantId}`).rejects.toMatchObject({code:'23514'});
+   values (${randomUUID()},${org},${second.grantId},${release.id},1,${hash('impostor')},${'e'.repeat(32)},'github|401',now()+interval '5 seconds',now())`).rejects.toThrow(/outside its grant/);
+  await longLease.openAttempt('github|402',second.grantId,opening(second,hash('s1')));
+  const forgeOutcome=(outcome:string,recordedBy:string)=>db`insert into transport_dispatch_outcomes(id,organization_id,grant_id,attempt_id,outcome,detail_code,recorded_by,created_at)
+   select ${randomUUID()},organization_id,grant_id,id,${outcome},'forged',${recordedBy},now() from transport_dispatch_attempts where grant_id=${second.grantId}`;
+  await expect(forgeOutcome('lease_expired_unknown','system:lease_expiry')).rejects.toThrow(/not admissible/);
+  await expect(forgeOutcome('handed_off','github|401')).rejects.toThrow(/not admissible/);
   await expect(db`insert into transport_dispatch_attempts(id,organization_id,grant_id,release_id,attempt_number,nonce_hash,transport_epoch,opened_by,lease_until,created_at)
-   values (${randomUUID()},${org},${second.grantId},${release.id},2,${hash('unsettled')},${'e'.repeat(32)},'github|402',now()+interval '5 seconds',now())`).rejects.toMatchObject({code:'23514'});
+   values (${randomUUID()},${org},${second.grantId},${release.id},2,${hash('unsettled')},${'e'.repeat(32)},'github|402',now()+interval '5 seconds',now())`).rejects.toThrow(/fence is not current/);
 
   // Removing the worker's membership removes its access; an expired grant opens nothing.
   await db`delete from memberships where user_id=${workerUser}`;
@@ -261,6 +276,7 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
   const brief=await issuer().issue(principal,release.id,grantRequest('brief',3,1));
   await pause(1100);
   expect(await dispatch.openAttempt('github|402',brief.grantId,opening(brief,hash('late')))).toEqual({status:409,body:{error:'grant_expired'}});
+  await expect(forgeAttempt(brief.grantId,1,'expired')).rejects.toThrow(/outside its grant/);
   expect((await db`select id from transport_dispatch_attempts where grant_id=${brief.grantId}`).length).toBe(0);
  },30_000);
  it.each([['after-open',2],['after-send',2],['after-send',1]] as const)(
@@ -270,7 +286,7 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
    const [{content}]=await db`select content from artifacts where model_id=${model.model} and sha256=${model.digest}`;
    const grant=await issuer().issue(principal,release.id,grantRequest(`kill-${crash}`,maxAttempts));
    const token=randomBytes(32).toString('hex');
-   const {url:apiUrl,server:api}=await serveTransportDispatch(transportDispatchApp(repo,org,{credentials:[{subject:'github|402',token}],leaseMs:1000}));
+   const {url:apiUrl,server:api}=await serveTransportDispatch(transportDispatchApp(repo,org,{credentials:[{subject:'github|402',token}],leaseMs:3000}));
    const deliveries:Buffer[]=[];let delivered!:()=>void;const first=new Promise<void>(resolve=>{delivered=resolve;});
    const receiver=createServer(async(req,res)=>{const chunks:Buffer[]=[];for await(const chunk of req)chunks.push(Buffer.from(chunk));deliveries.push(Buffer.concat(chunks));delivered();res.writeHead(200).end();});
    receiver.listen(0,'127.0.0.1');await once(receiver,'listening');
@@ -285,9 +301,9 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
     expect(killed.child.kill('SIGKILL')).toBe(true);expect(await killed.exited).toMatchObject({signal:'SIGKILL'});
     expect(deliveries).toHaveLength(crash==='after-open'?0:1);
     // Within the lease a restarted coordinator cannot open a second attempt.
-    const early=transportProcess({...args,crash:null,transportEpoch:'b'.repeat(32)});
-    expect((await early.exited).stdout).toBe('refused:attempt_in_flight\n');
-    await pause(2100);
+    await expect(createTransportDispatch(repo,org).openAttempt('github|402',grant.grantId,opening(grant,hash(`early-${crash}-${maxAttempts}`),{transportEpoch:'b'.repeat(32)})))
+     .rejects.toMatchObject({code:'attempt_in_flight'});
+    await pause(4100);
     retry=transportProcess({...args,crash:null,transportEpoch:'b'.repeat(32)});const retried=await retry.exited;
     if(maxAttempts===1){
      expect(retried.stdout).toBe('refused:grant_attempts_exhausted\n');

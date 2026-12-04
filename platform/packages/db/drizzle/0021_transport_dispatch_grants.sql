@@ -61,7 +61,7 @@ ALTER TABLE "transport_dispatch_grants" ADD CONSTRAINT "valid_transport_dispatch
   AND artifact_digest ~ '^[a-f0-9]{64}$' AND recipient_fingerprint ~ '^[a-f0-9]{64}$'
   AND worker_subject ~ '^github\|[1-9][0-9]*$' AND max_attempts BETWEEN 1 AND 5
   AND expires_at > created_at AND expires_at <= created_at + interval '24 hours'
-  AND jsonb_typeof(binding) = 'object'
+  AND jsonb_typeof(binding) = 'object' AND NOT jsonb_path_exists(binding, '$.* ? (@.type() != "string")')
   AND binding ?& ARRAY['profile','transportRoundId','contextDigest','rosterDigest','policyDigest','coordinatorFingerprint',
     'recipientRole','recipientFingerprint','artifactDigest','relation','transportReleaseId','ledgerReleaseId']
   AND binding - ARRAY['profile','transportRoundId','contextDigest','rosterDigest','policyDigest','coordinatorFingerprint',
@@ -93,7 +93,8 @@ ALTER TABLE "transport_dispatch_outcomes" ADD CONSTRAINT "valid_transport_dispat
 --> statement-breakpoint
 CREATE FUNCTION gefi_transport_grant_admission() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  IF abs(extract(epoch FROM NEW.created_at - clock_timestamp())) > 120 THEN
+  IF abs(extract(epoch FROM NEW.created_at - clock_timestamp())) > 120
+    OR NEW.expires_at > clock_timestamp() + interval '24 hours' THEN
     RAISE EXCEPTION 'transport grant time is not current' USING ERRCODE = '23514';
   END IF;
   -- The exposure is charged before any grant: the release must already be possible or disclosed.
@@ -125,6 +126,16 @@ BEGIN
   IF NOT FOUND OR NEW.opened_by <> target.worker_subject OR NEW.attempt_number > target.max_attempts
     OR clock_timestamp() >= target.expires_at OR abs(extract(epoch FROM NEW.created_at - clock_timestamp())) > 120 THEN
     RAISE EXCEPTION 'transport attempt is outside its grant' USING ERRCODE = '23514';
+  END IF;
+  -- The lease is bounded by the database clock, whatever the API host's clock says.
+  IF NEW.lease_until <= clock_timestamp() OR NEW.lease_until > clock_timestamp() + interval '30 seconds' THEN
+    RAISE EXCEPTION 'transport attempt lease is not current' USING ERRCODE = '23514';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id
+    WHERE m.organization_id = NEW.organization_id AND u.identity_subject = NEW.opened_by AND u.disabled_at IS NULL
+  ) THEN
+    RAISE EXCEPTION 'transport attempt worker is not a current member' USING ERRCODE = '23514';
   END IF;
   -- The fence is dense, and every earlier attempt is settled before the next one opens.
   IF NEW.attempt_number <> 1 + (SELECT count(*) FROM transport_dispatch_attempts WHERE grant_id = NEW.grant_id)

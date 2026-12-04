@@ -59,23 +59,29 @@ export function createTransportGrantIssuer(repository: Repository, tenant: strin
   return {
     async issue(principal: Principal, releaseId: string, raw: unknown) {
       const request = TransportGrantRequest.parse(raw);
-      // Charging the exposure comes first; an already possible or disclosed release is not charged again.
-      await ledger.markPossible(principal, releaseId);
-      return repository.transaction(tenant, async state => {
+      /** Every refusal that does not depend on the charge is decided before markPossible, so it charges nothing. */
+      const admit = (state: MemoryStore) => {
         const actor = currentPrincipal(state, principal.subject, tenant);
         if (actor.userId !== principal.userId || !["owner", "admin", "developer"].includes(actor.role)) {
           throw new AccessError(403, "transport_grant_permission_required");
         }
         const release = state.privacyReleases.find(row => row.id === releaseId && row.organizationId === tenant);
-        if (!release || !["possible", "disclosed"].includes(release.state)) throw new Error("transport_release_not_charged");
+        if (!release) throw new Error("release_not_found");
         const binding = { ...request.binding, artifactDigest: release.artifactDigest, ledgerReleaseId: release.id };
         const inputHash = digestOf({ releaseId, ...request, binding });
         const previous = state.transportDispatchGrants.find(row => row.releaseId === releaseId && row.grantKey === request.grantKey);
-        if (previous) {
-          if (previous.inputHash !== inputHash) throw new Error("transport_grant_idempotency_conflict");
-          return grantView(previous);
-        }
-        if (!memberSubject(state, tenant, request.workerSubject)) throw new AccessError(403, "transport_worker_not_member");
+        if (previous && previous.inputHash !== inputHash) throw new Error("transport_grant_idempotency_conflict");
+        if (!previous && !memberSubject(state, tenant, request.workerSubject)) throw new AccessError(403, "transport_worker_not_member");
+        return { actor, release, binding, inputHash, previous };
+      };
+      const checked = await repository.transaction(tenant, async state => admit(state));
+      if (checked.previous) return grantView(checked.previous);
+      // Charging the exposure comes next; an already possible or disclosed release is not charged again.
+      await ledger.markPossible(principal, releaseId);
+      return repository.transaction(tenant, async state => {
+        const { actor, release, binding, inputHash, previous } = admit(state);
+        if (previous) return grantView(previous);
+        if (!["possible", "disclosed"].includes(release.state)) throw new Error("transport_release_not_charged");
         const createdAt = now();
         const row: TransportDispatchGrantRow = {
           id: randomUUID(), organizationId: tenant, scopeId: release.scopeId, releaseId, grantKey: request.grantKey, inputHash,
@@ -96,7 +102,8 @@ export function createTransportGrantIssuer(repository: Repository, tenant: strin
 function grantView(row: TransportDispatchGrantRow) {
   return { grantId: row.id, releaseId: row.releaseId, grantKey: row.grantKey, binding: row.binding, bindingHash: row.bindingHash,
     artifactDigest: row.artifactDigest, recipientFingerprint: row.recipientFingerprint, workerSubject: row.workerSubject,
-    maxAttempts: row.maxAttempts, expiresAt: new Date(row.expiresAt).toISOString(), createdAt: new Date(row.createdAt).toISOString() };
+    maxAttempts: row.maxAttempts, expiresAt: new Date(row.expiresAt).toISOString(), createdAt: new Date(row.createdAt).toISOString(),
+    accountingEffect: TRANSPORT_ACCOUNTING_EFFECT };
 }
 
 export type TransportDispatchOptions = { leaseMs?: number; now?: () => Date };
@@ -138,8 +145,10 @@ export function createTransportDispatch(repository: Repository, tenant: string, 
     read(workerSubject: string, grantId: string) {
       return repository.transaction(tenant, async state => {
         const { grant, release, attempts, outcomes } = load(state, workerSubject, grantId);
-        const settled = attempts.every(attempt => outcomes.has(attempt.id));
-        const next = settled && attempts.length < grant.maxAttempts && now() < new Date(grant.expiresAt) ? attempts.length + 1 : null;
+        // An attempt whose lease has expired without an outcome is settled by the next open_attempt.
+        const at = now().getTime();
+        const settleable = attempts.every(attempt => outcomes.has(attempt.id) || at >= new Date(attempt.leaseUntil).getTime() + CLOCK_MARGIN_MS);
+        const next = settleable && attempts.length < grant.maxAttempts && at < new Date(grant.expiresAt).getTime() ? attempts.length + 1 : null;
         return { grant: grantView(grant), releaseState: release.state, attempts: attempts.map(row => attemptView(row, outcomes.get(row.id))),
           nextAttemptNumber: next, accountingEffect: TRANSPORT_ACCOUNTING_EFFECT };
       });
