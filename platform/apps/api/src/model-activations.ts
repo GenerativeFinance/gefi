@@ -76,6 +76,10 @@ export async function evaluateActivation(
     body.sourceRevision !== bound.source.sourceRevision || body.sourceDigest !== bound.source.sourceDigest) {
     return fail("experiment_version_binding_mismatch");
   }
+  // A manifest that names its producer version (GF-M catalogue admission) binds the registry version by that
+  // version string as well: id `runway-1_0_0`, tag `runway-1.0.0` and engine all name one producer version.
+  const producer = (body.parameters as { producer?: { version?: unknown } }).producer;
+  if (producer?.version !== undefined && producer.version !== version.version) return fail("experiment_version_binding_mismatch");
   if (result.configurationDigest !== await digest("configuration", body.parameters)) return fail("experiment_input_mismatch");
 
   const outputs: { role: string; receiptId: string; id: string; sha256: string; bytes: number; mediaType: string }[] = [];

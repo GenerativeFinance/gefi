@@ -20,6 +20,12 @@ import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js
 import { postgresRepository } from "../src/repository.js";
 import { CashFlowArtifactV1 } from "../../schemas/src/financial-cash-v1.js";
 import { admitRunwayVersion, runwayEngine } from "./runway-activation-fixture.js";
+import { admittedGfm38 } from "./gfm38-tier-fixture.js";
+import { adoptCatalogueEvidence } from "../../../apps/api/src/catalogue-evidence-adoption.js";
+import { validateRegistry } from "../../schemas/src/domain/models.js";
+import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 const url = process.env.TEST_CASH_DATABASE_URL;
 const restored = process.env.TEST_CASH_RESTORED === "1";
@@ -63,6 +69,14 @@ const security: ApiSecurity = {
   },
 };
 const hash = (bytes: string) => createHash("sha256").update(bytes).digest("hex");
+// Disposable projects for the financial tier's admitted GF-M38 result (#81, #113).
+const gfm38 = { authorized: "gfm38-authorized", ungranted: "gfm38-ungranted", superseded: "gfm38-superseded", mapping: "gfm38-mapping" };
+const gfm38Version = "runway-1_0_0";
+const gfm38Url = (projectId: string, versionId = gfm38Version) => `/v1/projects/${projectId}/model-registry/${versionId}`;
+const gfm38Capability = (projectId: string) => `${gfm38Url(projectId)}?definitionId=model-startup-runway-tracker&capability=deterministic`;
+const gfm38Ask = { capability: "deterministic", permittedUse: ["Deterministic startup runway projection for this project's planning"],
+  limitations: ["GF-M38 is reference agreement on the public runway-2026-12-04 study, not a forecast-accuracy claim"],
+  reason: "Financial tier GF-M38 v1 passed for producer runway-1.0.0" };
 
 describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
   const sql = postgres(url!);
@@ -620,5 +634,171 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(hash(bytes)).toBe(run.artifact.sha256);
     expect(Buffer.byteLength(bytes)).toBe(run.artifact.bytes);
     expect(CashFlowArtifactV1.parse(JSON.parse(bytes)).input.openingCashMinor).toBe("9007199254740993");
+  });
+
+  it.runIf(!restored)("activates the financial tier's admitted GF-M38 result for the runway producer in one authorized project", async () => {
+    const admitted = await admittedGfm38(process.env.TEST_CASH_PYTHON!);
+    const reportSha256 = hash(admitted.report.toString("utf8"));
+    expect(admitted.result.status).toBe("passed");
+    expect(admitted.result.artifacts).toEqual([{ role: "gfm-experiment-report", sha256: reportSha256 }]);
+    expect(admitted.manifest.body).toMatchObject({ scope: { tenantId: "synthetic", projectId: "financial-conformance" },
+      modelDefinitionId: "model-startup-runway-tracker", modelVersionId: gfm38Version, numericalSemanticsId: "GF-M38",
+      engine: { id: "gefi_quant-runway", sha256: hash(admitted.producer.toString("utf8")), bytes: admitted.producer.length, mediaType: "text/x-python" },
+      parameters: { producer: { module: "gefi_quant.runway", version: "runway-1.0.0", entry: "gefi_quant.runway.plan_runway" } } });
+
+    const full = ["runs:read", "runs:write", "evidence:read", "evidence:write", "models:read", "models:write", "models:activate"];
+    const withoutActivate = full.filter(permission => permission !== "models:activate");
+    await sql`insert into domain_projects(organization_id,id) values (${org},${gfm38.authorized}), (${org},${gfm38.ungranted}),
+      (${org},${gfm38.superseded}), (${org},${gfm38.mapping})`;
+    await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values
+      (${org},${gfm38.authorized},${user},${full}), (${org},${gfm38.ungranted},${user},${withoutActivate}),
+      (${org},${gfm38.superseded},${user},${full}), (${org},${gfm38.mapping},${user},${withoutActivate}),
+      (${org},${gfm38.authorized},${readOnly},ARRAY['models:read'])`;
+    const principal = { organizationId: org, subject };
+    const services = { resolveGrants: resolveProjectGrants, checkBindings: () => true };
+    const definitions = validateRegistry(catalogue);
+    const registry = createRegistryModelVersions(first, principal, { resolveGrants: resolveProjectGrants,
+      resolveDefinition: id => definitions.find(item => item.id === id), approveImplementation: () => false });
+    const adopt = (projectId: string) => adoptCatalogueEvidence(first, principal, services, { tenantId: org, projectId }, admitted);
+    const versionBody = (adopted: Awaited<ReturnType<typeof adopt>>, id: string, tag: string) => ({
+      schemaVersion: "gefi.domain.v1", id, definitionId: "model-startup-runway-tracker", version: tag, capabilities: ["deterministic"],
+      engine: adopted.version.engine,
+      configuration: { id: "runway-2026-12-04", sha256: (admitted.manifest.body.parameters as { populationInputSha256: string }).populationInputSha256,
+        bytes: 0, mediaType: "application/json" },
+      environment: { id: "financial-tier-environment", sha256: adopted.version.environmentDigest, bytes: 0, mediaType: "application/json" },
+      acceptedEvidenceIds: [adopted.result.id] });
+    const register = async (projectId: string) => {
+      const adopted = await adopt(projectId);
+      await registry.append({ tenantId: org, projectId }, versionBody(adopted, adopted.version.id, adopted.version.tag));
+      return adopted;
+    };
+    const activate = (projectId: string, key: string, body: Record<string, unknown>, token = "cashfixture") =>
+      app.request(`${gfm38Url(projectId)}/activations`, { method: "POST", headers: { ...as(token), "Idempotency-Key": key }, body: JSON.stringify(body) });
+
+    // Adoption re-verifies the tier's publication; a substituted report, producer or result is refused before any write.
+    const scope = { tenantId: org, projectId: gfm38.mapping };
+    await expect(adoptCatalogueEvidence(first, principal, services, scope, { ...admitted, report: Buffer.from(admitted.report.toString("utf8") + " ") }))
+      .rejects.toThrow("catalogue_evidence_rejected:report_digest");
+    await expect(adoptCatalogueEvidence(first, principal, services, scope, { ...admitted, producer: Buffer.from("print(1)\n") }))
+      .rejects.toThrow("catalogue_evidence_rejected:producer_engine");
+    await expect(adoptCatalogueEvidence(first, principal, services, scope, { ...admitted,
+      result: { ...admitted.result, metrics: admitted.result.metrics.map(metric => ({ ...metric, value: metric.id === "reference-check-agreement" ? 23 : metric.value })) } }))
+      .rejects.toThrow("catalogue_evidence_rejected:report_publication_mismatch");
+    expect((await sql`select id from domain_run_manifests where project_id=${gfm38.mapping}`).length).toBe(0);
+
+    // ID mapping: the evidence names producer version runway-1.0.0, so only id runway-1_0_0 with tag runway-1.0.0 accepts it.
+    const mapped = await adopt(gfm38.mapping);
+    expect(mapped.version).toMatchObject({ id: gfm38Version, tag: "runway-1.0.0" });
+    await expect(registry.append(scope, versionBody(mapped, "runway-local", "runway-1.0.0"))).rejects.toThrow("model_version_evidence_unavailable");
+    await expect(registry.append(scope, versionBody(mapped, gfm38Version, "runway-1.0.0-local"))).rejects.toThrow("model_version_evidence_unavailable");
+    expect((await sql`select id from domain_model_versions where project_id=${gfm38.mapping}`).length).toBe(0);
+
+    // The authorized project: adopt, register runway-1_0_0 and activate through the API.
+    const adopted = await register(gfm38.authorized);
+    expect(adopted.receipt.artifact).toEqual({ id: "gfm-experiment-GF-M38", sha256: reportSha256, bytes: admitted.report.length, mediaType: "application/json" });
+    expect(await (await app.request(gfm38Capability(gfm38.authorized), { headers })).json())
+      .toEqual({ status: "blocked", reason: "model_not_implemented", catalogueAvailability: "planned" });
+    const created = await activate(gfm38.authorized, "gfm38-activation", { ...gfm38Ask, experimentResultId: adopted.result.id });
+    expect(created.status).toBe(201);
+    const activation = await created.json();
+    expect((await activate(gfm38.authorized, "gfm38-second", { ...gfm38Ask, experimentResultId: adopted.result.id })).status).toBe(409);
+
+    const authorized = await (await another.request(gfm38Capability(gfm38.authorized), { headers })).json();
+    expect(authorized).toMatchObject({ status: "available", versionId: gfm38Version, activationId: activation.activationId,
+      catalogueAvailability: "planned", record: {
+        definitionId: "model-startup-runway-tracker", experimentId: "GF-M38", experimentVersion: "v1", capability: "deterministic",
+        modelVersion: { id: gfm38Version, version: "runway-1.0.0", engine: admitted.manifest.body.engine,
+          environment: { sha256: admitted.manifest.body.environmentDigest } },
+        source: { sourceRevision: admitted.manifest.body.sourceRevision, sourceDigest: admitted.manifest.body.sourceDigest,
+          environmentDigest: admitted.manifest.body.environmentDigest },
+        manifestId: adopted.manifest.manifestId, resultId: adopted.result.id,
+        outputs: [{ role: "gfm-experiment-report", receiptId: adopted.receipt.id, sha256: reportSha256, bytes: admitted.report.length }],
+        outcome: { status: "passed", computation: "passed", evaluated: "passed" },
+        permittedUse: gfm38Ask.permittedUse, proof: { capability: "unsupported", status: "not_run" } } });
+    // The exact admitted result: every metric of the tier's publication, and its limitations, unchanged.
+    expect(authorized.record.outcome.metrics).toEqual(admitted.result.metrics);
+    expect(authorized.record.limitations).toEqual(expect.arrayContaining([...admitted.result.limitations, ...gfm38Ask.limitations]));
+    expect(await (await app.request(`/v1/projects/${gfm38.authorized}/evidence/${adopted.result.id}`, { headers })).json())
+      .toMatchObject({ id: adopted.result.id, manifestId: adopted.manifest.manifestId, metrics: admitted.result.metrics,
+        configurationDigest: (admitted.result as unknown as { configurationDigest: string }).configurationDigest });
+    expect(await (await app.request(`/v1/projects/${gfm38.authorized}/receipts/${adopted.receipt.id}`, { headers })).json())
+      .toMatchObject({ id: adopted.receipt.id, artifact: { sha256: reportSha256 }, modelVersionId: gfm38Version });
+    const redacted = await (await app.request(gfm38Capability(gfm38.authorized), { headers: as("readonly") })).json();
+    expect(redacted).toMatchObject({ status: "available", activationId: activation.activationId });
+    expect(redacted).not.toHaveProperty("record");
+
+    // A second project holds the same adopted evidence and version, but its member lacks models:activate.
+    const ungranted = await register(gfm38.ungranted);
+    const denied = await activate(gfm38.ungranted, "gfm38-ungranted", { ...gfm38Ask, experimentResultId: ungranted.result.id });
+    expect(denied.status).toBe(403);
+    expect(await denied.json()).toEqual({ error: "model_activation_permission_required" });
+    expect(await (await app.request(gfm38Capability(gfm38.ungranted), { headers })).json()).toMatchObject({ status: "blocked" });
+    // The authorized project's result does not exist in another project, and the read-only member sees no other project.
+    expect((await activate(gfm38.superseded, "gfm38-cross", { ...gfm38Ask, experimentResultId: "missing-result" })).status).toBe(404);
+    expect((await app.request(gfm38Capability(gfm38.ungranted), { headers: as("readonly") })).status).toBe(404);
+
+    // Revocation is permanent for that activation; a new decision creates a new one.
+    const revoked = await app.request(`${gfm38Url(gfm38.authorized)}/activations/${activation.activationId}/revocations`,
+      { method: "POST", headers: { ...headers, "Idempotency-Key": "gfm38-revocation" }, body: JSON.stringify({ reason: "Board asked for a re-review" }) });
+    expect(revoked.status).toBe(200);
+    expect(await revoked.json()).toMatchObject({ activationId: activation.activationId, status: "revoked", reason: "activation_revoked" });
+    const afterRevocation = await (await app.request(gfm38Capability(gfm38.authorized), { headers })).json();
+    expect(afterRevocation).toEqual({ status: "blocked", reason: "model_not_implemented", catalogueAvailability: "planned" });
+    const renewed = await activate(gfm38.authorized, "gfm38-renewed", { ...gfm38Ask, experimentResultId: adopted.result.id, reason: "Re-reviewed" });
+    expect(renewed.status).toBe(201);
+    const current = await renewed.json();
+    expect(current.activationId).not.toBe(activation.activationId);
+
+    // A later retry of the same plan supersedes the adopted result: the activation is blocked, history is kept.
+    const superseded = await register(gfm38.superseded);
+    const first38 = await activate(gfm38.superseded, "gfm38-superseded", { ...gfm38Ask, experimentResultId: superseded.result.id });
+    expect(first38.status).toBe(201);
+    const retryScope = { tenantId: org, projectId: gfm38.superseded };
+    const failedMetrics = admitted.result.metrics.map(metric => metric.id === "reference-check-agreement" ? { ...metric, value: 23 } : metric);
+    const retryReport = JSON.stringify({ experimentId: "GF-M38", attemptId: "GF-M38-attempt-2", metrics: failedMetrics });
+    const retryServices = { ...services, readPermittedArtifact: async () => Buffer.from(retryReport) };
+    const retryRuns = createRunManifestRepository(first, principal, retryServices);
+    const stamp = new Date().toISOString();
+    await retryRuns.attempt({ id: "GF-M38-attempt-2", runId: "GF-M38", manifestId: superseded.manifest.manifestId,
+      parentAttemptId: superseded.result.attemptId, createdAt: stamp });
+    const retryReceipt = await retryRuns.recordOutput({ id: "GF-M38-attempt-2-report", scope: retryScope, manifestId: superseded.manifest.manifestId,
+      runId: "GF-M38", attemptId: "GF-M38-attempt-2", modelVersionId: gfm38Version, createdAt: stamp,
+      artifact: { id: "gfm-experiment-GF-M38-retry", sha256: hash(retryReport), bytes: Buffer.byteLength(retryReport), mediaType: "application/json" } });
+    await createExperimentEvidenceRepository(first, principal, retryServices).ingest({ ...superseded.result, id: "GF-M38-attempt-2-result",
+      attemptId: "GF-M38-attempt-2", parentAttemptId: superseded.result.attemptId, metrics: failedMetrics,
+      wire: { ...superseded.result.wire, status: "failed" }, states: { ...superseded.result.states, computation: "failed" },
+      artifacts: [{ role: "gfm-experiment-report", receiptId: retryReceipt.id }], startedAt: stamp, completedAt: stamp });
+    expect(await (await app.request(gfm38Capability(gfm38.superseded), { headers })).json()).toMatchObject({ status: "blocked" });
+    const history = await (await app.request(gfm38Url(gfm38.superseded), { headers })).json();
+    expect(history.activations).toMatchObject([{ status: "blocked", reason: "superseded_by_later_attempt" }]);
+    const again = await activate(gfm38.superseded, "gfm38-again", { ...gfm38Ask, experimentResultId: superseded.result.id });
+    expect(again.status).toBe(409);
+    expect(await again.json()).toMatchObject({ reason: "superseded_by_later_attempt" });
+
+    const examples = process.env.TEST_GFM38_EXAMPLES_DIR;
+    if (examples) {
+      mkdirSync(examples, { recursive: true });
+      const write = (name: string, value: unknown) => writeFileSync(join(examples, name), JSON.stringify(value, null, 2) + "\n");
+      write("gfm38-origin.json", { origin: admitted.origin, tierManifestId: admitted.manifest.manifestId, reportSha256,
+        engine: admitted.manifest.body.engine, environmentDigest: admitted.manifest.body.environmentDigest,
+        sourceRevision: admitted.manifest.body.sourceRevision });
+      write("gfm38-authorized.json", authorized);
+      write("gfm38-authorized-readonly.json", redacted);
+      write("gfm38-revoked-activation.json", await (await app.request(gfm38Url(gfm38.authorized), { headers })).json());
+      write("gfm38-after-revocation.json", afterRevocation);
+    }
+  }, 60_000);
+
+  it.runIf(restored)("reopens the GF-M38 activations, revocation and supersession after restore", async () => {
+    const [renewed] = await sql`select id, record_digest from domain_model_activations where idempotency_key='gfm38-renewed'`;
+    const reopened = await another.request(gfm38Capability(gfm38.authorized), { headers });
+    expect(await reopened.json()).toMatchObject({ status: "available", activationId: renewed.id, versionId: gfm38Version,
+      record: { modelVersion: { id: gfm38Version, version: "runway-1.0.0" }, outcome: { status: "passed" } } });
+    const detail = await (await app.request(gfm38Url(gfm38.authorized), { headers })).json();
+    expect(detail.activations.map((view: { status: string }) => view.status).sort()).toEqual(["active", "revoked"]);
+    expect(detail.activations.find((view: { activationId: string }) => view.activationId === renewed.id).recordDigest).toBe(renewed.record_digest);
+    expect(await (await app.request(gfm38Capability(gfm38.ungranted), { headers })).json()).toMatchObject({ status: "blocked" });
+    expect((await (await app.request(gfm38Url(gfm38.superseded), { headers })).json()).activations)
+      .toMatchObject([{ status: "blocked", reason: "superseded_by_later_attempt" }]);
   });
 });

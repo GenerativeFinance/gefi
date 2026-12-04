@@ -40,6 +40,10 @@ export async function boundModelEvidence(state: MemoryStore, scope: Scope, versi
     if (body.modelDefinitionId !== version.definitionId || body.modelVersionId !== version.id ||
       body.environmentDigest !== version.environment.sha256 || evidence.environmentDigest !== body.environmentDigest ||
       evidence.wire.sourceRevision !== body.sourceRevision || canonical(body.engine) !== canonical(version.engine)) return;
+    // Catalogue admission names the producer version it measured (`runway-1.0.0`); only the registry version with that
+    // tag, and the id derived from it (`runway-1_0_0`), may accept the evidence.
+    const producer = (body.parameters as { producer?: { version?: unknown } }).producer;
+    if (producer?.version !== undefined && producer.version !== version.version) return;
     const current = { sourceRevision: body.sourceRevision, sourceDigest: body.sourceDigest, environmentDigest: body.environmentDigest };
     if (source && canonical(source) !== canonical(current)) return;
     source = current;

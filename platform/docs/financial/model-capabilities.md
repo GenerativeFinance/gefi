@@ -78,3 +78,71 @@ Session 02's admitted catalogue evidence must therefore use manifests whose
 `modelVersionId` names the registry version and whose `engine` is the model
 producer, for example `gefi_quant/runway.py` for GF-M38. A manifest
 whose engine is only the experiment runner cannot activate a model version.
+
+## Producer version IDs and adopting financial-tier evidence (#81, #113)
+
+**ID mapping.** GF-M catalogue admission (`ci/gfm-experiment-admission.mts`) measures one producer version and names it in
+the manifest:
+
+| Manifest field | GF-M38 value |
+|---|---|
+| `parameters.producer.version` | `runway-1.0.0`, from the study's admitted reference plan |
+| `modelVersionId` | `runway-1_0_0` (`producerVersionId`: dots become `_`, because domain ids allow only `[A-Za-z0-9_-]`) |
+| `engine` | `gefi_quant-runway`, the sha256 and length of `services/quant-engine/gefi_quant/runway.py` |
+
+A registry version accepts such evidence only when its `id` is the manifest's `modelVersionId`, its `version` tag is
+`parameters.producer.version`, and its `engine` and `environment` digests are the manifest's. The tag check applies
+both when a version is appended (`model_version_evidence_unavailable`) and on every activation read
+(`experiment_version_binding_mismatch`). The id, the tag and the engine bytes therefore name the same producer version.
+Because tags are unique per project and definition, no other row can claim that evidence.
+
+**Existing registry IDs.** Registry rows are immutable and are never renamed. A version appended under another id
+(for example `runway-v1` in the fixtures) keeps its own evidence and any cash-component binding. It can never accept
+GF-M catalogue evidence, because that evidence names `runway-1_0_0`. If a project already holds tag `runway-1.0.0`
+under another id, it cannot add `runway-1_0_0`. Adopt the evidence into a project that has no such row, or adopt the
+next producer version. No deployed registry rows exist: production startup is blocked and there is no append route.
+
+**Adoption.** The financial tier admits GF-M results in its own synthetic scope (`synthetic/financial-conformance`).
+`adoptCatalogueEvidence` (`apps/api/src/catalogue-evidence-adoption.ts`) is the operator step that takes one admitted
+result into a project. Its inputs are the tier's manifest and result publication from `summary.json`
+(`gfmExperiments[]`), the admitted report bytes (`gfm-experiment-GF-M38.json`), and the producer bytes from the
+checkout being bound. Before any write it re-verifies all of the following:
+
+- the manifest digest;
+- the catalogue scope, experiment and numerical semantics;
+- the producer version;
+- the configuration digest over the parameters;
+- the environment and source identity;
+- the engine against the producer bytes;
+- the report digest against the published artifact;
+- the report's experiment, definition, status and metrics against the publication.
+
+Only the scope changes. The same manifest body, plan criteria, attempt, report receipt, metrics, states and
+limitations are admitted again through the PostgreSQL repositories, which apply every ordinary project check.
+Activation then proceeds through the routes above.
+
+`packages/db/tests/cash-runs.test.ts` exercises this on PostgreSQL 17, live and after a `pg_dump` restore:
+
+- adoption and activation in a disposable authorized project;
+- a second project whose member lacks `models:activate` (`403 model_activation_permission_required`);
+- a second activation while one is active (`409 activation_exists`);
+- revocation and renewal;
+- a failed retry of the same plan, which blocks the activation with `superseded_by_later_attempt` and refuses a new one;
+- refused substitutions of the report, producer or metrics;
+- refused legacy-id and wrong-tag versions.
+
+By default the test runs the tier's own `admitGfmExperiments` over every registered protocol. With
+`TEST_GFM38_TIER_DIR` set to a `ci-results/financial-conformance` folder, it adopts that run's output unchanged.
+
+**Responses for Session 04.** These are captured from the suite with `TEST_GFM38_EXAMPLES_DIR`. Identifiers are
+fixture values.
+
+- [Authorized capability](examples/gfm38-capability-authorized.json): `GET …/model-registry/runway-1_0_0?definitionId=model-startup-runway-tracker&capability=deterministic`
+  for a caller with `models:read` and `evidence:read`. Its `record` carries the exact metrics, the report receipt and
+  artifact digest, the producer and environment, and `permittedUse`.
+- [Authorized, without `evidence:read`](examples/gfm38-capability-authorized-redacted.json): availability and the
+  activation id only.
+- [After revocation](examples/gfm38-capability-after-revocation.json): `{ status: "blocked", reason: "model_not_implemented" }`.
+  The shared catalogue entry still reads `planned`.
+- [Version detail after revocation and renewal](examples/gfm38-version-after-revocation-and-renewal.json): the revoked
+  activation and its replacement, each with its own status.

@@ -1,0 +1,162 @@
+{
+  "status": "available",
+  "definitionId": "model-startup-runway-tracker",
+  "versionId": "runway-1_0_0",
+  "activationId": "6326d925-b6e2-4f6c-b20c-2cd9eb0d94a2",
+  "catalogueAvailability": "planned",
+  "record": {
+    "proof": {
+      "status": "not_run",
+      "capability": "unsupported"
+    },
+    "source": {
+      "sourceDigest": "af4c1c6b342ca16bf156fde5c9a45ec71d7644c9af691db186dc4690c5139133",
+      "sourceRevision": "5942aa81ae328f14b201db397b11cf3ef1d43ee5",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542"
+    },
+    "outcome": {
+      "status": "passed",
+      "metrics": [
+        {
+          "id": "reference-check-agreement",
+          "unit": "checks",
+          "value": 24,
+          "interval": null,
+          "denominator": 24
+        },
+        {
+          "id": "balance-continuity-residual-max",
+          "unit": "USD minor units",
+          "value": 0,
+          "interval": null,
+          "denominator": 10
+        },
+        {
+          "id": "cash-conservation-residual-max",
+          "unit": "USD minor units",
+          "value": 0,
+          "interval": null,
+          "denominator": 30
+        },
+        {
+          "id": "hiring-proration-residual-max",
+          "unit": "USD minor units",
+          "value": 0,
+          "interval": null,
+          "denominator": 30
+        },
+        {
+          "id": "crossing-logic-violation-count",
+          "unit": "crossings",
+          "value": 0,
+          "interval": null,
+          "denominator": 20
+        },
+        {
+          "id": "static-runway-reference",
+          "unit": "months",
+          "value": 5,
+          "interval": null,
+          "denominator": null
+        },
+        {
+          "id": "forecast-horizon-days",
+          "unit": "calendar days",
+          "value": 90,
+          "interval": null,
+          "denominator": null
+        },
+        {
+          "id": "threshold-crossing-count",
+          "unit": "executions",
+          "value": 9,
+          "interval": null,
+          "denominator": null
+        },
+        {
+          "id": "zero-cash-crossing-count",
+          "unit": "executions",
+          "value": 4,
+          "interval": null,
+          "denominator": null
+        },
+        {
+          "id": "stale-input-age-max",
+          "unit": "calendar days",
+          "value": 31,
+          "interval": null,
+          "denominator": null
+        },
+        {
+          "id": "growth-sensitivity",
+          "unit": "USD minor units",
+          "value": 6000,
+          "interval": null,
+          "denominator": null
+        },
+        {
+          "id": "reexecution-mismatch-count",
+          "unit": "executions",
+          "value": 0,
+          "interval": null,
+          "denominator": 12
+        }
+      ],
+      "evaluated": "passed",
+      "computation": "passed"
+    },
+    "outputs": [
+      {
+        "id": "gfm-experiment-GF-M38",
+        "role": "gfm-experiment-report",
+        "bytes": 7359,
+        "sha256": "0362b8b09aa2e2ab125c9a7f9fcb5704a73985baf94a3ca7669751cdc5fed88f",
+        "mediaType": "application/json",
+        "receiptId": "GF-M38-attempt-1-report"
+      }
+    ],
+    "resultId": "GF-M38-attempt-1-result",
+    "attemptId": "GF-M38-attempt-1",
+    "capability": "deterministic",
+    "manifestId": "084cea51c9b375e4403e4e29e5c2422870c0e4913592d335c72bfcc92eb62f88",
+    "inputDigest": "7b3ed49acc521c3fc4f07ab8b1d7e8f22ed275cf763bd521db76ecf2a1615d3e",
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "GF-M38 is reference agreement on the public runway-2026-12-04 study, not a forecast-accuracy claim",
+      "Activation covers this project, model version and capability only. The shared catalogue entry is unchanged."
+    ],
+    "definitionId": "model-startup-runway-tracker",
+    "experimentId": "GF-M38",
+    "modelVersion": {
+      "id": "runway-1_0_0",
+      "engine": {
+        "id": "gefi_quant-runway",
+        "bytes": 4597,
+        "sha256": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+        "mediaType": "text/x-python"
+      },
+      "version": "runway-1.0.0",
+      "environment": {
+        "id": "financial-tier-environment",
+        "bytes": 0,
+        "sha256": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+        "mediaType": "application/json"
+      },
+      "configuration": {
+        "id": "runway-2026-12-04",
+        "bytes": 0,
+        "sha256": "198349abcfb173276c6f00b85cf9b1dd420bede4f645f80b9e1cd4b1555ef1b4",
+        "mediaType": "application/json"
+      }
+    },
+    "permittedUse": [
+      "Deterministic startup runway projection for this project's planning"
+    ],
+    "criteriaDigest": "795f2faf0bf4a46366fb4c79269e60399e6d875af05245835236a94c8c3cecaf",
+    "evidenceDigest": "045becb95355501e586fb20300c34cb4cb4eace78ec8123e78e39bc77d34aacd",
+    "experimentVersion": "v1"
+  }
+}
