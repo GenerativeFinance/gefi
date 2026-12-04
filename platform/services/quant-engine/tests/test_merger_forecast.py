@@ -3,6 +3,7 @@ from pathlib import Path
 from gefi_quant.merger_forecast import merger_forecast
 from gefi_quant.cash import NumericalError
 from record_model_evidence import assert_subset
+from reference_study import replay
 
 CASES = json.loads(
     Path(__file__).with_name("merger-forecast-fixtures.json").read_text()
@@ -83,3 +84,6 @@ class ForecastTests(unittest.TestCase):
         self.assertEqual(r["closingCashMinor"], "481")
         c["periods"][0]["cashTaxShieldMinor"] = "7"
         self.assertEqual(merger_forecast(c)["periods"][0]["closingCashMinor"], "488")
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('merger-forecast-2026-12-04')), 7)

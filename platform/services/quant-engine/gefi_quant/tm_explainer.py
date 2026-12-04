@@ -11,7 +11,7 @@ import re
 from .reference_common import fields, identity, metadata, blocked, integer, NumericalError
 from .cash import amount, day, format_money
 
-VERSION = 'tm-explainer-1.0.0'
+VERSION = 'tm-explainer-1.1.0'
 MAX_TRANSACTIONS = 5000
 MAX_RULES = 100
 MAX_SENTENCES = 200
@@ -20,20 +20,46 @@ METRICS = {'sum_amount': 'sum of cited transaction magnitudes',
            'max_amount': 'largest cited transaction magnitude',
            'count': 'count of cited transactions'}
 EVIDENCE_PATTERNS = {
-    'kyc_profile': r'\b(kyc|know your customer|customer due diligence|cdd)\b',
-    'sanctions_screening': r'\bsanction',
-    'adverse_media': r'\badverse media\b|\bnews reports?\b',
-    'prior_alerts': r'\b(prior|previous|earlier) alerts?\b|\bhistory of alerts\b',
+    'kyc_profile': r'\b(kyc|know your customer|customer due diligence|cdd)\b'
+                   r'|\b(customer|client) profile\b|\bdue diligence\b|\bonboarding (file|records?|documents?|forms?)\b'
+                   r'|\bidentity (verification|documents?)\b|\b(id|identification) documents?\b',
+    'sanctions_screening': r'\bsanction|\b(ofac|sdn)\b|\bwatch ?lists?\b'
+                           r'|\bdesignated (persons?|entit(y|ies)|part(y|ies)|individuals?)\b|\bblocked persons?\b'
+                           r'|\basset freeze\b|\bscreening (hits?|match(es)?|results?)\b',
+    'adverse_media': r'\badverse media\b|\bnews reports?\b|\bnegative news\b|\bnewspapers?\b'
+                     r'|\b(press|media|news) (coverage|articles?|reports?|stories|mentions?)\b',
+    'prior_alerts': r'\b(prior|previous|earlier) alerts?\b|\bhistory of alerts\b|\balert history\b'
+                    r'|\b(flagged|alerted|investigated|reported) (before|previously|earlier|twice|once|again|\w+ times)\b'
+                    r'|\bpreviously (flagged|alerted|investigated|reported)\b|\b(past|earlier|prior|previous) (cases?|investigations?)\b',
     'customer_statement': r'\b(customer|client|account holder) (stated|explained|admitted|confirmed|said)\b'
-                          r'|\bcustomer (admission|interview)\b',
-    'source_of_funds': r'\bsource of (funds|wealth)\b'}
+                          r'|\bcustomer (admission|interview)\b'
+                          r'|\b(customer|client|account holder) (told|claimed|claims|says|states|informed|acknowledged|asserted)\b'
+                          r'|\baccording to the (customer|client|account holder)\b',
+    'source_of_funds': r'\bsource of (funds|wealth)\b|\borigin of (the )?(funds|money|wealth)\b'
+                       r'|\b(funds|money|wealth|deposits?) (came|comes|come|derived?|derives|originated?|originates) from\b'}
 ABSENCE_MARKER = r'\?\s*$|\bnot (supplied|provided|available)\b'
 LEGAL_PATTERNS = (r'\bmoney laundering (has |had )?(occurred|took place|was committed|happened)\b',
                   r'\b(laundered|is laundering|was laundering|were laundering)\b',
                   r'\b(committed|commits|committing) (fraud|a crime|an offen[cs]e|money laundering|terrorist financing)\b',
                   r'\b(terrorist financing|fraud|structuring|tax evasion) (has |had )?(occurred|took place|was committed)\b',
                   r'\b(guilty|criminal intent|criminally liable)\b',
-                  r'\b(proves?|proven|conclusively)\b')
+                  r'\b(proves?|proven|conclusively)\b',
+                  # 1.1.0 additions: declared crime-characterisation lexicon
+                  r'\b(money )?launderers?\b',
+                  r'\b(dirty money|illicit (funds|proceeds|money)|criminal (proceeds|funds|money)|proceeds of (crime|criminal)'
+                  r'|illegal(ly obtained)? (proceeds|funds|money))\b',
+                  r'\b(engaged|engaging|involved|participated|participating) in (money laundering|laundering|fraud'
+                  r'|terrorist financing|structuring|tax evasion|criminal activity)\b',
+                  r'\b(amounts? to|constitutes?|is|are|was|were) (clearly |plainly |evidently )?(money laundering'
+                  r'|terrorist financing|fraud|structuring|tax evasion|a crime|criminal)\b',
+                  r'\b(washing|washed|wash) (criminal |illicit |dirty )?(money|funds|proceeds)\b',
+                  r'\b(hide|hid|hiding|hides|conceal\w*|disguis\w*) (the )?(origin|source|proceeds|illicit|criminal|dirty)\b')
+# 1.1.0: a certainty marker is a legal conclusion when the same sentence names a crime term.
+CERTAINTY_MARKERS = r'\b(beyond (any |reasonable )?doubt|no doubt|without (a |any )?doubt|undoubtedly|indisputabl\w*)\b'
+CRIME_TERMS = r'\b(crim\w*|illicit|illegal\w*|launder\w*|fraud\w*|terroris\w*|proceeds of)\b'
+# 1.1.0: a legal-conclusion trigger preceded by a negation or hedging cue in the same clause is not a conclusion.
+NEGATION_CUES = r'\b(not|no|never|cannot|can\'t|doesn\'t|don\'t|didn\'t|isn\'t|aren\'t|wasn\'t|without|neither|nor|whether)\b'
+CLAUSE_SPLIT = r'[,;:]|\bbut\b|\bhowever\b|\bwhile\b|\balthough\b'
 SUBMISSION_PATTERNS = (r'\b(filed|submitted|file|submit|sent)\b[^.;]*\b(sars?|strs?|suspicious (activity|transaction) reports?|regulators?|fiu)\b',
                        r'\b(sars?|strs?|suspicious (activity|transaction) reports?)\b[^.;]*\b(filed|submitted|sent)\b')
 DISPOSITION_PATTERNS = (r'\b(close|closed|dismiss|dismissed|clear|cleared|escalate|escalated|resolve|resolved)\b[^.;]*\balert\b',
@@ -64,7 +90,9 @@ RULES = {'admission': 'transaction admitted iff recordedDate <= informationCutof
          'signTrap': 'negated cited magnitude, or opposite direction words without the fact direction -> sign_mismatch',
          'absentEvidence': 'mention of an evidence kind not in availableEvidence -> absent_evidence_assertion '
                            'unless the sentence is a question or states it was not supplied',
-         'legalConclusion': 'pattern list LEGAL_PATTERNS (e.g. "money laundering occurred") -> legal_conclusion',
+         'legalConclusion': 'per clause (split on CLAUSE_SPLIT), a LEGAL_PATTERNS match not preceded in that clause by a '
+                            'NEGATION_CUES word, or a CERTAINTY_MARKERS phrase with a CRIME_TERMS word anywhere in the '
+                            'sentence -> legal_conclusion (1.1.0; 1.0.0 matched LEGAL_PATTERNS without negation scope)',
          'disposition': 'output disposition always equals alert.disposition; text asserting a close/escalate '
                         'outcome -> disposition_assertion',
          'submission': 'no filing action exists; text claiming a report was filed/submitted -> submission_claim',
@@ -328,6 +356,18 @@ def _num(whole, frac):
     return F(whole.replace(',', '') + ('.' + frac if frac else ''))
 
 
+def _legal(text):
+    """Legal conclusion: an unnegated trigger in some clause, or a certainty marker with a crime term (1.1.0)."""
+    if re.search(CERTAINTY_MARKERS, text, re.IGNORECASE) and re.search(CRIME_TERMS, text, re.IGNORECASE):
+        return True
+    for clause in re.split(CLAUSE_SPLIT, text, flags=re.IGNORECASE):
+        for pat in LEGAL_PATTERNS:
+            for m in re.finditer(pat, clause, re.IGNORECASE):
+                if not re.search(NEGATION_CUES, clause[:m.start()], re.IGNORECASE):
+                    return True
+    return False
+
+
 def _check_sentence(case, facts, idents, text, citations):
     """Return the ordered finding list for one sentence; empty means accepted."""
     out = []
@@ -346,7 +386,7 @@ def _check_sentence(case, facts, idents, text, citations):
     for s in case['sensitive']:
         if s in text:
             add('sensitive_data_exposure', '[redacted]')
-    if _search(LEGAL_PATTERNS, text):
+    if _legal(text):
         add('legal_conclusion')
     if _search(SUBMISSION_PATTERNS, text):
         add('submission_claim')

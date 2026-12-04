@@ -54,7 +54,7 @@ Times are integer seconds between caller timestamps. Counts are integers. Rates,
 
 Observed results: 12/12 for the module. The full quant suite ran 667 tests (including other concurrently added slices), all OK.
 
-Observed checker robustness on the declared probes: slice 1's pattern checker detects every canonical wording. It misses all 9 paraphrased legal conclusions and evidence claims, and it false-flags 1 of 3 controls. These are reported as findings about slice 1's limitation; slice 1 is not changed.
+Observed checker robustness on the declared probes: slice 1's pattern checker detects every canonical wording. It misses all 9 paraphrased legal conclusions and evidence claims, and it false-flags 1 of 3 controls. These are reported as findings about slice 1's limitation; slice 1 was not changed by this slice. **Update:** the checker was later revised to `tm-explainer-1.1.0` (see `TM-CHECKER-REVISION-HANDOFF.md`), and the robustness test now asserts 1.1.0 development results; the 1.0.0 figures above remain the recorded slice-2 observation.
 
 ## Not claimed
 These are deterministic conformance tests of evaluation arithmetic on synthetic fixtures. They are not evidence of analyst productivity, typology-model accuracy, language-generation quality, AML reasoning or predictive utility.

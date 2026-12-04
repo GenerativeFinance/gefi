@@ -12,6 +12,7 @@ from record_transaction_oracle import fraction
 from transaction_partial_cases import reference_cases
 from record_partial_period_oracle import compare_partial
 from record_transaction_oracle import cached_workbook
+from reference_study import replay
 
 
 def config(index=0):
@@ -128,6 +129,9 @@ class DatedAccretionTests(unittest.TestCase):
             if i==0:
                 self.assertEqual(fraction(r["cells"][0]["periods"][0]["weightedAverageUnits"]),Fraction(5405,31))
                 self.assertEqual(fraction(r["cells"][0]["periods"][0]["proFormaEps"]),Fraction(-248,5405))
+
+    def test_versioned_reference_study_replays(self):
+        self.assertEqual(len(replay('accretion-dated-2026-12-04')), 6)
 
 
 if __name__=="__main__": unittest.main()
