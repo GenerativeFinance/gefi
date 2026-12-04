@@ -26,7 +26,7 @@ Connect a second Pages project named `gefi-pr-previews` to the same repository. 
 
 After an unprivileged fork build succeeds, a workflow from the default branch verifies its workflow ID, source repository and current open PR head against GitHub. It publishes an orphan branch containing only validated files under `site/` plus a trusted Pages configuration. It uses the built-in GitHub token with repository contents and commit-status write permissions. No Cloudflare API token is needed. Keep the default branch protected and allow GitHub Actions to create, update and delete the reserved preview branches.
 
-The publisher waits for a per-run marker from the isolated Pages branch URL, verifies the deployed landing page, dashboard, redirect, static JavaScript and readiness handler, then attaches that URL to the original fork PR commit. To retry a failed fork preview, rerun the failed build or publishing workflow that is shown on its GitHub Actions run. Closing the PR removes its reserved branch. Historical Cloudflare deployments and unreferenced Git objects follow their providers' retention policies.
+A pending status links the PR commit to the active Actions run while Pages is queued. The publisher waits up to 45 minutes for a per-run marker from the isolated Pages branch URL, verifies the deployed landing page, dashboard, redirect, static JavaScript and readiness handler, then attaches that URL to the original fork PR commit. To retry a failed fork preview, rerun the failed build or publishing workflow that is shown on its GitHub Actions run. Closing the PR removes its reserved branch. Historical Cloudflare deployments and unreferenced Git objects follow their providers' retention policies.
 
 ## Verification and recovery
 

@@ -38,7 +38,7 @@ jobs:
       group: gefi-pages-fork-${{ matrix.pr }}
       cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 55
     permissions:
       actions: read
       contents: write
@@ -77,18 +77,28 @@ jobs:
           git -C "$RUNNER_TEMP/gefi-preview-branch" -c core.hooksPath=/dev/null \
             -c credential.helper= -c 'credential.https://github.com.helper=!gh auth git-credential' \
             push --force "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$MIRROR_BRANCH"
+      - name: Link the queued Pages preview to the pull request
+        if: steps.push.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f state=pending \
+            -f context='Cloudflare Pages / fork preview' -f target_url="$RUN_URL" \
+            -f description='Waiting for Cloudflare to publish the landing page and dashboard'
       - name: Verify Cloudflare serves this artifact, the landing page and the dashboard
         if: steps.push.outcome == 'success'
         env:
           MARKER: ${{ steps.stage.outputs.marker }}
         run: |
-          for attempt in {1..70}; do
+          deadline=$((SECONDS + 45 * 60))
+          while (( SECONDS < deadline )); do
             value="$(curl --silent --fail --max-filesize 128 --max-time 8 "$PREVIEW_URL$MARKER" || true)"
             if [[ "$value" == "$HEAD_SHA" ]]; then
               node platform/infra/pages/smoke.mjs "$PREVIEW_URL"
               exit 0
             fi
-            sleep 8
+            sleep 20
           done
           echo "::error::Pages did not serve the new preview artifact."
           exit 1
