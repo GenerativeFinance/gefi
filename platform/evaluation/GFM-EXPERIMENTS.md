@@ -59,6 +59,21 @@ These rules apply to every experiment in this file and in [GFM-EXPERIMENTS-S03.m
 
   The report records each reason in `unavailableMetrics`, with source `protocol` or `execution`, and the admitted `ExperimentResult` repeats it in its limitations. A null without a reason means the metric was never measured. The runner raises, and the admission rejects the report with `gfm_metric_unmeasured`. That is invalid evidence, not an outcome.
 - **Failed science versus failed evidence.** A valid report whose measured value misses a registered threshold is admitted as `failed`, with its value. A report with changed inputs, protocol, criteria, units, metric set or proof claim, a status that the criteria do not support, or a missing or unexplained metric is rejected before anything is ingested.
+- **Deterministic splits only, for now.** Every registered protocol declares empty `dataSplit.train` and `dataSplit.validation`, because nothing is fitted. `loadProtocols` still rejects any other split.
+
+### Research splits (#87): proposed, tested, not yet used by GF-M admission
+
+A trained or fitted experiment such as the #87 conditional cash-flow generator needs a truthful train/validation/test split. `ci/gfm-research-admission.mts` (`admitResearchSplit`) is the proposed check. It reuses the dataset, rights-policy and manifest records in `packages/schemas`, and adds no result system: the run still produces one `ExperimentResult` whose `dataVersions` are the manifest's snapshot ids. The research `dataSplit` names one admitted dataset snapshot and puts each record in train, validation, test or `excluded` (with a reason). The check rejects:
+
+- a manifest that does not bind exactly that snapshot and digest (`research_snapshot_unbound`);
+- a use the current rights policy does not permit: `training` for train or validation records, `evaluation` for test records (`research_rights_blocked`), or a newer policy version than the one bound (`research_policy_stale`);
+- a split that is not a partition of the snapshot's records (`research_split_not_partition`);
+- a train or validation record available after the holdout cutoff, or a test event on or before it (`research_holdout_leak`);
+- for an `entity_and_time` holdout, an entity with records on both sides (`research_entity_leak`);
+- an earlier evaluation of the same test set by another protocol version that the protocol does not declare (`research_test_reuse_undeclared`). Declared reuse is admitted, and the result's limitations say the test set is not a fresh holdout;
+- a protocol registered after the evaluation time (`research_registration_after_access`).
+
+Entity membership and record contents remain provider declarations; the admitted limitations say so. Tests: `ci/tests/gfm-research-admission.test.mts`, run as a financial helper suite.
 
 ## Results at the registering revision (local runs, 2026-12-04)
 
