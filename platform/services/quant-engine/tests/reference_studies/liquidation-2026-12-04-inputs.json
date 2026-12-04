@@ -1,0 +1,608 @@
+{
+  "profile": "liquidation-2026-12-04",
+  "module": "liquidation",
+  "entry": "liquidation",
+  "cases": [
+    {
+      "id": "reference-seniority",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 800000,
+            "saleCostsMinor": "10",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": false
+          },
+          {
+            "id": "junior",
+            "priority": 1,
+            "allowedClaimMinor": "100",
+            "contested": false
+          }
+        ]
+      },
+      "reference": "Opening 20 - costs 20 = 0; plant 100 x 0.8 = 80 gross - 10 sale = 70 net. Senior rank 0 takes 50 of 70; junior gets 20 of 100 (ratio 1/5, 80 unpaid). Daily cash 0 on 2026-01-01 then 70 on 2026-06-01; no interim gap.",
+      "checks": [
+        {
+          "path": "assets.0.grossRecoveryMinor",
+          "expected": "80"
+        },
+        {
+          "path": "assets.0.netRecoveryMinor",
+          "expected": "70"
+        },
+        {
+          "path": "netEstateCashMinor",
+          "expected": "70"
+        },
+        {
+          "path": "claims.0.paidMinor",
+          "expected": "50"
+        },
+        {
+          "path": "claims.1.paidMinor",
+          "expected": "20"
+        },
+        {
+          "path": "claims.1.unpaidUnreservedMinor",
+          "expected": "80"
+        },
+        {
+          "path": "claims.1.cashRecoveryRatio",
+          "expected": {
+            "numerator": "1",
+            "denominator": "5"
+          }
+        },
+        {
+          "path": "retainedResidualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "maximumInterimFundingGapMinor",
+          "expected": "0"
+        },
+        {
+          "path": "conservationResidualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        }
+      ]
+    },
+    {
+      "id": "contested-senior-reserved",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 800000,
+            "saleCostsMinor": "10",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": true
+          },
+          {
+            "id": "junior",
+            "priority": 1,
+            "allowedClaimMinor": "100",
+            "contested": false
+          }
+        ]
+      },
+      "reference": "Contested senior 50 is reserved at its rank, not paid; junior still receives the remaining 20; senior cash ratio 0/50.",
+      "checks": [
+        {
+          "path": "paidMinor",
+          "expected": "20"
+        },
+        {
+          "path": "contestedReserveMinor",
+          "expected": "50"
+        },
+        {
+          "path": "claims.0.paidMinor",
+          "expected": "0"
+        },
+        {
+          "path": "claims.0.reservedMinor",
+          "expected": "50"
+        },
+        {
+          "path": "claims.0.cashRecoveryRatio",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "conservationResidualMinor",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "equal-rank-largest-remainder",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 800000,
+            "saleCostsMinor": "10",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": false
+          },
+          {
+            "id": "junior",
+            "priority": 0,
+            "allowedClaimMinor": "100",
+            "contested": false
+          }
+        ]
+      },
+      "reference": "One rank of 150 shares 70: 50x70/150 = 23.33 and 100x70/150 = 46.67; floors 23+46 = 69, the one remaining unit goes to the larger fraction (junior) -> 23 / 47.",
+      "checks": [
+        {
+          "path": "claims.0.paidMinor",
+          "expected": "23"
+        },
+        {
+          "path": "claims.1.paidMinor",
+          "expected": "47"
+        },
+        {
+          "path": "paidMinor",
+          "expected": "70"
+        },
+        {
+          "path": "conservationResidualMinor",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "exhausted-estate-funding-gap",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 0,
+            "saleCostsMinor": "10",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": false
+          },
+          {
+            "id": "junior",
+            "priority": 1,
+            "allowedClaimMinor": "100",
+            "contested": false
+          }
+        ]
+      },
+      "reference": "Zero recovery: net 0 - 10 sale costs = -10; estate cash -10 -> terminal funding gap 10, interim minimum -10, nothing paid.",
+      "checks": [
+        {
+          "path": "netEstateCashMinor",
+          "expected": "-10"
+        },
+        {
+          "path": "terminalFundingGapMinor",
+          "expected": "10"
+        },
+        {
+          "path": "maximumInterimFundingGapMinor",
+          "expected": "10"
+        },
+        {
+          "path": "paidMinor",
+          "expected": "0"
+        },
+        {
+          "path": "conservationResidualMinor",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "interim-gap-half-even-recoveries",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "0",
+        "estateCostsMinor": "30",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 500000,
+            "saleCostsMinor": "0",
+            "realisationDate": "2026-09-01"
+          },
+          {
+            "id": "stock",
+            "bookMinor": "33",
+            "recoveryPpm": 333333,
+            "saleCostsMinor": "1",
+            "realisationDate": "2026-09-01"
+          },
+          {
+            "id": "tie",
+            "bookMinor": "3",
+            "recoveryPpm": 500000,
+            "saleCostsMinor": "0",
+            "realisationDate": "2026-12-31"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": false
+          }
+        ]
+      },
+      "reference": "Costs 30 at start from zero cash -> interim -30. 2026-09-01: plant 50 + stock 33x0.333333 = 10.999989 -> 11 - 1 = 10 (cash 30); 2026-12-31: tie 3x0.5 = 1.5 -> 2 half-even (cash 32). Senior paid 32 of 50 = 16/25; no terminal gap.",
+      "checks": [
+        {
+          "path": "assets.1.grossRecoveryMinor",
+          "expected": "11"
+        },
+        {
+          "path": "assets.2.grossRecoveryMinor",
+          "expected": "2"
+        },
+        {
+          "path": "netEstateCashMinor",
+          "expected": "32"
+        },
+        {
+          "path": "cashPointsBeforeDistribution",
+          "expected": [
+            {
+              "date": "2026-01-01",
+              "cashBeforeDistributionsMinor": "-30"
+            },
+            {
+              "date": "2026-09-01",
+              "cashBeforeDistributionsMinor": "30"
+            },
+            {
+              "date": "2026-12-31",
+              "cashBeforeDistributionsMinor": "32"
+            }
+          ]
+        },
+        {
+          "path": "maximumInterimFundingGapMinor",
+          "expected": "30"
+        },
+        {
+          "path": "terminalFundingGapMinor",
+          "expected": "0"
+        },
+        {
+          "path": "claims.0.cashRecoveryRatio",
+          "expected": {
+            "numerator": "16",
+            "denominator": "25"
+          }
+        }
+      ]
+    },
+    {
+      "id": "surplus-retained",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 800000,
+            "saleCostsMinor": "10",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": false
+          },
+          {
+            "id": "junior",
+            "priority": 1,
+            "allowedClaimMinor": "10",
+            "contested": false
+          }
+        ]
+      },
+      "reference": "Claims 50 + 10 = 60 < 70: both paid in full and 10 is retained, not distributed to an undeclared residual holder.",
+      "checks": [
+        {
+          "path": "paidMinor",
+          "expected": "60"
+        },
+        {
+          "path": "retainedResidualMinor",
+          "expected": "10"
+        },
+        {
+          "path": "claims.1.cashRecoveryRatio",
+          "expected": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "conservationResidualMinor",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "unresolved-priority-blocks",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 800000,
+            "saleCostsMinor": "10",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": false
+          },
+          {
+            "id": "junior",
+            "priority": null,
+            "allowedClaimMinor": "100",
+            "contested": false
+          }
+        ]
+      },
+      "reference": "An unknown rank blocks every allocation; the full 70 is retained.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked_unresolved_priorities"
+        },
+        {
+          "path": "paidMinor",
+          "expected": "0"
+        },
+        {
+          "path": "retainedResidualMinor",
+          "expected": "70"
+        },
+        {
+          "path": "unresolvedPriorityCount",
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "realisation-after-distribution",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 800000,
+            "saleCostsMinor": "10",
+            "realisationDate": "2027-01-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": false
+          },
+          {
+            "id": "junior",
+            "priority": 1,
+            "allowedClaimMinor": "100",
+            "contested": false
+          }
+        ]
+      },
+      "reference": "A recovery after the distribution date is outside the estate window.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "ASSET_ID_DATE"
+        },
+        {
+          "path": "field",
+          "expected": "plant"
+        }
+      ]
+    },
+    {
+      "id": "negative-priority",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 800000,
+            "saleCostsMinor": "10",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": -1,
+            "allowedClaimMinor": "50",
+            "contested": false
+          },
+          {
+            "id": "junior",
+            "priority": 1,
+            "allowedClaimMinor": "100",
+            "contested": false
+          }
+        ]
+      },
+      "reference": "Ranks are supplied integers 0..1000.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INVALID_INTEGER"
+        },
+        {
+          "path": "field",
+          "expected": "priority"
+        }
+      ]
+    },
+    {
+      "id": "unsupported-priority-policy",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "distributionDate": "2026-12-31",
+        "openingCashMinor": "20",
+        "estateCostsMinor": "20",
+        "priorityPolicy": "pro_rata_all",
+        "assets": [
+          {
+            "id": "plant",
+            "bookMinor": "100",
+            "recoveryPpm": 800000,
+            "saleCostsMinor": "10",
+            "realisationDate": "2026-06-01"
+          }
+        ],
+        "claims": [
+          {
+            "id": "senior",
+            "priority": 0,
+            "allowedClaimMinor": "50",
+            "contested": false
+          },
+          {
+            "id": "junior",
+            "priority": 1,
+            "allowedClaimMinor": "100",
+            "contested": false
+          }
+        ]
+      },
+      "reference": "Only the declared supplied-rank policy is implemented.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "LIQUIDATION_POLICY"
+        },
+        {
+          "path": "field",
+          "expected": "policy"
+        }
+      ]
+    }
+  ]
+}
