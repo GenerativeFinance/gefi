@@ -1,0 +1,11 @@
+{
+  // Used only by the local OpenNext compiler and Wrangler's offline dry-run.
+  "name": "gefi-pages-compiler",
+  "main": "pages-entry.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  }
+}
