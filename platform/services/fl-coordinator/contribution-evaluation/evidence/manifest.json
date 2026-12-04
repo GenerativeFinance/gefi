@@ -1,0 +1,58 @@
+{
+  "manifestId": "53556345cb0ce3c2dd1587aec3c36dc7c80e37d2d2565730226dfe28d85a19a0",
+  "body": {
+    "schemaVersion": "gefi.domain.v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "contribution-research"
+    },
+    "modelDefinitionId": "bounded-contribution-research",
+    "modelVersionId": "fixed-predictors-v1",
+    "sourceRevision": "3c495703ea7772fe6bb7921f6ed7028726cb51e0",
+    "sourceDigest": "ca8bb3f9c1e3dc059fcf774a1e21489cecbcfb3df11ee227086d5a050045c002",
+    "environmentDigest": "e5373ae8bceb64a83c2bd8031a6e8f93c58507e6ff7bca6395c5f1c0ae45a1a9",
+    "engine": {
+      "id": "python-fixed-predictor-game",
+      "sha256": "d4dc4fd7d58eda9fb0f5418b225916f5de6ab6af75286bb6fd6b94c01b3f8f3b",
+      "mediaType": "text/x-python",
+      "bytes": 11880
+    },
+    "datasets": [
+      {
+        "datasetId": "public-synthetic",
+        "snapshotId": "public-synthetic-v1",
+        "snapshotDigest": "cd50bcb59d4933158a1495819e5610fd851a1df4fd31a7d6981f1ebb21014972",
+        "schemaDigest": "6648d8f35a0815611dbbb7261a79b9c63f6403d8c1a1f51148780b06f761d188",
+        "policyDigest": "b34e87e7b84724a916f573880e8936a1987cc133c95786bca74c6e87b405913d"
+      }
+    ],
+    "transforms": [],
+    "numericalSemanticsId": "python-binary64-fsum-mse",
+    "parameters": {
+      "bootstrap": 80,
+      "seed": 701,
+      "coefficients_fixed_before_holdout": true,
+      "training_runs": 0,
+      "protocolDigest": "b05c30db0d38af808316c11e9217fb22b737eb238c21373402e4e276987ea949",
+      "scenarios": [
+        "baseline",
+        "manipulated_count",
+        "duplicate_content_new_identity",
+        "sybil_split_same_total_count",
+        "cohort_without_c"
+      ]
+    },
+    "policies": [
+      "b34e87e7b84724a916f573880e8936a1987cc133c95786bca74c6e87b405913d"
+    ],
+    "ceilings": {
+      "cpuSeconds": 120,
+      "memoryBytes": 1073741824,
+      "wallSeconds": 120,
+      "artifactBytes": 1048576,
+      "gpuCount": 0,
+      "spendingMicros": "0"
+    },
+    "requestedAssurance": "none"
+  }
+}

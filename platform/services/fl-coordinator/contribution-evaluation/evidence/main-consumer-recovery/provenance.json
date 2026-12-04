@@ -1,0 +1,40 @@
+{
+  "testedSourceRevision": "49797ded2bb41663b8794518894be8b1c583c478",
+  "acceptedSourceRevision": "f2937c2dd5706e764fe1d0ccdce7ccb778cec604",
+  "baseRevision": "85dea2601ee32f2d13682d629de1fa8a3e9f409e",
+  "runtime": {
+    "python": "3.11.14",
+    "node": "v26.8.1",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  },
+  "sourceReuse": {
+    "experiment.py": {
+      "recovered": "930566ffe4a9f4e2eb8be8581140870764c78f0c6f150b1d2d2210e5505398fd",
+      "accepted": "930566ffe4a9f4e2eb8be8581140870764c78f0c6f150b1d2d2210e5505398fd"
+    },
+    "evidence.mts": {
+      "recovered": "bf63dabdb986e6d3cd8562fafa513d60cfee9a07f046c1e21da0b8e005703772",
+      "accepted": "bf63dabdb986e6d3cd8562fafa513d60cfee9a07f046c1e21da0b8e005703772"
+    },
+    "tests/test_experiment.py": {
+      "recovered": "829c107be5a6c0956ec759b0384b9220fbf2bbefd28bf2985f8e6b8f34b0a1cc",
+      "accepted": "829c107be5a6c0956ec759b0384b9220fbf2bbefd28bf2985f8e6b8f34b0a1cc"
+    }
+  },
+  "ownerSourceSha256": {
+    "platform/evaluation/harness.py": "979961f5b1139a4bb499de40ca490a47ef97dec75cf869f595c360aac8123541",
+    "platform/packages/schemas/src/domain/manifests.ts": "26b943ea924bea81cc54d628c81c4430f1bba16c47458b57f75e165fa4a4eaf0",
+    "platform/packages/schemas/src/domain/evidence.ts": "ced8ead579b90a7cfb775807e1228d0e2409bc553543153c42fd354d5ea131c0"
+  },
+  "artifacts": {
+    "export-disclosure.json": "f319b0fe1f8912aa09ad2f801ffb58f8365ba4b1e1237be97a2c42f7ded5caa2",
+    "execution.txt": "dd6ca22d2c1119a14149a048cfb3052ac7ef090d03aac6ae3b3596faeb204818",
+    "tests.txt": "b652be1afa4b0b3fdfcd20ad7dd5f8ceb1e80bcbe4283f7fb5cf45b6ff7dbde3",
+    "test-summary.json": "4579e53e03a4e500c63e61e929753fa80056091541c73f6557a94b35066c1b3b",
+    "manifest.json": "8b7339c2e7d23d2f6cd0c142c48159b1a2c85dc6b24eb0cf17fa205e529aa23f",
+    "research-report.json": "2c01253049f8fe38e061990b9aabe6737a347764017307483185171b5cc4e55a",
+    "domain-evidence.json": "d42c69423a6765df7ed4d47f9eb34721a40e3f3114737b916534cc61ae7f31e5"
+  },
+  "scope": "Mechanical reproduction through current in-memory ManifestRepository/EvidenceRepository. Existing synthetic experiment, no new approved-data study, durable admission or payments. Node26 local consumer compatibility observation; prior Node24 evidence remains historical."
+}
