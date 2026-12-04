@@ -30,6 +30,10 @@ const scenario = "44444444-4444-4444-8444-444444444444";
 const artifactId = "55555555-5555-4555-8555-555555555555";
 const otherModel = "66666666-6666-4666-8666-666666666666";
 const otherScenario = "77777777-7777-4777-8777-777777777777";
+// Downside and upside scenarios of the same model; the third has no approved cash policy.
+const downside = "4d4d4d4d-4d4d-4d4d-8d4d-4d4d4d4d4d4d";
+const upside = "4e4e4e4e-4e4e-4e4e-8e4e-4e4e4e4e4e4e";
+const unapproved = "4f4f4f4f-4f4f-4f4f-8f4f-4f4f4f4f4f4f";
 const project = "portfolio";
 const subject = "github|1072";
 const base = "/v1/financial/cash-runs";
@@ -40,6 +44,13 @@ const input = {
     monthlyReceiptsMinor: "100", monthlyPaymentsMinor: "103", growthPpm: 0, collectionDelayDays: 0, events: [] },
 };
 const headers = { authorization: "Bearer gho_cashfixture", "content-type": "application/json" };
+const scenarioInput = { currency: "USD", minorDigits: 2, startDate: "2026-01-01", horizonMonths: 6, openingCashMinor: "1000000",
+  thresholdMinor: "250000", monthlyReceiptsMinor: "120000", monthlyPaymentsMinor: "150000", growthPpm: 0, collectionDelayDays: 0, events: [] };
+const scenarioInputs: Record<string, typeof scenarioInput> = {
+  base: scenarioInput,
+  downside: { ...scenarioInput, monthlyReceiptsMinor: "90000", growthPpm: -50000, collectionDelayDays: 30 },
+  upside: { ...scenarioInput, growthPpm: 80000 },
+};
 // Result reviewers, a read-only project member and a member of another organization.
 const reviewerOne = "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1";
 const reviewerTwo = "a2a2a2a2-a2a2-4a2a-8a2a-a2a2a2a2a2a2";
@@ -586,6 +597,91 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       "models.activation.revoked", "models.activation.revoked"]);
   }, 30_000);
 
+  it.runIf(!restored)("binds base, downside and upside scenarios to separately approved policies with distinct exact results", async () => {
+    await sql`insert into scenarios(id,model_id,name) values (${downside},${model},'Downside'), (${upside},${model},'Upside'),
+      (${unapproved},${model},'Unapproved')`;
+    await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
+      values (${org},${project},${model},${downside},1,'USD',2,ARRAY['snapshot-1']), (${org},${project},${model},${upside},1,'USD',2,ARRAY['snapshot-1'])`;
+    const contextsOf = async () => (await (await app.request(`/v1/financial/cash-projects/${project}/contexts`, { headers })).json())
+      .contexts.map((row: { scenarioName: string }) => row.scenarioName).sort();
+    expect(await contextsOf()).toEqual(["Base", "Downside", "Upside"]);
+
+    const ids = { base: scenario, downside, upside };
+    const scenarioRuns = await Promise.all(Object.entries(scenarioInputs).map(async ([name, cash]) => {
+      const response = await execute(`scenario-${name}`, { ...input, scenarioId: ids[name as keyof typeof ids], input: cash });
+      expect(response.status).toBe(200);
+      return [name, await response.json()] as const;
+    }));
+    const runs = Object.fromEntries(scenarioRuns);
+    const bytes: Record<string, string> = {};
+    for (const [name, run] of scenarioRuns) {
+      expect(run).toMatchObject({ wire: { status: "passed" }, input: { scenarioId: ids[name as keyof typeof ids], input: scenarioInputs[name] },
+        manifest: { body: { parameters: { scenarioId: ids[name as keyof typeof ids], input: scenarioInputs[name] } } } });
+      const artifact = await another.request(run.artifact.uri, { headers });
+      bytes[name] = await artifact.text();
+      expect(hash(bytes[name])).toBe(run.receipt.artifact.sha256);
+      expect(CashFlowArtifactV1.parse(JSON.parse(bytes[name])).input).toEqual(scenarioInputs[name]);
+      const [row] = await sql`select scenario_id, receipt_id from domain_cash_runs where id=${run.runId}`;
+      expect(row.scenario_id).toBe(ids[name as keyof typeof ids]);
+    }
+    const closing = (name: string) => BigInt(CashFlowArtifactV1.parse(JSON.parse(bytes[name])).result.periods.at(-1)!.closingMinor);
+    expect(closing("downside") < closing("base") && closing("base") < closing("upside")).toBe(true);
+    expect(new Set(scenarioRuns.map(([, run]) => run.manifest.manifestId)).size).toBe(3);
+    expect(new Set(scenarioRuns.map(([, run]) => run.manifest.body.parameters.policyIdentity)).size).toBe(3);
+
+    // Idempotency is per key and exact request: the same key replays, another scenario under it conflicts.
+    const replay = await execute("scenario-upside", { ...input, scenarioId: upside, input: scenarioInputs.upside }, another);
+    expect((await replay.json()).runId).toBe(runs.upside.runId);
+    expect((await execute("scenario-upside", { ...input, scenarioId: downside, input: scenarioInputs.upside })).status).toBe(409);
+    expect((await sql`select id from domain_cash_runs where idempotency_key='scenario-upside'`).length).toBe(1);
+
+    // A scenario of this model without an approved policy, another project and another tenant are all denied.
+    expect((await execute("scenario-unapproved", { ...input, scenarioId: unapproved })).status).toBe(403);
+    expect((await execute("scenario-limited", { ...input, projectId: "limited", scenarioId: upside, input: scenarioInputs.upside })).status).toBe(403);
+    expect((await app.request(`${base}/${runs.upside.runId}`, { headers: as("foreign") })).status).toBe(403);
+    expect((await app.request(runs.upside.artifact.uri, { headers: as("foreign") })).status).toBe(403);
+    expect((await app.request(`/v1/projects/limited/receipts/${runs.upside.receipt.id}/artifact`, { headers })).status).toBe(404);
+    expect((await sql`select id from domain_cash_runs where idempotency_key in ('scenario-unapproved','scenario-limited')`).length).toBe(0);
+
+    // Blocked and failed scenario attempts keep their status and never gain a receipt.
+    const blocked = await execute("scenario-upside-proof", { ...input, scenarioId: upside, input: scenarioInputs.upside, proofRequired: true });
+    expect(blocked.status).toBe(503);
+    expect(await blocked.json()).toMatchObject({ receipt: null, artifact: null, wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } });
+    const failed = await execute("scenario-downside-overflow", { ...input, scenarioId: downside,
+      input: { ...scenarioInputs.downside, openingCashMinor: "9223372036854775807", monthlyPaymentsMinor: "0" } });
+    expect(failed.status).toBe(422);
+    expect(await failed.json()).toMatchObject({ receipt: null, artifact: null, wire: { status: "failed", reason: "AMOUNT_RANGE" } });
+
+    // Reviewers approve the exact upside bytes; the export is those bytes and no other scenario's.
+    const reviewUrl = `${base}/${runs.upside.runId}/reviews`;
+    const ask = { reviewerIds: [reviewerOne, reviewerTwo], reason: "Upside scenario for the board pack" };
+    const created = await app.request(reviewUrl, { method: "POST", headers: { ...headers, "Idempotency-Key": "scenario-upside-pack" },
+      body: JSON.stringify(ask) });
+    expect(created.status).toBe(201);
+    const review = await created.json();
+    expect(review.binding).toMatchObject({ runId: runs.upside.runId, artifact: runs.upside.receipt.artifact });
+    for (const token of ["reviewerone", "reviewertwo"]) {
+      expect((await another.request(`${reviewUrl}/${review.reviewId}/decisions`, { method: "POST", headers: as(token),
+        body: JSON.stringify({ decision: "approve", reason: "Growth assumption is disclosed" }) })).status).toBe(200);
+    }
+    const exported = await app.request(`${reviewUrl}/${review.reviewId}/export`, { headers: as("readonly") });
+    expect(exported.status).toBe(200);
+    expect(await exported.text()).toBe(bytes.upside);
+
+    // Revoking only the downside policy blocks that scenario's reads and new runs; the others are unchanged.
+    await sql`update domain_cash_policies set revoked_at=now() where project_id=${project} and scenario_id=${downside}`;
+    expect(await contextsOf()).toEqual(["Base", "Upside"]);
+    expect((await app.request(`${base}/${runs.downside.runId}`, { headers })).status).toBe(403);
+    expect((await another.request(runs.downside.artifact.uri, { headers })).status).toBe(403);
+    expect((await execute("scenario-downside-after-revocation", { ...input, scenarioId: downside, input: scenarioInputs.downside })).status).toBe(403);
+    for (const name of ["base", "upside"]) {
+      expect(await (await another.request(runs[name].artifact.uri, { headers })).text()).toBe(bytes[name]);
+    }
+    const listed = (await (await app.request(`${base}?projectId=${project}`, { headers })).json()).runs.map((run: { runId: string }) => run.runId);
+    expect(listed).toEqual(expect.arrayContaining([runs.base.runId, runs.upside.runId]));
+    expect(listed).not.toContain(runs.downside.runId);
+  }, 60_000);
+
   it.runIf(restored)("reopens the current runway activation with the same provenance after restore", async () => {
     const [row] = await sql`select id, record_digest from domain_model_activations where idempotency_key='runway-renewed'`;
     const response = await another.request(`/v1/projects/${project}/model-registry/runway-v1?definitionId=model-startup-runway-tracker&capability=deterministic`,
@@ -620,5 +716,34 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(hash(bytes)).toBe(run.artifact.sha256);
     expect(Buffer.byteLength(bytes)).toBe(run.artifact.bytes);
     expect(CashFlowArtifactV1.parse(JSON.parse(bytes)).input.openingCashMinor).toBe("9007199254740993");
+  });
+
+  it.runIf(restored)("reopens each scenario's exact result, its blocked attempt, review export and revocation after restore", async () => {
+    const rows = await sql`select id, scenario_id, idempotency_key from domain_cash_runs where idempotency_key like 'scenario-%'`;
+    const run = (key: string) => rows.find(row => row.idempotency_key === key)!;
+    expect(rows.map(row => row.idempotency_key).sort()).toEqual(["scenario-base", "scenario-downside", "scenario-downside-overflow",
+      "scenario-upside", "scenario-upside-proof"]);
+    expect([run("scenario-base").scenario_id, run("scenario-downside").scenario_id, run("scenario-upside").scenario_id])
+      .toEqual([scenario, downside, upside]);
+    for (const key of ["scenario-base", "scenario-upside"]) {
+      const reopened = await (await another.request(`${base}/${run(key).id}`, { headers })).json();
+      expect(reopened.input.scenarioId).toBe(run(key).scenario_id);
+      const artifact = await app.request(reopened.artifact.uri, { headers });
+      expect(artifact.status).toBe(200);
+      const content = await artifact.text();
+      expect(hash(content)).toBe(reopened.receipt.artifact.sha256);
+      expect(CashFlowArtifactV1.parse(JSON.parse(content)).input).toEqual(scenarioInputs[key.slice("scenario-".length)]);
+    }
+    expect(await (await app.request(`${base}/${run("scenario-upside-proof").id}`, { headers })).json()).toMatchObject({
+      receipt: null, artifact: null, wire: { status: "blocked" } });
+    expect((await app.request(`${base}/${run("scenario-downside").id}`, { headers })).status).toBe(403);
+    expect((await app.request(`${base}/${run("scenario-downside-overflow").id}`, { headers })).status).toBe(403);
+    const [review] = await sql`select id, run_id, artifact_sha256 from domain_cash_reviews where idempotency_key='scenario-upside-pack'`;
+    expect(review.run_id).toBe(run("scenario-upside").id);
+    const exported = await another.request(`${base}/${review.run_id}/reviews/${review.id}/export`, { headers: as("readonly") });
+    expect(exported.status).toBe(200);
+    expect(hash(await exported.text())).toBe(review.artifact_sha256);
+    const contexts = await (await app.request(`/v1/financial/cash-projects/${project}/contexts`, { headers })).json();
+    expect(contexts.contexts.map((row: { scenarioName: string }) => row.scenarioName).sort()).toEqual(["Base", "Upside"]);
   });
 });
