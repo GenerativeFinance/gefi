@@ -91,6 +91,40 @@ Authenticated calls to the old prototype cash tools and calculation endpoints
 receive `409 {"error":"exact_cash_context_required"}`. Existing historical
 prototype results remain readable through their authorized paths.
 
+## Review and export one exact result
+
+Migration `0018_cash_result_reviews` adds two append-only tables. A review binds one passed cash run to its manifest, attempt, evidence result, receipt and artifact SHA-256. The binding digest is `cash-result-review-binding-v1`. Failed and blocked runs have no output and return `404 {"error":"cash_output_unavailable"}`. Review rows and decisions cannot be updated or deleted. PostgreSQL also rejects a review row whose binding differs from the recorded run, and a decision from anyone not assigned to the review.
+
+A reviewer must hold a current organization membership in a reviewing role, which excludes `support` and `viewer`. They also need a current project grant with `runs:read`, `evidence:read`, `models:read` and `results:review`. The operator provisions `results:review` like the other project permissions. A reviewer cannot be the requester or the user who created the run.
+
+| Method and path | Who | Result |
+|---|---|---|
+| `POST /v1/financial/cash-runs/:id/reviews` with `Idempotency-Key` | `runs:read`, `evidence:read`, `evidence:write`, `models:read`; role owner, admin, analyst or developer | `201` with the review. The same key and body return the original review. Reusing the key with a different body returns `409 idempotency_conflict`. |
+| `GET /v1/financial/cash-runs/:id/reviews` | project read permissions | Each review's ID, binding digest and effective status. |
+| `GET /v1/financial/cash-runs/:id/reviews/:reviewId` | project read permissions, including the `reviewer` role | The binding, the full run record (input, manifest, attempt, receipt and evidence), the decisions and the effective status. |
+| `POST /v1/financial/cash-runs/:id/reviews/:reviewId/decisions` | assigned, independent reviewer with `results:review` | Records `approve` or `reject` once. Repeating the same decision returns it again. Changing it returns `409 cash_review_decision_recorded`. |
+| `GET /v1/financial/cash-runs/:id/reviews/:reviewId/export` | project read permissions | The exact receipt bytes, only while the review is `approved`. Otherwise `403 cash_review_not_approved`. |
+
+Request body: `{"reviewerIds":["<user uuid>"],"reason":"..."}`, with 1–5 distinct reviewers. Decision body: `{"decision":"approve","reason":"..."}`.
+
+The effective status is recomputed on every read:
+
+- `rejected` if any counted decision rejects;
+- `approved` if every assigned reviewer has a counted approval;
+- `pending` otherwise;
+- `stale` if the current run binding no longer matches the recorded digest.
+
+A decision counts only while its reviewer still holds current membership and `results:review`. An expired grant, removed membership or disabled user returns the review to `pending`. A revoked cash policy or dataset right blocks both the review read and the export with `403`, as it blocks the run itself.
+
+The export response carries:
+
+- `X-Content-SHA256` and a matching `ETag`;
+- `X-GeFi-Cash-Run`, `X-GeFi-Cash-Review` and `X-GeFi-Review-Binding`;
+- `Content-Disposition: attachment`;
+- `Cache-Control: private, no-store`.
+
+The bytes are identical to `GET /v1/financial/cash-runs/:id/artifact`. Request, decision and export events go to `audit_events` with subject `cash_run`, so they stay out of the organization-wide `/v1/audit`. An approval covers the recorded result bytes only. It is not a proof, an empirical model evaluation or a deployment promotion, and proof stays `blocked` / `UNSUPPORTED_CAPABILITY`.
+
 ## Operator composition and verification
 
 Set `GEFI_CASH_PYTHON` to the approved absolute Python executable in the
@@ -115,5 +149,5 @@ TEST_CASH_PYTHON=/absolute/path/to/python3.11 bash platform/scripts/test-cash-ru
 The live PostgreSQL 17.12 fixture tests concurrency across two real repository
 instances, the exact Python subprocess, unauthorized scope/currency requests,
 request replay and conflict, revocation, failed/substituted outputs, immutable
-bytes and proof blocking. The second phase restores a database dump after
-restarting PostgreSQL and tests a fresh API instance.
+bytes and proof blocking. It also tests the result review, independent decisions, permission loss and exact export. The second phase restores a database dump after
+restarting PostgreSQL and tests a fresh API instance, including reopening the approved review and exporting the same bytes.

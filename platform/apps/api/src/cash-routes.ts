@@ -24,7 +24,8 @@ export function registerCashRoutes(app: Hono<AppEnv>, repo: Repository, tenant: 
       if (error instanceof z.ZodError || error instanceof SyntaxError) return c.json({ error: "invalid_exact_cash_input" }, 400);
       const reason = error instanceof Error ? error.message : "";
       if (["idempotency_key_required", "cash_currency_metadata_mismatch"].includes(reason)) return c.json({ error: reason }, 400);
-      if (["idempotency_conflict", "current_model_snapshot_required", "stale_model_context"].includes(reason)) return c.json({ error: reason }, 409);
+      if (["idempotency_conflict", "current_model_snapshot_required", "stale_model_context", "cash_review_stale",
+        "cash_review_decision_recorded"].includes(reason)) return c.json({ error: reason }, 409);
       if (["cash_registry_version_unavailable", "cash_artifact_integrity_failed"].includes(reason)) return c.json({ error: reason }, 503);
       return c.json({ error: "cash_integrity_or_context_unavailable" }, 503);
     }
@@ -39,6 +40,22 @@ export function registerCashRoutes(app: Hono<AppEnv>, repo: Repository, tenant: 
   app.get("/v1/financial/cash-projects", c => run(c, async (s, p) => c.json(await s.projects(p))));
   app.get("/v1/financial/cash-projects/:id/contexts", c => run(c, async (s, p) => c.json(await s.discover(p, c.req.param("id")!))));
   app.get(`${base}/:id`, c => run(c, async (s, p) => c.json(await s.read(p, z.uuid().parse(c.req.param("id"))))));
+  const runId = (c: Context<AppEnv>) => z.uuid().parse(c.req.param("id"));
+  const reviewId = (c: Context<AppEnv>) => z.uuid().parse(c.req.param("reviewId"));
+  app.post(`${base}/:id/reviews`, limit, c => run(c, async (s, p) =>
+    c.json(await s.requestReview(p, runId(c), c.req.header("Idempotency-Key") ?? "", await c.req.json()), 201)));
+  app.get(`${base}/:id/reviews`, c => run(c, async (s, p) => c.json(await s.listReviews(p, runId(c)))));
+  app.get(`${base}/:id/reviews/:reviewId`, c => run(c, async (s, p) => c.json(await s.readReview(p, runId(c), reviewId(c)))));
+  app.post(`${base}/:id/reviews/:reviewId/decisions`, limit, c => run(c, async (s, p) =>
+    c.json(await s.decide(p, runId(c), reviewId(c), await c.req.json()))));
+  app.get(`${base}/:id/reviews/:reviewId/export`, c => run(c, async (s, p) => {
+    const exported = await s.exportReviewed(p, runId(c), reviewId(c));
+    return c.body(exported.content, 200, {
+      "Content-Type": "application/json", "Content-Disposition": `attachment; filename="cash-run-${exported.runId}.json"`,
+      "X-Content-SHA256": exported.sha256, ETag: `"sha256-${exported.sha256}"`, "X-Content-Type-Options": "nosniff",
+      "X-GeFi-Cash-Run": exported.runId, "X-GeFi-Cash-Review": exported.reviewId, "X-GeFi-Review-Binding": exported.bindingDigest,
+    });
+  }));
   app.get(`${base}/:id/artifact`, c => run(c, async (s, p) => {
     const artifact = await s.readArtifact(p, z.uuid().parse(c.req.param("id")));
     return c.body(artifact.content, 200, {

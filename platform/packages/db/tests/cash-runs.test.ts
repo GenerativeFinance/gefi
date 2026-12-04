@@ -39,15 +39,26 @@ const input = {
     monthlyReceiptsMinor: "100", monthlyPaymentsMinor: "103", growthPpm: 0, collectionDelayDays: 0, events: [] },
 };
 const headers = { authorization: "Bearer gho_cashfixture", "content-type": "application/json" };
+// Result reviewers, a read-only project member and a member of another organization.
+const reviewerOne = "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1";
+const reviewerTwo = "a2a2a2a2-a2a2-4a2a-8a2a-a2a2a2a2a2a2";
+const readOnly = "a3a3a3a3-a3a3-4a3a-8a3a-a3a3a3a3a3a3";
+const foreignUser = "a4a4a4a4-a4a4-4a4a-8a4a-a4a4a4a4a4a4";
+const foreignOrg = "a5a5a5a5-a5a5-4a5a-8a5a-a5a5a5a5a5a5";
+const tokens: Record<string, string> = {
+  "Bearer gho_cashfixture": subject, "Bearer gho_reviewerone": "github|2001", "Bearer gho_reviewertwo": "github|2002",
+  "Bearer gho_readonly": "github|2003", "Bearer gho_foreign": "github|2004",
+};
+const as = (token: string) => ({ ...headers, authorization: `Bearer gho_${token}` });
 const security: ApiSecurity = {
   mode: "authenticated", audience: "cash-fixture",
   verifyIdentity: async request => {
-    const authorization = request.headers.get("authorization");
+    const authorization = request.headers.get("authorization") ?? "";
     const expired = authorization === "Bearer gho_expiredfixture";
-    if (authorization !== headers.authorization && !expired) return { active: false };
+    if (!tokens[authorization] && !expired) return { active: false };
     const iat = Math.floor(Date.now() / 1000) - (expired ? 90 : 0);
     return { active: true, credential_type: "user",
-      claims: { iss: "https://github.com", sub: subject, aud: "cash-fixture", iat, exp: iat + 60 } };
+      claims: { iss: "https://github.com", sub: tokens[authorization] ?? subject, aud: "cash-fixture", iat, exp: iat + 60 } };
   },
 };
 const hash = (bytes: string) => createHash("sha256").update(bytes).digest("hex");
@@ -83,7 +94,19 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     await sql`insert into organizations(id,name,slug) values (${org},'Cash fixture','cash-fixture')`;
     await sql`insert into users(id,email,display_name,identity_subject) values (${user},'cash@example.test','Cash fixture',${subject})`;
     await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner')`;
+    await sql`insert into users(id,email,display_name,identity_subject) values
+      (${reviewerOne},'reviewer-one@example.test','Reviewer one','github|2001'),
+      (${reviewerTwo},'reviewer-two@example.test','Reviewer two','github|2002'),
+      (${readOnly},'read-only@example.test','Read only','github|2003'),
+      (${foreignUser},'foreign@example.test','Foreign','github|2004')`;
+    await sql`insert into organizations(id,name,slug) values (${foreignOrg},'Foreign fixture','foreign-fixture')`;
+    await sql`insert into memberships(organization_id,user_id,role) values (${org},${reviewerOne},'reviewer'),
+      (${org},${reviewerTwo},'analyst'), (${org},${readOnly},'viewer'), (${foreignOrg},${foreignUser},'owner')`;
     await sql`insert into domain_projects(organization_id,id) values (${org},${project}), (${org},'limited')`;
+    await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values
+      (${org},${project},${reviewerOne},ARRAY['runs:read','evidence:read','models:read','results:review']),
+      (${org},${project},${reviewerTwo},ARRAY['runs:read','evidence:read','models:read','results:review']),
+      (${org},${project},${readOnly},ARRAY['runs:read','evidence:read','models:read'])`;
     await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
       values (${org},${project},${user},ARRAY['runs:read','runs:write','models:read','models:write','evidence:read','evidence:write','evidence:publish','datasets:read','datasets:write']),
         (${org},'limited',${user},ARRAY['runs:read'])`;
@@ -322,6 +345,111 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     const bytes = await (await another.request(body.artifact.uri, { headers })).json();
     expect(bytes.result.staticRunway).toEqual({ status: "unbounded", unit: "months", numerator: null, denominator: null });
   }, 30_000);
+
+  it.runIf(!restored)("reviews one exact cash result and exports only the approved bytes", async () => {
+    const [row] = await sql`select id, receipt_id, attempt_id, result_id from domain_cash_runs where idempotency_key='durable-main'`;
+    const runUrl = `${base}/${row.id}`;
+    const run = await (await app.request(runUrl, { headers })).json();
+    const request = (key: string, body: unknown, token = "cashfixture") =>
+      app.request(`${runUrl}/reviews`, { method: "POST", headers: { ...as(token), "Idempotency-Key": key }, body: JSON.stringify(body) });
+    const ask = { reviewerIds: [reviewerOne, reviewerTwo], reason: "Base scenario cash result for board pack" };
+
+    expect((await app.request(`${runUrl}/reviews`, { method: "POST", body: JSON.stringify(ask) })).status).toBe(401);
+    expect((await app.request(`${runUrl}/reviews`, { method: "POST", headers, body: JSON.stringify(ask) })).status).toBe(400);
+    expect((await request("self", { ...ask, reviewerIds: [user] })).status).toBe(403);
+    expect((await request("no-permission", { ...ask, reviewerIds: [readOnly] })).status).toBe(403);
+    expect((await request("unknown", { ...ask, reviewerIds: ["b0b0b0b0-b0b0-4b0b-8b0b-b0b0b0b0b0b0"] })).status).toBe(403);
+    expect((await request("duplicate", { ...ask, reviewerIds: [reviewerOne, reviewerOne] })).status).toBe(403);
+    expect((await request("by-reviewer", { ...ask, reviewerIds: [reviewerTwo] }, "reviewerone")).status).toBe(403);
+    const blocked = await (await execute("proof-required", { ...input, proofRequired: true })).json();
+    const unreviewable = await app.request(`${base}/${blocked.runId}/reviews`, { method: "POST",
+      headers: { ...headers, "Idempotency-Key": "blocked" }, body: JSON.stringify(ask) });
+    expect(unreviewable.status).toBe(404);
+    expect(await unreviewable.json()).toEqual({ error: "cash_output_unavailable" });
+
+    const created = await request("board-pack", ask);
+    expect(created.status).toBe(201);
+    const review = await created.json();
+    expect(review).toMatchObject({ runId: row.id, projectId: project, effectiveStatus: "pending", export: null, decisions: [],
+      binding: { runId: row.id, receiptId: row.receipt_id, manifestId: run.manifest.manifestId, attemptId: row.attempt_id, resultId: row.result_id,
+        evidenceId: run.evidenceId, artifact: run.receipt.artifact } });
+    expect(review.run.receipt).toEqual(run.receipt);
+    expect(await (await request("board-pack", ask)).json()).toMatchObject({ reviewId: review.reviewId });
+    expect((await request("board-pack", { ...ask, reason: "changed" })).status).toBe(409);
+    const reviewUrl = `${runUrl}/reviews/${review.reviewId}`;
+    const decide = (token: string, decision: string, reason = "Totals reconcile to inputs") =>
+      another.request(`${reviewUrl}/decisions`, { method: "POST", headers: as(token), body: JSON.stringify({ decision, reason }) });
+
+    expect((await app.request(`${reviewUrl}/export`, { headers })).status).toBe(403);
+    expect((await decide("cashfixture", "approve")).status).toBe(403);
+    expect((await decide("readonly", "approve")).status).toBe(403);
+    expect((await app.request(reviewUrl, { headers: as("readonly") })).status).toBe(200);
+    expect((await app.request(reviewUrl, { headers: as("foreign") })).status).toBe(403);
+    expect((await app.request(`${base}/${randomUUID()}/reviews/${review.reviewId}`, { headers })).status).toBe(404);
+
+    const first = await decide("reviewerone", "approve");
+    expect(first.status).toBe(200);
+    expect(await first.json()).toMatchObject({ effectiveStatus: "pending", decisions: [{ reviewerId: reviewerOne, decision: "approve", counted: true }] });
+    expect((await decide("reviewerone", "approve")).status).toBe(200);
+    expect((await decide("reviewerone", "reject")).status).toBe(409);
+    const approved = await (await decide("reviewertwo", "approve")).json();
+    expect(approved).toMatchObject({ effectiveStatus: "approved",
+      export: { uri: `${reviewUrl}/export`, sha256: run.receipt.artifact.sha256 } });
+
+    const exported = await another.request(`${reviewUrl}/export`, { headers: as("readonly") });
+    expect(exported.status).toBe(200);
+    const bytes = await exported.text();
+    expect(hash(bytes)).toBe(run.receipt.artifact.sha256);
+    expect(bytes).toBe(await (await app.request(run.artifact.uri, { headers })).text());
+    expect(exported.headers.get("X-Content-SHA256")).toBe(run.receipt.artifact.sha256);
+    expect(exported.headers.get("X-GeFi-Cash-Review")).toBe(review.reviewId);
+    expect(exported.headers.get("X-GeFi-Review-Binding")).toBe(review.bindingDigest);
+    expect(exported.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(await (await app.request(`${runUrl}/reviews`, { headers })).json()).toMatchObject({
+      runId: row.id, reviews: [{ reviewId: review.reviewId, effectiveStatus: "approved" }] });
+
+    await sql`update domain_project_grants set expires_at=now() where user_id=${reviewerTwo}`;
+    try {
+      expect(await (await app.request(reviewUrl, { headers })).json()).toMatchObject({ effectiveStatus: "pending",
+        decisions: [{ counted: true }, { reviewerId: reviewerTwo, counted: false }] });
+      expect((await app.request(`${reviewUrl}/export`, { headers })).status).toBe(403);
+    } finally { await sql`update domain_project_grants set expires_at=null where user_id=${reviewerTwo}`; }
+    await sql`update domain_cash_policies set revoked_at=now() where project_id=${project}`;
+    try {
+      expect((await app.request(reviewUrl, { headers })).status).toBe(403);
+      expect((await app.request(`${reviewUrl}/export`, { headers })).status).toBe(403);
+    } finally { await sql`update domain_cash_policies set revoked_at=null where project_id=${project}`; }
+
+    const second = await (await request("second-opinion", { ...ask, reviewerIds: [reviewerOne] })).json();
+    const rejected = await another.request(`${runUrl}/reviews/${second.reviewId}/decisions`, { method: "POST",
+      headers: as("reviewerone"), body: JSON.stringify({ decision: "reject", reason: "Collection delay assumption is unsupported" }) });
+    expect(await rejected.json()).toMatchObject({ effectiveStatus: "rejected", export: null });
+    expect((await app.request(`${runUrl}/reviews/${second.reviewId}/export`, { headers })).status).toBe(403);
+
+    await expect(sql`update domain_cash_reviews set reason='edited' where id=${review.reviewId}`).rejects.toMatchObject({ code: "23514" });
+    await expect(sql`update domain_cash_review_decisions set decision='reject' where review_id=${review.reviewId}`).rejects.toMatchObject({ code: "23514" });
+    await expect(sql`insert into domain_cash_review_decisions(id,organization_id,project_id,review_id,actor_id,decision,reason,created_at)
+      values (${randomUUID()},${org},${project},${review.reviewId},${readOnly},'approve','not assigned',now())`).rejects.toMatchObject({ code: "23514" });
+    await expect(sql`insert into domain_cash_reviews(id,organization_id,project_id,run_id,manifest_id,attempt_id,result_id,receipt_id,
+      artifact_sha256,binding_digest,requested_by,reviewer_ids,reason,idempotency_key,input_hash,created_at)
+      select ${randomUUID()},organization_id,project_id,id,manifest_id,attempt_id,result_id,receipt_id,${"f".repeat(64)},${"e".repeat(64)},
+        ${reviewerOne},ARRAY[${user}]::uuid[],'creator reviews own run','sql-direct',${"d".repeat(64)},now()
+      from domain_cash_runs where id=${row.id}`).rejects.toMatchObject({ code: "23514" });
+    const audit = await (await app.request("/v1/audit", { headers })).json();
+    expect(audit.items.some((event: { kind: string }) => event.kind.startsWith("financial.cash.review"))).toBe(false);
+    expect((await sql`select kind from audit_events where subject_id=${row.id} and kind like 'financial.cash.review.%'`).length).toBe(6);
+  }, 30_000);
+
+  it.runIf(restored)("reopens an approved review and exports the same bytes after restore", async () => {
+    const [review] = await sql`select id, run_id, artifact_sha256 from domain_cash_reviews where idempotency_key='board-pack'`;
+    const url = `${base}/${review.run_id}/reviews/${review.id}`;
+    const reopened = await another.request(url, { headers: as("reviewertwo") });
+    expect(reopened.status).toBe(200);
+    expect(await reopened.json()).toMatchObject({ effectiveStatus: "approved", export: { sha256: review.artifact_sha256 } });
+    const exported = await app.request(`${url}/export`, { headers });
+    expect(exported.status).toBe(200);
+    expect(hash(await exported.text())).toBe(review.artifact_sha256);
+  });
 
   it.runIf(restored)("returns identical bytes from the restored database with a new API instance", async () => {
     const [row] = await sql`select id from domain_cash_runs where idempotency_key='durable-main'`;
