@@ -51,6 +51,6 @@ def stage(worktree, artifact, config_path, run_id, attempt, sha):
 if __name__ == "__main__":
     tmp = Path(os.environ["RUNNER_TEMP"])
     marker = stage(tmp / "gefi-preview-branch", tmp / "gefi-pages-artifact", Path("platform/wrangler.jsonc"),
-                   os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"], os.environ["HEAD_SHA"])
+                   os.environ["SOURCE_RUN_ID"], os.environ["SOURCE_RUN_ATTEMPT"], os.environ["HEAD_SHA"])
     with open(os.environ["GITHUB_OUTPUT"], "a") as output:
         print("marker=" + marker, file=output)
