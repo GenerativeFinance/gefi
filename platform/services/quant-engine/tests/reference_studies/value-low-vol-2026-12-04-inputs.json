@@ -1,0 +1,1000 @@
+{
+  "profile": "value-low-vol-2026-12-04",
+  "module": "value_low_vol",
+  "entry": "value_low_vol_screen",
+  "cases": [
+    {
+      "id": "base_three_names",
+      "input": {
+        "asOf": "2026-06-30",
+        "currency": "USD",
+        "priceBasis": "as_traded",
+        "maxFilingAgeDays": 200,
+        "returnFrequency": "daily",
+        "annualisationPeriods": 252,
+        "lookbackReturns": 4,
+        "volatilitySource": "realised",
+        "impliedVolatility": {
+          "targetTenorDays": 30,
+          "tenorToleranceDays": 2,
+          "maxQuoteAgeDays": 1
+        },
+        "selectionFraction": "0.5",
+        "securities": [
+          {
+            "id": "X",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "30000000",
+                "sharesOutstanding": "1000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "1100"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "1100"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "1000"
+              }
+            ]
+          },
+          {
+            "id": "Y",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "10000000",
+                "sharesOutstanding": "2000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "500"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "505"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "500"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "505"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "500"
+              }
+            ]
+          },
+          {
+            "id": "Z",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "-1",
+                "sharesOutstanding": "1000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "1020"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "1020"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "1000"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "securities.0.bookToPrice",
+          "expected": {
+            "numerator": "3",
+            "denominator": "100"
+          }
+        },
+        {
+          "path": "securities.1.bookToPrice",
+          "expected": {
+            "numerator": "1",
+            "denominator": "100"
+          }
+        },
+        {
+          "path": "securities.2.valueStatus",
+          "expected": "nonpositive_book_equity"
+        },
+        {
+          "path": "securities.0.valueRank",
+          "expected": 1
+        },
+        {
+          "path": "securities.1.valueRank",
+          "expected": 2
+        },
+        {
+          "path": "screens.value.selected",
+          "expected": 1
+        },
+        {
+          "path": "securities.1.lowVolRank",
+          "expected": 1
+        },
+        {
+          "path": "securities.2.lowVolRank",
+          "expected": 2
+        },
+        {
+          "path": "securities.0.lowVolRank",
+          "expected": 3
+        },
+        {
+          "path": "screens.lowVolatility.selected",
+          "expected": 2
+        },
+        {
+          "path": "securities.0.agreement",
+          "expected": "value_only"
+        },
+        {
+          "path": "securities.1.agreement",
+          "expected": "low_vol_only"
+        },
+        {
+          "path": "securities.2.agreement",
+          "expected": "not_comparable"
+        },
+        {
+          "path": "securities.0.realisedVolatility.decimal",
+          "expected": 1.7470644538126818,
+          "absoluteTolerance": 1e-12
+        }
+      ],
+      "reference": "B/P X=30e6/(1e6*1000)=3/100, Y=10e6/(2e6*500)=1/100, Z book<0 excluded; vols ~ln(1.01)<ln(1.02)<ln(1.1); X vol=2ln1.1/sqrt3*sqrt252; ceil(.5*2)=1 value, ceil(.5*3)=2 low-vol"
+    },
+    {
+      "id": "two_for_one_split_in_lookback",
+      "input": {
+        "asOf": "2026-06-30",
+        "currency": "USD",
+        "priceBasis": "as_traded",
+        "maxFilingAgeDays": 200,
+        "returnFrequency": "daily",
+        "annualisationPeriods": 252,
+        "lookbackReturns": 4,
+        "volatilitySource": "realised",
+        "impliedVolatility": {
+          "targetTenorDays": 30,
+          "tenorToleranceDays": 2,
+          "maxQuoteAgeDays": 1
+        },
+        "selectionFraction": "0.5",
+        "securities": [
+          {
+            "id": "X",
+            "currency": "USD",
+            "corporateActions": [
+              {
+                "effectiveDate": "2026-06-29",
+                "splitRatio": "2"
+              }
+            ],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "30000000",
+                "sharesOutstanding": "1000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "2000"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "2200"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "2000"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "1100"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "1000"
+              }
+            ]
+          },
+          {
+            "id": "Y",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "10000000",
+                "sharesOutstanding": "2000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "500"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "505"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "500"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "505"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "500"
+              }
+            ]
+          },
+          {
+            "id": "Z",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "-1",
+                "sharesOutstanding": "1000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "1020"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "1020"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "1000"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "securities.0.shareAdjustmentFactor",
+          "expected": {
+            "numerator": "2",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "securities.0.adjustedShares",
+          "expected": {
+            "numerator": "2000000",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "securities.0.bookToPrice",
+          "expected": {
+            "numerator": "3",
+            "denominator": "200"
+          }
+        },
+        {
+          "path": "securities.0.realisedVolatility.decimal",
+          "expected": 1.7470644538126818,
+          "absoluteTolerance": 1e-12
+        }
+      ],
+      "reference": "2-for-1 on 06-29: closes before it /2 -> 1000,1100,1000,1100,1000; shares 2e6; B/P=30e6/(2e6*1000)=3/200; vol as base X"
+    },
+    {
+      "id": "filing_published_after_as_of",
+      "input": {
+        "asOf": "2026-06-30",
+        "currency": "USD",
+        "priceBasis": "as_traded",
+        "maxFilingAgeDays": 200,
+        "returnFrequency": "daily",
+        "annualisationPeriods": 252,
+        "lookbackReturns": 4,
+        "volatilitySource": "realised",
+        "impliedVolatility": {
+          "targetTenorDays": 30,
+          "tenorToleranceDays": 2,
+          "maxQuoteAgeDays": 1
+        },
+        "selectionFraction": "0.5",
+        "securities": [
+          {
+            "id": "X",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-07-15",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "30000000",
+                "sharesOutstanding": "1000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "1100"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "1100"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "1000"
+              }
+            ]
+          },
+          {
+            "id": "Y",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "10000000",
+                "sharesOutstanding": "2000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "500"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "505"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "500"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "505"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "500"
+              }
+            ]
+          },
+          {
+            "id": "Z",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "-1",
+                "sharesOutstanding": "1000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "1020"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "1020"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "1000"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "securities.0.valueStatus",
+          "expected": "no_published_filing"
+        },
+        {
+          "path": "securities.0.filingsIgnoredPublishedAfterAsOf",
+          "expected": 1
+        },
+        {
+          "path": "securities.0.bookToPrice",
+          "expected": null
+        },
+        {
+          "path": "screens.value.eligible",
+          "expected": 1
+        },
+        {
+          "path": "securities.1.valueRank",
+          "expected": 1
+        }
+      ],
+      "reference": "X only filing published 07-15 > asOf 06-30 -> ignored; Y is the only eligible value name"
+    },
+    {
+      "id": "stale_filings_no_value_universe",
+      "input": {
+        "asOf": "2026-06-30",
+        "currency": "USD",
+        "priceBasis": "as_traded",
+        "maxFilingAgeDays": 60,
+        "returnFrequency": "daily",
+        "annualisationPeriods": 252,
+        "lookbackReturns": 4,
+        "volatilitySource": "realised",
+        "impliedVolatility": {
+          "targetTenorDays": 30,
+          "tenorToleranceDays": 2,
+          "maxQuoteAgeDays": 1
+        },
+        "selectionFraction": "0.5",
+        "securities": [
+          {
+            "id": "X",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "30000000",
+                "sharesOutstanding": "1000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "1100"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "1100"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "1000"
+              }
+            ]
+          },
+          {
+            "id": "Y",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "10000000",
+                "sharesOutstanding": "2000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "500"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "505"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "500"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "505"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "500"
+              }
+            ]
+          },
+          {
+            "id": "Z",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "-1",
+                "sharesOutstanding": "1000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "1020"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "1020"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "1000"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "securities.0.filing.ageDays",
+          "expected": 91
+        },
+        {
+          "path": "screens.value.status",
+          "expected": "unavailable_no_eligible_securities"
+        },
+        {
+          "path": "screens.value.exclusionReasons",
+          "expected": {
+            "stale_filing": 3
+          }
+        },
+        {
+          "path": "comparable",
+          "expected": 0
+        }
+      ],
+      "reference": "asOf 06-30 minus periodEnd 03-31 = 30+31+30 = 91 days > 60 for all three; age test precedes book sign"
+    },
+    {
+      "id": "implied_source_without_quotes",
+      "input": {
+        "asOf": "2026-06-30",
+        "currency": "USD",
+        "priceBasis": "as_traded",
+        "maxFilingAgeDays": 200,
+        "returnFrequency": "daily",
+        "annualisationPeriods": 252,
+        "lookbackReturns": 4,
+        "volatilitySource": "implied_if_available_else_unavailable",
+        "impliedVolatility": {
+          "targetTenorDays": 30,
+          "tenorToleranceDays": 2,
+          "maxQuoteAgeDays": 1
+        },
+        "selectionFraction": "0.5",
+        "securities": [
+          {
+            "id": "X",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "30000000",
+                "sharesOutstanding": "1000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "1100"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "1100"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "1000"
+              }
+            ]
+          },
+          {
+            "id": "Y",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "10000000",
+                "sharesOutstanding": "2000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "500"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "505"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "500"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "505"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "500"
+              }
+            ]
+          },
+          {
+            "id": "Z",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "-1",
+                "sharesOutstanding": "1000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "1020"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "1020"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "1000"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "screens.lowVolatility.status",
+          "expected": "unavailable_no_eligible_securities"
+        },
+        {
+          "path": "screens.lowVolatility.exclusionReasons",
+          "expected": {
+            "missing_implied_volatility": 3
+          }
+        },
+        {
+          "path": "securities.0.screenVolatility",
+          "expected": null
+        },
+        {
+          "path": "securities.0.realisedVolatility.decimal",
+          "expected": 1.7470644538126818,
+          "absoluteTolerance": 1e-12
+        }
+      ],
+      "reference": "no quotes supplied: implied source excludes every name; realised vol still reported, never substituted"
+    },
+    {
+      "id": "invalid_price_basis",
+      "input": {
+        "asOf": "2026-06-30",
+        "currency": "USD",
+        "priceBasis": "split_adjusted",
+        "maxFilingAgeDays": 200,
+        "returnFrequency": "daily",
+        "annualisationPeriods": 252,
+        "lookbackReturns": 4,
+        "volatilitySource": "realised",
+        "impliedVolatility": {
+          "targetTenorDays": 30,
+          "tenorToleranceDays": 2,
+          "maxQuoteAgeDays": 1
+        },
+        "selectionFraction": "0.5",
+        "securities": [
+          {
+            "id": "X",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "30000000",
+                "sharesOutstanding": "1000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "1100"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "1100"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "1000"
+              }
+            ]
+          },
+          {
+            "id": "Y",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "10000000",
+                "sharesOutstanding": "2000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "500"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "505"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "500"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "505"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "500"
+              }
+            ]
+          },
+          {
+            "id": "Z",
+            "currency": "USD",
+            "corporateActions": [],
+            "impliedVolatility": null,
+            "filings": [
+              {
+                "publishedOn": "2026-05-10",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "-1",
+                "sharesOutstanding": "1000000",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "closes": [
+              {
+                "date": "2026-06-24",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-25",
+                "priceMinor": "1020"
+              },
+              {
+                "date": "2026-06-26",
+                "priceMinor": "1000"
+              },
+              {
+                "date": "2026-06-29",
+                "priceMinor": "1020"
+              },
+              {
+                "date": "2026-06-30",
+                "priceMinor": "1000"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "PRICE_BASIS"
+        },
+        {
+          "path": "field",
+          "expected": "priceBasis"
+        }
+      ],
+      "reference": "only as_traded closes are accepted"
+    }
+  ]
+}
