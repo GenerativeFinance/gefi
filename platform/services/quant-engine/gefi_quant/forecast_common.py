@@ -3,7 +3,9 @@
 Statistical outputs are exact rationals rendered as fixed 12-place half-even
 decimal strings. Square roots use a 50-digit Decimal context.
 """
+import calendar
 import re
+from datetime import date
 from datetime import datetime, timezone
 from decimal import Decimal, localcontext, ROUND_HALF_EVEN
 from fractions import Fraction as F
@@ -131,3 +133,11 @@ def evaluation_meta(model, version):
     return {'model': model, 'evaluationVersion': version, 'experimentStatus': 'not_run',
             'evidenceStatus': 'caller_supplied_rows_not_registered_dataset',
             'assurance': 'unsupported_complete_workload'}
+
+
+def add_months(start, months):
+    """Same day-of-month `months` later, clamped to month end (2024-01-31 + 1 -> 2024-02-29)."""
+    year, m = divmod(start.year * 12 + start.month - 1 + months, 12)
+    if not 1 <= year <= 9999:
+        raise NumericalError('DATE_RANGE', 'months')
+    return date(year, m + 1, min(start.day, calendar.monthrange(year, m + 1)[1]))
