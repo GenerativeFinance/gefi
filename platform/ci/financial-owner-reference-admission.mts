@@ -28,12 +28,14 @@ function validateFrozenStudyUnits(plan: Plan, profile: Profile) {
   const binding = plan.unitBinding;
   if (!binding) return;
   const { inputPath, resultPath, experimentId, algorithmVersion, unitlessOutcomes } = binding;
+  // A null input path binds the model identity only: these producers report token base units,
+  // peg-relative basis points or tagged dimensions rather than one root money context.
   if (profile.archived_observations_sha256 !== plan.archivedObservationsSha256 || profile.experiment_id !== experimentId
-      || (inputPath !== "" && inputPath !== "/market" && inputPath !== "/quoteArtifact") || resultPath !== "") {
+      || (inputPath !== null && inputPath !== "" && inputPath !== "/market" && inputPath !== "/quoteArtifact") || resultPath !== "") {
     throw new Error("owner_reference_model_binding_mismatch");
   }
   for (const { id, input, observed } of profile.observations) {
-    const inputUnits = numericalUnits(input, inputPath);
+    const inputUnits = inputPath === null ? null : numericalUnits(input, inputPath);
     if (!observed || typeof observed !== "object" || Array.isArray(observed)) throw new Error("owner_reference_model_binding_mismatch");
     const unitless = Object.entries(unitlessOutcomes).find(([caseId]) => caseId === id)?.[1];
     if (unitless) {
@@ -47,7 +49,7 @@ function validateFrozenStudyUnits(plan: Plan, profile: Profile) {
     if (observed.model !== experimentId || observed.modelVersion !== algorithmVersion || observed.experimentStatus !== "not_run") {
       throw new Error("owner_reference_model_binding_mismatch");
     }
-    requireMatchingNumericalUnits(inputUnits, observed, resultPath);
+    if (inputUnits) requireMatchingNumericalUnits(inputUnits, observed, resultPath);
   }
 }
 

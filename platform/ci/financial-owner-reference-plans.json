@@ -802,5 +802,493 @@
         }
       }
     }
+  },
+  {
+    "id": "wallet-risk-2026-12-04",
+    "modelDefinitionId": "model-wallet-risk-scorer",
+    "producer": "gefi_quant.wallet_risk.wallet_risk",
+    "fixtureSha256": "40b385ed68030004020f71880fc0662dd865afcbf7ecf53d18ebf179372adb69",
+    "protocolDigest": "51d5e0ee2c505440eb420dcccace2a670d641f56a74feb04259596507792312a",
+    "population": [
+      "bitcoin-bech32",
+      "bitcoin-v1-bech32-constant",
+      "evm-mixed-case",
+      "finality-depth",
+      "hop-limit",
+      "lowered-cluster-floor",
+      "missing-canonical-block",
+      "proof-required-blocked",
+      "reference-graph",
+      "reorg-removes-path"
+    ],
+    "metrics": {
+      "dimensions.0.inbound.indirectLargestSinglePathUpperBoundBaseUnits": {
+        "unit": "token base units single-path upper bound",
+        "denominator": 2
+      },
+      "dimensions.0.inbound.sources.0.evidencePath": {
+        "unit": "ordered transfer identities",
+        "denominator": 2
+      },
+      "dimensions.0.exposureState": {
+        "unit": "tagged exposure state",
+        "denominator": 1
+      },
+      "dimensions.1.inbound.directObservedBaseUnitsByAttributionBasis.observed_attribution": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "dimensions.1.outbound.directObservedBaseUnitsByAttributionBasis.observed_attribution": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "dimensions.2.inbound.sources.0.attribution.clusterId": {
+        "unit": "inferred cluster identity",
+        "denominator": 1
+      },
+      "dimensions.3.inbound.directObservedBaseUnitsByAttributionBasis.inferred_cluster": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "inboundReconciliation.unattributedCounterpartyBaseUnits": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "reasonCodes": {
+        "unit": "ordered manual-review reason codes",
+        "denominator": 3
+      },
+      "labelDecisions.4.status": {
+        "unit": "tagged label decision",
+        "denominator": 1
+      },
+      "labelDecisions.5.status": {
+        "unit": "tagged label decision",
+        "denominator": 1
+      },
+      "labelDecisions.6.status": {
+        "unit": "tagged label decision",
+        "denominator": 1
+      },
+      "labelDecisions.7.status": {
+        "unit": "tagged label decision",
+        "denominator": 1
+      },
+      "uncertainClusterLinks.0.clusterId": {
+        "unit": "uncertain cluster identity",
+        "denominator": 1
+      },
+      "excludedTransfers.2.reason": {
+        "unit": "tagged transfer exclusion",
+        "denominator": 1
+      },
+      "unresolvedBridgeBoundaries.0.transferId": {
+        "unit": "bridge transfer identity",
+        "denominator": 1
+      },
+      "compositeScore": {
+        "unit": "absent composite score",
+        "denominator": 1
+      },
+      "addressValidation": {
+        "unit": "tagged address validation method",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 3
+      },
+      "computationStatus": {
+        "unit": "tagged wallet outcome",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "05239cd245bd042d6bd9ff1604917933147689c6f1c7923e0382b8a081b1fc78",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M85",
+      "algorithmVersion": "wallet-risk-1.0.0",
+      "unitlessOutcomes": {
+        "bitcoin-v1-bech32-constant": {
+          "errorCode": "ADDRESS_CHAIN_MISMATCH",
+          "field": "subjectAddress"
+        },
+        "evm-mixed-case": {
+          "errorCode": "ADDRESS_CASE_UNSUPPORTED",
+          "field": "subjectAddress"
+        },
+        "missing-canonical-block": {
+          "errorCode": "MISSING_CANONICAL_BLOCK",
+          "field": "canonicalBlocks"
+        },
+        "proof-required-blocked": {
+          "model": "GF-M85",
+          "modelVersion": "wallet-risk-1.0.0",
+          "configurationSha256": "42b06146b62415f7f01de75a624832a47a713c17f8107b2886e4e0abb41cb589",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
+  },
+  {
+    "id": "depeg-monitor-2026-12-04",
+    "modelDefinitionId": "model-stablecoin-depeg-monitor",
+    "producer": "gefi_quant.depeg_monitor.depeg_monitor",
+    "fixtureSha256": "8e7f355a39141a0cf478127a2fce059f20f632ebf71287d2e387d5eb96191f40",
+    "protocolDigest": "262f04ece125aa06f2ec97eaf54af35b0ad016481314eca12c5d2cb528ad1aa5",
+    "population": [
+      "deduplicated-warning",
+      "duplicate-venue",
+      "escalate-alert",
+      "hysteresis-hold",
+      "open-warning",
+      "peg-currency-change",
+      "proof-required-blocked",
+      "reference-venues",
+      "renotify-warning",
+      "resolve",
+      "stale-fx",
+      "stale-reserve-document",
+      "venue-outage",
+      "venue-outage-active-alert"
+    ],
+    "metrics": {
+      "deviationBps": {
+        "unit": "rational basis points of reference value or null",
+        "denominator": 2
+      },
+      "deviationBpsPosted": {
+        "unit": "half-even basis points of reference value",
+        "denominator": 3
+      },
+      "crossVenueDispersionBpsPosted": {
+        "unit": "half-even basis points of reference value",
+        "denominator": 1
+      },
+      "retainedDepthPegPosted": {
+        "unit": "peg currency at reporting precision",
+        "denominator": 1
+      },
+      "venueDecisions.0.decision": {
+        "unit": "tagged venue decision",
+        "denominator": 1
+      },
+      "venueDecisions.2.decision": {
+        "unit": "tagged venue decision",
+        "denominator": 1
+      },
+      "venueDecisions.3.decision": {
+        "unit": "tagged venue decision",
+        "denominator": 1
+      },
+      "venueDecisions.4.decision": {
+        "unit": "tagged venue decision",
+        "denominator": 1
+      },
+      "venueDecisions.5.decision": {
+        "unit": "tagged venue decision",
+        "denominator": 1
+      },
+      "venueDecisions.2.fx.sourceId": {
+        "unit": "FX source identity",
+        "denominator": 1
+      },
+      "reserve.ageDays": {
+        "unit": "calendar days since attestation period end",
+        "denominator": 1
+      },
+      "reserve.status": {
+        "unit": "tagged reserve freshness",
+        "denominator": 1
+      },
+      "reserve.notYetPublishedAtCutoff": {
+        "unit": "document identities",
+        "denominator": 1
+      },
+      "peg.pegCurrency": {
+        "unit": "ISO 4217 peg currency",
+        "denominator": 1
+      },
+      "alert.action": {
+        "unit": "tagged alert transition",
+        "denominator": 8
+      },
+      "alert.state": {
+        "unit": "tagged alert state",
+        "denominator": 3
+      },
+      "alert.alertId": {
+        "unit": "alert identity",
+        "denominator": 1
+      },
+      "alert.notify": {
+        "unit": "notification flag",
+        "denominator": 1
+      },
+      "stressForecast": {
+        "unit": "absent stress forecast",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged monitor outcome",
+        "denominator": 3
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "13f105809ee1d129e5468339a2b24c90fd7308bb663b154c25ebf3b40782df02",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M86",
+      "algorithmVersion": "depeg-monitor-1.0.0",
+      "unitlessOutcomes": {
+        "duplicate-venue": {
+          "errorCode": "DUPLICATE_VENUE",
+          "field": "quotes.venueId"
+        },
+        "proof-required-blocked": {
+          "model": "GF-M86",
+          "modelVersion": "depeg-monitor-1.0.0",
+          "configurationSha256": "cd29fd950fbe8675f4a3ee95875925d15428a6069a2cf7980cd074c0fd59be27",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
+  },
+  {
+    "id": "defi-protocol-risk-2026-12-04",
+    "modelDefinitionId": "model-defi-protocol-risk-scorer",
+    "producer": "gefi_quant.defi_protocol_risk.defi_protocol_risk",
+    "fixtureSha256": "97054e868466a27ea931f7f2140f0db682b0f9bb37c3f37d5ed26ddc1e5f0e0b",
+    "protocolDigest": "1e520250b72ef5081d901496680ef47a07d36a6f39c82c408fddbcab2b7d3a55",
+    "population": [
+      "critical-floor",
+      "proof-required-blocked",
+      "reference-protocol",
+      "unfixed-exploit",
+      "upgrade-history-mismatch",
+      "upgrade-invalidation"
+    ],
+    "metrics": {
+      "dimensions.smart_contract.tier": {
+        "unit": "tagged dimension tier",
+        "denominator": 2
+      },
+      "dimensions.smart_contract.assessments.0.status": {
+        "unit": "tagged assessment validity",
+        "denominator": 1
+      },
+      "dimensions.smart_contract.assessments.2.status": {
+        "unit": "tagged assessment validity",
+        "denominator": 1
+      },
+      "dimensions.governance.tier": {
+        "unit": "tagged dimension tier",
+        "denominator": 1
+      },
+      "dimensions.oracle.tier": {
+        "unit": "tagged dimension tier",
+        "denominator": 1
+      },
+      "dimensions.incidents.tier": {
+        "unit": "tagged dimension tier",
+        "denominator": 2
+      },
+      "dimensions.dependencies.hhi": {
+        "unit": "dimensionless rational concentration index",
+        "denominator": 1
+      },
+      "dimensions.economic.scenarios.0.badDebtMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "dimensions.economic.scenarios.1.badDebtMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "composite.score0To100": {
+        "unit": "rational aggregation-policy points 0-100",
+        "denominator": 3
+      },
+      "composite.tier": {
+        "unit": "tagged composite tier",
+        "denominator": 2
+      },
+      "composite.criticalFloorApplied": {
+        "unit": "critical floor flag",
+        "denominator": 1
+      },
+      "unresolvedDimensions": {
+        "unit": "unresolved dimension names",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged protocol outcome",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "8dbb9510961e0bf3dfe4d4c6a09221f69604cf0165462489ed767b48a3ec27e0",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M87",
+      "algorithmVersion": "defi-protocol-risk-1.0.0",
+      "unitlessOutcomes": {
+        "upgrade-history-mismatch": {
+          "errorCode": "UPGRADE_HISTORY_MISMATCH",
+          "field": "upgrades"
+        },
+        "proof-required-blocked": {
+          "model": "GF-M87",
+          "modelVersion": "defi-protocol-risk-1.0.0",
+          "configurationSha256": "1f45a623a6ef2841582328d3ad7031505081b1a66c6b217c732d6087d397cc6f",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
+  },
+  {
+    "id": "underwriting-pricing-2026-12-04",
+    "modelDefinitionId": "model-underwriting-pricing-engine",
+    "producer": "gefi_quant.underwriting_pricing.underwriting_pricing",
+    "fixtureSha256": "7e14c8fd821fd1e1defbd09cf20a8c9102e287cb3c886f07e95b0975b25f25b4",
+    "protocolDigest": "08d354af22cb7414fc8596e6d5826e5a9f11838066becd741cda0e37f2587670",
+    "population": [
+      "coverage-mismatch",
+      "forbidden-factor",
+      "no-losses",
+      "proof-required-blocked",
+      "reference-experience",
+      "zero-claim-cell"
+    ],
+    "metrics": {
+      "cells.0.earnedExposureYears": {
+        "unit": "rational exposure-unit years ACT/365F",
+        "denominator": 1
+      },
+      "cells.0.credibility": {
+        "unit": "dimensionless rational credibility",
+        "denominator": 1
+      },
+      "cells.0.technicalRatePerExposureYearMinor": {
+        "unit": "USD rational minor units per exposure-unit year",
+        "denominator": 1
+      },
+      "cells.1.technicalRatePerExposureYearMinor": {
+        "unit": "USD rational minor units per exposure-unit year",
+        "denominator": 1
+      },
+      "cells.2.credibility": {
+        "unit": "dimensionless rational credibility",
+        "denominator": 1
+      },
+      "cells.2.technicalRatePerExposureYearMinor": {
+        "unit": "USD rational minor units per exposure-unit year",
+        "denominator": 1
+      },
+      "portfolio.largeLossLoadRatio": {
+        "unit": "dimensionless rational load",
+        "denominator": 1
+      },
+      "quote.rawPremiumMinor": {
+        "unit": "USD rational minor units",
+        "denominator": 1
+      },
+      "quote.premiumMinor": {
+        "unit": "USD posted minor units or null",
+        "denominator": 3
+      },
+      "excludedClaims.0.claimId": {
+        "unit": "claim identity",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged pricing outcome",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 2
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "a2dd9e022a1e772c0d08854b9fead0c682592bda88228321edea35f0b72cc99d",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M91",
+      "algorithmVersion": "underwriting-pricing-1.0.0",
+      "unitlessOutcomes": {
+        "forbidden-factor": {
+          "errorCode": "FORBIDDEN_RATING_FACTOR",
+          "field": "ratingPolicy.ratingFactors"
+        },
+        "coverage-mismatch": {
+          "errorCode": "UNSUPPORTED_COVERAGE",
+          "field": "policies"
+        },
+        "proof-required-blocked": {
+          "model": "GF-M91",
+          "modelVersion": "underwriting-pricing-1.0.0",
+          "configurationSha256": "b3160ff451339733e30a355f751afc82d1d88513114fafa257e8a10b10d9fc4c",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
   }
 ]
