@@ -1,0 +1,67 @@
+
+ RUN  v4.1.12 /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-59/platform/apps/api
+
+ ❯ src/serve-startup.test.ts (4 tests | 3 failed) 18ms
+     × checks migration identity before tenant loading or listening 13ms
+     × does not listen or load a tenant when migration verification fails 3ms
+     × still rejects a valid migration history with an unavailable tenant 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/serve-startup.test.ts > durable Node startup prerequisites > checks migration identity before tenant loading or listening
+AssertionError: expected "vi.fn()" to be called with arguments: [ Array(1) ]
+
+Number of calls: 0
+
+ ❯ src/serve-startup.test.ts:34:38
+     32|   it("checks migration identity before tenant loading or listening", a…
+     33|     await import("./serve.js");
+     34|     expect(fixture.assertMigrations).toHaveBeenCalledWith("postgres://…
+       |                                      ^
+     35|     expect(fixture.assertMigrations.mock.invocationCallOrder[0]).toBeL…
+     36|     expect(fixture.transaction.mock.invocationCallOrder[0]).toBeLessTh…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/serve-startup.test.ts > durable Node startup prerequisites > does not listen or load a tenant when migration verification fails
+AssertionError: promise resolved "{ [Symbol(Symbol.toStringTag)]: 'Mod…' }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
+- }
++ {}
+
+ ❯ src/serve-startup.test.ts:40:40
+     38|   it("does not listen or load a tenant when migration verification fai…
+     39|     fixture.assertMigrations.mockRejectedValueOnce(new Error("database…
+     40|     await expect(import("./serve.js")).rejects.toThrow("the migrated s…
+       |                                        ^
+     41|     expect(fixture.transaction).not.toHaveBeenCalled();
+     42|     expect(fixture.serve).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/serve-startup.test.ts > durable Node startup prerequisites > still rejects a valid migration history with an unavailable tenant
+AssertionError: expected "vi.fn()" to be called once, but got 0 times
+ ❯ src/serve-startup.test.ts:49:38
+     47|     fixture.transaction.mockRejectedValueOnce(new Error("tenant_not_pr…
+     48|     await expect(import("./serve.js")).rejects.toThrow("the migrated s…
+     49|     expect(fixture.assertMigrations).toHaveBeenCalledOnce();
+       |                                      ^
+     50|     expect(fixture.serve).not.toHaveBeenCalled();
+     51|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  13:20:35
+   Duration  498ms (transform 374ms, setup 0ms, import 380ms, tests 18ms, environment 0ms)
+
+undefined
+/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-59/platform/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/serve-startup.test.ts
