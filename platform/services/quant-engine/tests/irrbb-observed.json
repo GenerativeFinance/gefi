@@ -1,0 +1,643 @@
+{
+  "scope": "partial_numerical_fixture_evidence",
+  "status": "passed",
+  "experimentStatus": "not_run",
+  "sourceRevision": "f2e5894b4c9c4c74bfe632b4bdb486b865b64b31",
+  "pythonVersion": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "floatAbsoluteTolerance": 0,
+  "moneyToleranceMinor": "0",
+  "cases": [
+    {
+      "id": "run-off-parallel-and-tenor-shocks",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 1,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          50000,
+          50000,
+          50000
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "up200",
+            "kind": "parallel",
+            "bps": 200
+          },
+          {
+            "id": "down200",
+            "kind": "parallel",
+            "bps": -200
+          },
+          {
+            "id": "steepener",
+            "kind": "tenor",
+            "bps": [
+              -100,
+              0,
+              100
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "mortgage-fixed",
+            "side": "asset",
+            "kind": "fixed",
+            "notionalMinor": "1000000",
+            "maturityPeriods": 3,
+            "amortisation": "bullet",
+            "couponPpm": 60000,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": null
+          },
+          {
+            "id": "corporate-frn",
+            "side": "asset",
+            "kind": "floating",
+            "notionalMinor": "500000",
+            "maturityPeriods": 3,
+            "amortisation": "bullet",
+            "couponPpm": 50000,
+            "spreadPpm": 0,
+            "replacementSpreadPpm": null,
+            "nmd": null
+          },
+          {
+            "id": "retail-deposits",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "800000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.4",
+              "runOffProfile": [
+                "0.5",
+                "0.3",
+                "0.2"
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "computationStatus": "computed",
+        "results": [
+          {
+            "shockId": "base",
+            "niiMinor": "77000",
+            "deltaEveMinor": "0",
+            "principalReconciliationResidualMinor": "0"
+          },
+          {
+            "shockId": "up200",
+            "niiMinor": "70600",
+            "deltaNiiMinor": "-6400"
+          },
+          {
+            "shockId": "down200",
+            "niiMinor": "83400",
+            "deltaNiiMinor": "6400"
+          },
+          {
+            "shockId": "steepener",
+            "niiMinor": "80200",
+            "deltaNiiMinor": "3200"
+          }
+        ],
+        "repricingGap": [
+          {
+            "upToPeriod": 1,
+            "assetsMinor": "500000",
+            "liabilitiesMinor": "400000",
+            "gapMinor": "100000",
+            "cumulativeGapMinor": "100000"
+          },
+          {
+            "upToPeriod": 2,
+            "assetsMinor": "0",
+            "liabilitiesMinor": "240000",
+            "gapMinor": "-240000",
+            "cumulativeGapMinor": "-140000"
+          },
+          {
+            "upToPeriod": null,
+            "assetsMinor": "1000000",
+            "liabilitiesMinor": "160000",
+            "gapMinor": "840000",
+            "cumulativeGapMinor": "700000"
+          }
+        ]
+      },
+      "observed": {
+        "model": "GF-M82",
+        "modelVersion": "irrbb-1.0.0",
+        "configurationSha256": "f63b9efbea5a9f807c2cff22c4731c134bb987b63bfab6ff564e5e1fae122f71",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "currency": "USD",
+        "minorDigits": 2,
+        "measures": {
+          "eve": "discounted_run_off_cash_flows_assets_minus_liabilities",
+          "nii": "interest_over_1_periods_run_off"
+        },
+        "balanceSheetTreatment": {
+          "eve": "run_off",
+          "nii": "run_off"
+        },
+        "nmdTreatment": "behavioural_profile_with_beta",
+        "results": [
+          {
+            "shockId": "base",
+            "shockedCurvePpm": [
+              50000,
+              50000,
+              50000
+            ],
+            "eveMinor": "777750",
+            "deltaEveMinor": "0",
+            "niiMinor": "77000",
+            "deltaNiiMinor": "0",
+            "eve": {
+              "numerator": "7202740000",
+              "denominator": "9261"
+            },
+            "nii": {
+              "numerator": "77000",
+              "denominator": "1"
+            },
+            "instruments": [
+              {
+                "id": "mortgage-fixed",
+                "presentValue": {
+                  "numerator": "9513200000",
+                  "denominator": "9261"
+                },
+                "horizonInterest": {
+                  "numerator": "60000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "id": "corporate-frn",
+                "presentValue": {
+                  "numerator": "500000",
+                  "denominator": "1"
+                },
+                "horizonInterest": {
+                  "numerator": "25000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "id": "retail-deposits",
+                "presentValue": {
+                  "numerator": "-6940960000",
+                  "denominator": "9261"
+                },
+                "horizonInterest": {
+                  "numerator": "-8000",
+                  "denominator": "1"
+                }
+              }
+            ],
+            "principalReconciliationResidualMinor": "0"
+          },
+          {
+            "shockId": "up200",
+            "shockedCurvePpm": [
+              70000,
+              70000,
+              70000
+            ],
+            "eveMinor": "728249",
+            "deltaEveMinor": "-49501",
+            "niiMinor": "70600",
+            "deltaNiiMinor": "-6400",
+            "eve": {
+              "numerator": "892135940000",
+              "denominator": "1225043"
+            },
+            "nii": {
+              "numerator": "70600",
+              "denominator": "1"
+            },
+            "instruments": [
+              {
+                "id": "mortgage-fixed",
+                "presentValue": {
+                  "numerator": "1192894000000",
+                  "denominator": "1225043"
+                },
+                "horizonInterest": {
+                  "numerator": "60000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "id": "corporate-frn",
+                "presentValue": {
+                  "numerator": "52500000",
+                  "denominator": "107"
+                },
+                "horizonInterest": {
+                  "numerator": "25000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "id": "retail-deposits",
+                "presentValue": {
+                  "numerator": "-901830560000",
+                  "denominator": "1225043"
+                },
+                "horizonInterest": {
+                  "numerator": "-14400",
+                  "denominator": "1"
+                }
+              }
+            ],
+            "principalReconciliationResidualMinor": "0"
+          },
+          {
+            "shockId": "down200",
+            "shockedCurvePpm": [
+              30000,
+              30000,
+              30000
+            ],
+            "eveMinor": "830972",
+            "deltaEveMinor": "53222",
+            "niiMinor": "83400",
+            "deltaNiiMinor": "6400",
+            "eve": {
+              "numerator": "908025060000",
+              "denominator": "1092727"
+            },
+            "nii": {
+              "numerator": "83400",
+              "denominator": "1"
+            },
+            "instruments": [
+              {
+                "id": "mortgage-fixed",
+                "presentValue": {
+                  "numerator": "1185454000000",
+                  "denominator": "1092727"
+                },
+                "horizonInterest": {
+                  "numerator": "60000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "id": "corporate-frn",
+                "presentValue": {
+                  "numerator": "52500000",
+                  "denominator": "103"
+                },
+                "horizonInterest": {
+                  "numerator": "25000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "id": "retail-deposits",
+                "presentValue": {
+                  "numerator": "-834401440000",
+                  "denominator": "1092727"
+                },
+                "horizonInterest": {
+                  "numerator": "-1600",
+                  "denominator": "1"
+                }
+              }
+            ],
+            "principalReconciliationResidualMinor": "0"
+          },
+          {
+            "shockId": "steepener",
+            "shockedCurvePpm": [
+              40000,
+              50000,
+              60000
+            ],
+            "eveMinor": "762678",
+            "deltaEveMinor": "-15071",
+            "niiMinor": "80200",
+            "deltaNiiMinor": "3200",
+            "eve": {
+              "numerator": "216985007727500",
+              "denominator": "284503947"
+            },
+            "nii": {
+              "numerator": "80200",
+              "denominator": "1"
+            },
+            "instruments": [
+              {
+                "id": "mortgage-fixed",
+                "presentValue": {
+                  "numerator": "5379328250000",
+                  "denominator": "5367999"
+                },
+                "horizonInterest": {
+                  "numerator": "60000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "id": "corporate-frn",
+                "presentValue": {
+                  "numerator": "6562500",
+                  "denominator": "13"
+                },
+                "horizonInterest": {
+                  "numerator": "25000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "id": "retail-deposits",
+                "presentValue": {
+                  "numerator": "-211739170460000",
+                  "denominator": "284503947"
+                },
+                "horizonInterest": {
+                  "numerator": "-4800",
+                  "denominator": "1"
+                }
+              }
+            ],
+            "principalReconciliationResidualMinor": "0"
+          }
+        ],
+        "behaviouralSensitivity": [
+          {
+            "shockId": "base",
+            "deltaEveBehaviouralMinor": "0",
+            "deltaEveContractualMinor": "0",
+            "deltaNiiBehaviouralMinor": "0",
+            "deltaNiiContractualMinor": "0"
+          },
+          {
+            "shockId": "up200",
+            "deltaEveBehaviouralMinor": "-49501",
+            "deltaEveContractualMinor": "-48438",
+            "deltaNiiBehaviouralMinor": "-6400",
+            "deltaNiiContractualMinor": "0"
+          },
+          {
+            "shockId": "down200",
+            "deltaEveBehaviouralMinor": "53222",
+            "deltaEveContractualMinor": "52392",
+            "deltaNiiBehaviouralMinor": "6400",
+            "deltaNiiContractualMinor": "0"
+          },
+          {
+            "shockId": "steepener",
+            "deltaEveBehaviouralMinor": "-15071",
+            "deltaEveContractualMinor": "-27714",
+            "deltaNiiBehaviouralMinor": "3200",
+            "deltaNiiContractualMinor": "0"
+          }
+        ],
+        "repricingGap": [
+          {
+            "upToPeriod": 1,
+            "assetsMinor": "500000",
+            "liabilitiesMinor": "400000",
+            "gapMinor": "100000",
+            "cumulativeGapMinor": "100000"
+          },
+          {
+            "upToPeriod": 2,
+            "assetsMinor": "0",
+            "liabilitiesMinor": "240000",
+            "gapMinor": "-240000",
+            "cumulativeGapMinor": "-140000"
+          },
+          {
+            "upToPeriod": null,
+            "assetsMinor": "1000000",
+            "liabilitiesMinor": "160000",
+            "gapMinor": "840000",
+            "cumulativeGapMinor": "700000"
+          }
+        ],
+        "supervisoryOutlierTest": "not_evaluated",
+        "behaviouralAssumptions": "supplied_not_estimated"
+      },
+      "executionWallSeconds": 0.00117994999993698
+    },
+    {
+      "id": "constant-balance-sheet-two-period-nii",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 2,
+        "balanceSheetTreatment": "constant_balance_sheet",
+        "baseCurvePpm": [
+          50000,
+          50000,
+          50000
+        ],
+        "floorPpm": null,
+        "shocks": [],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "mortgage-fixed",
+            "side": "asset",
+            "kind": "fixed",
+            "notionalMinor": "1000000",
+            "maturityPeriods": 3,
+            "amortisation": "bullet",
+            "couponPpm": 60000,
+            "spreadPpm": null,
+            "replacementSpreadPpm": 10000,
+            "nmd": null
+          },
+          {
+            "id": "corporate-frn",
+            "side": "asset",
+            "kind": "floating",
+            "notionalMinor": "500000",
+            "maturityPeriods": 3,
+            "amortisation": "bullet",
+            "couponPpm": 50000,
+            "spreadPpm": 0,
+            "replacementSpreadPpm": null,
+            "nmd": null
+          },
+          {
+            "id": "retail-deposits",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "800000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.4",
+              "runOffProfile": [
+                "0.5",
+                "0.3",
+                "0.2"
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "balanceSheetTreatment": {
+          "eve": "run_off",
+          "nii": "constant_balance_sheet"
+        },
+        "results": [
+          {
+            "shockId": "base",
+            "niiMinor": "154000"
+          }
+        ]
+      },
+      "observed": {
+        "model": "GF-M82",
+        "modelVersion": "irrbb-1.0.0",
+        "configurationSha256": "1ee12d696e35e9832be8a41c551ac596e5b8cf3f7f6783012558fbe024c43dbd",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "currency": "USD",
+        "minorDigits": 2,
+        "measures": {
+          "eve": "discounted_run_off_cash_flows_assets_minus_liabilities",
+          "nii": "interest_over_2_periods_constant_balance_sheet"
+        },
+        "balanceSheetTreatment": {
+          "eve": "run_off",
+          "nii": "constant_balance_sheet"
+        },
+        "nmdTreatment": "behavioural_profile_with_beta",
+        "results": [
+          {
+            "shockId": "base",
+            "shockedCurvePpm": [
+              50000,
+              50000,
+              50000
+            ],
+            "eveMinor": "777750",
+            "deltaEveMinor": "0",
+            "niiMinor": "154000",
+            "deltaNiiMinor": "0",
+            "eve": {
+              "numerator": "7202740000",
+              "denominator": "9261"
+            },
+            "nii": {
+              "numerator": "154000",
+              "denominator": "1"
+            },
+            "instruments": [
+              {
+                "id": "mortgage-fixed",
+                "presentValue": {
+                  "numerator": "9513200000",
+                  "denominator": "9261"
+                },
+                "horizonInterest": {
+                  "numerator": "120000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "id": "corporate-frn",
+                "presentValue": {
+                  "numerator": "500000",
+                  "denominator": "1"
+                },
+                "horizonInterest": {
+                  "numerator": "50000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "id": "retail-deposits",
+                "presentValue": {
+                  "numerator": "-6940960000",
+                  "denominator": "9261"
+                },
+                "horizonInterest": {
+                  "numerator": "-16000",
+                  "denominator": "1"
+                }
+              }
+            ],
+            "principalReconciliationResidualMinor": "0"
+          }
+        ],
+        "behaviouralSensitivity": [
+          {
+            "shockId": "base",
+            "deltaEveBehaviouralMinor": "0",
+            "deltaEveContractualMinor": "0",
+            "deltaNiiBehaviouralMinor": "0",
+            "deltaNiiContractualMinor": "0"
+          }
+        ],
+        "repricingGap": [
+          {
+            "upToPeriod": 1,
+            "assetsMinor": "500000",
+            "liabilitiesMinor": "400000",
+            "gapMinor": "100000",
+            "cumulativeGapMinor": "100000"
+          },
+          {
+            "upToPeriod": 2,
+            "assetsMinor": "0",
+            "liabilitiesMinor": "240000",
+            "gapMinor": "-240000",
+            "cumulativeGapMinor": "-140000"
+          },
+          {
+            "upToPeriod": null,
+            "assetsMinor": "1000000",
+            "liabilitiesMinor": "160000",
+            "gapMinor": "840000",
+            "cumulativeGapMinor": "700000"
+          }
+        ],
+        "supervisoryOutlierTest": "not_evaluated",
+        "behaviouralAssumptions": "supplied_not_estimated"
+      },
+      "executionWallSeconds": 0.0003780880000476827
+    }
+  ]
+}
