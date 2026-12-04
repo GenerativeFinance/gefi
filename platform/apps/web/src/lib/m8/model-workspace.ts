@@ -320,3 +320,32 @@ export function reportBundle(run: RunSnapshot) {
     explanation: sourceBoundExplanation(run),
   };
 }
+export type DecisionDraft = Readonly<{ choice: string; reason: string }>;
+/**
+ * The exact local report a download writes. An unsubmitted review decision and its
+ * rationale are included only when the user explicitly opts in; otherwise the file
+ * records that a draft exists but carries none of its text.
+ */
+export function reportExport(
+  run: RunSnapshot,
+  decision: DecisionDraft | undefined,
+  includeDraft: boolean,
+) {
+  const included = Boolean(decision) && includeDraft;
+  return {
+    ...reportBundle(run),
+    unsubmittedDecisionDraft: included
+      ? {
+          runId: run.id,
+          choice: decision!.choice,
+          reason: decision!.reason,
+          status: "unsubmitted; not a review decision",
+        }
+      : null,
+    unsubmittedDecisionDraftInclusion: !decision
+      ? "none_in_session"
+      : included
+        ? "included_by_user_choice"
+        : "excluded",
+  };
+}
