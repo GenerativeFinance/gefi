@@ -266,6 +266,41 @@ def block_bootstrap(diff: list[float], block: int, reps: int, seed: int, level: 
     return {"lower": means[lo_i], "upper": means[hi_i], "level": level, "blockLength": block, "replications": reps, "seed": seed}
 
 
+MIN_CLUSTERS = 20  # below this a clustered comparison is never decisive (see test_backtest null rates)
+
+
+def _betacf(a, b, x):
+    """Continued fraction for the regularized incomplete beta function (modified Lentz)."""
+    tiny, c, d = 1e-300, 1.0, 1.0 - (a + b) * x / (a + 1)
+    d = 1 / (d if abs(d) > tiny else tiny)
+    h = d
+    for m in range(1, 300):
+        for num in (m * (b - m) * x / ((a + 2 * m - 1) * (a + 2 * m)),
+                    -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1))):
+            d = 1 + num * d
+            d = 1 / (d if abs(d) > tiny else tiny)
+            c = 1 + num / c
+            c = c if abs(c) > tiny else tiny
+            h *= d * c
+        if abs(d * c - 1) < 1e-15:
+            break
+    return h
+
+
+def _betainc(a, b, x):
+    if x <= 0 or x >= 1:
+        return 0.0 if x <= 0 else 1.0
+    front = math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log1p(-x))
+    if x < (a + 1) / (a + b + 2):
+        return front * _betacf(a, b, x) / a
+    return 1 - front * _betacf(b, a, 1 - x) / b
+
+
+def student_t_two_sided(t, df):
+    """Two-sided p-value of a Student t statistic: I_{df/(df+t^2)}(df/2, 1/2)."""
+    return _betainc(df / 2, 0.5, df / (df + t * t))
+
+
 def cluster_bootstrap(diff: list[float], clusters: list[str], reps: int, seed: int, level: float):
     """Percentile interval for the pooled mean difference, resampling whole clusters with replacement.
 
@@ -305,8 +340,8 @@ def cluster_robust_t(diff: list[float], clusters: list[str]):
     if var <= 0:
         return {"meanDifference": m, "statistic": None, "pValue": None, "clusters": g, "reason": "zero_variance"}
     stat = m / math.sqrt(var)
-    return {"meanDifference": m, "statistic": stat, "pValue": _normal_two_sided(stat), "clusters": g,
-            "kind": "cluster_robust_t", "smallSampleFactor": "G/(G-1)", "reference": "normal"}
+    return {"meanDifference": m, "statistic": stat, "pValue": student_t_two_sided(stat, g - 1), "clusters": g,
+            "kind": "cluster_robust_t", "smallSampleFactor": "G/(G-1)", "reference": "student_t", "degreesOfFreedom": g - 1}
 
 
 ROW_FIELDS = "id at fold regime actual forecast baseline interval quantiles"
@@ -323,6 +358,8 @@ def compare_forecasts(rows: list[dict], spec: dict):
     reps = _int(spec["bootstrapReps"], 100, "bootstrapReps")
     seed, lags, worst = _int(spec["seed"], 0, "seed"), _int(spec["dmLags"], 0, "dmLags"), _int(spec["worstK"], 1, "worstK")
     ids, data, missing = set(), [], []
+    if not all(isinstance(r, dict) for r in rows):
+        raise ValueError("row: exact fields required")
     clustered = {"cluster" in r for r in rows}
     if len(clustered) > 1:
         raise ValueError("cluster: give it on every row or on none")
@@ -369,6 +406,8 @@ def compare_forecasts(rows: list[dict], spec: dict):
         status, reason = "incomplete", "missing forecasts remain in the evaluation population"
     elif interval is None:
         status, reason = "inconclusive", too_few
+    elif clustered and interval["clusters"] < MIN_CLUSTERS:
+        status, reason = "inconclusive", f"fewer than {MIN_CLUSTERS} clusters: the cluster interval is unreliable"
     elif interval["upper"] < 0:
         status, reason = "passed", "bootstrap interval of loss difference below zero"
     elif interval["lower"] > 0:
@@ -388,9 +427,10 @@ def compare_forecasts(rows: list[dict], spec: dict):
             pinball.setdefault(q, []).append(max(tau * e, (tau - 1) * e))
     limitations = ["bootstrap and DM assume a stationary loss differential", "synthetic fixtures; no model experiment advanced"]
     if clustered:
-        limitations = ["cluster bootstrap and cluster-robust t assume independent clusters; few clusters make both unreliable",
+        limitations = ["cluster bootstrap and cluster-robust t assume independent clusters; the percentile cluster interval "
+                       f"is liberal with few clusters, and fewer than {MIN_CLUSTERS} are never decisive",
                        "synthetic fixtures; no model experiment advanced"]
-    elif len({r["at"] for r in rs}) < len(rs):
+    elif len({t for t, _ in data}) < len(data):
         limitations.append("several rows share a timestamp: the moving-block bootstrap and DM treat them as one serial "
                            "sequence, which understates uncertainty for panels; give every row a cluster")
     out = {"status": status, "statusReason": reason, "proofStatus": spec["proofStatus"],

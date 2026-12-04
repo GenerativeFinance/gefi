@@ -28,10 +28,9 @@ cost/return semantics and independent known-answer tests.
 - **Cost reconciliation:** the identity gross at signal − fees − spread/slippage − funding/borrow − latency = net is exact. When every component is non-negative it also reconciles through `harness.reconcile_costs`.
 - **`compare_forecasts`:** compares model and baseline losses on the same population.
   - Uncertainty: a Diebold–Mariano test with Newey–West variance and a seeded circular moving-block bootstrap.
-  - Panels: when one entity is scored at several origins, give every row a `cluster` (for example the entity id). The interval then resamples whole clusters, and a cluster-robust t statistic (G/(G−1) factor) replaces Diebold–Mariano. Without `cluster`, rows that share a timestamp add a limitation.
-    - Why: on a null panel (expected difference 0, 30 entities × 6 origins, 400 seeds), the moving-block interval is decisive in 49% of runs against a nominal 5%. The cluster interval is decisive in 6.75%: slightly liberal with 30 clusters.
-  - Breakdowns: by fold, regime and tail (worst cases, expected shortfall), plus interval coverage, pinball loss and failure cases.
-  - Status: missing forecasts make the result `incomplete`. An interval that straddles zero is `inconclusive`. A proof status never changes the outcome.
+  - Panels: when one entity is scored at several origins, give every row a `cluster` (for example the entity id). The interval then resamples whole clusters. A cluster-robust t statistic (G/(G−1) factor, Student t with G−1 degrees of freedom) replaces Diebold–Mariano. With fewer than 20 clusters the result is reported but always `inconclusive`. Without `cluster`, rows that share an instant add a limitation.
+    - Why: on a null panel (expected difference 0, 30 entities × 6 origins, 400 seeds), the moving-block interval is decisive in 48.75% of runs against a nominal 5%. The cluster interval is decisive in 6.75%.
+    - It remains somewhat liberal at the minimum: 8.75% with 15 or 20 clusters, 6.5% with 25. Unguarded, 2, 3 and 5 clusters gave 47.5%, 25.5% and 14.75%.
 - **`seed_dispersion`:** reports a metric's spread across at least two distinct seeds.
 
-Tests: `evaluation/tests/test_backtest.py` (18 known-answer and null-rate fixtures). They are synthetic and do not advance any GF model experiment. Durable protocol storage is not included, and real universes or market data are not claimed.
+Tests: `evaluation/tests/test_backtest.py` (20 known-answer and null-rate fixtures). They are synthetic and do not advance any GF model experiment. Durable protocol storage is not included, and real universes or market data are not claimed.
