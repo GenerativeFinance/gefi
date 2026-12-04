@@ -1,0 +1,336 @@
+{
+  "profile": "ppa-settlement-2026-12-04",
+  "module": "ppa_settlement",
+  "entry": "ppa_settlement",
+  "cases": [
+    {
+      "id": "two-way-cfd-full-hedge",
+      "input": {
+        "currency": "EUR",
+        "minorDigits": 2,
+        "capacityMilliMw": 1000,
+        "contract": {
+          "id": "ppa-1",
+          "sourceId": "signed-ppa-v1",
+          "type": "financial_cfd_two_way",
+          "strikeMinorPerMwh": "40",
+          "volumeType": "pay_as_produced_share",
+          "sharePpm": 1000000,
+          "baseloadMw": null
+        },
+        "negativePriceRule": "settle_normally",
+        "periods": [
+          {
+            "id": "p1",
+            "blocks": [
+              {
+                "hours": 10,
+                "generationMwh": "5",
+                "referencePriceMinorPerMwh": "50"
+              },
+              {
+                "hours": 10,
+                "generationMwh": "8",
+                "referencePriceMinorPerMwh": "-20"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Market 5*50 + 8*(-20) = 90; difference (40-50)*5 + (40+20)*8 = 430; total 520 = 13 MWh * strike 40.",
+      "checks": [
+        {
+          "path": "periods.0.totalRevenueMinor",
+          "expected": "520"
+        },
+        {
+          "path": "periods.0.marketRevenueMinorExact",
+          "expected": {
+            "numerator": "90",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "periods.0.negativePriceBlocks",
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "negative-price-suspension",
+      "input": {
+        "currency": "EUR",
+        "minorDigits": 2,
+        "capacityMilliMw": 1000,
+        "contract": {
+          "id": "ppa-1",
+          "sourceId": "signed-ppa-v1",
+          "type": "financial_cfd_two_way",
+          "strikeMinorPerMwh": "40",
+          "volumeType": "pay_as_produced_share",
+          "sharePpm": 1000000,
+          "baseloadMw": null
+        },
+        "negativePriceRule": "suspend_when_reference_negative",
+        "periods": [
+          {
+            "id": "p1",
+            "blocks": [
+              {
+                "hours": 10,
+                "generationMwh": "5",
+                "referencePriceMinorPerMwh": "50"
+              },
+              {
+                "hours": 10,
+                "generationMwh": "8",
+                "referencePriceMinorPerMwh": "-20"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Block 2 (R=-20) has no contract volume: difference -50 only; total 90-50 = 40; 8 MWh suspended.",
+      "checks": [
+        {
+          "path": "periods.0.totalRevenueMinor",
+          "expected": "40"
+        },
+        {
+          "path": "periods.0.suspendedContractMwh.numerator",
+          "expected": "8"
+        }
+      ]
+    },
+    {
+      "id": "one-way-floor",
+      "input": {
+        "currency": "EUR",
+        "minorDigits": 2,
+        "capacityMilliMw": 1000,
+        "contract": {
+          "id": "ppa-1",
+          "sourceId": "signed-ppa-v1",
+          "type": "one_way_floor",
+          "strikeMinorPerMwh": "40",
+          "volumeType": "pay_as_produced_share",
+          "sharePpm": 1000000,
+          "baseloadMw": null
+        },
+        "negativePriceRule": "settle_normally",
+        "periods": [
+          {
+            "id": "p1",
+            "blocks": [
+              {
+                "hours": 10,
+                "generationMwh": "5",
+                "referencePriceMinorPerMwh": "50"
+              },
+              {
+                "hours": 10,
+                "generationMwh": "8",
+                "referencePriceMinorPerMwh": "-20"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Floor pays max(40-50,0)*5 + 60*8 = 480; total 570.",
+      "checks": [
+        {
+          "path": "periods.0.totalRevenueMinor",
+          "expected": "570"
+        }
+      ]
+    },
+    {
+      "id": "physical-half-share",
+      "input": {
+        "currency": "EUR",
+        "minorDigits": 2,
+        "capacityMilliMw": 1000,
+        "contract": {
+          "id": "ppa-1",
+          "sourceId": "signed-ppa-v1",
+          "type": "fixed_price_physical",
+          "strikeMinorPerMwh": "40",
+          "volumeType": "pay_as_produced_share",
+          "sharePpm": 500000,
+          "baseloadMw": null
+        },
+        "negativePriceRule": "settle_normally",
+        "periods": [
+          {
+            "id": "p1",
+            "blocks": [
+              {
+                "hours": 10,
+                "generationMwh": "5",
+                "referencePriceMinorPerMwh": "50"
+              },
+              {
+                "hours": 10,
+                "generationMwh": "8",
+                "referencePriceMinorPerMwh": "-20"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Contract 40*(2.5+4) = 260; merchant 50*2.5 - 20*4 = 45; total 305.",
+      "checks": [
+        {
+          "path": "periods.0.totalRevenueMinor",
+          "expected": "305"
+        }
+      ]
+    },
+    {
+      "id": "physical-baseload-shape-risk",
+      "input": {
+        "currency": "EUR",
+        "minorDigits": 2,
+        "capacityMilliMw": 1000,
+        "contract": {
+          "id": "ppa-1",
+          "sourceId": "signed-ppa-v1",
+          "type": "fixed_price_physical",
+          "strikeMinorPerMwh": "40",
+          "volumeType": "baseload_mw",
+          "sharePpm": null,
+          "baseloadMw": "0.6"
+        },
+        "negativePriceRule": "settle_normally",
+        "periods": [
+          {
+            "id": "p1",
+            "blocks": [
+              {
+                "hours": 10,
+                "generationMwh": "5",
+                "referencePriceMinorPerMwh": "50"
+              },
+              {
+                "hours": 10,
+                "generationMwh": "8",
+                "referencePriceMinorPerMwh": "-20"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Baseload 6 MWh per block: block1 G5 short 1 bought at 50 (merchant -50); block2 surplus 2 sold at -20 (-40); contract 480; total 390.",
+      "checks": [
+        {
+          "path": "periods.0.totalRevenueMinor",
+          "expected": "390"
+        },
+        {
+          "path": "periods.0.baseloadShortfallMwh.numerator",
+          "expected": "1"
+        },
+        {
+          "path": "periods.0.baseloadShortfallPurchaseMinorExact",
+          "expected": {
+            "numerator": "50",
+            "denominator": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-even-once",
+      "input": {
+        "currency": "EUR",
+        "minorDigits": 2,
+        "capacityMilliMw": 1000,
+        "contract": {
+          "id": "ppa-1",
+          "sourceId": "signed-ppa-v1",
+          "type": "fixed_price_physical",
+          "strikeMinorPerMwh": "3",
+          "volumeType": "pay_as_produced_share",
+          "sharePpm": 1000000,
+          "baseloadMw": null
+        },
+        "negativePriceRule": "settle_normally",
+        "periods": [
+          {
+            "id": "p1",
+            "blocks": [
+              {
+                "hours": 2,
+                "generationMwh": "1.5",
+                "referencePriceMinorPerMwh": "0"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "1.5 MWh * 3 = 4.5 -> 4 (half-even), adjustment -1/2.",
+      "checks": [
+        {
+          "path": "periods.0.totalRevenueMinor",
+          "expected": "4"
+        },
+        {
+          "path": "periods.0.roundingAdjustmentMinor",
+          "expected": {
+            "numerator": "-1",
+            "denominator": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "physical-envelope",
+      "input": {
+        "currency": "EUR",
+        "minorDigits": 2,
+        "capacityMilliMw": 1000,
+        "contract": {
+          "id": "ppa-1",
+          "sourceId": "signed-ppa-v1",
+          "type": "financial_cfd_two_way",
+          "strikeMinorPerMwh": "40",
+          "volumeType": "pay_as_produced_share",
+          "sharePpm": 1000000,
+          "baseloadMw": null
+        },
+        "negativePriceRule": "settle_normally",
+        "periods": [
+          {
+            "id": "p1",
+            "blocks": [
+              {
+                "hours": 10,
+                "generationMwh": "10.000000000001",
+                "referencePriceMinorPerMwh": "50"
+              },
+              {
+                "hours": 10,
+                "generationMwh": "8",
+                "referencePriceMinorPerMwh": "-20"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "1 MW x 10 h = 10 MWh maximum.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "GENERATION_ABOVE_ENVELOPE"
+        }
+      ]
+    }
+  ]
+}

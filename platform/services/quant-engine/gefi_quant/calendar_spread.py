@@ -13,7 +13,7 @@ import math
 from .quote_iv import black_forward_price
 from .reference_common import NumericalError, blocked, day, decimal, fields, format_money, identity, integer, metadata, ratio
 
-VERSION = "calendar-spread-1.0.0"
+VERSION = "calendar-spread-1.0.1"
 LIMITATIONS = [
     "carry and volatility inputs are supplied assumptions, not calibrated forecasts",
     "near/far price difference is reported as an observed spread, not a universal roll-yield estimate",
@@ -140,7 +140,7 @@ def calendar_spread(c):
             changes = {"near": decimal(s["nearPriceChange"], "nearPriceChange"), "far": decimal(s["farPriceChange"], "farPriceChange")}
             pnl = sum(leg["quantity"] * leg["multiplier"] * changes[k] for k, leg in (("near", near), ("far", far)))
             rows.append({"id": s["id"], "pnl": _number(pnl), "spreadChangePerUnit": _number(changes["far"] - changes["near"])})
-        result.update(model="cost_of_carry_continuous", carry={
+        result.update(pricingModel="cost_of_carry_continuous", carry={
             "netCarryRate": _number(net_carry), "fairNearPrice": fair["near"], "fairFarPrice": fair["far"],
             "fairSpreadPerUnit": fair["far"] - fair["near"], "observedMinusFairSpreadPerUnit": float(spread_per_unit) - (fair["far"] - fair["near"]),
             "impliedCarryRateBetweenExpiries": implied, "seasonalAdjustmentSpread": _number(season["far"] - season["near"])},
@@ -168,6 +168,6 @@ def calendar_spread(c):
             raise NumericalError("SCENARIO_DOMAIN", "forwardShift")
         rows.append({"id": s["id"], "pnl": bumped(forward_shift=shift, vol_shift=vol, days=days) - model_value,
                      "nearExpired": days >= (near["expiry"] - valuation).days})
-    result.update(model="black76_per_expiry_volatility", modelLegValuesPerUnit=values, modelPositionValue=model_value,
+    result.update(pricingModel="black76_per_expiry_volatility", modelLegValuesPerUnit=values, modelPositionValue=model_value,
                   observedMinusModelPositionValue=float(position_value) - model_value, sensitivities=sens, scenarios=rows)
     return result

@@ -36,6 +36,33 @@ Each file includes hand-computed reference cases run through
 - GF-M45: an unsold-unit mark, a zero-value stress, agreement on the complete
   path, and the required-appraisal and horizon-date checks.
 
+## Financial-tier admission (#67)
+
+Twelve versioned public synthetic studies (`<name>-2026-12-04`) are frozen from the
+hand-computed owner cases by `tests/build_s06_reference_studies.py`, which also
+declares a unit for every check path. Their receipts were recorded with
+`tests/record_reference_study.py`. `evaluation/s06_model_references.py` pins them,
+and they are appended to `ci/financial-owner-reference-plans.json` (54 → 66 plans).
+The financial tier admitted all 66 at `10ad7ae`: TypeScript 43/43, Python 1158/1158.
+
+- **Unit binding:** identity only (`inputPath: null`). Each computed case must report
+  this model, its algorithm version and `experimentStatus: not_run`. Each rejected
+  case must keep its exact error code and field.
+- **Cutoff:** the study date 2026-12-04, because the fixtures carry fictional dates
+  or relative clocks only.
+- **libm floats:** `calendar-spread`, `vol-arb`, `market-making` and `hft-signal`
+  re-run every declared check instead of requiring a byte-identical archive.
+- **Owner tests:** `tests/test_m61_s06_reference_studies.py` replays all twelve in the
+  PR CI group. It also fails if an owner case changes without a new study version.
+- **Defect fixed:** admission found that `calendar_spread` 1.0.0 overwrote the metadata
+  `model` (`GF-M63`) with its pricing-model name. Version 1.0.1 reports that name as
+  `pricingModel` instead.
+- **Not yet admitted:** the second-slice producers from #406. They will be admitted
+  after review.
+
+The financial tier runs on manual dispatch. This is synthetic numerical conformance
+only, and every full experiment remains `not_run`.
+
 ## Not done
 
 #81, #73 and #67 integration, API/UI work, calibrated data and preregistered
