@@ -42,6 +42,7 @@ const tables = {
   registryModelVersions: "domain_model_versions",
   modelActivations: "domain_model_activations", modelActivationRevocations: "domain_model_activation_revocations",
   durableJobs: "domain_jobs", durableJobEvents: "domain_job_events",
+  jobAttemptBindings: "domain_job_attempt_bindings", jobObservations: "domain_job_observations",
   cashRuns: "domain_cash_runs", cashReviews: "domain_cash_reviews", cashReviewDecisions: "domain_cash_review_decisions",
   domainProjects: "domain_projects", projectGrants: "domain_project_grants",
   datasetProviderGrants: "domain_dataset_provider_grants", cashPolicies: "domain_cash_policies",

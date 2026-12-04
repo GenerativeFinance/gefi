@@ -109,3 +109,113 @@ operation key and artifact digest. It includes only the matching possible
 or disclosed release with durable possible-disclosure history. This
 records exposure attribution and leaves supplier admission, accounting and
 release authority with the existing owner ledger.
+
+## Job lifecycle observations (#84)
+
+Migration 0020 adds two append-only tables. A PostgreSQL trigger and
+foreign keys tie each one to the job reservation.
+
+- `domain_job_attempt_bindings`: `reserve` writes one row per reserved
+  attempt in the same transaction. The row holds the attempt number, the
+  worker subject, the fence and the reservation event revision. Recovery,
+  cancellation and completion later clear the subject from `domain_jobs`.
+  The binding keeps the exact tuple that held each earlier attempt.
+  Attempts reserved before migration 0020 have no binding, so their
+  observations are refused with `job_attempt_binding_unavailable`.
+- `domain_job_observations`: Session 04's trusted-host supervisor records,
+  in the shape `services/zk-verifier/job-conformance/measurements.py`
+  normalizes. A composite foreign key binds each record to the binding's
+  `(attempt, worker subject, fence)`. A CHECK keeps `perAttemptCpuSeconds`,
+  `costMicros` and `gpuUsage` JSON `null`.
+
+| Route | Who | Result |
+|---|---|---|
+| `POST /v1/projects/:projectId/jobs/:jobId/observations` | owner/admin/developer with project permission `jobs:recover` | Body `{observations: [1..256 records]}`, applied atomically. `201` if any record was new, `200` if all were replays. Returns `{jobId, accepted[], duplicates[], authority}`. |
+| `GET /v1/projects/:projectId/jobs/:jobId/observations` | any role except reviewer/support, with `jobs:read` | Every reserved attempt with `attemptId`, `attempt`, `workerSubject`, `fence`, `reservedAt`, its observations (with `recordDigest`, `recordedBy`, `recordedAt`) and a summary. |
+
+Ingestion recomputes `observationId` and must reproduce the
+`measurements.py` locator exactly: sha256 over sorted, compact ASCII JSON
+of the execution tuple, source revision, binary and driver digests, and
+sequence. `apps/api/src/fixtures/native-observations.golden.*` pins that
+equality.
+
+Responses:
+
+| Condition | Response |
+|---|---|
+| Same id, same record | Duplicate; nothing is written. |
+| Same id, changed record | `409 conflicting_duplicate_observation` |
+| Different source, binary or driver for the same attempt | `409 attempt_source_binding_conflict` |
+| Subject or fence differs from the binding | `409 job_observation_binding_mismatch` |
+| Record scoped to another tenant, project or job | `422 job_observation_scope_mismatch` |
+| Recomputed `observationId` differs | `422 job_observation_identity_mismatch` |
+
+Observations need no live lease or current fence, so supervisor evidence
+can arrive after SIGKILL, recovery or completion.
+
+Summaries take per-process maxima of resident-lifetime user/system CPU and
+the peak of observed and wait4 RSS. They never take sums, so replay order
+and duplicates do not change them. Per-attempt CPU, GPU and cost stay `null`.
+
+**Authority.** Observations are evidence only. Nothing in job admission,
+reservation, heartbeat, measurement, cancellation, recovery, completion,
+exposure, capacity or the privacy ledger reads these tables.
+
+- A `supervisor_shutdown` record with `reaped: true` does not confirm stop.
+  Only `JobServices.executionStopped` does.
+- The response field `authority` is `evidence_only_no_acceptance_or_executionStopped_authority`.
+- The worker `observe` command and its cumulative `measurements` are unchanged.
+
+**Limits.**
+
+- `jobs:recover` holders can append records. The content hash is not
+  remote attestation.
+- A distinct trusted-host credential and a production supervisor binding
+  remain Session 04 and operator work.
+- The supervisor's 64-entry observation ring means `observationSequence` is
+  a snapshot index. Records evicted before delivery are absent, not zero.
+
+## Connected cash acceptance: scenarios (#88)
+
+`packages/db/tests/cash-runs.test.ts` runs the real Hono API against migrated
+PostgreSQL 17 and the pinned Python producer (`TEST_CASH_PYTHON`), then repeats
+its restored cases against a `pg_dump` restore with a new API instance
+(`scripts/test-cash-runs.sh`). The scenario case covers:
+
+- **Approved scenarios.** One model has Base, Downside and Upside scenarios,
+  each with its own `domain_cash_policies` row. A fourth scenario has no
+  policy: it is not discoverable and is refused with `403`.
+- **Runs.** Each scenario runs with its own input. Each run, manifest and
+  policy identity binds its `scenarioId`. The artifact bytes match the receipt
+  digest, and closing cash is ordered downside < base < upside.
+- **Idempotency.** The same key and body replays across API instances. The
+  same key with another scenario returns `409`.
+- **Denial.** Another project and another tenant are both denied.
+- **Status.** Blocked (`proofRequired`) and failed (`AMOUNT_RANGE`) attempts
+  stay blocked or failed, with no receipt.
+- **Review and export.** A two-reviewer approval exports exactly the upside
+  bytes.
+- **Revocation.** Revoking the downside policy hides that context and refuses
+  its reads, artifact and new runs. Base and upside are unchanged.
+- **After restore.** Every outcome above is the same, including the
+  revocation.
+
+**Fixture identity is not browser login.** The suite injects an
+`ApiSecurity.verifyIdentity` that maps fixed bearer strings
+(`gho_cashfixture`, `gho_reviewerone`, `gho_reviewertwo`, `gho_readonly`,
+`gho_foreign`) to fixed GitHub-style subjects. The database rows provision
+these identities: users, memberships, project grants and the provider
+enrollment. The API sees only the verified subject. No OAuth flow, cookie,
+session or browser runs, and these tokens are not accepted anywhere else.
+
+A Session 04 connected browser run must authenticate through the deployed
+identity verifier (#210) as real users. The operator then provisions the same
+authority rows for those subjects: project grants, provider enrollment and
+one cash policy per approved scenario. The web client consumes these routes
+unchanged:
+
+- `GET /v1/financial/cash-projects/:projectId/contexts` lists one context per
+  approved scenario;
+- `POST /v1/financial/cash-runs` with an `Idempotency-Key`;
+- `GET /v1/financial/cash-runs/:runId` and `…/artifact`;
+- the review and export routes in [cash-api.md](financial/cash-api.md).
