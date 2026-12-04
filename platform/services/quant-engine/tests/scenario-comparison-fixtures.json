@@ -1,0 +1,346 @@
+{
+  "model": "GF-M79",
+  "scope": "hand-computed synthetic fixtures; not narrative-quality evidence",
+  "cases": [
+    {
+      "id": "sign-reversal-zero-baseline-threshold",
+      "input": {
+        "requestedAssurance": "none",
+        "comparisonId": "cmp-2026-adverse",
+        "baseline": {
+          "runId": "run-base",
+          "status": "completed",
+          "numericalSemanticsId": "stress-semantics-v3",
+          "scenarioManifestId": "manifest-base",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-12-31"
+          },
+          "horizonMonths": 12,
+          "currency": "EUR",
+          "results": [
+            {
+              "metric": "cet1_ratio",
+              "unit": "percent",
+              "value": "14.2"
+            },
+            {
+              "metric": "net_income",
+              "unit": "currency_amount",
+              "value": "1200.50"
+            },
+            {
+              "metric": "provisions",
+              "unit": "currency_amount",
+              "value": "0"
+            }
+          ],
+          "contributors": null,
+          "thresholds": []
+        },
+        "scenario": {
+          "runId": "run-adverse",
+          "status": "completed",
+          "numericalSemanticsId": "stress-semantics-v3",
+          "scenarioManifestId": "manifest-adverse",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-12-31"
+          },
+          "horizonMonths": 12,
+          "currency": "EUR",
+          "results": [
+            {
+              "metric": "cet1_ratio",
+              "unit": "percent",
+              "value": "11.7"
+            },
+            {
+              "metric": "net_income",
+              "unit": "currency_amount",
+              "value": "-300.25"
+            },
+            {
+              "metric": "provisions",
+              "unit": "currency_amount",
+              "value": "450"
+            }
+          ],
+          "contributors": [
+            {
+              "id": "credit_losses",
+              "contribution": "-1.8"
+            },
+            {
+              "id": "market_risk",
+              "contribution": "-0.5"
+            },
+            {
+              "id": "rwa_inflation",
+              "contribution": "-0.2"
+            }
+          ],
+          "thresholds": [
+            {
+              "id": "cet1-floor",
+              "metric": "cet1_ratio",
+              "comparison": "min",
+              "limit": "12"
+            }
+          ]
+        },
+        "attributionMetric": "cet1_ratio",
+        "places": 6
+      },
+      "expected": {
+        "computationStatus": "computed",
+        "attribution": {
+          "status": "reconciled",
+          "residual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "thresholds": [
+          {
+            "id": "cet1-floor",
+            "status": "breached_in_scenario"
+          }
+        ],
+        "deltas": [
+          {
+            "metric": "cet1_ratio",
+            "kind": "delta_percentage_point",
+            "delta": {
+              "numerator": "-5",
+              "denominator": "2"
+            },
+            "direction": "decrease",
+            "signReversal": false,
+            "relativePercentStatus": "computed"
+          },
+          {
+            "metric": "net_income",
+            "kind": "delta_absolute",
+            "delta": {
+              "numerator": "-6003",
+              "denominator": "4"
+            },
+            "direction": "decrease",
+            "signReversal": true,
+            "relativePercentReason": "sign_change_or_negative_baseline"
+          },
+          {
+            "metric": "provisions",
+            "kind": "delta_absolute",
+            "delta": {
+              "numerator": "450",
+              "denominator": "1"
+            },
+            "direction": "increase",
+            "signReversal": false,
+            "relativePercentReason": "zero_baseline"
+          }
+        ]
+      }
+    },
+    {
+      "id": "contradictory-attribution-totals",
+      "input": {
+        "requestedAssurance": "none",
+        "comparisonId": "cmp-2026-adverse",
+        "baseline": {
+          "runId": "run-base",
+          "status": "completed",
+          "numericalSemanticsId": "stress-semantics-v3",
+          "scenarioManifestId": "manifest-base",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-12-31"
+          },
+          "horizonMonths": 12,
+          "currency": "EUR",
+          "results": [
+            {
+              "metric": "cet1_ratio",
+              "unit": "percent",
+              "value": "14.2"
+            },
+            {
+              "metric": "net_income",
+              "unit": "currency_amount",
+              "value": "1200.50"
+            },
+            {
+              "metric": "provisions",
+              "unit": "currency_amount",
+              "value": "0"
+            }
+          ],
+          "contributors": null,
+          "thresholds": []
+        },
+        "scenario": {
+          "runId": "run-adverse",
+          "status": "completed",
+          "numericalSemanticsId": "stress-semantics-v3",
+          "scenarioManifestId": "manifest-adverse",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-12-31"
+          },
+          "horizonMonths": 12,
+          "currency": "EUR",
+          "results": [
+            {
+              "metric": "cet1_ratio",
+              "unit": "percent",
+              "value": "11.7"
+            },
+            {
+              "metric": "net_income",
+              "unit": "currency_amount",
+              "value": "-300.25"
+            },
+            {
+              "metric": "provisions",
+              "unit": "currency_amount",
+              "value": "450"
+            }
+          ],
+          "contributors": [
+            {
+              "id": "credit_losses",
+              "contribution": "-1.8"
+            },
+            {
+              "id": "market_risk",
+              "contribution": "-0.5"
+            },
+            {
+              "id": "rwa_inflation",
+              "contribution": "0"
+            }
+          ],
+          "thresholds": [
+            {
+              "id": "cet1-floor",
+              "metric": "cet1_ratio",
+              "comparison": "min",
+              "limit": "12"
+            }
+          ]
+        },
+        "attributionMetric": "cet1_ratio",
+        "places": 6
+      },
+      "expected": {
+        "attribution": {
+          "status": "contradictory_totals",
+          "residual": {
+            "numerator": "-1",
+            "denominator": "5"
+          }
+        }
+      }
+    },
+    {
+      "id": "incomplete-run-blocked",
+      "input": {
+        "requestedAssurance": "none",
+        "comparisonId": "cmp-2026-adverse",
+        "baseline": {
+          "runId": "run-base",
+          "status": "completed",
+          "numericalSemanticsId": "stress-semantics-v3",
+          "scenarioManifestId": "manifest-base",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-12-31"
+          },
+          "horizonMonths": 12,
+          "currency": "EUR",
+          "results": [
+            {
+              "metric": "cet1_ratio",
+              "unit": "percent",
+              "value": "14.2"
+            },
+            {
+              "metric": "net_income",
+              "unit": "currency_amount",
+              "value": "1200.50"
+            },
+            {
+              "metric": "provisions",
+              "unit": "currency_amount",
+              "value": "0"
+            }
+          ],
+          "contributors": null,
+          "thresholds": []
+        },
+        "scenario": {
+          "runId": "run-adverse",
+          "status": "incomplete",
+          "numericalSemanticsId": "stress-semantics-v3",
+          "scenarioManifestId": "manifest-adverse",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-12-31"
+          },
+          "horizonMonths": 12,
+          "currency": "EUR",
+          "results": [
+            {
+              "metric": "cet1_ratio",
+              "unit": "percent",
+              "value": "11.7"
+            },
+            {
+              "metric": "net_income",
+              "unit": "currency_amount",
+              "value": "-300.25"
+            },
+            {
+              "metric": "provisions",
+              "unit": "currency_amount",
+              "value": "450"
+            }
+          ],
+          "contributors": [
+            {
+              "id": "credit_losses",
+              "contribution": "-1.8"
+            },
+            {
+              "id": "market_risk",
+              "contribution": "-0.5"
+            },
+            {
+              "id": "rwa_inflation",
+              "contribution": "-0.2"
+            }
+          ],
+          "thresholds": [
+            {
+              "id": "cet1-floor",
+              "metric": "cet1_ratio",
+              "comparison": "min",
+              "limit": "12"
+            }
+          ]
+        },
+        "attributionMetric": "cet1_ratio",
+        "places": 6
+      },
+      "expected": {
+        "computationStatus": "blocked",
+        "code": "INCOMPLETE_RUN",
+        "incompleteRunIds": [
+          "run-adverse"
+        ]
+      }
+    }
+  ]
+}

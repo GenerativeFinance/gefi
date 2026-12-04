@@ -1,0 +1,434 @@
+{
+  "profile": "monte-carlo-2026-12-04",
+  "module": "monte_carlo",
+  "entry": "monte_carlo",
+  "cases": [
+    {
+      "id": "zero-volatility-constant",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 1,
+        "paths": 4,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "correlation": [
+          [
+            1
+          ]
+        ],
+        "samplePaths": 1,
+        "states": [
+          {
+            "id": "index",
+            "initialLevel": 100,
+            "annualDriftPpm": 0,
+            "annualVolatilityPpm": 0
+          }
+        ]
+      },
+      "reference": "exp(0)=1 exactly: every level stays 100; one annual step ends 2027-01-01.",
+      "checks": [
+        {
+          "path": "terminal.0.terminalMean",
+          "expected": 100
+        },
+        {
+          "path": "terminal.0.terminalSampleVariance",
+          "expected": 0
+        },
+        {
+          "path": "meanPath",
+          "expected": [
+            [
+              100
+            ]
+          ]
+        },
+        {
+          "path": "samplePaths.0.levels.1.0",
+          "expected": 100
+        },
+        {
+          "path": "failedSampleCount",
+          "expected": 0
+        },
+        {
+          "path": "endDate",
+          "expected": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "id": "zero-volatility-four-steps",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 73,
+        "steps": 4,
+        "paths": 2,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "correlation": [
+          [
+            1
+          ]
+        ],
+        "samplePaths": 2,
+        "states": [
+          {
+            "id": "index",
+            "initialLevel": 100,
+            "annualDriftPpm": 100000,
+            "annualVolatilityPpm": 0
+          }
+        ]
+      },
+      "reference": "Four 73/365 steps at 10% drift: 100*exp(0.08); 292 days after 2026-01-01 is 2026-10-20.",
+      "checks": [
+        {
+          "path": "endDate",
+          "expected": "2026-10-20"
+        },
+        {
+          "path": "terminal.0.terminalMean",
+          "expected": 108.32870676749586,
+          "absoluteTolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "arithmetic-drift-sampled",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 1,
+        "paths": 8192,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "correlation": [
+          [
+            1
+          ]
+        ],
+        "samplePaths": 2,
+        "states": [
+          {
+            "id": "index",
+            "initialLevel": 100,
+            "annualDriftPpm": 50000,
+            "annualVolatilityPpm": 200000
+          }
+        ]
+      },
+      "reference": "Pre-registered protocol: arithmetic drift analytic mean 100e^0.05, second moment 10^4 e^0.14; sampled mean error within 5 analytic SE+1e-10 and second moment within 5 SE+1e-8 for seed 42 stream 54, 8192 paths.",
+      "checks": [
+        {
+          "path": "terminal.0.quantileStandardErrorMethod",
+          "expected": "16_equal_nonoverlapping_batch_quantiles"
+        },
+        {
+          "path": "terminal.0.batchPathsUsed",
+          "expected": 8192
+        },
+        {
+          "path": "terminal.0.analyticMean",
+          "expected": 105.1271096376024,
+          "absoluteTolerance": 1e-09
+        },
+        {
+          "path": "terminal.0.analyticSecondMoment",
+          "expected": 11502.737988572273,
+          "absoluteTolerance": 1e-07
+        },
+        {
+          "path": "terminal.0.meanErrorFromDeclaredProcess",
+          "expected": 0,
+          "absoluteTolerance": 1.1732138288262122
+        },
+        {
+          "path": "terminal.0.terminalSecondMoment",
+          "expected": 11502.737988572273,
+          "absoluteTolerance": 264.6912622127184
+        }
+      ]
+    },
+    {
+      "id": "log-return-mean-single-path",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 1,
+        "paths": 1,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "log_return_mean",
+        "correlation": [
+          [
+            1
+          ]
+        ],
+        "samplePaths": 1,
+        "states": [
+          {
+            "id": "index",
+            "initialLevel": 100,
+            "annualDriftPpm": 50000,
+            "annualVolatilityPpm": 200000
+          }
+        ]
+      },
+      "reference": "Log-return-mean convention adds sigma^2/2: analytic mean 100e^(0.05+0.02); one path has no variance or batch SE.",
+      "checks": [
+        {
+          "path": "terminal.0.terminalSampleVariance",
+          "expected": null
+        },
+        {
+          "path": "terminal.0.meanStandardError",
+          "expected": null
+        },
+        {
+          "path": "terminal.0.quantileStandardErrorMethod",
+          "expected": "unavailable_requires_256_paths"
+        },
+        {
+          "path": "terminal.0.analyticMean",
+          "expected": 107.25081812542165,
+          "absoluteTolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "singular-perfect-correlation",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 1,
+        "paths": 4,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "correlation": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "samplePaths": 2,
+        "states": [
+          {
+            "id": "a",
+            "initialLevel": 100,
+            "annualDriftPpm": 50000,
+            "annualVolatilityPpm": 200000
+          },
+          {
+            "id": "b",
+            "initialLevel": 100,
+            "annualDriftPpm": 50000,
+            "annualVolatilityPpm": 200000
+          }
+        ]
+      },
+      "reference": "A PSD singular correlation is supported; each state keeps the arithmetic analytic mean.",
+      "checks": [
+        {
+          "path": "failedSampleCount",
+          "expected": 0
+        },
+        {
+          "path": "terminal.0.analyticMean",
+          "expected": 105.1271096376024,
+          "absoluteTolerance": 1e-09
+        },
+        {
+          "path": "terminal.1.analyticMean",
+          "expected": 105.1271096376024,
+          "absoluteTolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "non-psd-correlation",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 1,
+        "paths": 4,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "correlation": [
+          [
+            1,
+            0.9,
+            -0.9
+          ],
+          [
+            0.9,
+            1,
+            0.9
+          ],
+          [
+            -0.9,
+            0.9,
+            1
+          ]
+        ],
+        "samplePaths": 2,
+        "states": [
+          {
+            "id": "a",
+            "initialLevel": 100,
+            "annualDriftPpm": 0,
+            "annualVolatilityPpm": 0
+          },
+          {
+            "id": "b",
+            "initialLevel": 100,
+            "annualDriftPpm": 0,
+            "annualVolatilityPpm": 0
+          },
+          {
+            "id": "c",
+            "initialLevel": 100,
+            "annualDriftPpm": 0,
+            "annualVolatilityPpm": 0
+          }
+        ]
+      },
+      "reference": "Pairwise-valid but indefinite matrix (determinant 1-3*0.81-2*0.729<0).",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "CORRELATION_NOT_PSD"
+        },
+        {
+          "path": "field",
+          "expected": "correlation"
+        }
+      ]
+    },
+    {
+      "id": "resource-limit",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": null,
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 120,
+        "paths": 20000,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "correlation": [
+          [
+            1
+          ]
+        ],
+        "samplePaths": 2,
+        "states": [
+          {
+            "id": "index",
+            "initialLevel": 100,
+            "annualDriftPpm": 50000,
+            "annualVolatilityPpm": 200000
+          }
+        ]
+      },
+      "reference": "20000*120*1 exceeds 250000 state updates.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "SIMULATION_RESOURCE_LIMIT"
+        },
+        {
+          "path": "field",
+          "expected": "paths_steps_states"
+        }
+      ]
+    },
+    {
+      "id": "currency-rejected",
+      "input": {
+        "process": "correlated_geometric_index",
+        "currency": "USD",
+        "stateUnit": "dimensionless_index_level",
+        "timeBasis": "ACT/365F",
+        "startDate": "2026-01-01",
+        "stepDays": 365,
+        "steps": 1,
+        "paths": 8192,
+        "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+        "seed": "42",
+        "stream": "54",
+        "driftConvention": "arithmetic_sde_drift",
+        "correlation": [
+          [
+            1
+          ]
+        ],
+        "samplePaths": 2,
+        "states": [
+          {
+            "id": "index",
+            "initialLevel": 100,
+            "annualDriftPpm": 50000,
+            "annualVolatilityPpm": 200000
+          }
+        ]
+      },
+      "reference": "Index paths are dimensionless; no currency is inferred.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "UNSUPPORTED_SIMULATION_POLICY"
+        },
+        {
+          "path": "field",
+          "expected": "policy"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "model": "GF-M82",
+  "scope": "hand-computed synthetic book; behavioural assumptions supplied, not estimated",
+  "cases": [
+    {
+      "id": "run-off-parallel-and-tenor-shocks",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 1,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          50000,
+          50000,
+          50000
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "up200",
+            "kind": "parallel",
+            "bps": 200
+          },
+          {
+            "id": "down200",
+            "kind": "parallel",
+            "bps": -200
+          },
+          {
+            "id": "steepener",
+            "kind": "tenor",
+            "bps": [
+              -100,
+              0,
+              100
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "mortgage-fixed",
+            "side": "asset",
+            "kind": "fixed",
+            "notionalMinor": "1000000",
+            "maturityPeriods": 3,
+            "amortisation": "bullet",
+            "couponPpm": 60000,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": null
+          },
+          {
+            "id": "corporate-frn",
+            "side": "asset",
+            "kind": "floating",
+            "notionalMinor": "500000",
+            "maturityPeriods": 3,
+            "amortisation": "bullet",
+            "couponPpm": 50000,
+            "spreadPpm": 0,
+            "replacementSpreadPpm": null,
+            "nmd": null
+          },
+          {
+            "id": "retail-deposits",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "800000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.4",
+              "runOffProfile": [
+                "0.5",
+                "0.3",
+                "0.2"
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "computationStatus": "computed",
+        "results": [
+          {
+            "shockId": "base",
+            "niiMinor": "77000",
+            "deltaEveMinor": "0",
+            "principalReconciliationResidualMinor": "0"
+          },
+          {
+            "shockId": "up200",
+            "niiMinor": "70600",
+            "deltaNiiMinor": "-6400"
+          },
+          {
+            "shockId": "down200",
+            "niiMinor": "83400",
+            "deltaNiiMinor": "6400"
+          },
+          {
+            "shockId": "steepener",
+            "niiMinor": "80200",
+            "deltaNiiMinor": "3200"
+          }
+        ],
+        "repricingGap": [
+          {
+            "upToPeriod": 1,
+            "assetsMinor": "500000",
+            "liabilitiesMinor": "400000",
+            "gapMinor": "100000",
+            "cumulativeGapMinor": "100000"
+          },
+          {
+            "upToPeriod": 2,
+            "assetsMinor": "0",
+            "liabilitiesMinor": "240000",
+            "gapMinor": "-240000",
+            "cumulativeGapMinor": "-140000"
+          },
+          {
+            "upToPeriod": null,
+            "assetsMinor": "1000000",
+            "liabilitiesMinor": "160000",
+            "gapMinor": "840000",
+            "cumulativeGapMinor": "700000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "constant-balance-sheet-two-period-nii",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 2,
+        "balanceSheetTreatment": "constant_balance_sheet",
+        "baseCurvePpm": [
+          50000,
+          50000,
+          50000
+        ],
+        "floorPpm": null,
+        "shocks": [],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "mortgage-fixed",
+            "side": "asset",
+            "kind": "fixed",
+            "notionalMinor": "1000000",
+            "maturityPeriods": 3,
+            "amortisation": "bullet",
+            "couponPpm": 60000,
+            "spreadPpm": null,
+            "replacementSpreadPpm": 10000,
+            "nmd": null
+          },
+          {
+            "id": "corporate-frn",
+            "side": "asset",
+            "kind": "floating",
+            "notionalMinor": "500000",
+            "maturityPeriods": 3,
+            "amortisation": "bullet",
+            "couponPpm": 50000,
+            "spreadPpm": 0,
+            "replacementSpreadPpm": null,
+            "nmd": null
+          },
+          {
+            "id": "retail-deposits",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "800000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.4",
+              "runOffProfile": [
+                "0.5",
+                "0.3",
+                "0.2"
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "balanceSheetTreatment": {
+          "eve": "run_off",
+          "nii": "constant_balance_sheet"
+        },
+        "results": [
+          {
+            "shockId": "base",
+            "niiMinor": "154000"
+          }
+        ]
+      }
+    }
+  ]
+}
