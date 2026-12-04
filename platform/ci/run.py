@@ -46,6 +46,8 @@ POSTGRES_WITH_RESTORE = {
     "postgres-tools", "postgres-acceptance", "postgres-governance",
     "postgres-billing", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
 }
+FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission")
+FINANCIAL_LANGUAGES = ("typescript", "python")
 
 
 def execute(command, cwd=ROOT, timeout=600, env=None):
@@ -350,11 +352,59 @@ def research():
                                      "scope": "synthetic prototype only; no privacy or proof acceptance claim"}])
 
 
+def financial_report(path, revision):
+    try:
+        report = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return False, {}
+    if not isinstance(report, dict) or report.get("sourceRevision") != revision:
+        return False, {}
+    observed = {}
+    suites = report.get("suites")
+    if isinstance(suites, dict):
+        fields = ("collected", "passed", "failed", "skipped")
+        for name in FINANCIAL_LANGUAGES:
+            suite = suites.get(name)
+            if isinstance(suite, dict) and all(type(suite.get(key)) is int and suite[key] >= 0 for key in fields):
+                observed[name] = counts(*(suite[key] for key in fields))
+    digests = (report.get("sourceDigest"), report.get("environmentDigest"))
+    bound = report.get("status") == "passed" and all(isinstance(value, str) and re.fullmatch("[a-f0-9]{64}", value)
+                                                   for value in digests)
+    return bound, observed
+
+
+def financial():
+    code, value = run_python_suite(ROOT / "ci/tests", "test_financial_owner_evidence.py")
+    checks = [{"name": "financial-owner-evidence-tests", "status": test_status(code, value),
+               "exit_code": code, "counts": value}]
+    tsx = ["pnpm", "--filter", "@gefi/api", "exec", "tsx"]
+    for name in FINANCIAL_HELPER_SUITES:
+        suite = f"{name}.test.mts"
+        code, output = execute([*tsx, "--test", "--test-reporter=tap", f"../../ci/tests/{suite}"])
+        value = node_test_counts(output, suite)
+        checks.append({"name": f"{name}-tests", "status": test_status(code, value), "exit_code": code, "counts": value})
+
+    code, bound, observed = None, False, {}
+    if all(check["status"] == "passed" for check in checks):
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        env = {**os.environ, "GEFI_PYTHON": os.environ.get("GEFI_PYTHON", sys.executable)}
+        code, _ = execute([*tsx, "../../ci/financial-conformance.mts"], env=env)
+        bound, observed = financial_report(RESULTS / "financial-conformance/summary.json", revision)
+    for name in FINANCIAL_LANGUAGES:
+        value = observed.get(name, counts(0, 0))
+        check = {"name": f"financial-{name}", "status": "blocked", "counts": value}
+        if code is not None:
+            check.update(status=test_status(code, value) if bound else "failed", exit_code=code)
+        checks.append(check)
+    return write_report("financial", checks)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("lane", choices=["typescript", "python", "rust", "contracts", "release", "research"])
+    parser.add_argument("lane", choices=["typescript", "python", "rust", "contracts", "release", "research", "financial"])
     args = parser.parse_args()
-    return {"typescript": typescript, "python": python_tests, "rust": rust, "contracts": contracts, "release": release, "research": research}[args.lane]()
+    return {"typescript": typescript, "python": python_tests, "rust": rust, "contracts": contracts,
+            "release": release, "research": research, "financial": financial}[args.lane]()
 
 
 if __name__ == "__main__":

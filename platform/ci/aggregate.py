@@ -3,14 +3,20 @@ import json
 import os
 
 from native_profiles import assess_native
-from run import POSTGRES_SUITES, RESULTS, identity, valid_counts, write_report
+from run import (FINANCIAL_HELPER_SUITES, FINANCIAL_LANGUAGES, POSTGRES_SUITES, RESULTS,
+                 identity, valid_counts, write_report)
 
+BASE_LANES = ("typescript", "python", "rust", "contracts")
+SELECTED_LANES = {"financial", "research"}
 MEASURED = {
     "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools",
                    "web-fixture-tests", "postgres-financial-replay-consumer", *POSTGRES_SUITES},
     "python": {"python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests", "python-evaluation-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
+    "financial": {"financial-owner-evidence-tests", *(f"{name}-tests" for name in FINANCIAL_HELPER_SUITES),
+                  *(f"financial-{name}" for name in FINANCIAL_LANGUAGES)},
+    "research": {"synthetic-fedavg-seeds"},
 }
 COMMANDS = {
     "typescript": {"typescript-typecheck", "web-lint", "platform-build", "rejected-verifier-transport", "cross-language-wire-contracts"},
@@ -18,6 +24,10 @@ COMMANDS = {
     "rust": {f"{crate}-{check}" for crate in ("secure-aggregation", "zk-verifier", "service-contracts") for check in ("format", "clippy")},
     "contracts": {"verifier-build"},
 }
+
+
+def required_lanes(tier):
+    return (*BASE_LANES, tier) if tier in SELECTED_LANES else BASE_LANES
 
 
 def report_passed(report, lane, revision, source):
@@ -38,12 +48,12 @@ def report_passed(report, lane, revision, source):
         if value is not None and not valid_counts(value):
             return False
         by_name[check["name"]] = value
-    return (MEASURED[lane] | COMMANDS[lane]) <= by_name.keys() and all(by_name[name] is not None for name in MEASURED[lane])
+    return (MEASURED[lane] | COMMANDS.get(lane, set())) <= by_name.keys() and all(by_name[name] is not None for name in MEASURED[lane])
 
 
-def assess(reports, jobs, revision, source):
+def assess(reports, jobs, revision, source, tier="pr"):
     checks = []
-    for lane in MEASURED:
+    for lane in required_lanes(tier):
         job = jobs.get(lane)
         okay = isinstance(job, dict) and job.get("result") == "success" and report_passed(reports.get(lane), lane, revision, source)
         checks.append({"name": lane, "status": "passed" if okay else "failed", "counts": None,
@@ -52,8 +62,9 @@ def assess(reports, jobs, revision, source):
 
 
 def main():
+    tier = os.environ.get("CI_VALIDATION_TIER", "pr")
     reports = {}
-    for lane in ("typescript", "python", "rust", "contracts"):
+    for lane in required_lanes(tier):
         try:
             reports[lane] = json.loads((RESULTS / f"{lane}.json").read_text())
         except (OSError, ValueError):
@@ -61,8 +72,8 @@ def main():
     candidate = identity()
     revision = os.environ["GITHUB_SHA"]
     jobs = json.loads(os.environ["CI_JOB_RESULTS"])
-    checks = assess(reports, jobs, revision, candidate["source_sha256"])
-    checks.extend(assess_native(RESULTS / "native-profiles", jobs, revision, os.environ.get("CI_VALIDATION_TIER", "pr")))
+    checks = assess(reports, jobs, revision, candidate["source_sha256"], tier)
+    checks.extend(assess_native(RESULTS / "native-profiles", jobs, revision, tier))
     checks.append({"name": "aggregate-checkout", "status": "passed" if candidate["revision"] == revision and not candidate["dirty"] else "failed", "counts": None})
     code = write_report("required", checks)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")

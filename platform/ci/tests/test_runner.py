@@ -9,7 +9,14 @@ import contextlib
 import io
 
 import run
-from aggregate import COMMANDS, MEASURED, assess
+from aggregate import BASE_LANES, COMMANDS, MEASURED, assess
+
+
+def passing_reports(lanes):
+    return {lane: {"lane": lane, "revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"},
+                   "status": "passed", "dirty": False, "checks": [
+                       {"name": name, "status": "passed", "counts": run.counts(1, 1) if name in MEASURED[lane] else None}
+                       for name in sorted(MEASURED[lane] | COMMANDS.get(lane, set()))]} for lane in lanes}
 
 
 class RunnerTests(unittest.TestCase):
@@ -91,14 +98,9 @@ class RunnerTests(unittest.TestCase):
                 run.RESULTS = original
 
     def test_required_check_rejects_failed_job_missing_report_zero_tests_and_stale_revision(self):
-        jobs = {lane: {"result": "success"} for lane in MEASURED}
-        def reports():
-            return {lane: {"lane": lane, "revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"},
-                           "status": "passed", "dirty": False, "checks": [
-                               {"name": name, "status": "passed", "counts": run.counts(1, 1) if name in MEASURED[lane] else None}
-                               for name in sorted(MEASURED[lane] | COMMANDS[lane])]} for lane in jobs}
-        self.assertTrue(all(c["status"] == "passed" for c in assess(reports(), jobs, "candidate", "same-source")))
-        omitted_replay = reports()
+        jobs = {lane: {"result": "success"} for lane in BASE_LANES}
+        self.assertTrue(all(c["status"] == "passed" for c in assess(passing_reports(jobs), jobs, "candidate", "same-source")))
+        omitted_replay = passing_reports(jobs)
         omitted_replay["typescript"]["checks"] = [
             check for check in omitted_replay["typescript"]["checks"] if check["name"] != "postgres-financial-replay-consumer"
         ]
@@ -113,11 +115,61 @@ class RunnerTests(unittest.TestCase):
                        lambda r: r["contracts"]["checks"].append(r["contracts"]["checks"][0]),
                        lambda r: r["rust"].update(dirty=True),
                        lambda r: r["rust"].update(source_sha256="different-source")]:
-            data = reports()
+            data = passing_reports(jobs)
             mutate(data)
             self.assertTrue(any(c["status"] == "failed" for c in assess(data, jobs, "candidate", "same-source")))
         jobs["rust"]["result"] = "failure"
-        self.assertTrue(any(c["status"] == "failed" for c in assess(reports(), jobs, "candidate", "same-source")))
+        self.assertTrue(any(c["status"] == "failed" for c in assess(passing_reports(jobs), jobs, "candidate", "same-source")))
+
+    def test_only_selected_profile_requires_a_successful_counted_receipt(self):
+        for tier in ("financial", "research"):
+            lanes = (*BASE_LANES, tier)
+            jobs = {lane: {"result": "success"} for lane in lanes}
+            receipt = passing_reports(lanes)
+            self.assertEqual(assess(receipt, jobs, "candidate", "same-source", tier)[-1]["status"], "passed")
+            for mutate in (
+                lambda data: data.pop(tier),
+                lambda data: data[tier].update(source_sha256="stale"),
+                lambda data: data[tier]["checks"].pop(),
+                lambda data: data[tier]["checks"][0].update(counts=run.counts(0, 0)),
+                lambda data: data[tier]["checks"][0].update(counts=run.counts(1, 0, skipped=1)),
+            ):
+                data = passing_reports(lanes)
+                mutate(data)
+                with self.subTest(tier=tier, report=data.get(tier)):
+                    self.assertEqual(assess(data, jobs, "candidate", "same-source", tier)[-1]["status"], "failed")
+                    self.assertEqual(len(assess(data, jobs, "candidate", "same-source", "pr")), len(BASE_LANES))
+            jobs[tier]["result"] = "cancelled"
+            self.assertEqual(assess(receipt, jobs, "candidate", "same-source", tier)[-1]["status"], "failed")
+
+    def test_financial_receipt_rejects_missing_malformed_or_stale_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "summary.json"
+            self.assertEqual(run.financial_report(path, "candidate"), (False, {}))
+            suites = {"typescript": run.counts(3, 3), "python": run.counts(4, 4)}
+            body = {"status": "passed", "sourceRevision": "candidate", "sourceDigest": "a" * 64,
+                    "environmentDigest": "b" * 64, "suites": suites}
+            path.write_text(json.dumps(body))
+            self.assertEqual(run.financial_report(path, "candidate"), (True, suites))
+            self.assertEqual(run.financial_report(path, "foreign"), (False, {}))
+            path.write_text(json.dumps({**body, "environmentDigest": None, "status": "failed",
+                                        "suites": {"typescript": run.counts(3, 2, 1), "python": None}}))
+            self.assertEqual(run.financial_report(path, "candidate"), (False, {"typescript": run.counts(3, 2, 1)}))
+            path.write_text("{")
+            self.assertEqual(run.financial_report(path, "candidate"), (False, {}))
+
+    def test_empty_financial_preflight_blocks_full_execution(self):
+        with (patch.object(run, "run_python_suite", return_value=(0, run.counts(0, 0))),
+              patch.object(run, "execute", return_value=(0, "")) as execute,
+              patch.object(run, "write_report", return_value=1) as report):
+            self.assertEqual(run.financial(), 1)
+        self.assertEqual(len(execute.call_args_list), len(run.FINANCIAL_HELPER_SUITES))
+        lane, checks = report.call_args.args
+        self.assertEqual(lane, "financial")
+        by_name = {check["name"]: check["status"] for check in checks}
+        self.assertEqual(by_name["financial-owner-evidence-tests"], "failed")
+        self.assertEqual(by_name["financial-typescript"], "blocked")
+        self.assertEqual(by_name["financial-python"], "blocked")
 
     def test_named_security_gate_cannot_disappear_or_become_skip_only(self):
         self.assertFalse(run.named_gate_passed({}, "apps/api/src/security.test.ts"))
