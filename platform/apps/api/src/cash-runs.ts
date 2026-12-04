@@ -12,6 +12,7 @@ import type { CashProducer } from "./cash-producer.js";
 import { scopedDomainId, type DomainGrants } from "./domain-access.js";
 import { boundModelEvidence } from "./registry-model-versions.js";
 import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
+import { cashReviewMethods } from "./cash-reviews.js";
 
 const Identity = z.object({
   modelId: z.uuid(), modelVersion: z.number().int().positive().safe(), scenarioId: z.uuid(), projectId: Id,
@@ -139,7 +140,27 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     return prior;
   }
 
+  /** Exact stored bytes of an admitted receipt; any substitution fails closed. */
+  function bytesOf(state: MemoryStore, row: CashRunRow, receipt: OutputReceipt) {
+    const artifact = state.artifacts.find(candidate => candidate.id === receipt.artifact.id);
+    if (!artifact || artifact.kind !== "cash_flow_v1" || artifact.modelId !== row.modelId ||
+      artifact.mediaType !== receipt.artifact.mediaType || artifact.sha256 !== receipt.artifact.sha256 ||
+      sha256(artifact.content) !== receipt.artifact.sha256 || Buffer.byteLength(artifact.content) !== receipt.artifact.bytes) {
+      throw new Error("cash_artifact_integrity_failed");
+    }
+    return { content: artifact.content, sha256: receipt.artifact.sha256 };
+  }
+
+  const reviews = cashReviewMethods({
+    tenant, tx, find, allowed, readRecord,
+    readBytes(state, row, record) {
+      if (!record.receipt) throw new AccessError(404, "cash_output_unavailable");
+      return bytesOf(state, row, OutputReceipt.parse(record.receipt));
+    },
+  });
+
   return {
+    ...reviews,
     async execute(principal: Principal, key: string, raw: unknown) {
       if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required");
       const input = CashRunInput.parse(raw);
@@ -269,13 +290,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
         const row = find(state, id);
         const { receipt } = await readRecord(state, actor, accessFor(row.projectId), row);
         if (!receipt) throw new AccessError(404, "cash_output_unavailable");
-        const artifact = state.artifacts.find(candidate => candidate.id === receipt.artifact.id);
-        if (!artifact || artifact.kind !== "cash_flow_v1" || artifact.modelId !== row.modelId ||
-          artifact.mediaType !== receipt.artifact.mediaType || artifact.sha256 !== receipt.artifact.sha256 ||
-          sha256(artifact.content) !== receipt.artifact.sha256 || Buffer.byteLength(artifact.content) !== receipt.artifact.bytes) {
-          throw new Error("cash_artifact_integrity_failed");
-        }
-        return { content: artifact.content, sha256: receipt.artifact.sha256 };
+        return bytesOf(state, row, receipt);
       });
     },
     discover(principal: Principal, projectId: string) {

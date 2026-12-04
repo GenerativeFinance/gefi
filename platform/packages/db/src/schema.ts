@@ -526,6 +526,44 @@ export const domainCashRuns = pgTable("domain_cash_runs", {
   foreignKey({ name: "domain_cash_version", columns: [table.organizationId, table.registryVersionId], foreignColumns: [domainModelVersions.organizationId, domainModelVersions.id] }),
 ]);
 
+export const domainCashReviews = pgTable("domain_cash_reviews", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  runId: uuid("run_id").notNull().references(() => domainCashRuns.id),
+  manifestId: text("manifest_id").notNull(),
+  attemptId: text("attempt_id").notNull(),
+  resultId: text("result_id").notNull(),
+  receiptId: text("receipt_id").notNull(),
+  artifactSha256: text("artifact_sha256").notNull(),
+  bindingDigest: text("binding_digest").notNull(),
+  requestedBy: uuid("requested_by").notNull().references(() => users.id),
+  reviewerIds: uuid("reviewer_ids").array().notNull(),
+  reason: text("reason").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_cash_review_idempotency").on(table.organizationId, table.requestedBy, table.idempotencyKey),
+  unique("domain_cash_review_scope").on(table.organizationId, table.projectId, table.id),
+  foreignKey({ name: "domain_cash_review_receipt", columns: [table.organizationId, table.receiptId], foreignColumns: [domainRunOutputs.organizationId, domainRunOutputs.id] }),
+]);
+
+export const domainCashReviewDecisions = pgTable("domain_cash_review_decisions", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  reviewId: uuid("review_id").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  decision: text("decision").notNull(),
+  reason: text("reason").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_cash_review_decision_once").on(table.reviewId, table.actorId),
+  foreignKey({ name: "domain_cash_review_decision_review", columns: [table.organizationId, table.projectId, table.reviewId],
+    foreignColumns: [domainCashReviews.organizationId, domainCashReviews.projectId, domainCashReviews.id] }),
+]);
+
 const datasetScope = () => ({
   id: text("id").notNull(),
   organizationId: uuid("organization_id").notNull().references(() => organizations.id),
