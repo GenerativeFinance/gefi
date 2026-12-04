@@ -1290,5 +1290,109 @@
         }
       }
     }
+  },
+  {
+    "id": "monte-carlo-2026-12-04",
+    "modelDefinitionId": "model-monte-carlo-simulation-service",
+    "producer": "gefi_quant.monte_carlo.monte_carlo",
+    "fixtureSha256": "21734403e3c2b08dc7c62ce48f9d0b66e4e838a8b46bb63429bb2cda0de5d1e7",
+    "protocolDigest": "25854e064486ce9aa09ef13b4da4e7939c0326e71751d9fead53e6e2468d038b",
+    "population": [
+      "arithmetic-drift-sampled",
+      "currency-rejected",
+      "log-return-mean-single-path",
+      "non-psd-correlation",
+      "resource-limit",
+      "singular-perfect-correlation",
+      "zero-volatility-constant",
+      "zero-volatility-four-steps"
+    ],
+    "metrics": {
+      "terminal.0.terminalMean": {
+        "unit": "dimensionless index level",
+        "denominator": 2
+      },
+      "terminal.0.terminalSampleVariance": {
+        "unit": "squared index level or null",
+        "denominator": 2
+      },
+      "terminal.0.meanStandardError": {
+        "unit": "index level or null",
+        "denominator": 1
+      },
+      "terminal.0.analyticMean": {
+        "unit": "dimensionless index level",
+        "denominator": 3
+      },
+      "terminal.1.analyticMean": {
+        "unit": "dimensionless index level",
+        "denominator": 1
+      },
+      "terminal.0.analyticSecondMoment": {
+        "unit": "squared index level",
+        "denominator": 1
+      },
+      "terminal.0.terminalSecondMoment": {
+        "unit": "squared index level",
+        "denominator": 1
+      },
+      "terminal.0.meanErrorFromDeclaredProcess": {
+        "unit": "index level",
+        "denominator": 1
+      },
+      "terminal.0.quantileStandardErrorMethod": {
+        "unit": "tagged quantile uncertainty method",
+        "denominator": 2
+      },
+      "terminal.0.batchPathsUsed": {
+        "unit": "path count",
+        "denominator": 1
+      },
+      "meanPath": {
+        "unit": "dimensionless index levels by step and state",
+        "denominator": 1
+      },
+      "samplePaths.0.levels.1.0": {
+        "unit": "dimensionless index level",
+        "denominator": 1
+      },
+      "failedSampleCount": {
+        "unit": "path count",
+        "denominator": 2
+      },
+      "endDate": {
+        "unit": "ISO date",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 3
+      }
+    },
+    "archivedObservationsSha256": "f255fe2186123c01b36be3bac80deab85c39ec635d6464f33f061f691707eb27",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M88",
+      "algorithmVersion": "monte-carlo-1.0.0",
+      "unitlessOutcomes": {
+        "non-psd-correlation": {
+          "errorCode": "CORRELATION_NOT_PSD",
+          "field": "correlation"
+        },
+        "resource-limit": {
+          "errorCode": "SIMULATION_RESOURCE_LIMIT",
+          "field": "paths_steps_states"
+        },
+        "currency-rejected": {
+          "errorCode": "UNSUPPORTED_SIMULATION_POLICY",
+          "field": "policy"
+        }
+      }
+    }
   }
 ]

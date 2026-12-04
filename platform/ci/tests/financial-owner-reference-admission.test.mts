@@ -175,22 +175,29 @@ test("binds treasury to root money units and complete archived observations", ()
   assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/);
 });
 
-test("binds the GF-M85/86/87 model identities and GF-M91 root money units", () => {
+test("binds the GF-M85/86/87/88 model identities and GF-M91 root money units", () => {
   const report = envelope();
   const admitted = validateOwnerReferenceReport(report, source);
   const counts = Object.fromEntries(admitted.filter(row => row.profile.endsWith("2026-12-04"))
     .map(row => [row.profile, [row.observations.length, Object.values(row.metrics).reduce((sum, metric) => sum + metric.matched, 0)]]));
   assert.deepEqual(counts, { "wallet-risk-2026-12-04": [10, 30], "depeg-monitor-2026-12-04": [14, 37],
-    "defi-protocol-risk-2026-12-04": [6, 23], "underwriting-pricing-2026-12-04": [6, 19] });
+    "defi-protocol-risk-2026-12-04": [6, 23], "underwriting-pricing-2026-12-04": [6, 19], "monte-carlo-2026-12-04": [8, 27] });
 
-  for (const profileId of ["wallet-risk-2026-12-04", "depeg-monitor-2026-12-04", "defi-protocol-risk-2026-12-04"]) {
+  const mc = report.profiles.find(row => row.profile === "monte-carlo-2026-12-04")!;
+  const rejected = mc.observations.find(row => row.id === "currency-rejected")!;
+  rejected.observed!.errorCode = "REPLACED";
+  assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/);
+  rejected.observed!.errorCode = "UNSUPPORTED_SIMULATION_POLICY";
+
+  for (const profileId of ["wallet-risk-2026-12-04", "depeg-monitor-2026-12-04", "defi-protocol-risk-2026-12-04", "monte-carlo-2026-12-04"]) {
     const profile = report.profiles.find(row => row.profile === profileId)!;
     const computed = profile.observations.find(row => row.observed?.model)!;
     const version = computed.observed!.modelVersion;
     computed.observed!.modelVersion = "substituted-1.0.0";
     assert.throws(() => validateOwnerReferenceReport(report, source), /model_binding_mismatch/);
     computed.observed!.modelVersion = version;
-    const blocked = profile.observations.find(row => row.id === "proof-required-blocked")!;
+    const blocked = profile.observations.find(row => row.id === "proof-required-blocked");
+    if (!blocked) continue;
     blocked.observed!.computationStatus = "passed";
     assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/);
     blocked.observed!.computationStatus = "blocked";

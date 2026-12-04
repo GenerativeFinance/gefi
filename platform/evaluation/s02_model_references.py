@@ -1,7 +1,10 @@
-"""Check the Session 02 GF-M85/86/87/91 frozen references against their declared cutoffs.
+"""Check the Session 02 GF-M85/86/87/88/91 frozen references against their declared cutoffs.
 
 Each case is evaluated at its own information cutoff: the wallet graph and protocol as-of
-dates, the depeg monitor as-of timestamp, and the end of the underwriting experience window.
+dates, the depeg monitor as-of timestamp, the end of the underwriting experience window and
+the Monte Carlo simulation start date. Monte Carlo floating diagnostics replay only in their
+pinned math environment, so that study re-executes every declared exact and tolerance check
+instead of requiring byte-identical archived observations.
 """
 from datetime import datetime, timedelta
 
@@ -120,6 +123,26 @@ STUDIES = {
             "errorCode": "controlled outcome code", "field": "input rejection field", "code": "capability status code",
         },
     },
+    "monte-carlo-2026-12-04": {
+        "experiment": "GF-M88", "producer": "gefi_quant.monte_carlo.monte_carlo", "exact_archive": False,
+        "input_digest": "21734403e3c2b08dc7c62ce48f9d0b66e4e838a8b46bb63429bb2cda0de5d1e7",
+        "archive_digest": "f255fe2186123c01b36be3bac80deab85c39ec635d6464f33f061f691707eb27",
+        "universe": "Synthetic dimensionless geometric index processes with a portable PCG32 seed and stream.",
+        "costs": "No cash flows, fees or calibration; synthetic index levels only.",
+        "horizon": "Declared ACT/365F step grid from the simulation start date",
+        "baseline": "session02-mpmath-analytic-gbm-moment-reference",
+        "cutoff": lambda c: c["startDate"], "vintage": lambda c: f'seed{c["seed"]}-stream{c["stream"]}',
+        "units": {
+            "terminal.0.terminalMean": "dimensionless index level", "terminal.0.terminalSampleVariance": "squared index level or null",
+            "terminal.0.meanStandardError": "index level or null", "terminal.0.analyticMean": "dimensionless index level",
+            "terminal.1.analyticMean": "dimensionless index level", "terminal.0.analyticSecondMoment": "squared index level",
+            "terminal.0.terminalSecondMoment": "squared index level", "terminal.0.meanErrorFromDeclaredProcess": "index level",
+            "terminal.0.quantileStandardErrorMethod": "tagged quantile uncertainty method",
+            "terminal.0.batchPathsUsed": "path count", "meanPath": "dimensionless index levels by step and state",
+            "samplePaths.0.levels.1.0": "dimensionless index level", "failedSampleCount": "path count",
+            "endDate": "ISO date", "errorCode": "controlled outcome code", "field": "input rejection field",
+        },
+    },
 }
 
 
@@ -142,7 +165,7 @@ def _split(profile, study):
 def run_s02_model_reference(profile):
     study = STUDIES[profile]
     return frozen_report(profile, study["input_digest"], study["archive_digest"], study["units"], _split(profile, study),
-                         study["experiment"], study["producer"])
+                         study["experiment"], study["producer"], require_exact_archive=study.get("exact_archive", True))
 
 
 def run_s02_model_references():
