@@ -51,3 +51,37 @@ delinquency triggers, swaps, clean-up calls, write-up policies other than the
 declared reimbursement order, and any fitted or correlated pool credit model.
 Session 01 API/persistence, Session 02 registry/results and Session 05 UI own
 integration; #81/#73/#67 remain gates.
+
+## Slice 2 — securitization-1.1.0 (Session 08)
+
+Additive: every v1.0 configuration is accepted unchanged and produces the same
+cash results. Three additions:
+
+- **`pro_rata_until_trigger_v1`.** Principal funds pay tranches pro rata to
+  their outstanding balances, using largest-remainder rounding in minor units
+  (shared with GF-M35). The first failed test of any kind locks principal to
+  sequential for the rest of the deal, even if the test later recovers. Each date
+  reports `principalMode`. Interest priority, diversion, reserve, write-down and
+  reimbursement rules are the same as in v1.
+- **`cumulative_net_loss` trigger.** Cumulative defaults minus cumulative
+  recoveries through the date, divided by the original pool balance. Unlike
+  coverage tests, it fails only **above** its threshold; equality passes.
+- **Optional `investorPricing`.** Takes a settlement date (on or after
+  closing, before any tranche cash) and purchase prices for named tranches.
+  `realisedYield` is the ACT/365F dated IRR (existing `dated_returns.dated_irr`)
+  of −price at settlement plus realised interest, principal, arrears and
+  reimbursement. It is `unavailable / OUTSTANDING_CLAIM_AT_HORIZON` while any
+  balance or interest arrears remain. Non-conventional sign patterns keep the
+  component's `unavailable` status. The basis is labelled
+  `realised_path_cash_not_promised_coupon`. Unknown tranches, zero prices and
+  cash on or before settlement fail.
+
+Evidence: a fourth hand deal (pro-rata 200/100 split, a 15% cumulative-loss
+breach locking sequential, a junior write-down later reimbursed, both tranches
+returning exactly par for a 0 realised yield) and 3 new methods. The methods
+cover 60 seeded pro-rata deals checking proportional shares within one minor
+unit and a permanent lock after the first failure, the cumulative-loss
+equality boundary, unchanged v1 output, a closed-form yield (900 → 1000 over
+365 days = 1/9), outstanding-claim unavailability and bad pricing terms.
+Floating IRRs use the component's 1e-12 tolerance; money tolerance is zero.
+GF-M50 stays `not_run`.

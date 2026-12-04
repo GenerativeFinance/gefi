@@ -38,3 +38,24 @@ No historical market data is connected, so no performance, regime or parameter
 result is claimed. GF-M51 stays `not_run`; complete-workload proof unsupported.
 Statistical acceptance needs a preregistered point-in-time universe, cutoff,
 baseline and thresholds. #81/#73/#67 remain integration gates.
+
+## Slice 2 — trend-cost-sensitivity-1.0.0 (Session 08)
+
+`trend_cost_sensitivity` takes a `trend_following` configuration plus
+`costGridBps`, a strictly increasing list of 1–40 integers in 0–10,000. It
+reruns the same lagged positions at every grid cost and reports the full
+summary for each. Break-even cost per unit turnover is where compounded net
+return crosses zero. Net return is non-increasing in cost, so float bisection
+(80 halvings, 1e-6 bps reported) is sound. Statuses: `computed`,
+`no_positive_return_before_costs` or `above_declared_cap`. Walk-forward folds
+are aggregated: fold count, losing folds and share, distinct selections (a
+parameter-instability count, with no stability threshold chosen) and
+compounded out-of-sample net return. Compounding happens only when test
+windows are ordered and disjoint.
+
+Evidence: a hand case (closes 100 → 110 → 121 → 133.1, break-even 21/110 =
+1909.090909 bps, folds compounding 1.099 × 1.1) and 3 methods. The methods
+cover the grid's monotonicity, break-even bracketing (net > 0 at the floor and
+< 0 just above the ceiling, by rerunning the engine), overlapping folds left
+uncompounded, and grid/assurance validation. Descriptive only; GF-M51 stays
+`not_run`.

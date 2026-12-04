@@ -5,7 +5,8 @@ from __future__ import annotations
 from fractions import Fraction
 
 from .cash import NumericalError, day
-from .directional_common import account, compound, cost_rate, dec, regimes, roll_aware_bars, summary
+from .directional_common import (account, break_even_cost, compound, cost_grid, cost_rate, dec, regimes,
+                                 roll_aware_bars, summary, walk_forward_summary)
 from .reference_common import blocked, fields, identity, integer, metadata
 
 MODEL, VERSION = "GF-M51", "trend-following-1.0.0"
@@ -138,3 +139,35 @@ def _walk_forward(c, when, returns, index):
                       "testNetReturn": dec(test), "testIntervals": count,
                       "testOutcome": None if test is None else ("loss" if test < 0 else "gain_or_flat")})
     return {"status": "computed", "foldsRetainedIncludingLosses": len(folds), "folds": folds}
+
+
+SENSITIVITY_VERSION = "trend-cost-sensitivity-1.0.0"
+
+
+def trend_cost_sensitivity(c: dict) -> dict:
+    """Cost grid and break-even cost for one declared rule; walk-forward folds aggregated."""
+    fields(c, FIELDS + " costGridBps", "trendCostSensitivity")
+    base = {k: v for k, v in c.items() if k != "costGridBps"}
+    meta = metadata(c, MODEL, SENSITIVITY_VERSION)
+    if c["requestedAssurance"] == "proof_required":
+        return blocked(meta)
+    grid = cost_grid(c["costGridBps"])
+    full = trend_following(base)
+    when, returns, index, _ = roll_aware_bars(c)
+    cells = []
+    for bps in grid:
+        _, _, acc = _run({**base, "costBpsPerUnitTurnover": bps}, when, returns, index, c["parameters"])
+        cells.append({"costBpsPerUnitTurnover": bps, **summary(acc)})
+    _, _, zero = _run({**base, "costBpsPerUnitTurnover": 0}, when, returns, index, c["parameters"])
+    intervals = [(float(1 + r["gross"]), float(r["trade"]), 1.0) for r in zero["rows"]]
+    wf = full["walkForward"]
+    folds = None
+    if wf["status"] == "computed":
+        windows = [(f["testStart"], f["testEnd"]) for f in c["walkForward"]["folds"]]
+        folds = walk_forward_summary(wf["folds"], windows, "testNetReturn")
+    return {**meta, "computationStatus": "computed", "baseModelVersion": VERSION, "parameters": c["parameters"],
+            "costGrid": cells, "breakEvenCost": break_even_cost(intervals),
+            "walkForwardSummary": folds or {"status": "not_requested"},
+            "interpretation": "descriptive_sensitivity_no_threshold_selected",
+            "limitations": ["Break-even cost uses the same lagged positions; slippage that varies with size is not modelled.",
+                            "A positive break-even on synthetic or in-sample bars is not evidence of future returns."]}

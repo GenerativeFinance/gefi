@@ -1,0 +1,756 @@
+{
+  "profile": "vol-arb-2026-12-04",
+  "module": "vol_arb",
+  "entry": "vol_arb",
+  "cases": [
+    {
+      "id": "known-parameters-zero-residual",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "underlyingId": "synthetic-forward-A",
+        "valuationDate": "2025-01-01",
+        "pricingConvention": "european_black76_forward",
+        "volatilityUnit": "annualized_decimal",
+        "dayCount": "ACT/365F",
+        "solver": {
+          "maxVolatility": "5",
+          "priceTolerance": "0.0000000001",
+          "volatilityTolerance": "0.0000000001",
+          "minimumVega": "0.000000001",
+          "maxIterations": 128,
+          "parityTolerance": "0.0000000001"
+        },
+        "quotes": [
+          {
+            "id": "c90",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "90",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "13.539108116055",
+            "ask": "13.639108116055"
+          },
+          {
+            "id": "c100",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "100",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "7.915567455406",
+            "ask": "8.015567455406"
+          },
+          {
+            "id": "c110",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "110",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "4.242010941410",
+            "ask": "4.342010941410"
+          }
+        ],
+        "surface": {
+          "model": "black76_per_expiry_volatility",
+          "calibrationId": "cal-1",
+          "sourceId": "fit-2025-01-01",
+          "calibrationQuoteIds": [
+            "c90",
+            "c110"
+          ],
+          "fittingObjective": "implied_volatility_least_squares",
+          "expiries": [
+            {
+              "expiryDate": "2026-01-01",
+              "volatility": "0.2"
+            }
+          ]
+        },
+        "costs": {
+          "transactionCostPerUnit": "0.01",
+          "financingRateAnnual": "0"
+        },
+        "hedgeScenarios": [
+          {
+            "id": "up1",
+            "forwardShift": "0.01",
+            "volShift": "0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Quotes generated at vol 0.2 with symmetric 0.05 half spread; surface 0.2 => residual ~0 (12-decimal rounding), ATM model = 7.965567455406.",
+      "checks": [
+        {
+          "path": "quotes.1.modelPrice",
+          "expected": 7.965567455406,
+          "absoluteTolerance": 1e-11
+        },
+        {
+          "path": "quotes.1.priceResidualMidMinusModel",
+          "expected": 0.0,
+          "absoluteTolerance": 1e-11
+        },
+        {
+          "path": "quotes.1.volPointResidual",
+          "expected": 0.0,
+          "absoluteTolerance": 1e-07
+        },
+        {
+          "path": "quotes.1.role",
+          "expected": "holdout"
+        },
+        {
+          "path": "quotes.0.role",
+          "expected": "calibration"
+        },
+        {
+          "path": "quotes.1.classification",
+          "expected": "model_inside_bid_ask"
+        },
+        {
+          "path": "fit.holdoutCount",
+          "expected": 1
+        },
+        {
+          "path": "fit.calibrationCount",
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "id": "rich-holdout-quote",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "underlyingId": "synthetic-forward-A",
+        "valuationDate": "2025-01-01",
+        "pricingConvention": "european_black76_forward",
+        "volatilityUnit": "annualized_decimal",
+        "dayCount": "ACT/365F",
+        "solver": {
+          "maxVolatility": "5",
+          "priceTolerance": "0.0000000001",
+          "volatilityTolerance": "0.0000000001",
+          "minimumVega": "0.000000001",
+          "maxIterations": 128,
+          "parityTolerance": "0.0000000001"
+        },
+        "quotes": [
+          {
+            "id": "c90",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "90",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "13.539108116055",
+            "ask": "13.639108116055"
+          },
+          {
+            "id": "c100",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "100",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "9.897644966023",
+            "ask": "9.997644966023"
+          },
+          {
+            "id": "c110",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "110",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "4.242010941410",
+            "ask": "4.342010941410"
+          }
+        ],
+        "surface": {
+          "model": "black76_per_expiry_volatility",
+          "calibrationId": "cal-1",
+          "sourceId": "fit-2025-01-01",
+          "calibrationQuoteIds": [
+            "c90",
+            "c110"
+          ],
+          "fittingObjective": "implied_volatility_least_squares",
+          "expiries": [
+            {
+              "expiryDate": "2026-01-01",
+              "volatility": "0.2"
+            }
+          ]
+        },
+        "costs": {
+          "transactionCostPerUnit": "0.01",
+          "financingRateAnnual": "0"
+        },
+        "hedgeScenarios": [
+          {
+            "id": "up1",
+            "forwardShift": "0.01",
+            "volShift": "0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Holdout quote priced at vol 0.25: model 7.9656 < bid; edge = bid - model; vol residual +5 points.",
+      "checks": [
+        {
+          "path": "quotes.1.classification",
+          "expected": "quote_rich_model_below_bid"
+        },
+        {
+          "path": "quotes.1.grossEdgePerUnit",
+          "expected": 1.9320775106165788,
+          "absoluteTolerance": 1e-09
+        },
+        {
+          "path": "quotes.1.netEdgePerUnit",
+          "expected": 1.9220775106165788,
+          "absoluteTolerance": 1e-09
+        },
+        {
+          "path": "quotes.1.volPointResidual",
+          "expected": 5.0,
+          "absoluteTolerance": 1e-06
+        }
+      ]
+    },
+    {
+      "id": "edge-not-surviving-costs",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "underlyingId": "synthetic-forward-A",
+        "valuationDate": "2025-01-01",
+        "pricingConvention": "european_black76_forward",
+        "volatilityUnit": "annualized_decimal",
+        "dayCount": "ACT/365F",
+        "solver": {
+          "maxVolatility": "5",
+          "priceTolerance": "0.0000000001",
+          "volatilityTolerance": "0.0000000001",
+          "minimumVega": "0.000000001",
+          "maxIterations": 128,
+          "parityTolerance": "0.0000000001"
+        },
+        "quotes": [
+          {
+            "id": "c90",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "90",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "13.539108116055",
+            "ask": "13.639108116055"
+          },
+          {
+            "id": "c100",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "100",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "9.897644966023",
+            "ask": "9.997644966023"
+          },
+          {
+            "id": "c110",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "110",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "4.242010941410",
+            "ask": "4.342010941410"
+          }
+        ],
+        "surface": {
+          "model": "black76_per_expiry_volatility",
+          "calibrationId": "cal-1",
+          "sourceId": "fit-2025-01-01",
+          "calibrationQuoteIds": [
+            "c90",
+            "c110"
+          ],
+          "fittingObjective": "implied_volatility_least_squares",
+          "expiries": [
+            {
+              "expiryDate": "2026-01-01",
+              "volatility": "0.2"
+            }
+          ]
+        },
+        "costs": {
+          "transactionCostPerUnit": "5",
+          "financingRateAnnual": "0"
+        },
+        "hedgeScenarios": [
+          {
+            "id": "up1",
+            "forwardShift": "0.01",
+            "volShift": "0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Cost 5 exceeds the ~1.94 gross edge.",
+      "checks": [
+        {
+          "path": "quotes.1.classification",
+          "expected": "quote_rich_model_below_bid_not_surviving_costs"
+        },
+        {
+          "path": "quotes.1.netEdgePerUnit",
+          "expected": -3.067922489383421,
+          "absoluteTolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "strike-monotonicity-violation",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "underlyingId": "synthetic-forward-A",
+        "valuationDate": "2025-01-01",
+        "pricingConvention": "european_black76_forward",
+        "volatilityUnit": "annualized_decimal",
+        "dayCount": "ACT/365F",
+        "solver": {
+          "maxVolatility": "5",
+          "priceTolerance": "0.0000000001",
+          "volatilityTolerance": "0.0000000001",
+          "minimumVega": "0.000000001",
+          "maxIterations": 128,
+          "parityTolerance": "0.0000000001"
+        },
+        "quotes": [
+          {
+            "id": "c90",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "90",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "13.539108116055",
+            "ask": "13.639108116055"
+          },
+          {
+            "id": "c100",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "100",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "4",
+            "ask": "4"
+          },
+          {
+            "id": "c110",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "110",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "4.242010941410",
+            "ask": "4.342010941410"
+          }
+        ],
+        "surface": {
+          "model": "black76_per_expiry_volatility",
+          "calibrationId": "cal-1",
+          "sourceId": "fit-2025-01-01",
+          "calibrationQuoteIds": [
+            "c90",
+            "c110"
+          ],
+          "fittingObjective": "implied_volatility_least_squares",
+          "expiries": [
+            {
+              "expiryDate": "2026-01-01",
+              "volatility": "0.2"
+            }
+          ]
+        },
+        "costs": {
+          "transactionCostPerUnit": "0.01",
+          "financingRateAnnual": "0"
+        },
+        "hedgeScenarios": [
+          {
+            "id": "up1",
+            "forwardShift": "0.01",
+            "volShift": "0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "C(110) at vol 0.2 is ~4.26 > C(100)=4: call prices must not increase with strike.",
+      "checks": [
+        {
+          "path": "arbitrageDiagnostics",
+          "expected": [
+            {
+              "type": "strike_monotonicity",
+              "expiryDate": "2026-01-01",
+              "optionType": "call",
+              "quoteIds": [
+                "c100",
+                "c110"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "butterfly-convexity-violation",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "underlyingId": "synthetic-forward-A",
+        "valuationDate": "2025-01-01",
+        "pricingConvention": "european_black76_forward",
+        "volatilityUnit": "annualized_decimal",
+        "dayCount": "ACT/365F",
+        "solver": {
+          "maxVolatility": "5",
+          "priceTolerance": "0.0000000001",
+          "volatilityTolerance": "0.0000000001",
+          "minimumVega": "0.000000001",
+          "maxIterations": 128,
+          "parityTolerance": "0.0000000001"
+        },
+        "quotes": [
+          {
+            "id": "c90",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "90",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "13.539108116055",
+            "ask": "13.639108116055"
+          },
+          {
+            "id": "c100",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "100",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "13",
+            "ask": "13"
+          },
+          {
+            "id": "c110",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "110",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "4.242010941410",
+            "ask": "4.342010941410"
+          }
+        ],
+        "surface": {
+          "model": "black76_per_expiry_volatility",
+          "calibrationId": "cal-1",
+          "sourceId": "fit-2025-01-01",
+          "calibrationQuoteIds": [
+            "c90",
+            "c110"
+          ],
+          "fittingObjective": "implied_volatility_least_squares",
+          "expiries": [
+            {
+              "expiryDate": "2026-01-01",
+              "volatility": "0.2"
+            }
+          ]
+        },
+        "costs": {
+          "transactionCostPerUnit": "0.01",
+          "financingRateAnnual": "0"
+        },
+        "hedgeScenarios": [
+          {
+            "id": "up1",
+            "forwardShift": "0.01",
+            "volShift": "0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "C(100)=13 exceeds (C90+C110)/2 ~ (13.59+3.61)/2 = 8.6.",
+      "checks": [
+        {
+          "path": "arbitrageDiagnostics.0.type",
+          "expected": "butterfly_convexity"
+        }
+      ]
+    },
+    {
+      "id": "inconsistent-calendar-surface",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "underlyingId": "synthetic-forward-A",
+        "valuationDate": "2025-01-01",
+        "pricingConvention": "european_black76_forward",
+        "volatilityUnit": "annualized_decimal",
+        "dayCount": "ACT/365F",
+        "solver": {
+          "maxVolatility": "5",
+          "priceTolerance": "0.0000000001",
+          "volatilityTolerance": "0.0000000001",
+          "minimumVega": "0.000000001",
+          "maxIterations": 128,
+          "parityTolerance": "0.0000000001"
+        },
+        "quotes": [
+          {
+            "id": "c90",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "90",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "13.539108116055",
+            "ask": "13.639108116055"
+          },
+          {
+            "id": "c100",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "100",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "7.915567455406",
+            "ask": "8.015567455406"
+          },
+          {
+            "id": "c110",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "110",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "4.242010941410",
+            "ask": "4.342010941410"
+          },
+          {
+            "id": "c100-2y",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2027-01-01",
+            "yearFraction": "2",
+            "strike": "100",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "11.196291601828",
+            "ask": "11.296291601828"
+          }
+        ],
+        "surface": {
+          "model": "black76_per_expiry_volatility",
+          "calibrationId": "cal-1",
+          "sourceId": "fit-2025-01-01",
+          "calibrationQuoteIds": [
+            "c90",
+            "c110"
+          ],
+          "fittingObjective": "implied_volatility_least_squares",
+          "expiries": [
+            {
+              "expiryDate": "2026-01-01",
+              "volatility": "0.2"
+            },
+            {
+              "expiryDate": "2027-01-01",
+              "volatility": "0.1"
+            }
+          ]
+        },
+        "costs": {
+          "transactionCostPerUnit": "0.01",
+          "financingRateAnnual": "0"
+        },
+        "hedgeScenarios": [
+          {
+            "id": "up1",
+            "forwardShift": "0.01",
+            "volShift": "0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Total variance 0.04*1 > 0.01*2 across expiries.",
+      "checks": [
+        {
+          "path": "arbitrageDiagnostics.0.type",
+          "expected": "calendar_total_variance_decreasing"
+        }
+      ]
+    },
+    {
+      "id": "calibration-id-must-exist",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "underlyingId": "synthetic-forward-A",
+        "valuationDate": "2025-01-01",
+        "pricingConvention": "european_black76_forward",
+        "volatilityUnit": "annualized_decimal",
+        "dayCount": "ACT/365F",
+        "solver": {
+          "maxVolatility": "5",
+          "priceTolerance": "0.0000000001",
+          "volatilityTolerance": "0.0000000001",
+          "minimumVega": "0.000000001",
+          "maxIterations": 128,
+          "parityTolerance": "0.0000000001"
+        },
+        "quotes": [
+          {
+            "id": "c90",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "90",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "13.539108116055",
+            "ask": "13.639108116055"
+          },
+          {
+            "id": "c100",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "100",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "7.915567455406",
+            "ask": "8.015567455406"
+          },
+          {
+            "id": "c110",
+            "sourceId": "synthetic-known-vol",
+            "contractType": "european_forward_option",
+            "expiryDate": "2026-01-01",
+            "yearFraction": "1",
+            "strike": "110",
+            "optionType": "call",
+            "forward": "100",
+            "discountFactor": "1",
+            "bid": "4.242010941410",
+            "ask": "4.342010941410"
+          }
+        ],
+        "surface": {
+          "model": "black76_per_expiry_volatility",
+          "calibrationId": "cal-1",
+          "sourceId": "fit-2025-01-01",
+          "calibrationQuoteIds": [
+            "missing"
+          ],
+          "fittingObjective": "implied_volatility_least_squares",
+          "expiries": [
+            {
+              "expiryDate": "2026-01-01",
+              "volatility": "0.2"
+            }
+          ]
+        },
+        "costs": {
+          "transactionCostPerUnit": "0.01",
+          "financingRateAnnual": "0"
+        },
+        "hedgeScenarios": [
+          {
+            "id": "up1",
+            "forwardShift": "0.01",
+            "volShift": "0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Calibration ids must refer to supplied quotes.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "CALIBRATION_ID_NOT_QUOTED"
+        }
+      ]
+    }
+  ]
+}

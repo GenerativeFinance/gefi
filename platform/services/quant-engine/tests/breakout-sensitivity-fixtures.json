@@ -1,0 +1,250 @@
+{
+  "model": "GF-M53",
+  "references": "hand-derived event lists; outcome/baseline arithmetic by an independent Fraction script, not the module",
+  "cases": [
+    {
+      "id": "confirmation_horizon_cost_grid_with_baseline",
+      "input": {
+        "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+        "bars": [
+          {
+            "date": "2027-02-01",
+            "high": "10.5",
+            "low": "9.5",
+            "close": "10",
+            "volume": "100"
+          },
+          {
+            "date": "2027-02-02",
+            "high": "10.6",
+            "low": "9.6",
+            "close": "10.2",
+            "volume": "100"
+          },
+          {
+            "date": "2027-02-03",
+            "high": "10.4",
+            "low": "9.8",
+            "close": "10.1",
+            "volume": "100"
+          },
+          {
+            "date": "2027-02-04",
+            "high": "11",
+            "low": "10.5",
+            "close": "10.8",
+            "volume": "300"
+          },
+          {
+            "date": "2027-02-05",
+            "high": "11.2",
+            "low": "10.7",
+            "close": "11.0",
+            "volume": "150"
+          },
+          {
+            "date": "2027-02-06",
+            "high": "11.5",
+            "low": "10.9",
+            "close": "11.3",
+            "volume": "150"
+          },
+          {
+            "date": "2027-02-07",
+            "high": "11.0",
+            "low": "10.2",
+            "close": "10.4",
+            "volume": "100"
+          },
+          {
+            "date": "2027-02-08",
+            "high": "10.6",
+            "low": "10.0",
+            "close": "10.3",
+            "volume": "100"
+          },
+          {
+            "date": "2027-02-09",
+            "high": "10.8",
+            "low": "10.4",
+            "close": "10.7",
+            "volume": "100"
+          }
+        ],
+        "lookbackBars": 3,
+        "confirmationBars": 2,
+        "outcomeHorizonBars": 3,
+        "duplicatePolicy": "suppress_same_direction_while_unresolved",
+        "minimumVolumeRatio": "1.5",
+        "costBpsRoundTrip": 10,
+        "volatilityRegimeUpperBounds": [
+          "0.05"
+        ],
+        "asOfIndex": null,
+        "requestedAssurance": "none",
+        "confirmationBarsGrid": [
+          1,
+          2
+        ],
+        "outcomeHorizonBarsGrid": [
+          2,
+          3
+        ],
+        "costBpsRoundTripGrid": [
+          0,
+          10
+        ]
+      },
+      "expected": {
+        "cells": [
+          {
+            "confirmationBars": 1,
+            "outcomeHorizonBars": 2,
+            "costBpsRoundTrip": 0,
+            "events": 3,
+            "resolved": 3,
+            "precision": "0.666666666667",
+            "outcomesObserved": 3,
+            "meanCostAdjustedReturn": "-0.023681810924"
+          },
+          {
+            "confirmationBars": 1,
+            "outcomeHorizonBars": 2,
+            "costBpsRoundTrip": 10,
+            "events": 3,
+            "resolved": 3,
+            "precision": "0.666666666667",
+            "outcomesObserved": 3,
+            "meanCostAdjustedReturn": "-0.024681810924"
+          },
+          {
+            "confirmationBars": 2,
+            "outcomeHorizonBars": 2,
+            "costBpsRoundTrip": 0,
+            "events": 2,
+            "resolved": 2,
+            "precision": "0.500000000000",
+            "outcomesObserved": 2,
+            "meanCostAdjustedReturn": "0.008725071225"
+          },
+          {
+            "confirmationBars": 2,
+            "outcomeHorizonBars": 2,
+            "costBpsRoundTrip": 10,
+            "events": 2,
+            "resolved": 2,
+            "precision": "0.500000000000",
+            "outcomesObserved": 2,
+            "meanCostAdjustedReturn": "0.007725071225"
+          },
+          {
+            "confirmationBars": 1,
+            "outcomeHorizonBars": 3,
+            "costBpsRoundTrip": 0,
+            "events": 3,
+            "resolved": 3,
+            "precision": "0.666666666667",
+            "outcomesObserved": 2,
+            "meanCostAdjustedReturn": "-0.045067191085"
+          },
+          {
+            "confirmationBars": 1,
+            "outcomeHorizonBars": 3,
+            "costBpsRoundTrip": 10,
+            "events": 3,
+            "resolved": 3,
+            "precision": "0.666666666667",
+            "outcomesObserved": 2,
+            "meanCostAdjustedReturn": "-0.046067191085"
+          },
+          {
+            "confirmationBars": 2,
+            "outcomeHorizonBars": 3,
+            "costBpsRoundTrip": 0,
+            "events": 2,
+            "resolved": 2,
+            "precision": "0.500000000000",
+            "outcomesObserved": 1,
+            "meanCostAdjustedReturn": "-0.037037037037"
+          },
+          {
+            "confirmationBars": 2,
+            "outcomeHorizonBars": 3,
+            "costBpsRoundTrip": 10,
+            "events": 2,
+            "resolved": 2,
+            "precision": "0.500000000000",
+            "outcomesObserved": 1,
+            "meanCostAdjustedReturn": "-0.038037037037"
+          }
+        ],
+        "breakEven": [
+          {
+            "confirmationBars": 1,
+            "outcomeHorizonBars": 2,
+            "outcomesObserved": 3,
+            "meanDirectionalReturn": "-0.023681810924",
+            "baseline": {
+              "observations": 4,
+              "meanLongReturn": "-0.016974644906",
+              "meanShortReturn": "0.016974644906"
+            },
+            "meanExcessOverDirectionMatchedBaseline": "-0.018023595955",
+            "breakEvenCost": {
+              "status": "no_positive_return_before_costs",
+              "bpsRoundTrip": null
+            }
+          },
+          {
+            "confirmationBars": 2,
+            "outcomeHorizonBars": 2,
+            "outcomesObserved": 2,
+            "meanDirectionalReturn": "0.008725071225",
+            "baseline": {
+              "observations": 4,
+              "meanLongReturn": "-0.016974644906",
+              "meanShortReturn": "0.016974644906"
+            },
+            "meanExcessOverDirectionMatchedBaseline": "0.008725071225",
+            "breakEvenCost": {
+              "status": "computed",
+              "bpsRoundTrip": "87.250712"
+            }
+          },
+          {
+            "confirmationBars": 1,
+            "outcomeHorizonBars": 3,
+            "outcomesObserved": 2,
+            "meanDirectionalReturn": "-0.045067191085",
+            "baseline": {
+              "observations": 3,
+              "meanLongReturn": "-0.051256915269",
+              "meanShortReturn": "0.051256915269"
+            },
+            "meanExcessOverDirectionMatchedBaseline": "0.006189724184",
+            "breakEvenCost": {
+              "status": "no_positive_return_before_costs",
+              "bpsRoundTrip": null
+            }
+          },
+          {
+            "confirmationBars": 2,
+            "outcomeHorizonBars": 3,
+            "outcomesObserved": 1,
+            "meanDirectionalReturn": "-0.037037037037",
+            "baseline": {
+              "observations": 3,
+              "meanLongReturn": "-0.051256915269",
+              "meanShortReturn": "0.051256915269"
+            },
+            "meanExcessOverDirectionMatchedBaseline": "0.014219878232",
+            "breakEvenCost": {
+              "status": "no_positive_return_before_costs",
+              "bpsRoundTrip": null
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

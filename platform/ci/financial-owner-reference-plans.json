@@ -6321,5 +6321,1045 @@
         }
       }
     }
+  },
+  {
+    "id": "project-finance-sensitivity-2026-12-04",
+    "modelDefinitionId": "model-project-finance-modeler",
+    "producer": "gefi_quant.project_finance_sensitivity.project_finance_sensitivity",
+    "fixtureSha256": "873fb8dbb296bf83fb635090bcbf53fd33136321e200b85997981558855646ea",
+    "protocolDigest": "a02faa3381e634f966fe331b3a242d54fc81cf198494b7030dac39b96aeca9fa",
+    "population": [
+      "capex-overrun",
+      "one-period-delay",
+      "revenue-down-25pct",
+      "unit-multiplier-is-base"
+    ],
+    "metrics": {
+      "base.minimumOperationDscr": {
+        "unit": "dimensionless exact rational DSCR",
+        "denominator": 1
+      },
+      "scenarios.0.breachDates": {
+        "unit": "ISO covenant test dates",
+        "denominator": 1
+      },
+      "scenarios.0.cashResidualsZero": {
+        "unit": "cash conservation flag",
+        "denominator": 1
+      },
+      "scenarios.0.computationStatus": {
+        "unit": "tagged computation outcome",
+        "denominator": 1
+      },
+      "scenarios.0.debtTailMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "scenarios.0.delta.minimumOperationDscr": {
+        "unit": "dimensionless exact rational DSCR",
+        "denominator": 2
+      },
+      "scenarios.0.delta.newBreachDates": {
+        "unit": "ISO covenant test dates",
+        "denominator": 1
+      },
+      "scenarios.0.delta.sponsorDistributionsMinor": {
+        "unit": "USD minor units",
+        "denominator": 2
+      },
+      "scenarios.0.minimumOperationDscr": {
+        "unit": "dimensionless exact rational DSCR",
+        "denominator": 1
+      },
+      "scenarios.0.operatingDriversDroppedBeyondHorizon": {
+        "unit": "period count",
+        "denominator": 1
+      },
+      "scenarios.0.periodsComputed": {
+        "unit": "period count",
+        "denominator": 1
+      },
+      "scenarios.0.sponsorDistributionsMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "scenarios.0.totalFundingShortfallMinor": {
+        "unit": "USD minor units",
+        "denominator": 2
+      },
+      "scenarios.0.trappedPeriods": {
+        "unit": "period count",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "b2d4d727bc8bef78691b6aefd37344bcda58f21fb79588b1c4eaf5746a4c8758",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M42",
+      "algorithmVersion": "project-finance-sensitivity-1.0.0",
+      "unitlessOutcomes": {}
+    }
+  },
+  {
+    "id": "tariff-escalation-2026-12-04",
+    "modelDefinitionId": "model-infrastructure-investment-modeler",
+    "producer": "gefi_quant.tariff_escalation.tariff_escalation",
+    "fixtureSha256": "5c6b9b544f902e54f00c2c15ed3e96c54083f9b776f49a184b69ed06a8fe4069",
+    "protocolDigest": "d89da57c4d2b8931bdc915ec0ad1c6f4c1178a367ff75938ada33838c6117111",
+    "population": [
+      "deflation-floor",
+      "indexed-lag-cap-discretionary",
+      "missing-lagged-index",
+      "rounding-does-not-compound"
+    ],
+    "metrics": {
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "periods.1.contractualTariffMinorPerUnit": {
+        "unit": "USD minor units per quantity unit",
+        "denominator": 3
+      },
+      "periods.1.growthBounded": {
+        "unit": "boolean bound flag",
+        "denominator": 1
+      },
+      "periods.2.contractualTariffMinorPerUnit": {
+        "unit": "USD minor units per quantity unit",
+        "denominator": 3
+      },
+      "periods.2.cumulativeContractualFactor": {
+        "unit": "dimensionless exact rational factor",
+        "denominator": 1
+      },
+      "periods.3.appliedTariffMinorPerUnit": {
+        "unit": "USD minor units per quantity unit",
+        "denominator": 1
+      },
+      "periods.3.assumedTariffMinorPerUnit": {
+        "unit": "USD minor units per quantity unit",
+        "denominator": 1
+      },
+      "periods.3.capBinding": {
+        "unit": "boolean bound flag",
+        "denominator": 1
+      },
+      "periods.3.capMinorPerUnit": {
+        "unit": "USD minor units per quantity unit",
+        "denominator": 1
+      },
+      "periods.3.contractualTariffMinorPerUnit": {
+        "unit": "USD minor units per quantity unit",
+        "denominator": 2
+      },
+      "periods.3.growthBounded": {
+        "unit": "boolean bound flag",
+        "denominator": 1
+      },
+      "periods.3.periodGrowth": {
+        "unit": "dimensionless exact rational factor",
+        "denominator": 1
+      },
+      "periods.3.rawIndexedGrowth": {
+        "unit": "dimensionless exact rational factor",
+        "denominator": 1
+      },
+      "periods.3.realAppliedTariffBasePeriodMinorPerUnit.denominator": {
+        "unit": "period-0 USD minor units per quantity unit (rational part)",
+        "denominator": 1
+      },
+      "periods.3.realAppliedTariffBasePeriodMinorPerUnit.numerator": {
+        "unit": "period-0 USD minor units per quantity unit (rational part)",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "8dc59990b648a108bb90f85ed9bbfcdcee7ae0cb3de7f2ce076bc7aa2447147f",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M43",
+      "algorithmVersion": "tariff-escalation-1.0.0",
+      "unitlessOutcomes": {
+        "missing-lagged-index": {
+          "errorCode": "INDEX_UNAVAILABLE",
+          "field": "index.offset -1..0"
+        }
+      }
+    }
+  },
+  {
+    "id": "ppa-settlement-2026-12-04",
+    "modelDefinitionId": "model-renewable-project-modeler",
+    "producer": "gefi_quant.ppa_settlement.ppa_settlement",
+    "fixtureSha256": "ef2270795e18c01bb4921a1fbf532ee4db99b0195844ee28867e3ad7db405d8d",
+    "protocolDigest": "33bd2abcde7300d27316548f38da7ffe4ec18e81ef53ea7d0e35e29e0d410c2b",
+    "population": [
+      "half-even-once",
+      "negative-price-suspension",
+      "one-way-floor",
+      "physical-baseload-shape-risk",
+      "physical-envelope",
+      "physical-half-share",
+      "two-way-cfd-full-hedge"
+    ],
+    "metrics": {
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "periods.0.baseloadShortfallMwh.numerator": {
+        "unit": "MWh exact rational numerator",
+        "denominator": 1
+      },
+      "periods.0.baseloadShortfallPurchaseMinorExact": {
+        "unit": "USD exact rational minor units",
+        "denominator": 1
+      },
+      "periods.0.marketRevenueMinorExact": {
+        "unit": "USD exact rational minor units",
+        "denominator": 1
+      },
+      "periods.0.negativePriceBlocks": {
+        "unit": "block count",
+        "denominator": 1
+      },
+      "periods.0.roundingAdjustmentMinor": {
+        "unit": "USD exact rational minor units",
+        "denominator": 1
+      },
+      "periods.0.suspendedContractMwh.numerator": {
+        "unit": "MWh exact rational numerator",
+        "denominator": 1
+      },
+      "periods.0.totalRevenueMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 6
+      }
+    },
+    "archivedObservationsSha256": "8c03dfd9f79eb8f4a1d4647da5c724caa09939a6f94291161ce6e95ed22790d5",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M44",
+      "algorithmVersion": "ppa-settlement-1.0.0",
+      "unitlessOutcomes": {
+        "physical-envelope": {
+          "errorCode": "GENERATION_ABOVE_ENVELOPE",
+          "field": "blocks.generationMwh"
+        }
+      }
+    }
+  },
+  {
+    "id": "re-development-appraisal-2026-12-04",
+    "modelDefinitionId": "model-re-development-modeler",
+    "producer": "gefi_quant.re_development_appraisal.re_development_appraisal",
+    "fixtureSha256": "ff972788d24ff0d7727d2555998c034d639cdb5a0cdecded4b5f9c74890746fa",
+    "protocolDigest": "356ae289d02af91b4db7bad7e547aa39d4a0c9641c6ea8cc254ee954d2111171",
+    "population": [
+      "appraisal-at-horizon-only",
+      "complete-path-agrees",
+      "unsold-phase-must-be-appraised",
+      "unsold-unit-mark",
+      "zero-value-stress"
+    ],
+    "metrics": {
+      "appraised.appraisedMoic": {
+        "unit": "dimensionless exact rational multiple",
+        "denominator": 1
+      },
+      "appraised.appraisedProfitMinor": {
+        "unit": "USD minor units",
+        "denominator": 3
+      },
+      "appraised.inventoryMarkMinorExact": {
+        "unit": "USD exact rational minor units",
+        "denominator": 1
+      },
+      "appraised.label": {
+        "unit": "tagged appraisal label",
+        "denominator": 2
+      },
+      "appraised.terminalValueMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "realised.developerProfitMinor": {
+        "unit": "USD minor units",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "ebc623ac2bd551058d5dbbee04ea39a2891bdeb0d96225aa2b6d702cfcbdb30f",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M45",
+      "algorithmVersion": "re-development-appraisal-1.0.0",
+      "unitlessOutcomes": {
+        "unsold-phase-must-be-appraised": {
+          "errorCode": "UNSOLD_PHASE_NOT_APPRAISED",
+          "field": "b"
+        },
+        "appraisal-at-horizon-only": {
+          "errorCode": "APPRAISAL_DATE_NOT_HORIZON",
+          "field": "appraisalDate"
+        }
+      }
+    }
+  },
+  {
+    "id": "merger-arbitrage-2026-12-04",
+    "modelDefinitionId": "model-merger-arbitrage-tracker",
+    "producer": "gefi_quant.merger_arbitrage.merger_arbitrage",
+    "fixtureSha256": "d5254dc6ccc8c8782218816b17eea21bdf6fd731d023262665a98578c741b7f1",
+    "protocolDigest": "d52de844ab5ec6031fc2e2423f1105f3a9c6d522b87102588bca18dad4a1651a",
+    "population": [
+      "all-cash",
+      "collar-below",
+      "collar-inside",
+      "future-event-excluded",
+      "future-label-evaluation-only",
+      "known-label-suspends",
+      "missing-announcement-suspends",
+      "mixed-fixed-ratio",
+      "quote-after-cutoff-rejected",
+      "repriced-visible",
+      "repricing-after-cutoff-excluded",
+      "stale-quote-suspends"
+    ],
+    "metrics": {
+      "acquirerExposure.acquirerSharesPerTargetShare.exact": {
+        "unit": "acquirer shares per target share exact rational",
+        "denominator": 3
+      },
+      "acquirerExposure.considerationSensitivityPerAcquirerPriceUnit.exact": {
+        "unit": "consideration per acquirer price unit exact rational",
+        "denominator": 1
+      },
+      "activeTermsId": {
+        "unit": "terms or event identity",
+        "denominator": 2
+      },
+      "considerationRegime": {
+        "unit": "tagged signal state",
+        "denominator": 3
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "eventsAfterCutoffExcluded": {
+        "unit": "excluded record count",
+        "denominator": 1
+      },
+      "futureTermsExcluded": {
+        "unit": "excluded record count",
+        "denominator": 1
+      },
+      "outcome.usedInSignal": {
+        "unit": "label leakage flag",
+        "denominator": 1
+      },
+      "outcome.visibility": {
+        "unit": "tagged signal state",
+        "denominator": 1
+      },
+      "scenarios.0.breakevenCompletionLevel.exact": {
+        "unit": "dimensionless breakeven level, not a probability",
+        "denominator": 1
+      },
+      "scenarios.0.downsidePerShare.exact": {
+        "unit": "quote currency per target share exact rational",
+        "denominator": 1
+      },
+      "signalStatus": {
+        "unit": "tagged signal state",
+        "denominator": 4
+      },
+      "spread": {
+        "unit": "absent spread when suspended",
+        "denominator": 1
+      },
+      "spread.annualisedSpreadToExpectedClose.exact": {
+        "unit": "decimal fraction exact rational",
+        "denominator": 1
+      },
+      "spread.considerationPerShare.exact": {
+        "unit": "quote currency per target share exact rational",
+        "denominator": 3
+      },
+      "spread.daysToExpectedClose": {
+        "unit": "calendar days",
+        "denominator": 1
+      },
+      "spread.spreadPerShare.exact": {
+        "unit": "quote currency per target share exact rational",
+        "denominator": 5
+      },
+      "spread.spreadPercent.exact": {
+        "unit": "decimal fraction exact rational",
+        "denominator": 1
+      },
+      "suspensionReasons": {
+        "unit": "tagged signal state",
+        "denominator": 3
+      },
+      "timeline.1.id": {
+        "unit": "terms or event identity",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "2b7fad0715008be9f06f1b3111aae1c6107cf07e2cb7f98ef0c6a45248d6fb30",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M61",
+      "algorithmVersion": "merger-arbitrage-spread-1.0.0",
+      "unitlessOutcomes": {
+        "quote-after-cutoff-rejected": {
+          "errorCode": "QUOTE_AFTER_CUTOFF",
+          "field": "market.quoteDate"
+        }
+      }
+    }
+  },
+  {
+    "id": "fx-triangular-2026-12-04",
+    "modelDefinitionId": "model-fx-triangular-arbitrage-scanner",
+    "producer": "gefi_quant.fx_triangular.fx_triangular",
+    "fixtureSha256": "5fabb29cf2ad6b9cde1509ca7f6704bc924b702f7546f46b89226b518d26b9f8",
+    "protocolDigest": "4c3bc9a674dadae45ec5f07aaef38acb1b157f0d98fdfce513e98c7404fdeff3",
+    "population": [
+      "consistent-round-trip",
+      "fees-remove-edge",
+      "mid-inconsistency-not-executable",
+      "no-inverse-synthesis",
+      "opportunity-and-size-limit",
+      "partial-fill-residual",
+      "stale-leg-rejected"
+    ],
+    "metrics": {
+      "cycles.0.finalAmount.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 1
+      },
+      "cycles.0.grossFactorAfterFees.exact": {
+        "unit": "dimensionless exact rational factor",
+        "denominator": 2
+      },
+      "cycles.0.limitingStartNotional.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 1
+      },
+      "cycles.0.netBps.exact": {
+        "unit": "basis points exact rational",
+        "denominator": 3
+      },
+      "cycles.0.netPnLStartCurrency.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 1
+      },
+      "cycles.0.partialFills.0.finalStartCurrencyAmount.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 1
+      },
+      "cycles.0.partialFills.0.residualInventory.EUR.exact": {
+        "unit": "residual currency units exact rational",
+        "denominator": 1
+      },
+      "cycles.0.partialFills.0.startCurrencyPnLExcludingResidual.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 1
+      },
+      "cycles.0.path": {
+        "unit": "ordered ISO 4217 currency cycle",
+        "denominator": 1
+      },
+      "cycles.0.staleQuoteIds": {
+        "unit": "quote identities",
+        "denominator": 1
+      },
+      "cycles.0.status": {
+        "unit": "tagged cycle status",
+        "denominator": 3
+      },
+      "cycles.1.grossFactorAfterFees.exact": {
+        "unit": "dimensionless exact rational factor",
+        "denominator": 2
+      },
+      "cycles.1.status": {
+        "unit": "tagged cycle status",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "opportunityCount": {
+        "unit": "cycle count",
+        "denominator": 4
+      },
+      "staleRejectionCount": {
+        "unit": "cycle count",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "6d6dabbe626002b01f4e9148e9d749b6e19ac37dc13b8a51d22407f3f8be0ec2",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M62",
+      "algorithmVersion": "fx-triangular-cycle-1.0.0",
+      "unitlessOutcomes": {
+        "no-inverse-synthesis": {
+          "errorCode": "NO_SUPPORTED_CYCLE",
+          "field": "quotes"
+        }
+      }
+    }
+  },
+  {
+    "id": "calendar-spread-2026-12-04",
+    "modelDefinitionId": "model-calendar-spread-optimizer",
+    "producer": "gefi_quant.calendar_spread.calendar_spread",
+    "fixtureSha256": "d85f863c1be1ced3de8adecce6b16e1951c3a7f84f02f2478d3204a57e8a39af",
+    "protocolDigest": "6f57e5dd6ce9c9fabbe155755d19b0c36d05000e06a401aea74918e611682412",
+    "population": [
+      "continuous-series-rejected",
+      "contract-size-balanced",
+      "contract-size-mismatch",
+      "delivery-overlap",
+      "expiry-order",
+      "futures-carry",
+      "option-calendar",
+      "option-strike-mismatch",
+      "seasonal-reversal"
+    ],
+    "metrics": {
+      "carry.fairSpreadPerUnit": {
+        "unit": "price units (float)",
+        "denominator": 2
+      },
+      "carry.impliedCarryRateBetweenExpiries": {
+        "unit": "continuous annual rate (float)",
+        "denominator": 1
+      },
+      "carry.netCarryRate.exact": {
+        "unit": "continuous annual rate exact rational",
+        "denominator": 1
+      },
+      "carry.seasonalAdjustmentSpread.exact": {
+        "unit": "price units exact rational",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 5
+      },
+      "modelLegValuesPerUnit.far": {
+        "unit": "price units (float)",
+        "denominator": 1
+      },
+      "modelLegValuesPerUnit.near": {
+        "unit": "price units (float)",
+        "denominator": 1
+      },
+      "modelPositionValue": {
+        "unit": "price units (float)",
+        "denominator": 1
+      },
+      "positionValue.exact": {
+        "unit": "price units exact rational",
+        "denominator": 2
+      },
+      "rollSchedule.rollDate": {
+        "unit": "ISO roll date",
+        "denominator": 1
+      },
+      "scenarios.0.pnl.exact": {
+        "unit": "currency exact rational",
+        "denominator": 1
+      },
+      "sensitivities.spotDeltaCurrencyPerSpotUnit": {
+        "unit": "currency per spot unit (float)",
+        "denominator": 1
+      },
+      "spreadPerUnit.exact": {
+        "unit": "price units exact rational",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "3af0cc6947cc00ff05731eee2140c400c1c1b85e9cc1ab2865bbe1f7b5dfee27",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M63",
+      "algorithmVersion": "calendar-spread-1.0.1",
+      "unitlessOutcomes": {
+        "contract-size-mismatch": {
+          "errorCode": "UNIT_MISMATCH",
+          "field": "quantity*multiplier"
+        },
+        "expiry-order": {
+          "errorCode": "EXPIRY_ORDER",
+          "field": "near/far.expiryDate"
+        },
+        "delivery-overlap": {
+          "errorCode": "DELIVERY_WINDOW_OVERLAP",
+          "field": "deliveryStart/deliveryEnd"
+        },
+        "continuous-series-rejected": {
+          "errorCode": "CONTINUOUS_SERIES_NOT_TRADABLE",
+          "field": "legs.priceBasis"
+        },
+        "option-strike-mismatch": {
+          "errorCode": "CALENDAR_STRIKE_OR_TYPE_MISMATCH",
+          "field": "strike/optionType"
+        }
+      }
+    }
+  },
+  {
+    "id": "vol-arb-2026-12-04",
+    "modelDefinitionId": "model-options-vol-arb-engine",
+    "producer": "gefi_quant.vol_arb.vol_arb",
+    "fixtureSha256": "28e4f5af4731ed66abb7cd66f8db7c1d6e04bcfef633c0c05f3e2448a920098a",
+    "protocolDigest": "4953ab0b772d865742a3339e2ca713b9551902fe8f8f4633ab969e75d036441a",
+    "population": [
+      "butterfly-convexity-violation",
+      "calibration-id-must-exist",
+      "edge-not-surviving-costs",
+      "inconsistent-calendar-surface",
+      "known-parameters-zero-residual",
+      "rich-holdout-quote",
+      "strike-monotonicity-violation"
+    ],
+    "metrics": {
+      "arbitrageDiagnostics": {
+        "unit": "tagged arbitrage diagnostic",
+        "denominator": 1
+      },
+      "arbitrageDiagnostics.0.type": {
+        "unit": "tagged arbitrage diagnostic",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "fit.calibrationCount": {
+        "unit": "quote count",
+        "denominator": 1
+      },
+      "fit.holdoutCount": {
+        "unit": "quote count",
+        "denominator": 1
+      },
+      "quotes.0.role": {
+        "unit": "tagged quote state",
+        "denominator": 1
+      },
+      "quotes.1.classification": {
+        "unit": "tagged quote state",
+        "denominator": 3
+      },
+      "quotes.1.grossEdgePerUnit": {
+        "unit": "option price units (float)",
+        "denominator": 1
+      },
+      "quotes.1.modelPrice": {
+        "unit": "option price units (float)",
+        "denominator": 1
+      },
+      "quotes.1.netEdgePerUnit": {
+        "unit": "option price units (float)",
+        "denominator": 2
+      },
+      "quotes.1.priceResidualMidMinusModel": {
+        "unit": "option price units (float)",
+        "denominator": 1
+      },
+      "quotes.1.role": {
+        "unit": "tagged quote state",
+        "denominator": 1
+      },
+      "quotes.1.volPointResidual": {
+        "unit": "volatility points (float)",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "3c951cf0bd64b4c9d2d149762cf7ac0a7072c2b89a0e3405e2e1f94412cfec72",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M64",
+      "algorithmVersion": "vol-arb-black76-residual-1.0.0",
+      "unitlessOutcomes": {
+        "calibration-id-must-exist": {
+          "errorCode": "CALIBRATION_ID_NOT_QUOTED",
+          "field": "surface.calibrationQuoteIds"
+        }
+      }
+    }
+  },
+  {
+    "id": "market-making-2026-12-04",
+    "modelDefinitionId": "model-market-making-engine",
+    "producer": "gefi_quant.market_making.market_making",
+    "fixtureSha256": "2a375375f0cb10d9fabc309b6b92f8d82a18fa9e6238d75b86561a77a9f46706",
+    "protocolDigest": "dd9295fea694e3d39b2c077c86d37bbd9e83f0bc16dd1a5843a92b1771f7a361",
+    "population": [
+      "first-quotes-and-fill",
+      "through-policy-no-touch-fill"
+    ],
+    "metrics": {
+      "variants.0.fills": {
+        "unit": "ordered simulated fill records",
+        "denominator": 1
+      },
+      "variants.0.finalCash.exact": {
+        "unit": "currency exact rational",
+        "denominator": 1
+      },
+      "variants.0.finalInventory": {
+        "unit": "instrument units",
+        "denominator": 2
+      },
+      "variants.0.pnl.adverseSelectionCost.exact": {
+        "unit": "currency exact rational",
+        "denominator": 1
+      },
+      "variants.0.pnl.inventory.exact": {
+        "unit": "currency exact rational",
+        "denominator": 1
+      },
+      "variants.0.pnl.spreadCapture.exact": {
+        "unit": "currency exact rational",
+        "denominator": 1
+      },
+      "variants.0.pnl.total.exact": {
+        "unit": "currency exact rational",
+        "denominator": 1
+      },
+      "variants.0.quotes.0.price.value": {
+        "unit": "price units on tick (float view)",
+        "denominator": 1
+      },
+      "variants.0.quotes.1.price.value": {
+        "unit": "price units on tick (float view)",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "b1f981b92b977e1959c0b4c63184728d56c41625a00112af2fba759869788cdf",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M65",
+      "algorithmVersion": "avellaneda-stoikov-replay-1.0.0",
+      "unitlessOutcomes": {}
+    }
+  },
+  {
+    "id": "hft-signal-2026-12-04",
+    "modelDefinitionId": "model-hft-signal-research-engine",
+    "producer": "gefi_quant.hft_signal.hft_signal",
+    "fixtureSha256": "e18267b3869bd2433bab4ba540b5901c14390952e91d98055ad66a460c881e2c",
+    "protocolDigest": "0fc6b5bc05f3ddd5cbbc44682a518fc36f747081d8bea8184875cfd7860e3fe9",
+    "population": [
+      "causal-features-and-labels",
+      "crossed-book-suppressed",
+      "duplicate-dropped",
+      "gap-then-out-of-order",
+      "snapshot-recovery"
+    ],
+    "metrics": {
+      "replayDiagnostics.duplicates": {
+        "unit": "message count",
+        "denominator": 1
+      },
+      "replayDiagnostics.gaps": {
+        "unit": "message count",
+        "denominator": 1
+      },
+      "replayDiagnostics.missingMessages": {
+        "unit": "message count",
+        "denominator": 1
+      },
+      "replayDiagnostics.outOfOrder": {
+        "unit": "message count",
+        "denominator": 1
+      },
+      "signalByDelay.0.emittedCount": {
+        "unit": "sample count",
+        "denominator": 1
+      },
+      "signalByDelay.0.meanSquaredError.exact": {
+        "unit": "squared price units exact rational",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.imbalance.exact": {
+        "unit": "dimensionless depth imbalance exact rational",
+        "denominator": 3
+      },
+      "signalByDelay.0.samples.0.label.midChange.exact": {
+        "unit": "price units exact rational",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.microprice.exact": {
+        "unit": "price units exact rational",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.mid.exact": {
+        "unit": "price units exact rational",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.status": {
+        "unit": "tagged sample status",
+        "denominator": 3
+      },
+      "signalByDelay.1.meanSquaredError.exact": {
+        "unit": "squared price units exact rational",
+        "denominator": 1
+      },
+      "signalByDelay.1.samples.0.imbalance.exact": {
+        "unit": "dimensionless depth imbalance exact rational",
+        "denominator": 1
+      },
+      "signalByDelay.1.samples.0.label.midChange.exact": {
+        "unit": "price units exact rational",
+        "denominator": 1
+      },
+      "signalByDelay.1.zeroForecastMeanSquaredError.exact": {
+        "unit": "squared price units exact rational",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "97cf0324d168e89364aa45af9ef8ade8a284109afe9917035b8e34ee65146722",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M66",
+      "algorithmVersion": "l2-replay-imbalance-hawkes-1.0.0",
+      "unitlessOutcomes": {}
+    }
+  },
+  {
+    "id": "multifactor-ranking-2026-12-04",
+    "modelDefinitionId": "model-multifactor-ranking-engine",
+    "producer": "gefi_quant.multifactor_ranking.multifactor_ranking",
+    "fixtureSha256": "55953d3016c33fb91c3de21c1888dc6e43d5c22a0b10f6ca6536eed978ee1a6c",
+    "protocolDigest": "202eeb5751ae25729773b9d3c874cf19aacdc1e69a85c808ef9764dbd79125d1",
+    "population": [
+      "aligned-factors",
+      "missing-factor-excluded",
+      "missing-factor-renormalised",
+      "offsetting-factors-all-tied",
+      "outlier-winsorised",
+      "published-before-period-end",
+      "report-look-ahead-excluded",
+      "sector-neutral",
+      "weights-not-normalised"
+    ],
+    "metrics": {
+      "coverage.lookAheadObservationsExcluded": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "coverage.ranked": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "excluded.0.id": {
+        "unit": "ordered security identities",
+        "denominator": 1
+      },
+      "normalisation.1.clippedCount": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "normalisation.1.upperClip": {
+        "unit": "factor units (float)",
+        "denominator": 1
+      },
+      "rankedOrder": {
+        "unit": "ordered security identities",
+        "denominator": 3
+      },
+      "ranking.0.contributions.value": {
+        "unit": "dimensionless weighted z-score (float)",
+        "denominator": 1
+      },
+      "ranking.0.id": {
+        "unit": "ordered security identities",
+        "denominator": 1
+      },
+      "ranking.0.score": {
+        "unit": "dimensionless weighted z-score (float)",
+        "denominator": 2
+      },
+      "ranking.1.id": {
+        "unit": "ordered security identities",
+        "denominator": 1
+      },
+      "ranking.1.rank": {
+        "unit": "competition rank",
+        "denominator": 1
+      },
+      "ranking.3.coverage": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "ranking.3.effectiveWeights": {
+        "unit": "dimensionless exact rational weights",
+        "denominator": 1
+      },
+      "ranking.3.id": {
+        "unit": "ordered security identities",
+        "denominator": 1
+      },
+      "ranking.4.rank": {
+        "unit": "competition rank",
+        "denominator": 1
+      },
+      "ranking.4.score": {
+        "unit": "dimensionless weighted z-score (float)",
+        "denominator": 1
+      },
+      "tieGroups": {
+        "unit": "ordered security identities",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M67",
+      "algorithmVersion": "multifactor-ranking-1.0.0",
+      "unitlessOutcomes": {
+        "published-before-period-end": {
+          "errorCode": "PUBLISHED_BEFORE_PERIOD_END",
+          "field": "observations.publishedDate"
+        },
+        "weights-not-normalised": {
+          "errorCode": "WEIGHTS_NOT_NORMALISED",
+          "field": "factors.weight"
+        }
+      }
+    }
+  },
+  {
+    "id": "momentum-screener-2026-12-04",
+    "modelDefinitionId": "model-momentum-factor-screener",
+    "producer": "gefi_quant.momentum_screener.momentum_screener",
+    "fixtureSha256": "d578ca6dab7c066a13edeef2896d74642b11d58fa24c10ddbfb6e7379435fd14",
+    "protocolDigest": "c59c78727d73d04186c4d568f75d13639a166f82e3ed82ffeb5c8c1418fc999a",
+    "population": [
+      "announcement-delay",
+      "missing-split-adjustment",
+      "only-leaky-snapshot",
+      "reference-screen",
+      "skip-boundary-moves"
+    ],
+    "metrics": {
+      "coverage.postAnnouncementSnapshotsExcluded": {
+        "unit": "excluded snapshot count",
+        "denominator": 1
+      },
+      "crashRegime.flag": {
+        "unit": "tagged screen state",
+        "denominator": 1
+      },
+      "excluded.0": {
+        "unit": "tagged exclusion record",
+        "denominator": 1
+      },
+      "excluded.1": {
+        "unit": "tagged exclusion record",
+        "denominator": 1
+      },
+      "rankings.combined": {
+        "unit": "ordered security identities",
+        "denominator": 1
+      },
+      "rankings.priceOnly": {
+        "unit": "ordered security identities",
+        "denominator": 1
+      },
+      "rankings.surpriseOnly": {
+        "unit": "ordered security identities",
+        "denominator": 2
+      },
+      "securities.0.agreement": {
+        "unit": "tagged screen state",
+        "denominator": 1
+      },
+      "securities.0.combinedPercentile.exact": {
+        "unit": "dimensionless exact rational share",
+        "denominator": 1
+      },
+      "securities.0.earningsSurprise.exact": {
+        "unit": "decimal return or standardised surprise exact rational",
+        "denominator": 2
+      },
+      "securities.0.priceMomentum.exact": {
+        "unit": "decimal return or standardised surprise exact rational",
+        "denominator": 2
+      },
+      "securities.0.priceWindow.endPriceDate": {
+        "unit": "ISO observation date",
+        "denominator": 1
+      },
+      "securities.0.surpriseSource.expectationSnapshotDate": {
+        "unit": "ISO observation date",
+        "denominator": 1
+      },
+      "securities.0.surpriseSource.fiscalPeriod": {
+        "unit": "fiscal period identity",
+        "denominator": 1
+      },
+      "securities.1.priceMomentum.exact": {
+        "unit": "decimal return or standardised surprise exact rational",
+        "denominator": 1
+      },
+      "securities.1.priceWindow.startPriceDate": {
+        "unit": "ISO observation date",
+        "denominator": 1
+      },
+      "securities.2.agreement": {
+        "unit": "tagged screen state",
+        "denominator": 1
+      },
+      "securities.2.priceMomentum.exact": {
+        "unit": "decimal return or standardised surprise exact rational",
+        "denominator": 2
+      },
+      "topBucket.ids": {
+        "unit": "ordered security identities",
+        "denominator": 1
+      },
+      "topBucket.maxSectorShare.exact": {
+        "unit": "dimensionless exact rational share",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "ebb7acd735605bc3444b3ffa65e78a36c9687dcbc574dd9dc36bbccd72b8d58a",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M68",
+      "algorithmVersion": "momentum-screener-1.0.0",
+      "unitlessOutcomes": {}
+    }
   }
 ]

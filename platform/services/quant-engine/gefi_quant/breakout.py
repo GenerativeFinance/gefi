@@ -9,7 +9,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from .cash import NumericalError
-from .directional_common import dates, dec, positive_price
+from .directional_common import cost_grid, dates, dec, positive_price
 from .reference_common import blocked, decimal, fields, identity, integer, metadata
 
 MODEL, VERSION = "GF-M53", "breakout-1.0.0"
@@ -149,3 +149,70 @@ def breakout_signals(c: dict) -> dict:
                         "Precision/false-breakout rates use this fixed definition only; no future-return claim.",
                         "No orders are placed and no learned confirmation score is provided."],
     }
+
+
+SENSITIVITY_VERSION = "breakout-sensitivity-1.0.0"
+
+
+def _baseline(bars, lookback, horizon):
+    """Unconditional same-horizon long and short returns from every comparable bar."""
+    moves = [bars[t + horizon]["close"] / bars[t]["close"] - 1 for t in range(lookback, len(bars) - horizon)]
+    if not moves:
+        return None
+    mean = sum(moves) / len(moves)
+    return {"observations": len(moves), "long": mean, "short": -mean}
+
+
+def breakout_sensitivity(c: dict) -> dict:
+    """Every (confirmation, horizon, cost) cell kept; break-even cost and no-signal baseline per horizon."""
+    fields(c, FIELDS + " confirmationBarsGrid outcomeHorizonBarsGrid costBpsRoundTripGrid", "breakoutSensitivity")
+    meta = metadata(c, MODEL, SENSITIVITY_VERSION)
+    if c["requestedAssurance"] == "proof_required":
+        return blocked(meta)
+    confirms = [integer(v, 1, 100, "confirmationBarsGrid") for v in c["confirmationBarsGrid"]] \
+        if isinstance(c["confirmationBarsGrid"], list) else None
+    horizons = [integer(v, 1, 500, "outcomeHorizonBarsGrid") for v in c["outcomeHorizonBarsGrid"]] \
+        if isinstance(c["outcomeHorizonBarsGrid"], list) else None
+    costs = cost_grid(c["costBpsRoundTripGrid"], "costBpsRoundTripGrid")
+    for grid in (confirms, horizons):
+        if grid is None or not 1 <= len(grid) <= 20 or grid != sorted(set(grid)):
+            raise NumericalError("GRID_ORDER", "sensitivity grid")
+    if len(confirms) * len(horizons) * len(costs) > 400:
+        raise NumericalError("GRID_LIMIT", "sensitivity grid")
+    base = {k: c[k] for k in FIELDS.split()}
+    when, bars = _bars(base)
+    if c["asOfIndex"] is not None:
+        as_of = integer(c["asOfIndex"], 0, len(bars) - 1, "asOfIndex")
+        when, bars = when[:as_of + 1], bars[:as_of + 1]
+    lookback = integer(c["lookbackBars"], 2, 500, "lookbackBars")
+    cells, horizon_rows = [], []
+    for h in horizons:
+        reference = _baseline(bars, lookback, h)
+        for k in confirms:
+            if h < k:
+                continue  # an outcome horizon before confirmation is not a defined cell
+            events, _ = detect({**base, "confirmationBars": k, "outcomeHorizonBars": h, "costBpsRoundTrip": 0}, when, bars)
+            observed = [e for e in events if e["outcome"]]
+            gross = None if not observed else sum(e["outcome"]["directionalReturn"] for e in observed) / len(observed)
+            excess = None
+            if observed and reference:
+                excess = gross - sum(reference["long"] if e["direction"] == 1 else reference["short"] for e in observed) / len(observed)
+            for bps in costs:
+                cost = Fraction(bps, 10_000)
+                cells.append({"confirmationBars": k, "outcomeHorizonBars": h, "costBpsRoundTrip": bps,
+                              **{key: v for key, v in _metrics([{**e, "outcome": None if not e["outcome"] else
+                                 {**e["outcome"], "costAdjustedReturn": e["outcome"]["directionalReturn"] - cost}} for e in events]).items()}})
+            horizon_rows.append({"confirmationBars": k, "outcomeHorizonBars": h, "outcomesObserved": len(observed),
+                                 "meanDirectionalReturn": dec(gross),
+                                 "breakEvenCost": {"status": "no_observed_outcomes", "bpsRoundTrip": None} if gross is None
+                                 else {"status": "computed", "bpsRoundTrip": dec(gross * 10_000, 6)} if gross > 0
+                                 else {"status": "no_positive_return_before_costs", "bpsRoundTrip": None},
+                                 "baseline": None if reference is None else {"observations": reference["observations"],
+                                                                              "meanLongReturn": dec(reference["long"]),
+                                                                              "meanShortReturn": dec(reference["short"])},
+                                 "meanExcessOverDirectionMatchedBaseline": dec(excess)})
+    return {**meta, "computationStatus": "computed", "baseModelVersion": VERSION, "asOf": when[-1],
+            "cells": cells, "breakEven": horizon_rows,
+            "interpretation": "descriptive_sensitivity_every_cell_retained_no_threshold_selected",
+            "limitations": ["Baseline is the unconditional same-horizon return from every comparable bar, not a trading rule.",
+                            "Break-even cost is exact for the linear round-trip cost of this fixed event definition."]}

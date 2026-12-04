@@ -1,0 +1,547 @@
+{
+  "profile": "fx-triangular-2026-12-04",
+  "module": "fx_triangular",
+  "entry": "fx_triangular",
+  "cases": [
+    {
+      "id": "consistent-round-trip",
+      "input": {
+        "startCurrency": "USD",
+        "startAmount": "1000",
+        "asOfTimestampMs": 1100,
+        "latencyMs": 0,
+        "maxQuoteAgeMs": 500,
+        "minNetBps": "0",
+        "quotes": [
+          {
+            "id": "eurusd",
+            "base": "EUR",
+            "quote": "USD",
+            "bid": "1.2",
+            "ask": "1.2",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurusd"
+          },
+          {
+            "id": "gbpusd",
+            "base": "GBP",
+            "quote": "USD",
+            "bid": "1.6",
+            "ask": "1.6",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-gbpusd"
+          },
+          {
+            "id": "eurgbp",
+            "base": "EUR",
+            "quote": "GBP",
+            "bid": "0.75",
+            "ask": "0.75",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurgbp"
+          }
+        ],
+        "latencyScenariosMs": [],
+        "partialFillScenarios": [],
+        "requestedAssurance": "none"
+      },
+      "reference": "USD->EUR at 1/1.2, EUR->GBP at 0.75, GBP->USD at 1.6: (1/1.2)*0.75*1.6 = 1; reverse 1.2/(1.6*0.75) = 1.",
+      "checks": [
+        {
+          "path": "cycles.0.path",
+          "expected": [
+            "USD",
+            "EUR",
+            "GBP",
+            "USD"
+          ]
+        },
+        {
+          "path": "cycles.0.grossFactorAfterFees.exact",
+          "expected": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.0.netBps.exact",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.1.grossFactorAfterFees.exact",
+          "expected": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "opportunityCount",
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "opportunity-and-size-limit",
+      "input": {
+        "startCurrency": "USD",
+        "startAmount": "1000",
+        "asOfTimestampMs": 1100,
+        "latencyMs": 0,
+        "maxQuoteAgeMs": 500,
+        "minNetBps": "0",
+        "quotes": [
+          {
+            "id": "eurusd",
+            "base": "EUR",
+            "quote": "USD",
+            "bid": "1.2",
+            "ask": "1.2",
+            "bidSize": "10000",
+            "askSize": "1000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurusd"
+          },
+          {
+            "id": "gbpusd",
+            "base": "GBP",
+            "quote": "USD",
+            "bid": "1.6",
+            "ask": "1.6",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-gbpusd"
+          },
+          {
+            "id": "eurgbp",
+            "base": "EUR",
+            "quote": "GBP",
+            "bid": "0.76",
+            "ask": "0.76",
+            "bidSize": "500",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurgbp"
+          }
+        ],
+        "latencyScenariosMs": [],
+        "partialFillScenarios": [],
+        "requestedAssurance": "none"
+      },
+      "reference": "0.76*1.6/1.2 = 76/75, net 10000/75 = 400/3 bps. EUR ask size 1000 => 1200 USD; EURGBP bid size 500 EUR => 600 USD; limit 600; final 600*76/75 = 608.",
+      "checks": [
+        {
+          "path": "cycles.0.netBps.exact",
+          "expected": {
+            "numerator": "400",
+            "denominator": "3"
+          }
+        },
+        {
+          "path": "cycles.0.limitingStartNotional.exact",
+          "expected": {
+            "numerator": "600",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.0.finalAmount.exact",
+          "expected": {
+            "numerator": "608",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.0.netPnLStartCurrency.exact",
+          "expected": {
+            "numerator": "8",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.0.status",
+          "expected": "opportunity"
+        },
+        {
+          "path": "cycles.1.status",
+          "expected": "no_opportunity"
+        },
+        {
+          "path": "opportunityCount",
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "mid-inconsistency-not-executable",
+      "input": {
+        "startCurrency": "USD",
+        "startAmount": "1000",
+        "asOfTimestampMs": 1100,
+        "latencyMs": 0,
+        "maxQuoteAgeMs": 500,
+        "minNetBps": "0",
+        "quotes": [
+          {
+            "id": "eurusd",
+            "base": "EUR",
+            "quote": "USD",
+            "bid": "1.2",
+            "ask": "1.2",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurusd"
+          },
+          {
+            "id": "gbpusd",
+            "base": "GBP",
+            "quote": "USD",
+            "bid": "1.6",
+            "ask": "1.6",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-gbpusd"
+          },
+          {
+            "id": "eurgbp",
+            "base": "EUR",
+            "quote": "GBP",
+            "bid": "0.75",
+            "ask": "0.76",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurgbp"
+          }
+        ],
+        "latencyScenariosMs": [],
+        "partialFillScenarios": [],
+        "requestedAssurance": "none"
+      },
+      "reference": "Mid 0.755 looks profitable but bid side gives exactly 1 and ask side 1.2/(1.6*0.76) = 75/76.",
+      "checks": [
+        {
+          "path": "cycles.0.netBps.exact",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.1.grossFactorAfterFees.exact",
+          "expected": {
+            "numerator": "75",
+            "denominator": "76"
+          }
+        },
+        {
+          "path": "opportunityCount",
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "fees-remove-edge",
+      "input": {
+        "startCurrency": "USD",
+        "startAmount": "1000",
+        "asOfTimestampMs": 1100,
+        "latencyMs": 0,
+        "maxQuoteAgeMs": 500,
+        "minNetBps": "0",
+        "quotes": [
+          {
+            "id": "eurusd",
+            "base": "EUR",
+            "quote": "USD",
+            "bid": "1.2",
+            "ask": "1.2",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "50",
+            "sourceId": "synthetic-eurusd"
+          },
+          {
+            "id": "gbpusd",
+            "base": "GBP",
+            "quote": "USD",
+            "bid": "1.6",
+            "ask": "1.6",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "50",
+            "sourceId": "synthetic-gbpusd"
+          },
+          {
+            "id": "eurgbp",
+            "base": "EUR",
+            "quote": "GBP",
+            "bid": "0.76",
+            "ask": "0.76",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "50",
+            "sourceId": "synthetic-eurgbp"
+          }
+        ],
+        "latencyScenariosMs": [],
+        "partialFillScenarios": [],
+        "requestedAssurance": "none"
+      },
+      "reference": "76/75 * 0.995^3 = 149731381/150000000 < 1.",
+      "checks": [
+        {
+          "path": "cycles.0.grossFactorAfterFees.exact",
+          "expected": {
+            "numerator": "149731381",
+            "denominator": "150000000"
+          }
+        },
+        {
+          "path": "cycles.0.status",
+          "expected": "no_opportunity"
+        }
+      ]
+    },
+    {
+      "id": "stale-leg-rejected",
+      "input": {
+        "startCurrency": "USD",
+        "startAmount": "1000",
+        "asOfTimestampMs": 1100,
+        "latencyMs": 0,
+        "maxQuoteAgeMs": 500,
+        "minNetBps": "0",
+        "quotes": [
+          {
+            "id": "eurusd",
+            "base": "EUR",
+            "quote": "USD",
+            "bid": "1.2",
+            "ask": "1.2",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurusd"
+          },
+          {
+            "id": "gbpusd",
+            "base": "GBP",
+            "quote": "USD",
+            "bid": "1.6",
+            "ask": "1.6",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 500,
+            "feeBps": "0",
+            "sourceId": "synthetic-gbpusd"
+          },
+          {
+            "id": "eurgbp",
+            "base": "EUR",
+            "quote": "GBP",
+            "bid": "0.76",
+            "ask": "0.76",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurgbp"
+          }
+        ],
+        "latencyScenariosMs": [],
+        "partialFillScenarios": [],
+        "requestedAssurance": "none"
+      },
+      "reference": "GBPUSD age 600 ms > 500 ms limit rejects both cycles using it.",
+      "checks": [
+        {
+          "path": "cycles.0.status",
+          "expected": "rejected_stale_quote"
+        },
+        {
+          "path": "cycles.0.staleQuoteIds",
+          "expected": [
+            "gbpusd"
+          ]
+        },
+        {
+          "path": "staleRejectionCount",
+          "expected": 2
+        },
+        {
+          "path": "opportunityCount",
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "partial-fill-residual",
+      "input": {
+        "startCurrency": "USD",
+        "startAmount": "1000",
+        "asOfTimestampMs": 1100,
+        "latencyMs": 0,
+        "maxQuoteAgeMs": 500,
+        "minNetBps": "0",
+        "quotes": [
+          {
+            "id": "eurusd",
+            "base": "EUR",
+            "quote": "USD",
+            "bid": "1.2",
+            "ask": "1.2",
+            "bidSize": "10000",
+            "askSize": "1000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurusd"
+          },
+          {
+            "id": "gbpusd",
+            "base": "GBP",
+            "quote": "USD",
+            "bid": "1.6",
+            "ask": "1.6",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-gbpusd"
+          },
+          {
+            "id": "eurgbp",
+            "base": "EUR",
+            "quote": "GBP",
+            "bid": "0.76",
+            "ask": "0.76",
+            "bidSize": "500",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurgbp"
+          }
+        ],
+        "latencyScenariosMs": [],
+        "partialFillScenarios": [
+          {
+            "id": "half-middle",
+            "legFillFractions": [
+              "1",
+              "0.5",
+              "1"
+            ]
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "600 USD->500 EUR; 250 EUR->190 GBP leaves 250 EUR; 190*1.6=304 USD; PnL excluding residual -296.",
+      "checks": [
+        {
+          "path": "cycles.0.partialFills.0.finalStartCurrencyAmount.exact",
+          "expected": {
+            "numerator": "304",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.0.partialFills.0.residualInventory.EUR.exact",
+          "expected": {
+            "numerator": "250",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "cycles.0.partialFills.0.startCurrencyPnLExcludingResidual.exact",
+          "expected": {
+            "numerator": "-296",
+            "denominator": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-inverse-synthesis",
+      "input": {
+        "startCurrency": "USD",
+        "startAmount": "1000",
+        "asOfTimestampMs": 1100,
+        "latencyMs": 0,
+        "maxQuoteAgeMs": 500,
+        "minNetBps": "0",
+        "quotes": [
+          {
+            "id": "eurusd",
+            "base": "EUR",
+            "quote": "USD",
+            "bid": "1.2",
+            "ask": "1.2",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-eurusd"
+          },
+          {
+            "id": "gbpusd",
+            "base": "GBP",
+            "quote": "USD",
+            "bid": "1.6",
+            "ask": "1.6",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-gbpusd"
+          },
+          {
+            "id": "usdjpy",
+            "base": "USD",
+            "quote": "JPY",
+            "bid": "150",
+            "ask": "150",
+            "bidSize": "10000",
+            "askSize": "10000",
+            "timestampMs": 1000,
+            "feeBps": "0",
+            "sourceId": "synthetic-usdjpy"
+          }
+        ],
+        "latencyScenariosMs": [],
+        "partialFillScenarios": [],
+        "requestedAssurance": "none"
+      },
+      "reference": "No EUR/GBP pair: no supported cycle is formed.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "NO_SUPPORTED_CYCLE"
+        }
+      ]
+    }
+  ]
+}

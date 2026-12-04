@@ -10,10 +10,15 @@ from datetime import timedelta
 from fractions import Fraction
 
 from .cash import NumericalError, checked, day, round_even
+from .dated_returns import dated_irr
+from .waterfall import largest_remainder
 from .reference_common import blocked, fields, identity, integer, metadata, nonnegative, ratio
 
-MODEL, VERSION = "GF-M50", "securitization-1.0.0"
+MODEL, VERSION = "GF-M50", "securitization-1.1.0"
 WATERFALL = "sequential_pay_oc_ic_turbo_v1"
+PRO_RATA = "pro_rata_until_trigger_v1"
+VERSIONS = (WATERFALL, PRO_RATA)
+TRIGGER_KINDS = ("overcollateralization", "interest_coverage", "cumulative_net_loss")
 DAY_COUNT = "actual_365_fixed"
 PPM, YEAR = 1_000_000, 365
 
@@ -113,7 +118,7 @@ def _pool_projection(pool: dict, closing, stress=None) -> dict:
 
 
 def _deal(c: dict):
-    if c["waterfallVersion"] != WATERFALL or c["dayCountConvention"] != DAY_COUNT:
+    if c["waterfallVersion"] not in VERSIONS or c["dayCountConvention"] != DAY_COUNT:
         raise NumericalError("UNSUPPORTED_WATERFALL_VERSION", "waterfallVersion")
     closing = day(c["closingDate"], "closingDate")
     fields(c["fees"], "servicingFeePpmAnnual trusteeFeeMinorPerPeriod", "fees")
@@ -145,7 +150,7 @@ def _deal(c: dict):
     for row in c["triggers"]:
         fields(row, "id kind trancheId thresholdPpm", "trigger")
         gid = identity(row["id"], "trigger.id")
-        if gid in ids or row["kind"] not in ("overcollateralization", "interest_coverage") or row["trancheId"] not in seen:
+        if gid in ids or row["kind"] not in TRIGGER_KINDS or row["trancheId"] not in seen:
             raise NumericalError("TRIGGER_TERMS", gid)
         ids.add(gid)
         triggers.append({"id": gid, "kind": row["kind"], "trancheId": row["trancheId"],
@@ -153,14 +158,19 @@ def _deal(c: dict):
     return closing, fees, reserve, tranches, triggers
 
 
-def _waterfall(pool: dict, fees: dict, reserve_terms: dict, tranches: list, triggers: list) -> dict:
+def _waterfall(pool: dict, fees: dict, reserve_terms: dict, tranches: list, triggers: list,
+               version: str = WATERFALL) -> dict:
     state = {t["id"]: {"balance": t["balance"], "arrears": 0, "interestPaid": 0, "principalPaid": 0,
                        "writedown": 0, "reimbursed": 0, "weightedPrincipalDays": 0} for t in tranches}
     order = [t["id"] for t in tranches]
     rank = {tid: i for i, tid in enumerate(order)}
     reserve, fee_arrears, elapsed, periods = reserve_terms["opening"], 0, 0, []
     residual_total, last = 0, len(pool["rows"]) - 1
+    cash = {tid: [] for tid in order}
+    locked, cumulative_default, cumulative_recovery = version == WATERFALL, 0, 0
     for index, p in enumerate(pool["rows"]):
+        cumulative_default += p["default"]
+        cumulative_recovery += p["recovery"]
         elapsed += p["days"]
         start = {tid: state[tid]["balance"] for tid in order}
         interest_funds = p["interest"]
@@ -176,11 +186,16 @@ def _waterfall(pool: dict, fees: dict, reserve_terms: dict, tranches: list, trig
             senior = [tid for tid in order if rank[tid] <= rank[g["trancheId"]]]
             if g["kind"] == "overcollateralization":
                 num, den = p["endingBalance"], sum(start[tid] for tid in senior)
-            else:
+            elif g["kind"] == "interest_coverage":
                 num, den = after_fees, sum(tranche_due[tid] for tid in senior)
+            else:
+                num, den = cumulative_default - cumulative_recovery, pool["opening"]
             # No covered notes or no interest due: the test is not applicable, never passed by division.
             applicable = den > 0
-            failed = applicable and Fraction(num, den) * PPM < g["threshold"]
+            if g["kind"] == "cumulative_net_loss":  # a loss trigger fails ABOVE its threshold
+                failed = applicable and Fraction(num, den) * PPM > g["threshold"]
+            else:
+                failed = applicable and Fraction(num, den) * PPM < g["threshold"]
             tests.append({"id": g["id"], "kind": g["kind"], "trancheId": g["trancheId"], "thresholdPpm": str(g["threshold"]),
                           "numeratorMinor": str(num), "denominatorMinor": str(den),
                           "ratio": _ratio_or_none(num, den), "state": "failed" if failed else "passed" if applicable else "not_applicable"})
@@ -219,8 +234,18 @@ def _waterfall(pool: dict, fees: dict, reserve_terms: dict, tranches: list, trig
         if index == last:
             release, reserve = reserve, 0
         principal_funds += turbo + release
+        if breach is not None:
+            locked = True  # pro-rata principal switches to sequential permanently on any failed test
+        mode = "sequential" if locked else "pro_rata"
+        if not locked:
+            outstanding = {tid: state[tid]["balance"] for tid in order if state[tid]["balance"]}
+            total = sum(outstanding.values())
+            amount = min(principal_funds, total)
+            shares = {} if not total else largest_remainder(
+                {tid: Fraction(b * amount, total) for tid, b in outstanding.items()}, amount)
         for tid in order:
-            paid, principal_funds = pay(state[tid]["balance"], principal_funds)
+            due = state[tid]["balance"] if locked else shares.get(tid, 0)
+            paid, principal_funds = pay(due, principal_funds)
             state[tid]["balance"] -= paid
             state[tid]["principalPaid"] += paid
             state[tid]["weightedPrincipalDays"] += paid * elapsed
@@ -238,6 +263,10 @@ def _waterfall(pool: dict, fees: dict, reserve_terms: dict, tranches: list, trig
             rows[tid]["writedownReimbursedMinor"] = str(paid)
         residual = leftover
         residual_total += residual
+        for tid in order:
+            received = sum(int(rows[tid][k]) for k in ("interestPaidMinor", "principalPaidMinor",
+                                                        "arrearsPaidMinor", "writedownReimbursedMinor"))
+            cash[tid].append((p["date"], received))
         excess = sum(state[tid]["balance"] for tid in order) - p["endingBalance"]
         for tid in reversed(order):
             if excess <= 0:
@@ -260,7 +289,7 @@ def _waterfall(pool: dict, fees: dict, reserve_terms: dict, tranches: list, trig
             rows[tid]["interestArrearsMinor"] = str(state[tid]["arrears"])
             rows[tid]["creditEnhancement"] = _ratio_or_none(p["endingBalance"] + reserve - cumulative, p["endingBalance"])
         periods.append({
-            "index": index, "date": p["date"], "days": p["days"],
+            "index": index, "date": p["date"], "days": p["days"], "principalMode": mode,
             "pool": {k: str(p[v]) for k, v in (("openingBalanceMinor", "openingBalance"), ("endingBalanceMinor", "endingBalance"),
                      ("interestMinor", "interest"), ("scheduledPrincipalMinor", "scheduled"), ("prepaymentMinor", "prepayment"),
                      ("defaultMinor", "default"), ("recoveryMinor", "recovery"))},
@@ -288,7 +317,42 @@ def _waterfall(pool: dict, fees: dict, reserve_terms: dict, tranches: list, trig
     first = next((p for p in periods if p["diversion"]), None)
     return {"periods": periods, "tranches": summary, "residualTotalMinor": str(residual_total),
             "firstDiversion": None if first is None else {"date": first["date"], "cause": first["diversion"]["cause"]},
-            "feeArrearsMinor": str(fee_arrears)}
+            "feeArrearsMinor": str(fee_arrears), "_cash": cash}
+
+
+def _realised_yields(c, closing, tranches, result):
+    """Investor yield from a supplied price at settlement and the realised dated tranche cash."""
+    pricing = c.get("investorPricing")
+    if pricing is None:
+        return
+    fields(pricing, "settlementDate purchasePricesMinor", "investorPricing")
+    settle = day(pricing["settlementDate"], "settlementDate")
+    if settle < closing or not isinstance(pricing["purchasePricesMinor"], dict):
+        raise NumericalError("SETTLEMENT_TERMS", "investorPricing")
+    known = {t["id"] for t in tranches}
+    for tid in pricing["purchasePricesMinor"]:
+        if tid not in known:
+            raise NumericalError("PRICE_FOR_UNKNOWN_TRANCHE", tid)
+    cash = result.pop("_cash")
+    for row in result["tranches"]:
+        tid = row["trancheId"]
+        if tid not in pricing["purchasePricesMinor"]:
+            continue
+        price = nonnegative(pricing["purchasePricesMinor"][tid], "purchasePriceMinor")
+        if price == 0:
+            raise NumericalError("POSITIVE_PRICE_REQUIRED", tid)
+        flows = [(day(d, "date"), v) for d, v in cash[tid]]
+        if any(d <= settle for d, v in flows if v):
+            raise NumericalError("CASH_BEFORE_SETTLEMENT", tid)
+        if row["closingBalanceMinor"] != "0" or row["interestShortfallMinor"] != "0":
+            row["realisedYield"] = {"status": "unavailable", "reason": "OUTSTANDING_CLAIM_AT_HORIZON",
+                                    "purchasePriceMinor": str(price)}
+            continue
+        series = {settle: -price}
+        for d, v in flows:
+            series[d] = series.get(d, 0) + v
+        row["realisedYield"] = {**dated_irr(series), "purchasePriceMinor": str(price),
+                                "basis": "realised_path_cash_not_promised_coupon"}
 
 
 DEAL_FIELDS = ("currency minorDigits closingDate waterfallVersion dayCountConvention fees reserve tranches triggers "
@@ -301,7 +365,9 @@ def _check_currency(c):
 
 
 def model_securitization(c: dict) -> dict:
-    fields(c, DEAL_FIELDS + " pool", "securitization")
+    # investorPricing is optional and additive: v1.0 configurations remain valid unchanged.
+    fields(c, DEAL_FIELDS + " pool" + (" investorPricing" if isinstance(c, dict) and "investorPricing" in c else ""),
+           "securitization")
     meta = metadata(c, MODEL, VERSION)
     if c["requestedAssurance"] == "proof_required":
         return blocked(meta)
@@ -312,9 +378,11 @@ def model_securitization(c: dict) -> dict:
     pool = (_pool_explicit if c["pool"]["kind"] == "explicit_schedule" else _pool_projection)(c["pool"], closing)
     if sum(t["balance"] for t in tranches) > pool["opening"]:
         raise NumericalError("NOTES_EXCEED_COLLATERAL", "tranches")
-    result = _waterfall(pool, fees, reserve, tranches, triggers)
+    result = _waterfall(pool, fees, reserve, tranches, triggers, c["waterfallVersion"])
+    _realised_yields(c, closing, tranches, result)
+    result.pop("_cash", None)
     return {**meta, "computationStatus": "computed", "currency": c["currency"], "minorDigits": c["minorDigits"],
-            "waterfallVersion": WATERFALL, "dayCountConvention": DAY_COUNT, "poolModel": c["pool"]["kind"],
+            "waterfallVersion": c["waterfallVersion"], "dayCountConvention": DAY_COUNT, "poolModel": c["pool"]["kind"],
             "poolAssumptionStatus": "caller_supplied_not_fitted",
             "poolSummary": {"openingBalanceMinor": str(pool["opening"]),
                             "endingBalanceMinor": str(pool["rows"][-1]["endingBalance"]),
@@ -351,10 +419,10 @@ def stress_securitization(c: dict) -> dict:
         pool = _pool_projection(c["pool"], closing, shock)
         if sum(t["balance"] for t in tranches) > pool["opening"]:
             raise NumericalError("NOTES_EXCEED_COLLATERAL", "tranches")
-        out = _waterfall(pool, fees, reserve, [dict(t) for t in tranches], triggers)
+        out = _waterfall(pool, fees, reserve, [dict(t) for t in tranches], triggers, c["waterfallVersion"])
         rows.append({"id": sid, **{k: str(v) for k, v in shock.items()}, "firstDiversion": out["firstDiversion"],
                      "tranches": [{k: t[k] for k in ("trancheId", "writedownMinor", "interestShortfallMinor",
                                                      "principalShortfallMinor", "weightedAverageLifeYears")}
                                   for t in out["tranches"]]})
-    return {**meta, "computationStatus": "computed", "waterfallVersion": WATERFALL, "scenarios": rows,
+    return {**meta, "computationStatus": "computed", "waterfallVersion": c["waterfallVersion"], "scenarios": rows,
             "stressInterpretation": "caller_declared_joint_shock_not_estimated_correlation"}

@@ -1,0 +1,350 @@
+{
+  "profile": "tariff-escalation-2026-12-04",
+  "module": "tariff_escalation",
+  "entry": "tariff_escalation",
+  "cases": [
+    {
+      "id": "indexed-lag-cap-discretionary",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodCount": 4,
+        "baseTariffMinorPerUnit": "100",
+        "baseCapMinorPerUnit": "110",
+        "capEscalation": "fixed_nominal",
+        "escalation": {
+          "type": "indexed",
+          "lagPeriods": 1,
+          "passThroughPpm": 1000000,
+          "periodFloorPpm": 0,
+          "periodCapPpm": 40000,
+          "indexId": "cpi"
+        },
+        "index": [
+          {
+            "offset": -1,
+            "value": "100",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 0,
+            "value": "102",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 1,
+            "value": "105.06",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 2,
+            "value": "110.313",
+            "sourceId": "cpi-synthetic"
+          }
+        ],
+        "deflator": [
+          {
+            "offset": 0,
+            "value": "102",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 1,
+            "value": "105.06",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 2,
+            "value": "110.313",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 3,
+            "value": "112.5",
+            "sourceId": "cpi-synthetic"
+          }
+        ],
+        "discretionary": [
+          {
+            "periodIndex": 3,
+            "adjustmentPpm": 50000,
+            "sourceId": "pricing-assumption-v1"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "Lag 1: t1 uses 102/100 => factor 1.02 => 102; t2 uses 105.06/102 = 1.03 => 1.0506 => 105.06 -> 105 (half-even once); t3 raw 110.313/105.06 = 1.05 capped at 4% => 1.092624 => 109 contractual. Discretionary +5%: 114.7255 -> 115, nominal cap 110 binds => applied 110. Real t3 = 110*102/112.5 = 1496/15.",
+      "checks": [
+        {
+          "path": "periods.1.contractualTariffMinorPerUnit",
+          "expected": "102"
+        },
+        {
+          "path": "periods.2.cumulativeContractualFactor",
+          "expected": {
+            "numerator": "5253",
+            "denominator": "5000"
+          }
+        },
+        {
+          "path": "periods.2.contractualTariffMinorPerUnit",
+          "expected": "105"
+        },
+        {
+          "path": "periods.3.rawIndexedGrowth",
+          "expected": {
+            "numerator": "1",
+            "denominator": "20"
+          }
+        },
+        {
+          "path": "periods.3.growthBounded",
+          "expected": true
+        },
+        {
+          "path": "periods.3.periodGrowth",
+          "expected": {
+            "numerator": "1",
+            "denominator": "25"
+          }
+        },
+        {
+          "path": "periods.3.contractualTariffMinorPerUnit",
+          "expected": "109"
+        },
+        {
+          "path": "periods.3.assumedTariffMinorPerUnit",
+          "expected": "115"
+        },
+        {
+          "path": "periods.3.appliedTariffMinorPerUnit",
+          "expected": "110"
+        },
+        {
+          "path": "periods.3.capBinding",
+          "expected": true
+        },
+        {
+          "path": "periods.3.realAppliedTariffBasePeriodMinorPerUnit.numerator",
+          "expected": "1496"
+        },
+        {
+          "path": "periods.3.realAppliedTariffBasePeriodMinorPerUnit.denominator",
+          "expected": "15"
+        }
+      ]
+    },
+    {
+      "id": "deflation-floor",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodCount": 4,
+        "baseTariffMinorPerUnit": "100",
+        "baseCapMinorPerUnit": "110",
+        "capEscalation": "fixed_nominal",
+        "escalation": {
+          "type": "indexed",
+          "lagPeriods": 1,
+          "passThroughPpm": 1000000,
+          "periodFloorPpm": 0,
+          "periodCapPpm": 40000,
+          "indexId": "cpi"
+        },
+        "index": [
+          {
+            "offset": -1,
+            "value": "100",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 0,
+            "value": "98",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 1,
+            "value": "99",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 2,
+            "value": "100",
+            "sourceId": "cpi-synthetic"
+          }
+        ],
+        "deflator": [
+          {
+            "offset": 0,
+            "value": "102",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 1,
+            "value": "105.06",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 2,
+            "value": "110.313",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 3,
+            "value": "112.5",
+            "sourceId": "cpi-synthetic"
+          }
+        ],
+        "discretionary": [],
+        "requestedAssurance": "none"
+      },
+      "reference": "t1 raw -2% floored at 0 => 100; t2 +1.0204% => 101.0204 -> 101.",
+      "checks": [
+        {
+          "path": "periods.1.contractualTariffMinorPerUnit",
+          "expected": "100"
+        },
+        {
+          "path": "periods.1.growthBounded",
+          "expected": true
+        },
+        {
+          "path": "periods.2.contractualTariffMinorPerUnit",
+          "expected": "101"
+        }
+      ]
+    },
+    {
+      "id": "rounding-does-not-compound",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodCount": 4,
+        "baseTariffMinorPerUnit": "10",
+        "baseCapMinorPerUnit": "110",
+        "capEscalation": "same_as_tariff",
+        "escalation": {
+          "type": "fixed_rate",
+          "ratePpmPerPeriod": 25000
+        },
+        "index": null,
+        "deflator": [
+          {
+            "offset": 0,
+            "value": "102",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 1,
+            "value": "105.06",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 2,
+            "value": "110.313",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 3,
+            "value": "112.5",
+            "sourceId": "cpi-synthetic"
+          }
+        ],
+        "discretionary": [],
+        "requestedAssurance": "none"
+      },
+      "reference": "10*1.025^t = 10, 10.25, 10.50625, 10.76890625 -> 10, 10, 11, 11 (compounding posted values would give 10,10,10,10). Cap 110*factor.",
+      "checks": [
+        {
+          "path": "periods.1.contractualTariffMinorPerUnit",
+          "expected": "10"
+        },
+        {
+          "path": "periods.2.contractualTariffMinorPerUnit",
+          "expected": "11"
+        },
+        {
+          "path": "periods.3.contractualTariffMinorPerUnit",
+          "expected": "11"
+        },
+        {
+          "path": "periods.3.capMinorPerUnit",
+          "expected": "118"
+        }
+      ]
+    },
+    {
+      "id": "missing-lagged-index",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodCount": 4,
+        "baseTariffMinorPerUnit": "100",
+        "baseCapMinorPerUnit": "110",
+        "capEscalation": "fixed_nominal",
+        "escalation": {
+          "type": "indexed",
+          "lagPeriods": 1,
+          "passThroughPpm": 1000000,
+          "periodFloorPpm": 0,
+          "periodCapPpm": 40000,
+          "indexId": "cpi"
+        },
+        "index": [
+          {
+            "offset": 0,
+            "value": "102",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 1,
+            "value": "105.06",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 2,
+            "value": "110.313",
+            "sourceId": "cpi-synthetic"
+          }
+        ],
+        "deflator": [
+          {
+            "offset": 0,
+            "value": "102",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 1,
+            "value": "105.06",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 2,
+            "value": "110.313",
+            "sourceId": "cpi-synthetic"
+          },
+          {
+            "offset": 3,
+            "value": "112.5",
+            "sourceId": "cpi-synthetic"
+          }
+        ],
+        "discretionary": [
+          {
+            "periodIndex": 3,
+            "adjustmentPpm": 50000,
+            "sourceId": "pricing-assumption-v1"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "reference": "t1 needs offset -1.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INDEX_UNAVAILABLE"
+        }
+      ]
+    }
+  ]
+}
