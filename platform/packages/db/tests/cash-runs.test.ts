@@ -572,6 +572,8 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     await expect(forged({ resultId: `${project}:runway-v2-attempt-2-result` })).rejects.toMatchObject({ code: "23514" });
     await expect(forged({ capability: "genuine_proof", record: { ...current.record, capability: "genuine_proof" } })).rejects.toMatchObject({ code: "23514" });
     await expect(forged({ record: { ...current.record, proof: { capability: "verified" } } })).rejects.toMatchObject({ code: "23514" });
+    await expect(forged({ record: { ...current.record, proof: undefined } })).rejects.toMatchObject({ code: "23514" });
+    await expect(forged({ record: { ...current.record, definitionId: undefined } })).rejects.toMatchObject({ code: "23514" });
     // Positive control: the same insert-select with no override is accepted, then rolled back.
     await expect(sql.begin(async tx => {
       await tx`insert into domain_model_activations select ${randomUUID()}::uuid,organization_id,project_id,definition_id,version_id,capability,

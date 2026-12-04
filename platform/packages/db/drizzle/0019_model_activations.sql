@@ -46,7 +46,8 @@ ALTER TABLE domain_project_grants ADD CONSTRAINT domain_project_permissions CHEC
   ]::text[]
 );
 --> statement-breakpoint
-ALTER TABLE domain_model_activations ADD CONSTRAINT domain_model_activation_shape CHECK (
+-- IS TRUE: a missing JSON key yields NULL, which a plain CHECK would accept.
+ALTER TABLE domain_model_activations ADD CONSTRAINT domain_model_activation_shape CHECK ((
   capability IN ('deterministic', 'prediction', 'generative', 'narrative')
   AND experiment_id ~ '^GF-M(0[1-9]|[1-8][0-9]|9[0-2])$'
   AND record_digest ~ '^[a-f0-9]{64}$' AND input_hash ~ '^[a-f0-9]{64}$'
@@ -54,7 +55,7 @@ ALTER TABLE domain_model_activations ADD CONSTRAINT domain_model_activation_shap
   AND record->'proof'->>'capability' = 'unsupported'
   AND record->>'capability' = capability AND record->>'experimentId' = experiment_id
   AND record->>'definitionId' = definition_id
-);
+) IS TRUE);
 --> statement-breakpoint
 ALTER TABLE domain_model_activation_revocations ADD CONSTRAINT domain_model_activation_revocation_shape CHECK (
   char_length(reason) BETWEEN 1 AND 2048
