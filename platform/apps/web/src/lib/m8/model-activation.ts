@@ -7,7 +7,7 @@ import type { Metric as RecordedMetric } from "@gefi/schemas/domain/evidence";
 const sha = z.string().regex(/^[0-9a-f]{64}$/);
 // Typed read projection: importing the evidence repository at runtime would pull server classes
 // into the browser adapter and plain Node's strip-only test loader. Keep the owner's metric shape.
-const metric: z.ZodType<RecordedMetric> = z.object({
+const metric: z.ZodType<z.infer<typeof RecordedMetric>> = z.object({
   id: z.string(), unit: z.string().min(1), value: z.number().finite().nullable(),
   denominator: z.number().positive().finite().nullable(), interval: z.tuple([z.number().finite(), z.number().finite()]).nullable(),
 }).superRefine((m, ctx) => {
