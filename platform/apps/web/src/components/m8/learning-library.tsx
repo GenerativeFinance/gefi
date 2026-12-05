@@ -3,18 +3,31 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LEARNING_DOCS, searchLearningDocs } from "@/lib/m8/learning-content";
 
-function LearningDiagram() {
+function useBrowserOffline() {
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const update = () => setOffline(!navigator.onLine);
+    update(); window.addEventListener("online", update); window.addEventListener("offline", update);
+    return () => { window.removeEventListener("online", update); window.removeEventListener("offline", update); };
+  }, []);
+  return offline;
+}
+
+function LearningDiagram({ offline }: { offline: boolean }) {
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const caption = useRef<HTMLElement>(null);
   return <figure className="col" style={{ margin: 0 }}>
-    {failed ? <p className="st sm" role="status">Diagram unavailable. Text equivalent: opening cash plus inflows minus outflows equals closing cash, which becomes the next period&apos;s opening cash.</p>
+    {failed ? <><p className="st sm" role="status">Diagram unavailable. Text equivalent: opening cash plus inflows minus outflows equals closing cash, which becomes the next period&apos;s opening cash.</p><button type="button" className="btn" disabled={offline} onClick={() => { setAttempt(n => n + 1); setFailed(false); }}>Retry diagram{offline ? " after reconnecting" : ""}</button></>
       // The caption is always available, including when an image cannot be retrieved.
       // eslint-disable-next-line @next/next/no-img-element
-      : <img src="/learning/runway-flow.svg" width={720} height={160} style={{ width: "100%", height: "auto" }} alt="Opening cash and net cash flow feed closing cash, which opens the next period." onError={() => setFailed(true)} />}
-    <figcaption className="xs mu">Text equivalent: opening cash + inflows − outflows = closing cash. Carry that balance into the next period. All amounts must share the same currency and period convention.</figcaption>
+      : <img src={`/learning/runway-flow.svg${attempt ? `?retry=${attempt}` : ""}`} width={720} height={160} style={{ width: "100%", height: "auto" }} alt="Opening cash and net cash flow feed closing cash, which opens the next period." onError={() => setFailed(true)} onLoad={() => { if (attempt) caption.current?.focus(); }} />}
+    <figcaption ref={caption} tabIndex={-1} className="xs mu">Text equivalent: opening cash + inflows − outflows = closing cash. Carry that balance into the next period. All amounts must share the same currency and period convention.</figcaption>
   </figure>;
 }
 
 export function LearningLibrary({ documentId }: { documentId?: string }) {
+  const offline = useBrowserOffline();
   const initial = LEARNING_DOCS.find(doc => doc.id === documentId);
   const [selected, setSelected] = useState(initial?.id ?? LEARNING_DOCS[0].id);
   const [query, setQuery] = useState("");
@@ -29,6 +42,7 @@ export function LearningLibrary({ documentId }: { documentId?: string }) {
   return <section className="col" aria-labelledby="learning-reference-heading">
     <h2 id="learning-reference-heading" className="b">Documentation and reference</h2>
     <p className="sm mu">Read supported behavior, input conventions, errors and limits. These references explain the current interfaces; they do not grant access or imply an action has run.</p>
+    {offline && <p className="st warn sm" role="status">Your browser reports offline. Loaded reference text and search still work; related-page actions are withheld until you reconnect. Being online later does not itself establish current service access.</p>}
     {documentId && !initial && <p className="st warn sm" role="alert">Reference “{documentId}” was not found. The default runway reference is shown explicitly; choose a published reference below.</p>}
     <label className="col sm">Search documentation<input ref={search} className="btn" type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>
     <p className="sm" role="status">{matches.length} of {LEARNING_DOCS.length} references</p>
@@ -44,28 +58,30 @@ export function LearningLibrary({ documentId }: { documentId?: string }) {
         <p className="sm"><b>Applies to:</b> {doc.contract}</p>
         <p className="xs mu">{doc.scope}</p>
         {doc.paragraphs.map(p => <p className="sm" key={p}>{p}</p>)}
-        {doc.id === "runway" && <LearningDiagram />}
+        {doc.id === "runway" && <LearningDiagram offline={offline} />}
         <h4 className="sm b">Worked convention / interface reference</h4>
         <pre className="xs" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxWidth: "100%" }}>{doc.example}</pre>
         <h4 className="sm b">Errors and recovery</h4><ul className="sm">{doc.errors.map(error => <li key={error}>{error}</li>)}</ul>
         <h4 className="sm b">Limits</h4><ul className="sm">{doc.limitations.map(limit => <li key={limit}>{limit}</li>)}</ul>
-        <nav className="col sm" aria-label="Related learning actions">{doc.related.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</nav>
+        <nav className="col sm" aria-label="Related learning actions">{doc.related.map(link => offline ? <span key={link.href}>{link.label} · unavailable while offline</span> : <Link key={link.href} href={link.href}>{link.label}</Link>)}</nav>
       </article>
     </div>
   </section>;
 }
 
 export function ResourcesSearch() {
+  const offline = useBrowserOffline();
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
   const matches = searchLearningDocs(query);
   return <section className="wrap" aria-labelledby="reference-search-heading" style={{ marginTop: 24, marginBottom: 32 }}>
     <h2 id="reference-search-heading" className="h3">Search published references</h2>
     <p className="sm mu">Engineering references are readable now. “In preparation” articles below are not included in these results.</p>
+    {offline && <p role="status">Your browser reports offline. Search the loaded index now; reconnect to open another page.</p>}
     <label className="sm" style={{ display: "grid", gap: 8 }}>Search reference documentation<input ref={search} type="search" className="btn" style={{ minWidth: 0, width: "100%", boxSizing: "border-box", textAlign: "left" }} value={query} onChange={e => setQuery(e.target.value)} /></label>
     <p className="sm" role="status">{matches.length} references found</p>
     {query && <button className="btn" onClick={() => { setQuery(""); search.current?.focus(); }} type="button">Clear reference search</button>}
-    {matches.length ? <ul>{matches.map(doc => <li key={doc.id}><Link href={`/learn?doc=${doc.id}#learning-reference-heading`}>{doc.title}</Link> · {doc.contract}</li>)}</ul>
+    {matches.length ? <ul>{matches.map(doc => <li key={doc.id}>{offline ? <span>{doc.title} · unavailable while offline</span> : <Link href={`/learn?doc=${doc.id}#learning-reference-heading`}>{doc.title}</Link>} · {doc.contract}</li>)}</ul>
       : <p>No matching published reference. Try runway, rights or review, or clear the search.</p>}
   </section>;
 }
