@@ -77,5 +77,4 @@ triggers reject:
 Session 02's admitted catalogue evidence must therefore use manifests whose
 `modelVersionId` names the registry version and whose `engine` is the model
 producer, for example `gefi_quant/runway.py` for GF-M38. A manifest
-whose engine is only the experiment runner cannot activate a model version. The financial tier exports each admitted experiment in that form; see
-[GF-M admission bundles](gfm-admission-bundles.md) for retrieval and project import.
+whose engine is only the experiment runner cannot activate a model version.

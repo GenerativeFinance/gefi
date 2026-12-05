@@ -46,9 +46,6 @@ POSTGRES_FIXTURES = {
     "test-dataset-rights.sh": {
         "postgres-datasets": "tests/dataset-rights.test.ts",
     },
-    "test-gfm-activation.sh": {
-        "postgres-gfm-activation": "tests/gfm-admission-activation.test.ts",
-    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {

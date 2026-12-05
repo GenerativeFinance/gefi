@@ -6,8 +6,8 @@ catalogue experiment. For each one it writes a self-verifying admission bundle,
 financial tier's own scope** (`meaning: registered_catalogue_experiment_result_not_project_authorization`).
 It does not make a model available anywhere. A project uses it as follows:
 
-1. Import the bundle into its own scope.
-2. Admit a registry version bound to it.
+1. An operator adopts it into the project (`adoptCatalogueEvidence`, below).
+2. The project admits a registry version bound to it.
 3. An owner or admin records an activation ([model capabilities](model-capabilities.md)).
 
 ## Contents
@@ -19,6 +19,7 @@ It does not make a model available anywhere. A project uses it as follows:
 | `manifest` | `{manifestId, body}` exactly as admitted. `manifestId` is recomputed from the body. |
 | `plan`, `criteriaDigest` | The plan frozen from the registered protocol before execution. |
 | `attempt`, `receipt`, `result` | Attempt lineage, the output receipt for role `gfm-experiment-report`, and the full `ExperimentResult`. |
+| `publication` | The tier's publication of that result (`EvidenceRepository.export`), the same object `summary.json` lists. It must agree with `result`, `plan` and the report digest. |
 | `report` | The exact report bytes (`content`) with their sha256 and length, which equal the receipt's artifact. |
 | `coverage` | The experiment's row in `experiment-coverage.json`: evidence state and catalogue availability. It is never a project activation. |
 
@@ -49,7 +50,8 @@ The verifier recomputes:
 - the criteria and configuration digests;
 - the attempt, receipt and result lineage;
 - the producer, source and environment identities;
-- the outcome, by re-evaluating the frozen plan.
+- the outcome, by re-evaluating the frozen plan;
+- the publication, against the result, plan and report digest.
 
 Each failure throws `gfm_bundle_<reason>`.
 
@@ -60,39 +62,38 @@ checkout. Output goes to `ci-results/financial-conformance/`.
 pnpm --filter @gefi/api exec tsx ../../ci/financial-conformance.mts
 ```
 
-## Import into a project
+## Adopt into a project
 
-`projectAdmission(bundle, scope)` verifies the bundle and then re-records it
-in the project's scope. Only the scope, and therefore the manifest id, changes.
-The engine, model version, source, environment, parameters (and so the
-configuration digest), criteria, metrics, lineage and report bytes are kept.
-Admit the parts in order through the project's repositories:
+One exporter and one verifier: the financial tier writes the bundle, and
+`verifyAdmissionBundle` checks it. The only path into a project is the operator
+adoption in `apps/api/src/catalogue-evidence-adoption.ts`, `adoptCatalogueEvidence`
+(#425). It re-admits the result in the project's scope through the PostgreSQL
+repositories. `adoptionInput(bundle, producerBytes)` turns a verified bundle into
+that path's input:
 
-1. `runs.admit(manifest)`
-2. `runs.attempt(attempt)`
-3. `runs.recordOutput(receipt)`, with the bundle's report bytes as the permitted artifact
-4. `evidence.registerPlan(plan)`
-5. `evidence.ingest(result)`
+- the tier's `manifest`;
+- the tier's publication of the result (`publication`, as in `summary.json`);
+- the exact report bytes;
+- the producer module bytes from the checkout being bound. These must equal the
+  manifest's engine.
 
-Then append the registry version. Its `id` and `engine` must equal the
-bundle's `producer.modelVersionId` and `producer.engine`, and its
-`environment.sha256` must equal the environment digest.
-`packages/db/tests/gfm-admission-activation.test.ts` is the worked example.
-Run it on PostgreSQL with `scripts/test-gfm-activation.sh`. It shows:
+A project can use the model only after an owner or admin activates a registry
+version whose id, tag, engine and environment match the bundle's producer and
+environment ([model capabilities](model-capabilities.md)). The bundle alone
+grants nothing.
 
-- A version that differs from the evidence is refused with
-  `model_version_evidence_unavailable`: another id (`runway-1_0_1`), another
-  engine digest, or another environment.
-- Before activation the capability is `blocked` / `model_not_implemented`, and
-  the catalogue stays `planned`.
-- Activation is refused with `evidence_not_admitted_with_version` in both
-  directions: the GF-M38 result offered for `runway-1_0_1`, and
-  `runway-1_0_1`'s evidence offered for `runway-1_0_0`.
-- Activating `runway-1_0_0` with the GF-M38 result returns `201`. The record
-  carries:
-  - the bundle's engine, source and environment;
-  - the configuration digest as `inputDigest`;
-  - the criteria digest, the report digest and the metrics;
-  - `proof: {capability: "unsupported"}`.
-- The project then reports `projectAvailability: implemented`. The shared
-  catalogue entry and another project are unchanged.
+Inspect a bundle without running anything (from `platform/`):
+
+```bash
+pnpm --filter @gefi/api exec tsx ../../ci/gfm-admission-bundle.mts "$PWD"/../financial-summary/gfm-admissions/GF-M38.json
+```
+
+The command prints the verified identities: experiment, status, registry
+version, producer version and engine, source, environment, manifest, attempt,
+receipt, result and report digest. Any inconsistency exits non-zero with
+`gfm_bundle_<reason>`.
+
+The hosted job runs the same verifier on the files it uploads. It writes
+`uploaded-sha256.txt` and `verified-bundles.jsonl` into the artifact, and
+GF-M38's line into the job summary, so a download can be compared with the
+run that produced it.
