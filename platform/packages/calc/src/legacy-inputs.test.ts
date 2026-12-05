@@ -38,6 +38,23 @@ describe("legacy runway inputs are explicit", () => {
     rejects([a("cash_on_hand", 600_000), a("monthly_burn", -1)], "negative_assumption", "monthly_burn");
   });
 
+  it("reserves the unbounded code for flat nonpositive net burn", () => {
+    const cash = a("cash_on_hand", 1);
+    const burn = a("monthly_burn", 1);
+    rejects([a("cash_on_hand", -1), burn], "negative_assumption", "cash_on_hand");
+    rejects([cash, burn, a("monthly_revenue", -1)], "negative_assumption", "monthly_revenue");
+    rejects([cash, burn, a("revenue_growth_mom", -1.01)], "assumption_out_of_domain", "revenue_growth_mom");
+    rejects([a("cash_on_hand", 1e308), a("monthly_burn", 1e-308)], "calculation_out_of_range", "runway_months");
+    rejects([cash, burn, a("monthly_revenue", 1e308)], "calculation_out_of_range", "cash");
+
+    const unbounded = runRunwayCalculation({ ...ids, assumptions: [cash, burn, a("monthly_revenue", 1)] });
+    expect(unbounded.metrics.runway_months).toBe(-1);
+    expect(unbounded.warnings).toContain("runway_months is unbounded under flat net burn");
+
+    const largeFinite = runRunwayCalculation({ ...ids, assumptions: [a("cash_on_hand", 1e308), burn] });
+    expect(largeFinite.metrics.runway_months).toBe(1e308);
+  });
+
   it("treats omitted revenue and growth as zero and says so", () => {
     // cash 600,000, burn 50,000, revenue 0 => runway 600,000 / 50,000 = 12 months
     // (the old 20,000 sample revenue gave 600,000 / 30,000 = 20). With no revenue, the balance
@@ -53,6 +70,15 @@ describe("legacy runway inputs are explicit", () => {
     ]);
   });
 
+  it("posts base revenue before the first growth step in the TypeScript demo", () => {
+    const result = runRunwayCalculation({ ...ids, assumptions: [
+      a("cash_on_hand", 100), a("monthly_burn", 20), a("monthly_revenue", 10), a("revenue_growth_mom", -1),
+    ] });
+    expect(result.metrics.runway_months).toBe(10);
+    expect(result.series?.[0].values).toEqual({ cash: 90, revenue: 10, burn: 20 });
+    expect(result.series?.[23].values.cash).toBe(-370);
+  });
+
   it("does not invent a sensitivity base for a missing parameter", () => {
     // Old behaviour: base 0, so every row was the unperturbed runway.
     expect(() => runSensitivityTable({ ...ids, assumptions: [a("cash_on_hand", 600_000), a("monthly_burn", 50_000)] } as never,
@@ -62,5 +88,9 @@ describe("legacy runway inputs are explicit", () => {
     const table = runSensitivityTable({ ...ids, assumptions: [a("cash_on_hand", 600_000), a("monthly_burn", 50_000), a("monthly_revenue", 10_000)] } as never,
       "monthly_revenue", [-0.1, 0.1]);
     expect(table.metrics).toEqual({ "delta_-10pct": 14.6, delta_10pct: 15.4 });
+    const unbounded = runSensitivityTable({ ...ids, assumptions: [a("cash_on_hand", 100), a("monthly_burn", 10), a("monthly_revenue", 5)] },
+      "monthly_revenue", [1]);
+    expect(unbounded.metrics).toEqual({ delta_100pct: -1 });
+    expect(unbounded.warnings).toEqual(["delta_100pct: runway_months is unbounded under flat net burn"]);
   });
 });
