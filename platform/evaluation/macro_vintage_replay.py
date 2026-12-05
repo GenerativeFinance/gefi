@@ -132,7 +132,7 @@ def main():
     report = run(json.loads(data), args.stage)
     report.update({'sourceRevision': source, 'protocolSha256': sha256(data).hexdigest(),
                    'environment': {'python': platform.python_version(), 'platform': platform.platform()},
-                   'engineSha256': sha256((ROOT / 'services/quant-engine/gefi_quant/macro_nowcast.py').read_bytes()).hexdigest(),
+                   'engineSha256': sha256((ROOT.parent / 'services/quant-engine/gefi_quant/macro_nowcast.py').read_bytes()).hexdigest(),
                    'proof': 'unsupported_complete_workload'})
     with args.out.open('x') as stream:
         json.dump(report, stream, indent=2, allow_nan=False)
