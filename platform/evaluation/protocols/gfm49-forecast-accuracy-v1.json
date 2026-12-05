@@ -1,0 +1,331 @@
+{
+ "id": "gfm49-forecast-accuracy",
+ "version": "v1",
+ "experimentId": "GF-M49-FA",
+ "issue": 161,
+ "registration": "draft",
+ "registeredBy": "Session 03 (s03)",
+ "registeredAt": null,
+ "relationToExistingStudy": "Separate from the GF-M49 v1 accounting study (evaluation/gfm_protocols/GF-M49.json, population working-capital-forecast-2026-12-04, 6 frozen cases, 13 executions), which is unchanged and keeps its identity.",
+ "declaredBeforeExecution": "Population process, partitions, knowability rule, horizon, calendar, model configuration rule, baseline, metrics, criteria, bootstrap and status rule are written before any run. Development attempts exercise the pipeline only and are all retained; criteria and the baseline are not changed after the final holdout is opened. The final stage runs only when registration is 'registered', from a clean committed tree; each evaluation appends an attempt and never replaces one.",
+ "question": "How accurately does the GF-M49 producer's scheduling function forecast weekly collections from receivables and weekly payments on supplier bills that are open at a forecast origin, and the resulting 13-week cash gap, compared with a contractual due-date baseline?",
+ "producer": {
+  "module": "gefi_quant.working_capital",
+  "function": "schedule_collections",
+  "modelVersion": "working-capital-1.0.0",
+  "use": "Called once per unit for open receivables and once for open supplier bills (payments use the same scheduling function; the producer has no separate payables scheduler). Rows with status 'scheduled' are bucketed by collectionDate into horizon weeks; 'overdue_unresolved', 'deferred', 'missing_due_date' and 'settled' amounts are forecast as not paid within the horizon, as the producer reports them."
+ },
+ "model": {
+  "id": "gfm49_schedule_trailing_median_delay",
+  "delayDaysRule": "Per unit and side: median_low of (payment date - due date) in calendar days over the entity's items whose payment is known at the origin and was paid in the 182 days before the origin; floored at 0 because the producer accepts delayDays >= 0. One delay per side per unit.",
+  "inputs": "Open items known at the origin: issued and reported by the origin, payment not reported by the origin; dueDate and unpaid amount."
+ },
+ "baseline": {
+  "id": "contractual_due_date",
+  "rule": "Each open item is paid on its due date; an item already past due at the origin is paid in week 1. Identical items, entities, origins and horizon as the model."
+ },
+ "target": "For each unit (entity, origin) and horizon week h = 1..13 (7 calendar days from the origin), the USD minor units actually collected on receivables, and actually paid on supplier bills, that were open in the origin's known ledger. Items paid before the origin but not yet reported count as not collected in the horizon.",
+ "units": "USD minor units (cents)",
+ "horizon": {
+  "weeks": 13,
+  "bucket": "week h covers [origin + 7(h-1), origin + 7h) calendar days"
+ },
+ "calendar": "Business days are Monday-Friday except fixed holidays 01-01, 07-04 and 12-25 when they fall on a weekday. Issue and payment events occur on business days; payment dates roll forward to the next business day. Due dates and producer delays are calendar days; the producer does not roll, so a forecast may land on a non-business day; that mismatch is part of the measured error. Origins are the first business day of each declared month.",
+ "informationCutoff": "An issue or payment event on business day t is known at the start of the 3rd business day after t (reportingLagBusinessDays). A unit sees only items whose issue is known at its origin, treats an item as open unless its payment is known at the origin, and estimates delays only from payments known at the origin. Opening cash (bank balance) is observed at the origin. A canary item issued on the origin must be flagged.",
+ "dataRights": "Explicit synthetic generating process only; no customer, supplier, market or personal data.",
+ "dgp": {
+  "seed": 161,
+  "firstDay": "2023-01-02",
+  "lastDay": "2026-12-31",
+  "entities": 180,
+  "lateStartShare": 0.1,
+  "lateStartFirst": "2024-03-01",
+  "lateStartLast": "2025-09-01",
+  "holidays": [
+   "01-01",
+   "07-04",
+   "12-25"
+  ],
+  "reportingLagBusinessDays": 3,
+  "salesRate": [
+   0.8,
+   3.5
+  ],
+  "amountMedianMinor": [
+   50000,
+   800000
+  ],
+  "amountSigma": 0.7,
+  "seasonSales": [
+   0.9,
+   0.9,
+   1.15,
+   1.0,
+   1.0,
+   1.0,
+   0.8,
+   0.85,
+   1.0,
+   1.1,
+   1.5,
+   1.7
+  ],
+  "seasonPurchases": [
+   1.0,
+   1.1,
+   1.0,
+   1.0,
+   1.0,
+   0.85,
+   0.85,
+   1.0,
+   1.2,
+   1.5,
+   1.4,
+   0.9
+  ],
+  "termDays": [
+   30,
+   45,
+   60
+  ],
+  "customers": [
+   5,
+   40
+  ],
+  "customerLateMean": [
+   -2,
+   12
+  ],
+  "customerOffsetSd": 6,
+  "invoiceLateSd": 5,
+  "minLatenessDays": -10,
+  "nonPaymentRate": 0.01,
+  "purchaseRate": [
+   0.5,
+   2.5
+  ],
+  "purchaseValueRatio": [
+   0.55,
+   0.95
+  ],
+  "purchaseTermDays": [
+   30,
+   60
+  ],
+  "payLateMean": [
+   -3,
+   6
+  ],
+  "payLateSd": 2.5,
+  "cashBufferWeeks": [
+   0.3,
+   3.0
+  ],
+  "collectionEpisodes": [
+   {
+    "from": "2024-03-01",
+    "to": "2024-04-30",
+    "affectedShare": 0.6,
+    "extraLatenessDays": [
+     10,
+     30
+    ]
+   },
+   {
+    "from": "2025-09-01",
+    "to": "2025-11-30",
+    "affectedShare": 0.6,
+    "extraLatenessDays": [
+     10,
+     35
+    ]
+   }
+  ],
+  "paymentDisruptions": [
+   {
+    "from": "2024-06-01",
+    "to": "2024-06-30",
+    "affectedShare": 0.5,
+    "deferDays": 10
+   },
+   {
+    "from": "2026-02-01",
+    "to": "2026-03-31",
+    "affectedShare": 0.5,
+    "deferDays": 14
+   }
+  ]
+ },
+ "dgpNotes": "Seasonal peaks in November-December sales (and October-November purchases); a delayed-collection episode for invoices due 2025-09-01..2025-11-30 (60% of entities, +10..35 days); a supplier-payment freeze for bills due 2026-02-01..2026-03-31 (50% of entities, paid at window end + 0..14 days). Development has its own episodes in 2024. The producer's delay rule does not know about episodes in advance.",
+ "partitions": {
+  "development": {
+   "entityRange": [
+    0,
+    60
+   ],
+   "originMonths": [
+    "2024-01",
+    "2024-02",
+    "2024-03",
+    "2024-04",
+    "2024-05",
+    "2024-06",
+    "2024-07",
+    "2024-08",
+    "2024-09"
+   ],
+   "purpose": "Pipeline exercise only; horizons end before 2025-01-01. Nothing is tuned for the holdout."
+  },
+  "final": {
+   "entityRange": [
+    60,
+    180
+   ],
+   "originMonths": [
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2025-08",
+    "2025-09",
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06"
+   ],
+   "purpose": "Entity and time holdout: entities w060-w179 never appear in development; every final target week is on or after 2025-01-01."
+  }
+ },
+ "eligibility": {
+  "latenessWindowDays": 182,
+  "minReceivablePayments": 30,
+  "minBillPayments": 15,
+  "rules": "A unit is excluded as ineligible_history if fewer than the minimum known payments fall in the trailing window on either side (both methods then lack a model forecast), and as no_open_items if it has no open receivable and no open bill. Exclusions are listed with their reason."
+ },
+ "cashGap": "Cash gap = max(0, -min over h = 0..13 of (opening cash + cumulative collections - cumulative payments)) of the open items, for forecast and for actual paths; error is |forecast gap - actual gap| in USD minor units.",
+ "bootstrap": {
+  "replications": 2000,
+  "seed": 16100,
+  "level": 0.95,
+  "method": "whole-entity cluster percentile bootstrap of the pooled mean (ratio estimator)"
+ },
+ "criteria": [
+  {
+   "id": "collection-accuracy",
+   "metricId": "collection-weekly-mae-difference",
+   "unit": "USD minor units per week",
+   "operator": "interval_below_zero",
+   "threshold": 0,
+   "description": "Mean over units of (model - baseline) weekly collection absolute error; passed if the 95% entity-cluster upper bound < 0, failed if the lower bound > 0, else inconclusive. No minimum effect size is claimed."
+  },
+  {
+   "id": "payment-accuracy",
+   "metricId": "payment-weekly-mae-difference",
+   "unit": "USD minor units per week",
+   "operator": "interval_below_zero",
+   "threshold": 0,
+   "description": "Same for weekly supplier payments."
+  },
+  {
+   "id": "cash-gap-accuracy",
+   "metricId": "cash-gap-abs-error-difference",
+   "unit": "USD minor units",
+   "operator": "interval_below_zero",
+   "threshold": 0,
+   "description": "Same for the absolute 13-week cash-gap error."
+  },
+  {
+   "id": "ageing-reconciliation",
+   "metricId": "ageing-reconciliation-violation-count",
+   "unit": "producer calls",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Every producer call reconciles open receivables to its status amounts exactly."
+  },
+  {
+   "id": "bucket-conservation",
+   "metricId": "bucket-conservation-violation-count",
+   "unit": "producer calls",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Weekly model buckets sum exactly to the producer's scheduled amount."
+  },
+  {
+   "id": "information-cutoff",
+   "metricId": "information-cutoff-violation-count",
+   "unit": "items plus canary",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "No item issued after, or paid and reported by, the origin is supplied as open; the canary is flagged."
+  },
+  {
+   "id": "reexecution",
+   "metricId": "reexecution-mismatch-count",
+   "unit": "producer calls",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Every producer call reproduces byte-identically."
+  },
+  {
+   "id": "completeness",
+   "metricId": "model-output-missing-count",
+   "unit": "eligible units",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Every eligible unit has computed model and baseline forecasts."
+  },
+  {
+   "id": "wall-time",
+   "metricId": "wall-seconds",
+   "unit": "seconds",
+   "operator": "le",
+   "threshold": 1800,
+   "description": "Compute bound."
+  },
+  {
+   "id": "memory",
+   "metricId": "peak-rss-bytes",
+   "unit": "bytes",
+   "operator": "le",
+   "threshold": 4000000000,
+   "description": "Compute bound."
+  }
+ ],
+ "statusRule": "incomplete if any criterion metric is missing or any eligible unit lacks an output; else failed if any criterion fails; else inconclusive if any interval criterion is inconclusive; else passed. A proof status never changes the outcome.",
+ "descriptive": [
+  "collection, payment and cash-gap absolute error levels for model and baseline with entity-cluster intervals",
+  "errors by regime: seasonal_peak, delayed_collections, disrupted_payments, normal",
+  "units where the baseline wins, with the five largest margins per measure",
+  "producer status amounts (scheduled, deferred, overdue_unresolved, missing_due_date, settled)",
+  "units with an actual cash gap"
+ ],
+ "unavailableMetrics": [
+  {
+   "metric": "interval coverage",
+   "reason": "working-capital-1.0.0 supplies point dates only; no forecast interval or distribution exists to cover."
+  },
+  {
+   "metric": "total collections and payments including items issued after the origin",
+   "reason": "the producer has no sales or purchase forecast; only items open at the origin are scheduled."
+  },
+  {
+   "metric": "inventory, DIO and cash-conversion-cycle forecast error",
+   "reason": "the producer's forward function does not forecast inventory; this population has no inventory events. Period roll-forward and ratio identities are covered by the unchanged GF-M49 v1 study."
+  }
+ ],
+ "computeBounds": {
+  "wallSeconds": 1800,
+  "peakRssBytes": 4000000000
+ },
+ "proofStatus": "unsupported_complete_workload; a proof_required attempt returns blocked/UNSUPPORTED_CAPABILITY.",
+ "claimsScope": "Results describe this synthetic invoice population and this producer configuration only. No real-world forecasting, benefit or working-capital claim."
+}
