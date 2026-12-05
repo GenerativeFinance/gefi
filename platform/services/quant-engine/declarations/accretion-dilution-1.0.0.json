@@ -1,0 +1,50 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-accretion-dilution",
+  "experimentId": "GF-M22",
+  "issue": 135,
+  "producer": {
+    "version": "accretion-dilution-1.0.0",
+    "modelVersionId": "accretion-dilution-1_0_0",
+    "module": "gefi_quant.accretion_dilution",
+    "entry": "gefi_quant.accretion_dilution.accretion_dilution",
+    "path": "services/quant-engine/gefi_quant/accretion_dilution.py"
+  },
+  "evidence": {
+    "protocol": "evaluation/gfm_protocols/GF-M22.json",
+    "protocolSha256": "c1cbb5c3e19845129d1b2306d1111fad27a21a1d82d7096d533f718da9174c95",
+    "referenceStudy": "accretion-dilution-2026-12-04",
+    "referenceStudyInputSha256": "ab40f2902a1cae28e7fd1434bcac791faaa3f84fedfdea9559419b1657cdceb3",
+    "artifactRole": "gfm-experiment-report"
+  },
+  "capability": "deterministic",
+  "input": {
+    "moneyContext": "/transaction",
+    "schemaSource": "services/quant-engine/gefi_quant/accretion_dilution.py",
+    "workedAndRejectedCases": "services/quant-engine/tests/reference_studies/accretion-dilution-2026-12-04-inputs.json"
+  },
+  "output": {
+    "moneyContext": "/",
+    "computedStatus": "computed_provisional",
+    "blockedStatuses": [
+      "blocked_insufficient_funding",
+      "blocked_purchase_accounting_review"
+    ],
+    "diagnostics": "Blocked attempts retain available reconciliation fields and do not invent an EPS or balance sheet."
+  },
+  "units": {
+    "money": "Single input currency and minorDigits; posted minor units are signed base-10 integer strings. No FX conversion.",
+    "shares": "Exact share-count fractions represented by numerator and denominator integer strings.",
+    "earningsPerShare": "Exact minor currency units per weighted share; the GF-M22 relative comparison is a dimensionless ratio."
+  },
+  "horizon": "One supplied interval [periodStart, periodEndExclusive), no more than 366 days. Acquired income and newly issued shares use actual days from closingDate.",
+  "rounding": "Posted pro-forma earnings round half-even to a minor unit. Share weighting, timing, comparisons and displayed exact fractions are not rounded.",
+  "missing": "Required fields are explicit. GF-M22 relativeChange is null for zero or negative standalone EPS with a distinct status; absolute change remains available.",
+  "permittedUse": [
+    "Bounded research with caller-supplied inputs under a current project activation"
+  ],
+  "limitations": [
+    "100% acquisitions, provisional accounting, supplied financing and synergy assumptions.",
+    "No external dataset, empirical inference, realized synergies, investment utility or complete-workload proof."
+  ]
+}

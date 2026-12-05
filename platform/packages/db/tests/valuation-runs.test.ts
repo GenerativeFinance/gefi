@@ -1,6 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { buffer } from "node:stream/consumers";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
@@ -41,7 +47,12 @@ const security: ApiSecurity = {
 const cases = [
   { experiment: "GF-M19", version: "liquidation-1_0_0", example: "gfm19-worked-example.json" },
   { experiment: "GF-M20", version: "real-options-1_0_0", example: "gfm20-worked-example.json" },
+  { experiment: "GF-M21", version: "merger-1_0_0", study: "merger", caseId: "stub-period-mixed-deal",
+    variants: ["funding-gap"] },
+  { experiment: "GF-M22", version: "accretion-dilution-1_0_0", study: "accretion-dilution", caseId: "stub-period-dilution",
+    variants: ["zero-baseline", "negative-baseline", "blocked-funding"] },
 ] as const;
+type TransactionCase = { id: string; input: Record<string, unknown>; observed: Record<string, unknown> };
 
 describe.runIf(database)("activated valuation runs in PostgreSQL", () => {
   const sql = postgres(database!);
@@ -111,7 +122,13 @@ describe.runIf(database)("activated valuation runs in PostgreSQL", () => {
       expect(await (await app.request(base, { headers })).json()).toMatchObject({ execution: { status: "available", activationId: active.activationId } });
       expect(await (await unconfigured.request(base, { headers })).json()).toMatchObject({ execution: { status: "blocked", reason: "valuation_runtime_unavailable" } });
 
-      const example = JSON.parse(readFileSync(join(root, "docs/financial/examples", item.example), "utf8"));
+      const study = "study" in item
+        ? (JSON.parse(readFileSync(join(root, "services/quant-engine/tests/reference_studies",
+          `${item.study}-2026-12-04-observed.json`), "utf8")).cases as TransactionCase[])
+        : [];
+      const primary = "study" in item ? study.find(row => row.id === item.caseId)! : undefined;
+      const example = "example" in item ? JSON.parse(readFileSync(join(root, "docs/financial/examples", item.example), "utf8"))
+        : { input: primary!.input, output: primary!.observed };
       const { input, output } = example.cases?.[0] ?? example;
       const request = { modelId: model, modelVersion: 1, input, proofRequired: false };
       const run = (key: string, value = request, target = app, useHeaders = headers) => target.request(`${base}/runs`, {
@@ -131,6 +148,9 @@ describe.runIf(database)("activated valuation runs in PostgreSQL", () => {
       expect(first.result.wire.status).toBe("passed");
       expect(first.manifest.body.parameters).toMatchObject({ configuration: producer.configuration, activationId: active.activationId });
       expect(first.manifest.body.environmentDigest).toBe(producer.environmentDigest);
+      const evidence = await app.request(`/v1/projects/${project}/evidence/${admitted.resultId}`, { headers });
+      expect(evidence.status).toBe(200);
+      expect(await evidence.json()).toMatchObject({ wire: { status: "passed" }, experimentId: item.experiment });
       const artifact = await second.request(first.artifact.uri, { headers: asReader });
       expect(artifact.status).toBe(200);
       const content = await artifact.text();
@@ -151,6 +171,65 @@ describe.runIf(database)("activated valuation runs in PostgreSQL", () => {
         expect(unresolved.result).toMatchObject({ wire: { status: "blocked", reason: "blocked_unresolved_priorities" },
           artifacts: [{ role: "valuation_diagnostic", receiptId: unresolved.receipt.id }] });
         expect((await second.request(unresolved.artifact.uri, { headers })).status).toBe(200);
+      }
+      if ("variants" in item) {
+        for (const variant of item.variants) {
+          const { input: candidate, observed } = study.find(row => row.id === variant)!;
+          const response = await run(`${item.experiment}-${variant}`, { ...request, input: candidate });
+          expect(response.status).toBe(201);
+          const runRecord = await response.json();
+          expect(runRecord.result.wire.status).toBe(variant.includes("funding") ? "blocked" : "passed");
+          const retained = await second.request(runRecord.artifact.uri, { headers: asReader });
+          expect(retained.status).toBe(200);
+          const bytes = await retained.text();
+          expect(digest(bytes)).toBe(runRecord.receipt.artifact.sha256);
+          expect(JSON.parse(bytes).output).toEqual(observed);
+        }
+        const browserUrl = process.env.TEST_VALUATION_BROWSER_URL;
+        if (browserUrl) {
+          const port = Number(process.env.TEST_VALUATION_BROWSER_API_PORT);
+          const server = createServer(async (request, response) => {
+            try {
+              const method = request.method!;
+              const webResponse = await app.fetch(new Request(`http://127.0.0.1:${port}${request.url}`, {
+                headers: new Headers(request.headers as Record<string, string>),
+                method,
+                body: method === "GET" || method === "HEAD" ? undefined : await buffer(request),
+              }));
+              response.writeHead(webResponse.status, Object.fromEntries(webResponse.headers));
+              response.end(Buffer.from(await webResponse.arrayBuffer()));
+            } catch {
+              response.writeHead(500).end();
+            }
+          });
+          const directory = mkdtempSync(join(tmpdir(), "gefi-transaction-browser-"));
+          try {
+            server.listen(port, "127.0.0.1");
+            await once(server, "listening");
+            const cases = item.experiment === "GF-M21"
+              ? [{ key: item.experiment, input, status: "passed", text: ["150 / 150", "100 / 65", "165 / 165", "15", "184 / 365", "190729 / 196300"] }]
+              : [
+                { key: item.experiment, input, status: "passed", text: ["7852 / 73", "190729 / 196300"] },
+                { key: `${item.experiment}-zero-baseline`, input: study.find(row => row.id === "zero-baseline")!.input,
+                  status: "passed", text: ["207 / 1000", "Undefined because standalone EPS is zero"] },
+                { key: `${item.experiment}-negative-baseline`, input: study.find(row => row.id === "negative-baseline")!.input,
+                  status: "passed", text: ["-1 / 2", "-293 / 1000", "Withheld because percentage accretion is misleading when standalone EPS is negative"] },
+              ];
+            const fixturePath = join(directory, "fixture.json");
+            writeFileSync(fixturePath, JSON.stringify({
+              project, modelId: model, tag: producer.tag, experiment: item.experiment, evidenceId: admitted.resultId,
+              scenarios: [...cases, { key: `${item.experiment}-proof`, input, proofRequired: true, status: "blocked", text: [] }],
+            }));
+            const { stdout } = await promisify(execFile)(process.execPath, [join(root, "apps/web/scripts/transaction-workspace-check.mjs")], {
+              timeout: 40_000, env: { ...process.env, WORKSPACE_URL: browserUrl, TRANSACTION_BROWSER_FIXTURE: fixturePath },
+            });
+            console.log(stdout.trim());
+          } finally {
+            server.closeAllConnections();
+            await new Promise(resolve => server.close(resolve));
+            rmSync(directory, { force: true, recursive: true });
+          }
+        }
       }
       const examples = process.env.TEST_VALUATION_EXAMPLES_DIR;
       if (examples) {
@@ -188,11 +267,11 @@ describe.runIf(database)("activated valuation runs in PostgreSQL", () => {
       await sql`update domain_project_grants set permissions=ARRAY['models:read','runs:read'] where project_id=${project} and user_id=${reader}`;
     }, 60_000);
   }
-  it.runIf(restored)("reopens both executed outputs by their exact receipt after database restore", async () => {
+  it.runIf(restored)("reopens executed outputs by their exact receipt after database restore", async () => {
     const rows = await sql`select o.receipt from domain_run_outputs o join domain_run_manifests m
       on m.id=o.manifest_id and m.organization_id=o.organization_id
       where m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1' order by o.receipt->>'modelVersionId'`;
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(9);
     for (const { receipt } of rows) {
       const response = await second.request(`/v1/projects/${project}/receipts/${receipt.id}/artifact`, { headers });
       expect(response.status).toBe(200);

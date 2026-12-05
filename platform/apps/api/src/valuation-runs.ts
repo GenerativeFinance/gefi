@@ -19,6 +19,10 @@ export const ValuationRequest = z.object({
 }).strict();
 const outputIdentity = z.object({ modelVersion: z.string(), currency: z.string(), minorDigits: z.number(),
   computationStatus: z.enum(["computed", "blocked_unresolved_priorities"]) }).passthrough();
+const transactionOutputIdentity = outputIdentity.extend({
+  computationStatus: z.enum(["computed_provisional", "blocked_purchase_accounting_review", "blocked_insufficient_funding"]),
+});
+const moneyContext = z.object({ currency: z.string(), minorDigits: z.number() });
 
 export function isValuationArtifact(state: MemoryStore, artifactId: string) {
   return state.runOutputs.some(row => {
@@ -117,8 +121,11 @@ export async function executeValuation(repository: Repository, principal: Princi
       exitCode = outcome.exitCode;
       if ("reason" in outcome) reason = outcome.reason;
       else {
-        const summary = outputIdentity.parse(outcome.output);
-        if (summary.modelVersion !== producer.tag || summary.currency !== request.input.currency || summary.minorDigits !== request.input.minorDigits) {
+        const summary = (producer.transactionContext ? transactionOutputIdentity : outputIdentity).parse(outcome.output);
+        const inputCurrency = moneyContext.parse(
+          producer.transactionContext === "transaction" ? request.input.transaction : request.input,
+        );
+        if (summary.modelVersion !== producer.tag || summary.currency !== inputCurrency.currency || summary.minorDigits !== inputCurrency.minorDigits) {
           throw new Error("valuation_output_identity_mismatch");
         }
         content = canonical({ runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId, output: outcome.output });
@@ -126,8 +133,8 @@ export async function executeValuation(repository: Repository, principal: Princi
         if (bytes.length > valuationArtifactBytes) throw new Error("valuation_artifact_limit");
         receipt = OutputReceipt.parse({ id: randomUUID(), scope, runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId,
           createdAt: new Date().toISOString(), artifact: { id: randomUUID(), bytes: bytes.length, sha256: await bytesDigest(bytes), mediaType: "application/json" } });
-        status = summary.computationStatus === "computed" ? "passed" : "blocked";
-        reason = summary.computationStatus === "computed" ? "valuation_output_recorded" : summary.computationStatus;
+        status = summary.computationStatus === "computed" || summary.computationStatus === "computed_provisional" ? "passed" : "blocked";
+        reason = status === "passed" ? "valuation_output_recorded" : summary.computationStatus;
       }
     } catch {
       // Retain the attempt with its actual process status and no accepted artifact.
