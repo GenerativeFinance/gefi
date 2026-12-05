@@ -52,7 +52,7 @@ export function Shell({
     <div className="app">
       <a className="skip-link" href="#workspace-main">Skip to workspace content</a>
       <header className="top">
-        <Link className="logo" href="/home" aria-label="GeFi home">
+        <Link className="logo" href="/home" aria-label="Demo workspace home">
           <i><Icon name="net" size={16} /></i>GeFi
         </Link>
         <Link className="ctx" href={projectId?`/models?project=${projectId}`:"/models"} aria-label={`Browse demo project context: Northwind Analytics, ${contextProject}`}>
@@ -103,7 +103,7 @@ export function Shell({
           Session-only demo · changes are not saved
         </span>
       </div>
-      <p className="prototype-boundary xs mu">Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected. <Link href="/integration-review">Integration status</Link></p>
+      <p className="prototype-boundary xs mu">Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected. <Link href="/integration-review">Integration status</Link> · <Link href="/">Leave the demo for the public site</Link></p>
       <div className="lay">
         <button ref={menuButton} className="btn navigation-toggle" type="button" aria-expanded={navigationOpen} aria-controls={`${id}-navigation`} onClick={() => setNavigationOpen(!navigationOpen)}>Workspace navigation <Icon name="chev" size={12} /></button>
         <nav id={`${id}-navigation`} className={`side${navigationOpen ? " expanded" : ""}`} aria-label="Workspace navigation" onKeyDown={event => {
