@@ -203,10 +203,11 @@ describe.skipIf(!url || !snapshotsPath)("real native supervisor observations thr
     const manifest = await buildManifest({ ...baseBody, scope: lateScope });
     await run.admit(manifest);
     const attempt = await run.attempt({ id: "late-attempt-1", runId: "late-run", manifestId: manifest.manifestId, parentAttemptId: null, createdAt: "2026-12-05T12:00:00Z" });
-    const spec = (id: string) => ({ schemaVersion: "gefi.domain.v1", id, idempotencyKey: `${id}-key`, scope: lateScope, runId: attempt.runId,
+    const waitingAttempt = await run.attempt({ id: "waiting-attempt", runId: "waiting-run", manifestId: manifest.manifestId, parentAttemptId: null, createdAt: "2026-12-05T12:00:00Z" });
+    const spec = (id: string, runId = attempt.runId) => ({ schemaVersion: "gefi.domain.v1", id, idempotencyKey: `${id}-key`, scope: lateScope, runId,
       manifestId: manifest.manifestId, ceilings: baseBody.ceilings, inputBytes: 2, maxInputBytes: 16, cpuSlots: 1, maxAttempts: 2, leaseSeconds: 0.5 });
     await jobs.admit(spec("late-job"));
-    await jobs.admit(spec("waiting-job"));
+    await jobs.admit(spec("waiting-job", waitingAttempt.runId));
     const held = await jobs.reserve(lateScope, "late-job", attempt.id);
     const execution: Execution = { tenant_id: lateOrg, project_id: lateScope.projectId, job_id: "late-job", attempt_id: attempt.id, worker_subject: lateSubject, fence: held.fence };
 
@@ -231,9 +232,9 @@ describe.skipIf(!url || !snapshotsPath)("real native supervisor observations thr
     expect(changed).toEqual([]);
 
     // Capacity stays held, completion is not authorized, recovery still needs the trusted stop callback.
-    await expect(jobs.reserve(lateScope, "waiting-job", (await run.attempt({ id: "waiting-attempt", runId: "late-run", manifestId: manifest.manifestId, parentAttemptId: null, createdAt: "2026-12-05T12:00:01Z" })).id))
-      .rejects.toThrow("capacity_reserved");
-    await expect(jobs.advance(lateScope, "late-job", held.fence, "completed")).rejects.toThrow();
+    await expect(jobs.reserve(lateScope, "waiting-job", waitingAttempt.id)).rejects.toThrow("capacity_reserved");
+    const completion = await jobs.advance(lateScope, "late-job", held.fence, "completed").then(() => "accepted", (error: Error) => error.message);
+    expect(completion).toBe("stale_worker_lease");
     const shutdownRecord = late.find(r => r.event === "supervisor_shutdown")!;
     const reapedExits = late.filter(r => r.reaped === true);
     expect(shutdownRecord).toBeDefined();
@@ -269,14 +270,14 @@ describe.skipIf(!url || !snapshotsPath)("real native supervisor observations thr
     // Only the trusted stop callback releases the reservation.
     stopped = true;
     await jobs.recover(lateScope, "late-job");
-    const released = await jobs.reserve(lateScope, "waiting-job", "waiting-attempt");
+    const released = await jobs.reserve(lateScope, "waiting-job", waitingAttempt.id);
     expect(released.fence).toBeGreaterThan(0);
 
     results.lateEvidence = {
       execution: { attemptId: attempt.id, fence: held.fence, workerSubject: lateSubject }, leaseExpiredBeforeDelivery: true,
       delivered: { reversedAccepted: reversed.accepted.length, replayDuplicates: replay.duplicates.length },
       tablesCompared: tables.length, tablesChangedByRecording: changed,
-      afterRecording: { waitingJobReserve: "capacity_reserved", completion: "refused", recoveryWithoutStopCallback: "worker_stop_unconfirmed",
+      afterRecording: { waitingJobReserve: "capacity_reserved", completion, recoveryWithoutStopCallback: "worker_stop_unconfirmed",
         supervisorShutdownStored: shutdownRecord.observationSequence, reapedExitsStored: reapedExits.length },
       ordering: { first: sequences[0], last: sequences.at(-1), stored: sequences.length, gaps, gapsNeverDelivered: true },
       unavailableCounts: unavailable, recoveredAfterStopCallback: true, capacityReleasedOnlyAfterRecovery: true,
