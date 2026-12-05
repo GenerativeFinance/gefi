@@ -47,6 +47,7 @@ const tables = {
   transportDispatchGrants: "transport_dispatch_grants", transportDispatchOutcomes: "transport_dispatch_outcomes",
   transportDispatchAttempts: "transport_dispatch_attempts",
   cashRuns: "domain_cash_runs", cashReviews: "domain_cash_reviews", cashReviewDecisions: "domain_cash_review_decisions",
+  cashReplays: "domain_cash_replays",
   domainProjects: "domain_projects", projectGrants: "domain_project_grants",
   datasetProviderGrants: "domain_dataset_provider_grants", cashPolicies: "domain_cash_policies",
   datasets: "domain_datasets", datasetPolicies: "domain_dataset_policies", datasetSnapshots: "domain_dataset_snapshots",

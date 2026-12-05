@@ -37,9 +37,9 @@ export function currentPrincipal(state: MemoryStore, subject: string, organizati
   return { userId:user.id,organizationId:membership.organizationId,subject,email:user.email,role:membership.role };
 }
 export function isCashRoute(method: string, path: string) {
-  return method === "POST" && (path === "/v1/financial/cash-runs" || path === "/v1/ai/tools/project_cash") ||
+  return method === "POST" && (path === "/v1/financial/cash-runs" || path === "/v1/ai/tools/project_cash" || /^\/v1\/financial\/cash-runs\/[^/]+\/replays$/.test(path)) ||
     method === "GET" && (path === "/v1/financial/cash-runs" || path === "/v1/financial/cash-projects" ||
-      /^\/v1\/financial\/(cash-projects\/[^/]+\/contexts|cash-runs\/[^/]+(\/artifact|\/explanations\/first-shortfall)?)$/.test(path));
+      /^\/v1\/financial\/(cash-projects\/[^/]+\/contexts|cash-runs\/[^/]+(\/artifact|\/explanations\/first-shortfall|\/historical|\/replays\/[^/]+)?)$/.test(path));
 }
 
 /** Project-scoped review of one exact cash result; project grants decide who may review. */
