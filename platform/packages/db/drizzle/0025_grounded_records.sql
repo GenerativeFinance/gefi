@@ -23,3 +23,14 @@ ALTER TABLE grounded_records ADD CONSTRAINT grounded_record_digest CHECK(sha256 
 CREATE TRIGGER grounded_tenant BEFORE INSERT ON grounded_records FOR EACH ROW EXECUTE FUNCTION gefi_governance_scope();
 --> statement-breakpoint
 CREATE TRIGGER immutable_grounded_record BEFORE UPDATE OR DELETE ON grounded_records FOR EACH ROW EXECUTE FUNCTION gefi_immutable_receipt();
+--> statement-breakpoint
+ALTER TABLE domain_project_grants DROP CONSTRAINT domain_project_permissions;
+--> statement-breakpoint
+ALTER TABLE domain_project_grants ADD CONSTRAINT domain_project_permissions CHECK (
+  array_position(permissions, NULL) IS NULL AND permissions <@ ARRAY[
+    'runs:read', 'runs:write', 'evidence:read', 'evidence:write', 'evidence:publish',
+    'models:read', 'models:write', 'datasets:read', 'datasets:write', 'jobs:read', 'jobs:write',
+    'jobs:work', 'jobs:recover', 'replay:read', 'replay:run', 'results:review', 'models:activate',
+    'drafts:read', 'drafts:write', 'drafts:review', 'drafts:export', 'tools:read'
+  ]::text[]
+);

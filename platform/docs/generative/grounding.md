@@ -83,3 +83,23 @@ execution and GF experiment acceptance remain separate open integration gates.
 suite and runs authorization/concurrency/review/correction plus restart/dump/restore
 checks against migration `0025_grounded_records`. It mocks the planner/source adapter with public
 synthetic fixtures only, never a financial or generative-model evaluation.
+
+## Configure durable grounding
+
+Set `GEFI_GROUNDED_SOURCE_REVISION` to the deployed adapter's full source revision
+on an authenticated PostgreSQL API. Apply migration `0025_grounded_records`
+after `0024_release_executions`. Operators grant `drafts:read`, `drafts:write`,
+`drafts:review` and `drafts:export` independently on the project. Source access
+also uses `runs:read` and `evidence:read`. No grant is implied by API startup.
+
+Use the persisted output receipt ID as a source ID. The runtime resolves the
+current project actor, receipt, manifest, attempt lineage, evaluation and actual
+artifact bytes. It denies missing, superseded or currently unauthorized evidence
+and validates the grounding payload through the existing receipt and evidence
+validators.
+
+The deployed composition currently has no approved planner or evaluated language
+provider. It records `model_provider_unavailable` for a permitted source and
+`UNSUPPORTED_CAPABILITY` for proof-required attempts. The source reader does not
+enable distribution or promotion. Report-recipient and jurisdiction-specific
+grants still require their own approved policy integration.
