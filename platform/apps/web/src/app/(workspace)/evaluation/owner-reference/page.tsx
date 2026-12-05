@@ -7,6 +7,12 @@ import {
   ownerEvaluation,
   profileLabels,
 } from "@/lib/m8/owner-evaluation";
+import {
+  caseReading,
+  compareStudies,
+  studyAvailability,
+  studyReading,
+} from "@/lib/m8/owner-evaluation-readable";
 import styles from "./owner-reference.module.css";
 
 export const metadata = { title: "Recorded financial validation — GeFi" };
@@ -23,15 +29,26 @@ export default async function OwnerReference({
   searchParams: Promise<{
     profile?: string | string[];
     observation?: string | string[];
+    compare?: string | string[];
   }>;
 }) {
-  const { profile, observation } = await searchParams;
+  const { profile, observation, compare } = await searchParams;
   const study = ownerEvaluation.profiles.find(
     (item) => item.profile === (profile ?? ownerEvaluation.profiles[0].profile),
   );
   const selected = study?.observations.find(
     (item) => item.id === (observation ?? study.observations[0].id),
   );
+  const other = compare
+    ? ownerEvaluation.profiles.find((item) => item.profile === compare)
+    : undefined;
+  const reading = study ? studyReading(study, criterionLabels) : undefined;
+  const comparison =
+    study && other ? compareStudies(study, other, criterionLabels) : undefined;
+  const caseView =
+    study && selected
+      ? caseReading(selected, study, criterionLabels)
+      : undefined;
   const source =
     "https://github.com/GenerativeFinance/gefi/blob/" +
     ownerEvaluation.source_revision +
@@ -72,8 +89,50 @@ export default async function OwnerReference({
           </Link>
         ))}
       </nav>
-      {study ? (
+      {study && reading ? (
         <>
+          <section
+            className={"card col " + styles.reading}
+            aria-labelledby="h-covers"
+            data-testid="study-reading"
+          >
+            <h2 id="h-covers">What this result covers</h2>
+            <p className={styles.headline} data-testid="study-headline">
+              {reading.headline}
+            </p>
+            <p>{reading.countMeaning}</p>
+            <ul
+              className={styles.availability}
+              aria-label="Availability"
+              data-testid="study-availability"
+            >
+              {studyAvailability(study).map((item) => (
+                <li key={item.id} data-testid={"availability-" + item.id}>
+                  <span className="b">{item.label}</span>{" "}
+                  <span className={"chip " + item.tone}>{item.state}</span>
+                  <span className="xs mu">{item.detail}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="g2">
+              <div>
+                <h3>Covered</h3>
+                <ul data-testid="study-covers">
+                  {reading.covers.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3>Not covered</h3>
+                <ul data-testid="study-not-covered">
+                  {reading.notCovered.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </section>
           <section className="card col" aria-label="Recorded study summary">
             <h2>{profileLabels[study.profile] ?? study.profile}</h2>
             <dl className="kvs">
@@ -119,20 +178,122 @@ export default async function OwnerReference({
                     <th scope="col">Units</th>
                     <th scope="col">Matched</th>
                     <th scope="col">Tested</th>
+                    <th scope="col">Scope</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {Object.entries(study.metrics).map(([id, metric]) => (
-                    <tr key={id}>
-                      <th scope="row">{criterionLabels[id] ?? id}</th>
-                      <td>{metric.unit}</td>
-                      <td>{metric.matched}</td>
-                      <td>{metric.denominator}</td>
+                  {reading.criteria.map((row) => (
+                    <tr key={row.id}>
+                      <th scope="row">{row.label}</th>
+                      <td data-label="Units">{row.unit}</td>
+                      <td data-label="Matched">{row.matched}</td>
+                      <td data-label="Tested">{row.applies}</td>
+                      <td data-label="Scope">{row.note}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+          </section>
+          <section
+            className="card col"
+            aria-labelledby="h-compare"
+            data-testid="study-compare"
+          >
+            <h2 id="h-compare">Compare with another study</h2>
+            <Form className="row" action={route}>
+              <input type="hidden" name="profile" value={study.profile} />
+              <label className="col">
+                Other study
+                <select
+                  className="btn"
+                  name="compare"
+                  defaultValue={other?.profile ?? ""}
+                  required
+                >
+                  <option value="" disabled>
+                    Select a study
+                  </option>
+                  {ownerEvaluation.profiles.map((item) => (
+                    <option key={item.profile} value={item.profile}>
+                      {profileLabels[item.profile] ?? item.profile}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button className="btn">Check comparison</button>
+            </Form>
+            {compare && !other && (
+              <StatePanel title="Study to compare unavailable" tone="warning">
+                Choose a published reference study.
+              </StatePanel>
+            )}
+            {comparison?.kind === "same" && (
+              <StatePanel title="Same study selected twice" tone="warning">
+                Choose a different study to compare.
+              </StatePanel>
+            )}
+            {comparison?.kind === "compatible" && other && (
+              <StatePanel title="Studies are comparable" tone="info">
+                Both measure the same criteria in the same units over the same
+                period basis.
+              </StatePanel>
+            )}
+            {comparison?.kind === "incompatible" && other && (
+              <>
+                <StatePanel
+                  title="These studies cannot be compared"
+                  tone="warning"
+                >
+                  {profileLabels[study.profile] ?? study.profile} and{" "}
+                  {profileLabels[other.profile] ?? other.profile} measure
+                  different things, so their match counts are not placed side by
+                  side.
+                </StatePanel>
+                <div
+                  className="tw"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Comparison differences"
+                >
+                  <table className={"tbl " + styles.coverage}>
+                    <caption>Differences between the two studies</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Field</th>
+                        <th scope="col">
+                          {profileLabels[study.profile] ?? study.profile}
+                        </th>
+                        <th scope="col">
+                          {profileLabels[other.profile] ?? other.profile}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {comparison.differences.map((row) => (
+                        <tr key={row.field}>
+                          <th scope="row">{row.field}</th>
+                          <td
+                            data-label={
+                              profileLabels[study.profile] ?? study.profile
+                            }
+                          >
+                            {row.base}
+                          </td>
+                          <td
+                            data-label={
+                              profileLabels[other.profile] ?? other.profile
+                            }
+                          >
+                            {row.other}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
           </section>
           <section className="card col" aria-label="Recorded case evidence">
             <Form
@@ -170,46 +331,115 @@ export default async function OwnerReference({
                     {selected.information_cutoff}
                   </time>
                 </p>
-                <div
-                  className={"col " + styles.caseValues}
-                  tabIndex={0}
-                  role="region"
-                  aria-label="Case values against baseline"
+                {caseView && (
+                  <>
+                    <div
+                      className="tw"
+                      tabIndex={0}
+                      role="region"
+                      aria-label="Case result by criterion"
+                    >
+                      <table className={"tbl " + styles.coverage}>
+                        <caption>
+                          Result of each criterion for {selected.id}
+                        </caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Criterion</th>
+                            <th scope="col">Result</th>
+                            <th scope="col">Units</th>
+                            <th scope="col">Recorded values</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {caseView.rows.map((row) => (
+                            <tr key={row.id}>
+                              <th scope="row">{row.label}</th>
+                              <td data-label="Result">{row.result}</td>
+                              <td data-label="Units">{row.unit}</td>
+                              <td data-label="Recorded values">{row.values}</td>
+                            </tr>
+                          ))}
+                          {caseView.notApplicable.map((label) => (
+                            <tr key={label}>
+                              <th scope="row">{label}</th>
+                              <td data-label="Result">Not applicable</td>
+                              <td data-label="Units">—</td>
+                              <td data-label="Recorded values">
+                                Not recorded for this case
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    {caseView.blocked.length > 0 && (
+                      <StatePanel
+                        title={
+                          "Values unavailable for " +
+                          caseView.blocked.map((row) => row.label).join(", ")
+                        }
+                        tone="warning"
+                      >
+                        This page holds only the recorded match flag. The
+                        expected and observed bytes were not imported and cannot
+                        be read here; the original receipt is identified by
+                        digest <code>{ownerEvaluation.receipt_sha256}</code> in
+                        the source details below.
+                      </StatePanel>
+                    )}
+                  </>
+                )}
+                <details
+                  key={study.profile + "/" + selected.id}
+                  className={styles.raw}
+                  data-testid="case-raw-values"
                 >
-                  {Object.entries(selected.criteria).map(([id, item], index) =>
-                    item.expected === undefined && item.actual === undefined ? (
-                      <p key={id}>
-                        {criterionLabels[id] ?? id} ·{" "}
-                        {item.matches ? "Matched" : "Mismatch"}
-                      </p>
-                    ) : (
-                      <details key={id} open={index === 0}>
-                        <summary>
-                          {criterionLabels[id] ?? id} ·{" "}
-                          {item.matches ? "Matched" : "Mismatch"}
-                        </summary>
-                        <dl className={"g2 " + styles.values}>
-                          <div>
-                            <dt>Expected</dt>
-                            <dd>
-                              <pre className="wrap-json">
-                                {recordedValue(item.expected)}
-                              </pre>
-                            </dd>
-                          </div>
-                          <div>
-                            <dt>Observed</dt>
-                            <dd>
-                              <pre className="wrap-json">
-                                {recordedValue(item.actual)}
-                              </pre>
-                            </dd>
-                          </div>
-                        </dl>
-                      </details>
-                    ),
-                  )}
-                </div>
+                  <summary>Expected and observed values (raw JSON)</summary>
+                  <div
+                    className={"col " + styles.caseValues}
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Case values against baseline"
+                  >
+                    {Object.entries(selected.criteria).map(
+                      ([id, item], index) =>
+                        item.expected === undefined &&
+                        item.actual === undefined ? (
+                          <p key={id}>
+                            {criterionLabels[id] ?? id} ·{" "}
+                            {item.matches ? "Matched" : "Mismatch"} · values not
+                            available on this page
+                          </p>
+                        ) : (
+                          <details key={id} open={index === 0}>
+                            <summary>
+                              {criterionLabels[id] ?? id} ·{" "}
+                              {item.matches ? "Matched" : "Mismatch"}
+                            </summary>
+                            <dl className={"g2 " + styles.values}>
+                              <div>
+                                <dt>Expected</dt>
+                                <dd>
+                                  <pre className="wrap-json">
+                                    {recordedValue(item.expected)}
+                                  </pre>
+                                </dd>
+                              </div>
+                              <div>
+                                <dt>Observed</dt>
+                                <dd>
+                                  <pre className="wrap-json">
+                                    {recordedValue(item.actual)}
+                                  </pre>
+                                </dd>
+                              </div>
+                            </dl>
+                          </details>
+                        ),
+                    )}
+                  </div>
+                </details>
               </>
             ) : (
               <StatePanel title="Reference case unavailable" tone="warning">
