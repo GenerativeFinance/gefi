@@ -87,16 +87,18 @@ negative/excess beta and runoff; missing terms; negative rates; invalid shock
 units; unspecified replacement policy; input immutability; unavailable proof.
 No calendar/date input exists in this periodic-grid contract.
 
-From `platform/services/quant-engine`, with Python 3.12 and `PYTHONPATH=.`:
+From the repository root, with Python 3.12 and
+`PYTHONPATH=platform/services/quant-engine` (required so the generic recorder's
+repository-relative `git ls-tree` path binds the actual quant-engine tree):
 
 ```sh
 # Generation and recording are one-shot and refuse to overwrite frozen files.
-python tests/irrbb_nmd_reference.py
-python tests/record_reference_study.py irrbb-nmd-stress-2026-12-05 --pattern test_irrbb_nmd_stress.py
-python tests/record_irrbb_nmd_differences.py
+python platform/services/quant-engine/tests/irrbb_nmd_reference.py
+python platform/services/quant-engine/tests/record_reference_study.py irrbb-nmd-stress-2026-12-05 --pattern test_irrbb_nmd_stress.py
+python platform/services/quant-engine/tests/record_irrbb_nmd_differences.py
 # Subsequent verification uses the committed inputs and complete observations.
-python -m unittest discover -s tests -p 'test_irrbb*.py' -v
-python -m unittest discover -s tests -v
+python -m unittest discover -s platform/services/quant-engine/tests -p 'test_irrbb*.py' -v
+python -m unittest discover -s platform/services/quant-engine/tests -v
 ```
 
 The observed receipt records actual Python/OS, source revision, source-tree,
@@ -104,6 +106,10 @@ input, producer and log digests, full inputs/expected/observed outputs and the
 executed test command. The differences receipt adds independent formula/oracle,
 harness and test digests and every numeric/structural comparison. No Excel,
 LibreOffice or other spreadsheet engine executes in this study.
+
+The differences recorder additionally rejects empty or incorrect source-tree
+bindings and verifies oracle, input, harness and producer bytes against the
+declared source commit. The receipt commit is separate from that source commit.
 
 ## Owner handoff and remaining acceptance gates
 

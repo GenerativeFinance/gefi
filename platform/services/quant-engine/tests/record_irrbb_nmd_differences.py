@@ -16,6 +16,7 @@ import sys
 from irrbb_nmd_reference import FORMULAS, PROFILE
 
 ROOT = Path(__file__).parents[1]
+PREFIX = "platform/services/quant-engine/"
 
 
 def digest(path):
@@ -48,6 +49,9 @@ def main():
     observed = folder / (PROFILE + "-observed.json")
     archive = json.loads(observed.read_text())
     assert archive["status"] == "passed" and archive["inputSha256"] == digest(inputs)
+    repository = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()
+    tree = subprocess.check_output(["git", "ls-tree", "-r", archive["sourceRevision"], "--", PREFIX.rstrip("/")], cwd=repository)
+    assert tree and hashlib.sha256(tree).hexdigest() == archive["sourceTreeSha256"], "missing or incorrect source-tree binding"
     differences = []
     for case in archive["cases"]:
         rows = []
@@ -66,19 +70,19 @@ def main():
                           "python": sys.version, "os": platform.platform(), "spreadsheetEngine": "not_used",
                           "excelExecution": "not_run", "libreOfficeExecution": "not_run"},
                "formulaSha256": hashlib.sha256(FORMULAS.encode()).hexdigest(),
-               "commands": [[sys.executable, "tests/irrbb_nmd_reference.py"],
-                            [sys.executable, "tests/record_reference_study.py", PROFILE, "--pattern", "test_irrbb_nmd_stress.py"], archive["command"],
-                            [sys.executable, "tests/record_irrbb_nmd_differences.py"]],
+               "workingDirectory": "repository_root", "pythonPath": PREFIX.rstrip("/"),
+               "commands": [[sys.executable, PREFIX + "tests/irrbb_nmd_reference.py"],
+                            [sys.executable, PREFIX + "tests/record_reference_study.py", PROFILE, "--pattern", "test_irrbb_nmd_stress.py"], archive["command"],
+                            [sys.executable, PREFIX + "tests/record_irrbb_nmd_differences.py"]],
                "artifacts": [{"path": str(p.relative_to(ROOT)), "sha256": digest(p)} for p in paths],
                "caseCount": len(differences), "numericComparisons": sum("difference" in r for c in differences for r in c["checks"]),
                "structuralComparisons": sum("difference" not in r for c in differences for r in c["checks"]),
                "maximumAbsoluteDifference": "0", "absoluteTolerance": "0", "cases": differences}
     # Bind the declared source to every code/input file, not the later receipt commit.
-    prefix = "platform/services/quant-engine/"
     for p in paths:
         if p == observed:
             continue
-        committed = subprocess.check_output(["git", "show", archive["sourceRevision"] + ":" + prefix + str(p.relative_to(ROOT))])
+        committed = subprocess.check_output(["git", "show", archive["sourceRevision"] + ":" + PREFIX + str(p.relative_to(ROOT))])
         assert hashlib.sha256(committed).hexdigest() == digest(p), str(p)
     target = folder / (PROFILE + "-differences.json")
     with target.open("x") as output:
