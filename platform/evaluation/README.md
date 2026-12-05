@@ -16,6 +16,23 @@ or durable protocol registry is claimed. Session 01 supplies durable atomic
 versions/holdout-use records; Session 03 supplies financial units and model-specific
 cost/return semantics and independent known-answer tests.
 
+## Portable floating-point fixture replay
+
+From a clean checkout in `platform/`, run
+`python evaluation/portable_reference_replay.py --output /tmp/portable-reference-replay.json`
+to check the two profiles with reported cross-platform library differences.
+The command reruns every pinned independent criterion and records all fresh
+observations, archive and input digests, runtime, source, and signed float
+differences. Exact archive equality is recorded as its own verdict.
+
+Policy v1 bounds three named float fields. The continuous direct alpha uses
+four ULPs of its archived `log1p` value. The two normal-CDF probabilities use
+four ULPs at 1.0 as an absolute budget for the unit-scale intermediate in
+`0.5 * (1 + erf(...))`. Every other field, including the statistical selection
+and trade outcomes, must match exactly. The archived inputs, criteria and
+observations stay immutable. The financial tier and historical replay command
+retain their existing exact-replay requirements.
+
 ## Rolling-origin backtesting (`backtest.py`, Session 09)
 
 `backtest.py` extends the harness without changing it:
