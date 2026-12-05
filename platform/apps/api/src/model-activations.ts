@@ -7,7 +7,7 @@ import { Capability, ModelDefinition, ModelVersion, capabilityResponse } from "@
 import { z } from "zod";
 import { AccessError, type Principal } from "./authorization.js";
 import { createDomainAccess, scopedDomainId, type DomainGrants, type VerifiedDomainPrincipal } from "./domain-access.js";
-import { boundModelEvidence } from "./registry-model-versions.js";
+import { boundModelEvidence, producerTagMismatch } from "./registry-model-versions.js";
 
 /** Capabilities with no supported activation path: proof and federation stay blocked. */
 const NOT_ACTIVATABLE = new Set(["genuine_proof", "federation"]);
@@ -214,6 +214,10 @@ export function createModelActivations(repository: Repository, principal: Verifi
         if (current.some(view => view.capability === input.capability && view.status === "active")) throw new Error("activation_exists");
         const outcome = await evaluateActivation(state, scope, definition, version, input.capability, input.experimentResultId, input);
         if (!outcome.ok) throw new ActivationRejected(outcome.reason);
+        // New activations only: the producer version the evidence names must be this version's tag.
+        if (await producerTagMismatch(state, scope, version, [input.experimentResultId])) {
+          throw new ActivationRejected("experiment_version_binding_mismatch");
+        }
         const row: ModelActivationRow = {
           id: randomUUID(), organizationId: scope.tenantId, projectId: scope.projectId, definitionId: definition.id,
           versionId: scopedDomainId(scope.projectId, version.id), capability: input.capability, experimentId: definition.experimentId,

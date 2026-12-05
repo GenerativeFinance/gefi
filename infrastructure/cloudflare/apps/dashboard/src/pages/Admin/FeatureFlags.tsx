@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { Badge } from "@gefi/ui/Badge.js";
 
-interface Flag { id:string; name:string; description:string; enabled:boolean; rollout:number; env:"all"|"prod"|"staging" }
+interface Flag { id:string; name:string; description:string; enabled:boolean; rollout:number; env:"all"|"prod"|"staging"; locked?:string }
 
 const INITIAL_FLAGS: Flag[] = [
-  { id:"fl-001", name:"federation_v2_secure_agg",  description:"Use Bonawitz v2 secure aggregation in federation rounds",  enabled:true,  rollout:100, env:"all" },
-  { id:"fl-002", name:"dp_per_batch_noise",         description:"Independent DP-SGD noise per batch (splitmix seeded)",     enabled:true,  rollout:100, env:"all" },
+  // #77: these capabilities do not exist in production. A flag cannot switch them on; the API refuses rounds that require them.
+  { id:"fl-001", name:"federation_v2_secure_agg",  description:"Private (secure) aggregation for federation rounds",       enabled:false, rollout:0,   env:"all", locked:"Unavailable: reference masks use public seeds and are simulated only" },
+  { id:"fl-002", name:"dp_per_batch_noise",         description:"Differential-privacy noise per batch",                     enabled:false, rollout:0,   env:"all", locked:"Unavailable: seeded reference noise is not a validated DP mechanism" },
   { id:"fl-003", name:"cloud_ide_beta",             description:"Enable Cloud IDE stub for developer persona",              enabled:false, rollout:0,   env:"staging" },
   { id:"fl-004", name:"live_ticker_websocket",      description:"Switch ticker from polling to WebSocket stream",           enabled:false, rollout:0,   env:"staging" },
   { id:"fl-005", name:"onboarding_v2",              description:"New 4-step onboarding flow with jurisdiction compliance",  enabled:true,  rollout:100, env:"all" },
@@ -18,7 +19,7 @@ export default function AdminFeatureFlags(): React.ReactElement {
   const [flags, setFlags] = useState<Flag[]>(INITIAL_FLAGS);
 
   function toggle(id:string): void {
-    setFlags((fs) => fs.map((f) => f.id===id ? { ...f, enabled:!f.enabled } : f));
+    setFlags((fs) => fs.map((f) => f.id===id && !f.locked ? { ...f, enabled:!f.enabled } : f));
   }
 
   return (
@@ -43,12 +44,14 @@ export default function AdminFeatureFlags(): React.ReactElement {
                 )}
               </div>
               <div className="flag-info__desc">{f.description}</div>
+              {f.locked && <div className="flag-info__desc" style={{ color:"var(--color-warn)" }}>{f.locked}</div>}
             </div>
             <button
               className={["toggle", f.enabled ? "is-on" : ""].filter(Boolean).join(" ")}
               onClick={() => toggle(f.id)}
+              disabled={Boolean(f.locked)}
               aria-pressed={f.enabled}
-              aria-label={`${f.enabled?"Disable":"Enable"} ${f.name}`}
+              aria-label={f.locked ? `${f.name} unavailable` : `${f.enabled?"Disable":"Enable"} ${f.name}`}
             />
           </div>
         ))}
