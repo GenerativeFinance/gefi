@@ -9,7 +9,8 @@ import subprocess
 import sys
 import tarfile
 import unittest
-from package import scanner, tar_bytes, verify, sha
+from package import RECOVERED, recovered_notice, scanner, tar_bytes, verify, sha
+import tempfile
 
 
 class ExactPackageTests(unittest.TestCase):
@@ -62,6 +63,55 @@ class ExactPackageTests(unittest.TestCase):
 
     def test_unknown_packaged_file(self):
         self.check_rejected('package_file_coverage_mismatch',{**self.files,'extra.bin':b'unknown'})
+
+    def recovered_component(self,name):
+        return next(c for c in self.inventory['components'] if c['name']==name and c['version']=='0.8.0')
+
+    def test_crates_missing_license_text_ship_the_recovered_upstream_text(self):
+        evidence={e['componentId']:e for e in json.loads((self.out/'license-evidence.json').read_text())}
+        for name in ('uuid-simd','vsimd'):
+            component=self.recovered_component(name)
+            self.assertEqual([t['role'] for t in component['requiredTexts']],['license'])
+            text=component['requiredTexts'][0]
+            self.assertEqual(sha(self.files[text['path']]),text['sha256'])
+            record=evidence[component['id']]
+            self.assertEqual(record['declaredLicense'],'MIT')
+            self.assertEqual(record['unresolvedInterpretation'],[])
+            self.assertTrue(record['shippedEvidence'][0]['origin'].startswith('recovered_upstream_vcs:https://github.com/Nugine/simd@d74c030'))
+
+    def test_missing_recovered_notice_in_archive_and_inventory(self):
+        # The package and its own file list agree, but vsimd's declared MIT text is absent.
+        path=self.recovered_component('vsimd')['requiredTexts'][0]['path']
+        files=dict(self.files);del files[path]
+        inventory=deepcopy(self.inventory);inventory['files']=[f for f in inventory['files'] if f['path']!=path]
+        self.check_rejected('required_notice_missing_or_changed',files,inventory)
+
+    def test_recovered_notice_must_match_pinned_crate_commit_and_text(self):
+        base=Path(tempfile.mkdtemp());crate=base/'crate';crate.mkdir()
+        entries=json.loads(RECOVERED.read_text())
+        entry=next(e for e in entries['entries'] if e['crate']=='vsimd')
+        (crate/'.cargo_vcs_info.json').write_text(json.dumps({'git':{'sha1':entry['vcsCommit']},'path_in_vcs':entry['pathInVcs']}))
+        manifest=base/'recovered.json';(base/'recovered-notices/nugine-simd-d74c030').mkdir(parents=True)
+        text=(RECOVERED.parent/entry['file']).read_bytes();(base/entry['file']).write_bytes(text);manifest.write_text(json.dumps(entries))
+        self.assertEqual(recovered_notice('vsimd','0.8.0',entry['crateChecksum'],crate,manifest)[1],text)
+        self.assertIsNone(recovered_notice('vsimd','0.9.0',entry['crateChecksum'],crate,manifest))
+        with self.assertRaisesRegex(ValueError,'recovered_notice_crate_mismatch'):
+            recovered_notice('vsimd','0.8.0','0'*64,crate,manifest)
+        (base/entry['file']).write_bytes(text.replace(b'Nugine',b'Someone'))
+        with self.assertRaisesRegex(ValueError,'recovered_notice_hash_mismatch'):
+            recovered_notice('vsimd','0.8.0',entry['crateChecksum'],crate,manifest)
+        (crate/'.cargo_vcs_info.json').write_text(json.dumps({'git':{'sha1':'0'*40},'path_in_vcs':entry['pathInVcs']}))
+        with self.assertRaisesRegex(ValueError,'recovered_notice_vcs_mismatch'):
+            recovered_notice('vsimd','0.8.0',entry['crateChecksum'],crate,manifest)
+
+    def test_prohibited_dataset_fixture_even_when_declared(self):
+        # Listed in the inventory with a correct digest: coverage alone would pass; the restricted path still refuses.
+        data=b'PUBLIC TEST MARKER, synthetic row\n';path='fixtures/dataset/sample.csv'
+        inventory=deepcopy(self.inventory);inventory['files']=sorted(inventory['files']+[{'path':path,'sha256':sha(data),'bytes':len(data),'componentIds':['normal-service']}],key=lambda f:f['path'])
+        self.check_rejected('restricted_payload_path',{**self.files,path:data},inventory)
+
+    def test_prohibited_model_checkpoint_fixture(self):
+        self.check_rejected('restricted_payload_path',{**self.files,'model/checkpoint.safetensors':b'PUBLIC TEST MARKER'})
 
     def test_required_release_gate_fails_unresolved_real_distribution(self):
         process=subprocess.run([sys.executable,str(Path(__file__).with_name('release_gate.py')),

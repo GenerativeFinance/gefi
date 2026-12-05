@@ -18,6 +18,7 @@ CONTRACT_SOURCE = '4e29ade5200b4ac1ec609635ce3b775d53eca13f'
 UPSTREAM = '1a8192fb1552ae4e124ef305841e81f540079d43'
 HERE = Path(__file__).resolve().parent
 SCOPE = {'tenantId': 'service-release', 'projectId': 'native-service'}
+RECOVERED = HERE/'recovered-notices.json'
 
 
 def sha(data):
@@ -43,6 +44,22 @@ def scanner(checkout):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def recovered_notice(name, version, checksum, base, manifest=RECOVERED):
+    """Declared-license text omitted from a crate archive, recovered from that crate's own pinned VCS commit."""
+    entry = next((e for e in json.loads(manifest.read_text())['entries'] if e['crate'] == name and e['version'] == version), None)
+    if entry is None:
+        return None
+    if entry['crateChecksum'] != checksum:
+        raise ValueError('recovered_notice_crate_mismatch')
+    vcs = json.loads((base/'.cargo_vcs_info.json').read_text())
+    if vcs['git']['sha1'] != entry['vcsCommit'] or vcs.get('path_in_vcs') != entry['pathInVcs']:
+        raise ValueError('recovered_notice_vcs_mismatch')
+    data = (manifest.parent/entry['file']).read_bytes()
+    if sha(data) != entry['sha256']:
+        raise ValueError('recovered_notice_hash_mismatch')
+    return entry, data
 
 
 def tar_bytes(files):
@@ -112,6 +129,7 @@ def main():
     locked=tomllib.loads((manifest.parent/'Cargo.lock').read_text())['package']
     compiled={x['package_id'] for x in artifacts}; problems=[]; files={'bin/gefi-zk-verifier':binary}; owners={'bin/gefi-zk-verifier':[]}; components=[]
     old=json.loads((upstream/'compliance/rust-dependencies.json').read_text())['dependencies']
+    evidence=[]; recovered_used=[]
 
     def add_component(identity,name,kind,version,license,origin,revision,digest,path,texts):
         component={'id':identity,'name':name,'kind':kind,'version':version,'scope':SCOPE,
@@ -120,15 +138,21 @@ def main():
           'softwareLicenseExpression':license,'requiredTexts':[], 'intendedUses':['execute','redistribute_code'],
           'rightsDecisionId':None,'datasetPolicyDigest':None,
           'limitations':['Declared software metadata and preserved texts are not a trusted redistribution decision.']}
-        owners['bin/gefi-zk-verifier'].append(identity)
-        for relative,data in texts:
+        owners['bin/gefi-zk-verifier'].append(identity); shipped=[]
+        for relative,data,origin in texts:
             name='notices/'+identity+'/'+relative
             if len(name)>100: name='notices/'+identity+'/'+sha(relative.encode())[:12]+'-'+Path(relative).name[-40:]
             if name in files and files[name]!=data:raise ValueError('notice_path_collision')
             files[name]=data; owners.setdefault(name,[]).append(identity)
             component['requiredTexts'].append({'path':name,'sha256':sha(data),'role':'license' if 'licen' in relative.lower() or 'copying' in relative.lower() else 'notice'})
-        if not license:problems.append({'component':identity,'reason':'software_license_metadata_unavailable'})
-        if not texts:problems.append({'component':identity,'reason':'required_notice_unavailable'})
+            shipped.append({**component['requiredTexts'][-1],'origin':origin})
+        unresolved=[]
+        if not license:unresolved.append('software_license_metadata_unavailable')
+        if not texts:unresolved.append('required_notice_unavailable')
+        problems.extend({'component':identity,'reason':r} for r in unresolved)
+        # Three separate records: what the package declares, what text actually ships, what remains open.
+        evidence.append({'componentId':identity,'name':name,'version':version,'declaredLicense':license,
+                         'shippedEvidence':shipped,'unresolvedInterpretation':unresolved})
         components.append(component)
 
     add_component('normal-service','GeFi verifier and resident worker','native_package','0.1.0',None,
@@ -149,15 +173,20 @@ def main():
             for notice in preserved['license_files']:
                 data=(upstream/notice['path']).read_bytes()
                 if sha(data)!=notice['sha256']:raise ValueError('upstream_notice_hash_mismatch')
-                texts.append((notice['path'],data))
+                texts.append((notice['path'],data,'pinned_upstream_notice_inventory'))
         else:
             for f in sorted(base.rglob('*')):
                 if f.is_file() and not f.is_symlink() and any(k in f.name.lower() for k in ['license','notice','copying','copyright']) and f.stat().st_size<=2**21:
-                    texts.append((str(f.relative_to(base)),f.read_bytes()))
-        if package['name']=='fzkml-core':texts=[('LICENSE',(upstream/'LICENSE').read_bytes()),('LICENSE-MAP.md',(upstream/'LICENSE-MAP.md').read_bytes())]
+                    texts.append((str(f.relative_to(base)),f.read_bytes(),'crate_source_archive'))
+        if package['name']=='fzkml-core':texts=[('LICENSE',(upstream/'LICENSE').read_bytes(),'pinned_fzkml_checkout'),('LICENSE-MAP.md',(upstream/'LICENSE-MAP.md').read_bytes(),'pinned_fzkml_checkout')]
         if package.get('license_file'):
             f=base/package['license_file']
-            if not any(data==f.read_bytes() for _,data in texts):texts.append((f.name,f.read_bytes()))
+            if not any(data==f.read_bytes() for _,data,_ in texts):texts.append((f.name,f.read_bytes(),'cargo_license_file'))
+        if not texts and checksum:
+            found=recovered_notice(package['name'],package['version'],checksum,base)
+            if found:
+                entry,data=found; recovered_used.append(f"{entry['crate']}@{entry['version']}")
+                texts.append((entry['upstreamPath'],data,'recovered_upstream_vcs:'+entry['repository']+'@'+entry['vcsCommit']))
         add_component(identity,package['name'],'code' if local else 'dependency',package['version'],package['license'],
           'https://github.com/GenerativeFinance/gefi' if local else 'https://github.com/FZKML/fzkml' if package['name']=='fzkml-core' else 'https://crates.io/crates/'+package['name'],
           source if local else UPSTREAM if package['name']=='fzkml-core' else None,checksum or source_hash,
@@ -165,10 +194,13 @@ def main():
         provenance.append({'componentId':identity,'cargoPackageId':package['id'],'sourceChecksum':checksum,'sourceTreeRustSha256':source_hash,
                            'observedCompilerArtifact':package['id'] in compiled,'coverage':'Conservative target-resolved locked closure; includes build/test candidates, not a claim all are linked or other targets are covered.'})
     sysroot=Path(command(['rustc','+'+args.toolchain,'--print','sysroot']))
-    docs=sysroot/'share/doc/rust'; texts=[(str(f.relative_to(docs)),f.read_bytes()) for f in sorted(docs.rglob('*')) if f.is_file() and ('licenses' in f.parts or 'COPYRIGHT' in f.name)]
+    docs=sysroot/'share/doc/rust'; texts=[(str(f.relative_to(docs)),f.read_bytes(),'rust_toolchain_sysroot') for f in sorted(docs.rglob('*')) if f.is_file() and ('licenses' in f.parts or 'COPYRIGHT' in f.name)]
     add_component('rust-toolchain-notices','Rust standard library/runtime notices','dependency',args.toolchain,'NOASSERTION',
-                  'https://github.com/rust-lang/rust',None,sha(encoded({n:sha(b) for n,b in texts})),'library',texts)
+                  'https://github.com/rust-lang/rust',None,sha(encoded({n:sha(b) for n,b,_ in texts})),'library',texts)
     problems.append({'component':'rust-toolchain-notices','reason':'exact_toolchain_notice_selection_requires_review'})
+    evidence[-1]['unresolvedInterpretation'].append('exact_toolchain_notice_selection_requires_review')
+    entries={f"{e['crate']}@{e['version']}" for e in json.loads(RECOVERED.read_text())['entries']}
+    if entries-set(recovered_used):raise ValueError('recovered_notice_entry_unused')
     archive=tar_bytes(files); scan=reader.scan_bytes(archive)
     inventory={'schemaVersion':'gefi.domain.v1','id':'normal-native-service','sourceRevision':source,
       'candidate':{'id':'normal-native-service-tar','sha256':scan['artifactDigest'],'bytes':scan['artifactBytes'],'mediaType':'application/x-tar'},
@@ -176,12 +208,13 @@ def main():
     expected={'sourceRevision':source,'normalBinarySha256':sha(binary),'components':components}
     verify(archive,inventory,expected,reader)
     (out/'inspection-only.tar').write_bytes(archive)
-    for name,value in [('inventory.json',inventory),('expected-build.json',expected),('scan.json',scan),('cargo-provenance.json',provenance)]:
+    for name,value in [('inventory.json',inventory),('expected-build.json',expected),('scan.json',scan),('cargo-provenance.json',provenance),('license-evidence.json',evidence)]:
         (out/name).write_text(json.dumps(value,indent=2)+'\n')
     report={'sourceRevision':source,'buildCommand':argv,'rustc':rustc,'target':host,
       'cargoLockSha256':sha((manifest.parent/'Cargo.lock').read_bytes()),'normalBinarySha256':sha(binary),'normalBinaryBytes':len(binary),
       'artifactSha256':sha(archive),'artifactBytes':len(archive),'componentCount':len(components),'packagedFiles':len(files),
-      'compilerArtifactPackageCount':len(compiled),'sharedScannerSource':CONTRACT_SOURCE,'upstreamSource':UPSTREAM,
+      'compilerArtifactPackageCount':len(compiled),'recoveredNotices':sorted(recovered_used),
+      'recoveredNoticeManifestSha256':sha(RECOVERED.read_bytes()),'sharedScannerSource':CONTRACT_SOURCE,'upstreamSource':UPSTREAM,
       'integrity':'passed','releaseEligibility':'blocked','blockingFindings':problems,
       'rights':'No exact-candidate trusted software rights decisions supplied. Dataset/model permissions are separate; none are packaged.',
       'roles':['root verifier','resident native worker dispatched by the SAME normal executable'],
