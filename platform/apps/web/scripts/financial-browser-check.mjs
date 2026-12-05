@@ -108,7 +108,7 @@ try {
       .getByRole("link", { name: "Review packet", exact: true })
       .click();
     await page
-      .getByRole("row", { name: /A-03 · Revenue growth/ })
+      .getByRole("row", { name: /A-03.*Revenue growth/ })
       .getByRole("cell", { name: "3% per month", exact: true })
       .waitFor();
     await page
@@ -215,16 +215,19 @@ try {
     });
     await page.reload();
     await page
-      .getByRole("heading", { name: "Run unavailable in this demo session" })
+      .getByRole("heading", { name: `Run ${runId} is not available in this session` })
       .waitFor();
-    await page.getByRole("link",{name:"Open baseline fixture explicitly"}).click();
+    await page.getByTestId("run-unavailable").getByRole("link",{name:/^Open RUN-2291 /}).click();
+    await page.waitForURL(/\/reports\?.*run=RUN-2291/);
+    await page.getByRole("navigation",{name:"Financial journey"}).getByRole("link",{name:"Assumptions & graph"}).click();
     await page.getByLabel(/Revenue growth · A-03/).fill("7");
     await page.getByRole("button",{name:"Calculate local snapshot"}).click();
     await page.waitForURL(/run=LOCAL-RUN-/);
     assert.notEqual(new URL(page.url()).searchParams.get("run"),runId);
     await page.goBack();
     await page.goBack();
-    await page.getByRole("heading",{name:"Run unavailable in this demo session"}).waitFor();
+    await page.goBack();
+    await page.getByRole("heading",{name:`Run ${runId} is not available in this session`}).waitFor();
     // A shortfall run: the exported sign and amount match the selected result.
     await page.goto(base + "/reports?run=RUN-2292");
     await page.getByRole("button", { name: "Preview JSON export" }).click();

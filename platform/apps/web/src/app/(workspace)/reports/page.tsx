@@ -15,7 +15,7 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
 <div className="acts"><Link className="btn p" href="/reports/cash-receipt">Inspect a local cash receipt</Link></div>
 </div>
 
-<FinancialJourney view="reports" runId={value("run")} modelId={value("model")} source={value("source")} />
+<FinancialJourney view="reports" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <div className="tw"><table className="tbl">
 <thead><tr><th>Report</th><th>Template</th><th>Sources · versions</th><th>Period</th><th>State</th><th>Visibility</th><th>Next action</th></tr></thead>

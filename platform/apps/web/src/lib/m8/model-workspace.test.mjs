@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import {
   baselineDraft,
   calculateSessionRun,
+  comparisonSummary,
+  journeyQuery,
+  signedUsd,
   formatAssumptionValue,
   parseInputs,
   parsePercent,
@@ -158,4 +161,24 @@ test("an unsubmitted review draft is exported only by explicit choice", async ()
   assert.equal(none.unsubmittedDecisionDraftInclusion, "none_in_session");
   assert.equal(on.runId, run.id);
   assert.equal(on.summary.closing, JSON.parse(off).summary.closing);
+});
+
+test("swapping base and comparison runs reverses the signed closing difference", () => {
+  const [baseline, downside] = initialRuns();
+  const forward = comparisonSummary(baseline, downside);
+  const swapped = comparisonSummary(downside, baseline);
+  assert.equal(forward.baseRunId, baseline.id);
+  assert.equal(forward.comparisonRunId, downside.id);
+  assert.equal(forward.closingDifference, summarizeRun(baseline).closing - summarizeRun(downside).closing);
+  assert.ok(forward.closingDifference > 0, "baseline ends with more cash than downside");
+  assert.equal(swapped.closingDifference, -forward.closingDifference);
+  assert.equal(signedUsd(forward.closingDifference).slice(1), signedUsd(swapped.closingDifference).slice(1));
+  assert.equal(signedUsd(forward.closingDifference)[0], "+");
+  assert.equal(signedUsd(swapped.closingDifference)[0], "-");
+  assert.equal(signedUsd(0.4), "0");
+  const bundle = reportBundle(downside, baseline);
+  assert.deepEqual(bundle.comparison, swapped);
+  assert.equal(reportBundle(downside).comparison, null);
+  assert.equal(journeyQuery("RUN-2292", "RUN-2291"), "model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291");
+  assert.equal(journeyQuery("RUN-2291"), "model=MDL-0007&source=demo&run=RUN-2291");
 });

@@ -2,7 +2,9 @@
 import { useId, useRef, useState } from "react";
 import { usd } from "@/lib/m8/fixtures";
 import {
+  comparisonSummary,
   reportExport,
+  signedUsd,
   summarizeRun,
   type DecisionDraft,
   type RunSnapshot,
@@ -10,9 +12,11 @@ import {
 
 export function ReportDownload({
   run,
+  compare,
   decision,
 }: {
   run: RunSnapshot;
+  compare?: RunSnapshot;
   decision?: DecisionDraft;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -28,7 +32,7 @@ export function ReportDownload({
   function download() {
     let url: string | undefined;
     try {
-      const report = reportExport(run, decision, includeDraft);
+      const report = reportExport(run, decision, includeDraft, compare);
       const blob = new Blob([JSON.stringify(report, null, 2)], {
         type: "application/json",
       });
@@ -89,6 +93,12 @@ export function ReportDownload({
           <dd>{run.periods.length} monthly periods · Jan 2027–Dec 2028 · USD</dd>
           <dt>Closing cash · Dec 2028</dt>
           <dd data-testid="export-closing">{usd(summary.closing)} USD</dd>
+          <dt>Comparison</dt>
+          <dd data-testid="export-comparison">
+            {compare
+              ? `${run.id} minus ${compare.id} closing cash = USD ${signedUsd(comparisonSummary(run, compare).closingDifference)}`
+              : "No comparison run is included."}
+          </dd>
           <dt>Runway</dt>
           <dd>{summary.runway} full non-negative months</dd>
           <dt>Review</dt>
