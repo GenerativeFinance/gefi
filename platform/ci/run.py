@@ -54,7 +54,8 @@ POSTGRES_WITH_RESTORE = {
     "postgres-cash",
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
-                           "experiment-coverage", "gfm-research-admission", "gfm-replay", "gfm-admission-bundle")
+                           "experiment-coverage", "gfm-research-admission", "gfm-research-study",
+                           "gfm-replay", "gfm-admission-bundle")
 FINANCIAL_LANGUAGES = ("typescript", "python")
 
 

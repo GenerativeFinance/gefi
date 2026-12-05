@@ -80,7 +80,7 @@ async function finish(handle:any,confirm=true){
   for(const observed of result.outcome.observations.filter((x:any)=>x.exit)){
     assert.equal(observed.exit.reaped,true);assert.equal(observed.exit.cleanupComplete,true);assert.equal(existsSync(`/proc/${observed.pid}`),false);
   }
-  const record={execution:result.execution,sourceRevision:source,nativeBinarySha256:handle.nativeBinarySha256,driverSha256:hash(readFileSync(driver)),confirmedReaped:true,outcome:result.outcome,events:handle.events,driverExitCode:code};executions.push(record);
+  const record={execution:result.execution,sourceRevision:source,nativeBinarySha256:handle.nativeBinarySha256,driverSha256:hash(readFileSync(driver)),confirmedReaped:true,earlierObservationSnapshots:[handle.prepared.observations],outcome:result.outcome,events:handle.events,driverExitCode:code};executions.push(record);
   if(confirm)stops.set(key(result.execution.job_id,result.execution.attempt_id,result.execution.worker_subject,result.execution.fence),record);
   return record;
 }

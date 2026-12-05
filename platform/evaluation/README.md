@@ -28,11 +28,12 @@ cost/return semantics and independent known-answer tests.
 - **Cost reconciliation:** the identity gross at signal − fees − spread/slippage − funding/borrow − latency = net is exact. When every component is non-negative it also reconciles through `harness.reconcile_costs`.
 - **`compare_forecasts`:** compares model and baseline losses on the same population.
   - Uncertainty: a Diebold–Mariano test with Newey–West variance and a seeded circular moving-block bootstrap.
-  - Breakdowns: by fold, regime and tail (worst cases, expected shortfall), plus interval coverage, pinball loss and failure cases.
-  - Status: missing forecasts make the result `incomplete`. An interval that straddles zero is `inconclusive`. A proof status never changes the outcome.
+  - Panels: when one entity is scored at several origins, give every row a `cluster` (for example the entity id). The interval then resamples whole clusters. A cluster-robust t statistic (G/(G−1) factor, Student t with G−1 degrees of freedom) replaces Diebold–Mariano. With fewer than 20 clusters the result is reported but always `inconclusive`. Without `cluster`, rows that share an instant add a limitation.
+    - Why: on a null panel (expected difference 0, 30 entities × 6 origins, 400 seeds), the moving-block interval is decisive in 48.75% of runs against a nominal 5%. The cluster interval is decisive in 6.75%.
+    - It remains somewhat liberal at the minimum: 8.75% with 15 or 20 clusters, 6.5% with 25. Unguarded, 2, 3 and 5 clusters gave 47.5%, 25.5% and 14.75%.
 - **`seed_dispersion`:** reports a metric's spread across at least two distinct seeds.
 
-Tests: `evaluation/tests/test_backtest.py` (14 known-answer fixtures). They are synthetic and do not advance any GF model experiment. Durable protocol storage is not included, and real universes or market data are not claimed.
+Tests: `evaluation/tests/test_backtest.py` (20 known-answer and null-rate fixtures). They are synthetic and do not advance any GF model experiment. Durable protocol storage is not included, and real universes or market data are not claimed.
 
 ## Conditional cash-flow generator experiment (ENG-28, #87, Session 03)
 
@@ -47,3 +48,13 @@ against a seasonal-naive bootstrap baseline. It builds on `rolling_origin`, `com
 
 Every attempt is retained under `results/eng28/`. Results, limitations and commands are in
 `ENG-28-CASHFLOW-GENERATOR.md`. The bounded tests are `tests/test_cashflow_generator_experiment.py`.
+
+Follow-ups built only from the retained attempts (no generator run, no re-scoring, no registered criterion changed):
+- `eng28_posthoc.py` writes post-hoc analysis `eng28-posthoc-1`. It reproduces the stored secondary comparison exactly, then repeats it with `cluster = entity` (#86 cluster resampling). The output is `results/eng28/posthoc/eng28-posthoc-1-clustered-secondary.json`.
+- `eng28_failure_report.py` writes descriptive report `eng28-failure-report-1`. It covers where the generator lost to the baseline, where its intervals were too narrow, and the evidence on zero-cash outcomes, with entity-cluster intervals. The outputs are `results/eng28/posthoc/eng28-failure-report-1.json` and `ENG-28-FAILURE-CASES.md`.
+- `eng28_handoff.py` writes the Session 02 handoff `eng28-snapshot-1.0.0` under `results/eng28/handoff/`. It contains:
+  - snapshot records with stable ids, `eventTime`, `availableAt` and `vintageId`;
+  - the research split with train / validation / test / context / excluded parts;
+  - per-unit conditioning history at each origin, plus every excluded unit with its registered reason;
+  - a manifest of 14 checks, including that every history record was available by its unit's origin.
+- Tests for all three: `tests/test_eng28_handoff.py`.
