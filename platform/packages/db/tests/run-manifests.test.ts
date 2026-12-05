@@ -11,6 +11,7 @@ import { digest } from "../../schemas/src/domain/common.js";
 import { CONTRACT_VERSION } from "../../schemas/src/service-contracts.js";
 import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
+import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
 import { createApp } from "../../../apps/api/src/index.js";
 import { registerJobWorkerRoutes } from "../../../apps/api/src/job-worker-routes.js";
 import { createDurableJobs, type JobServices } from "../../../apps/api/src/durable-jobs.js";
@@ -98,6 +99,30 @@ const mainJob = {
   ceilings: baseBody.ceilings, inputBytes: 2, maxInputBytes: 16, cpuSlots: 1, maxAttempts: 2, leaseSeconds: 0.5,
 };
 const recordedExposureId = "66666666-6666-4666-8666-666666666666";
+const parityProject = "tenant-parity";
+const parityTenants = [
+  { organizationId: org, subject, amount: 123 },
+  { organizationId: foreign, subject: "github|2072", amount: 456 },
+] as const;
+
+function parityRepositories(repository: ReturnType<typeof postgresRepository>, tenant: typeof parityTenants[number]) {
+  const scope = { tenantId: tenant.organizationId, projectId: parityProject };
+  const bytes = Buffer.from(JSON.stringify({ amount: tenant.amount }));
+  const artifact = { id: "same-artifact", mediaType: "application/json", bytes: bytes.length,
+    sha256: createHash("sha256").update(bytes).digest("hex") };
+  const fetch = vi.fn<RunManifestServices["readPermittedArtifact"]>(async (boundScope, identity, limit) => {
+    expect(boundScope).toEqual(scope);
+    expect(identity).toEqual(artifact);
+    expect(limit).toBe(bytes.length);
+    return Uint8Array.from(bytes);
+  });
+  const services = { resolveGrants: resolveProjectGrants, checkBindings: () => true, readPermittedArtifact: fetch };
+  return { scope, bytes, artifact, fetch,
+    runs: createRunManifestRepository(repository, tenant, services),
+    evidence: createExperimentEvidenceRepository(repository, tenant, services),
+    jobs: createDurableJobs(repository, tenant, { ...jobServices(() => Date.parse(at), () => false), resolveGrants: resolveProjectGrants }),
+  };
+}
 
 // Session 04's normalized supervisor records, re-addressed to one attempt of a stored job.
 const golden: JobObservation[] = JSON.parse(readFileSync(fileURLToPath(new URL("../../../apps/api/src/fixtures/native-observations.golden.json", import.meta.url)), "utf8"));
@@ -586,6 +611,73 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
       throw new Error("rollback_control");
     })).rejects.toThrow("rollback_control");
   }, 20000);
+
+  it.runIf(!restoreUrl)("admits identical tenant-local run, evidence, receipt and job IDs concurrently with independent grants", async () => {
+    const readOnlyProject = "tenant-parity-reader";
+    await admin`insert into domain_projects (organization_id,id)
+      values (${org},${parityProject}), (${foreign},${parityProject}), (${org},${readOnlyProject}), (${foreign},${readOnlyProject})`;
+    await admin`insert into domain_project_grants (organization_id,project_id,user_id,permissions)
+      select organization_id, ${parityProject}, user_id,
+        ARRAY['runs:read', 'runs:write', 'evidence:read', 'evidence:write', 'jobs:write']
+      from memberships where user_id in (${user}, ${foreignUser})
+      union all
+      select organization_id, ${readOnlyProject}, user_id, ARRAY['runs:read']
+      from memberships where user_id in (${user}, ${foreignUser})`;
+    const observed = await Promise.all(parityTenants.map(async tenant => {
+      const context = parityRepositories(primary, tenant);
+      const { scope, artifact, runs, evidence, jobs } = context;
+      const admitted = await runs.admit(await buildManifest({ ...baseBody, scope }));
+      const attempt = await runs.attempt({ ...first, id: "same-attempt", runId: "same-run", manifestId: admitted.manifestId });
+      const stored = await runs.recordOutput({ ...output, id: "same-receipt", scope, manifestId: admitted.manifestId,
+        runId: attempt.runId, attemptId: attempt.id, artifact });
+      const plan = { schemaVersion: "gefi.domain.v1", id: "same-plan", version: "v1", scope, manifestId: admitted.manifestId,
+        requiredArtifactRoles: ["metrics"], requiredSuite: true,
+        criteria: [{ id: "amount", metricId: "amount", unit: "USD", operator: "gte", threshold: 1, description: "Fixture threshold" }] };
+      const criteriaDigest = await evidence.registerPlan(plan);
+      await evidence.ingest({ schemaVersion: "gefi.domain.v1", id: "same-result", experimentId: plan.id, experimentVersion: plan.version,
+        scope, wire: { schemaVersion: CONTRACT_VERSION, runId: attempt.runId, status: "passed", sourceRevision: baseBody.sourceRevision },
+        attemptId: attempt.id, parentAttemptId: null, manifestId: admitted.manifestId, environmentDigest: baseBody.environmentDigest,
+        dataVersions: [], criteriaDigest, configurationDigest: await digest("configuration", baseBody.parameters),
+        metrics: [{ id: "amount", value: tenant.amount, unit: "USD", denominator: null, interval: null }],
+        artifacts: [{ role: "metrics", receiptId: stored.id }], suite: { collected: 1, passed: 1, failed: 0, skipped: 0 },
+        processExitCode: 0, startedAt: at, completedAt: at,
+        states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" }, limitations: ["Synthetic fixture."] });
+      const job = { ...mainJob, scope, id: "same-job", idempotencyKey: "same-key", runId: attempt.runId, manifestId: admitted.manifestId };
+      const peer = parityRepositories(otherInstance, tenant);
+      const [left, right] = await Promise.all([jobs.admit(job), peer.jobs.admit(job)]);
+      expect(left).toEqual(right);
+      expect(await peer.evidence.retrieveArtifact(scope, "same-result", "metrics")).toEqual({ receipt: stored, bytes: Uint8Array.from(context.bytes) });
+      return { ...context, admitted, attempt, stored, job };
+    }));
+    const [left, right] = observed;
+    expect(left.admitted.manifestId).not.toBe(right.admitted.manifestId);
+    expect(left.stored.artifact.sha256).not.toBe(right.stored.artifact.sha256);
+    await expect(left.runs.get(right.admitted.manifestId)).rejects.toThrow("not_found");
+    await admin`update domain_project_grants set revoked_at=now() where organization_id=${org} and project_id=${parityProject}`;
+    left.fetch.mockClear();
+    await expect(left.evidence.retrieveArtifact(left.scope, "same-result", "metrics")).rejects.toThrow("not_found");
+    await expect(left.runs.attempt({ ...left.attempt, id: "denied-retry", parentAttemptId: left.attempt.id })).rejects.toThrow("not_found");
+    await expect(left.runs.recordOutput({ ...left.stored, id: "denied-receipt" })).rejects.toThrow("not_found");
+    await expect(left.jobs.admit({ ...left.job, id: "denied-job", idempotencyKey: "denied-key" })).rejects.toThrow("not_found");
+    expect(left.fetch).not.toHaveBeenCalled();
+    expect(await right.evidence.retrieveArtifact(right.scope, "same-result", "metrics")).toEqual({ receipt: right.stored, bytes: Uint8Array.from(right.bytes) });
+    expect(await right.jobs.get(right.scope, right.job.id)).toMatchObject({ stage: "queued" });
+    expect(await admin`select count(*)::int as total from domain_run_attempts where project_id=${parityProject}`).toEqual([{ total: 2 }]);
+    expect(await admin`select count(*)::int as total from domain_run_outputs where project_id=${parityProject}`).toEqual([{ total: 2 }]);
+    expect(await admin`select count(*)::int as total from domain_jobs where project_id=${parityProject}`).toEqual([{ total: 2 }]);
+  }, 20000);
+
+  it.runIf(Boolean(restoreUrl))("restores tenant-local results and bytes without clearing the recorded tenant revocation", async () => {
+    const [left, right] = parityTenants.map(tenant => parityRepositories(otherInstance, tenant));
+    await expect(left.runs.retrieve(left.scope, "same-receipt")).rejects.toThrow("not_found");
+    expect(left.fetch).not.toHaveBeenCalled();
+    expect(await right.runs.retrieve(right.scope, "same-receipt")).toMatchObject({ bytes: Uint8Array.from(right.bytes) });
+    await admin`update domain_project_grants set revoked_at=null where organization_id=${org} and project_id=${parityProject}`;
+    expect(await left.evidence.get(left.scope, "same-result")).toMatchObject({ metrics: [{ value: 123 }] });
+    expect(await right.evidence.get(right.scope, "same-result")).toMatchObject({ metrics: [{ value: 456 }] });
+    expect(await left.runs.retrieve(left.scope, "same-receipt")).toMatchObject({ bytes: Uint8Array.from(left.bytes) });
+    expect(await left.jobs.get(left.scope, "same-job")).toMatchObject({ stage: "queued" });
+  });
 
   it.runIf(Boolean(restoreUrl))("reopens the restored manifest, full lineage and exact output through a fresh adapter", async () => {
     await expect(run.get(manifest.manifestId)).resolves.toEqual(manifest);

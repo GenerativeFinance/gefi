@@ -108,4 +108,21 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
       });
     }
   });
+
+  it("keeps identical dataset, policy and snapshot IDs usable in the other organization after revocation", async () => {
+    const foreignScope = { ...scope, tenantId: tenantB };
+    const foreign = createProvisionedDatasetRepository(other, { ...principal, organizationId: tenantB }, () => now);
+    await sql`insert into domain_dataset_provider_grants (organization_id,project_id,user_id,provider_id)
+      values (${tenantB},${foreignScope.projectId},${userId},${dataset.providerId})`;
+    await foreign.register({ ...dataset, scope: foreignScope });
+    const foreignPolicy = { ...policy, scope: foreignScope };
+    await foreign.policy(foreignPolicy);
+    const snapshot = await foreign.snapshot({ ...first, scope: foreignScope, schemaDigest: await schemaDigest,
+      policyDigest: await digest("data-policy", foreignPolicy), contentDigest: "e".repeat(64) });
+    expect((await foreign.resolve(foreignScope, first.id)).snapshotDigest).toBe(snapshot.snapshotDigest);
+    expect((await left.resolve(scope, first.id)).snapshotDigest).not.toBe(snapshot.snapshotDigest);
+    await expect(left.resolvePolicy(scope, await digest("data-policy", foreignPolicy))).rejects.toThrow("not_found");
+    await expect(left.admitUse(scope, first.id, "evaluation", "aggregate_metrics")).resolves.toMatchObject({ status: "blocked" });
+    await expect(foreign.admitUse(foreignScope, first.id, "evaluation", "aggregate_metrics")).resolves.toMatchObject({ status: "permitted" });
+  });
 });

@@ -828,6 +828,16 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       expect((await another.request(savedUrl, { headers })).status).toBe(403);
       const [blocked] = await sql`select result,output_receipt_id from domain_cash_replays where idempotency_key='policy-lost'`;
       expect(blocked).toMatchObject({ result: { status: "blocked", reason: "rerun_policy_denied" }, output_receipt_id: null });
+      const counts = () => sql`select (select count(*) from domain_cash_replays) as replays,
+        (select count(*) from domain_run_attempts) as attempts, (select count(*) from domain_run_outputs) as receipts`;
+      const beforeDenial = await counts();
+      const produce = vi.fn(producer.produce);
+      const guarded = open(first, { ...options, producer: { ...producer, produce } });
+      expect((await guarded.request(`${base}/${source.id}/historical`, { headers })).status).toBe(403);
+      expect((await rerun("already-revoked", "exact_replay", guarded)).status).toBe(403);
+      expect((await rerun("already-revoked-approximate", "approximate_rerun", guarded)).status).toBe(403);
+      expect(produce).not.toHaveBeenCalled();
+      expect(await counts()).toEqual(beforeDenial);
     } finally {
       await sql`update domain_cash_policies set revoked_at=null where id=${originalPolicy.id}`;
     }
