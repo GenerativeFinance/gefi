@@ -841,7 +841,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(recalculated).toMatchObject({ wire: { status: "passed" }, revision: { status: "current", used: { modelVersion: 2,
       snapshotDigest: current.content_hash } } });
     // The persisted manifest records which assumption fixed each bound input field, at which value and from which source.
-    const boundPayment = (record: { manifest: { body: { parameters: { assumptionInputs: { status: string; bound: { key: string }[] } } } } }) =>
+    const boundPayment = (record: { manifest: { body: { parameters: { assumptionInputs: { status: string; bound: { key: string; value: string }[] } } } } }) =>
       record.manifest.body.parameters.assumptionInputs.bound.find(row => row.key === journey.edit.key);
     expect(recalculated.manifest.body.parameters.assumptionInputs.status).toBe("bound");
     expect(boundPayment(recalculated)).toEqual({ key: journey.edit.key, field: "monthlyPaymentsMinor", value: String(journey.edit.after),
