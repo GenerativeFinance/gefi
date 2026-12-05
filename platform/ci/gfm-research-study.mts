@@ -200,7 +200,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     const admitted = await admitResearchStudy(RESEARCH_CONTEXT, study);
     console.log(JSON.stringify({ admitted: true, experimentId: study.experimentId, experimentVersion: study.experimentVersion,
       status: admitted.result.wire.status, resultId: admitted.result.id, manifestId: admitted.manifest.manifestId,
-      modelVersionId: admitted.manifest.body.modelVersionId, snapshot: { id: admitted.snapshot.body.id, digest: admitted.snapshot.snapshotDigest,
+      modelVersionId: admitted.manifest.body.modelVersionId, source: study.source, environmentDigest: study.environmentDigest,
+      population: { datasetId: study.dataset.id, name: study.dataset.name, providerId: study.dataset.providerId,
+        rights: { policyId: study.rights.id, version: study.rights.version, permittedUses: study.rights.permittedUses,
+          permittedOutputs: study.rights.permittedOutputs, expiresAt: study.rights.expiresAt } },
+      snapshot: { id: admitted.snapshot.body.id, digest: admitted.snapshot.snapshotDigest,
         rowsSha256: admitted.snapshot.body.contentDigest, records: admitted.snapshot.body.records.length },
       split: admitted.split, criteriaDigest: admitted.criteriaDigest, retainedAttempts: admitted.retained,
       baseline: study.baseline, criteria: admitted.plan.criteria, metrics: admitted.result.metrics,

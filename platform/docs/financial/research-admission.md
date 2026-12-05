@@ -89,13 +89,17 @@ pnpm --filter @gefi/api exec tsx ../../ci/gfm-research-study.mts ../../ci/fixtur
 The output contains:
 
 - the status, result id and manifest id;
-- the registry `modelVersionId`;
+- the registry `modelVersionId`, source revision and digest, and environment digest;
+- the population: dataset, provider and rights;
 - the snapshot (id, digest, rows sha256 and record count);
 - split counts (including origins), split, test-set and origins digests;
 - the criteria digest;
 - retained attempts with their report digests;
 - the baseline, criteria and metrics with intervals;
 - `unavailableMetrics` and limitations.
+
+`research-admission.example.json` is this command's actual output for the example study
+at the revision it names.
 
 A refusal prints `{"admitted": false, "reason": ...}` and exits with status 1.
 
