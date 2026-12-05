@@ -237,7 +237,7 @@ describe.skipIf(!url||!python||!topologyPath)('actual mTLS coordinator and recip
    if(maxAttempts===2)expect(afterLease).toMatchObject({receipt:'bytes_received',response:{dispatchAttempt:{attemptNumber:2}}});
    else expect(afterLease.response).toMatchObject({status:'failed',dispatchError:'grant_attempts_exhausted'});
    const state=await ledgerState(scope,release.id,[grant.grantId]);
-   expect(state.attempts).toEqual([[1,'lease_expired_unknown',null,'system:lease_expiry'],...(maxAttempts===2?[[2,'handed_off','sendall_returned','github|502']]:[])]);
+   expect(state.attempts).toEqual([[1,'lease_expired_unknown','lease_expired_without_outcome','system:lease_expiry'],...(maxAttempts===2?[[2,'handed_off','sendall_returned','github|502']]:[])]);
    // Duplicate delivery: after-send with a retrying grant puts the same bytes at the recipient twice, by attempt.
    expect(report.physicalDeliveries.map(d=>d.dispatchAttempt!.attemptNumber)).toEqual([...(stage==='after-send'?[1]:[]),...(maxAttempts===2?[2]:[])]);
    expect(state).toMatchObject({exposures:[release.id],reservations:0,releaseState:'possible'});
