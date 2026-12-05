@@ -68,6 +68,9 @@ jobs:
       - name: Authentication runtime tests (workerd + D1 + R2)
         run: pnpm test:auth-runtime
 
+      - name: Artifact integrity and capability runtime tests (workerd + D1 + R2)
+        run: pnpm test:artifact-runtime
+
       - name: UI and dashboard tests
         run: pnpm --filter @gefi/ui --filter @gefi/dashboard test
 
