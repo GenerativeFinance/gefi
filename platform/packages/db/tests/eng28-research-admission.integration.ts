@@ -59,7 +59,7 @@ describe.runIf(url && root && out)("ENG-28 research admission against the durabl
   let admission: Awaited<ReturnType<typeof admitGeneratedSnapshot>>;
 
   /** The study, bound to the durable snapshot; `change` alters it as a refusal case needs. */
-  const admit = async (change: (study: Study) => void = () => {}) => {
+  const admit = async (change: (study: Study) => void = () => {}, handoff: unknown = manifest) => {
     const study = await studyFromHandoff(root!, { now: NOW }) as Study;
     study.split.snapshotDigest = admission.snapshot.snapshotDigest;
     change(study);
@@ -67,8 +67,7 @@ describe.runIf(url && root && out)("ENG-28 research admission against the durabl
     const runs = new ManifestRepository();
     return { study, admitted: await admitResearchStudy(context, study, { runs, evidence: new EvidenceRepository(runs),
       datasets: await postgresResearchDatasets(datasets, scope, [study.snapshot.id]),
-      admitted: { snapshot, policyDigest: admission.policyDigest, rowsSha256: admission.handoff.recordsSha256,
-        records: snapshot.body.records } }) };
+      generated: { snapshot, manifest: handoff } }) };
   };
   /** A refusal, with what was changed and the identities it was checked against, so a reviewer can reproduce it. */
   const refuses = async (name: string, change: string, run: () => Promise<unknown>, reason: RegExp) => {
@@ -135,6 +134,12 @@ describe.runIf(url && root && out)("ENG-28 research admission against the durabl
     expect(admitted.retained.map(a => [a.id, a.registeredStatus])).toEqual([["development-attempt-1", "incomplete"],
       ["development-attempt-2", "failed"], ["development-attempt-3", "failed"], ["development-attempt-4", "passed"], ["final-attempt-1", "passed"]]);
     expect(admitted.manifest.body.modelVersionId).toBe("cashflow-generator-1_3_0");
+    // The handoff and the durable snapshot are bound (generatedSnapshotBinding, #433), and the manifest names the pair.
+    const bound = (admitted.manifest.body.parameters as { bindings: { generatedSnapshot: Record<string, any> } }).bindings.generatedSnapshot;
+    expect(bound.handoff).toMatchObject({ recordsSha256: PINNED["snapshot-records.jsonl"], contentDigest: manifest.snapshot.contentDigest,
+      snapshotDigest: manifest.snapshot.snapshotDigest });
+    expect(bound.platform).toMatchObject({ scope, snapshotDigest: admission.snapshot.snapshotDigest, policyDigest: admission.policyDigest });
+    write("generated-snapshot-binding.json", bound);
   });
 
   it("refuses a report received after its origin, a held-out company in selection, and a changed snapshot", async () => {
@@ -150,7 +155,10 @@ describe.runIf(url && root && out)("ENG-28 research admission against the durabl
       () => admit(s => {
         s.snapshot.rows = Buffer.from(s.snapshot.rows.toString("utf8").replace(/"availableAt":"[^"]+"/, '"availableAt":"2019-01-01T00:00:00Z"'));
         s.snapshot.declaredRowsSha256 = sha256(s.snapshot.rows);
-      }), /^research_snapshot_unbound:ENG-28:admitted/);
+      }), /^research_snapshot_unbound:ENG-28:generated_rows/);
+    await refuses("handoff-differs-from-durable-snapshot", "The handoff manifest declares another content digest than the stored body's.",
+      () => admit(() => {}, { ...manifest, snapshot: { ...manifest.snapshot, contentDigest: "0".repeat(64) } }),
+      /^research_snapshot_unbound:ENG-28:generated_binding_content_digest/);
     await refuses("split-bound-to-another-snapshot-digest", "The split declares the handoff's own snapshot digest, not the durable one.",
       () => admit(s => { s.split.snapshotDigest = manifest.snapshot.snapshotDigest; }), /^research_snapshot_unbound:ENG-28/);
   });

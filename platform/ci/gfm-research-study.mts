@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { DOMAIN_VERSION, bytesDigest, canonical, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
-import { DatasetRepository, type DataPolicy, type Dataset } from "../packages/schemas/src/domain/datasets.ts";
+import { DatasetRepository, type DataPolicy, type Dataset, type Snapshot } from "../packages/schemas/src/domain/datasets.ts";
+import { generatedSnapshotBinding } from "../packages/schemas/src/domain/generated-snapshots.ts";
 import { EvidenceRepository, evaluate, type ExperimentPlan, type ExperimentResult } from "../packages/schemas/src/domain/evidence.ts";
 import { ManifestRepository, buildManifest } from "../packages/schemas/src/domain/manifests.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
@@ -71,29 +72,35 @@ export async function registerStudySnapshot(context: Admission, study: ResearchS
   return { snapshot, policyDigest, rowsSha256, records };
 }
 
-export type AdmittedStudySnapshot = Awaited<ReturnType<typeof registerStudySnapshot>>;
-
 /**
- * A snapshot another repository already admitted (for example the durable one, through `admitGeneratedSnapshot`) is
- * used only if it holds exactly the study's rows: their digest is the declared one, and its records are the rows' ids
- * and times in order.
+ * A generated snapshot already admitted in a durable, project-scoped repository (`admitGeneratedSnapshot`, #433),
+ * with the producer's handoff manifest. Admission recomputes their relationship (`generatedSnapshotBinding`): the
+ * platform digest is the stored body's, and the body holds the handoff's records, content digest and provenance.
+ * It then requires the study's rows to be the handoff's records file and the same records, in order.
  */
-async function matchAdmittedSnapshot(study: ResearchStudy, admitted: AdmittedStudySnapshot): Promise<AdmittedStudySnapshot> {
+export type GeneratedStudySnapshot = { snapshot: Snapshot; manifest: unknown };
+
+async function bindGeneratedSnapshot(study: ResearchStudy, generated: GeneratedStudySnapshot) {
   const fail = (code: string, detail?: string) => new Error(`${code}:${study.experimentId}${detail ? `:${detail}` : ""}`);
+  let binding: Awaited<ReturnType<typeof generatedSnapshotBinding>>;
+  try { binding = await generatedSnapshotBinding(generated.snapshot, generated.manifest); }
+  catch (error) { throw fail("research_snapshot_unbound", error instanceof Error ? error.message : String(error)); }
   const rowsSha256 = await bytesDigest(study.snapshot.rows);
   if (rowsSha256 !== study.snapshot.declaredRowsSha256) throw fail("research_dataset_digest_mismatch", rowsSha256);
   const records = study.snapshot.rows.toString("utf8").split("\n").filter(Boolean).map(line => JSON.parse(line) as Record<string, unknown>)
     .map(({ id, eventTime, availableAt, vintageId }) => ({ id, eventTime, availableAt, vintageId }));
-  if (admitted.rowsSha256 !== rowsSha256 || admitted.snapshot.body.id !== study.snapshot.id
-      || canonical(admitted.snapshot.body.records) !== canonical(records)) throw fail("research_snapshot_unbound", "admitted");
-  return admitted;
+  if (rowsSha256 !== binding.handoff.recordsSha256 || binding.platform.snapshotId !== study.snapshot.id
+      || canonical(generated.snapshot.body.records) !== canonical(records)) throw fail("research_snapshot_unbound", "generated_rows");
+  return { snapshot: generated.snapshot, policyDigest: binding.platform.policyDigest, rowsSha256, records,
+    generated: { view: binding.view, bindingDigest: binding.bindingDigest, handoff: binding.handoff, platform: binding.platform } };
 }
 
 /**
- * Repositories to admit into. Without `admitted`, the study's snapshot is registered in `datasets`, which must then be
- * a `DatasetRepository`; with it, `datasets` only resolves the admitted snapshot and decides uses.
+ * Repositories to admit into. Without `generated`, the study's snapshot is registered in `datasets`, which must then
+ * be a `DatasetRepository`; with it, `datasets` only resolves that snapshot and decides uses
+ * (`postgresResearchDatasets` for the durable repository).
  */
-type Repositories = { runs: ManifestRepository; evidence: EvidenceRepository; datasets: ResearchDatasets; admitted?: AdmittedStudySnapshot };
+type Repositories = { runs: ManifestRepository; evidence: EvidenceRepository; datasets: ResearchDatasets; generated?: GeneratedStudySnapshot };
 
 export async function admitResearchStudy(context: Admission, study: ResearchStudy, repositories?: Repositories) {
   const { runs, evidence, datasets } = repositories ?? (() => {
@@ -103,10 +110,10 @@ export async function admitResearchStudy(context: Admission, study: ResearchStud
   const fail = (code: string, detail?: string) => new Error(`${code}:${study.experimentId}${detail ? `:${detail}` : ""}`);
   const scope = { tenantId: context.tenantId, projectId: context.projectIds[0] };
 
-  const admitted = repositories?.admitted;
-  if (!admitted && !(datasets instanceof DatasetRepository)) throw fail("research_snapshot_unbound", "admitted");
-  const { snapshot, policyDigest, rowsSha256, records } = admitted ? await matchAdmittedSnapshot(study, admitted)
-    : await registerStudySnapshot(context, study, datasets as DatasetRepository);
+  const generatedInput = repositories?.generated;
+  if (!generatedInput && !(datasets instanceof DatasetRepository)) throw fail("research_snapshot_unbound", "generated");
+  const { snapshot, policyDigest, rowsSha256, records, generated } = generatedInput ? await bindGeneratedSnapshot(study, generatedInput)
+    : { ...await registerStudySnapshot(context, study, datasets as DatasetRepository), generated: undefined };
   const dataset = { id: study.dataset.id };
 
   // Every retained attempt is bound, and exactly one of them is the final attempt being admitted.
@@ -128,7 +135,8 @@ export async function admitResearchStudy(context: Admission, study: ResearchStud
     protocolSha256: study.protocolSha256, registeredAt: study.registeredAt, baseline: study.baseline,
     splitDigest: await digest("gfm-research-split", split), exclusions,
     model: { module: study.model.module, version: study.model.version, entry: study.model.entry }, retainedAttempts: retained,
-    dataset: { snapshotId: snapshot.body.id, rowsSha256, records: records.length }, ...(study.bindings ? { bindings: study.bindings } : {}) };
+    dataset: { snapshotId: snapshot.body.id, rowsSha256, records: records.length },
+    ...(study.bindings || generated ? { bindings: { ...study.bindings, ...(generated ? { generatedSnapshot: generated } : {}) } } : {}) };
   const manifest = await runs.admit(context, await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
     modelDefinitionId: study.model.definitionId, modelVersionId: producerVersionId(study.model.version),
     numericalSemanticsId: study.experimentId, sourceRevision: study.source.revision, sourceDigest: study.source.digest,
@@ -176,7 +184,7 @@ export async function admitResearchStudy(context: Admission, study: ResearchStud
     artifacts, states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
     limitations: [...study.final.limitations, ...admittedSplit.limitations,
       `Retained attempts bound with this result: ${retained.map(a => `${a.id} (${a.registeredStatus})`).join(", ")}.`] });
-  return { manifest, plan, criteriaDigest, result, snapshot, rowsSha256, split: admittedSplit, retained };
+  return { manifest, plan, criteriaDigest, result, snapshot, rowsSha256, generated, split: admittedSplit, retained };
 }
 
 /**

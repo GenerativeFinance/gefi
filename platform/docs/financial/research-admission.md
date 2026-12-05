@@ -180,9 +180,16 @@ It needs Python 3, the installed pnpm workspace, and either Docker or
    has enrolled the generator as a provider can admit it.
 4. It admits the study against that snapshot. `ci/gfm-research-postgres.mts`
    reads the snapshot from the durable repository and asks that repository to
-   decide each use. `admitResearchStudy` accepts the durable snapshot only if it
-   holds exactly the study's rows. The split must declare the platform snapshot
-   digest, which is project-scoped, not the handoff's own digest.
+   decide each use.
+5. It binds the snapshot to the handoff. `admitResearchStudy` recomputes the
+   binding with `generatedSnapshotBinding` (#433) from the stored snapshot and
+   the handoff manifest. It then requires the study's rows to be the handoff's
+   records file, holding the same records. The split must declare the platform
+   snapshot digest, which is bound to the project and the policy, not the
+   handoff's own digest.
+6. It records the binding (`bindingDigest`, both identities) in the manifest's
+   `bindings.generatedSnapshot` and writes it to
+   `generated-snapshot-binding.json`.
 
 The suite is `packages/db/tests/eng28-research-admission.integration.ts` (5 tests; not collected by the default vitest run).
 It checks:
@@ -202,7 +209,8 @@ the snapshot and policy digests, and the clock:
 | a final origin one day before its latest report was received | `research_history_unavailable` |
 | a held-out company's record moved into selection | `research_entity_leak` |
 | records changed before storage | `generated_snapshot_rejected:records_digest` |
-| study rows that differ from the durable snapshot | `research_snapshot_unbound:…:admitted` |
+| study rows that differ from the durable snapshot | `research_snapshot_unbound:…:generated_rows` |
+| a handoff manifest that does not describe the stored snapshot | `research_snapshot_unbound:…:generated_binding_content_digest` |
 | split bound to the handoff digest instead of the platform one | `research_snapshot_unbound` |
 | generator not enrolled in the project | `dataset_provider_permission_required` |
 | policy version 2 revokes the rights | `research_rights_blocked:…:training:rights_expired_revoked_or_incompatible` |

@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { DatasetRepository } from "../../packages/schemas/src/domain/datasets.ts";
+import { DOMAIN_VERSION, canonical, digest } from "../../packages/schemas/src/domain/common.ts";
 import { EvidenceRepository } from "../../packages/schemas/src/domain/evidence.ts";
+import { generatedSnapshotBinding, generationProvenance, generatorProviderId, handoffSnapshotDigest } from "../../packages/schemas/src/domain/generated-snapshots.ts";
 import { ManifestRepository } from "../../packages/schemas/src/domain/manifests.ts";
 import { postgresResearchDatasets } from "../gfm-research-postgres.mts";
 import { RESEARCH_CONTEXT, admitResearchStudy, loadStudy, registerStudySnapshot, retainedRole, type ResearchStudy } from "../gfm-research-study.mts";
@@ -141,13 +143,39 @@ test("the admission command's example study loads from files and admits; a chang
   await assert.rejects(loadStudy(join(copy, "study.json")), /^Error: research_protocol_digest_mismatch/);
 });
 
-test("a snapshot admitted by the durable repository is used only for the study's own rows, with that repository's rights", async () => {
-  // A stand-in for the durable repository (`createDatasetRepository`): project-scoped, asynchronous, deciding on its own clock.
+/**
+ * The study's population as a generated snapshot admitted by another repository (as `admitGeneratedSnapshot`, #433,
+ * stores it): the generator is the provider, the content digest excludes timing fields, and the body carries the
+ * provenance entry the handoff manifest implies.
+ */
+async function generatedFixture(s: ResearchStudy & { split: Record<string, any> }) {
   const memory = new DatasetRepository();
-  const s = await study();
-  const registered = await registerStudySnapshot(RESEARCH_CONTEXT, s, memory);
-  s.split.snapshotDigest = registered.snapshot.snapshotDigest;
   const scope = { tenantId: RESEARCH_CONTEXT.tenantId, projectId: RESEARCH_CONTEXT.projectIds[0] };
+  const lines = s.snapshot.rows.toString("utf8").split("\n").filter(Boolean).map(line => JSON.parse(line) as Record<string, unknown>);
+  const records = lines.map(({ id, eventTime, availableAt, vintageId }) => ({ id, eventTime, availableAt, vintageId })) as any;
+  const contentDigest = sha(Buffer.from(canonical(lines.map(({ eventTime: _e, availableAt: _a, vintageId: _v, ...content }) => content))));
+  const ids = { datasetId: s.split.datasetId, snapshotId: s.snapshot.id, version: "fixture-snapshot-1.0.0" };
+  const manifest = { ...ids, experimentId: s.experimentId, dgp: { version: "fixture-dgp-1.0.0", seed: 7, digest: "3".repeat(64) },
+    protocol: { path: "protocols/fixture.json", sha256: "5".repeat(64) }, files: { "snapshot-records.jsonl": sha(s.snapshot.rows) },
+    checks: [{ checkId: "snapshot-boundaries", status: "passed", count: lines.length }],
+    snapshot: { asOf: s.snapshot.asOf, interval: s.snapshot.interval, contentDigest, records: lines.length, quality: s.snapshot.quality,
+      snapshotDigest: await handoffSnapshotDigest({ ...ids, records, contentDigest }),
+      suggestedPolicy: { permittedUses: ["training", "evaluation"], permittedOutputs: ["aggregate_metrics"] } } };
+  const providerId = generatorProviderId(manifest.dgp.version);
+  const dataset = memory.register(RESEARCH_CONTEXT, { schemaVersion: DOMAIN_VERSION, scope, ...s.dataset, providerId });
+  const policyDigest = await memory.policy(RESEARCH_CONTEXT, { schemaVersion: DOMAIN_VERSION, scope, datasetId: dataset.id, providerId, ...s.rights });
+  const snapshot = await memory.snapshot(RESEARCH_CONTEXT, { schemaVersion: DOMAIN_VERSION, id: s.snapshot.id, datasetId: dataset.id, scope,
+    providerId, contentDigest, schemaDigest: await digest("data-schema", dataset.fields), policyDigest, asOf: s.snapshot.asOf,
+    interval: s.snapshot.interval, records, quality: [...s.snapshot.quality, generationProvenance(manifest as any)],
+    parentSnapshotId: null, correctionReason: null });
+  return { memory, scope, manifest, snapshot };
+}
+
+test("a generated snapshot admitted by the durable repository is bound to the study's rows and decided by that repository", async () => {
+  const s = await study(x => { x.split.snapshotDigest = "pending"; });
+  const { memory, scope, manifest, snapshot } = await generatedFixture(s);
+  s.split.snapshotDigest = snapshot.snapshotDigest;
+  // A stand-in for the durable repository (`createDatasetRepository`): project-scoped and asynchronous.
   const durable = (decide: (d: any) => any = d => d) => ({
     resolve: async (_: unknown, id: string) => memory.resolve(RESEARCH_CONTEXT, id),
     admitUse: async (_: unknown, id: string, use: "training" | "evaluation", output: "aggregate_metrics") => {
@@ -156,26 +184,33 @@ test("a snapshot admitted by the durable repository is used only for the study's
         ? { status: "permitted", binding: { snapshotId: id, snapshotDigest: d.snapshotDigest, policyDigest: d.currentPolicyDigest } } : d);
     },
   });
-  const admit = async (target: ResearchStudy, decide?: (d: any) => any) => {
+  const admit = async (target: ResearchStudy, options: { decide?: (d: any) => any; manifest?: unknown } = {}) => {
     const runs = new ManifestRepository();
     return admitResearchStudy(RESEARCH_CONTEXT, target, { runs, evidence: new EvidenceRepository(runs),
-      datasets: await postgresResearchDatasets(durable(decide), scope, [target.snapshot.id]), admitted: registered });
+      datasets: await postgresResearchDatasets(durable(options.decide), scope, [target.snapshot.id]),
+      generated: { snapshot, manifest: options.manifest ?? manifest } });
   };
+  const fixture = "research-rolling-fixture";
   const admitted = await admit(s);
   assert.equal(admitted.result.wire.status, "passed");
-  assert.equal(admitted.manifest.body.datasets[0].snapshotDigest, registered.snapshot.snapshotDigest);
+  assert.equal(admitted.manifest.body.datasets[0].snapshotDigest, snapshot.snapshotDigest);
   assert.equal(admitted.rowsSha256, sha(rows()));
+  const bound = (admitted.manifest.body.parameters as any).bindings.generatedSnapshot;
+  assert.equal(bound.bindingDigest, (await generatedSnapshotBinding(snapshot, manifest)).bindingDigest);
+  assert.equal(bound.handoff.recordsSha256, sha(rows()));
 
-  await assert.rejects(admit(s, () => ({ status: "blocked", reason: "rights_expired_revoked_or_incompatible" })),
-    /^Error: research_rights_blocked:research-rolling-fixture:training:rights_expired_revoked_or_incompatible/);
-  await assert.rejects(admit(s, d => ({ ...d, binding: { ...d.binding, snapshotDigest: "f".repeat(64) } })),
-    /^Error: research_rights_blocked:research-rolling-fixture:training:snapshot_changed/);
+  await assert.rejects(admit(s, { decide: () => ({ status: "blocked", reason: "rights_expired_revoked_or_incompatible" }) }),
+    new RegExp(`^Error: research_rights_blocked:${fixture}:training:rights_expired_revoked_or_incompatible`));
+  await assert.rejects(admit(s, { decide: d => ({ ...d, binding: { ...d.binding, snapshotDigest: "f".repeat(64) } }) }),
+    new RegExp(`^Error: research_rights_blocked:${fixture}:training:snapshot_changed`));
   const changed = { ...s, snapshot: { ...s.snapshot, rows: rows([...ROWS.slice(0, -1), ROWS.at(-1)!.replace("2026-08-25", "2026-08-26")]) } };
   changed.snapshot.declaredRowsSha256 = sha(changed.snapshot.rows);
-  await assert.rejects(admit(changed), /^Error: research_snapshot_unbound:research-rolling-fixture:admitted/);
+  await assert.rejects(admit(changed), new RegExp(`^Error: research_snapshot_unbound:${fixture}:generated_rows`));
+  await assert.rejects(admit(s, { manifest: { ...manifest, snapshot: { ...manifest.snapshot, contentDigest: "0".repeat(64) } } }),
+    new RegExp(`^Error: research_snapshot_unbound:${fixture}:generated_binding_content_digest`));
   const runs = new ManifestRepository();
   await assert.rejects(admitResearchStudy(RESEARCH_CONTEXT, s, { runs, evidence: new EvidenceRepository(runs),
-    datasets: await postgresResearchDatasets(durable(), scope, [s.snapshot.id]) }), /^Error: research_snapshot_unbound:research-rolling-fixture:admitted/);
+    datasets: await postgresResearchDatasets(durable(), scope, [s.snapshot.id]) }), new RegExp(`^Error: research_snapshot_unbound:${fixture}:generated`));
   await assert.rejects(postgresResearchDatasets(durable(), scope, [s.snapshot.id])
     .then(d => d.resolve({ ...RESEARCH_CONTEXT, projectIds: ["other"] }, s.snapshot.id)), /not_found/);
 });
