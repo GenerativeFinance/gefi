@@ -129,23 +129,78 @@ try {
       .getByRole("region", { name: "Connected financial demo" })
       .getByRole("link", { name: "Reports", exact: true })
       .click();
-    await page.getByRole("button", {name:"Preview JSON export"}).click();
-    const downloadPromise = page.waitForEvent("download");
-    await page
-      .getByRole("button", { name: "Download selected demo report (JSON)" })
-      .click();
-    const download = await downloadPromise;
-    await download.saveAs(`${output}/report-${width}.json`);
-    const report = JSON.parse(readFileSync(`${output}/report-${width}.json`));
-    assert.equal(report.runId, runId);
+    const draftReason = "Check source dates before any release.";
+    const downloadReport = async (name, optIn) => {
+      await page.getByRole("button", { name: "Preview JSON export" }).click();
+      const dialog = page.getByRole("dialog", { name: "Export selected snapshot" });
+      assert.equal(await dialog.getByTestId("export-run").textContent(), runId);
+      assert.equal(
+        await dialog.getByTestId("export-closing").textContent(),
+        `${closing} USD`,
+      );
+      const option = dialog.getByRole("checkbox", {
+        name: `Include my unsubmitted review draft for ${runId}`,
+      });
+      // Inclusion starts off every time the preview opens.
+      assert.equal(await option.isChecked(), false);
+      assert.equal(
+        await dialog.getByTestId("export-draft-state").textContent(),
+        "Not included.",
+      );
+      if (optIn) {
+        await option.focus();
+        await page.keyboard.press("Space");
+        assert.equal(await option.isChecked(), true);
+        await dialog
+          .getByTestId("export-draft-state")
+          .filter({ hasText: "Included" })
+          .waitFor();
+      }
+      const downloadPromise = page.waitForEvent("download");
+      await dialog
+        .getByRole("button", { name: "Download selected demo report (JSON)" })
+        .click();
+      const download = await downloadPromise;
+      assert.equal(download.suggestedFilename(), `${runId}-demo-report.json`);
+      await download.saveAs(`${output}/${name}-${width}.json`);
+      await page
+        .getByRole("status")
+        .filter({ hasText: optIn ? "includes your unsubmitted review draft" : "no review draft text included" })
+        .waitFor();
+      return `${output}/${name}-${width}.json`;
+    };
+    const firstPath = await downloadReport("report-default", false);
+    const secondPath = await downloadReport("report-with-draft", true);
+    // Reopen the first file after the second download: no draft text.
+    const firstText = readFileSync(firstPath, "utf8");
+    const report = JSON.parse(firstText);
+    assert.ok(!firstText.includes(draftReason));
+    assert.ok(!firstText.includes("changes_requested"));
+    assert.ok(readFileSync(secondPath, "utf8").includes("changes_requested"));
+    assert.equal(report.unsubmittedDecisionDraft, null);
+    assert.equal(report.unsubmittedDecisionDraftInclusion, "excluded");
+    const withDraft = JSON.parse(readFileSync(secondPath, "utf8"));
+    assert.equal(withDraft.unsubmittedDecisionDraft.reason, draftReason);
+    assert.equal(withDraft.unsubmittedDecisionDraft.runId, runId);
+    assert.equal(withDraft.unsubmittedDecisionDraftInclusion, "included_by_user_choice");
+    for (const file of [report, withDraft]) {
+      assert.equal(file.runId, runId);
+      assert.equal(file.unit, "USD");
+      assert.equal(file.periods.length, 24);
+      assert.equal(file.review, "not_recorded");
+      assert.equal(file.explanation.closing, file.summary.closing);
+      assert.equal(file.explanation.runId, runId);
+      assert.equal(
+        Math.round(file.summary.closing).toLocaleString("en-US"),
+        closing.replace(/^−/, "-"),
+      );
+    }
+    assert.deepEqual(withDraft.periods, report.periods);
     const exportedGrowth = report.assumptions.find((a) => a.id === "A-03");
     assert.equal(exportedGrowth.value, 0.03);
     assert.equal(exportedGrowth.display, "3% per month");
     assert.equal(exportedGrowth.valueBasis, "fraction (0.03 = 3%)");
     assert.equal(Math.round(report.summary.closing), -927715);
-    assert.equal(report.periods.length, 24);
-    assert.equal(report.review, "not_recorded");
-    assert.equal(report.explanation.closing, report.summary.closing);
     assert.equal(
       await page.evaluate(
         () =>
@@ -170,13 +225,39 @@ try {
     await page.goBack();
     await page.goBack();
     await page.getByRole("heading",{name:"Run unavailable in this demo session"}).waitFor();
+    // A shortfall run: the exported sign and amount match the selected result.
+    await page.goto(base + "/reports?run=RUN-2292");
+    await page.getByRole("button", { name: "Preview JSON export" }).click();
+    const shortfallDialog = page.getByRole("dialog", { name: "Export selected snapshot" });
+    assert.equal(await shortfallDialog.getByTestId("export-run").textContent(), "RUN-2292");
+    const shortfallText = await shortfallDialog.getByTestId("export-closing").textContent();
+    assert.match(shortfallText, /^-[0-9,]+ USD$/);
+    assert.equal(
+      await shortfallDialog.getByTestId("export-draft-state").textContent(),
+      "None in this session; nothing to include.",
+    );
+    const shortfallPromise = page.waitForEvent("download");
+    await shortfallDialog
+      .getByRole("button", { name: "Download selected demo report (JSON)" })
+      .click();
+    const shortfallDownload = await shortfallPromise;
+    await shortfallDownload.saveAs(`${output}/report-shortfall-${width}.json`);
+    const shortfall = JSON.parse(readFileSync(`${output}/report-shortfall-${width}.json`, "utf8"));
+    assert.equal(shortfall.runId, "RUN-2292");
+    assert.ok(shortfall.summary.closing < 0);
+    assert.equal(
+      `${Math.round(shortfall.summary.closing).toLocaleString("en-US")} USD`,
+      shortfallText,
+    );
+    assert.equal(shortfall.unsubmittedDecisionDraftInclusion, "none_in_session");
     checks.push({
       width,
       closing,
       reportRun: report.runId,
       validation: "passed",
       navigation: "same snapshot",
-      download: "actual JSON",
+      download: "actual JSON, twice: draft excluded by default, included after opt-in",
+      shortfallRun: { runId: shortfall.runId, closing: shortfallText },
       reload: "explicitly unavailable",
     });
   }

@@ -142,3 +142,20 @@ test("review, comparison and export read rates the same way", () => {
   assert.equal(sourceBoundExplanation(result.run).growth, 0.025);
   assert.equal(percentText(sourceBoundExplanation(result.run).growth), "2.5");
 });
+test("an unsubmitted review draft is exported only by explicit choice", async () => {
+  const { reportExport, initialRuns } = await import("./model-workspace.ts");
+  const run = initialRuns()[0];
+  const draft = { choice: "request_changes", reason: "Check source dates before any release." };
+  const off = JSON.stringify(reportExport(run, draft, false));
+  assert.ok(!off.includes(draft.reason) && !off.includes(draft.choice));
+  assert.equal(JSON.parse(off).unsubmittedDecisionDraftInclusion, "excluded");
+  const on = reportExport(run, draft, true);
+  assert.equal(on.unsubmittedDecisionDraft.reason, draft.reason);
+  assert.equal(on.unsubmittedDecisionDraft.runId, run.id);
+  assert.equal(on.unsubmittedDecisionDraftInclusion, "included_by_user_choice");
+  const none = reportExport(run, undefined, true);
+  assert.equal(none.unsubmittedDecisionDraft, null);
+  assert.equal(none.unsubmittedDecisionDraftInclusion, "none_in_session");
+  assert.equal(on.runId, run.id);
+  assert.equal(on.summary.closing, JSON.parse(off).summary.closing);
+});
