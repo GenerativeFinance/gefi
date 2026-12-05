@@ -99,6 +99,28 @@ bind the qualifying result, reward policy, round, authorized recipients and
 amount. A legacy score row or a successful research test cannot provide that
 approval.
 
+The review consumer now reads the existing permissioned result, manifest and
+output receipt, checks the supplied report bytes at consumption, and validates
+`gefi.public-synthetic-contribution-review.v1`. The admitted policy names the
+exact evaluation method, fixed synthetic dataset, five scenarios and no payment
+or private evaluation. Source, protocol, snapshot and configuration substitutions
+are rejected even when a producer has registered matching artifact bytes.
+The allocation reference has its own versioned name,
+`unverified-declared-sample-weight-share-v1`. The accepted domain serializer and
+repositories are reused; this adds no cryptographic statement or durable store.
+
+The executable adapter requires eight TypeScript review tests in addition to the
+twelve Python methods. It retains their counts separately and refuses failed,
+missing or skipped tests. The TypeScript cases exercise foreign scope, removed
+permissions, substituted/truncated bytes, another attempt's receipt, policy and
+method changes, undeclared scenarios, context substitutions and private/zero-
+epsilon claims. These are local repository/consumer checks, not deployed identity
+revocation or durable payout acceptance. Standalone command from `platform/`:
+
+```sh
+pnpm --filter @gefi/api exec node --import tsx --test ../../services/fl-coordinator/contribution-evaluation/tests/review.test.mts
+```
+
 The scoring access counter names authorized loader calls in this experiment;
 public synthetic generation, metadata fingerprinting and unit fixtures are
 separate. Original v1 evidence remains retained; new v2 evidence records the
