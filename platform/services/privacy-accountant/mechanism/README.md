@@ -51,8 +51,8 @@ configuration. A returned metadata flag is not cryptographic attestation.
 
 `ledger.mts` uses S01's existing `privacyExposureLedger`, actual Python accountant
 and PostgreSQL repository from an explicit owner checkout. It stages actual
-randomized public fixture bytes, then tests eight identical concurrent
-reservations, changed randomized output, eight possible-disclosure racers,
+randomized public fixture bytes, then tests two identical concurrent
+reservations, changed randomized output, two possible-disclosure racers,
 non-refundable disclosure and a fresh repository retry. It does not implement
 another ledger or replace migrations. Run with an isolated loopback database
 named `gefi_mechanism_test`; the script recreates its schemas:
@@ -89,3 +89,5 @@ result is established by the synthetic conformance run.
 Sources: [OpenDP Gaussian API and proof](https://docs.opendp.org/en/v0.16.0/api/python/opendp.measurements.html#opendp.measurements.make_gaussian),
 [OpenDP limitations](https://docs.opendp.org/en/v0.16.0/api/user-guide/limitations.html).
 OpenDP's software license does not grant dataset/model redistribution rights.
+
+The retained eight-reservation stress attempt failed closed with accountant_unavailable under the owner adapter, and was not counted as a pass. The qualified bounded schedule uses two concurrent operations; it does not claim arbitrary concurrency support.

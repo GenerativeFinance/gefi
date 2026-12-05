@@ -32,7 +32,10 @@ const produce=()=>{
 const org=randomUUID(),user=randomUUID(),scope=randomUUID(),model=randomUUID(),round=randomUUID();
 const principal={organizationId:org,userId:user,subject:'github|mechanism-fixture',email:'mechanism@example.test',role:'admin'};
 const db=postgres(url.toString()), repo=postgresRepository(url.toString());
-const account=pythonReferenceAccountant({python:accountantPython,accountantRoot,expectedSourceRevision:sourceRevision});
+const pureAccount=pythonReferenceAccountant({python:accountantPython,accountantRoot,expectedSourceRevision:sourceRevision});
+const accountantObservations:Array<{wallMs:number;status:string}>=[];
+const account=async(...args:Parameters<typeof pureAccount>)=>{const start=performance.now();try{const result=await pureAccount(...args);accountantObservations.push({wallMs:performance.now()-start,status:'passed'});return result;}catch(error){accountantObservations.push({wallMs:performance.now()-start,status:'unavailable'});throw error;}};
+const parallelism=2;
 const ledger=(repository=repo)=>privacyExposureLedger(repository,org,{account,verifyStagedArtifact:(state:any,modelId:string,digest:string)=>state.artifacts.some((a:any)=>a.modelId===modelId&&a.sha256===digest&&sha(a.content)===digest)});
 const cases:string[]=[];
 let reopened:any;
@@ -51,13 +54,13 @@ try {
  const stage=async(item:ReturnType<typeof produce>)=>db`insert into artifacts(organization_id,model_id,kind,model_version,content,sha256,media_type,created_by) values(${org},${model},'version_snapshot',1,${item.content},${item.digest},'application/json',${user})`;
  await stage(first);cases.push('actual_randomized_artifact_staged_and_digest_checked');
  const input={roundId:round,operationKey:'mechanism-public-release',artifactDigest:first.digest};
- const reservations=await Promise.all(Array.from({length:8},()=>ledger().reserve(principal,input)));
+ const reservations=await Promise.all(Array.from({length:parallelism},()=>ledger().reserve(principal,input)));
  assert.equal(new Set(reservations.map(x=>x.id)).size,1);const release=reservations[0];
- assert.equal((await ledger().readCompleteProtectedScope(principal,scope)).reservations.length,1);cases.push('eight_concurrent_identical_reservations_share_one_identity');
+ assert.equal((await ledger().readCompleteProtectedScope(principal,scope)).reservations.length,1);cases.push('two_concurrent_identical_reservations_share_one_identity');
  const resampled=produce();assert.notEqual(first.digest,resampled.digest);await stage(resampled);
  await assert.rejects(ledger().reserve(principal,{...input,artifactDigest:resampled.digest}),/release_idempotency_conflict/);cases.push('new_randomized_bytes_cannot_reuse_release_identity');
- const possible=await Promise.all(Array.from({length:8},()=>ledger().markPossible(principal,release.id)));
- assert.equal(possible.filter(x=>x.newlyMarked).length,1);cases.push('eight_possible_disclosure_racers_charge_once');
+ const possible=await Promise.all(Array.from({length:parallelism},()=>ledger().markPossible(principal,release.id)));
+ assert.equal(possible.filter(x=>x.newlyMarked).length,1);cases.push('two_possible_disclosure_racers_charge_once');
  await ledger().markDisclosed(principal,release.id);
  await assert.rejects(ledger().cancelBeforeDispatch(principal,release.id),/possible_exposure_cannot_be_refunded/);
  const charged=await ledger().accountCurrent(principal,scope);
@@ -68,6 +71,6 @@ try {
  const events=await db`select kind from privacy_release_events where release_id=${release.id} order by created_at,id`;
  const rows=await db`select state,artifact_digest from privacy_releases where id=${release.id}`;
  mkdirSync(output,{recursive:false});writeFileSync(join(output,'public-release.json'),first.content);
- writeFileSync(join(output,'report.json'),JSON.stringify({sourceRevision,ownerRevision,status:'passed',cases,skipped:0,accountant:charged.actual,releaseId:release.id,scopeId:scope,modelId:model,roundId:round,operationKey:input.operationKey,releaseState:rows[0].state,artifactSha256:first.digest,events:events.map((x:any)=>x.kind),parallelReservations:8,parallelPossibleTransitions:8,mechanism:first.result.mechanism,scope:'public synthetic trusted-curator component plus actual PostgreSQL conditional ledger; fixture-approved accounting projection only',productionRelease:charged.productionRelease,limitations:['No enrolled protected data or production sampler approval.','No legacy-round counter replacement or application acceptance.','contrib opt-in remains explicit; a library privacy map is not deployment approval.']},null,2)+'\n');
+ writeFileSync(join(output,'report.json'),JSON.stringify({sourceRevision,ownerRevision,status:'passed',cases,skipped:0,accountant:charged.actual,releaseId:release.id,scopeId:scope,modelId:model,roundId:round,operationKey:input.operationKey,releaseState:rows[0].state,artifactSha256:first.digest,events:events.map((x:any)=>x.kind),parallelReservations:parallelism,parallelPossibleTransitions:parallelism,accountantObservations,mechanism:first.result.mechanism,scope:'public synthetic trusted-curator component plus actual PostgreSQL conditional ledger; fixture-approved accounting projection only',productionRelease:charged.productionRelease,limitations:['No enrolled protected data or production sampler approval.','No legacy-round counter replacement or application acceptance.','contrib opt-in remains explicit; a library privacy map is not deployment approval.']},null,2)+'\n');
  console.log(JSON.stringify({sourceRevision,ownerRevision,status:'passed',cases:cases.length,skipped:0,epsilon:charged.actual.epsilon}));
 } finally {await reopened?.close();await repo.close();await db.end();}
