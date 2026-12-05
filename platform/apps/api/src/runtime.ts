@@ -13,6 +13,7 @@ import { createGenuineVerifier, registerVerifierAdmissionBroker, type NumericVer
 import { createApp } from "./index.js";
 import { createReadiness } from "./readiness.js";
 import { readRuntimeConfig, requireSupportedRuntime } from "./runtime-config.js";
+import { groundedOptionsFromEnvironment } from "./generative/runtime.js";
 
 export function createRuntime(
   env: NodeJS.ProcessEnv = process.env,
@@ -55,7 +56,8 @@ export function createRuntime(
   const governanceAdapter = governance && "currentPolicy" in governance
     ? createDurableGovernanceAdapter(governance)
     : governance;
-  const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, valuations);
+  const grounded = groundedOptionsFromEnvironment(env, repository);
+  const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations);
   if (jobs) {
     if (!tenantId) throw new Error("Job workers require authenticated PostgreSQL");
     if (numericVerifier && jobs.credentials.some(worker => worker.token === numericVerifier.serviceToken ||

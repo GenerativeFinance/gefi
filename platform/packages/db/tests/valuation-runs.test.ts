@@ -52,8 +52,8 @@ describe.runIf(database)("activated valuation runs in PostgreSQL", () => {
     producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_VALUATION_PYTHON });
     if (!producers) throw new Error("TEST_VALUATION_PYTHON required");
     const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root });
-    app = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined, bundles, producers);
-    second = createApp(reopenedRepo, org, security, undefined, undefined, undefined, undefined, undefined, bundles, producers);
+    app = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers);
+    second = createApp(reopenedRepo, org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers);
     unconfigured = createApp(reopenedRepo, org, security, undefined, undefined, undefined, undefined, undefined, bundles);
     if (restored) return;
     await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });

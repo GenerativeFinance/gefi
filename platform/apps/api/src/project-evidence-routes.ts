@@ -6,6 +6,7 @@ import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
 import { createExperimentEvidenceRepository } from "./experiment-evidence.js";
 import { currentCashManifestPolicy, discoverProjectIds, resolveProjectGrants } from "./project-admission.js";
 import { createRunManifestRepository, type RunManifestServices } from "./run-manifests.js";
+import { scopedDomainId } from "./domain-access.js";
 import { z } from "zod";
 import { valuationExecution } from "./valuation-runs.js";
 
@@ -13,11 +14,16 @@ export function projectEvidenceServices(repository: Repository): RunManifestServ
   return {
     resolveGrants: resolveProjectGrants,
     checkBindings: () => false,
-    async approveArtifactRead(state, actor, manifest) {
+    async approveArtifactRead(state, actor, manifest, receipt) {
       const { body } = manifest;
+      if (receipt && state.cashReplays.some(row => row.organizationId === body.scope.tenantId &&
+        row.projectId === body.scope.projectId && row.outputReceiptId === scopedDomainId(row.projectId, receipt.id))) {
+        const grants = resolveProjectGrants(state, actor, body.scope.projectId);
+        if (!grants.projectIds.includes(body.scope.projectId) || !grants.permissions.includes("replay:read")) return false;
+      }
       if (body.parameters.execution === valuationExecution) {
         const grants = resolveProjectGrants(state, actor, body.scope.projectId);
-        return grants.projectIds.includes(body.scope.projectId) && grants.permissions.includes("models:read") &&
+        return body.datasets.length === 0 && grants.projectIds.includes(body.scope.projectId) && grants.permissions.includes("models:read") &&
           state.models.some(model => model.id === body.parameters.modelId && model.organizationId === body.scope.tenantId &&
             model.projectId === body.scope.projectId);
       }
