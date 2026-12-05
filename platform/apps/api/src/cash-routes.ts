@@ -60,6 +60,17 @@ export function registerCashRoutes(app: Hono<AppEnv>, repo: Repository, tenant: 
     });
   }));
   app.get(`${base}/:id/explanations/first-shortfall`, c => run(c, async (s, p) => c.json(await s.explainFirstShortfall(p, runId(c)))));
+  app.get(`${base}/:id/historical`, c => run(c, async (s, p) =>
+    c.json(await s.readHistorical(p, z.uuid().parse(c.req.param("id"))))));
+  app.post(`${base}/:id/replays`, limit, c => run(c, async (s, p) => {
+    const input = z.object({ mode: z.enum(["exact_replay", "approximate_rerun"]) }).strict().parse(await c.req.json());
+    const result = await s.replay(p, z.uuid().parse(c.req.param("id")), c.req.header("Idempotency-Key") ?? "", input.mode);
+    return c.json(result, result.completedAt === null ? 202 : result.replay.status === "blocked" ? 503 :
+      result.replay.status === "failed" ? 422 : 200);
+  }));
+  app.get(`${base}/:id/replays/:replayId`, c => run(c, async (s, p) => c.json(await s.readReplay(
+    p, z.uuid().parse(c.req.param("id")), z.uuid().parse(c.req.param("replayId")),
+  ))));
   app.get(`${base}/:id/artifact`, c => run(c, async (s, p) => {
     const artifact = await s.readArtifact(p, z.uuid().parse(c.req.param("id")));
     return c.body(artifact.content, 200, {
