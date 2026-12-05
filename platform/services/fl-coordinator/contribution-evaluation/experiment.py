@@ -232,7 +232,8 @@ def run(bootstrap=80):
         result, draws = _evaluate_with_draws(cohort, xs, ys, bootstrap)
         owner_draws[name] = draws
         predicted = [math.fsum(m.slope*x+m.intercept for m in cohort)/len(cohort) for x in xs]
-        result["evaluation_contract"] = compare_mse(p, ys, predicted, [0.0]*len(ys), [r.id for r in selected])
+        result["evaluation_contract"] = compare_mse(p, ys, predicted, [0.0]*len(ys), [r.id for r in selected],
+                                                    split_manifest=split_manifest, samples=selected)
         reports[name] = result
     baseline = reports["baseline"]["contributions"]
     for name, result in reports.items():
