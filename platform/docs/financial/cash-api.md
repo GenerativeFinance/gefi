@@ -148,14 +148,43 @@ bytes, its reviews and any approved export never change.
 - `recalculation` is `null` for a current run. For a stale run it names the
   revision that needs a new calculation (`modelVersion`, `snapshotDigest`),
   and `runId` is the newest passed run for the same project, model and
-  scenario at that revision, or `null` with `required: true` when none exists.
+  scenario at that revision whose manifest binds every changed assumption key
+  (below), or `null` with `required: true` when none exists. A run that did
+  not bind the changed keys is never named.
+
+### Inputs bound to the scenario's assumptions (#88)
+
+A run's input fields are not the caller's to choose when the scenario records
+an assumption for them. At the requested `modelVersion`, the server reads the
+scenario's assumptions from that version's snapshot:
+
+| Assumption key | Input field | Unit | Value |
+|---|---|---|---|
+| `monthly_receipts` | `monthlyReceiptsMinor` | `currency` | integer minor units at the policy's minor digits |
+| `monthly_payments` | `monthlyPaymentsMinor` | `currency` | integer minor units at the policy's minor digits |
+| `receipts_growth_ppm` | `growthPpm` | `ppm` | integer |
+| `collection_delay_days` | `collectionDelayDays` | `days` | integer |
+
+- If an input field differs from its assumption, the POST returns
+  `409 {"error":"cash_input_assumption_conflict","conflicts":[{key,field,assumption,input}]}`
+  before any run, manifest or result is recorded
+  ([example](examples/cash-journey-recalculation-conflict.json)).
+- An assumption with one of these keys but another unit or a non-integer value
+  returns `409 cash_assumption_unusable`.
+- The manifest records the binding as `parameters.assumptionInputs`:
+  `{status: "bound", bound: [{key, field, value, unit, source}], unbound: [keys]}`.
+  `unbound` lists the scenario's other assumption keys, which set no input
+  field. When the snapshot is not a model export, `status` is `"unavailable"`
+  and nothing is claimed about the input.
+- Fields with no assumption (dates, horizon, opening cash, threshold, events)
+  remain caller input and are covered by the manifest's `inputDigest`.
 
 A stale run cannot be calculated again at its old version (`409`). A run at
 the new version needs its own approved cash policy and registry version, as
 the first one did; without them the POST returns `403`. Revision status is
 separate from review status: a review stays `approved` and its export still
 returns the recorded bytes, because the review binds the exact result, not
-the current model. See the [stale revision example](examples/cash-run-revision-stale.json).
+the current model. See the [stale revision example](examples/cash-journey-stale-run.json).
 
 ## Grounded first-shortfall explanation
 
@@ -190,8 +219,69 @@ To verify: fetch `source.artifact.uri`, check `X-Content-SHA256` equals
 `source.artifact.sha256`, then resolve each pointer in those bytes. The
 response also carries the run's `revision`; a stale run adds the limitation
 "The model's assumptions changed after this run; see revision." Examples:
-[observed, on a stale run](examples/cash-explanation-first-shortfall-stale.json)
-and [not reached](examples/cash-explanation-first-shortfall-not-reached.json).
+[observed](examples/cash-journey-explanation-after-edit.json)
+and [not reached](examples/cash-journey-explanation-before-edit.json).
+
+## Financial journey: approved run, assumption edit, new scenario (#88, #429)
+
+This is the journey that `packages/db/tests/cash-runs.test.ts` drives on PostgreSQL 17, live and after a `pg_dump`
+restore. The browser (#428) repeats the same steps. The seed is `packages/db/tests/cash-journey-fixture.ts`:
+
+- `seedJourneyModel(repository, sql, producer, { organizationId, subject, projectId, createdBy })` creates "Burn plan"
+  (`journey.model`) at version 1 with the #423 Base, Downside and Upside scenarios and the assumptions each one's
+  input uses. It also creates the version 1 snapshot, the exact cash component and an approved cash policy per scenario.
+- `admitJourneyVersion(..., 2, ["downside"])` does the same for version 2 after the edit.
+- `scenarioInputs` holds the exact cash inputs (`base`, `downside`, `upside`) and `journey.edit` the edit.
+
+In the steps below, `{run}` is `/v1/financial/cash-runs/{runId}`. Each response named in a step is captured in
+`docs/financial/examples/cash-journey-*.json`. The identifiers there are fixture values.
+
+1. **Approved run.**
+   - `POST /v1/financial/cash-runs` with Idempotency-Key, `modelVersion: 1`, Downside, `scenarioInputs.downside`
+     ([response](examples/cash-journey-approved-run.json)).
+   - `POST {run}/reviews`, then each reviewer's `POST {run}/reviews/{reviewId}/decisions` approving it
+     ([review](examples/cash-journey-review-approved.json)).
+   - `GET {run}/reviews/{reviewId}/export` returns the approved bytes, with `X-Content-SHA256` equal to the receipt.
+   - `GET {run}/explanations/first-shortfall` reports `not_reached`: the lowest point is 5071.95 USD on 2026-06-30,
+     above the 2500.00 USD threshold ([response](examples/cash-journey-explanation-before-edit.json)).
+2. **Change an assumption.** `POST /v1/ai/tools/add_assumption` (Downside, `monthly_payments` = 250000,
+   `X-GeFi-Tool-Source: Board plan v2`), then an admin's `POST /v1/ai/changes/{id}/review`, then
+   `POST /v1/ai/changes/{id}/apply`. The model is now at version 2.
+3. **Reopen the old result.** `GET {run}` ([response](examples/cash-journey-stale-run.json)) returns the same manifest,
+   receipt and bytes, with `revision.status: "stale"`:
+   - `used`: revision 1, its snapshot digest and artifact, and the input digest;
+   - `changedAssumptions`: `monthly_payments`, before 150000 (`Board plan v1`) and after 250000 (`Board plan v2`).
+     The value before is the `input.monthlyPaymentsMinor` the approved bytes were computed from.
+
+   A Base run at revision 1 is also `stale`, with `changedAssumptions: []`. The export and the explanation are
+   unchanged, and the review is still `approved`.
+4. **Calculate the new scenario.** `POST /v1/financial/cash-runs` with `modelVersion: 2`.
+   - With the superseded `monthlyPaymentsMinor: "150000"` (or any other value an assumption sets, such as
+     `monthlyReceiptsMinor`), it returns `409 cash_input_assumption_conflict`, naming the key, the field, the
+     recorded value and the caller's value ([response](examples/cash-journey-recalculation-conflict.json)). No run is
+     recorded, and the old run still reports `recalculation.required: true`.
+   - With the edited input it passes ([response](examples/cash-journey-recalculated-run.json)). Its manifest's
+     `parameters.assumptionInputs` binds `monthly_payments` → `monthlyPaymentsMinor` = `"250000"` from
+     `Board plan v2`. The old run's manifest still binds `"150000"` from `Board plan v1`, and its
+     `revision.recalculation` now names the new run.
+   - Reviewing and approving the new run exports bytes whose `input.monthlyPaymentsMinor` is `"250000"`. The earlier
+     approved export still returns the original bytes, with `"150000"`.
+5. **Trace the first shortfall.** `GET {newRun}/explanations/first-shortfall`
+   ([response](examples/cash-journey-explanation-after-edit.json)): "Cash first falls below the 2500.00 USD threshold
+   on 2026-05-31, closing at 838.89 USD, after 3338.89 USD on 2026-05-30. This is in period 5 (2026-05-01 to
+   2026-06-01, exclusive), which closes at 838.89 USD." Each citation resolves in the receipt bytes:
+   - `/input/thresholdMinor` = `250000`;
+   - `/result/thresholdCrossing`;
+   - `/result/points/8` and `/result/points/7`;
+   - `/result/periods/4`.
+6. **Revoked access.** After the board viewer's project grant is deleted, the export, the artifact, the run and the
+   explanation all answer `403 {"error":"cash_project_permission_required"}`
+   ([response](examples/cash-journey-export-revoked.json)).
+7. **After restore.** A new API instance on the restored database answers as follows:
+   - the old run is still `stale`, naming the recalculated run;
+   - both explanations are unchanged;
+   - the export returns the bytes whose SHA-256 the review and receipt record;
+   - the revoked viewer still receives `403`.
 
 ## Operator composition and verification
 

@@ -58,3 +58,19 @@ Follow-ups built only from the retained attempts (no generator run, no re-scorin
   - per-unit conditioning history at each origin, plus every excluded unit with its registered reason;
   - a manifest of 14 checks, including that every history record was available by its unit's origin.
 - Tests for all three: `tests/test_eng28_handoff.py`.
+
+## GF-M06 credit calibration study (#119, Session 09)
+
+`credit_calibration_experiment.py` runs the registered protocol `protocols/gfm06-credit-calibration-v1.json` on the
+explicit synthetic loan process `synthetic_loan_dgp.py`. It fits `gefi_quant.credit_oracle.fit_scorecard` on training
+lenders and dates only, scores with `score_borrower`, and compares against the training default rate.
+
+It answers how often loans scored at 10% actually default within 12 months, for:
+- a later origination period;
+- held-out lenders.
+
+It reports PR-AUC, Brier score, calibration tables and a loan-level worked example. Immature and censored loans are
+counted out of every denominator.
+
+Attempts are retained under `results/gfm06-credit-calibration/`. Results and limitations are in
+`GFM06-CREDIT-CALIBRATION.md`. The PR-CI tests are `tests/test_credit_calibration_experiment.py`.
