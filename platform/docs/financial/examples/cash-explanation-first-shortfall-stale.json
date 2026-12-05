@@ -1,0 +1,111 @@
+{
+  "runId": "60ed3c1a-9a38-4b06-9d6f-038f54e4a269",
+  "projectId": "portfolio",
+  "modelId": "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1",
+  "scenarioId": "b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2",
+  "modelVersion": 1,
+  "manifestId": "e3ba72d86534429c06e7efb2b65ea3be9bffb1b05032823ba4fe506fa37ac093",
+  "source": {
+    "receiptId": "88da7d34-555c-49b3-8a79-d79a769f0213",
+    "artifact": {
+      "sha256": "117096f9544bafd48e76c90a96c7c7cdf29a876d528a5c8457030446486f9f0a",
+      "bytes": 3181,
+      "mediaType": "application/json",
+      "uri": "/v1/financial/cash-runs/60ed3c1a-9a38-4b06-9d6f-038f54e4a269/artifact"
+    }
+  },
+  "explanation": {
+    "kind": "first_threshold_shortfall",
+    "status": "observed",
+    "period": {
+      "index": 4,
+      "number": 5,
+      "startDate": "2026-05-01",
+      "endExclusive": "2026-06-01"
+    },
+    "citations": [
+      {
+        "claim": "threshold",
+        "pointer": "/input/thresholdMinor",
+        "value": "400000"
+      },
+      {
+        "claim": "producer_threshold_crossing",
+        "pointer": "/result/thresholdCrossing",
+        "value": {
+          "status": "observed",
+          "date": "2026-05-31",
+          "pointIndex": 5
+        }
+      },
+      {
+        "claim": "first_shortfall_point",
+        "pointer": "/result/points/5",
+        "value": {
+          "date": "2026-05-31",
+          "kind": "posting",
+          "closingMinor": "250000"
+        }
+      },
+      {
+        "claim": "last_point_at_or_above_threshold",
+        "pointer": "/result/points/4",
+        "value": {
+          "date": "2026-04-30",
+          "closingMinor": "400000"
+        }
+      },
+      {
+        "claim": "period_containing_shortfall",
+        "pointer": "/result/periods/4",
+        "value": {
+          "startDate": "2026-05-01",
+          "endExclusive": "2026-06-01",
+          "closingMinor": "250000"
+        }
+      }
+    ],
+    "statement": "Cash first falls below the 4000.00 USD threshold on 2026-05-31, closing at 2500.00 USD, after 4000.00 USD on 2026-04-30. This is in period 5 (2026-05-01 to 2026-06-01, exclusive), which closes at 2500.00 USD."
+  },
+  "method": "deterministic_template_over_receipt_bytes",
+  "verification": "Fetch source.artifact.uri, check X-Content-SHA256 equals source.artifact.sha256, then resolve each citation pointer (RFC 6901) in those bytes.",
+  "revision": {
+    "status": "stale",
+    "used": {
+      "modelVersion": 1,
+      "snapshotDigest": "184980dd886e905b9c2fd6be3c761e23cd71b6f304b415c2b30028d509b883a6",
+      "snapshotArtifactId": "b3b3b3b3-b3b3-4b3b-8b3b-b3b3b3b3b3b3",
+      "inputDigest": "e5da45770e6cf9ab570ff3c0ab25a7f4f815e78371f383e4d291653f38f43d54"
+    },
+    "current": {
+      "modelVersion": 2,
+      "snapshotDigest": "c7ad410f607a4c5b6e9be206afdfb6fd6682eb1b913799ee9129474ed7f4f8a0",
+      "snapshotArtifactId": "994e76ad-eec9-4bcd-a5a0-fe6b913a902b"
+    },
+    "changedAssumptions": [
+      {
+        "key": "monthly_payments",
+        "before": {
+          "value": 250000,
+          "unit": "currency",
+          "source": "Board plan v1"
+        },
+        "after": {
+          "value": 300000,
+          "unit": "currency",
+          "source": "Board plan v2"
+        }
+      }
+    ],
+    "recalculation": {
+      "required": true,
+      "modelVersion": 2,
+      "snapshotDigest": "c7ad410f607a4c5b6e9be206afdfb6fd6682eb1b913799ee9129474ed7f4f8a0",
+      "runId": null
+    }
+  },
+  "limitations": [
+    "Explains this run's reported series only; it is not a forecast, advice or an assessment of the inputs.",
+    "The model's assumptions changed after this run; see revision."
+  ]
+}

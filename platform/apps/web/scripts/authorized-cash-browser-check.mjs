@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { cashInput, ids, startAuthorizedCashApi, tokens } from "./authorized-cash-fixture.mjs";
+import { burnInput, burnRequest, cashInput, ids, startAuthorizedCashApi, tokens } from "./authorized-cash-fixture.mjs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3000";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-authorized-cash";
@@ -60,7 +60,7 @@ try {
     await page.keyboard.press("Enter");
     assert.equal(await region().getByTestId("authorized-closing").textContent(), expectedClosing);
     assert.equal(await region().getByTestId("receipt-sha").textContent(), run.receipt.artifact.sha256);
-    assert.equal(await region().getByRole("table").locator("tbody tr").count(), 4);
+    assert.equal(await region().getByRole("region", { name: "Cash result periods" }).locator("tbody tr").count(), 4);
     actions.push(`owner: opened run ${run.runId}; closing ${expectedClosing}; receipt digest verified`);
 
     await region().getByLabel(/Reviewer member IDs/).fill(`${ids.reviewerOne}, ${ids.reviewerTwo}`);
@@ -132,8 +132,137 @@ try {
     evidence.push({ width, runId: run.runId, reviewId, closing: expectedClosing, sha256: sha(bytes), actions });
     await context.close();
   }
+
+  // Revision journey: a new scenario, a historical approved run across an assumption edit, recalculation,
+  // approval pending on the recalculated run, and access revoked at download time.
+  const journey = [];
+  const execute = async (key, body) => {
+    const response = await call("owner", "/v1/financial/cash-runs", { method: "POST", headers: { "Idempotency-Key": key }, body: JSON.stringify(body) });
+    assert.equal(response.status, 200, await response.clone().text());
+    return response.json();
+  };
+  const approve = async (runId, key) => {
+    const created = await call("owner", `/v1/financial/cash-runs/${runId}/reviews`, { method: "POST", headers: { "Idempotency-Key": key },
+      body: JSON.stringify({ reviewerIds: [ids.reviewerOne, ids.reviewerTwo], reason: "Burn plan for the board" }) });
+    const review = await created.json();
+    for (const who of ["reviewerOne", "reviewerTwo"]) {
+      const decided = await call(who, `/v1/financial/cash-runs/${runId}/reviews/${review.reviewId}/decisions`, { method: "POST",
+        body: JSON.stringify({ decision: "approve", reason: "Matches the plan" }) });
+      assert.equal(decided.status, 200);
+    }
+    return review.reviewId;
+  };
+  const downside = await execute("downside", { ...cashInput, scenarioId: ids.downside,
+    input: { ...cashInput.input, horizonMonths: 4, thresholdMinor: "1000000", monthlyReceiptsMinor: "3000000" } });
+  const historical = await execute("burn-v1", burnRequest(1));
+  const historicalReview = await approve(historical.runId, "burn-v1-review");
+  const historicalSha = historical.receipt.artifact.sha256;
+
+  const open = async (page, versionId, runId) => {
+    await page.goto(base + "/reviews/cash");
+    const region = page.getByRole("region", { name: "Authorized cash result review" });
+    await region.getByLabel("Authorized project").selectOption(ids.project);
+    await region.getByLabel("Returned model version").selectOption(versionId);
+    await region.getByRole("button", { name: new RegExp(`^Open run ${runId}`) }).click();
+    await region.getByTestId("receipt-sha").waitFor();
+    return region;
+  };
+  const save = async (page, region, name) => {
+    const [download] = await Promise.all([page.waitForEvent("download"),
+      region.getByRole("button", { name: "Download approved bytes" }).click()]);
+    const file = `${output}/${name}.json`;
+    await download.saveAs(file);
+    return { file, sha256: sha(readFileSync(file)) };
+  };
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+    const page = await context.newPage();
+    page.on("pageerror", (error) => errors.push(String(error)));
+    let actor = "owner";
+    await page.route(base + "/api/control/**", (route) =>
+      route.continue({ headers: { ...route.request().headers(), authorization: tokens[actor][0] } }));
+
+    // New scenario: Downside, at the current revision, with a grounded first crossing.
+    let region = await open(page, ids.versionId, downside.runId);
+    await region.getByText(/Runway v1 · Downside · USD/).waitFor();
+    await region.getByTestId("revision-status").filter({ hasText: "Current · calculated at model version 1" }).waitFor();
+    assert.match(await region.getByTestId("changed-assumptions").textContent(), /^None/);
+    const downsideStatement = await region.getByTestId("shortfall-statement").textContent();
+    assert.match(downsideStatement, /below the 10000\.00 USD threshold/);
+    await region.getByTestId("citation-first_shortfall_point").getByText("matches").waitFor();
+    journey.push(`Downside ${downside.runId}: current at v1, no changed assumptions; "${downsideStatement}" with every citation matched in the verified bytes`);
+
+    // Historical approved run, before any edit.
+    region = await open(page, ids.burnV1, historical.runId);
+    await region.getByTestId("revision-status").filter({ hasText: "Current" }).waitFor();
+    const before = await save(page, region, "burn-v1-before-edit");
+    assert.equal(before.sha256, historicalSha);
+    const beforeStatement = await region.getByTestId("shortfall-statement").textContent();
+    assert.match(beforeStatement, /below the 4000\.00 USD threshold/);
+    journey.push(`Burn plan ${historical.runId} approved (review ${historicalReview}); downloaded before the edit: ${before.sha256}`);
+
+    // The assumption edit through propose → independent review → apply; the operator then admits version 2.
+    const applied = await api.editBurnPlan();
+    assert.equal(applied.version, 2);
+    await api.admitBurnV2();
+    journey.push("monthly_payments 250000 (Board plan v1) → 300000 (Board plan v2) applied via propose, admin review and apply; version 2 admitted");
+
+    region = await open(page, ids.burnV2, historical.runId);
+    await region.getByText(/Burn plan v1 · Plan · USD/).waitFor();
+    await region.getByTestId("revision-status").filter({ hasText: "Stale · calculated at model version 1; the model is now at version 2" }).waitFor();
+    const changed = region.getByTestId("changed-assumptions");
+    await changed.getByRole("row", { name: /monthly_payments.*250000 currency · source: Board plan v1.*300000 currency · source: Board plan v2/ }).waitFor();
+    await region.getByText("Recalculation required").waitFor();
+    assert.equal(await region.getByTestId("shortfall-statement").textContent(), beforeStatement);
+    await region.getByTestId("review-status").filter({ hasText: "Approved" }).waitFor();
+    const after = await save(page, region, "burn-v1-after-edit");
+    assert.equal(after.sha256, historicalSha, "the approved bytes keep their digest after the edit");
+    assert.deepEqual(readFileSync(after.file), readFileSync(before.file));
+    await page.getByRole("status").filter({ hasText: `produced by model version 1 (snapshot ${historical.revision.used.snapshotDigest}` }).waitFor();
+    await page.getByRole("status").filter({ hasText: "the model's current version is 2" }).waitFor();
+    await page.screenshot({ path: `${output}/revision-stale-1440.png`, fullPage: true });
+    journey.push(`after the edit: run reports stale (v1 used, v2 current), changed assumption shown with both sources, same statement; approved download again ${after.sha256} (unchanged) naming model version 1`);
+
+    // Revoked at download time: no file, values cleared.
+    await api.revokeGrant(ids.owner);
+    await region.getByRole("button", { name: "Download approved bytes" }).click();
+    await page.getByRole("alert").filter({ hasText: "Access to this result is no longer granted" }).waitFor();
+    assert.equal(await region.getByTestId("revision-status").count(), 0);
+    await api.restoreGrant(ids.owner);
+    journey.push("grant revoked at download → access recovery, revision and explanation panels cleared, no file; grant restored");
+
+    // Recalculation at version 2: the stale run links to it; the new run is pending approval.
+    const recalculated = await execute("burn-v2", burnRequest(2, { ...burnInput, monthlyPaymentsMinor: "300000" }));
+    region = await open(page, ids.burnV2, historical.runId);
+    await region.getByRole("button", { name: `Open recalculated run ${recalculated.runId}` }).click();
+    await region.getByTestId("revision-status").filter({ hasText: "Current · calculated at model version 2" }).waitFor();
+    const laterStatement = await region.getByTestId("shortfall-statement").textContent();
+    assert.notEqual(laterStatement, beforeStatement);
+    await region.getByLabel(/Reviewer member IDs/).fill(`${ids.reviewerOne}, ${ids.reviewerTwo}`);
+    await region.getByLabel("Reason for review").fill("Recalculated burn plan");
+    await region.getByLabel("Reason for review").press("Enter");
+    await region.getByTestId("review-status").filter({ hasText: "Pending" }).waitFor();
+    await region.getByRole("button", { name: "Download approved bytes" }).click();
+    await page.getByRole("alert").filter({ hasText: "Approval pending" }).waitFor();
+    journey.push(`recalculated ${recalculated.runId} at v2 (opened from the stale run's link): current, "${laterStatement}"; review requested, download → Approval pending, no file`);
+    await context.close();
+
+    // Phone width: the stale run's revision panels fit and the outcome reads first.
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+    const small = await phone.newPage();
+    small.on("pageerror", (error) => errors.push(String(error)));
+    await small.route(base + "/api/control/**", (route) =>
+      route.continue({ headers: { ...route.request().headers(), authorization: tokens.owner[0] } }));
+    region = await open(small, ids.burnV2, historical.runId);
+    await region.getByTestId("changed-assumptions").waitFor();
+    assert.equal(await small.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
+    await small.screenshot({ path: `${output}/revision-stale-390.png`, fullPage: true });
+    journey.push("390 px: stale run, changed assumptions and first crossing fit without horizontal overflow");
+    await phone.close();
+    actor = "owner";
+  }
   assert.deepEqual(errors, []);
-  writeFileSync(`${output}/results.json`, JSON.stringify({ identity: "fixture bearer tokens (no provisioned login)", evidence }, null, 2));
+  writeFileSync(`${output}/results.json`, JSON.stringify({ identity: "fixture bearer tokens (no provisioned login)", evidence, journey }, null, 2));
   console.log(JSON.stringify({ widths: evidence.map((item) => item.width), identity: "fixture", pageErrors: errors.length, evidence: output }));
 } finally {
   await browser.close();
