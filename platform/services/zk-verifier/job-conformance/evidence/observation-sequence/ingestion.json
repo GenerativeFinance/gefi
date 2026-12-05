@@ -1,0 +1,67 @@
+{
+  "window": {
+    "capacity": 64,
+    "evicted": 13,
+    "firstRetainedSequence": 13,
+    "nextSequence": 77
+  },
+  "snapshotSizes": {
+    "afterFirstProof": 2,
+    "afterEviction": 64,
+    "afterShutdown": 64
+  },
+  "deliveries": {
+    "first": 2,
+    "secondAccepted": 64,
+    "secondDuplicates": 2,
+    "finalBeforeRecoveryAccepted": 4,
+    "finalBeforeRecoveryDuplicates": 66,
+    "lateShutdownAccepted": 1
+  },
+  "legacyCollisionsRefused": 2,
+  "storedForOriginalAttempt": {
+    "attemptId": "attempt-1",
+    "fence": 1,
+    "workerSubject": "github|1072",
+    "records": 71,
+    "sequences": {
+      "first": 0,
+      "last": 76,
+      "lostBetweenSnapshots": 6
+    }
+  },
+  "retryAttempt": {
+    "attemptId": "attempt-2",
+    "fence": 3,
+    "records": 0
+  },
+  "killedWorkerExit": {
+    "pid": 29406,
+    "observationSequence": 72,
+    "reaped": true,
+    "cleanupComplete": true,
+    "storedBeforeRecovery": true,
+    "recoveryWithoutStopCallback": "refused_worker_stop_unconfirmed"
+  },
+  "lateShutdown": {
+    "observationSequence": 76,
+    "reaped": true,
+    "deliveredAfterRecovery": true
+  },
+  "summary": {
+    "processes": {
+      "29406:fzknum_context_30c982cc34f46282a9b71b7e6a642af6": {
+        "residentLifetimeUserCpuSeconds": 4.315276,
+        "residentLifetimeSystemCpuSeconds": 0.024071
+      },
+      "29407:fzknum_context_875a4557a2596468757542133f45d9c5": {
+        "residentLifetimeUserCpuSeconds": 2.121045,
+        "residentLifetimeSystemCpuSeconds": 0.007973
+      }
+    },
+    "peakObservedRssBytes": 24076288,
+    "perAttemptCpuSeconds": null,
+    "costMicros": null,
+    "gpuUsage": null
+  }
+}
