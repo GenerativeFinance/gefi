@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CalculationInputError, runRunwayCalculation, runSensitivityTable } from "./index.js";
+import legacyStates from "../../../ci/fixtures/legacy-runway-states.json";
 
 // #65: the legacy demo runway engine must not substitute plausible sample values. Before this change,
 // a missing cash_on_hand silently became 1,000,000, monthly_revenue 20,000 and growth 3%, and a
@@ -22,6 +23,18 @@ function rejects(assumptions: unknown[], code: string, key: string) {
 }
 
 describe("legacy runway inputs are explicit", () => {
+  it.each(legacyStates)("publishes the shared runway states for $case", ({ assumptions, expected, displayedCashFirstFour }) => {
+    const result = runRunwayCalculation({
+      ...ids,
+      assumptions: assumptions.map(assumption => ({
+        ...assumption,
+        unit: assumption.unit === "percentage" ? "percentage" : "currency",
+      })),
+    });
+    expect(result.runway).toEqual(expected);
+    expect(result.series?.slice(0, 4).map(period => period.values.cash)).toEqual(displayedCashFirstFour);
+  });
+
   it("refuses missing required inputs instead of using sample values", () => {
     rejects([a("monthly_burn", 50_000)], "missing_required_assumption", "cash_on_hand");
     rejects([a("cash_on_hand", 600_000)], "missing_required_assumption", "monthly_burn");

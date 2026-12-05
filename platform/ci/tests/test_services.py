@@ -25,6 +25,17 @@ class QuantContractTests(unittest.TestCase):
     def test_health_identifies_quant_backend(self):
         self.assertEqual(self.client.get("/health").json()["service"], "gefi-quant-engine")
 
+    def test_shared_deterministic_summary_is_separate_from_stochastic_demo(self):
+        request = self.fixture["request"]
+        for case in json.loads((ROOT / "ci/fixtures/legacy-runway-states.json").read_text()):
+            with self.subTest(case=case["case"]):
+                response = self.client.post(f'/v1/models/{request["modelId"]}/calculations',
+                                            json={**request, "assumptions": case["assumptions"]})
+                self.assertEqual(response.status_code, 200)
+                result = response.json()
+                self.assertEqual(result["runway"], case["expected"])
+                self.assertEqual(result["simulation"]["receiptTiming"], "growth_and_shock_before_first_receipt")
+
     def test_shared_typescript_python_runway_fixture(self):
         request = self.fixture["request"]
         response = self.client.post(f'/v1/models/{request["modelId"]}/calculations', json=request)

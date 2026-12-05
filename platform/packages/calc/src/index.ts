@@ -73,9 +73,11 @@ export function runRunwayCalculation(req: CalculationRequest): CalculationResult
   const series: { period: string; values: Record<string, number> }[] = [];
   let rev = monthlyRevenue;
   let balance = cash;
+  let firstZeroCashPeriod: number | null = cash === 0 ? 0 : null;
   for (let m = 1; m <= 24; m++) {
     finiteResult(rev, "revenue");
     balance = finiteResult(balance - monthlyBurn + rev, "cash");
+    if (firstZeroCashPeriod === null && balance <= 0) firstZeroCashPeriod = m;
     series.push({
       period: `M${m}`,
       values: {
@@ -97,6 +99,16 @@ export function runRunwayCalculation(req: CalculationRequest): CalculationResult
       net_monthly_burn: Math.round(netBurn),
       cash_on_hand: cash,
       break_even_month: series.findIndex((s) => s.values.cash >= cash && s.values.revenue >= monthlyBurn) + 1 || -1,
+    },
+    runway: {
+      staticEstimate: netBurn > 0
+        ? { status: "finite", months: runwayMonths }
+        : { status: "unbounded", months: null },
+      zeroCashCrossing: firstZeroCashPeriod === null
+        ? { status: "not_reached", period: null }
+        : { status: "reached", period: firstZeroCashPeriod },
+      horizonMonths: 24,
+      projectionBasis: "deterministic_base_receipt_first_period",
     },
     series,
     warnings,

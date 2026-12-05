@@ -74,6 +74,18 @@ def _finite(value: float, key: str) -> float:
     return value
 
 
+def _zero_cash_crossing(cash: float, burn: float, revenue: float, growth: float) -> dict:
+    if cash == 0:
+        return {"status": "reached", "period": 0}
+    for period in range(1, 25):
+        cash = _finite(cash - burn + revenue, "projection_cash")
+        if cash <= 0:
+            return {"status": "reached", "period": period}
+        if period < 24:
+            revenue = _finite(revenue * (1 + growth), "projection_revenue")
+    return {"status": "not_reached", "period": None}
+
+
 @app.get("/health")
 def health() -> Dict[str, str]:
     return {"ok": "true", "service": "gefi-quant-engine"}
@@ -101,9 +113,9 @@ def calculate(model_id: str, req: CalculationRequest) -> Dict[str, Any]:
     growth, vol = inputs["revenue_growth_mom"], inputs["revenue_vol"]
 
     net = burn - revenue
-    runway = None
+    static_months = None
     if net > 0:
-        runway = round(_finite(cash / net, "runway_months"), 1)
+        static_months = _finite(cash / net, "runway_months")
     else:
         warnings.append("runway_months is unbounded under flat net burn")
 
@@ -123,7 +135,7 @@ def calculate(model_id: str, req: CalculationRequest) -> Dict[str, Any]:
 
     with np.errstate(over="ignore", invalid="ignore"):
         percentiles = np.percentile(terminal, (5, 50, 95))
-    metrics = {"runway_months": runway}
+    metrics = {"runway_months": None if static_months is None else round(static_months, 1)}
     for key, value in zip(("mc_p05_cash", "mc_p50_cash", "mc_p95_cash"), percentiles):
         metrics[key] = _finite(float(value), key)
     return {
@@ -133,6 +145,15 @@ def calculate(model_id: str, req: CalculationRequest) -> Dict[str, Any]:
         "version": 2,
         "engine": "python",
         "metrics": metrics,
+        "runway": {
+            "staticEstimate": ({"status": "finite", "months": static_months} if static_months is not None
+                               else {"status": "unbounded", "months": None}),
+            "zeroCashCrossing": _zero_cash_crossing(cash, burn, revenue, growth),
+            "horizonMonths": months,
+            "projectionBasis": "deterministic_base_receipt_first_period",
+        },
+        "simulation": {"seed": 42, "paths": paths, "horizonMonths": months,
+                       "receiptTiming": "growth_and_shock_before_first_receipt"},
         "warnings": warnings,
         "createdAt": datetime.now(timezone.utc).isoformat(),
     }
