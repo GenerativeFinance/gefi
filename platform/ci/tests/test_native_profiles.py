@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from native_profiles import ARTIFACTS, RUNNER_ROOT, assess_native, sha
+from native_profiles import ARTIFACTS, PACKAGE_REQUIRED_TESTS, RUNNER_ROOT, assess_native, sha
 from run import counts
 
 
@@ -87,11 +87,18 @@ class NativeProfileTests(unittest.TestCase):
         self.write("native_distribution", "inventory.json", {**detail, "candidate": {"sha256": digest, "bytes": 100}})
         assessment = {**detail, "candidateDigest": digest, "status": "blocked", "requiredGateSatisfied": False}
         self.write("native_distribution", "release-gate.json", assessment)
-        log = "".join(f"test_case_{i} (test_package.ExactPackageTests) ... ok\n" for i in range(10))
+        required = sorted(PACKAGE_REQUIRED_TESTS)
+        def transcript(methods):
+            return "".join(f"{name} (test_package.ExactPackageTests) ... ok\n" for name in methods) + f"Ran {len(methods)} tests in 1.0s\n"
+
+        log = transcript([*required, "test_additional_package_check"])
         self.write("native_distribution", "package-tests.txt", log)
-        self.assertEqual(self.checks("release")["native_distribution"]["counts"], counts(10, 10))
+        total = len(required) + 1
+        self.assertEqual(self.checks("release")["native_distribution"]["counts"], counts(total, total))
         self.write("native_distribution", "release-gate.json", {**assessment, "candidateDigest": "d" * 64})
         self.assertEqual(self.checks("release")["native_distribution"]["status"], "failed")
         self.write("native_distribution", "release-gate.json", assessment)
-        self.write("native_distribution", "package-tests.txt", log.replace("ok", "skipped 'missing package'"))
-        self.assertEqual(self.checks("release")["native_distribution"]["status"], "failed")
+        for rejected in (log.replace("... ok", "... skipped 'missing package'"), transcript(required[1:]),
+                         transcript([*required, required[0]]), log.replace(f"Ran {total}", "Ran 0")):
+            self.write("native_distribution", "package-tests.txt", rejected)
+            self.assertEqual(self.checks("release")["native_distribution"]["status"], "failed")
