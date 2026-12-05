@@ -5,7 +5,7 @@ than treating full application-round acceptance (#76) as a numeric proof claim.
 The fixture is three ordered clients, one feature/sample per client, one SGD step,
 scale 16, no bias, public aggregation weights 1..4. All values are public.
 
-Main base was `76d858b9`; subsequent main `7fdbb951` was composed as `8962b56b`.
+Main base was `76d858b9`; subsequent main was `8962b56b` (including `7fdbb951`).
 Test/metadata candidate is `46d9d7a3049533487d3fba9a747c7dc947dd3426`.
 The freshly built normal Rust binary is from `76d858b9`; Rust source, Cargo.lock,
 service contracts and the numeric serializer are unchanged across that merge.
