@@ -172,9 +172,87 @@ In every case the release stays `possible`, with one exposure at the single-rele
 
 All roles ran as separate processes on **one host** (one Linux container), sharing its filesystem. This is not independent-host isolation.
 
-**Remaining deployment prerequisite for independent hosts:**
+**Remaining deployment prerequisite for independent hosts** (as of the one-host run above; see the next section for what is now configurable):
 - the coordinator binds, and clients connect to, `127.0.0.1` only;
 - certificates carry `localhost` / `127.0.0.1` SANs only;
 - the grant route is accepted over loopback HTTP, or over HTTPS verified against the system trust store.
 
 Running across independently provisioned hosts needs host addresses in the trusted configuration, per-host certificates with those SANs, and the API served over HTTPS with a trusted CA. None of that is exercised here. The private Packet/key codec is still unavailable, so the protected pilot still exits 2.
+
+## Distinct addresses, verified names and recipient deadlines
+
+### Configuration
+All keys are optional. Without them, the one-host loopback profile above is unchanged.
+
+| Role | Key | Meaning |
+|---|---|---|
+| Coordinator | `listen: {"host": "<IP literal>", "port": <0-65535>}` | Bind address (default `127.0.0.1`, port 0). |
+| Client | `host` | Address or hostname to connect to (default `127.0.0.1`). |
+| Client | `serverName` | Name verified against the coordinator certificate's SANs (default `localhost`), in addition to the pinned `serverFingerprint`. |
+| Client | `deadlineMs` (100–60000) | The recipient's own deadline. With it, the client writes its own record: request sent; artifact bytes received or no receipt (deadline, or connection closed); and its local processing check against `expectedArtifactDigest`. |
+| Coordinator `dispatch` | `apiCa` | Private CA bundle for the HTTPS grant service. The chain and hostname are verified with TLS 1.2 or later. Without it, the system trust store is used. |
+
+Other behaviour:
+- **No ambient proxy:** the grant client ignores `HTTPS_PROXY` and the like, so the bearer token goes only to the configured service.
+- **Departure check:** after an attempt opens and immediately before `sendall`, the coordinator checks whether the recipient has closed or written anything. A recipient that left (for example, its deadline expired) gets no bytes, and the coordinator records `not_sent` / `recipient_departed_before_send`.
+- **Certificates:** `pilot.certs(root, sans)` issues per-role certificates with the SANs given.
+
+### Deployment command (network namespaces, one host)
+```
+sudo TEST_ACCOUNTANT_PYTHON=... TEST_ACCOUNTANT_ROOT=... TEST_ACCOUNTANT_SOURCE_REVISION=... \
+     [TEST_TRANSPORT_COORDINATOR_DATABASE_URL=postgres://.../x_test] [TEST_TRANSPORT_POSTGRES_RESTART_COMMAND=...] \
+     [TEST_TRANSPORT_EVIDENCE_DIR=...] platform/scripts/test-transport-netns.sh
+```
+The script runs `topology.py setup`, which creates the bridge `gefi-br0` (10.77.0.1, which also hosts the grant service) and one namespace per role:
+
+| Role | Address |
+|---|---|
+| coordinator | `10.77.0.10` |
+| participant-1..3 | `.11`–`.13` |
+| recipient-1..3 | `.21`–`.23` |
+
+Each role has a `<role>.gefi.test` name in its own `/etc/hosts`. The script then runs `topology.py probe`, the 10-case `transport-netns.integration.ts`, and `teardown`. It requires root and iproute2.
+
+**Isolation actually tested** (`topology-probe.json`):
+- **Separate per role:** a network namespace with its own interfaces (`lo` plus one veth), loopback, routes and sockets, and its own hosts file. Observed: a recipient cannot reach the coordinator's `127.0.0.1` listener (connection refused), but reaches its address.
+- **Shared:** kernel, clock, filesystem, PID namespace and user. This is **not** independent hosts.
+
+### Delivery ambiguity: what each party knows
+For every attempt, the evidence separates:
+1. **Local send completed:** the sender's durable outcome; `handed_off` means `sendall` returned.
+2. **Peer received the artifact bytes:** the recipient's own record.
+3. **Recipient processed them:** the recipient checked the digest locally.
+
+The protocol has **no recipient confirmation**, so 3 is always **unknown to the sender and to the durable record**.
+
+| Case (recipient deadline 1 s, lease 6 s) | `maxAttempts` | Durable attempts | Recipient observed | Duplicate |
+|---|---|---|---|---|
+| Grant service delays `open_attempt` 2 s | 1 | #1 `not_sent` / `recipient_departed_before_send` | no receipt (deadline); retry: `grant_attempts_exhausted` | — |
+| same | 2 | #1 `not_sent`, #2 `handed_off` | no receipt; retry receives attempt #2 | no |
+| Coordinator stalls after its departure check, sends after the deadline (test fault) | 1 | #1 **`handed_off`** | **no receipt**; retry exhausted | — |
+| same | 2 | #1 `handed_off`, #2 `handed_off` | no receipt for #1; receives #2 | no (2 sends, 1 receipt) |
+| SIGKILL before send | 1 | #1 `lease_expired_unknown` | connection closed, no bytes; then `attempt_in_flight`, `grant_attempts_exhausted` | — |
+| same | 2 | #1 `lease_expired_unknown`, #2 `handed_off` | no bytes; then receives #2 | no |
+| SIGKILL after send, before the outcome is recorded | 1 | #1 `lease_expired_unknown` | receives #1 and processes it | no |
+| same | 2 | #1 `lease_expired_unknown`, #2 `handed_off` | receives **#1 and #2** (identical bytes) | **yes**, attempts 1 and 2 |
+
+In every case:
+- the release stays `possible`, with exactly one exposure at the single-release accountant cost;
+- the attempt history and exposures are identical after restarting the grant service **and** PostgreSQL.
+
+**What this means:**
+- `handed_off` is not proof of receipt: the stalled send reached a recipient that had already given up.
+- `lease_expired_unknown` covers both "never sent" and "sent and processed".
+- A one-attempt grant never duplicates, but it can deliver nothing.
+- A retrying grant delivers when the peer comes back, but it can duplicate after a crash between send and record.
+
+### Remaining requirements for independent hosts
+- **Host topology:** distinct machines (or VMs) with their own kernels and clocks, and a real DNS name per role. The hostnames above are hosts-file entries.
+- **Certificate issuance:** per-host certificates from a provisioned CA. Here, `pilot.certs` and the grant-service CA are ephemeral and created locally.
+- **Revocation:** a live revocation channel (here, the trusted role list).
+- **Grant service:** an operated deployment of the HTTPS grant service with its CA distributed to coordinators. Here it is a test fixture on the bridge address.
+- **Clocks:** clock-skew bounds across hosts. Lease checks assume close clocks, and here the clock is shared.
+- **Security boundary:** firewalling between roles. Namespaces here share one bridge with no filtering.
+- **Payload:** the transported artifact is the documented 128-byte public native proof, `evidence/canonical-recovery/public-proof.bin` (SHA-256 `07514e6d…46cf`), produced by the root verifier at `0070a29`.
+  - The relation is `transported_bytes_only_unverified_relation`: coordinator and recipient check only its byte identity and digest, and no proof is verified in these harnesses.
+  - Private Packet/key transport is still unavailable, and the protected pilot still exits 2.
