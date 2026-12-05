@@ -348,7 +348,7 @@ describe.skipIf(!restored||!url)('financial tools: critical read after restore',
    expect(sha(snapshot)).toBe(change.result.artifact.sha256);
    expect((await api.call('analystB',`/artifacts/${exported.id}`)).status).toBe(404);
    expect((await api.call('revokee',`/artifacts/${exported.id}`)).status).toBe(404);
-   if(evidenceFile){await mkdir(dirname(evidenceFile),{recursive:true});await writeFile(evidenceFile,JSON.stringify({restored:{changeId:change.id,state:reopened.state,exportArtifactId:exported.id,sha256:sha(bytes),
+   if(evidenceFile){const restoredFile=evidenceFile.replace(/\.json$/,'')+'-restored.json';await mkdir(dirname(restoredFile),{recursive:true});await writeFile(restoredFile,JSON.stringify({restored:{changeId:change.id,state:reopened.state,exportArtifactId:exported.id,sha256:sha(bytes),
     sourceSha256:original.sha256,snapshotSha256:sha(snapshot),projectBReader:404,revokedReader:404}},null,1)+'\n');}
   }finally{await api.stop();await source.end();await target.end();}
  },30_000);
