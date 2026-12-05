@@ -38,6 +38,8 @@ const TENANT = [
   "GET /v1/financial/cash-runs/:id/reviews/:reviewId", "POST /v1/financial/cash-runs/:id/reviews/:reviewId/decisions",
   "GET /v1/financial/cash-runs/:id/reviews/:reviewId/export", "GET /v1/financial/cash-runs/:id/explanations/first-shortfall",
   "GET /v1/financial/cash-runs/:id/artifact",
+  "GET /v1/financial/cash-runs/:id/historical", "POST /v1/financial/cash-runs/:id/replays",
+  "GET /v1/financial/cash-runs/:id/replays/:replayId",
   "GET /v1/projects", "GET /v1/projects/:projectId/:resource/:resourceId/:view?",
   "GET /v1/projects/:projectId/model-registry/:view?", "POST /v1/projects/:projectId/model-registry/:versionId/activations",
   "POST /v1/projects/:projectId/model-registry/:versionId/activations/:activationId/revocations",

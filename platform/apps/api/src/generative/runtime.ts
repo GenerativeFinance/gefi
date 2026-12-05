@@ -32,7 +32,7 @@ export function groundedOptionsFromEnvironment(env: NodeJS.ProcessEnv, repositor
         row.organizationId === admission.tenantId && row.projectId === output.projectId)?.manifest);
       const scope = manifest.body.scope;
       if (scope.tenantId !== admission.tenantId || scope.projectId !== output.projectId ||
-          await approveArtifactRead?.(state, actor, manifest) !== true) return;
+          await approveArtifactRead?.(state, actor, manifest, receipt) !== true) return;
       const evidence = state.experimentResults.find(row => row.projectId === scope.projectId &&
         row.organizationId === scope.tenantId && row.attemptId === output.attemptId && row.manifestId === output.manifestId);
       if (!evidence) return;
