@@ -9,7 +9,7 @@ import {randomUUID,createHash,randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {execFileSync,spawn} from 'node:child_process';
 import {once} from 'node:events';
-import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import postgres from 'postgres';
@@ -103,7 +103,10 @@ describe.skipIf(!url||!python)('actual mTLS coordinator under durable transport 
   apiUrl=served.url;closeApi=()=>new Promise<void>(resolve=>{served.server.closeAllConnections();served.server.close(()=>resolve());});
  },60_000);
  afterAll(async()=>{
-  if(evidenceOut)writeFileSync(join(evidenceOut,'coordinator-cases.json'),JSON.stringify({artifactDigest,leaseMs:LEASE_MS,oneCost,cases:results},null,2)+'\n');
+  if(evidenceOut){
+   mkdirSync(evidenceOut,{recursive:true});
+   writeFileSync(join(evidenceOut,'coordinator-cases.json'),JSON.stringify({artifactDigest,leaseMs:LEASE_MS,oneCost,cases:results},null,2)+'\n');
+  }
   await closeApi?.();await repo?.close();await db?.end();
   if(root&&!process.env.TEST_TRANSPORT_KEEP_ROOT)rmSync(join(root,'..'),{recursive:true,force:true});
  });
