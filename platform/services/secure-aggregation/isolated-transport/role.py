@@ -152,9 +152,12 @@ class Dispatch:
                                      "recipientFingerprint":recipient_fingerprint,"transportEpoch":epoch,"attemptNonce":nonce})
         if status!=201:raise DispatchRefused(str(body.get("error","dispatch_refused")) if status in (401,403,404,409,422) else "dispatch_unavailable",status)
         attempt={"grantId":grant,"attemptNumber":body.get("attemptNumber"),"nonce":nonce}
-        try:lease=datetime.fromisoformat(str(body.get("leaseUntil"))).timestamp()
-        except ValueError:lease=None
-        if (type(attempt["attemptNumber"]) is not int or body.get("bindingHash")!=binding_hash
+        try:
+            timestamp=datetime.fromisoformat(str(body.get("leaseUntil")))
+            lease=timestamp.timestamp() if timestamp.tzinfo is not None and timestamp.utcoffset() is not None else None
+        except (ValueError,OverflowError,OSError):lease=None
+        if (body.get("grantId")!=grant or type(attempt["attemptNumber"]) is not int or not 1<=attempt["attemptNumber"]<=5
+            or body.get("releaseState") not in ("possible","disclosed") or body.get("bindingHash")!=binding_hash
             or body.get("recipientFingerprint")!=recipient_fingerprint or body.get("artifactDigest")!=artifact_digest
             or artifact_digest!=self.expected["expectedArtifactDigest"] or body.get("transportEpoch")!=epoch or body.get("replay") is not False):
             self.outcome(attempt,"not_sent","attempt_binding_unusable");raise DispatchRefused("attempt_binding_unusable",status)
