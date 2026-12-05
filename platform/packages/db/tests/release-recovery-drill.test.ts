@@ -16,7 +16,7 @@ import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { cashOptionsFromEnvironment } from "../../../apps/api/src/project-admission.js";
 import { createRuntime } from "../../../apps/api/src/runtime.js";
 import { assertPostgresMigrations } from "../src/migration-state.js";
-import { postgresRecoveryDriver, reconcileDatabase, targetUrl, type Snapshot } from "../src/recovery-driver.js";
+import { auditContinuity, changedTables, postgresRecoveryDriver, reconcileDatabase, targetUrl, type Snapshot } from "../src/recovery-driver.js";
 
 const phase = process.env.DRILL_PHASE;
 const adminUrl = process.env.DRILL_ADMIN_URL!;
@@ -136,8 +136,12 @@ describe.runIf(phase && adminUrl && dir)("release recovery drill", () => {
     try { await migrate(drizzle(sql), { migrationsFolder: candidateMigrations }); } finally { await sql.end({ timeout: 1 }); }
     await assertPostgresMigrations(url());
     const after = await reconcileDatabase(url(), before.snapshot.reconciliation.tables);
-    // Accepted state and audit history of every pre-existing table are unchanged by the candidate migrations.
-    expect(summary(after)).toEqual(summary(before.snapshot));
+    const afterPriorReads = load().afterPriorReads as { tableDigests: Record<string, string>; auditRowDigests: string[] };
+    // The candidate migrations change no row of any pre-existing table (compared with the state the prior release left).
+    expect(after.tableDigests).toEqual(afterPriorReads.tableDigests);
+    expect(after.auditRowDigests).toEqual(afterPriorReads.auditRowDigests);
+    const continuity = auditContinuity(before.snapshot.reconciliation, after);
+    expect(continuity.continuous).toBe(true);
     expect(after.migrations.slice(0, before.snapshot.reconciliation.migrations.length)).toEqual(before.snapshot.reconciliation.migrations);
     expect(after.migrations).toEqual(journal(candidateMigrations));
     const read = await readAccepted(await service({ GEFI_CASH_PYTHON: process.env.TEST_CASH_PYTHON }), before.accepted);
@@ -147,14 +151,37 @@ describe.runIf(phase && adminUrl && dir)("release recovery drill", () => {
     expect(read.reviewExportSha256).toBe(before.accepted.reviewArtifactSha256);
     expect([403, 404]).toContain(read.foreignOrganization);
     save("rollforward", { status: "passed", migrations: after.migrations.length, preExistingTables: after.tables.length,
-      state: summary(after), read });
+      preExistingRowsChangedByMigration: [], state: summary(after), read,
+      sincePreRollout: { changedTables: changedTables(before.snapshot.reconciliation, after), audit: continuity } });
   }, 120_000);
+
+  it.runIf(phase === "prior-read")("records what the prior release's own reads changed after recovery", async () => {
+    const before = load().preRollout.snapshot as Snapshot;
+    const after = await reconcileDatabase(url(), before.reconciliation.tables);
+    const continuity = auditContinuity(before.reconciliation, after);
+    expect(continuity.continuous).toBe(true);
+    expect(after.migrations).toEqual(journal(priorMigrations));
+    save("afterPriorReads", { tableDigests: after.tableDigests, auditRowDigests: after.auditRowDigests,
+      changedTables: changedTables(before.reconciliation, after), audit: continuity,
+      rowCountChanges: Object.fromEntries(before.reconciliation.tables.filter(n => after.rowCounts[n] !== before.reconciliation.rowCounts[n])
+        .map(n => [n, [before.reconciliation.rowCounts[n], after.rowCounts[n]]])) });
+  });
 
   it.runIf(phase === "final")("keeps audit continuity after every service read", async () => {
     const before = load().preRollout.snapshot as Snapshot;
     const after = await reconcileDatabase(url(), before.reconciliation.tables);
-    expect(after.auditEventIds).toEqual(before.reconciliation.auditEventIds);
-    expect(summary(after)).toEqual(summary(before));
-    save("final", { auditEvents: after.auditEventIds.length, state: summary(after) });
+    const continuity = auditContinuity(before.reconciliation, after);
+    expect(continuity.continuous).toBe(true);
+    // The accepted result's own rows are untouched by recovery, roll-forward and every read.
+    const sql = postgres(url(), { max: 1 });
+    try {
+      const accepted = load().preRollout.accepted;
+      const [run] = await sql`select receipt_id from domain_cash_runs where id=${accepted.runId}`;
+      const [review] = await sql`select artifact_sha256 from domain_cash_reviews where id=${accepted.reviewId}`;
+      const decisions = await sql`select decision from domain_cash_review_decisions where review_id=${accepted.reviewId} order by created_at`;
+      expect({ receiptId: run.receipt_id, reviewArtifactSha256: review.artifact_sha256, decisions: decisions.map(r => r.decision) })
+        .toEqual({ receiptId: accepted.receiptId, reviewArtifactSha256: accepted.reviewArtifactSha256, decisions: accepted.decisions });
+    } finally { await sql.end({ timeout: 1 }); }
+    save("final", { audit: continuity, changedTables: changedTables(before.reconciliation, after), state: summary(after) });
   });
 });

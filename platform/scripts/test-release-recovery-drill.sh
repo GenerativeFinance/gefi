@@ -84,6 +84,7 @@ DRILL_PHASE=rollout run_suite drill-2-rollout-and-recovery tests/release-recover
 prior_gate | tee -a "$evidence/execution.txt"
 (cd "$prior/platform" && TEST_CASH_RESTORED=1 TEST_CASH_DATABASE_URL="$url" run_suite drill-3-prior-read tests/cash-runs.test.ts \
   --reporter=verbose -t "$restored_reads")
+DRILL_PHASE=prior-read run_suite drill-3b-prior-read-effects tests/release-recovery-drill.test.ts --reporter=verbose
 # 4. Candidate rolls forward with its approved configuration and reads the original result through its service.
 DRILL_PHASE=rollforward run_suite drill-4-rollforward tests/release-recovery-drill.test.ts --reporter=verbose
 TEST_CASH_RESTORED=1 TEST_CASH_DATABASE_URL="$url" run_suite drill-5-candidate-read tests/cash-runs.test.ts --reporter=verbose -t "$restored_reads"

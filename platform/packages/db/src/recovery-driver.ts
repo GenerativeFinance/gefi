@@ -14,7 +14,8 @@ export const AUDIT_TABLES = ["audit_events"] as const;
 
 export type Reconciliation = {
   stateDigest: string; auditDigest: string; tables: string[]; rowCounts: Record<string, number>;
-  migrations: { hash: string; createdAt: string }[]; auditEventIds: string[];
+  tableDigests: Record<string, string>; migrations: { hash: string; createdAt: string }[]; auditEventIds: string[];
+  auditRowDigests: string[];
 };
 export type Snapshot = { snapshotId: string; stateDigest: string; auditDigest: string; file: string; fileSha256: string;
   reconciliation: Reconciliation };
@@ -50,11 +51,25 @@ export async function reconcileDatabase(url: string, only?: readonly string[]): 
       const migrations = (await tx<{ hash: string; created_at: string }[]>`
         select hash, created_at::text from drizzle.__drizzle_migrations order by created_at, id`)
         .map(row => ({ hash: row.hash, createdAt: String(row.created_at) }));
-      const auditEventIds = tables.includes("audit_events")
-        ? (await tx<{ id: string }[]>`select id::text from audit_events order by created_at, id`).map(row => row.id) : [];
-      return { stateDigest: sha(JSON.stringify(rows)), auditDigest: sha(JSON.stringify(audit)), tables, rowCounts, migrations, auditEventIds };
+      const ordered = tables.includes("audit_events")
+        ? await tx<{ id: string; row: string }[]>`select id::text, to_jsonb(a)::text as row from audit_events a order by created_at, id` : [];
+      const tableDigests = Object.fromEntries(tables.map(name => [name, sha(JSON.stringify(rows[name]))]));
+      return { stateDigest: sha(JSON.stringify(rows)), auditDigest: sha(JSON.stringify(audit)), tables, rowCounts, tableDigests, migrations,
+        auditEventIds: ordered.map(row => row.id), auditRowDigests: ordered.map(row => sha(row.row)) };
     });
   } finally { await sql.end({ timeout: 1 }); }
+}
+
+/** Audit continuity: every earlier audit row is still present, unchanged and in order, and only new rows follow it. */
+export function auditContinuity(before: Reconciliation, after: Reconciliation) {
+  const prefix = after.auditRowDigests.slice(0, before.auditRowDigests.length);
+  return { continuous: prefix.length === before.auditRowDigests.length && prefix.every((row, i) => row === before.auditRowDigests[i]),
+    retained: before.auditRowDigests.length, appended: Math.max(0, after.auditRowDigests.length - before.auditRowDigests.length) };
+}
+
+/** Tables (other than audit) whose rows differ between two reconciliations. */
+export function changedTables(before: Reconciliation, after: Reconciliation) {
+  return before.tables.filter(name => !AUDIT_TABLES.includes(name as never) && before.tableDigests[name] !== after.tableDigests[name]);
 }
 
 export type PostgresRecoveryDriver = ReturnType<typeof postgresRecoveryDriver>;
