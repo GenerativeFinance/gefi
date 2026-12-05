@@ -45,6 +45,8 @@ CHECKS = {
     },
 }
 
+# CI forces colour (CARGO_TERM_COLOR=always): escapes surround cargo's status words.
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 CARGO_RUNNING = re.compile(r"^\s*Running (.+?) \(")
 CARGO_RESULT = re.compile(r"^test result: (\w+)\. (\d+) passed; (\d+) failed; (\d+) ignored")
 UNITTEST_RAN = re.compile(r"^Ran (\d+) tests? in ")
@@ -53,7 +55,7 @@ UNITTEST_END = re.compile(r"^(OK|FAILED)(?: \((.*)\))?$")
 
 def cargo_counts(output: str) -> dict[str, dict]:
     found, target = {}, None
-    for line in output.splitlines():
+    for line in ANSI.sub("", output).splitlines():
         if m := CARGO_RUNNING.match(line):
             target = m.group(1)
         elif (m := CARGO_RESULT.match(line)) and target:
@@ -65,7 +67,7 @@ def cargo_counts(output: str) -> dict[str, dict]:
 
 def unittest_counts(output: str) -> list[dict]:
     runs, ran = [], None
-    for line in output.splitlines():
+    for line in ANSI.sub("", output).splitlines():
         if m := UNITTEST_RAN.match(line):
             ran = int(m.group(1))
         elif ran is not None and (m := UNITTEST_END.match(line)):

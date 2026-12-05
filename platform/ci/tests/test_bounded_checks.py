@@ -32,6 +32,11 @@ class BoundedChecks(unittest.TestCase):
         self.assertEqual(counts["unittests src/lib.rs"], {"collected": 1, "passed": 1, "failed": 0, "skipped": 0})
         self.assertEqual(bc.judge(counts["tests/linux_observation_sequence.rs"], 1), "passed")
 
+    def test_coloured_cargo_output_is_parsed(self):
+        coloured = CARGO_OK.replace("     Running", "\x1b[1m\x1b[92m     Running\x1b[0m")
+        self.assertIn("\x1b[92m", coloured)
+        self.assertEqual(bc.cargo_counts(coloured), bc.cargo_counts(CARGO_OK))
+
     def test_native_target_that_ran_nothing_is_not_run(self):
         self.assertEqual(bc.judge(bc.cargo_counts(CARGO_NOTHING)["tests/linux_observation_sequence.rs"], 1), "not_run")
         self.assertEqual(bc.judge(bc.cargo_counts(CARGO_IGNORED)["tests/linux_observation_sequence.rs"], 1), "not_run")
