@@ -8,7 +8,7 @@ import {
   WorkersAiProvider,
   resolveProviderChain,
 } from "./providers.js";
-import { canonicaliseRequest, replayRun, responseToSseStream, runModel } from "./run.js";
+import { canonicaliseRequest, deterministicReplayRunner, replayRun, responseToSseStream, runModel } from "./run.js";
 
 function memRunsDb() {
   const rows: Array<Record<string, unknown>> = [];
@@ -218,10 +218,10 @@ describe("@gefi/model-gateway run + replay", () => {
     expect(result.inputSha).toMatch(/^[0-9a-f]{64}$/);
     expect(result.response.provider).toBe("deterministic");
 
-    const replay = await replayRun({ db }, result.runId);
-    expect(replay.inputShaMatches).toBe(true);
+    const replay = await replayRun({ db }, result.runId, { mode: "exact_replay", runners: [deterministicReplayRunner()], requestedBy: "u-1", now: 1 });
+    expect(replay.status).toBe("passed");
     expect(replay.outputShaMatches).toBe(true);
-    expect(replay.replayOutput).toBe(result.response.text);
+    expect(replay.output).toBe(result.response.text);
   });
   it("canonicaliseRequest is stable regardless of context order", () => {
     const a = canonicaliseRequest({ prompt: "X", region: "us", context: [{ id: "a", text: "1" }, { id: "b", text: "2" }] });
@@ -302,8 +302,8 @@ describe("@gefi/model-gateway run + replay", () => {
         },
       },
     );
-    const replay = await replayRun({ db }, result.runId);
-    expect(replay.inputShaMatches).toBe(true);
+    const replay = await replayRun({ db }, result.runId, { mode: "exact_replay", runners: [deterministicReplayRunner()], requestedBy: null, now: 1 });
+    expect(replay.status).toBe("passed");
     expect(replay.outputShaMatches).toBe(true);
   });
 

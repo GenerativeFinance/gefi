@@ -10,11 +10,13 @@ import { createRegistryModelVersions } from "./registry-model-versions.js";
 import { cashRunService, type CashRunOptions } from "./cash-runs.js";
 import { AccessError } from "./authorization.js";
 import { ActivationRejected, createModelActivations } from "./model-activations.js";
+import { adoptAdmissionBundle, BundleRejected, type AdmissionBundleOptions } from "./admission-bundle-adoption.js";
+import { bodyLimit } from "hono/body-limit";
 
 const catalogueDefinitions = validateRegistry(catalogue);
 const resolveDefinition = (id: string) => catalogueDefinitions.find(item => item.id === id);
 
-export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Repository, cash?: CashRunOptions) {
+export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Repository, cash?: CashRunOptions, bundles?: AdmissionBundleOptions) {
   app.get("/v1/projects/:projectId/model-registry/:view?", async c => {
     const principal = c.get("principal");
     if (!principal || repository.kind !== "postgres") return c.json({ error: "model_registry_unavailable" }, 503);
@@ -94,4 +96,29 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
     ({ service, scope, versionId, key, body }) => service.activate(scope, versionId, key, body), 201));
   app.post("/v1/projects/:projectId/model-registry/:versionId/activations/:activationId/revocations", activationRoute(
     ({ service, scope, versionId, activationId, body }) => service.revoke(scope, versionId, activationId!, body), 200));
+
+  // Operator adoption of the financial tier's exported GF-M admission bundle (the exact retrieved bytes) into one project.
+  const bundleBytes = 512 * 1024;
+  app.post("/v1/projects/:projectId/model-evidence/admission-bundles",
+    bodyLimit({ maxSize: bundleBytes, onError: c => c.json({ error: "admission_bundle_too_large" }, 413) }), async c => {
+      const principal = c.get("principal");
+      if (!principal || repository.kind !== "postgres" || !bundles) return c.json({ error: "admission_bundle_adoption_unavailable" }, 503);
+      const projectId = Id.safeParse(c.req.param("projectId"));
+      const expected = c.req.header("X-Content-SHA256");
+      if (!projectId.success || (expected !== undefined && !/^[a-f0-9]{64}$/.test(expected))) {
+        return c.json({ error: "invalid_admission_bundle_request" }, 400);
+      }
+      c.header("Cache-Control", "private, no-store");
+      const bytes = new Uint8Array(await c.req.arrayBuffer());
+      try {
+        const adopted = await adoptAdmissionBundle(repository, principal, bundles,
+          { tenantId: principal.organizationId, projectId: projectId.data }, bytes, expected);
+        return c.json(adopted, adopted.status === "adopted" ? 201 : 200);
+      } catch (error) {
+        if (error instanceof BundleRejected) return c.json({ error: error.message, reason: error.reason }, error.reason === "conflicting_adoption" ? 409 : 422);
+        if (error instanceof AccessError) return c.json({ error: error.message }, error.status as 403);
+        if (error instanceof Error && error.message === "not_found") return c.json({ error: "not_found" }, 404);
+        return c.json({ error: "model_registry_integrity_unavailable" }, 503);
+      }
+    });
 }

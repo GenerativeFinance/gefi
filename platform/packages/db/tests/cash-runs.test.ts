@@ -1,11 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../../apps/api/src/index.js";
 import type { CashProducer } from "../../../apps/api/src/cash-producer.js";
 import type { CashRunOptions } from "../../../apps/api/src/cash-runs.js";
@@ -23,6 +23,12 @@ import { postgresRepository } from "../src/repository.js";
 import { CashFlowArtifactV1 } from "../../schemas/src/financial-cash-v1.js";
 import { admitRunwayVersion, runwayEngine } from "./runway-activation-fixture.js";
 import { admitJourneyVersion, journey, scenarioInput, scenarioInputs, seedJourneyModel } from "./cash-journey-fixture.js";
+import { adoptAdmissionBundle } from "../../../apps/api/src/admission-bundle-adoption.js";
+import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
+import { evaluateActivation } from "../../../apps/api/src/model-activations.js";
+import { scopedDomainId } from "../../../apps/api/src/domain-access.js";
+import { ModelDefinition, ModelVersion, validateRegistry } from "../../schemas/src/domain/models.js";
+import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
 
 const url = process.env.TEST_CASH_DATABASE_URL;
 const restored = process.env.TEST_CASH_RESTORED === "1";
@@ -70,6 +76,26 @@ const security: ApiSecurity = {
   },
 };
 const hash = (bytes: string) => createHash("sha256").update(bytes).digest("hex");
+// Disposable projects for the financial tier's admitted GF-M38 result (#81, #113).
+const gfm38 = { authorized: "gfm38-authorized", ungranted: "gfm38-ungranted", superseded: "gfm38-superseded", mapping: "gfm38-mapping",
+  revoked: "gfm38-revoked", legacy: "gfm38-legacy" };
+const platformRoot = fileURLToPath(new URL("../../../", import.meta.url));
+const gfm38Adoption = (projectId: string) => `/v1/projects/${projectId}/model-evidence/admission-bundles`;
+/**
+ * The financial tier's exported GF-M38 admission bundle, as retrieved: `TEST_GFM38_BUNDLE` names a hosted
+ * `gfm-admissions/GF-M38.json` (docs/financial/gfm-admission-bundles.md); otherwise the pinned export is used.
+ */
+const gfm38Bundle = () => {
+  const path = process.env.TEST_GFM38_BUNDLE ?? join(platformRoot, "ci/fixtures/gfm-admission-GF-M38.json");
+  return { bytes: readFileSync(path), origin: process.env.TEST_GFM38_BUNDLE ? "hosted-financial-tier-artifact" : "pinned-financial-tier-export" };
+};
+const gfm38Version = "runway-1_0_0";
+const gfm38Url = (projectId: string, versionId = gfm38Version) => `/v1/projects/${projectId}/model-registry/${versionId}`;
+const gfm38Capability = (projectId: string) => `${gfm38Url(projectId)}?definitionId=model-startup-runway-tracker&capability=deterministic`;
+const gfm38Ask = { capability: "deterministic", permittedUse: ["Deterministic startup runway projection for this project's planning"],
+  limitations: ["GF-M38 is reference agreement on the public runway-2026-12-04 study, not a forecast-accuracy claim"],
+  reason: "Financial tier GF-M38 v1 passed for producer runway-1.0.0" };
+
 // Users for the financial journey (#88, #429): a model admin who reviews the assumption edit and a board viewer.
 const adminUser = "b5b5b5b5-b5b5-4b5b-8b5b-b5b5b5b5b5b5";
 const boardViewer = "b8b8b8b8-b8b8-4b8b-8b8b-b8b8b8b8b8b8";
@@ -89,18 +115,21 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
   let another: ReturnType<typeof createApp>;
   let runway: Awaited<ReturnType<typeof admitRunwayVersion>>;
   let rerun: Awaited<ReturnType<typeof admitRunwayVersion>>;
+  let bundles: Awaited<ReturnType<typeof admissionBundleOptionsFromEnvironment>>;
   const open = (repository: typeof first, cash?: CashRunOptions) =>
-    createApp(repository, org, security, undefined, undefined, undefined, undefined, cash);
+    createApp(repository, org, security, undefined, undefined, undefined, undefined, cash, bundles);
   const execute = async (key: string, payload = input, target = app, path = base) =>
     target.request(path, { method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify(payload) });
 
   beforeAll(async () => {
-    const env = { GEFI_MODE: "demo", GEFI_ORGANIZATION_ID: org, DATABASE_URL: url, GEFI_CASH_PYTHON: process.env.TEST_CASH_PYTHON };
+    const env = { GEFI_MODE: "demo", GEFI_ORGANIZATION_ID: org, DATABASE_URL: url, GEFI_CASH_PYTHON: process.env.TEST_CASH_PYTHON,
+      GEFI_SOURCE_ROOT: platformRoot };
     const configured = await cashOptionsFromEnvironment(env);
     if (!configured) throw new Error("cash_fixture_python_required");
     options = configured;
     producer = options.producer;
-    runtime = createRuntime(env, security, undefined, undefined, undefined, undefined, undefined, options);
+    bundles = await admissionBundleOptionsFromEnvironment(env);
+    runtime = createRuntime(env, security, undefined, undefined, undefined, undefined, undefined, options, undefined, bundles);
     app = runtime.app;
     another = open(second, options);
     if (restored) return;
@@ -125,7 +154,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       (${org},${project},${reviewerTwo},ARRAY['runs:read','evidence:read','models:read','results:review']),
       (${org},${project},${readOnly},ARRAY['runs:read','evidence:read','models:read'])`;
     await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
-      values (${org},${project},${user},ARRAY['runs:read','runs:write','models:read','models:write','evidence:read','evidence:write','evidence:publish','datasets:read','datasets:write']),
+      values (${org},${project},${user},ARRAY['runs:read','runs:write','models:read','models:write','evidence:read','evidence:write','evidence:publish','datasets:read','datasets:write','replay:read','replay:run']),
         (${org},'limited',${user},ARRAY['runs:read'])`;
     await sql`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id)
       values (${org},${project},${user},'fixture')`;
@@ -708,6 +737,103 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(hash(await exported.text())).toBe(review.artifact_sha256);
   });
 
+  it.runIf(!restored)("replays actual exact and approximate cash with fenced durable outcomes", async () => {
+    const [source] = await sql`select id from domain_cash_runs where idempotency_key='durable-main'`;
+    const original = await (await app.request(`${base}/${source.id}`, { headers })).json();
+    const url = `${base}/${source.id}/replays`;
+    const rerun = (key: string, mode: string, target = app) => target.request(url, {
+      method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify({ mode }),
+    });
+    const historical = await app.request(`${base}/${source.id}/historical`, { headers });
+    expect(historical.status).toBe(200);
+    expect(await historical.json()).toMatchObject({ mode: "retrieve_evidence", executed: false,
+      artifactDigestVerified: true, output: original.receipt });
+    expect((await sql`select id from domain_cash_replays`).length).toBe(0);
+
+    const duplicate = await Promise.all([rerun("exact-cash", "exact_replay"), rerun("exact-cash", "exact_replay", another)]);
+    expect(duplicate.map(result => result.status).sort()).toEqual([200, 202]);
+    const [left, right] = await Promise.all(duplicate.map(result => result.json()));
+    expect(left.replay.requestAttemptId).toBe(right.replay.requestAttemptId);
+    const savedUrl = `${url}/${left.replay.requestAttemptId}`;
+    const saved = await (await another.request(savedUrl, { headers })).json();
+    expect(saved).toMatchObject({ replay: { mode: "exact_replay", status: "passed", inputMatch: true, outputMatch: true,
+      outputDigest: original.receipt.artifact.sha256 }, attempt: { parentAttemptId: original.attempt.id },
+      output: { artifact: { sha256: original.receipt.artifact.sha256 } } });
+    const replayBytes = await another.request(`/v1/projects/${project}/receipts/${saved.output.id}/artifact`, { headers });
+    expect(replayBytes.status).toBe(200);
+    expect(hash(await replayBytes.text())).toBe(original.receipt.artifact.sha256);
+    expect((await another.request(`/v1/projects/${project}/receipts/${saved.output.id}/artifact`, { headers: as("readonly") })).status).toBe(403);
+    expect((await rerun("exact-cash", "approximate_rerun")).status).toBe(409);
+    expect((await sql`select id from domain_cash_replays where idempotency_key='exact-cash'`).length).toBe(1);
+
+    const approximate = await rerun("approx-cash", "approximate_rerun");
+    expect(approximate.status).toBe(200);
+    expect(await approximate.json()).toMatchObject({ replay: { status: "inconclusive", outputMatch: null,
+      reason: "new_attempt_no_exact_reproduction_claim" }, attempt: { parentAttemptId: original.attempt.id },
+      output: { id: expect.any(String) } });
+    const unavailable = open(first, { ...options, producer: { ...producer, engineDigest: "d".repeat(64) } });
+    const missing = await rerun("missing-engine", "exact_replay", unavailable);
+    expect(missing.status).toBe(503);
+    expect(await missing.json()).toMatchObject({ replay: { status: "blocked", outputMatch: null,
+      reason: "exact_engine_environment_or_determinism_unavailable" }, attempt: { parentAttemptId: original.attempt.id }, output: null });
+
+    const changed = open(first, { ...options, producer: { ...producer, async produce(...args) {
+      const actual = await producer.produce(...args);
+      if ("reason" in actual) return actual;
+      const artifact = CashFlowArtifactV1.parse(actual.artifact);
+      return { ...actual, artifact: { ...artifact, result: { ...artifact.result, currentNetBurnMinor: "4" } } };
+    } } });
+    const mismatch = await rerun("changed-output", "exact_replay", changed);
+    expect(mismatch.status).toBe(422);
+    expect(await mismatch.json()).toMatchObject({ replay: { status: "failed", reason: "output_digest_mismatch", outputMatch: false },
+      output: null });
+
+    let resume!: () => void;
+    let started!: () => void;
+    const held = new Promise<void>(resolve => { resume = resolve; });
+    const dispatched = new Promise<void>(resolve => { started = resolve; });
+    const interrupted = open(first, { ...options, producer: { ...producer, async produce(...args) {
+      started();
+      await held;
+      return producer.produce(...args);
+    } } });
+    const unfinished = rerun("lost-cash", "exact_replay", interrupted);
+    const reopened = postgresRepository(process.env.TEST_CASH_DATABASE_URL!);
+    try {
+      await dispatched;
+      const [pending] = await sql`select id, created_at from domain_cash_replays where idempotency_key='lost-cash'`;
+      const clock = vi.spyOn(Date, "now").mockReturnValue(new Date(pending.created_at).getTime() + 31_000);
+      try {
+        const recovery = await open(reopened, options).request(`${url}/${pending.id}`, { headers });
+        expect(await recovery.json()).toMatchObject({ replay: { status: "failed", reason: "execution_outcome_unavailable" }, output: null });
+      } finally {
+        clock.mockRestore();
+      }
+    } finally {
+      resume();
+      await reopened.close();
+    }
+    expect((await unfinished).status).toBe(422);
+    expect((await sql`select output_receipt_id from domain_cash_replays where idempotency_key='lost-cash'`)[0].output_receipt_id).toBeNull();
+
+    const [originalPolicy] = await sql`select id from domain_cash_policies where project_id=${project} and
+      model_id=${original.input.modelId} and scenario_id=${original.input.scenarioId} and model_version=${original.input.modelVersion}`;
+    const revoker = open(first, { ...options, producer: { ...producer, async produce(...args) {
+      const actual = await producer.produce(...args);
+      await sql`update domain_cash_policies set revoked_at=now() where id=${originalPolicy.id}`;
+      return actual;
+    } } });
+    try {
+      expect((await rerun("policy-lost", "exact_replay", revoker)).status).toBe(403);
+      expect((await another.request(savedUrl, { headers })).status).toBe(403);
+      const [blocked] = await sql`select result,output_receipt_id from domain_cash_replays where idempotency_key='policy-lost'`;
+      expect(blocked).toMatchObject({ result: { status: "blocked", reason: "rerun_policy_denied" }, output_receipt_id: null });
+    } finally {
+      await sql`update domain_cash_policies set revoked_at=null where id=${originalPolicy.id}`;
+    }
+    await expect(sql`update domain_cash_replays set result='{}' where idempotency_key='exact-cash'`).rejects.toMatchObject({ code: "23514" });
+  }, 30_000);
+
   it.runIf(restored)("returns identical bytes from the restored database with a new API instance", async () => {
     const [row] = await sql`select id from domain_cash_runs where idempotency_key='durable-main'`;
     const result = await another.request(`${base}/${row.id}`, { headers });
@@ -719,6 +845,12 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(hash(bytes)).toBe(run.artifact.sha256);
     expect(Buffer.byteLength(bytes)).toBe(run.artifact.bytes);
     expect(CashFlowArtifactV1.parse(JSON.parse(bytes)).input.openingCashMinor).toBe("9007199254740993");
+    const [replay] = await sql`select id from domain_cash_replays where idempotency_key='exact-cash'`;
+    const restoredReplay = await another.request(`${base}/${row.id}/replays/${replay.id}`, { headers });
+    expect(restoredReplay.status).toBe(200);
+    expect(await restoredReplay.json()).toMatchObject({ replay: { status: "passed", outputMatch: true, outputDigest: hash(bytes) },
+      attempt: { parentAttemptId: run.attempt.id } });
+
   });
   /** The grounded first-shortfall explanation of one run, checked only against that run's artifact bytes. */
   async function checkExplanation(runId: string, target = app) {
@@ -937,6 +1069,259 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(hash(await exported.text())).toBe(review.artifact_sha256);
     // The revoked grant stays revoked.
     expect((await another.request(exportUrl, { headers: as("boardviewer") })).status).toBe(403);
+  });
+
+  it.runIf(!restored)("adopts the financial tier's hosted GF-M38 bundle through the API and activates runway-1.0.0 in one authorized project", async () => {
+    const { bytes, origin } = gfm38Bundle();
+    const bundle = JSON.parse(bytes.toString("utf8"));
+    const bundleSha256 = createHash("sha256").update(bytes).digest("hex");
+    expect(bundle).toMatchObject({ view: "gfm-admission-bundle-v1", experimentId: "GF-M38", status: "passed",
+      producer: { modelVersionId: gfm38Version, version: "runway-1.0.0", path: "services/quant-engine/gefi_quant/runway.py" } });
+
+    const full = ["runs:read", "runs:write", "evidence:read", "evidence:write", "models:read", "models:write", "models:activate"];
+    const withoutActivate = full.filter(permission => permission !== "models:activate");
+    await sql`insert into domain_projects(organization_id,id) values (${org},${gfm38.authorized}), (${org},${gfm38.ungranted}),
+      (${org},${gfm38.superseded}), (${org},${gfm38.mapping}), (${org},${gfm38.revoked}), (${org},${gfm38.legacy})`;
+    await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values
+      (${org},${gfm38.authorized},${user},${full}), (${org},${gfm38.ungranted},${user},${withoutActivate}),
+      (${org},${gfm38.superseded},${user},${full}), (${org},${gfm38.mapping},${user},${withoutActivate}),
+      (${org},${gfm38.revoked},${user},${full}), (${org},${gfm38.legacy},${user},${full}),
+      (${org},${gfm38.authorized},${readOnly},ARRAY['models:read']),
+      (${org},${gfm38.authorized},${reviewerOne},ARRAY['runs:read','runs:write','evidence:read','evidence:write'])`;
+    const principal = { organizationId: org, subject };
+    const definitions = validateRegistry(catalogue);
+    const registry = createRegistryModelVersions(first, principal, { resolveGrants: resolveProjectGrants,
+      resolveDefinition: id => definitions.find(item => item.id === id), approveImplementation: () => false });
+    const adopt = (projectId: string, body: Buffer | string = bytes, extra: Record<string, string> = { "X-Content-SHA256": bundleSha256 }, token = "cashfixture") =>
+      app.request(gfm38Adoption(projectId), { method: "POST", headers: { ...as(token), ...extra }, body: typeof body === "string" ? body : new Uint8Array(body) });
+    const versionBody = (adopted: { version: { id: string; tag: string; engine: unknown; environmentDigest: string }; resultId: string },
+      id = adopted.version.id, tag = adopted.version.tag) => ({
+      schemaVersion: "gefi.domain.v1", id, definitionId: "model-startup-runway-tracker", version: tag, capabilities: ["deterministic"],
+      engine: adopted.version.engine,
+      configuration: { id: "GF-M38-v1-protocol", sha256: bundle.manifest.body.parameters.protocolSha256, bytes: 0, mediaType: "application/json" },
+      environment: { id: "financial-tier-environment", sha256: adopted.version.environmentDigest, bytes: 0, mediaType: "application/json" },
+      acceptedEvidenceIds: [adopted.resultId] });
+    const register = async (projectId: string) => {
+      const response = await adopt(projectId);
+      expect(response.status).toBe(201);
+      const adopted = await response.json();
+      await registry.append({ tenantId: org, projectId }, versionBody(adopted));
+      return adopted;
+    };
+    const activate = (projectId: string, key: string, body: Record<string, unknown>, token = "cashfixture") =>
+      app.request(`${gfm38Url(projectId)}/activations`, { method: "POST", headers: { ...as(token), "Idempotency-Key": key }, body: JSON.stringify(body) });
+
+    // Adoption checks identity before any write: the retrieved digest, the tier's verifier, the recorded runtime,
+    // this checkout's producer module and the caller's role.
+    const refused = async (response: Response, status: number, reason?: string) => {
+      expect(response.status).toBe(status);
+      if (reason) expect(await response.json()).toEqual({ error: "admission_bundle_rejected", reason });
+    };
+    await refused(await adopt(gfm38.mapping, bytes, { "X-Content-SHA256": "0".repeat(64) }), 422, "bundle_sha256_mismatch");
+    await refused(await adopt(gfm38.mapping, JSON.stringify({ ...bundle, report: { ...bundle.report, content: bundle.report.content + " " } }), {}),
+      422, "report_digest");
+    await refused(await adopt(gfm38.mapping, JSON.stringify({ ...bundle, result: { ...bundle.result,
+      metrics: bundle.result.metrics.map((metric: { id: string }) => metric.id === "reference-check-agreement" ? { ...metric, value: 23 } : metric) } }), {}),
+      422, "outcome");
+    await refused(await adopt(gfm38.mapping, JSON.stringify({ ...bundle, environment: { ...bundle.environment,
+      runtime: { ...bundle.environment.runtime, python: "Python 3.99.0" } } }), {}), 422, "environment_digest");
+    const services = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: platformRoot });
+    const otherProducer = { ...services!, readProducer: async () => new TextEncoder().encode("def plan_runway():\n    return None\n") };
+    await expect(adoptAdmissionBundle(first, principal, otherProducer, { tenantId: org, projectId: gfm38.mapping }, bytes))
+      .rejects.toMatchObject({ reason: "producer_digest" });
+    await refused(await adopt(gfm38.authorized, bytes, {}, "reviewerone"), 403);
+    await refused(await adopt("gfm38-unknown"), 404);
+    expect((await sql`select id from domain_run_manifests where project_id in (${gfm38.mapping}, ${gfm38.authorized})`).length).toBe(0);
+
+    // ID mapping: the evidence names producer version runway-1.0.0, so only id runway-1_0_0 with tag runway-1.0.0 accepts it.
+    const mappedResponse = await adopt(gfm38.mapping);
+    expect(mappedResponse.status).toBe(201);
+    const mapped = await mappedResponse.json();
+    const scope = { tenantId: org, projectId: gfm38.mapping };
+    await expect(registry.append(scope, versionBody(mapped, "runway-local"))).rejects.toThrow("model_version_evidence_unavailable");
+    await expect(registry.append(scope, versionBody(mapped, gfm38Version, "runway-1.0.0-local"))).rejects.toThrow("model_version_evidence_unavailable");
+    expect((await sql`select id from domain_model_versions where project_id=${gfm38.mapping}`).length).toBe(0);
+
+    // The authorized project: adopt through the API, register runway-1_0_0 and activate through the API.
+    const adoptedResponse = await adopt(gfm38.authorized);
+    expect(adoptedResponse.status).toBe(201);
+    const adopted = await adoptedResponse.json();
+    expect(adopted).toEqual({ status: "adopted", meaning: "experiment_result_in_project_not_activation",
+      bundle: { view: "gfm-admission-bundle-v1", sha256: bundleSha256, bytes: bytes.length, tierManifestId: bundle.manifest.manifestId },
+      experiment: { id: "GF-M38", version: "v1", status: "passed", criteriaDigest: bundle.criteriaDigest },
+      producer: { modelDefinitionId: "model-startup-runway-tracker", path: bundle.producer.path, engine: bundle.producer.engine },
+      source: bundle.source, environment: bundle.environment, scope: { tenantId: org, projectId: gfm38.authorized },
+      manifestId: expect.stringMatching(/^[a-f0-9]{64}$/), attemptId: bundle.attempt.id,
+      receipt: { id: bundle.receipt.id, artifact: bundle.receipt.artifact }, resultId: bundle.result.id,
+      version: { id: gfm38Version, tag: "runway-1.0.0", engine: bundle.producer.engine, environmentDigest: bundle.environment.digest } });
+    expect(adopted.manifestId).not.toBe(bundle.manifest.manifestId);
+    expect(adopted.producer.engine.sha256).toBe(createHash("sha256").update(readFileSync(join(platformRoot, bundle.producer.path))).digest("hex"));
+    // Adopting the same bytes again is a no-op that names the same records.
+    const again = await adopt(gfm38.authorized);
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual({ ...adopted, status: "already_adopted" });
+    await registry.append({ tenantId: org, projectId: gfm38.authorized }, versionBody(adopted));
+    // An adopted result authorizes nothing: the capability stays blocked until an owner or admin activates it.
+    expect(await (await app.request(gfm38Capability(gfm38.authorized), { headers })).json())
+      .toEqual({ status: "blocked", reason: "model_not_implemented", catalogueAvailability: "planned" });
+    const created = await activate(gfm38.authorized, "gfm38-activation", { ...gfm38Ask, experimentResultId: adopted.resultId });
+    expect(created.status).toBe(201);
+    const activation = await created.json();
+    expect((await activate(gfm38.authorized, "gfm38-second", { ...gfm38Ask, experimentResultId: adopted.resultId })).status).toBe(409);
+
+    const authorized = await (await another.request(gfm38Capability(gfm38.authorized), { headers })).json();
+    expect(authorized).toMatchObject({ status: "available", versionId: gfm38Version, activationId: activation.activationId,
+      catalogueAvailability: "planned", record: {
+        definitionId: "model-startup-runway-tracker", experimentId: "GF-M38", experimentVersion: "v1", capability: "deterministic",
+        modelVersion: { id: gfm38Version, version: "runway-1.0.0", engine: bundle.producer.engine, environment: { sha256: bundle.environment.digest } },
+        source: { sourceRevision: bundle.source.revision, sourceDigest: bundle.source.digest, environmentDigest: bundle.environment.digest },
+        manifestId: adopted.manifestId, attemptId: bundle.attempt.id, resultId: bundle.result.id,
+        inputDigest: bundle.result.configurationDigest, criteriaDigest: bundle.criteriaDigest,
+        outputs: [{ role: "gfm-experiment-report", receiptId: bundle.receipt.id, sha256: bundle.report.sha256, bytes: bundle.report.bytes }],
+        outcome: { status: "passed", computation: "passed", evaluated: "passed" },
+        permittedUse: gfm38Ask.permittedUse, proof: { capability: "unsupported", status: "not_run" } } });
+    expect(authorized.record.outcome.metrics).toEqual(bundle.result.metrics);
+    expect(authorized.record.limitations).toEqual(expect.arrayContaining([...bundle.result.limitations, ...gfm38Ask.limitations]));
+    expect(await (await app.request(`/v1/projects/${gfm38.authorized}/evidence/${adopted.resultId}`, { headers })).json())
+      .toMatchObject({ id: bundle.result.id, manifestId: adopted.manifestId, metrics: bundle.result.metrics,
+        configurationDigest: bundle.result.configurationDigest, environmentDigest: bundle.environment.digest });
+    expect(await (await app.request(`/v1/projects/${gfm38.authorized}/receipts/${bundle.receipt.id}`, { headers })).json())
+      .toEqual({ ...bundle.receipt, scope: { tenantId: org, projectId: gfm38.authorized }, manifestId: adopted.manifestId });
+    const redacted = await (await app.request(gfm38Capability(gfm38.authorized), { headers: as("readonly") })).json();
+    expect(redacted).toMatchObject({ status: "available", activationId: activation.activationId });
+    expect(redacted).not.toHaveProperty("record");
+
+    // A second project holds the same adopted evidence and version, but its member lacks models:activate.
+    const ungranted = await register(gfm38.ungranted);
+    const denied = await activate(gfm38.ungranted, "gfm38-ungranted", { ...gfm38Ask, experimentResultId: ungranted.resultId });
+    expect(denied.status).toBe(403);
+    expect(await denied.json()).toEqual({ error: "model_activation_permission_required" });
+    expect(await (await app.request(gfm38Capability(gfm38.ungranted), { headers })).json()).toMatchObject({ status: "blocked" });
+    // The authorized project's evidence does not exist in an unrelated project, and the read-only member sees no other project.
+    expect((await activate(gfm38.superseded, "gfm38-cross", { ...gfm38Ask, experimentResultId: adopted.resultId })).status).toBe(404);
+    expect((await app.request(gfm38Capability(gfm38.ungranted), { headers: as("readonly") })).status).toBe(404);
+    expect((await app.request(`/v1/projects/${gfm38.superseded}/evidence/${adopted.resultId}`, { headers })).status).toBe(404);
+
+    // Revoked access: once a member's project grant is removed, the adoption, its evidence and the capability are gone for them.
+    const revokedProject = await register(gfm38.revoked);
+    expect((await activate(gfm38.revoked, "gfm38-revoked-project", { ...gfm38Ask, experimentResultId: revokedProject.resultId })).status).toBe(201);
+    await sql`delete from domain_project_grants where project_id=${gfm38.revoked} and user_id=${user}`;
+    await sql`delete from domain_project_grants where project_id=${gfm38.authorized} and user_id=${readOnly}`;
+    expect((await app.request(gfm38Capability(gfm38.revoked), { headers })).status).toBe(404);
+    expect((await app.request(`/v1/projects/${gfm38.revoked}/evidence/${revokedProject.resultId}`, { headers })).status).toBe(404);
+    expect((await adopt(gfm38.revoked)).status).toBe(404);
+    expect((await activate(gfm38.revoked, "gfm38-revoked-again", { ...gfm38Ask, experimentResultId: revokedProject.resultId })).status).toBe(404);
+    expect((await app.request(gfm38Capability(gfm38.authorized), { headers: as("readonly") })).status).toBe(404);
+
+    // Revocation of the activation is permanent for that activation; a new decision creates a new one.
+    const revoked = await app.request(`${gfm38Url(gfm38.authorized)}/activations/${activation.activationId}/revocations`,
+      { method: "POST", headers: { ...headers, "Idempotency-Key": "gfm38-revocation" }, body: JSON.stringify({ reason: "Board asked for a re-review" }) });
+    expect(revoked.status).toBe(200);
+    expect(await revoked.json()).toMatchObject({ activationId: activation.activationId, status: "revoked", reason: "activation_revoked" });
+    const afterRevocation = await (await app.request(gfm38Capability(gfm38.authorized), { headers })).json();
+    expect(afterRevocation).toEqual({ status: "blocked", reason: "model_not_implemented", catalogueAvailability: "planned" });
+    const renewed = await activate(gfm38.authorized, "gfm38-renewed", { ...gfm38Ask, experimentResultId: adopted.resultId, reason: "Re-reviewed" });
+    expect(renewed.status).toBe(201);
+    const current = await renewed.json();
+    expect(current.activationId).not.toBe(activation.activationId);
+
+    // A later failed retry of the same plan supersedes the adopted result: the activation is blocked, history is kept.
+    const superseded = await register(gfm38.superseded);
+    expect((await activate(gfm38.superseded, "gfm38-superseded", { ...gfm38Ask, experimentResultId: superseded.resultId })).status).toBe(201);
+    const retryScope = { tenantId: org, projectId: gfm38.superseded };
+    const failedMetrics = bundle.result.metrics.map((metric: { id: string }) => metric.id === "reference-check-agreement" ? { ...metric, value: 23 } : metric);
+    const retryReport = JSON.stringify({ experimentId: "GF-M38", attemptId: "GF-M38-attempt-2", metrics: failedMetrics });
+    const retryServices = { resolveGrants: resolveProjectGrants, checkBindings: () => true, readPermittedArtifact: async () => Buffer.from(retryReport) };
+    const retryRuns = createRunManifestRepository(first, principal, retryServices);
+    const stamp = new Date().toISOString();
+    await retryRuns.attempt({ id: "GF-M38-attempt-2", runId: "GF-M38", manifestId: superseded.manifestId,
+      parentAttemptId: superseded.attemptId, createdAt: stamp });
+    const retryReceipt = await retryRuns.recordOutput({ id: "GF-M38-attempt-2-report", scope: retryScope, manifestId: superseded.manifestId,
+      runId: "GF-M38", attemptId: "GF-M38-attempt-2", modelVersionId: gfm38Version, createdAt: stamp,
+      artifact: { id: "gfm-experiment-GF-M38-retry", sha256: hash(retryReport), bytes: Buffer.byteLength(retryReport), mediaType: "application/json" } });
+    await createExperimentEvidenceRepository(first, principal, retryServices).ingest({ ...bundle.result, scope: retryScope,
+      manifestId: superseded.manifestId, id: "GF-M38-attempt-2-result", attemptId: "GF-M38-attempt-2", parentAttemptId: superseded.attemptId,
+      metrics: failedMetrics, wire: { ...bundle.result.wire, status: "failed" }, states: { ...bundle.result.states, computation: "failed" },
+      artifacts: [{ role: "gfm-experiment-report", receiptId: retryReceipt.id }], startedAt: stamp, completedAt: stamp });
+    expect(await (await app.request(gfm38Capability(gfm38.superseded), { headers })).json()).toMatchObject({ status: "blocked" });
+    const history = await (await app.request(gfm38Url(gfm38.superseded), { headers })).json();
+    expect(history.activations).toMatchObject([{ status: "blocked", reason: "superseded_by_later_attempt" }]);
+    const blockedAgain = await activate(gfm38.superseded, "gfm38-again", { ...gfm38Ask, experimentResultId: superseded.resultId });
+    expect(blockedAgain.status).toBe(409);
+    expect(await blockedAgain.json()).toMatchObject({ reason: "superseded_by_later_attempt" });
+    // Adopting the passing bundle again cannot displace the later failed attempt.
+    expect((await adopt(gfm38.superseded)).status).toBe(200);
+    expect(await (await app.request(gfm38Capability(gfm38.superseded), { headers })).json()).toMatchObject({ status: "blocked" });
+
+    // Compatibility: a registry row and activation recorded before the producer-tag rule keep resolving unchanged;
+    // only new writes are held to the rule.
+    const legacyAdopted = await (await adopt(gfm38.legacy)).json();
+    const legacyScope = { tenantId: org, projectId: gfm38.legacy };
+    const legacyVersion = ModelVersion.parse(versionBody(legacyAdopted, gfm38Version, "runway-1.0.0-legacy"));
+    await expect(registry.append(legacyScope, legacyVersion)).rejects.toThrow("model_version_evidence_unavailable");
+    await first.transaction(org, async state => {
+      state.registryModelVersions.push({ id: scopedDomainId(gfm38.legacy, gfm38Version), organizationId: org, projectId: gfm38.legacy,
+        definitionId: legacyVersion.definitionId, versionTag: legacyVersion.version, body: legacyVersion, createdAt: new Date() });
+      const definition = ModelDefinition.parse(definitions.find(item => item.id === legacyVersion.definitionId));
+      const outcome = await evaluateActivation(state, legacyScope, definition, legacyVersion, "deterministic", legacyAdopted.resultId, gfm38Ask);
+      if (!outcome.ok) throw new Error(outcome.reason);
+      state.modelActivations.push({ id: randomUUID(), organizationId: org, projectId: gfm38.legacy, definitionId: definition.id,
+        versionId: scopedDomainId(gfm38.legacy, gfm38Version), capability: "deterministic", experimentId: "GF-M38",
+        resultId: scopedDomainId(gfm38.legacy, legacyAdopted.resultId), record: outcome.record,
+        recordDigest: await digest("model-activation-record", outcome.record), approvedBy: user, reason: "Recorded before the producer-tag rule",
+        idempotencyKey: "gfm38-legacy", inputHash: "0".repeat(64), createdAt: new Date() });
+    });
+    const legacy = await (await app.request(gfm38Url(gfm38.legacy), { headers })).json();
+    expect(legacy).toMatchObject({ version: { version: "runway-1.0.0-legacy" }, evidenceStatus: "bound", activations: [{ status: "active" }] });
+    expect(await (await app.request(gfm38Capability(gfm38.legacy), { headers })).json())
+      .toMatchObject({ status: "available", versionId: gfm38Version, record: { modelVersion: { version: "runway-1.0.0-legacy" } } });
+    const legacyActivation = legacy.activations[0].activationId;
+    expect((await app.request(`${gfm38Url(gfm38.legacy)}/activations/${legacyActivation}/revocations`, { method: "POST",
+      headers: { ...headers, "Idempotency-Key": "gfm38-legacy-revocation" }, body: JSON.stringify({ reason: "Re-activate under the rule" }) })).status).toBe(200);
+    const legacyRenewal = await activate(gfm38.legacy, "gfm38-legacy-renewal", { ...gfm38Ask, experimentResultId: legacyAdopted.resultId });
+    expect({ status: legacyRenewal.status, body: await legacyRenewal.json() })
+      .toEqual({ status: 409, body: { error: "activation_evidence_rejected", reason: "experiment_version_binding_mismatch" } });
+
+    const examples = process.env.TEST_GFM38_EXAMPLES_DIR;
+    if (examples) {
+      mkdirSync(examples, { recursive: true });
+      const write = (name: string, value: unknown) => writeFileSync(join(examples, name), JSON.stringify(value, null, 2) + "\n");
+      write("gfm38-origin.json", { origin, bundleSha256, bundleBytes: bytes.length, sourceRevision: bundle.source.revision,
+        sourceDigest: bundle.source.digest, environment: bundle.environment, engine: bundle.producer.engine, tierManifestId: bundle.manifest.manifestId,
+        reportSha256: bundle.report.sha256, receiptId: bundle.receipt.id, resultId: bundle.result.id });
+      write("gfm38-adoption.json", adopted);
+      write("gfm38-authorized.json", authorized);
+      write("gfm38-authorized-readonly.json", redacted);
+      write("gfm38-revoked-activation.json", await (await app.request(gfm38Url(gfm38.authorized), { headers })).json());
+      write("gfm38-after-revocation.json", afterRevocation);
+      write("gfm38-superseded.json", history);
+    }
+  }, 60_000);
+
+  it.runIf(restored)("reopens the GF-M38 adoption, activations, revoked access and supersession after restore", async () => {
+    const { bytes } = gfm38Bundle();
+    const bundle = JSON.parse(bytes.toString("utf8"));
+    const [renewed] = await sql`select id, record_digest from domain_model_activations where idempotency_key='gfm38-renewed'`;
+    const reopened = await another.request(gfm38Capability(gfm38.authorized), { headers });
+    expect(await reopened.json()).toMatchObject({ status: "available", activationId: renewed.id, versionId: gfm38Version,
+      record: { modelVersion: { id: gfm38Version, version: "runway-1.0.0", engine: bundle.producer.engine },
+        source: { sourceRevision: bundle.source.revision, environmentDigest: bundle.environment.digest },
+        outputs: [{ receiptId: bundle.receipt.id, sha256: bundle.report.sha256 }], outcome: { status: "passed" } } });
+    const detail = await (await app.request(gfm38Url(gfm38.authorized), { headers })).json();
+    expect(detail.activations.map((view: { status: string }) => view.status).sort()).toEqual(["active", "revoked"]);
+    expect(detail.activations.find((view: { activationId: string }) => view.activationId === renewed.id).recordDigest).toBe(renewed.record_digest);
+    // The same retrieved bytes name the same restored records.
+    const again = await another.request(gfm38Adoption(gfm38.authorized), { method: "POST",
+      headers: { ...headers, "X-Content-SHA256": createHash("sha256").update(bytes).digest("hex") }, body: new Uint8Array(bytes) });
+    expect(again.status).toBe(200);
+    expect(await again.json()).toMatchObject({ status: "already_adopted", resultId: bundle.result.id, receipt: { id: bundle.receipt.id } });
+    expect(await (await app.request(gfm38Capability(gfm38.ungranted), { headers })).json()).toMatchObject({ status: "blocked" });
+    expect((await app.request(gfm38Capability(gfm38.revoked), { headers })).status).toBe(404);
+    expect((await app.request(gfm38Capability(gfm38.authorized), { headers: as("readonly") })).status).toBe(404);
+    expect((await (await app.request(gfm38Url(gfm38.superseded), { headers })).json()).activations)
+      .toMatchObject([{ status: "blocked", reason: "superseded_by_later_attempt" }]);
+    const legacy = await (await app.request(gfm38Url(gfm38.legacy), { headers })).json();
+    expect(legacy).toMatchObject({ version: { version: "runway-1.0.0-legacy" }, evidenceStatus: "bound", activations: [{ status: "revoked" }] });
   });
 
   it.runIf(restored)("reopens each scenario's exact result, its blocked attempt, review export and revocation after restore", async () => {
