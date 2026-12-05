@@ -67,6 +67,15 @@ class ProducerDeclaration(unittest.TestCase):
                     self.assertEqual(sha256((engine / file).read_bytes()).hexdigest(), expected, file)
                 if stage == "final":
                     self.assertEqual(attempt["decision"]["status"], "inconclusive")
+                    contract = json.loads((platform / record["path"]).with_suffix(".contract.json").read_bytes())
+                    self.assertEqual(contract["registeredStatus"], attempt["decision"]["status"])
+                    self.assertEqual(contract["sourceReportSha256"], record["sha256"])
+                    self.assertEqual(contract["sourceProtocolSha256"], protocol["sha256"])
+                    for metric in contract["metrics"]:
+                        observed = attempt["metrics"][metric["id"]]
+                        interval = observed.get("interval")
+                        self.assertEqual((metric["value"], metric["unit"]), (observed["value"], observed["unit"]))
+                        self.assertEqual(metric["interval"], [interval["lower"], interval["upper"]] if interval else None)
 
 
 class KnownAnswers(unittest.TestCase):
