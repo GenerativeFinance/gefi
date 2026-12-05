@@ -46,6 +46,11 @@ Hosted evidence: dispatch **Canonical platform CI** with tier `recovery` (or `re
 may add columns but must not change a value in any column the prior release had. Added columns are left out of each
 row's digest, must be NULL on every pre-existing row (a backfill or default fails), and are listed in
 `drill.json` as `rollforward.addedColumns`.
+`Platform / Required` verifies the seven phases and candidate SHA from the same run on
+both `recovery` and `release`. A release also requires the separate native package
+inspection for that SHA. The drill exercises the candidate's source against a disposable
+database. The approved release broker must still bind recovery to the deployable build,
+configuration, migration manifest and rollback target.
 
 Local validation is policy/control-flow testing, including malformed candidate
 bindings, stale branch/artifact/config reports, missing notices/rights, zero/skipped

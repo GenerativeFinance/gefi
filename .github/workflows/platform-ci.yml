@@ -198,7 +198,7 @@ jobs:
   required:
     name: Platform / Required
     if: always()
-    needs: [typescript, python, rust, contracts, research, financial, genuine, native_resources, native_artifact, native_job, native_distribution]
+    needs: [typescript, python, rust, contracts, research, financial, genuine, native_resources, native_artifact, native_job, native_distribution, release_drill]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -218,6 +218,11 @@ jobs:
         with:
           pattern: '*-${{ github.sha }}'
           path: platform/ci-results/native-profiles
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: github.event_name == 'workflow_dispatch' && (inputs.tier == 'recovery' || inputs.tier == 'release')
+        with:
+          name: release-recovery-drill
+          path: platform/ci-results/release-recovery-drill
       - name: Require actual successful jobs and nonempty same-source reports
         if: always()
         env:
@@ -312,6 +317,7 @@ jobs:
         if: always()
         with:
           name: release-recovery-drill
+          overwrite: true
           path: ${{ runner.temp }}/release-recovery-drill
           if-no-files-found: error
           retention-days: 7

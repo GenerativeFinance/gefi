@@ -3,6 +3,7 @@ import json
 import os
 
 from native_profiles import assess_native
+from recovery_profile import assess_recovery
 from run import (FINANCIAL_HELPER_SUITES, FINANCIAL_LANGUAGES, POSTGRES_SUITES, RESULTS,
                  identity, valid_counts, write_report)
 
@@ -75,6 +76,8 @@ def main():
     jobs = json.loads(os.environ["CI_JOB_RESULTS"])
     checks = assess(reports, jobs, revision, candidate["source_sha256"], tier)
     checks.extend(assess_native(RESULTS / "native-profiles", jobs, revision, tier))
+    if tier in {"recovery", "release"}:
+        checks.append(assess_recovery(RESULTS / "release-recovery-drill", jobs.get("release_drill"), revision))
     checks.append({"name": "aggregate-checkout", "status": "passed" if candidate["revision"] == revision and not candidate["dirty"] else "failed", "counts": None})
     code = write_report("required", checks)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
