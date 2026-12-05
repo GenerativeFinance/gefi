@@ -1,0 +1,67 @@
+{
+  "status": "adopted",
+  "meaning": "experiment_result_in_project_not_activation",
+  "bundle": {
+    "view": "gfm-admission-bundle-v1",
+    "sha256": "161f97037ab008f424e8bbb2441b37ed581ee5c5d38fc0fba57916c8d00f2f0b",
+    "bytes": 28137,
+    "tierManifestId": "fa88997c92c433368eeded969078673d85fefbfb292e92499e0f2766eccd4e41"
+  },
+  "experiment": {
+    "id": "GF-M38",
+    "version": "v1",
+    "status": "passed",
+    "criteriaDigest": "795f2faf0bf4a46366fb4c79269e60399e6d875af05245835236a94c8c3cecaf"
+  },
+  "producer": {
+    "modelDefinitionId": "model-startup-runway-tracker",
+    "path": "services/quant-engine/gefi_quant/runway.py",
+    "engine": {
+      "id": "gefi_quant-runway",
+      "sha256": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+      "mediaType": "text/x-python",
+      "bytes": 4597
+    }
+  },
+  "source": {
+    "revision": "d1ed99e0b3a68f7bbe0b0d88cacf9767fc2cf3e6",
+    "digest": "7d058bcc46242ad203d7a7c154910f1b84597feeb8142342151cdc8353a034a7"
+  },
+  "environment": {
+    "digest": "6cb9b721404ab007a843b5edd480a397aaa1ff2bfdd248129a12ae70e9615d2f",
+    "runtime": {
+      "node": "v24.22.3",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.14",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "scope": {
+    "tenantId": "11111111-1111-4111-8111-111111111111",
+    "projectId": "gfm38-authorized"
+  },
+  "manifestId": "cc2d9fcd9557158360a36c96db93f078aae18c9315543fd694943ebb268911c2",
+  "attemptId": "GF-M38-attempt-1",
+  "receipt": {
+    "id": "GF-M38-receipt-1",
+    "artifact": {
+      "id": "gfm-experiment-GF-M38",
+      "sha256": "5301bb62ace86635209d24a31404604d7c45ecf0ea481a9bce46fa1dfbf0c7d9",
+      "mediaType": "application/json",
+      "bytes": 7360
+    }
+  },
+  "resultId": "GF-M38-result-1",
+  "version": {
+    "id": "runway-1_0_0",
+    "tag": "runway-1.0.0",
+    "engine": {
+      "id": "gefi_quant-runway",
+      "sha256": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+      "mediaType": "text/x-python",
+      "bytes": 4597
+    },
+    "environmentDigest": "6cb9b721404ab007a843b5edd480a397aaa1ff2bfdd248129a12ae70e9615d2f"
+  }
+}

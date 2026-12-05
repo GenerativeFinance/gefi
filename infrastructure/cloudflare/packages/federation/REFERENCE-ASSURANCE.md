@@ -39,7 +39,8 @@ Mechanism identifiers exported as `REFERENCE_MECHANISMS`:
 - `gefi.stub-quote-shape.v1` — fixture encoding check only.
 - Hardware quote verifier: **none**.
 
-`REFERENCE_ASSURANCE` independently reports protocol `simulated`, differential
+`REFERENCE_ASSURANCE` independently reports protocol `simulated`, numerical
+verification `not_run`, differential
 privacy `unavailable`, hardware attestation `unavailable`, and financial evaluation
 `not_evaluated`. A lower synthetic loss, valid checksum or proof of an unrelated
 relation does not promote any of the other states. The #64 accountant reference
