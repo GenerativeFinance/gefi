@@ -205,7 +205,7 @@ class Dispatch:
         return {"recorded":None,"status":None,"error":"dispatch_unavailable"}
     def delay(self,stage,seconds=2.5):
         """Test-only: stall between the recipient-departure check and sendall (recipient deadline passes meanwhile)."""
-        if self.fault==stage:time.sleep(seconds)
+        if self.fault==stage:self.fault=None;time.sleep(seconds)  # first send only
     def hold(self,stage,marker):
         """Explicit test-only interruption point; the harness SIGKILLs the process while it is held here."""
         if self.fault==stage:
@@ -354,9 +354,12 @@ def client(config,message,output):
             if deadline is not None:stream.settimeout(max(.001,deadline/1000-(time.perf_counter()-start)))
             stream.sendall(data);report["requestSentMs"]=1000*(time.perf_counter()-start)
             try:response,size=receive(stream)
-            except (socket.timeout,TimeoutError):
+            except (socket.timeout,TimeoutError,ConnectionError,ssl.SSLError,ValueError) as error:
                 if deadline is None:raise
-                report.update({**observations(start),"response":None,"receipt":"none_before_deadline","deadlineMs":deadline,
+                # No response line arrived: the deadline passed, or the coordinator's connection ended first.
+                timed_out=isinstance(error,(socket.timeout,TimeoutError))
+                report.update({**observations(start),"response":None,"receipt":"none_before_deadline" if timed_out else "none_connection_closed",
+                               "deadlineMs":deadline,"closeError":None if timed_out else type(error).__name__,
                                "tls":stream.version(),"application_bytes_sent":len(data),"application_bytes_received":0})
                 Path(output).write_text(json.dumps(report,indent=2));return
             report.update({**observations(start),"response":response,"tls":stream.version(),"application_bytes_sent":len(data),"application_bytes_received":size})

@@ -230,7 +230,8 @@ describe.skipIf(!url||!python||!topologyPath)('actual mTLS coordinator and recip
    const grant=await issuer().issue(principal,release.id,grantFor('recipient-1',`${stage}-${maxAttempts}`,maxAttempts));
    const report=await harness(stage,release.id,{'recipient-1':grant.grantId});
    const [killed,inLease,afterLease]=releases(report);
-   if(stage==='after-open')expect(killed).toMatchObject({response:null,receipt:'none_before_deadline'});
+   // after-open: the coordinator is killed before sendall; the recipient sees its connection end (or its deadline) with no bytes.
+   if(stage==='after-open'){expect(killed.response).toBeNull();expect(['none_connection_closed','none_before_deadline']).toContain(killed.receipt);}
    else expect(killed).toMatchObject({receipt:'bytes_received',processing:{digestMatches:true},response:{dispatchAttempt:{attemptNumber:1}}});
    expect(inLease.response).toMatchObject({status:'failed',dispatchError:'attempt_in_flight'});
    if(maxAttempts===2)expect(afterLease).toMatchObject({receipt:'bytes_received',response:{dispatchAttempt:{attemptNumber:2}}});

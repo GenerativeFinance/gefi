@@ -152,7 +152,7 @@ class Coordinator:
             response = report['response']
             observation = {'identity': identity, 'op': op, 'clientExitCode': 0, 'response': response, 'startedAt': started,
                            'clientPid': report['pid'], 'tls': report['tls']}
-            for key in ('endpoint', 'localAddress', 'peerAddress', 'receipt', 'deadlineMs', 'requestSentMs', 'receivedMs', 'processing'):
+            for key in ('endpoint', 'localAddress', 'peerAddress', 'receipt', 'deadlineMs', 'requestSentMs', 'receivedMs', 'processing', 'closeError'):
                 if key in report:
                     observation[key] = report[key]
             if op == 'release' and response and response.get('status') == 'passed':
