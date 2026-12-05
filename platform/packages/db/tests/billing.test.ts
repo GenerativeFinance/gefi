@@ -233,6 +233,104 @@ describe.skipIf(!url || !!restore)('durable billing and entitlement reconciliati
         if (process.env.BILLING_EVIDENCE_LOG) writeFileSync(process.env.BILLING_EVIDENCE_LOG, JSON.stringify({ operationId: pending.operationId, operation: row, calls }, null, 1));
         expect(await licenses(f)).toEqual([]);
     });
+    it('traces a verified notification through the Stripe adapter read, a provider outage and the scheduled retry', async () => {
+        const f = await fixture();
+        // HTTP-shaped Stripe test-mode fixture (not the provider): GET-only reads of one subscription's current objects.
+        const world = { down: false, session: undefined as Record<string, unknown> | undefined, subscription: undefined as Record<string, unknown> | undefined,
+            invoices: [] as Record<string, unknown>[], payments: [] as Record<string, unknown>[], refunds: [] as Record<string, unknown>[] };
+        const price = { id: 'price_pro', product: 'prod_model', currency: 'usd', unit_amount: 2900, livemode: false, type: 'recurring', billing_scheme: 'per_unit', active: true };
+        const calls: string[] = [];
+        const http: typeof fetch = async (input, options) => {
+            const url = new URL(String(input)), method = options?.method ?? 'GET', headers = new Headers(options?.headers);
+            calls.push(`${method} ${url.pathname}${url.search}`);
+            expect(headers.get('Authorization')).toBe('Bearer sk_test_fixture');
+            expect(headers.get('Stripe-Account')).toBe('acct_fixture');
+            if (url.pathname === '/v1/prices/price_pro') return Response.json(price);
+            if (method === 'POST') {
+                const body = Object.fromEntries(options!.body as URLSearchParams);
+                world.session = { id: 'cs_test_trace', customer: body.customer, livemode: false, mode: 'subscription', url: 'https://checkout.stripe.com/c/pay/cs_test_trace',
+                    client_reference_id: body.client_reference_id, subscription: null,
+                    metadata: { gefi_operation_id: body['metadata[gefi_operation_id]'], gefi_organization_id: body['metadata[gefi_organization_id]'] } };
+                return Response.json(world.session);
+            }
+            if (url.pathname === '/v1/checkout/sessions/cs_test_trace/line_items') return Response.json({ has_more: false, data: [{ quantity: 1, price }] });
+            if (world.down) return new Response('{"error":{"type":"api_error"}}', { status: 503 });
+            if (url.pathname === '/v1/checkout/sessions/cs_test_trace') return Response.json(world.session);
+            if (url.pathname === '/v1/subscriptions/sub_test_trace') return Response.json(world.subscription);
+            if (url.pathname === '/v1/invoices') return Response.json({ has_more: false, data: world.invoices.filter(() => url.searchParams.get('subscription') === 'sub_test_trace') });
+            if (url.pathname === '/v1/invoice_payments') return Response.json({ has_more: false, data: world.payments.filter(p => p.invoice === url.searchParams.get('invoice')) });
+            if (url.pathname === '/v1/refunds') return Response.json({ has_more: false, data: world.refunds.filter(r => r.payment_intent === url.searchParams.get('payment_intent')) });
+            return new Response('{}', { status: 404 });
+        };
+        const adapter = createStripeCheckoutAdapter({ testKey: 'sk_test_fixture', successUrl: 'https://example.test/done', cancelUrl: 'https://example.test/cancel', fetch: http,
+            resolveBinding: key => repo.transaction(org, async state => {
+                const op = state.billingOperations.find(row => key === `billing:${row.id}`);
+                if (!op || op.snapshot.mode !== 'test') return;
+                return { operationId: op.id, organizationId: op.organizationId, customerId: 'cus_tenant', accountId: String(op.snapshot.accountId),
+                    priceId: String(op.snapshot.priceId), providerProductId: String(op.snapshot.providerProductId), currency: String(op.snapshot.currency),
+                    unitAmount: Number(op.snapshot.unitAmount), createdAt: Math.floor(op.createdAt.getTime() / 1000) };
+            }) });
+        const api = f.instance(repo, { provider: adapter });
+        const started = await request(api, '/billing/checkout', 'POST', { productId: f.product }, 'stripe-trace');
+        expect(started.status).toBe(200);
+        const { operationId } = await started.json();
+        // Provider-side state after the customer pays: subscription, one paid invoice and its payment.
+        const periodEnd = Math.floor(f.clock() / 1000) + 30 * 86400;
+        world.session = { ...world.session, subscription: 'sub_test_trace' };
+        world.subscription = { id: 'sub_test_trace', customer: 'cus_tenant', livemode: false, status: 'active', latest_invoice: 'in_test_trace_1',
+            metadata: { gefi_operation_id: operationId, gefi_organization_id: org },
+            items: { has_more: false, data: [{ quantity: 1, current_period_end: periodEnd, price }] } };
+        world.invoices = [{ id: 'in_test_trace_1', customer: 'cus_tenant', livemode: false, created: periodEnd - 30 * 86400, status: 'paid', amount_paid: 2900, currency: 'usd' }];
+        world.payments = [{ id: 'inpay_test_trace_1', invoice: 'in_test_trace_1', status: 'paid', payment: { type: 'payment_intent', payment_intent: 'pi_test_trace_1' } }];
+        // 1. A verified notification arrives while the provider read fails: nothing is granted, the event waits for retry.
+        world.down = true;
+        const paidBody = JSON.stringify({ id: 'evt_test_trace_paid', type: 'invoice.paid', created: Math.floor(f.clock() / 1000), livemode: false,
+            data: { object: { id: 'in_test_trace_1', amount_paid: 999999, metadata: { gefi_operation_id: operationId } } } });
+        const first = await signed(api, paidBody, Math.floor(f.clock() / 1000));
+        expect(first.status).toBe(503);
+        expect(await first.json()).toMatchObject({ error: 'provider_receipt_unavailable' });
+        expect(await licenses(f)).toEqual([]);
+        const [waiting] = await db `select state, reason, attempts from billing_events where provider_event_id='evt_test_trace_paid'`;
+        expect(waiting).toMatchObject({ reason: 'provider_receipt_unavailable', attempts: 1 });
+        // 2. The provider recovers; the scheduled sweep (no route call) retries after the backoff and reads again.
+        world.down = false;
+        const stop = new AbortController(), swept: unknown[] = [];
+        createApp(repo, org, security, undefined, undefined, { provider: adapter, webhookSecret: secret, accountId: 'acct_fixture', mode: 'test', now: f.clock,
+            reconcileEveryMs: 250, signal: stop.signal, onReconcile: outcome => swept.push(outcome) });
+        try {
+            await new Promise(resolve => setTimeout(resolve, 600));
+            expect((await db `select state from billing_events where provider_event_id='evt_test_trace_paid'`)[0].state).not.toBe('accepted');
+            f.advance(30_001);
+            for (let i = 0; i < 40 && !swept.some(o => (o as { processed?: number }).processed); i++) await new Promise(resolve => setTimeout(resolve, 100));
+        } finally {
+            stop.abort();
+        }
+        expect(swept.find(o => (o as { processed?: number }).processed)).toMatchObject({ processed: 1, results: [{ status: 200 }] });
+        const [accepted] = await db `select state, attempts from billing_events where provider_event_id='evt_test_trace_paid'`;
+        expect(accepted).toMatchObject({ state: 'accepted', attempts: 2 });
+        expect(await licenses(f)).toHaveLength(1);
+        // 3. A refund reaches the subscription through the invoice's payment; the next notification's read holds the license.
+        world.refunds = [{ id: 're_test_trace_1', amount: 2900, currency: 'usd', status: 'succeeded', payment_intent: 'pi_test_trace_1' }];
+        const refundBody = JSON.stringify({ id: 'evt_test_trace_refund', type: 'charge.refunded', created: Math.floor(f.clock() / 1000), livemode: false,
+            data: { object: { id: 'ch_test_trace_1', metadata: { gefi_operation_id: operationId } } } });
+        expect((await signed(api, refundBody, Math.floor(f.clock() / 1000))).status).toBe(200);
+        const trail = await (await request(api, `/billing/operations/${operationId}/receipts`)).json();
+        expect(trail.receipts.map((r: { revision: number; decision: string; reason: string }) => [r.revision, r.decision, r.reason]))
+            .toEqual([[1, 'granted', expect.any(String)], [2, 'held', 'invoice_fully_refunded']]);
+        expect([...trail.ledger].sort((x: { kind: string }, y: { kind: string }) => x.kind.localeCompare(y.kind))).toEqual([
+            { kind: 'invoice', providerReference: 'in_test_trace_1', invoiceReference: null, amount: 2900, currency: 'USD', units: 1 },
+            { kind: 'refund', providerReference: 're_test_trace_1', invoiceReference: 'in_test_trace_1', amount: 2900, currency: 'USD', units: 1 }]);
+        expect(trail.entitlement).toMatchObject({ licensed: false, held: true });
+        // The notification bodies granted nothing: amount_paid 999999 never reached the ledger. Reads after checkout are GET only.
+        const checkoutDone = calls.findIndex(call => call.startsWith('GET /v1/checkout/sessions/cs_test_trace/line_items'));
+        expect(checkoutDone).toBeGreaterThan(0);
+        const reads = calls.slice(checkoutDone + 1);
+        expect(reads.every(call => call.startsWith('GET '))).toBe(true);
+        expect(reads).toContain('GET /v1/invoice_payments?invoice=in_test_trace_1&limit=10');
+        expect(reads).toContain('GET /v1/refunds?payment_intent=pi_test_trace_1&limit=100');
+        if (process.env.BILLING_EVIDENCE_LOG) writeFileSync(process.env.BILLING_EVIDENCE_LOG.replace(/\.json$/, '') + '-observe.json',
+            JSON.stringify({ evidence: 'HTTP-shaped Stripe test-mode fixture; no provider call', operationId, calls, swept, trail }, null, 1));
+    });
     it('rejects invalid, expired and mutated webhook signatures before any accepted state', async () => {
         const f = await fixture(), op = await checkout(f), body = eventBody(f, 'evt_invalid', op.operationId), now = Math.floor(f.clock() / 1000);
         expect((await signed(f.instance(), body, now, 't=1,v1=bad')).status).toBe(403);

@@ -33,6 +33,15 @@ export type BillingOptions = {
     now?: () => number;
     leaseMs?: number;
     fault?: (point: string) => void;
+    /**
+     * Retry due notifications on a timer (#71): every `reconcileEveryMs` the process runs the same sweep as
+     * `POST /v1/billing/reconcile`, one sweep at a time. Unset, retries happen only through that route.
+     */
+    reconcileEveryMs?: number;
+    /** Observes each scheduled sweep's result or error (for logs and tests). */
+    onReconcile?: (outcome: { processed: number; results: unknown[] } | { error: string }) => void;
+    /** Stops the scheduled sweep when aborted. */
+    signal?: AbortSignal;
 };
 type Reply = {
     status: 200 | 201 | 202 | 400 | 403 | 409 | 503;
@@ -46,6 +55,22 @@ export function registerBillingRoutes(app: Hono<AppEnv>, repository: Repository,
     const available = () => !!options.provider && !!options.accountId && !!options.mode && (options.webhookSecret?.length ?? 0) >= 16;
     const tx = <T>(work: (state: MemoryStore) => Promise<T>) => repository.transaction(tenantId, work);
     const reconciler = createBillingReconciler(repository, tenantId ?? '', { observe: request => options.provider!.observe(request), accountId: options.accountId ?? '', mode: options.mode ?? 'test', now, leaseMs, fault: options.fault });
+    if (options.reconcileEveryMs !== undefined) {
+        if (!Number.isInteger(options.reconcileEveryMs) || options.reconcileEveryMs < 250 || options.reconcileEveryMs > 3_600_000)
+            throw new Error('invalid_billing_reconcile_interval');
+        if (!available() || !tenantId)
+            throw new Error('billing_reconcile_requires_provider');
+        let running = false;
+        const timer = setInterval(() => {
+            if (running)
+                return;
+            running = true;
+            reconciler.reconcileDue().then(result => options.onReconcile?.(result), error => options.onReconcile?.({ error: error instanceof Error ? error.message : 'billing_reconcile_failed' }))
+                .finally(() => { running = false; });
+        }, options.reconcileEveryMs);
+        timer.unref?.();
+        options.signal?.addEventListener('abort', () => clearInterval(timer), { once: true });
+    }
     const owned = <T>(c: Context<AppEnv>, work: (state: MemoryStore, actor: Principal) => Promise<T>) => tx(async (state) => {
         const prior = c.get('principal');
         if (!prior || !tenantId)

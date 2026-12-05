@@ -165,10 +165,47 @@ repository's advisory lock, including writes from different API processes.
 A process that dies after the provider read but before the decision commits
 leaves the row `received`. The next sweep re-reads and decides once.
 
-**Not yet wired.** No worker calls `reconcileDue()` on a schedule. A deployment
-must run it periodically, or call the route. The Stripe `observe()` adapter
-that maps subscription, invoice and refund objects to this read shape is not in
-this change; the tests use a deterministic Stripe-shaped fixture.
+**Scheduled retry.** `BillingOptions.reconcileEveryMs` (250 ms to 1 h) runs
+the same sweep as `POST /v1/billing/reconcile` on a timer in the API process,
+one sweep at a time. `signal` stops it, and `onReconcile` receives each result.
+It refuses to start without a provider, account, mode and webhook secret.
+Without it, retries happen only through the route.
+
+**Stripe `observe()` adapter** (`stripe-checkout.ts`). It uses the same test
+key, `Stripe-Account` and `Stripe-Version` as checkout, and only `GET` requests:
+1. `/v1/checkout/sessions/{session}`. Customer, `client_reference_id` and
+   operation/tenant metadata must match the operation.
+2. `/v1/subscriptions/{subscription}`. The customer and metadata must match.
+   The status, the single item's price and `current_period_end`, and
+   `latest_invoice` are read here.
+3. `/v1/invoices?subscription=…&limit=100`. The list must be complete, and every
+   invoice must belong to the customer. Each `paid` invoice becomes an `invoice`
+   money row (`amount_paid`).
+4. For each paid invoice, `/v1/invoice_payments?invoice=…`, then
+   `/v1/refunds?payment_intent=…`. Each `succeeded` refund becomes a `refund`
+   money row bound to that invoice.
+
+`paid` is the latest invoice's status, and `latestInvoiceCreated` is its
+`created`. `incomplete_expired` maps to `canceled`. `trialing` and `paused`
+throw `stripe_subscription_status_unsupported`, because there is no entitlement
+rule for them. An incomplete page, a missing latest invoice, a foreign
+customer, operation or session, or a live-mode object also throws. The
+reconciler then holds the event as `provider_receipt_unavailable` and retries
+it.
+
+**Evidence: what used a fixture and what used the provider.**
+
+| Evidence | Source |
+|---|---|
+| Server-owned pricing; price, tier, amount and product substitution rejected | API + PostgreSQL; in-memory provider fixture |
+| Interrupted checkout recovered with one provider create (`api-1` POST lost, `api-2` GET-only recovery) | HTTP-shaped Stripe fixture + PostgreSQL |
+| Duplicate, out-of-order, canceled, past-due, refund and outage scenarios; concurrent processes; disagreeing reads; `pg_restore` repeat | Stripe-shaped receipt fixture + PostgreSQL (`billing-scenarios.test.ts`) |
+| Signed `invoice.paid` → adapter read fails (503) → scheduled sweep after backoff → adapter GETs → granted; `charge.refunded` → GETs reach the refund through the invoice payment → held; ledger invoice 2900 / refund 2900 USD; the webhook body's `amount_paid` is ignored | `observe()` adapter over an HTTP-shaped Stripe fixture + PostgreSQL (`billing.test.ts`, "traces a verified notification…") |
+| Stripe test mode (real `api.stripe.com` reads) | **Not run.** No test key was provided. The field mapping above follows Stripe's published object shapes and has not been checked against the live test-mode API. |
+
+Usage and payout money rows reconcile from accepted records in the ledger
+tests, but the adapter does not read usage records or payouts. Those still need
+their own provider read.
 `tests/billing-scenarios.test.ts` covers payment then cancellation, a late
 payment after cancellation, duplicate notifications, a refund received twice,
 retry after process death and provider outage, concurrent API processes and
