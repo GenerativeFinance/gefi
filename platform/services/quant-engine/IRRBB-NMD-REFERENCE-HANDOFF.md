@@ -111,6 +111,30 @@ The differences recorder additionally rejects empty or incorrect source-tree
 bindings and verifies oracle, input, harness and producer bytes against the
 declared source commit. The receipt commit is separate from that source commit.
 
+## Actual local results
+
+Python 3.12.16, macOS, `/private/tmp/s03-311-python/bin/python`, source
+`d86e4ea9fca4b8acaf47c7d076b3de86a28b2f8e`:
+
+| Command/check | Observed result |
+| --- | --- |
+| New-study recorder, pattern `test_irrbb_nmd_stress.py` | 8 methods passed, 33 cases |
+| Exact differences recorder | 1164 numeric and 315 structural comparisons; all exact; max difference 0 |
+| `unittest discover -s platform/services/quant-engine/tests -p 'test_irrbb*.py' -v` | 14 methods passed, including old six-case complete replay |
+| Full quant-engine discovery | 1322 methods, 1320 passed, 2 failed |
+| Untouched main archive, `unittest test_session04_followup_receipts test_stat_arb -v` | 8 methods, same 2 failed |
+
+The two full-suite failures are strict complete-output replay differences in
+`fund-pme-2026-12-04` (continuous direct alpha differs by about 1e-17) and
+`stat-arb-deterministic-2026-12-04` (two p-values differ by about 6e-17 and 1e-16).
+They reproduce on an untouched archive of base main on the same runtime. The
+full suite is not reported as passing. Preserve the archived evidence and its
+existing zero-tolerance replay contract; any portable floating-point replay
+policy belongs with Session02. Complete logs, exact differing paths/values,
+commands, source identities and log digests are in the `-regression.json`,
+`-full-suite-tests.txt` and `-base-replay-tests.txt` artifacts for this profile.
+Hosted Linux CI is a separate execution.
+
 ## Owner handoff and remaining acceptance gates
 
 Session02 owns any shared profile registration, study dependencies, admission
