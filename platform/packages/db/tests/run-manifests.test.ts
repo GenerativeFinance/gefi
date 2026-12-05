@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -12,6 +12,7 @@ import { CONTRACT_VERSION } from "../../schemas/src/service-contracts.js";
 import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
+import { projectEvidenceServices } from "../../../apps/api/src/project-evidence-routes.js";
 import { createApp } from "../../../apps/api/src/index.js";
 import { registerJobWorkerRoutes } from "../../../apps/api/src/job-worker-routes.js";
 import { createDurableJobs, type JobServices } from "../../../apps/api/src/durable-jobs.js";
@@ -101,21 +102,16 @@ const mainJob = {
 const recordedExposureId = "66666666-6666-4666-8666-666666666666";
 const parityProject = "tenant-parity";
 const parityTenants = [
-  { organizationId: org, subject, amount: 123 },
-  { organizationId: foreign, subject: "github|2072", amount: 456 },
+  { organizationId: org, subject, amount: 123, artifactId: "0e3bafd0-cc50-4b03-9668-434d5a6ef2b0" },
+  { organizationId: foreign, subject: "github|2072", amount: 456, artifactId: "f1f76b9d-cbff-46e1-8909-78ddeaed98ef" },
 ] as const;
 
 function parityRepositories(repository: ReturnType<typeof postgresRepository>, tenant: typeof parityTenants[number]) {
   const scope = { tenantId: tenant.organizationId, projectId: parityProject };
   const bytes = Buffer.from(JSON.stringify({ amount: tenant.amount }));
-  const artifact = { id: "same-artifact", mediaType: "application/json", bytes: bytes.length,
+  const artifact = { id: tenant.artifactId, mediaType: "application/json", bytes: bytes.length,
     sha256: createHash("sha256").update(bytes).digest("hex") };
-  const fetch = vi.fn<RunManifestServices["readPermittedArtifact"]>(async (boundScope, identity, limit) => {
-    expect(boundScope).toEqual(scope);
-    expect(identity).toEqual(artifact);
-    expect(limit).toBe(bytes.length);
-    return Uint8Array.from(bytes);
-  });
+  const fetch = vi.fn(projectEvidenceServices(repository).readPermittedArtifact);
   const services = { resolveGrants: resolveProjectGrants, checkBindings: () => true, readPermittedArtifact: fetch };
   return { scope, bytes, artifact, fetch,
     runs: createRunManifestRepository(repository, tenant, services),
@@ -625,7 +621,13 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
       from memberships where user_id in (${user}, ${foreignUser})`;
     const observed = await Promise.all(parityTenants.map(async tenant => {
       const context = parityRepositories(primary, tenant);
-      const { scope, artifact, runs, evidence, jobs } = context;
+      const { scope, bytes, artifact, runs, evidence, jobs } = context;
+      const modelId = randomUUID();
+      await admin`insert into models (id, organization_id, name, version)
+        values (${modelId}, ${tenant.organizationId}, 'Tenant parity output', 1)`;
+      await admin`insert into artifacts (id, organization_id, model_id, kind, model_version, content, sha256, media_type, created_by)
+        values (${artifact.id}, ${tenant.organizationId}, ${modelId}, 'export', 1,
+          ${bytes.toString("utf8")}, ${artifact.sha256}, ${artifact.mediaType}, ${tenant.subject})`;
       const admitted = await runs.admit(await buildManifest({ ...baseBody, scope }));
       const attempt = await runs.attempt({ ...first, id: "same-attempt", runId: "same-run", manifestId: admitted.manifestId });
       const stored = await runs.recordOutput({ ...output, id: "same-receipt", scope, manifestId: admitted.manifestId,
@@ -653,6 +655,7 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
     expect(left.admitted.manifestId).not.toBe(right.admitted.manifestId);
     expect(left.stored.artifact.sha256).not.toBe(right.stored.artifact.sha256);
     await expect(left.runs.get(right.admitted.manifestId)).rejects.toThrow("not_found");
+    await expect(left.fetch(left.scope, right.artifact, right.artifact.bytes)).rejects.toThrow("artifact_bytes_unavailable");
     await admin`update domain_project_grants set revoked_at=now() where organization_id=${org} and project_id=${parityProject}`;
     left.fetch.mockClear();
     await expect(left.evidence.retrieveArtifact(left.scope, "same-result", "metrics")).rejects.toThrow("not_found");
