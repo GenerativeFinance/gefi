@@ -93,7 +93,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     throw new AccessError(403, "permission_denied");
   }
   if(method==='GET'&&path==='/v1/entitlements')return;
-  if((method==='POST'&&path==='/v1/billing/checkout'||method==='GET'&&['/v1/billing/summary','/v1/billing/products'].includes(path))&&['owner','admin'].includes(principal.role))return;
+  if((method==='POST'&&['/v1/billing/checkout','/v1/billing/reconcile'].includes(path)||method==='GET'&&(['/v1/billing/summary','/v1/billing/products'].includes(path)||/^\/v1\/billing\/operations\/[0-9a-f-]{36}\/receipts$/.test(path)))&&['owner','admin'].includes(principal.role))return;
   if(governanceRead||governanceReview)return;
   if(method==='POST'&&path==='/v1/governance/reviews'&&['owner','admin','analyst','developer'].includes(principal.role))return;
   if(method==='POST'&&path==='/v1/governance/releases'&&['owner','admin'].includes(principal.role))return;

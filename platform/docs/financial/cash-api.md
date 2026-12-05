@@ -148,7 +148,36 @@ bytes, its reviews and any approved export never change.
 - `recalculation` is `null` for a current run. For a stale run it names the
   revision that needs a new calculation (`modelVersion`, `snapshotDigest`),
   and `runId` is the newest passed run for the same project, model and
-  scenario at that revision, or `null` with `required: true` when none exists.
+  scenario at that revision whose manifest binds every changed assumption key
+  (below), or `null` with `required: true` when none exists. A run that did
+  not bind the changed keys is never named.
+
+### Inputs bound to the scenario's assumptions (#88)
+
+A run's input fields are not the caller's to choose when the scenario records
+an assumption for them. At the requested `modelVersion`, the server reads the
+scenario's assumptions from that version's snapshot:
+
+| Assumption key | Input field | Unit | Value |
+|---|---|---|---|
+| `monthly_receipts` | `monthlyReceiptsMinor` | `currency` | integer minor units at the policy's minor digits |
+| `monthly_payments` | `monthlyPaymentsMinor` | `currency` | integer minor units at the policy's minor digits |
+| `receipts_growth_ppm` | `growthPpm` | `ppm` | integer |
+| `collection_delay_days` | `collectionDelayDays` | `days` | integer |
+
+- If an input field differs from its assumption, the POST returns
+  `409 {"error":"cash_input_assumption_conflict","conflicts":[{key,field,assumption,input}]}`
+  before any run, manifest or result is recorded
+  ([example](examples/cash-journey-recalculation-conflict.json)).
+- An assumption with one of these keys but another unit or a non-integer value
+  returns `409 cash_assumption_unusable`.
+- The manifest records the binding as `parameters.assumptionInputs`:
+  `{status: "bound", bound: [{key, field, value, unit, source}], unbound: [keys]}`.
+  `unbound` lists the scenario's other assumption keys, which set no input
+  field. When the snapshot is not a model export, `status` is `"unavailable"`
+  and nothing is claimed about the input.
+- Fields with no assumption (dates, horizon, opening cash, threshold, events)
+  remain caller input and are covered by the manifest's `inputDigest`.
 
 A stale run cannot be calculated again at its old version (`409`). A run at
 the new version needs its own approved cash policy and registry version, as
@@ -226,9 +255,17 @@ In the steps below, `{run}` is `/v1/financial/cash-runs/{runId}`. Each response 
 
    A Base run at revision 1 is also `stale`, with `changedAssumptions: []`. The export and the explanation are
    unchanged, and the review is still `approved`.
-4. **Calculate the new scenario.** `POST /v1/financial/cash-runs` with `modelVersion: 2` and the edited input
-   ([response](examples/cash-journey-recalculated-run.json)). The old run's `revision.recalculation` now names this
-   run.
+4. **Calculate the new scenario.** `POST /v1/financial/cash-runs` with `modelVersion: 2`.
+   - With the superseded `monthlyPaymentsMinor: "150000"` (or any other value an assumption sets, such as
+     `monthlyReceiptsMinor`), it returns `409 cash_input_assumption_conflict`, naming the key, the field, the
+     recorded value and the caller's value ([response](examples/cash-journey-recalculation-conflict.json)). No run is
+     recorded, and the old run still reports `recalculation.required: true`.
+   - With the edited input it passes ([response](examples/cash-journey-recalculated-run.json)). Its manifest's
+     `parameters.assumptionInputs` binds `monthly_payments` → `monthlyPaymentsMinor` = `"250000"` from
+     `Board plan v2`. The old run's manifest still binds `"150000"` from `Board plan v1`, and its
+     `revision.recalculation` now names the new run.
+   - Reviewing and approving the new run exports bytes whose `input.monthlyPaymentsMinor` is `"250000"`. The earlier
+     approved export still returns the original bytes, with `"150000"`.
 5. **Trace the first shortfall.** `GET {newRun}/explanations/first-shortfall`
    ([response](examples/cash-journey-explanation-after-edit.json)): "Cash first falls below the 2500.00 USD threshold
    on 2026-05-31, closing at 838.89 USD, after 3338.89 USD on 2026-05-30. This is in period 5 (2026-05-01 to

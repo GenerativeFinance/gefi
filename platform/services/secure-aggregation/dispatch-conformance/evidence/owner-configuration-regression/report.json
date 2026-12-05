@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "sourceRevision": "a2026c3e8d733b2fb4c4078fa3f3452eb24bc8b7",
+  "testsRun": 15,
+  "skipped": 0,
+  "existingTransportCases": 26,
+  "sourceSha256": {
+    "platform/services/secure-aggregation/isolated-transport/role.py": "031218c81cba985cc437bc7bf91838d6645465b2ce707dd77ca3a36ed9aad39f",
+    "platform/services/secure-aggregation/isolated-transport/pilot.py": "b376e3a6d1dea7aa21b316601ff39277129337c4c608f1951232b5811fe55a8f",
+    "platform/services/secure-aggregation/isolated-transport/configuration_gate.py": "0bd505f08a2499f8c213c87fec9f0eeee32310159135adfbfd77e9a31a3866a4",
+    "platform/services/secure-aggregation/isolated-transport/tests/test_policy.py": "ede62dd5a2d09557ffb8dd475c63939c3f7e775f36f957f600928c245c330167",
+    "platform/services/secure-aggregation/isolated-transport/tests/test_transport_config.py": "0db98754743fce05d5b1808da83fcc1b0557d0fca3db4f8c2458f539a1825dca",
+    "platform/services/secure-aggregation/isolated-transport/tests/test_recipient_trust.py": "1492488599b72f76659c1b83c4ea2c22e8c873c9c0cbf084e1cf64c841d982a5"
+  },
+  "runtime": {
+    "python": "3.11.14",
+    "ssl": "OpenSSL 3.5.4 30 Sep 2025",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "certificateTool": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)"
+  },
+  "wallSeconds": 8.47032666701125,
+  "profile": "public-artifact-transport-component-v1",
+  "scope": "Separate processes on one trusted host, public zero-byte fixture content (128 bytes); no native proof verified.",
+  "privateAggregation": "blocked_native_packet_and_key_codec_unavailable",
+  "durableRelease": "not_run_owner_interface_required",
+  "limitations": [
+    "Volatile in-memory delivery state; no exactly-once disclosure or durable release claim.",
+    "Dates and EKU are checked by actual TLS; role/context/rotation policy is checked after authenticated handshake.",
+    "Revocation is the trusted role list for this run; provisioning, live reload and independent-host deployment remain separate."
+  ]
+}

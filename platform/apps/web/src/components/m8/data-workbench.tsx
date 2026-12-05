@@ -346,7 +346,7 @@ export function DataWorkbench({
             current metadata checks. Quorum 3 required; no round can start.
             Restoring this preview does not reconnect a real participant.
           </p>
-          <div className="tw">
+          <div className="tw" role="region" tabIndex={0} aria-label="Dataset version records and rejections">
             <table className="tbl">
               <caption>
                 Each row retains exact dataset version and distinct rejection
@@ -454,7 +454,7 @@ export function DataWorkbench({
               </StatePanel>
             </div>
           )}
-          <div className="tw">
+          <div className="tw" role="region" tabIndex={0} aria-label="Capability scope for MDL-0012 / FR-118">
             <table className="tbl">
               <caption>
                 Capability scope for MDL-0012 / FR-118; no authenticated

@@ -824,9 +824,30 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     // 4. Calculate the new scenario at revision 2 and trace its first shortfall.
     await admitJourneyVersion(first, sql, producer, target, 2, ["downside"]);
     const edited = { ...scenarioInputs.downside, monthlyPaymentsMinor: String(journey.edit.after) };
+    // A caller cannot name revision 2 while supplying the superseded payment value (or any other value for a field an
+    // assumption sets): the request is refused before any run, manifest or result is recorded.
+    const conflicting = await execute("journey-downside-v2-conflict", request("downside", 2));
+    expect(conflicting.status).toBe(409);
+    const conflict = await conflicting.json();
+    expect(conflict).toEqual({ error: "cash_input_assumption_conflict", conflicts: [{ key: journey.edit.key, field: "monthlyPaymentsMinor",
+      assumption: String(journey.edit.after), input: String(journey.edit.before) }] });
+    const unrelated = await execute("journey-downside-v2-receipts", request("downside", 2, { ...edited, monthlyReceiptsMinor: "1" }));
+    expect(await unrelated.json()).toMatchObject({ error: "cash_input_assumption_conflict",
+      conflicts: [{ key: "monthly_receipts", field: "monthlyReceiptsMinor", assumption: scenarioInputs.downside.monthlyReceiptsMinor, input: "1" }] });
+    expect(await sql`select id from domain_cash_runs where idempotency_key like 'journey-downside-v2-%'`).toEqual([]);
+    expect((await (await app.request(`${base}/${original.runId}`, { headers })).json()).revision.recalculation)
+      .toEqual({ required: true, modelVersion: 2, snapshotDigest: current.content_hash, runId: null });
     const recalculated = await (await execute("journey-downside-v2", request("downside", 2, edited))).json();
     expect(recalculated).toMatchObject({ wire: { status: "passed" }, revision: { status: "current", used: { modelVersion: 2,
       snapshotDigest: current.content_hash } } });
+    // The persisted manifest records which assumption fixed each bound input field, at which value and from which source.
+    const boundPayment = (record: { manifest: { body: { parameters: { assumptionInputs: { status: string; bound: { key: string; value: string }[] } } } } }) =>
+      record.manifest.body.parameters.assumptionInputs.bound.find(row => row.key === journey.edit.key);
+    expect(recalculated.manifest.body.parameters.assumptionInputs.status).toBe("bound");
+    expect(boundPayment(recalculated)).toEqual({ key: journey.edit.key, field: "monthlyPaymentsMinor", value: String(journey.edit.after),
+      unit: "currency", source: journey.edit.source });
+    expect(boundPayment(original)).toEqual({ key: journey.edit.key, field: "monthlyPaymentsMinor", value: String(journey.edit.before),
+      unit: "currency", source: "Board plan v1" });
     expect((await (await app.request(`${base}/${original.runId}`, { headers })).json()).revision)
       .toMatchObject({ status: "stale", used: { modelVersion: 1 }, recalculation: { required: false, modelVersion: 2, runId: recalculated.runId } });
     const { explained, artifact } = await checkExplanation(recalculated.runId);
@@ -847,6 +868,28 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(explained.explanation.statement).toContain(`below the 2500.00 USD threshold on ${series[index].date}`);
     expect(explained.explanation.statement).toContain(`period ${explained.explanation.period.number} (${period.startDate} to ${period.endExclusive}`);
 
+    // The edited payment reaches the reviewed export: approve the recalculated run and read the exported bytes.
+    const recalcReviewUrl = `${base}/${recalculated.runId}/reviews`;
+    const recalcReview = await (await app.request(recalcReviewUrl, { method: "POST",
+      headers: { ...headers, "Idempotency-Key": "journey-review-v2" },
+      body: JSON.stringify({ reviewerIds: [reviewerOne, reviewerTwo], reason: "Downside at Board plan v2" }) })).json();
+    for (const token of ["reviewerone", "reviewertwo"]) {
+      expect((await app.request(`${recalcReviewUrl}/${recalcReview.reviewId}/decisions`, { method: "POST", headers: as(token),
+        body: JSON.stringify({ decision: "approve", reason: "Payroll matches v2" }) })).status).toBe(200);
+    }
+    const recalcExport = await app.request(`${recalcReviewUrl}/${recalcReview.reviewId}/export`, { headers: as("boardviewer") });
+    expect(recalcExport.status).toBe(200);
+    const recalcBytes = await recalcExport.text();
+    expect(hash(recalcBytes)).toBe(recalculated.receipt.artifact.sha256);
+    expect(JSON.parse(recalcBytes).input.monthlyPaymentsMinor).toBe(boundPayment(recalculated)!.value);
+    // The earlier approved result is still readable under its original identity, with the value it was computed from.
+    const reopened = await (await app.request(`${base}/${original.runId}`, { headers })).json();
+    expect(reopened.manifest).toEqual(original.manifest);
+    expect(reopened.receipt).toEqual(original.receipt);
+    const originalExport = await app.request(exportUrl, { headers: as("boardviewer") });
+    expect(originalExport.headers.get("x-content-sha256")).toBe(original.receipt.artifact.sha256);
+    expect(JSON.parse(await originalExport.text()).input.monthlyPaymentsMinor).toBe(String(journey.edit.before));
+
     // 5. Revoked access: once the board viewer's project grant is removed, neither the approved export nor the run is retrievable.
     await sql`delete from domain_project_grants where project_id=${project} and user_id=${boardViewer}`;
     for (const path of [exportUrl, original.artifact.uri, `${base}/${original.runId}`, `${base}/${original.runId}/explanations/first-shortfall`]) {
@@ -865,6 +908,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       write("cash-journey-explanation-before-edit.json", before);
       write("cash-journey-stale-run.json", await (await app.request(`${base}/${original.runId}`, { headers })).json());
       write("cash-journey-recalculated-run.json", recalculated);
+      write("cash-journey-recalculation-conflict.json", { status: 409, body: conflict });
       write("cash-journey-explanation-after-edit.json", explained);
       write("cash-journey-export-revoked.json", { status: 403, body: await (await app.request(exportUrl, { headers: as("boardviewer") })).json() });
     }
@@ -878,6 +922,10 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       changedAssumptions: [{ key: journey.edit.key, before: { value: journey.edit.before }, after: { value: journey.edit.after } }],
       recalculation: { required: false, modelVersion: 2, runId: recalculated.id } });
     expect((await checkExplanation(original.id, another)).explained.explanation).toMatchObject({ status: "not_reached" });
+    const reread = await (await another.request(`${base}/${recalculated.id}`, { headers })).json();
+    expect(reread.manifest.body.parameters.assumptionInputs.bound).toContainEqual({ key: journey.edit.key, field: "monthlyPaymentsMinor",
+      value: String(journey.edit.after), unit: "currency", source: journey.edit.source });
+    expect(await sql`select id from domain_cash_runs where idempotency_key like 'journey-downside-v2-%'`).toHaveLength(0);
     expect((await checkExplanation(recalculated.id, another)).explained).toMatchObject({ revision: { status: "current" },
       explanation: { status: "observed" } });
     const [review] = await sql`select id, artifact_sha256 from domain_cash_reviews where idempotency_key='journey-review'`;
