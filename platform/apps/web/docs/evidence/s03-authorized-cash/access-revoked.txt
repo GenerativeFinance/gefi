@@ -1,0 +1,54 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, All demo projects"':
+    - /url: /models
+    - generic: Northwind Analytics (demo) / All demo projects
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Owner-authorized records
+  - generic: Compute
+  - text: Recorded exact cash runs
+  - generic: Verification
+  - text: Per-result checks below
+  - generic: Environment
+  - text: Owner API · deployment not asserted
+- paragraph:
+  - text: Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access.
+  - link "Integration status":
+    - /url: /integration-review
+- button "Workspace navigation":
+  - text: Workspace navigation
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem: Reviews
+      - listitem: /Authorized cash result
+  - heading "Authorized cash result review" [level=1]
+  - paragraph: Open a recorded exact cash run in a project you are authorized for, request an independent review, and download only the approved bytes. The owner API decides access on every request; the browser re-verifies each SHA-256.
+  - paragraph:
+    - text: An approved review attests the exact recorded result bytes only. It is not a proof, a model evaluation or a deployment promotion.
+    - link "Return to the demo review packet":
+      - /url: /reviews
+  - region "Authorized cash result review":
+    - alert "Recovery" [active]:
+      - heading "Access to this result is no longer granted" [level=2]
+      - paragraph: The owner refused this request for project portfolio (cash_project_permission_required). Your access may have been revoked or expired; previously displayed values were cleared. Ask a project owner to restore the runs:read, evidence:read and models:read permissions.
+      - button "Retry after access is restored"
+    - heading "1 · Authorized project and returned model version" [level=2]
+    - text: Authorized project
+    - combobox "Authorized project":
+      - option "Choose a project"
+      - option "portfolio" [selected]
+    - text: Returned model version
+    - combobox "Returned model version":
+      - option "Choose a version" [selected]
+- alert

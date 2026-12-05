@@ -115,6 +115,7 @@ export async function startAuthorizedCashApi({ databaseUrl, python }) {
     (${org},${project},${owner},ARRAY['runs:read','runs:write','models:read','models:write','evidence:read','evidence:write','evidence:publish','datasets:read','datasets:write']),
     (${org},${project},${ids.reviewerOne},ARRAY['runs:read','evidence:read','models:read','results:review']),
     (${org},${project},${ids.reviewerTwo},ARRAY['runs:read','evidence:read','models:read','results:review']),
+    (${org},${project},${ids.modelAdmin},ARRAY['runs:read','evidence:read','models:read','models:write']),
     (${org},${project},${ids.readOnly},ARRAY['runs:read','evidence:read','models:read'])`;
   await sql`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id) values (${org},${project},${owner},'fixture')`;
   await repository.transaction(org, async (state) => {

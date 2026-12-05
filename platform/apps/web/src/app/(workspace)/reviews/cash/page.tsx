@@ -7,7 +7,12 @@ export const metadata = { title: "Authorized cash result review — GeFi" };
 // Connects the owner's scoped cash routes (#415) and project model registry (#416).
 export default function AuthorizedCashReviewPage() {
   return (
-    <Shell active="review" crumbs={["Reviews", "Authorized cash result"]} role="Project member">
+    <Shell active="review" crumbs={["Reviews", "Authorized cash result"]} role="Project member" serviceScope axes={[
+      { icon: "db", label: "Data", value: "Owner-authorized records" },
+      { icon: "cpu", label: "Compute", value: "Recorded exact cash runs" },
+      { icon: "shield", label: "Verification", value: "Per-result checks below" },
+      { icon: "flag", label: "Environment", value: "Owner API · deployment not asserted" },
+    ]}>
       <div className="ph">
         <div>
           <h1>Authorized cash result review</h1>
