@@ -7,7 +7,12 @@ import {
   type ReactNode,
 } from "react";
 import { ASM_0007_V4 } from "@/lib/m8/fixtures";
-import { initialRuns, type RunSnapshot } from "@/lib/m8/model-workspace";
+import {
+  baselineDraft,
+  draftText,
+  initialRuns,
+  type RunSnapshot,
+} from "@/lib/m8/model-workspace";
 import { metadataIdentity, type DatasetVersion } from "@/lib/m8/data-workspace";
 import { draftSignature, type LocalDraft } from "@/lib/m8/module-workflows";
 type Decision = { choice: string; reason: string };
@@ -30,9 +35,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [moduleDrafts, setModuleDrafts] = useState<LocalDraft[]>([]);
   const [datasets, setDatasets] = useState<DatasetVersion[]>([]);
   const [runs, setRuns] = useState(initialRuns);
-  const [draft, setDraft] = useState(() =>
-    Object.fromEntries(ASM_0007_V4.map((a) => [a.id, String(a.value)])),
-  );
+  const [draft, setDraft] = useState(baselineDraft);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const [reviewDrafts, setReviewDrafts] = useState<Record<string, Decision>>({});
   useEffect(() => {
@@ -42,7 +45,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       runs.some((run) => run.origin === "local_session") ||
       Object.keys(decisions).length > 0 ||
       Object.values(reviewDrafts).some((item) => item.reason.trim() !== "") ||
-      ASM_0007_V4.some((a) => draft[a.id] !== String(a.value));
+      ASM_0007_V4.some((a) => draft[a.id] !== draftText(a));
     if (!changed) return;
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();

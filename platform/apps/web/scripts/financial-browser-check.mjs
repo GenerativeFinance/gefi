@@ -41,6 +41,9 @@ try {
     const region = page.getByRole("region", {
       name: "Connected financial demo",
     });
+    // The baseline 0.06 is shown in percentage points.
+    assert.equal(await region.getByLabel(/Revenue growth · A-03/).inputValue(), "6");
+    assert.equal(await region.getByLabel(/Gross margin · A-04/).inputValue(), "72");
     await region.getByLabel(/Revenue growth · A-03/).fill("");
     await region
       .getByRole("button", { name: "Calculate local snapshot" })
@@ -55,13 +58,37 @@ try {
       await page.evaluate(() => document.activeElement?.id),
       "draft-A-03",
     );
-    await region.getByLabel(/Revenue growth · A-03/).fill("0.03");
-    await region
-      .getByRole("button", { name: "Calculate local snapshot" })
-      .click();
+    // Percentage entry: typed percentage points, shown as a percent, calculated as a fraction.
+    const growthField = region.getByLabel(/Revenue growth · A-03/);
+    for (const [text, reading] of [
+      ["0", "Read as 0% per month · calculated as 0"],
+      ["2.5", "Read as 2.5% per month · calculated as 0.025"],
+      ["0.5", "Read as 0.5% per month · calculated as 0.005"],
+    ]) {
+      await growthField.fill(text);
+      assert.equal(await region.getByTestId("reading-A-03").textContent(), reading);
+    }
+    await growthField.fill("abc");
+    assert.equal(await region.getByTestId("reading-A-03").count(), 0);
+    await region.getByRole("button", { name: "Calculate local snapshot" }).click();
+    await region.getByText("Enter a percentage as a number, such as 3 or 2.5").waitFor();
+    await growthField.fill("3");
+    assert.equal(
+      await region.getByTestId("reading-A-03").textContent(),
+      "Read as 3% per month · calculated as 0.03",
+    );
+    await growthField.press("Enter");
     await page.waitForURL(/run=LOCAL-RUN-/);
     const runId = new URL(page.url()).searchParams.get("run");
     const closing = await page.getByTestId("selected-closing").textContent();
+    // 3% per month gives the same closing cash as calculating with the canonical 0.03.
+    assert.equal(closing.trim(), "-927,715");
+    await page
+      .getByRole("region", { name: "Connected financial demo" })
+      .getByTestId("differs-A-03")
+      .filter({ hasText: `A-03 Revenue growth: 3% per month (${runId}) vs` })
+      .waitFor();
+    await page.getByText(`For ${runId}, A-03 is 3% per month.`).waitFor();
     await region.getByRole("link", { name: "Scenarios", exact: true }).click();
     await page.waitForURL(/scenarios.*LOCAL-RUN-/);
     assert.equal(
@@ -81,6 +108,10 @@ try {
       .getByRole("link", { name: "Review packet", exact: true })
       .click();
     await page
+      .getByRole("row", { name: /A-03.*Revenue growth/ })
+      .getByRole("cell", { name: "3% per month", exact: true })
+      .waitFor();
+    await page
       .getByRole("button", { name: "Keep decision draft in this session" })
       .click();
     await page.getByRole("alert").filter({ hasText: "Add a reason" }).waitFor();
@@ -98,18 +129,78 @@ try {
       .getByRole("region", { name: "Connected financial demo" })
       .getByRole("link", { name: "Reports", exact: true })
       .click();
-    await page.getByRole("button", {name:"Preview JSON export"}).click();
-    const downloadPromise = page.waitForEvent("download");
-    await page
-      .getByRole("button", { name: "Download selected demo report (JSON)" })
-      .click();
-    const download = await downloadPromise;
-    await download.saveAs(`${output}/report-${width}.json`);
-    const report = JSON.parse(readFileSync(`${output}/report-${width}.json`));
-    assert.equal(report.runId, runId);
-    assert.equal(report.periods.length, 24);
-    assert.equal(report.review, "not_recorded");
-    assert.equal(report.explanation.closing, report.summary.closing);
+    const draftReason = "Check source dates before any release.";
+    const downloadReport = async (name, optIn) => {
+      await page.getByRole("button", { name: "Preview JSON export" }).click();
+      const dialog = page.getByRole("dialog", { name: "Export selected snapshot" });
+      assert.equal(await dialog.getByTestId("export-run").textContent(), runId);
+      assert.equal(
+        await dialog.getByTestId("export-closing").textContent(),
+        `${closing} USD`,
+      );
+      const option = dialog.getByRole("checkbox", {
+        name: `Include my unsubmitted review draft for ${runId}`,
+      });
+      // Inclusion starts off every time the preview opens.
+      assert.equal(await option.isChecked(), false);
+      assert.equal(
+        await dialog.getByTestId("export-draft-state").textContent(),
+        "Not included.",
+      );
+      if (optIn) {
+        await option.focus();
+        await page.keyboard.press("Space");
+        assert.equal(await option.isChecked(), true);
+        await dialog
+          .getByTestId("export-draft-state")
+          .filter({ hasText: "Included" })
+          .waitFor();
+      }
+      const downloadPromise = page.waitForEvent("download");
+      await dialog
+        .getByRole("button", { name: "Download selected demo report (JSON)" })
+        .click();
+      const download = await downloadPromise;
+      assert.equal(download.suggestedFilename(), `${runId}-demo-report.json`);
+      await download.saveAs(`${output}/${name}-${width}.json`);
+      await page
+        .getByRole("status")
+        .filter({ hasText: optIn ? "includes your unsubmitted review draft" : "no review draft text included" })
+        .waitFor();
+      return `${output}/${name}-${width}.json`;
+    };
+    const firstPath = await downloadReport("report-default", false);
+    const secondPath = await downloadReport("report-with-draft", true);
+    // Reopen the first file after the second download: no draft text.
+    const firstText = readFileSync(firstPath, "utf8");
+    const report = JSON.parse(firstText);
+    assert.ok(!firstText.includes(draftReason));
+    assert.ok(!firstText.includes("changes_requested"));
+    assert.ok(readFileSync(secondPath, "utf8").includes("changes_requested"));
+    assert.equal(report.unsubmittedDecisionDraft, null);
+    assert.equal(report.unsubmittedDecisionDraftInclusion, "excluded");
+    const withDraft = JSON.parse(readFileSync(secondPath, "utf8"));
+    assert.equal(withDraft.unsubmittedDecisionDraft.reason, draftReason);
+    assert.equal(withDraft.unsubmittedDecisionDraft.runId, runId);
+    assert.equal(withDraft.unsubmittedDecisionDraftInclusion, "included_by_user_choice");
+    for (const file of [report, withDraft]) {
+      assert.equal(file.runId, runId);
+      assert.equal(file.unit, "USD");
+      assert.equal(file.periods.length, 24);
+      assert.equal(file.review, "not_recorded");
+      assert.equal(file.explanation.closing, file.summary.closing);
+      assert.equal(file.explanation.runId, runId);
+      assert.equal(
+        Math.round(file.summary.closing).toLocaleString("en-US"),
+        closing.replace(/^−/, "-"),
+      );
+    }
+    assert.deepEqual(withDraft.periods, report.periods);
+    const exportedGrowth = report.assumptions.find((a) => a.id === "A-03");
+    assert.equal(exportedGrowth.value, 0.03);
+    assert.equal(exportedGrowth.display, "3% per month");
+    assert.equal(exportedGrowth.valueBasis, "fraction (0.03 = 3%)");
+    assert.equal(Math.round(report.summary.closing), -927715);
     assert.equal(
       await page.evaluate(
         () =>
@@ -129,7 +220,7 @@ try {
     await page.getByTestId("run-unavailable").getByRole("link",{name:/^Open RUN-2291 /}).click();
     await page.waitForURL(/\/reports\?.*run=RUN-2291/);
     await page.getByRole("navigation",{name:"Financial journey"}).getByRole("link",{name:"Assumptions & graph"}).click();
-    await page.getByLabel(/Revenue growth · A-03/).fill("0.07");
+    await page.getByLabel(/Revenue growth · A-03/).fill("7");
     await page.getByRole("button",{name:"Calculate local snapshot"}).click();
     await page.waitForURL(/run=LOCAL-RUN-/);
     assert.notEqual(new URL(page.url()).searchParams.get("run"),runId);
@@ -137,13 +228,39 @@ try {
     await page.goBack();
     await page.goBack();
     await page.getByRole("heading",{name:`Run ${runId} is not available in this session`}).waitFor();
+    // A shortfall run: the exported sign and amount match the selected result.
+    await page.goto(base + "/reports?run=RUN-2292");
+    await page.getByRole("button", { name: "Preview JSON export" }).click();
+    const shortfallDialog = page.getByRole("dialog", { name: "Export selected snapshot" });
+    assert.equal(await shortfallDialog.getByTestId("export-run").textContent(), "RUN-2292");
+    const shortfallText = await shortfallDialog.getByTestId("export-closing").textContent();
+    assert.match(shortfallText, /^-[0-9,]+ USD$/);
+    assert.equal(
+      await shortfallDialog.getByTestId("export-draft-state").textContent(),
+      "None in this session; nothing to include.",
+    );
+    const shortfallPromise = page.waitForEvent("download");
+    await shortfallDialog
+      .getByRole("button", { name: "Download selected demo report (JSON)" })
+      .click();
+    const shortfallDownload = await shortfallPromise;
+    await shortfallDownload.saveAs(`${output}/report-shortfall-${width}.json`);
+    const shortfall = JSON.parse(readFileSync(`${output}/report-shortfall-${width}.json`, "utf8"));
+    assert.equal(shortfall.runId, "RUN-2292");
+    assert.ok(shortfall.summary.closing < 0);
+    assert.equal(
+      `${Math.round(shortfall.summary.closing).toLocaleString("en-US")} USD`,
+      shortfallText,
+    );
+    assert.equal(shortfall.unsubmittedDecisionDraftInclusion, "none_in_session");
     checks.push({
       width,
       closing,
       reportRun: report.runId,
       validation: "passed",
       navigation: "same snapshot",
-      download: "actual JSON",
+      download: "actual JSON, twice: draft excluded by default, included after opt-in",
+      shortfallRun: { runId: shortfall.runId, closing: shortfallText },
       reload: "explicitly unavailable",
     });
   }

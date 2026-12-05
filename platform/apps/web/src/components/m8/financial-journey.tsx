@@ -4,12 +4,17 @@ import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ASM_0007_V4, usd } from "@/lib/m8/fixtures";
 import {
+  baselineDraft,
   calculateSessionRun,
   comparisonSummary,
+  formatAssumptionValue,
   inputSignature,
+  isPercent,
   journeyQuery,
   MODELS,
   parseInputs,
+  parsePercent,
+  percentText,
   signedUsd,
   sourceBoundExplanation,
   summarizeRun,
@@ -253,7 +258,8 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
         <form noValidate ref={form} onSubmit={calculate} className="card col">
           <h2 className="b">Edit sourced assumptions</h2>
           <p className="sm mu">
-            Use fractions for rates: 0.06 = 6% per month. Fixed 24-month
+            Enter rates as percentages: 6 means 6% per month and is calculated
+            as 0.06. Fixed 24-month
             horizon, Jan 2027–Dec 2028. End-of-month cash = prior cash + revenue
             × gross margin − operating expenses. No financing or working-capital
             lag is modeled.
@@ -267,20 +273,43 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             {ASM_0007_V4.map((assumption) => (
               <div className="col" key={assumption.id}>
                 <label htmlFor={`draft-${assumption.id}`} className="sm b">
-                  {assumption.name} · {assumption.id} ({assumption.unit})
+                  {assumption.name} · {assumption.id} (
+                  {isPercent(assumption.unit)
+                    ? assumption.unit === "%/month"
+                      ? "% per month"
+                      : "% of revenue"
+                    : assumption.unit}
+                  )
                 </label>
-                <input
-                  id={`draft-${assumption.id}`}
-                  className="btn"
-                  name={assumption.id}
-                  inputMode="decimal"
-                  value={draft[assumption.id]}
-                  onChange={(event) =>
-                    setDraft({ ...draft, [assumption.id]: event.target.value })
-                  }
-                  aria-invalid={!!errors[assumption.id]}
-                  aria-describedby={`help-${assumption.id}`}
-                />
+                <div className="row" style={{ alignItems: "center", gap: "0.375rem" }}>
+                  <input
+                    id={`draft-${assumption.id}`}
+                    className="btn"
+                    style={{ flex: 1, minWidth: 0 }}
+                    name={assumption.id}
+                    inputMode="decimal"
+                    value={draft[assumption.id]}
+                    onChange={(event) =>
+                      setDraft({ ...draft, [assumption.id]: event.target.value })
+                    }
+                    aria-invalid={!!errors[assumption.id]}
+                    aria-describedby={`help-${assumption.id} read-${assumption.id}`}
+                  />
+                  {isPercent(assumption.unit) && (
+                    <span aria-hidden="true" className="sm">%</span>
+                  )}
+                </div>
+                {isPercent(assumption.unit) &&
+                  Number.isFinite(parsePercent(draft[assumption.id] ?? "")) && (
+                    <p id={`read-${assumption.id}`} className="xs" data-testid={`reading-${assumption.id}`}>
+                      Read as{" "}
+                      {formatAssumptionValue({
+                        unit: assumption.unit,
+                        value: parsePercent(draft[assumption.id]),
+                      })}{" "}
+                      · calculated as {parsePercent(draft[assumption.id]) || 0}
+                    </p>
+                  )}
                 <p
                   id={`help-${assumption.id}`}
                   className={`xs ${errors[assumption.id] ? "bad-t" : "mu"}`}
@@ -299,11 +328,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
               className="btn"
               type="button"
               onClick={() => {
-                setDraft(
-                  Object.fromEntries(
-                    ASM_0007_V4.map((a) => [a.id, String(a.value)]),
-                  ),
-                );
+                setDraft(baselineDraft());
                 setErrors({});
               }}
             >
@@ -385,7 +410,22 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             </button>
           </div>
           {compare ? (
-            <ComparisonLine delta={delta!} />
+            <>
+              <ComparisonLine delta={delta!} />
+              <ul className="sm" aria-label="Assumptions that differ between the compared runs">
+                {run.assumptions
+                  .filter((a) => compare.assumptions.find((b) => b.id === a.id)?.value !== a.value)
+                  .map((a) => (
+                    <li key={a.id} data-testid={`differs-${a.id}`}>
+                      {a.id} {a.name}: {formatAssumptionValue(a)} ({run.id}) vs{" "}
+                      {formatAssumptionValue(compare.assumptions.find((b) => b.id === a.id)!)} ({compare.id})
+                    </li>
+                  ))}
+                {run.assumptions.every((a) => compare.assumptions.find((b) => b.id === a.id)?.value === a.value) && (
+                  <li>No assumption differs; both runs use identical inputs.</li>
+                )}
+              </ul>
+            </>
           ) : (
             <MissingComparison id={comparison} />
           )}
@@ -441,7 +481,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
         </h2>
         <p className="sm">
           For {explanation.runId}, A-03 is{" "}
-          {(explanation.growth * 100).toFixed(2)}% monthly. Closing cash in Dec
+          {percentText(explanation.growth)}% per month. Closing cash in Dec
           2028 is USD {usd(explanation.closing)} [{explanation.citations[0]}].
           Runway is {explanation.runway} months [{explanation.citations[2]}].{" "}
           {explanation.firstNegative
@@ -520,9 +560,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                       </Link>{" "}
                       · {a.name}
                     </th>
-                    <td>
-                      {a.value} {a.unit}
-                    </td>
+                    <td>{formatAssumptionValue(a)}</td>
                     <td>
                       {a.source} · {a.owner}; local edits are illustrative
                       overrides
