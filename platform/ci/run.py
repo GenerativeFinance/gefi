@@ -46,6 +46,9 @@ POSTGRES_FIXTURES = {
     "test-dataset-rights.sh": {
         "postgres-datasets": "tests/dataset-rights.test.ts",
     },
+    "test-gfm-activation.sh": {
+        "postgres-gfm-activation": "tests/gfm-admission-activation.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
@@ -54,7 +57,7 @@ POSTGRES_WITH_RESTORE = {
     "postgres-cash",
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
-                           "experiment-coverage", "gfm-research-admission", "gfm-replay")
+                           "experiment-coverage", "gfm-research-admission", "gfm-replay", "gfm-admission-bundle")
 FINANCIAL_LANGUAGES = ("typescript", "python")
 
 
