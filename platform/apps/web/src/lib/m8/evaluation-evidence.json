@@ -1,0 +1,1538 @@
+{
+ "schema": "gefi.web.evaluation-evidence.v1",
+ "runway": {
+  "study": {
+   "study": "runway-2026-12-04",
+   "entry": "runway.plan_runway",
+   "scope": "public_synthetic_numerical_reference",
+   "status": "passed",
+   "experimentStatusInStudy": "not_run",
+   "inputSha256": "198349abcfb173276c6f00b85cf9b1dd420bede4f645f80b9e1cd4b1555ef1b4",
+   "moduleSha256": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+   "sourceRevision": "d6d9b104174af863d6c9795eeb544521047fb83c",
+   "command": "/usr/local/bin/python3 -m unittest discover -s platform/services/quant-engine/tests -p test_runway.py -v",
+   "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+   ],
+   "source": {
+    "inputs": {
+     "path": "platform/services/quant-engine/tests/reference_studies/runway-2026-12-04-inputs.json",
+     "sha256": "198349abcfb173276c6f00b85cf9b1dd420bede4f645f80b9e1cd4b1555ef1b4"
+    },
+    "observed": {
+     "path": "platform/services/quant-engine/tests/reference_studies/runway-2026-12-04-observed.json",
+     "sha256": "212c28d01fde8a447ea897455042f9579c542ed255aa1918a6563f556c6aa1be"
+    }
+   },
+   "total": 24,
+   "matched": 24,
+   "cases": [
+    {
+     "id": "reference-hires-and-seed",
+     "reference": "Actual-day proration over the calendar month. eng from Jan 16, open-ended, 31000/month: Jan 16/31*31000=16000, Feb 31000, Mar 31000. ops Feb 1 to Mar 15 exclusive, 6200/month: Feb 28/28 -> 6200, Mar 14/31*6200=2800. Hiring [16000, 37200, 33800]. Delay 0: receipts 10000 and payments 30000 post at each month end. Jan 100000+10000-30000-16000=64000; Feb 64000+50000(seed Feb 10)+10000-30000-37200=56800; Mar 56800+10000-30000-33800=3000. Daily points: Jan 31 64000 (not <60000), Feb 10 114000, Feb 28 56800 -> threshold date 2026-02-28; lowest closing 3000>0 -> zero cash not reached. Base net burn 30000-10000=20000, static runway 100000/20000. Observed Dec 28 -> age 4 <= 7 days.",
+     "currency": "USD",
+     "minorDigits": 2,
+     "outcome": "computed",
+     "inputUnchanged": true,
+     "checks": [
+      {
+       "path": "hiringCostByPeriodMinor",
+       "expected": [
+        "16000",
+        "37200",
+        "33800"
+       ],
+       "observed": [
+        "16000",
+        "37200",
+        "33800"
+       ],
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "projection.periods.0.closingMinor",
+       "expected": "64000",
+       "observed": "64000",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "projection.periods.1.closingMinor",
+       "expected": "56800",
+       "observed": "56800",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "projection.periods.2.closingMinor",
+       "expected": "3000",
+       "observed": "3000",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "projection.thresholdCrossing.date",
+       "expected": "2026-02-28",
+       "observed": "2026-02-28",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "projection.zeroCashCrossing.status",
+       "expected": "not_reached",
+       "observed": "not_reached",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "projection.currentNetBurnMinor",
+       "expected": "20000",
+       "observed": "20000",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "projection.reconciliationResidualMinor",
+       "expected": "0",
+       "observed": "0",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "dataFreshness.ageDays",
+       "expected": 4,
+       "observed": 4,
+       "present": true,
+       "matches": true
+      }
+     ]
+    },
+    {
+     "id": "collection-delay-15-days",
+     "reference": "Receipts land month end + 15 days: Jan->Feb 15, Feb->Mar 15, Mar->Apr 15 (after the Apr 1 horizon end, pending 10000). Jan 100000-46000=54000 (<60000 on Jan 31); Feb 54000+50000+10000-67200=46800; Mar 46800+10000-63800=-7000 -> zero crossing on Mar 31.",
+     "currency": "USD",
+     "minorDigits": 2,
+     "outcome": "computed",
+     "inputUnchanged": true,
+     "checks": [
+      {
+       "path": "projection.periods.2.closingMinor",
+       "expected": "-7000",
+       "observed": "-7000",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "projection.pendingReceiptsMinor",
+       "expected": "10000",
+       "observed": "10000",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "projection.thresholdCrossing.date",
+       "expected": "2026-01-31",
+       "observed": "2026-01-31",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "projection.zeroCashCrossing.date",
+       "expected": "2026-03-31",
+       "observed": "2026-03-31",
+       "present": true,
+       "matches": true
+      }
+     ]
+    },
+    {
+     "id": "no-funding-scenario",
+     "reference": "Without the 50000 seed: Feb 64000+10000-67200=6800; Mar 6800+10000-63800=-47000, first <=0 on Mar 31.",
+     "currency": "USD",
+     "minorDigits": 2,
+     "outcome": "computed",
+     "inputUnchanged": true,
+     "checks": [
+      {
+       "path": "projection.periods.1.closingMinor",
+       "expected": "6800",
+       "observed": "6800",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "projection.periods.2.closingMinor",
+       "expected": "-47000",
+       "observed": "-47000",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "projection.zeroCashCrossing.date",
+       "expected": "2026-03-31",
+       "observed": "2026-03-31",
+       "present": true,
+       "matches": true
+      }
+     ]
+    },
+    {
+     "id": "half-even-proration",
+     "reference": "ops from Feb 15 open-ended at 6201: Feb 14/28*6201=3100.5 -> half-even 3100; Mar full 6201. Hiring Feb 31000+3100=34100, Mar 31000+6201=37201.",
+     "currency": "USD",
+     "minorDigits": 2,
+     "outcome": "computed",
+     "inputUnchanged": true,
+     "checks": [
+      {
+       "path": "hiringCostByPeriodMinor",
+       "expected": [
+        "16000",
+        "34100",
+        "37201"
+       ],
+       "observed": [
+        "16000",
+        "34100",
+        "37201"
+       ],
+       "present": true,
+       "matches": true
+      }
+     ]
+    },
+    {
+     "id": "stale-allowed-with-warning",
+     "reference": "Observed 2025-12-01, start 2026-01-01: age 31 > 7 days; allow_with_warning keeps the run and tags it stale.",
+     "currency": "USD",
+     "minorDigits": 2,
+     "outcome": "computed",
+     "inputUnchanged": true,
+     "checks": [
+      {
+       "path": "dataFreshness.ageDays",
+       "expected": 31,
+       "observed": 31,
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "dataFreshness.status",
+       "expected": "stale",
+       "observed": "stale",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "warnings",
+       "expected": [
+        "stale_source_observation"
+       ],
+       "observed": [
+        "stale_source_observation"
+       ],
+       "present": true,
+       "matches": true
+      }
+     ]
+    },
+    {
+     "id": "stale-blocked",
+     "reference": "Same 31-day-old observation under block policy is a controlled rejection.",
+     "currency": "USD",
+     "minorDigits": 2,
+     "outcome": "refused: STALE_INPUT",
+     "inputUnchanged": true,
+     "checks": [
+      {
+       "path": "errorCode",
+       "expected": "STALE_INPUT",
+       "observed": "STALE_INPUT",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "field",
+       "expected": "sourceObservedOn",
+       "observed": "sourceObservedOn",
+       "present": true,
+       "matches": true
+      }
+     ]
+    },
+    {
+     "id": "zero-funding-rejected",
+     "reference": "A funding event must be strictly positive.",
+     "currency": "USD",
+     "minorDigits": 2,
+     "outcome": "refused: FUNDING_AMOUNT",
+     "inputUnchanged": true,
+     "checks": [
+      {
+       "path": "errorCode",
+       "expected": "FUNDING_AMOUNT",
+       "observed": "FUNDING_AMOUNT",
+       "present": true,
+       "matches": true
+      },
+      {
+       "path": "field",
+       "expected": "seed",
+       "observed": "seed",
+       "present": true,
+       "matches": true
+      }
+     ]
+    }
+   ]
+  },
+  "experiment": {
+   "experimentId": "GF-M38",
+   "protocolVersion": "v1",
+   "registeredAt": "2026-12-04",
+   "registeredBy": "Session 03 (s03)",
+   "status": "passed",
+   "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of runway-2026-12-04-inputs.json, written before the engine was run on them"
+   },
+   "dataSplit": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse.",
+   "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+   "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+   "proofStatus": "unsupported_complete_workload",
+   "population": "`runway-2026-12-04`, 7 frozen reference cases and 12 model executions in total",
+   "perturbationGrid": "reference-hires-and-seed with cash.growthPpm replaced (2 executions), with cash.collectionDelayDays replaced (2 executions), and one zero-burn point with cash.monthlyPaymentsMinor equal to cash.monthlyReceiptsMinor (10000) and no hires (1 execution); funding and every other input unchanged",
+   "criteria": [
+    {
+     "id": "reference-check-agreement",
+     "unit": "checks",
+     "operator": "eq",
+     "threshold": 24,
+     "description": "Every hand-derived check of the frozen runway reference study matches (count registered when the study was frozen)",
+     "value": 24,
+     "n": 24,
+     "unavailable": null
+    },
+    {
+     "id": "balance-continuity-residual-max",
+     "unit": "USD minor units",
+     "operator": "eq",
+     "threshold": 0,
+     "description": "max over every computed execution (output without errorCode; reference cases and grid points) of |openingMinor + inflowsMinor - outflowsMinor - closingMinor| for every projection.points and projection.periods entry, |openingMinor(k) - closingMinor(k-1)| between consecutive points and between consecutive periods, |points[0].openingMinor - input openingCashMinor|, |points[0].closingMinor - input openingCashMinor|, |periods[0].openingMinor - input openingCashMinor| and |last point closingMinor - last period closingMinor|; integers, never reading reconciliationResidualMinor",
+     "value": 0,
+     "n": 10,
+     "unavailable": null
+    },
+    {
+     "id": "cash-conservation-residual-max",
+     "unit": "USD minor units",
+     "operator": "eq",
+     "threshold": 0,
+     "description": "max over computed executions and months i of |(periods[i].closingMinor - periods[i].openingMinor) - X(i)| and |pendingReceiptsMinor - P|, recomputed from inputs: receipts R(0) = monthlyReceiptsMinor and R(j+1) = half-even(R(j) x (1e6 + growthPpm) / 1e6), each R(j) posted on month j's last day + collectionDelayDays if before the horizon end and otherwise added to P; X(i) = receipts posted in month i + input funding and events dated in month i - monthlyPaymentsMinor - the recomputed hiring cost of month i (hiring-proration rule); integers",
+     "value": 0,
+     "n": 30,
+     "unavailable": null
+    },
+    {
+     "id": "hiring-proration-residual-max",
+     "unit": "USD minor units",
+     "operator": "eq",
+     "threshold": 0,
+     "description": "max over computed executions and months i of |hiringCostByPeriodMinor[i] - sum over input hires of half-even(monthlyCostMinor x activeDays / monthDays)|, activeDays = max(0, min(month end exclusive, hire endExclusive or the horizon end) - max(month start, hire startDate)) in calendar days, monthDays = calendar days of month i; covers every computed case and every grid point except zeroBurn (no hires, expected 0)",
+     "value": 0,
+     "n": 30,
+     "unavailable": null
+    },
+    {
+     "id": "crossing-logic-violation-count",
+     "unit": "crossings",
+     "operator": "eq",
+     "threshold": 0,
+     "description": "over computed executions, threshold and zero-cash crossings whose (status, date, pointIndex) differ from those recomputed on the same projection.points series: thresholdCrossing is the first point with closingMinor < input thresholdMinor (strict), zeroCashCrossing the first point with closingMinor <= 0, both not_reached with null date and pointIndex when none; plus executions whose staticRunway is not finite with numerator openingCashMinor and denominator monthlyPaymentsMinor - monthlyReceiptsMinor when that difference is positive, or not unbounded otherwise",
+     "value": 0,
+     "n": 20,
+     "unavailable": null
+    },
+    {
+     "id": "reexecution-mismatch-count",
+     "unit": "executions",
+     "operator": "eq",
+     "threshold": 0,
+     "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+     "value": 0,
+     "n": 12,
+     "unavailable": null
+    }
+   ],
+   "descriptive": [
+    {
+     "id": "static-runway-reference",
+     "value": 5,
+     "unit": "months",
+     "n": null
+    },
+    {
+     "id": "forecast-horizon-days",
+     "value": 90,
+     "unit": "calendar days",
+     "n": null
+    },
+    {
+     "id": "threshold-crossing-count",
+     "value": 9,
+     "unit": "executions",
+     "n": null
+    },
+    {
+     "id": "zero-cash-crossing-count",
+     "value": 4,
+     "unit": "executions",
+     "n": null
+    },
+    {
+     "id": "stale-input-age-max",
+     "value": 31,
+     "unit": "calendar days",
+     "n": null
+    },
+    {
+     "id": "growth-sensitivity",
+     "value": 6000,
+     "unit": "USD minor units",
+     "n": null
+    }
+   ],
+   "source": {
+    "protocol": {
+     "path": "platform/evaluation/gfm_protocols/GF-M38.json",
+     "sha256": "cb5bed4661843a3e166e74e7eaff12f29a9a488bcd932a0b73752f1da72882f1"
+    },
+    "results": {
+     "path": "platform/evaluation/GFM-EXPERIMENTS-S03.md",
+     "sha256": "bb61c08ca72022a0869c3ee961900bf18e3244d7907bfb40e8c22975714b9dc8"
+    }
+   }
+  }
+ },
+ "generator": {
+  "experimentId": "ENG-28",
+  "protocolId": "eng28-cashflow-generator",
+  "protocolVersion": "v1",
+  "protocolCommit": "5d0a743ea2c853b4d50d6523bdd8b4f07b135035",
+  "protocolDigest": "523d8b74ea805ce06882c7fbf4a879687769cf9754c3f57f7c3d0c2f728f5f14",
+  "registeredAt": "2026-12-04",
+  "generator": "cashflow-generator-1.3.0",
+  "engine": "seasonal_ar_bootstrap",
+  "sourceRevision": "5d0a743ea2c853b4d50d6523bdd8b4f07b135035",
+  "treeDirty": false,
+  "stage": "final",
+  "attempt": 1,
+  "status": "passed",
+  "target": "Monthly operating receipts and payments in USD minor units for the 6 months starting at the origin, with closing operating cash = observed opening cash + cumulative receipts - payments. The scored quantity is the 6-month cumulative net operating cash flow.",
+  "horizonMonths": 6,
+  "paths": 500,
+  "claimsScope": "Results describe this synthetic population and this generator configuration only. No real-world forecasting, benefit or profitability claim.",
+  "dataRights": "Explicit synthetic generating process only; no customer, market or personal data",
+  "proofStatus": "unsupported: no relation is implemented for the complete generator; proof_required returns blocked UNSUPPORTED_CAPABILITY",
+  "population": {
+   "units": 976,
+   "entities": 153,
+   "origins": [
+    "2025-01",
+    "2025-04",
+    "2025-07",
+    "2025-10",
+    "2026-01",
+    "2026-04",
+    "2026-07"
+   ],
+   "holdout": "Entity and time holdout: entities e080-e239 never appear in development, and every final label is after 2024-12.",
+   "eligibility": "A unit is scored only if all 6 horizon months are reported; others are excluded as label_missing and listed.",
+   "minObservedMonths": 24,
+   "excludedByReason": {
+    "ineligible_history": 89,
+    "label_missing": 55
+   }
+  },
+  "baseline": {
+   "id": "seasonal_naive_bootstrap",
+   "kind": "seasonal naive with one bootstrapped year-over-year log change per path",
+   "information": "Same history, opening cash and horizon; it ignores the scenario condition by design"
+  },
+  "primary": {
+   "metric": "scaled-crps-difference",
+   "unit": "months of receipts",
+   "value": -0.19543942062314362,
+   "denominator": 976,
+   "interval": {
+    "clusters": 153,
+    "level": 0.95,
+    "lower": -0.21975338443977263,
+    "replications": 2000,
+    "seed": 8704,
+    "upper": -0.17233056274225364
+   },
+   "reading": "Model CRPS minus baseline CRPS for the 6-month cumulative net operating cash flow, scaled by each entity's mean monthly receipts. Negative favours the generator.",
+   "rule": "Mean over scored units of scaled CRPS(model) - CRPS(baseline) for the 6-month cumulative net; passed if the 95% entity-cluster bootstrap upper bound < 0, failed if the lower bound > 0, else inconclusive. No minimum effect size is claimed.",
+   "crpsModel": 0.21215403682755493,
+   "crpsBaseline": 0.4075934574506985
+  },
+  "criteria": [
+   {
+    "id": "primary-scaled-crps",
+    "unit": "months of receipts",
+    "operator": "interval_below_zero",
+    "threshold": 0,
+    "value": -0.19543942062314362,
+    "denominator": 976,
+    "status": "passed"
+   },
+   {
+    "id": "accounting-identity",
+    "unit": "path-months",
+    "operator": "eq",
+    "threshold": 0,
+    "value": 0,
+    "denominator": 5856000,
+    "status": "passed"
+   },
+   {
+    "id": "nonnegative-flows",
+    "unit": "path-months",
+    "operator": "eq",
+    "threshold": 0,
+    "value": 0,
+    "denominator": 5856000,
+    "status": "passed"
+   },
+   {
+    "id": "reexecution",
+    "unit": "generator outputs",
+    "operator": "eq",
+    "threshold": 0,
+    "value": 0,
+    "denominator": 1952,
+    "status": "passed"
+   },
+   {
+    "id": "information-cutoff",
+    "unit": "units plus canary",
+    "operator": "eq",
+    "threshold": 0,
+    "value": 0,
+    "denominator": 977,
+    "status": "passed"
+   },
+   {
+    "id": "completeness",
+    "unit": "eligible labelled units",
+    "operator": "eq",
+    "threshold": 0,
+    "value": 0,
+    "denominator": 976,
+    "status": "passed"
+   },
+   {
+    "id": "coverage-90",
+    "unit": "fraction of units",
+    "operator": "within",
+    "threshold": [
+     0.86,
+     0.94
+    ],
+    "value": 0.867827868852459,
+    "denominator": 976,
+    "status": "passed"
+   },
+   {
+    "id": "coverage-50",
+    "unit": "fraction of units",
+    "operator": "within",
+    "threshold": [
+     0.44,
+     0.56
+    ],
+    "value": 0.45389344262295084,
+    "denominator": 976,
+    "status": "passed"
+   },
+   {
+    "id": "lower-tail-05",
+    "unit": "fraction of units",
+    "operator": "within",
+    "threshold": [
+     0.02,
+     0.08
+    ],
+    "value": 0.05225409836065574,
+    "denominator": 976,
+    "status": "passed"
+   },
+   {
+    "id": "stress-sensitivity",
+    "unit": "units",
+    "operator": "eq",
+    "threshold": 0,
+    "value": 0,
+    "denominator": 976,
+    "status": "passed"
+   },
+   {
+    "id": "wall-time",
+    "unit": "seconds",
+    "operator": "le",
+    "threshold": 900,
+    "value": 106.84304810100002,
+    "denominator": null,
+    "status": "passed"
+   },
+   {
+    "id": "memory",
+    "unit": "bytes",
+    "operator": "le",
+    "threshold": 1073741824,
+    "value": 70631424,
+    "denominator": null,
+    "status": "passed"
+   }
+  ],
+  "descriptive": {
+   "baselineCoverage90": 0.9477459016393442,
+   "byRegime": {
+    "normal": {
+     "denominator": 562,
+     "value": -0.18194636014299992
+    },
+    "stress": {
+     "denominator": 414,
+     "value": -0.21375608726527104
+    }
+   },
+   "zeroCash": {
+    "baseline": 0.0022017090163934426,
+    "denominator": 976,
+    "model": 0.00013934426229508196,
+    "observedCrossings": 11,
+    "staticRunwayRule": 0.011351909184726523,
+    "staticRunwayRuleDenominator": 969,
+    "unit": "squared probability"
+   },
+   "staticRunway": {
+    "finite": 193,
+    "missing": 7,
+    "unbounded": 776
+   },
+   "seedDispersion": {
+    "max": -0.19543942062314362,
+    "mean": -0.19638278922553068,
+    "metric": "scaled-crps-difference",
+    "min": -0.19732671844787786,
+    "sampleStdev": 0.0009436490372658147,
+    "seeds": [
+     8701,
+     8702,
+     8703
+    ]
+   }
+  },
+  "excluded": [
+   {
+    "id": "e080@2025-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-04"
+   },
+   {
+    "id": "e080@2025-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-04"
+   },
+   {
+    "id": "e084@2025-01",
+    "reason": "ineligible_history",
+    "detail": "7 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e084@2025-04",
+    "reason": "ineligible_history",
+    "detail": "10 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e084@2025-07",
+    "reason": "ineligible_history",
+    "detail": "13 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e084@2025-10",
+    "reason": "ineligible_history",
+    "detail": "16 observed months (minimum 24), 3 stress months"
+   },
+   {
+    "id": "e084@2026-01",
+    "reason": "ineligible_history",
+    "detail": "19 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e084@2026-04",
+    "reason": "ineligible_history",
+    "detail": "22 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e085@2026-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-09"
+   },
+   {
+    "id": "e085@2026-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-09"
+   },
+   {
+    "id": "e096@2025-01",
+    "reason": "ineligible_history",
+    "detail": "3 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e096@2025-04",
+    "reason": "ineligible_history",
+    "detail": "6 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e096@2025-07",
+    "reason": "ineligible_history",
+    "detail": "8 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e096@2025-10",
+    "reason": "ineligible_history",
+    "detail": "11 observed months (minimum 24), 3 stress months"
+   },
+   {
+    "id": "e096@2026-01",
+    "reason": "ineligible_history",
+    "detail": "14 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e096@2026-04",
+    "reason": "ineligible_history",
+    "detail": "17 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e096@2026-07",
+    "reason": "ineligible_history",
+    "detail": "20 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e099@2026-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-10"
+   },
+   {
+    "id": "e101@2026-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-06"
+   },
+   {
+    "id": "e101@2026-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-06"
+   },
+   {
+    "id": "e119@2025-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-04"
+   },
+   {
+    "id": "e119@2025-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-04"
+   },
+   {
+    "id": "e122@2025-01",
+    "reason": "ineligible_history",
+    "detail": "20 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e122@2025-04",
+    "reason": "ineligible_history",
+    "detail": "23 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e122@2025-07",
+    "reason": "ineligible_history",
+    "detail": "26 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e123@2026-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-05"
+   },
+   {
+    "id": "e123@2026-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-05"
+   },
+   {
+    "id": "e127@2025-01",
+    "reason": "ineligible_history",
+    "detail": "14 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e127@2025-04",
+    "reason": "ineligible_history",
+    "detail": "17 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e127@2025-07",
+    "reason": "ineligible_history",
+    "detail": "20 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e127@2025-10",
+    "reason": "ineligible_history",
+    "detail": "23 observed months (minimum 24), 3 stress months"
+   },
+   {
+    "id": "e131@2025-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-05"
+   },
+   {
+    "id": "e131@2025-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-05"
+   },
+   {
+    "id": "e132@2025-01",
+    "reason": "ineligible_history",
+    "detail": "11 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e132@2025-04",
+    "reason": "ineligible_history",
+    "detail": "14 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e132@2025-07",
+    "reason": "ineligible_history",
+    "detail": "17 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e132@2025-10",
+    "reason": "ineligible_history",
+    "detail": "20 observed months (minimum 24), 3 stress months"
+   },
+   {
+    "id": "e132@2026-01",
+    "reason": "ineligible_history",
+    "detail": "23 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e133@2025-10",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-03"
+   },
+   {
+    "id": "e133@2026-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-03"
+   },
+   {
+    "id": "e135@2025-01",
+    "reason": "ineligible_history",
+    "detail": "5 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e135@2025-04",
+    "reason": "ineligible_history",
+    "detail": "8 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e135@2025-07",
+    "reason": "ineligible_history",
+    "detail": "11 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e135@2025-10",
+    "reason": "ineligible_history",
+    "detail": "14 observed months (minimum 24), 3 stress months"
+   },
+   {
+    "id": "e135@2026-01",
+    "reason": "ineligible_history",
+    "detail": "17 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e135@2026-04",
+    "reason": "ineligible_history",
+    "detail": "20 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e135@2026-07",
+    "reason": "ineligible_history",
+    "detail": "23 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e136@2025-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-05"
+   },
+   {
+    "id": "e136@2025-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-05"
+   },
+   {
+    "id": "e139@2025-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-03"
+   },
+   {
+    "id": "e139@2026-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-06"
+   },
+   {
+    "id": "e139@2026-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-06"
+   },
+   {
+    "id": "e149@2025-01",
+    "reason": "ineligible_history",
+    "detail": "17 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e149@2025-04",
+    "reason": "ineligible_history",
+    "detail": "20 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e149@2025-07",
+    "reason": "ineligible_history",
+    "detail": "23 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e150@2025-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-11"
+   },
+   {
+    "id": "e150@2025-10",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-11"
+   },
+   {
+    "id": "e155@2025-01",
+    "reason": "ineligible_history",
+    "detail": "5 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e155@2025-04",
+    "reason": "ineligible_history",
+    "detail": "8 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e155@2025-07",
+    "reason": "ineligible_history",
+    "detail": "11 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e155@2025-10",
+    "reason": "ineligible_history",
+    "detail": "14 observed months (minimum 24), 3 stress months"
+   },
+   {
+    "id": "e155@2026-01",
+    "reason": "ineligible_history",
+    "detail": "17 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e155@2026-04",
+    "reason": "ineligible_history",
+    "detail": "20 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e155@2026-07",
+    "reason": "ineligible_history",
+    "detail": "23 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e157@2025-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-10"
+   },
+   {
+    "id": "e157@2025-10",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-10"
+   },
+   {
+    "id": "e160@2025-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-07"
+   },
+   {
+    "id": "e160@2025-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-07"
+   },
+   {
+    "id": "e163@2025-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-04"
+   },
+   {
+    "id": "e163@2025-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-04"
+   },
+   {
+    "id": "e164@2026-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-05"
+   },
+   {
+    "id": "e164@2026-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-05"
+   },
+   {
+    "id": "e169@2026-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-04"
+   },
+   {
+    "id": "e169@2026-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-04"
+   },
+   {
+    "id": "e172@2026-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-09"
+   },
+   {
+    "id": "e172@2026-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-09"
+   },
+   {
+    "id": "e180@2025-01",
+    "reason": "ineligible_history",
+    "detail": "7 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e180@2025-04",
+    "reason": "ineligible_history",
+    "detail": "10 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e180@2025-07",
+    "reason": "ineligible_history",
+    "detail": "13 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e180@2025-10",
+    "reason": "ineligible_history",
+    "detail": "16 observed months (minimum 24), 3 stress months"
+   },
+   {
+    "id": "e180@2026-01",
+    "reason": "ineligible_history",
+    "detail": "19 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e180@2026-04",
+    "reason": "ineligible_history",
+    "detail": "22 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e181@2025-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-06"
+   },
+   {
+    "id": "e181@2025-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-06"
+   },
+   {
+    "id": "e184@2025-01",
+    "reason": "ineligible_history",
+    "detail": "5 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e184@2025-04",
+    "reason": "ineligible_history",
+    "detail": "8 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e184@2025-07",
+    "reason": "ineligible_history",
+    "detail": "10 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e184@2025-10",
+    "reason": "ineligible_history",
+    "detail": "13 observed months (minimum 24), 3 stress months"
+   },
+   {
+    "id": "e184@2026-01",
+    "reason": "ineligible_history",
+    "detail": "16 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e184@2026-04",
+    "reason": "ineligible_history",
+    "detail": "19 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e184@2026-07",
+    "reason": "ineligible_history",
+    "detail": "22 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e192@2025-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-01"
+   },
+   {
+    "id": "e192@2026-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-08"
+   },
+   {
+    "id": "e192@2026-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-08"
+   },
+   {
+    "id": "e194@2026-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-08"
+   },
+   {
+    "id": "e194@2026-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-08"
+   },
+   {
+    "id": "e195@2026-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-12"
+   },
+   {
+    "id": "e200@2025-01",
+    "reason": "ineligible_history",
+    "detail": "2 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e200@2025-04",
+    "reason": "ineligible_history",
+    "detail": "5 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e200@2025-07",
+    "reason": "ineligible_history",
+    "detail": "8 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e200@2025-10",
+    "reason": "ineligible_history",
+    "detail": "11 observed months (minimum 24), 3 stress months"
+   },
+   {
+    "id": "e200@2026-01",
+    "reason": "ineligible_history",
+    "detail": "14 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e200@2026-04",
+    "reason": "ineligible_history",
+    "detail": "17 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e200@2026-07",
+    "reason": "ineligible_history",
+    "detail": "20 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e204@2025-01",
+    "reason": "ineligible_history",
+    "detail": "22 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e204@2025-04",
+    "reason": "ineligible_history",
+    "detail": "25 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e204@2025-07",
+    "reason": "ineligible_history",
+    "detail": "28 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e213@2025-01",
+    "reason": "ineligible_history",
+    "detail": "1 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e213@2025-04",
+    "reason": "ineligible_history",
+    "detail": "4 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e213@2025-07",
+    "reason": "ineligible_history",
+    "detail": "7 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e213@2025-10",
+    "reason": "ineligible_history",
+    "detail": "10 observed months (minimum 24), 3 stress months"
+   },
+   {
+    "id": "e213@2026-01",
+    "reason": "ineligible_history",
+    "detail": "13 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e213@2026-04",
+    "reason": "ineligible_history",
+    "detail": "16 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e213@2026-07",
+    "reason": "ineligible_history",
+    "detail": "19 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e219@2025-01",
+    "reason": "ineligible_history",
+    "detail": "21 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e219@2025-04",
+    "reason": "ineligible_history",
+    "detail": "24 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e219@2025-07",
+    "reason": "ineligible_history",
+    "detail": "27 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e220@2025-01",
+    "reason": "ineligible_history",
+    "detail": "0 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e220@2025-04",
+    "reason": "ineligible_history",
+    "detail": "3 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e220@2025-07",
+    "reason": "ineligible_history",
+    "detail": "5 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e220@2025-10",
+    "reason": "ineligible_history",
+    "detail": "8 observed months (minimum 24), 3 stress months"
+   },
+   {
+    "id": "e220@2026-01",
+    "reason": "ineligible_history",
+    "detail": "11 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e220@2026-04",
+    "reason": "ineligible_history",
+    "detail": "14 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e220@2026-07",
+    "reason": "ineligible_history",
+    "detail": "17 observed months (minimum 24), 6 stress months"
+   },
+   {
+    "id": "e222@2026-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-11"
+   },
+   {
+    "id": "e223@2025-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-10"
+   },
+   {
+    "id": "e223@2025-10",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-10"
+   },
+   {
+    "id": "e223@2026-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-11"
+   },
+   {
+    "id": "e224@2025-01",
+    "reason": "ineligible_history",
+    "detail": "20 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e224@2025-04",
+    "reason": "ineligible_history",
+    "detail": "23 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e224@2025-07",
+    "reason": "ineligible_history",
+    "detail": "26 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e224@2025-10",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-10"
+   },
+   {
+    "id": "e226@2025-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-09"
+   },
+   {
+    "id": "e226@2025-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-09"
+   },
+   {
+    "id": "e232@2025-01",
+    "reason": "ineligible_history",
+    "detail": "13 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e232@2025-04",
+    "reason": "ineligible_history",
+    "detail": "16 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e232@2025-07",
+    "reason": "ineligible_history",
+    "detail": "19 observed months (minimum 24), 0 stress months"
+   },
+   {
+    "id": "e232@2025-10",
+    "reason": "ineligible_history",
+    "detail": "22 observed months (minimum 24), 3 stress months"
+   },
+   {
+    "id": "e233@2025-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-10"
+   },
+   {
+    "id": "e233@2025-10",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2025-10"
+   },
+   {
+    "id": "e233@2026-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-07"
+   },
+   {
+    "id": "e233@2026-07",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-07"
+   },
+   {
+    "id": "e239@2026-01",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-04"
+   },
+   {
+    "id": "e239@2026-04",
+    "reason": "label_missing",
+    "detail": "horizon month unreported: 2026-04"
+   }
+  ],
+  "unavailable": [
+   {
+    "metric": "static runway (and its zero-cash rule Brier score)",
+    "detail": "7 of 976 units; the rule is scored on 969",
+    "reason": "Recorded reason last_month_unreported: the protocol defines static runway as missing when the last month is unreported."
+   }
+  ],
+  "secondary": {
+   "status": "passed",
+   "statusReason": "bootstrap interval of loss difference below zero",
+   "method": "moving block, block 7",
+   "interval": {
+    "lower": -0.30785007182470714,
+    "upper": -0.23447420080661216
+   }
+  },
+  "attempts": [
+   {
+    "attempt": 1,
+    "stage": "development",
+    "generator": "cashflow-generator-1.0.0",
+    "status": "incomplete",
+    "finding": "false singular_design on unscaled minor-unit columns; AR estimate collapsed by lump receipts; coverage 0.73/0.35",
+    "failed": [
+     "completeness failed",
+     "coverage-50 failed",
+     "coverage-90 failed",
+     "lower-tail-05 failed",
+     "stress-sensitivity failed"
+    ],
+    "units": 415,
+    "entities": 74,
+    "primary": {
+     "value": -0.1625314283620486,
+     "lower": -0.1878852469478811,
+     "upper": -0.13752872938923247
+    },
+    "coverage90": 0.7253012048192771,
+    "unavailable": [
+     {
+      "metric": "crps-difference-by-regime · stress",
+      "detail": "0 stress units were scored",
+      "reason": "No stress month of the registered synthetic process falls in this attempt's horizon months (2023-01 to 2024-09). Development attempt 4 records \"no stress horizon in development\"."
+     },
+     {
+      "metric": "generator output",
+      "detail": "4 eligible units (e021@2023-07, e021@2023-10, e021@2024-01, e021@2024-04)",
+      "reason": "Recorded reason seasonal_ar_bootstrap: singular_design"
+     },
+     {
+      "metric": "static runway (and its zero-cash rule Brier score)",
+      "detail": "5 of 415 units; the rule is scored on 410",
+      "reason": "Recorded reason last_month_unreported: the protocol defines static runway as missing when the last month is unreported."
+     }
+    ]
+   },
+   {
+    "attempt": 2,
+    "stage": "development",
+    "generator": "cashflow-generator-1.1.0",
+    "status": "failed",
+    "finding": "scaled, outlier-robust fit; coverage 0.81/0.40 still narrow",
+    "failed": [
+     "coverage-50 failed",
+     "coverage-90 failed"
+    ],
+    "units": 419,
+    "entities": 74,
+    "primary": {
+     "value": -0.17818927448058366,
+     "lower": -0.20238215511244145,
+     "upper": -0.15405277996446187
+    },
+    "coverage90": 0.8138424821002387,
+    "unavailable": [
+     {
+      "metric": "crps-difference-by-regime · stress",
+      "detail": "0 stress units were scored",
+      "reason": "No stress month of the registered synthetic process falls in this attempt's horizon months (2023-01 to 2024-09). Development attempt 4 records \"no stress horizon in development\"."
+     },
+     {
+      "metric": "static runway (and its zero-cash rule Brier score)",
+      "detail": "5 of 419 units; the rule is scored on 414",
+      "reason": "Recorded reason last_month_unreported: the protocol defines static runway as missing when the last month is unreported."
+     }
+    ]
+   },
+   {
+    "attempt": 3,
+    "stage": "development",
+    "generator": "cashflow-generator-1.2.0",
+    "status": "failed",
+    "finding": "moving-block innovations narrowed intervals further (0.75/0.39); withdrawn",
+    "failed": [
+     "coverage-50 failed",
+     "coverage-90 failed",
+     "lower-tail-05 failed"
+    ],
+    "units": 419,
+    "entities": 74,
+    "primary": {
+     "value": -0.17435452613399477,
+     "lower": -0.19866688939947796,
+     "upper": -0.1499371160912975
+    },
+    "coverage90": 0.747016706443914,
+    "unavailable": [
+     {
+      "metric": "crps-difference-by-regime · stress",
+      "detail": "0 stress units were scored",
+      "reason": "No stress month of the registered synthetic process falls in this attempt's horizon months (2023-01 to 2024-09). Development attempt 4 records \"no stress horizon in development\"."
+     },
+     {
+      "metric": "static runway (and its zero-cash rule Brier score)",
+      "detail": "5 of 419 units; the rule is scored on 414",
+      "reason": "Recorded reason last_month_unreported: the protocol defines static runway as missing when the last month is unreported."
+     }
+    ]
+   },
+   {
+    "attempt": 4,
+    "stage": "development",
+    "generator": "cashflow-generator-1.3.0",
+    "status": "passed",
+    "finding": "coefficient uncertainty propagated; all criteria pass, 90% coverage 0.862 near its bound; no stress horizon in development",
+    "failed": [],
+    "units": 419,
+    "entities": 74,
+    "primary": {
+     "value": -0.1819678642652441,
+     "lower": -0.20572268143552372,
+     "upper": -0.15838397521260722
+    },
+    "coverage90": 0.8615751789976134,
+    "unavailable": [
+     {
+      "metric": "crps-difference-by-regime · stress",
+      "detail": "0 stress units were scored",
+      "reason": "No stress month of the registered synthetic process falls in this attempt's horizon months (2023-01 to 2024-09). Development attempt 4 records \"no stress horizon in development\"."
+     },
+     {
+      "metric": "static runway (and its zero-cash rule Brier score)",
+      "detail": "5 of 419 units; the rule is scored on 414",
+      "reason": "Recorded reason last_month_unreported: the protocol defines static runway as missing when the last month is unreported."
+     }
+    ]
+   }
+  ],
+  "registrationNote": "Registered after four retained development attempts. Criteria, thresholds, baseline, partitions, seeds and the synthetic process are unchanged since the first committed protocol; before that commit a reduced development smoke run (100 paths, not retained) preceded only the wording of the development purpose and the registration flag. The registered generator is cashflow-generator-1.3.0. The holdout has not been read.",
+  "source": {
+   "generatorProtocol": {
+    "path": "platform/evaluation/protocols/eng28-cashflow-generator-v1.json",
+    "sha256": "59626a646c770b6c2af82f7936a6fdb5cfa218e5865a5b091bd2afd5645e502a"
+   },
+   "generatorFinal": {
+    "path": "platform/evaluation/results/eng28/final-attempt-1.json",
+    "sha256": "9f85bf59fa737aad72df135d896ecb47cf862dbd336d2e9caf10e40d06d05c1b"
+   },
+   "generatorDevelopment1": {
+    "path": "platform/evaluation/results/eng28/development-attempt-1.json",
+    "sha256": "0f07581870a8a3b05df90ee207c2282c25212d5cd3cc9c976d9d50205ad6dbce"
+   },
+   "generatorDevelopment2": {
+    "path": "platform/evaluation/results/eng28/development-attempt-2.json",
+    "sha256": "d44a782a65ff035527d716533899018c29610baa0abdae27d7bae07e0765cc5a"
+   },
+   "generatorDevelopment3": {
+    "path": "platform/evaluation/results/eng28/development-attempt-3.json",
+    "sha256": "5db2c5e55addd166459fd7918ecfa5401de16478a844d607335e40eff4e0f377"
+   },
+   "generatorDevelopment4": {
+    "path": "platform/evaluation/results/eng28/development-attempt-4.json",
+    "sha256": "cb35d64496c1ddcd37e35d76e6cfa3855778835f1d66110ae5239e130d912eb5"
+   }
+  }
+ }
+}
