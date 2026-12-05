@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
+import { filterInventory } from "@/lib/site/inventory";
+
+// The job cards link to the catalogue filtered to the same job, and their counts come from it.
+const valuationSpecs = filterInventory({ job: "valuations" }).results;
+const portfolioSpecs = filterInventory({ job: "portfolio" }).results;
 
 export const metadata: Metadata = { title: "GeFi \u2014 financial models you can run, check and keep private", description: "Run financial models on your own numbers, see how each result was produced, and know exactly where your data goes." };
 
@@ -37,8 +42,8 @@ export default function HomePage() {
 <p className="lead" style={{marginTop: "8px", maxWidth: "720px"}}>Start from the financial question. Each job shows what you can actually use today.</p>
 <div className="g3" style={{marginTop: "32px"}}>
 <Link className="card link" href="/use-cases/forecast-cash-runway"><span className="st run"><SiteIcon name="check" size={14} />Available to run</span><h3 className="h3" style={{marginTop: "14px"}}>How long will our cash last?</h3><p className="mu" style={{marginTop: "8px"}}>Monthly cash, burn and runway over 24 months, with baseline, downside and upside cases.</p><p className="sm b" style={{marginTop: "14px", color: "#4F3FE0"}}>Forecast cash &amp; runway <SiteIcon name="arrow" size={14} /></p></Link>
-<Link className="card link" href="/explore/models/working-capital-forecaster"><span className="st spec"><SiteIcon name="doc" size={14} />Research specification</span><h3 className="h3" style={{marginTop: "14px"}}>What is this company worth?</h3><p className="mu" style={{marginTop: "8px"}}>DCF, comparable transactions and LBO methods, written up as specifications. Not runnable yet.</p><p className="sm b" style={{marginTop: "14px", color: "#4F3FE0"}}>Compare valuation methods <SiteIcon name="arrow" size={14} /></p></Link>
-<Link className="card link" href="/explore/models"><span className="st spec"><SiteIcon name="doc" size={14} />Research specification</span><h3 className="h3" style={{marginTop: "14px"}}>Where is our portfolio exposed?</h3><p className="mu" style={{marginTop: "8px"}}>Factor, concentration and stress methods for a holdings list, written up as specifications. Not runnable yet.</p><p className="sm b" style={{marginTop: "14px", color: "#4F3FE0"}}>See portfolio methods <SiteIcon name="arrow" size={14} /></p></Link>
+<Link className="card link" href="/explore/models?job=valuations" data-testid="job-valuations"><span className="st spec"><SiteIcon name="doc" size={14} />Research specification</span><h3 className="h3" style={{marginTop: "14px"}}>What is this company worth?</h3><p className="mu" style={{marginTop: "8px"}}>{valuationSpecs.map((e) => e.name).join(" and ")} methods, written up as research specifications. No DCF or comparable-transactions specification yet. Not runnable yet.</p><p className="sm b" style={{marginTop: "14px", color: "#4F3FE0"}}>See the {valuationSpecs.length} valuation specifications <SiteIcon name="arrow" size={14} /></p></Link>
+<Link className="card link" href="/explore/models?job=portfolio" data-testid="job-portfolio"><span className="st spec"><SiteIcon name="doc" size={14} />Research specification</span><h3 className="h3" style={{marginTop: "14px"}}>Where is our portfolio exposed?</h3><p className="mu" style={{marginTop: "8px"}}>Factor, allocation and signal methods, written up as research specifications. Not runnable yet.</p><p className="sm b" style={{marginTop: "14px", color: "#4F3FE0"}}>See the {portfolioSpecs.length} portfolio specifications <SiteIcon name="arrow" size={14} /></p></Link>
 </div>
 </div>
 </section>
@@ -88,8 +93,8 @@ export default function HomePage() {
 <div className="a"><h2 id="more" className="h3">Learn to read the results</h2>
 <div className="stack" style={{marginTop: "16px", gap: "0"}}>
 <Link className="arow" href="/resources/methods/runway-calculation" style={{textDecoration: "none", color: "inherit"}}><span><span className="eyebrow" style={{fontSize: "12px"}}>Method</span><br /><span className="b">How the runway calculation works</span></span><span className="xs mu">6 min</span></Link>
-<Link className="arow" href="/resources" style={{textDecoration: "none", color: "inherit"}}><span><span className="eyebrow" style={{fontSize: "12px"}}>Guide</span><br /><span className="b">Reading a scenario comparison</span></span><span className="xs mu">4 min</span></Link>
-<Link className="arow" href="/resources" style={{textDecoration: "none", color: "inherit"}}><span><span className="eyebrow" style={{fontSize: "12px"}}>Guide</span><br /><span className="b">Calculated, forecast or generated? Telling outputs apart</span></span><span className="xs mu">5 min</span></Link>
+<Link className="arow" href="/resources#in-preparation" style={{textDecoration: "none", color: "inherit"}}><span><span className="eyebrow" style={{fontSize: "12px"}}>Guide</span><br /><span className="b">Reading a scenario comparison</span></span><span className="xs mu">In preparation</span></Link>
+<Link className="arow" href="/resources#in-preparation" style={{textDecoration: "none", color: "inherit"}}><span><span className="eyebrow" style={{fontSize: "12px"}}>Guide</span><br /><span className="b">Calculated, forecast or generated? Telling outputs apart</span></span><span className="xs mu">In preparation</span></Link>
 </div></div>
 <div className="b"><h2 className="h3">Questions</h2>
 <div className="stack" style={{marginTop: "12px", gap: "0"}}>

@@ -1,0 +1,36 @@
+{
+  "registeredStatus": "passed",
+  "criteria": [
+    {
+      "id": "beats-naive",
+      "metricId": "mase-vs-naive",
+      "unit": "ratio",
+      "operator": "lte",
+      "threshold": 1,
+      "description": "Mean absolute scaled error against the last-value baseline is at most 1 over final origins"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "mase-vs-naive",
+      "value": 0.82,
+      "unit": "ratio",
+      "denominator": 2,
+      "interval": [
+        0.7,
+        0.95
+      ]
+    },
+    {
+      "id": "coverage-80",
+      "value": null,
+      "unit": "proportion",
+      "denominator": null,
+      "interval": null
+    }
+  ],
+  "limitations": [
+    "Two final origins on one held-out entity; the interval is wide relative to a real study.",
+    "coverage-80 is unavailable: the model emits point forecasts only."
+  ]
+}

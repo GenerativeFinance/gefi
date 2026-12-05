@@ -1,0 +1,96 @@
+{
+  "sourceRevision": "d4491fc5ce0c1d82281a6fa9ab936fc310ffb4b8",
+  "command": "platform/scripts/test-native-observations.sh (TEST_NATIVE_OBSERVATION_DATABASE_URL=local disposable *_test database)",
+  "counts": {
+    "rustRingUnit": {
+      "passed": 1,
+      "skipped": 0
+    },
+    "rustActualNativeSupervisor": {
+      "passed": 1,
+      "skipped": 0
+    },
+    "pythonNormalizer": {
+      "run": 10,
+      "skipped": 0,
+      "failed": 0
+    },
+    "postgresIngestion": {
+      "collected": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "alsoRunLocally": {
+    "cargoTestDefaultFeatures": "8+4+1 passed, 0 ignored",
+    "clippyAllTargetsDenyWarnings": "passed",
+    "fmtCheck": "passed",
+    "resourceConformanceGateRelease": "tests/linux_native_limits.rs 1 passed (release build, production worker built separately)",
+    "apiJobObservationsTest": "4 passed",
+    "goldenFixture": "native-observations.golden.json output byte-identical"
+  },
+  "runtime": {
+    "rustc": "1.91.1",
+    "python": "3.13.18 (normalizer)",
+    "node": "v22.23.5",
+    "postgres": "16.15 (Ubuntu) local disposable cluster",
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+  },
+  "topology": "One Linux container host: Rust test process, supervisor thread, resident native worker child processes, Python normalizer, Node/PostgreSQL ingestion.",
+  "observed": {
+    "window": {
+      "capacity": 64,
+      "evicted": 13,
+      "firstRetainedSequence": 13,
+      "nextSequence": 77
+    },
+    "storedForOriginalAttempt": {
+      "attemptId": "attempt-1",
+      "fence": 1,
+      "workerSubject": "github|1072",
+      "records": 71,
+      "sequences": {
+        "first": 0,
+        "last": 76,
+        "lostBetweenSnapshots": 6
+      }
+    },
+    "retryAttempt": {
+      "attemptId": "attempt-2",
+      "fence": 3,
+      "records": 0
+    },
+    "lateShutdown": {
+      "observationSequence": 76,
+      "reaped": true,
+      "deliveredAfterRecovery": true
+    },
+    "killedWorkerExit": {
+      "pid": 29406,
+      "observationSequence": 72,
+      "reaped": true,
+      "cleanupComplete": true,
+      "storedBeforeRecovery": true,
+      "recoveryWithoutStopCallback": "refused_worker_stop_unconfirmed"
+    },
+    "legacyPositionIdCollisionsRefused": 2
+  },
+  "notClaimed": [
+    "per-attempt CPU, cost or GPU (null)",
+    "stop authority from any observation",
+    "hosted compose.mts/run.py composition re-run (not run here; requires the durable-native-job workflow)",
+    "remote attestation of the observer"
+  ],
+  "artifacts": {
+    "execution.txt": "1c31d64daa4f3c250746245fb946aec0c20ced8d455a1337ee49452b9d1eb698",
+    "ingestion.json": "380bae48e59431a45dd66f9eff4eafdab1393f8832a6f2793642df72d6307238",
+    "native-observation-snapshots.json": "8713abe52a7f3364c6fcc3dc5509a0763cf1d400f8362c2444cf3f8a65898e6e",
+    "postgres-native-observations.json": "1462ee567ddc14abdb90f2e3311d598e6fff4fb74b00c700590d2c1e92f16aba"
+  },
+  "sourceSha256": {
+    "src/native_process/linux.rs": "5d910e4f27f0e024f4c4102f38f71df85ded681a08a58a3f0028ed9c079dccf4",
+    "tests/linux_observation_sequence.rs": "12dc81f6b757cb40ba6697f210518ddca78625b629c4d95e7042f979eca11f45",
+    "job-conformance/measurements.py": "022715cc1b8d72b89c624f8bfba47d9a4f57dc002d1ffd597e0271c21460f82e"
+  }
+}

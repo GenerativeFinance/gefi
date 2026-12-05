@@ -1,0 +1,102 @@
+{
+  "datasetId": "synthetic-cash-population",
+  "snapshotId": "synthetic-cash-seed-7",
+  "snapshotDigest": "f03882a21cd74897c0d93c71b7f69565536fae083eff5345ac1fdb061324baa4",
+  "holdout": {
+    "kind": "entity_and_time",
+    "cutoff": "2026-06-01T00:00:00Z",
+    "entities": {
+      "a": [
+        "a-jan",
+        "a-feb",
+        "a-mar"
+      ],
+      "b": [
+        "b-jan",
+        "b-feb",
+        "b-mar"
+      ],
+      "c": [
+        "c-apr",
+        "c-may",
+        "c-jul",
+        "c-aug"
+      ]
+    }
+  },
+  "train": [
+    "a-jan",
+    "a-feb",
+    "b-jan",
+    "b-feb"
+  ],
+  "validation": [
+    "a-mar",
+    "b-mar"
+  ],
+  "test": [
+    "c-jul",
+    "c-aug"
+  ],
+  "context": [
+    "c-apr",
+    "c-may"
+  ],
+  "origins": [
+    {
+      "unitId": "dev-a",
+      "entity": "a",
+      "stage": "development",
+      "originAt": "2026-03-01T00:00:00Z",
+      "history": [
+        "a-jan",
+        "a-feb"
+      ],
+      "targets": [
+        "a-mar"
+      ]
+    },
+    {
+      "unitId": "dev-b",
+      "entity": "b",
+      "stage": "development",
+      "originAt": "2026-03-01T00:00:00Z",
+      "history": [
+        "b-jan",
+        "b-feb"
+      ],
+      "targets": [
+        "b-mar"
+      ]
+    },
+    {
+      "unitId": "final-c-1",
+      "entity": "c",
+      "stage": "final",
+      "originAt": "2026-06-01T00:00:00Z",
+      "history": [
+        "c-apr",
+        "c-may"
+      ],
+      "targets": [
+        "c-jul"
+      ]
+    },
+    {
+      "unitId": "final-c-2",
+      "entity": "c",
+      "stage": "final",
+      "originAt": "2026-07-28T00:00:00Z",
+      "history": [
+        "c-apr",
+        "c-may",
+        "c-jul"
+      ],
+      "targets": [
+        "c-aug"
+      ]
+    }
+  ],
+  "excluded": [],
+  "priorTestEvaluations": []
+}
