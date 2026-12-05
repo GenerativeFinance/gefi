@@ -1,0 +1,282 @@
+{
+  "registeredStatus": "failed",
+  "criteria": [
+    {
+      "metricId": "ibs-default-difference-later-vintages",
+      "unit": "squared probability",
+      "description": "Registered interval_below_zero criterion on ibs-default-difference-later-vintages.",
+      "id": "ibs-default-later-vintages",
+      "operator": "lte",
+      "threshold": 0
+    },
+    {
+      "metricId": "ibs-prepay-difference-later-vintages",
+      "unit": "squared probability",
+      "description": "Registered interval_below_zero criterion on ibs-prepay-difference-later-vintages.",
+      "id": "ibs-prepay-later-vintages",
+      "operator": "lte",
+      "threshold": 0
+    },
+    {
+      "metricId": "cash-flow-error-difference-later-vintages",
+      "unit": "relative error",
+      "description": "Registered interval_below_zero criterion on cash-flow-error-difference-later-vintages.",
+      "id": "cash-flow-error-later-vintages",
+      "operator": "lte",
+      "threshold": 0
+    },
+    {
+      "metricId": "ibs-default-difference-held-out-servicers",
+      "unit": "squared probability",
+      "description": "Registered interval_below_zero criterion on ibs-default-difference-held-out-servicers.",
+      "id": "ibs-default-held-out-servicers",
+      "operator": "lte",
+      "threshold": 0
+    },
+    {
+      "metricId": "ibs-prepay-difference-held-out-servicers",
+      "unit": "squared probability",
+      "description": "Registered interval_below_zero criterion on ibs-prepay-difference-held-out-servicers.",
+      "id": "ibs-prepay-held-out-servicers",
+      "operator": "lte",
+      "threshold": 0
+    },
+    {
+      "metricId": "cash-flow-error-difference-held-out-servicers",
+      "unit": "relative error",
+      "description": "Registered interval_below_zero criterion on cash-flow-error-difference-held-out-servicers.",
+      "id": "cash-flow-error-held-out-servicers",
+      "operator": "lte",
+      "threshold": 0
+    },
+    {
+      "metricId": "ibs-default-difference-future-time",
+      "unit": "squared probability",
+      "description": "Registered interval_below_zero criterion on ibs-default-difference-future-time.",
+      "id": "ibs-default-future-time",
+      "operator": "lte",
+      "threshold": 0
+    },
+    {
+      "metricId": "ibs-prepay-difference-future-time",
+      "unit": "squared probability",
+      "description": "Registered interval_below_zero criterion on ibs-prepay-difference-future-time.",
+      "id": "ibs-prepay-future-time",
+      "operator": "lte",
+      "threshold": 0
+    },
+    {
+      "metricId": "cash-flow-error-difference-future-time",
+      "unit": "relative error",
+      "description": "Registered interval_below_zero criterion on cash-flow-error-difference-future-time.",
+      "id": "cash-flow-error-future-time",
+      "operator": "lte",
+      "threshold": 0
+    },
+    {
+      "metricId": "reconciliation-violation-count",
+      "unit": "checks",
+      "description": "Registered eq criterion on reconciliation-violation-count.",
+      "id": "reconciliation-violation-count",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "metricId": "censoring-accounting-violation-count",
+      "unit": "violations",
+      "description": "Registered eq criterion on censoring-accounting-violation-count.",
+      "id": "censoring-accounting-violation-count",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "metricId": "undetected-canary-count",
+      "unit": "canaries",
+      "description": "Registered eq criterion on undetected-canary-count.",
+      "id": "undetected-canary-count",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "metricId": "split-violation-count",
+      "unit": "violations",
+      "description": "Registered eq criterion on split-violation-count.",
+      "id": "split-violation-count",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Registered eq criterion on reexecution-mismatch-count.",
+      "id": "reexecution-mismatch-count",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "metricId": "producer-cross-check-mismatch-count",
+      "unit": "values",
+      "description": "Registered eq criterion on producer-cross-check-mismatch-count.",
+      "id": "producer-cross-check-mismatch-count",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "metricId": "fit-unavailable-count",
+      "unit": "fits",
+      "description": "Registered eq criterion on fit-unavailable-count.",
+      "id": "fit-unavailable-count",
+      "operator": "eq",
+      "threshold": 0
+    }
+  ],
+  "metrics": [
+    {
+      "id": "ibs-default-difference-later-vintages",
+      "unit": "squared probability",
+      "value": 0.000304257248687604,
+      "interval": [
+        -0.00014788829531787412,
+        0.0007433378356302508
+      ],
+      "denominator": null
+    },
+    {
+      "id": "ibs-prepay-difference-later-vintages",
+      "unit": "squared probability",
+      "value": -0.02088484253286138,
+      "interval": [
+        -0.022512964378433805,
+        -0.019200123214565712
+      ],
+      "denominator": null
+    },
+    {
+      "id": "cash-flow-error-difference-later-vintages",
+      "unit": "relative error",
+      "value": -0.1384050296917855,
+      "interval": [
+        -0.14546059282932947,
+        -0.12124254401596962
+      ],
+      "denominator": null
+    },
+    {
+      "id": "ibs-default-difference-held-out-servicers",
+      "unit": "squared probability",
+      "value": -0.000373657635354116,
+      "interval": [
+        -0.0009036504755386252,
+        0.00015975799184399393
+      ],
+      "denominator": null
+    },
+    {
+      "id": "ibs-prepay-difference-held-out-servicers",
+      "unit": "squared probability",
+      "value": -0.009013470058316458,
+      "interval": [
+        -0.011117380031004587,
+        -0.0069278969015501325
+      ],
+      "denominator": null
+    },
+    {
+      "id": "cash-flow-error-difference-held-out-servicers",
+      "unit": "relative error",
+      "value": 0.032185797480800055,
+      "interval": [
+        0.025804575042585376,
+        0.038694494695490834
+      ],
+      "denominator": null
+    },
+    {
+      "id": "ibs-default-difference-future-time",
+      "unit": "squared probability",
+      "value": 0.0036170874557200083,
+      "interval": [
+        0.0024038505465156673,
+        0.004706175584630308
+      ],
+      "denominator": null
+    },
+    {
+      "id": "ibs-prepay-difference-future-time",
+      "unit": "squared probability",
+      "value": -0.013609169978290245,
+      "interval": [
+        -0.016136032773942665,
+        -0.010923401736862811
+      ],
+      "denominator": null
+    },
+    {
+      "id": "cash-flow-error-difference-future-time",
+      "unit": "relative error",
+      "value": 0.08861667255562188,
+      "interval": [
+        0.07742195238994057,
+        0.09994943064758278
+      ],
+      "denominator": null
+    },
+    {
+      "id": "reconciliation-violation-count",
+      "unit": "checks",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "censoring-accounting-violation-count",
+      "unit": "violations",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "undetected-canary-count",
+      "unit": "canaries",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "split-violation-count",
+      "unit": "violations",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "producer-cross-check-mismatch-count",
+      "unit": "values",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "fit-unavailable-count",
+      "unit": "fits",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    }
+  ],
+  "limitations": [
+    "Projection of the immutable observed synthetic attempt. The source experiment and its criteria retain their exact original semantics.",
+    "No strict-zero registered interval in this archived report touches zero. A future exact-zero boundary needs its original decision rule.",
+    "Criterion-level denominators are absent in the metric envelope. Population, counts and per-group denominators remain in the unchanged source report.",
+    "This validates evidence criteria and numeric observations. It does not admit a dataset or activate a model."
+  ],
+  "sourceProtocolSha256": "6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9",
+  "sourceReportSha256": "fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24"
+}
