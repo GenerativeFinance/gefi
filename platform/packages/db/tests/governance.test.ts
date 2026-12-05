@@ -9,7 +9,7 @@ import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { digest } from "../../schemas/src/domain/common.js";
 import { createDurableGovernanceAdapter } from "../../../apps/api/src/governance-evidence.js";
 import { createApp } from '../../../apps/api/src/index';
-import type { GovernanceObservation, GovernanceAdapter } from '../../../apps/api/src/governance';
+import type { GovernanceObservation, GovernanceAdapter, DeploymentRequest, DeploymentReport } from '../../../apps/api/src/governance';
 import type { ApiSecurity } from '../../../apps/api/src/authorization';
 const url = process.env.TEST_GOVERNANCE_DATABASE_URL, restore = process.env.RESTORE_GOVERNANCE_DATABASE_URL;
 const org = randomUUID(), other = randomUUID(), model = randomUUID(), artifact = randomUUID(), foreignModel = randomUUID(), foreignArtifact = randomUUID();
@@ -286,6 +286,144 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
         const recorded = await db`select kind from governance_events where review_id=${good.id} and kind='decision.recorded'`;
         expect(recorded).toHaveLength(1);
     });
+    describe('release execution outcomes (#83)', () => {
+        const fixtureDigest = sha(JSON.stringify({ synthetic: 'fixture artifact bytes' }));
+        const calls: DeploymentRequest[] = [];
+        let behaviour: (request: DeploymentRequest) => Promise<DeploymentReport> = async () => { throw new Error('unset'); };
+        const report = (request: DeploymentRequest, patch: Partial<DeploymentReport> = {}): DeploymentReport => ({ state: 'completed', executionId: request.executionId, action: request.action, environment: request.environment, artifactDigest: request.artifactDigest, deploymentRef: `fixture-runtime/${request.environment}/${request.executionId}`, detailCode: 'fixture_runtime_applied', ...patch });
+        const deployer: GovernanceAdapter = { inspect: () => structuredClone(observation), deploy: async (request) => { calls.push(structuredClone(request)); return behaviour(request); } };
+        const deploying = () => createApp(repo, org, security, undefined, deployer);
+        const execute = (id: string, actor = 2, instance = deploying()) => request(actor, `/governance/releases/${id}/executions`, 'POST', undefined, 'fixture', instance);
+        async function authorized(key: string, environment = 'research', targetId: string | null = null, action = 'promote', reviewId?: string) {
+            const id = reviewId ?? (await approved()).id;
+            const response = await request(2, '/governance/releases', 'POST', release(id, environment, targetId, action), key);
+            expect(response.status).toBe(202);
+            return { reviewId: id, authorization: (await response.json()).authorization };
+        }
+        const rows = (id: string) => db`select kind,action,environment,artifact_digest,reported_artifact_digest,deployment_ref,detail_code,recorded_by from release_executions where authorization_id=${id} order by kind`;
+        beforeEach(() => { calls.length = 0; behaviour = async (request) => report(request); });
+        it('keeps an authorization unexecuted when no deployment adapter is configured', async () => {
+            const { reviewId, authorization } = await authorized('exec-no-adapter');
+            const response = await execute(authorization.id, 2, app());
+            expect(response.status).toBe(503);
+            expect(await response.json()).toMatchObject({ error: 'deployment_adapter_unavailable', executionState: 'not_executed', execution: null });
+            expect(await rows(authorization.id)).toHaveLength(0);
+            const detail = await (await request(1, `/governance/reviews/${reviewId}`)).json();
+            expect(detail.releases.find((r: { id: string }) => r.id === authorization.id).executionState).toBe('not_executed');
+        });
+        it('records a completed promotion bound to the authorized artifact and replays it without redeploying', async () => {
+            const { reviewId, authorization } = await authorized('exec-complete');
+            const response = await execute(authorization.id);
+            expect(response.status).toBe(201);
+            const body = await response.json();
+            expect(body.executionState).toBe('completed');
+            expect(body.execution).toMatchObject({ kind: 'completed', action: 'promote', environment: 'research', artifactDigest: fixtureDigest, reportedArtifactDigest: fixtureDigest, recordedBy: users[2] });
+            expect(calls).toHaveLength(1);
+            expect(calls[0]).toMatchObject({ authorizationId: authorization.id, organizationId: org, action: 'promote', environment: 'research', artifactDigest: fixtureDigest, monitoringPolicyDigest: authorization.monitoringPolicyDigest, targetId: null });
+            expect(body.execution.deploymentRef).toBe(`fixture-runtime/research/${calls[0].executionId}`);
+            const again = await execute(authorization.id, 2, deploying());
+            expect(again.status).toBe(200);
+            expect((await again.json()).execution.id).toBe(body.execution.id);
+            expect(calls).toHaveLength(1);
+            expect((await rows(authorization.id)).map(r => r.kind)).toEqual(['completed', 'dispatched']);
+            const detail = await (await request(1, `/governance/reviews/${reviewId}`)).json();
+            expect(detail.releases.find((r: { id: string }) => r.id === authorization.id)).toMatchObject({ executionState: 'completed', execution: { id: body.execution.id } });
+            const kinds = (await db`select kind from governance_events where review_id=${reviewId} order by created_at`).map(e => e.kind);
+            expect(kinds).toEqual(expect.arrayContaining(['release.authorized', 'release.dispatched', 'release.completed']));
+            const repeatedAuthorization = await request(2, '/governance/releases', 'POST', release(reviewId), 'exec-complete');
+            expect((await repeatedAuthorization.json()).executionState).toBe('completed');
+        });
+        it('keeps an unreported outcome unknown and asks the adapter again with the same execution id', async () => {
+            const { authorization } = await authorized('exec-lost');
+            behaviour = async () => { throw new Error('runtime unreachable'); };
+            const lost = await execute(authorization.id);
+            expect(lost.status).toBe(503);
+            expect(await lost.json()).toMatchObject({ error: 'deployment_outcome_unknown', executionState: 'outcome_unknown', execution: { kind: 'dispatched' } });
+            behaviour = async (request) => ({ ...report(request), unexpected: true } as DeploymentReport);
+            expect((await execute(authorization.id)).status).toBe(503);
+            behaviour = async (request) => report(request);
+            const recovered = await execute(authorization.id);
+            expect(recovered.status).toBe(201);
+            expect(new Set(calls.map(c => c.executionId)).size).toBe(1);
+            expect(calls).toHaveLength(3);
+            expect((await rows(authorization.id)).map(r => r.kind)).toEqual(['completed', 'dispatched']);
+        });
+        it('records failures and identity mismatches without accepting them as executed', async () => {
+            const failed = await authorized('exec-failed');
+            behaviour = async (request) => report(request, { state: 'failed', deploymentRef: null, detailCode: 'runtime_health_check_failed' });
+            const f = await execute(failed.authorization.id);
+            expect(f.status).toBe(201);
+            expect(await f.json()).toMatchObject({ executionState: 'failed', execution: { detailCode: 'runtime_health_check_failed', deploymentRef: null } });
+            const silent = await authorized('exec-no-ref');
+            behaviour = async (request) => report(request, { deploymentRef: null });
+            expect(await (await execute(silent.authorization.id)).json()).toMatchObject({ executionState: 'failed', execution: { detailCode: 'completed_without_deployment_ref' } });
+            for (const [key, patch] of [['exec-other-artifact', { artifactDigest: sha('a different artifact') }], ['exec-other-env', { environment: 'paper' }], ['exec-other-action', { action: 'retire' }], ['exec-other-id', { executionId: randomUUID() }]] as const) {
+                const { authorization } = await authorized(key);
+                behaviour = async (request) => report(request, patch as Partial<DeploymentReport>);
+                const response = await execute(authorization.id);
+                expect(response.status).toBe(502);
+                const body = await response.json();
+                expect(body).toMatchObject({ executionState: 'identity_mismatch', execution: { kind: 'identity_mismatch', detailCode: 'adapter_identity_mismatch', artifactDigest: fixtureDigest } });
+                behaviour = async (request) => report(request);
+                const replay = await execute(authorization.id);
+                expect(replay.status).toBe(200);
+                expect((await replay.json()).executionState).toBe('identity_mismatch');
+            }
+        });
+        it('executes paper promotion, rollback and retirement with their own action and target', async () => {
+            const research = await authorized('exec-lineage-research');
+            const paper = await authorized('exec-lineage-paper', 'paper', research.authorization.id, 'promote', research.reviewId);
+            const rollback = await authorized('exec-lineage-rollback', 'paper', paper.authorization.id, 'rollback', research.reviewId);
+            const retire = await authorized('exec-lineage-retire', 'paper', paper.authorization.id, 'retire', research.reviewId);
+            for (const { authorization } of [paper, rollback, retire]) {
+                const response = await execute(authorization.id);
+                expect(response.status).toBe(201);
+                expect((await response.json()).execution).toMatchObject({ kind: 'completed', action: authorization.action, environment: 'paper', artifactDigest: fixtureDigest });
+            }
+            expect(calls.map(c => [c.action, c.targetId])).toEqual([['promote', research.authorization.id], ['rollback', paper.authorization.id], ['retire', paper.authorization.id]]);
+        });
+        it('refuses blocked, stale, unknown and unauthorized executions without dispatching', async () => {
+            const r = await approved();
+            const blocked = await request(2, '/governance/releases', 'POST', release(r.id, 'live'), 'exec-live-blocked');
+            const live = (await blocked.json()).authorization;
+            const refused = await execute(live.id);
+            expect(refused.status).toBe(409);
+            expect((await refused.json()).error).toBe('release_not_authorized');
+            const { reviewId, authorization } = await authorized('exec-stale', 'research', null, 'promote', r.id);
+            for (const actor of [0, 1, 3, 4])
+                expect((await execute(authorization.id, actor)).status).toBe(403);
+            expect((await execute(randomUUID())).status).toBe(404);
+            observation.evaluation.artifactDigest = sha('changed after authorization');
+            const stale = await execute(authorization.id);
+            expect(stale.status).toBe(409);
+            expect(await stale.json()).toMatchObject({ error: 'release_authorization_not_current', effectiveStatus: 'stale', executionState: 'not_executed' });
+            observation = baseObservation();
+            observation.monitoringPolicyDigest = sha('changed monitoring policy');
+            expect((await execute(authorization.id)).status).toBe(409);
+            expect(calls).toHaveLength(0);
+            expect(await rows(authorization.id)).toHaveLength(0);
+            expect(await rows(live.id)).toHaveLength(0);
+            expect((await db`select id from governance_events where review_id=${reviewId} and kind='release.execution_blocked'`).length).toBe(2);
+        });
+        it('rejects execution rows that differ from the authorization, lack a dispatch or are rewritten in PostgreSQL', async () => {
+            const { authorization } = await authorized('exec-sql');
+            const insert = (kind: string, patch: { action?: string; environment?: string; digest?: string; reported?: string | null; ref?: string | null } = {}) => db`insert into release_executions(id,organization_id,authorization_id,kind,action,environment,artifact_digest,reported_artifact_digest,deployment_ref,detail_code,recorded_by,created_at) values(${randomUUID()},${org},${authorization.id},${kind},${patch.action ?? 'promote'},${patch.environment ?? 'research'},${patch.digest ?? fixtureDigest},${patch.reported === undefined ? (kind === 'dispatched' ? null : fixtureDigest) : patch.reported},${patch.ref === undefined ? (kind === 'dispatched' ? null : 'fixture-runtime/sql') : patch.ref},'sql_fixture',${users[2]},now())`;
+            await expect(insert('completed')).rejects.toMatchObject({ code: '23514' });
+            await expect(insert('dispatched', { digest: sha('other artifact') })).rejects.toMatchObject({ code: '23514' });
+            await expect(insert('dispatched', { environment: 'paper' })).rejects.toMatchObject({ code: '23514' });
+            await expect(insert('dispatched', { action: 'retire' })).rejects.toMatchObject({ code: '23514' });
+            await insert('dispatched');
+            await expect(insert('dispatched')).rejects.toMatchObject({ code: '23505' });
+            await expect(insert('completed', { reported: sha('other artifact') })).rejects.toMatchObject({ code: '23514' });
+            await expect(insert('completed', { ref: null })).rejects.toMatchObject({ code: '23514' });
+            await insert('completed');
+            await expect(insert('failed', { reported: null, ref: null })).rejects.toMatchObject({ code: '23505' });
+            await expect(db`update release_executions set deployment_ref='rewritten' where authorization_id=${authorization.id}`).rejects.toMatchObject({ code: '23514' });
+            await expect(db`delete from release_executions where authorization_id=${authorization.id}`).rejects.toMatchObject({ code: '23514' });
+            const [blocked] = await db`select id from release_authorizations where status='blocked' limit 1`;
+            await expect(db`insert into release_executions(id,organization_id,authorization_id,kind,action,environment,artifact_digest,detail_code,recorded_by,created_at) select ${randomUUID()},organization_id,id,'dispatched',action,environment,artifact_digest,'sql_fixture',${users[2]},now() from release_authorizations where id=${blocked.id}`).rejects.toMatchObject({ code: '23514' });
+        });
+    });
     it('enforces immutable decision/release history in PostgreSQL', async () => {
         await expect(db `update governance_events set reason='rewrite'`).rejects.toMatchObject({ code: '23514' });
         await expect(db `delete from governance_reviews`).rejects.toMatchObject({ code: '23514' });
@@ -302,7 +440,7 @@ describe.skipIf(!url || !restore)('restored governance history', () => {
                 }).id).localeCompare(String((b as {
                     id: string;
                 }).id)))]));
-            const expected = await source.transaction(tenant.id, async (s) => normalized(s)), actual = await target.transaction(tenant.id, async (s) => { expect(s.governanceReviews.length).toBeGreaterThan(0); expect(s.governanceEvents.some(e => e.kind === 'decision.recorded')).toBe(true); expect(s.releaseAuthorizations.some(r => r.status === 'blocked')).toBe(true); expect(s.releaseAuthorizations.some(r => r.action === 'rollback' && r.status === 'authorized')).toBe(true); return normalized(s); });
+            const expected = await source.transaction(tenant.id, async (s) => normalized(s)), actual = await target.transaction(tenant.id, async (s) => { expect(s.governanceReviews.length).toBeGreaterThan(0); expect(s.governanceEvents.some(e => e.kind === 'decision.recorded')).toBe(true); expect(s.releaseAuthorizations.some(r => r.status === 'blocked')).toBe(true); expect(s.releaseAuthorizations.some(r => r.action === 'rollback' && r.status === 'authorized')).toBe(true); expect(s.releaseExecutions.some(e => e.kind === 'completed' && e.action === 'rollback')).toBe(true); expect(s.releaseExecutions.some(e => e.kind === 'identity_mismatch')).toBe(true); return normalized(s); });
             expect(actual).toEqual(expected);
         }
         finally {
