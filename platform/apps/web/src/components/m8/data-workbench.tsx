@@ -13,16 +13,32 @@ import {
 } from "@/lib/m8/data-workspace";
 import { useWorkspace } from "./workspace-provider";
 import { StatePanel } from "./state-panel";
+import { CATALOGUE_KEYS, DatasetVersionOverview } from "./dataset-version-overview";
+import {
+  VERSIONS,
+  catalogueMetadata,
+  draftReadiness,
+  versionLabel,
+} from "@/lib/m8/dataset-versions";
+
+const CATALOGUE = catalogueMetadata();
 
 export function DataWorkbench({
   view,
   selected = "DS-0102@3",
+  compare,
 }: {
   view: "data" | "federations" | "evidence";
   selected?: string;
+  compare?: string;
 }) {
   const { datasets, addDataset } = useWorkspace();
-  const records = [...DATASETS, ...datasets];
+  const records = [
+    ...CATALOGUE,
+    ...DATASETS.filter((d) => !CATALOGUE.some((c) => datasetKey(c) === datasetKey(d))),
+    ...datasets,
+  ];
+  const inCatalogue = CATALOGUE_KEYS.has(selected);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [receipt, setReceipt] = useState("");
   const [proof, setProof] = useState(false);
@@ -70,7 +86,7 @@ export function DataWorkbench({
       `${result.dataset.id}@1 retained as an unregistered metadata draft in this session. No records were uploaded, connection tested or grant approved.`,
     );
   }
-  if (!dataset)
+  if (!dataset && !(view === "data" && inCatalogue))
     return (
       <StatePanel
         title="Dataset version unavailable in this session"
@@ -84,15 +100,46 @@ export function DataWorkbench({
         draft is not replaced by a fixture.
       </StatePanel>
     );
-  const preflight = datasetPreflight(dataset, proof);
+  const preflight = dataset ? datasetPreflight(dataset, proof) : null;
   const ready =
     DATASETS.filter((dataset) => datasetPreflight(dataset).metadataCompatible)
       .length - (offline ? 1 : 0);
+  const selector = (
+    <Form noValidate className="row" action={`/${view}`}>
+        <label className="col sm">
+          Exact dataset version
+          <select className="btn" name="dataset" defaultValue={selected}>
+            {!records.some((record) => datasetKey(record) === selected) && (
+              <option value={selected}>
+                {versionLabel(selected)} · not accessible to this project
+              </option>
+            )}
+            {records.map((record) => {
+              const entry = VERSIONS.find((v) => v.key === datasetKey(record));
+              return (
+                <option key={datasetKey(record)} value={datasetKey(record)}>
+                  {record.id} v{record.version} · {record.name}
+                  {entry?.supersededBy ? " · superseded" : ""}
+                  {record.source === "local_metadata_draft" ? " · local draft" : ""}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+        <button className="btn" type="submit">
+          Open dataset version
+        </button>
+      </Form>
+  );
   return (
     <section className="col" aria-label="Connected dataset and evidence demo">
+      {view === "data" && inCatalogue && selector}
+      {view === "data" && inCatalogue && (
+        <DatasetVersionOverview selectedKey={selected} compareKey={compare} />
+      )}
       <div className="call sim">
         <p>
-          <b>Metadata-only demo</b> · {dataset.id} v{dataset.version}. No raw
+          <b>Metadata-only demo</b> · {versionLabel(selected)}. No raw
           records are loaded or transferred by this UI. Fixture permissions and
           connector health are illustrative, not verified rights or runtime
           guarantees.
@@ -102,7 +149,7 @@ export function DataWorkbench({
         {(["data", "federations", "evidence"] as const).map((target) => (
           <Link
             className={`btn${target === view ? " p" : ""}`}
-            href={`/${target}?dataset=${encodeURIComponent(datasetKey(dataset))}`}
+            href={`/${target}?dataset=${encodeURIComponent(selected)}`}
             key={target}
             aria-current={target === view ? "page" : undefined}
           >
@@ -114,21 +161,8 @@ export function DataWorkbench({
           </Link>
         ))}
       </nav>
-      <Form noValidate className="row" action={`/${view}`}>
-        <label className="col sm">
-          Exact dataset version
-          <select className="btn" name="dataset" defaultValue={selected}>
-            {records.map((record) => (
-              <option key={datasetKey(record)} value={datasetKey(record)}>
-                {record.id} v{record.version} · {record.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button className="btn" type="submit">
-          Open dataset version
-        </button>
-      </Form>
+      {!(view === "data" && inCatalogue) && selector}
+      {dataset && !(view === "data" && inCatalogue) && (
       <section className="card col">
         <h2 className="b">Version and permitted-use metadata</h2>
         <dl className="kvs sm">
@@ -159,10 +193,18 @@ export function DataWorkbench({
             and policy checks.
           </dd>
         </dl>
+        {dataset.source === "local_metadata_draft" && <DraftReadiness dataset={dataset} />}
       </section>
+      )}
       {view === "data" && (
         <form noValidate ref={form} className="card col" onSubmit={register}>
           <h2 className="b">Prepare metadata draft</h2>
+          <ul className="sm">
+            <li><b>Retained:</b> the eight values below, in this browser tab&apos;s memory only. Refreshing the tab discards them.</li>
+            <li><b>Reads raw records:</b> no. Nothing is uploaded, and no file or connector is read.</li>
+            <li><b>Session-local:</b> the LOCAL-DATA identifier, version 1 and the pending-review status.</li>
+            <li><b>Before it can be used:</b> provider enrollment, registration with typed fields, a versioned rights policy, a bound snapshot and current authorization. No HTTP contract for these exists yet, so no step below contacts a server.</li>
+          </ul>
           <p className="sm mu">
             Creates a separate LOCAL-DATA record in browser memory; it does not
             alter DS-0102, grant rights or register a connector. Do not enter
@@ -264,7 +306,7 @@ export function DataWorkbench({
           >
             Inspect selected compatibility
           </button>
-          {inspected && (
+          {inspected && preflight && (
             <div role="status">
               <StatePanel
                 title={
@@ -304,7 +346,7 @@ export function DataWorkbench({
             current metadata checks. Quorum 3 required; no round can start.
             Restoring this preview does not reconnect a real participant.
           </p>
-          <div className="tw">
+          <div className="tw" role="region" tabIndex={0} aria-label="Dataset version records and rejections">
             <table className="tbl">
               <caption>
                 Each row retains exact dataset version and distinct rejection
@@ -412,7 +454,7 @@ export function DataWorkbench({
               </StatePanel>
             </div>
           )}
-          <div className="tw">
+          <div className="tw" role="region" tabIndex={0} aria-label="Capability scope for MDL-0012 / FR-118">
             <table className="tbl">
               <caption>
                 Capability scope for MDL-0012 / FR-118; no authenticated
@@ -466,6 +508,39 @@ export function DataWorkbench({
           </p>
         </section>
       )}
+    </section>
+  );
+}
+
+/** What an unregistered draft retains, and what must happen before it is a usable dataset version. */
+function DraftReadiness({ dataset }: { dataset: Parameters<typeof draftReadiness>[0] }) {
+  const r = draftReadiness(dataset);
+  return (
+    <section className="col" aria-labelledby="h-draft-readiness">
+      <h3 id="h-draft-readiness" className="sm b">This draft is not a usable dataset version</h3>
+      <p className="sm">
+        Reads raw records: <b>{r.readsRawRecords ? "yes" : "no"}</b>. Only the values typed into the form were kept.
+      </p>
+      <dl className="kvs xs">
+        {r.retained.map(([label, value]) => (
+          <div key={label} style={{ display: "contents" }}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <h4 className="xs b">Session-local only</h4>
+      <ul className="xs">{r.sessionLocal.map((line) => <li key={line}>{line}</li>)}</ul>
+      <h4 className="xs b">Missing for the shared Dataset contract</h4>
+      <ul className="xs">{r.missingForContract.map((line) => <li key={line}>{line}</li>)}</ul>
+      <h4 className="xs b">Before it can be used in an analysis</h4>
+      <ol className="xs">
+        {r.steps.map((s) => (
+          <li key={s.step}>
+            {s.step}. <span className="mu">Server contract: {s.contract}; not connected.</span>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

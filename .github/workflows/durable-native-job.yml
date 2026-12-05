@@ -3,6 +3,11 @@ on:
   pull_request:
     paths:
       - 'platform/services/zk-verifier/**'
+      - 'platform/services/secure-aggregation/isolated-transport/**'
+      - 'platform/packages/db/tests/*.integration.ts'
+      - 'platform/scripts/test-native-observations.sh'
+      - 'platform/scripts/test-transport-coordinator.sh'
+      - 'platform/ci/bounded_checks.py'
       - '.github/workflows/durable-native-job.yml'
   workflow_dispatch:
   workflow_call:
@@ -94,4 +99,45 @@ jobs:
           name: durable-native-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/durable-native-evidence/
           if-no-files-found: error
+          retention-days: 14
+      # Bounded Linux/PostgreSQL checks on this same revision, reusing this job's database, Rust, Node and pinned
+      # accountant. `ci/bounded_checks.py` passes only if every part ran its declared number of cases: a suite that
+      # was skipped or compiled out is reported as not_run and fails, distinct from a failed case.
+      - name: Platform dependencies for bounded checks
+        if: hashFiles('platform/scripts/test-native-observations.sh', 'platform/scripts/test-transport-coordinator.sh') != ''
+        run: |
+          pnpm --dir platform install --frozen-lockfile
+          for db in gefi_observations_test gefi_transport_test; do
+            PGPASSWORD=public-fixture-only psql -h 127.0.0.1 -U gefi -d gefi_durable_native_test -c "create database $db"
+          done
+      - name: Native observation sequences through durable ingestion (#84)
+        if: hashFiles('platform/scripts/test-native-observations.sh') != ''
+        working-directory: platform
+        env:
+          TEST_NATIVE_OBSERVATION_DATABASE_URL: postgres://gefi:public-fixture-only@127.0.0.1:5432/gefi_observations_test
+          TEST_NATIVE_OBSERVATION_EVIDENCE_DIR: ${{ runner.temp }}/bounded-evidence/native-observations
+        run: python3 ci/bounded_checks.py native-observations --report "$RUNNER_TEMP/bounded-evidence/native-observations.json"
+      - name: Actual mTLS coordinator under durable transport grants (#79, #76)
+        if: hashFiles('platform/scripts/test-transport-coordinator.sh') != ''
+        working-directory: platform
+        env:
+          TEST_TRANSPORT_COORDINATOR_DATABASE_URL: postgres://gefi:public-fixture-only@127.0.0.1:5432/gefi_transport_test
+          TEST_TRANSPORT_EVIDENCE_DIR: ${{ runner.temp }}/bounded-evidence/transport-coordinator
+          TEST_TRANSPORT_PYTHON: ${{ steps.accountant-python.outputs.python-path }}
+          TEST_ACCOUNTANT_PYTHON: ${{ runner.temp }}/accountant-python
+          TEST_ACCOUNTANT_ROOT: ${{ github.workspace }}/_pinned-accountant/platform/services/privacy-accountant
+          TEST_ACCOUNTANT_SOURCE_REVISION: e780ab03b6529726d7cb94a582537706f6f9591e
+        run: |
+          mkdir -p "$TEST_TRANSPORT_EVIDENCE_DIR"
+          python3 ci/bounded_checks.py transport-coordinator --report "$RUNNER_TEMP/bounded-evidence/transport-coordinator.json"
+      - name: Bounded check summary
+        if: always()
+        run: python3 platform/ci/bounded_checks.py summary "$RUNNER_TEMP/bounded-evidence" >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve bounded check reports and evidence
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: bounded-checks-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/bounded-evidence/
+          if-no-files-found: ignore
           retention-days: 14

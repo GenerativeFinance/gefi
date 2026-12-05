@@ -1,0 +1,56 @@
+[
+ {
+  "label": "writerA GET /models (lists Project B model?)",
+  "status": 200,
+  "error": null
+ },
+ {
+  "label": "writerA GET change proposed in Project B",
+  "status": 200,
+  "error": null
+ },
+ {
+  "label": "writerA GET Project B version snapshot bytes",
+  "status": 200,
+  "error": null
+ },
+ {
+  "label": "writerA export Project B model",
+  "status": 200,
+  "error": null
+ },
+ {
+  "label": "writerA propose add_assumption on Project B model",
+  "status": 201,
+  "error": null
+ },
+ {
+  "label": "admin review of writerA cross-project change",
+  "status": 200,
+  "error": null
+ },
+ {
+  "label": "writerA apply cross-project change",
+  "status": 200,
+  "error": null
+ },
+ {
+  "label": "Project B model version after writerA apply",
+  "version": 2
+ },
+ {
+  "label": "revoked writerA GET own export bytes",
+  "status": 200,
+  "error": null
+ },
+ {
+  "label": "revoked writerA re-export",
+  "status": 200,
+  "error": null
+ },
+ {
+  "label": "revoked writerA GET change",
+  "status": 200,
+  "error": null
+ }
+]

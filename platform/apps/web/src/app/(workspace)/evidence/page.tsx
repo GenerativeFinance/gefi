@@ -28,7 +28,7 @@ export default async function EvidencePage({searchParams}: {searchParams: Promis
 
 <section className="card" aria-labelledby="h-mx">
 <div className="ch"><h3 id="h-mx">Capability matrix · this model, run and runtime</h3><span className="xs mu2">Each mechanism is independent — one does not imply another</span></div>
-<div className="tw" style={{border: "0"}}><table className="tbl">
+<div className="tw" role="region" tabIndex={0} aria-labelledby="h-mx" style={{border: "0"}}><table className="tbl">
 <thead><tr><th>Mechanism</th><th>Status here</th><th>Plain meaning</th><th>Evidence</th></tr></thead>
 <tbody>
 <tr><td><b>Federated participation</b></td><td><span className="chip sim">Simulated</span></td><td className="sm mu">Each lender trains on its own data; only model updates are combined. Here it&apos;s a demo simulation, not a deployed federation.</td><td><Link className="tag" href="/federations">FR-118</Link></td></tr>
@@ -62,7 +62,7 @@ export default async function EvidencePage({searchParams}: {searchParams: Promis
 <div className="split">
 <section className="card wide" aria-labelledby="h-cmp">
 <div className="ch"><h3 id="h-cmp">Why evidence doesn&apos;t carry forward</h3><span className="mono xs mu">C-11 → C-12</span></div>
-<div className="tw" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>Item</th><th>v0.4 · C-11</th><th>v0.5 · C-12</th><th>Effect</th></tr></thead><tbody>
+<div className="tw" role="region" tabIndex={0} aria-labelledby="h-cmp" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>Item</th><th>v0.4 · C-11</th><th>v0.5 · C-12</th><th>Effect</th></tr></thead><tbody>
 <tr><td>Model digest</td><td className="mono">sha256:52e0…a9</td><td className="mono">sha256:7d1a…3c</td><td><span className="chip wa">Old evidence stale</span></td></tr>
 <tr><td>Feature set</td><td>incl. dpd_at_close</td><td>dpd_max_prior_6m</td><td><span className="chip wa">Re-evaluate</span></td></tr>
 <tr><td>Participants</td><td>4</td><td>3 (rounds 5–7)</td><td><span className="chip wa">Statement changes</span></td></tr>

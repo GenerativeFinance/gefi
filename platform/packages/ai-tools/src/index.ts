@@ -7,6 +7,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
+  CalculationInputError,
   runRunwayCalculation,
   runSensitivityTable,
   validateModelAssumptions,
@@ -30,14 +31,18 @@ const id=z.string().uuid();
 const assumption=CalculationRequestSchema.shape.assumptions.element.extend({
  key:z.string().min(1).max(200),value:z.union([numeric,z.string().max(8192),z.boolean()]),
 }).strict();
+/** Inputs the deterministic runway engine reads as numbers; a proposal must not store them as text or flags. */
+export const NUMERIC_FINANCIAL_KEYS=['cash_on_hand','monthly_burn','monthly_revenue'] as const;
+const numericKey=(key:string)=>(NUMERIC_FINANCIAL_KEYS as readonly string[]).includes(key);
 const calculation=CalculationRequestSchema.extend({assumptions:z.array(assumption).max(2000)}).strict().superRefine((req,ctx)=>{
  const keys=req.assumptions.map(a=>a.key);
  if(new Set(keys).size!==keys.length) ctx.addIssue({code:'custom',message:'duplicate assumption keys'});
- for(const a of req.assumptions) if(['cash_on_hand','monthly_burn','monthly_revenue'].includes(a.key) && typeof a.value!=='number') ctx.addIssue({code:'custom',message:'numeric financial input required'});
+ for(const a of req.assumptions) if(numericKey(a.key) && typeof a.value!=='number') ctx.addIssue({code:'custom',message:'numeric financial input required'});
 });
 export const ToolArgumentSchemas={
- create_model:z.object({organizationId:id,name:z.string().min(1).max(200)}).strict(),
- add_assumption:z.object({modelId:id,scenarioId:id,key:z.string().min(1).max(200),value:z.union([numeric,z.string().max(8192),z.boolean()]),unit:UnitSchema}).strict(),
+ create_model:z.object({organizationId:id,projectId:z.string().min(1).max(128).regex(/^[A-Za-z0-9_-]+$/).optional(),name:z.string().min(1).max(200)}).strict(),
+ add_assumption:z.object({modelId:id,scenarioId:id,key:z.string().min(1).max(200),value:z.union([numeric,z.string().max(8192),z.boolean()]),unit:UnitSchema}).strict()
+  .refine(a=>!numericKey(a.key)||typeof a.value==='number',{message:'numeric financial input required',path:['value']}),
  build_revenue_forecast:calculation,calculate_runway:calculation,
  generate_sensitivity_table:CalculationRequestSchema.extend({assumptions:z.array(assumption).max(2000),paramKey:z.string().min(1).max(200).optional(),deltas:z.array(numeric).min(1).max(101).optional()}).strict().superRefine((req,ctx)=>{
   if(!calculation.safeParse({modelId:req.modelId,scenarioId:req.scenarioId,assumptions:req.assumptions}).success || (req.paramKey!==undefined && !req.assumptions.some(a=>a.key===req.paramKey))) ctx.addIssue({code:'custom',message:'invalid sensitivity inputs'});
@@ -171,8 +176,8 @@ export function invokeTool(name: ToolName, args: unknown): ToolResult {
   try {
     const result=dispatch(name,parsed.data as Record<string,unknown>);
     return result.ok && !finiteResult(result.result) ? audit(name,false,undefined,"non_finite_result") : result;
-  } catch {
-    return audit(name,false,undefined,"tool_evaluation_failed");
+  } catch (error) {
+    return audit(name,false,undefined,error instanceof CalculationInputError ? `${error.code}:${error.key}` : "tool_evaluation_failed");
   }
 }
 /** Casts below occur only after the operation-specific runtime schema succeeds. */

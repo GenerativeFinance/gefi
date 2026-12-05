@@ -2,12 +2,14 @@ import { serve } from "@hono/node-server";
 import { assertPostgresMigrations } from "@gefi/db";
 import { createNodeIdentity } from "./node-identity.js";
 import { cashOptionsFromEnvironment } from "./project-admission.js";
+import { admissionBundleOptionsFromEnvironment } from "./admission-bundle-runtime.js";
 import { createRuntime } from "./runtime.js";
 
 const identity = createNodeIdentity(process.env);
 const cash = await cashOptionsFromEnvironment(process.env);
+const bundles = await admissionBundleOptionsFromEnvironment(process.env);
 const { app, config, readiness, repository, tenantId } = createRuntime(
-  process.env, identity, undefined, undefined, undefined, undefined, undefined, cash,
+  process.env, identity, undefined, undefined, undefined, undefined, undefined, cash, undefined, bundles,
 );
 const closeResources = () => Promise.allSettled([readiness.close(), repository.close()]);
 
