@@ -29,6 +29,7 @@ POSTGRES_FIXTURES = {
         "postgres-tool-projects": "tests/tool-projects.test.ts",
         "postgres-acceptance": "tests/acceptance.test.ts",
         "postgres-governance": "tests/governance.test.ts",
+        "postgres-grounding": "tests/generative-grounding.test.ts",
         "postgres-billing": "tests/billing.test.ts",
         "postgres-billing-scenarios": "tests/billing-scenarios.test.ts",
         "postgres-verifier": "tests/genuine-verifier.test.ts",
@@ -53,7 +54,7 @@ POSTGRES_FIXTURES = {
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
-    "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance",
+    "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
     "postgres-cash", "postgres-generated-snapshots",
 }
