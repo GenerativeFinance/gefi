@@ -94,10 +94,44 @@ the snapshot body. It records the generator version and digest, seed, handoff
 version and digest, records-file SHA-256 and protocol SHA-256. The platform
 snapshot digest therefore binds it. That digest is project-scoped, because
 scope, provider and policy digest are in the body, so it differs from the
-handoff's own `snapshotDigest`. A research split that binds the platform
-snapshot must use the digest the admission returns. Event and availability
+handoff's own `snapshotDigest`. The binding below relates the two. Event and availability
 times follow the generator's simulated calendar. For ENG-28, `asOf` is
 2027-01-01, which is after the admission date.
+
+### Handoff ↔ platform snapshot binding (#87, #432)
+
+One handoff is named by four digests. They are related by one explicit, verifiable function,
+`generatedSnapshotBinding(snapshot, manifest)` (`packages/schemas/src/domain/generated-snapshots.ts`), which the API
+and the financial tier (`ci/`) can both import. Values below are from the actual ENG-28 handoff (22,969 records):
+
+| Identity | Defined by | ENG-28 |
+|---|---|---|
+| Records file sha256 (#432's `rowsSha256`) | the producer, over `snapshot-records.jsonl` | `0906214c676d8eba02427b40e7a3b0ad54c2e0188ab362ba0ab2e12fd45486c2` |
+| Handoff content digest | the producer, canonical records without timing fields | `84723cf45f90065a8320aedf0fd649ce8e25bd7bbf72bc1e40ecbcd8c1441b9d` |
+| Handoff snapshot digest | the producer: ids, version, record metadata, content digest | `5d0cce134b535db2f5392c1735f6d07def67627fa9f4f142d5b206fc6f0016a5` |
+| Platform snapshot digest | `digest("dataset-snapshot", body)`, which also binds scope, provider and policy | project `research`: `9619ef59…`; project `research-replica`: `3d7ee137…` |
+
+From the stored snapshot and the manifest alone, without the record content, the function checks the following. Each
+failure throws `generated_binding_<reason>`.
+
+- `platform_digest`: the platform digest is the digest of the stored body.
+- `snapshot_identity`, `provider`: the body names the handoff's dataset and snapshot, and the generator as provider.
+- `content_digest`: the body's content digest is the handoff's.
+- `handoff_snapshot_digest`: the handoff snapshot digest recomputes from the body's record metadata and content digest.
+- `provenance`: the body carries exactly the `generation-provenance` entry the manifest implies, which names the
+  records file sha256.
+
+It returns both identities and a `bindingDigest` over the pair (ENG-28 in `research`:
+`e9bbc0bf4bd5cf1698692cc4cdb8bb5afab4b864aebc060a0c712e96d18b6e90`, identical after restore).
+
+`resolveGeneratedSnapshotBinding(datasets, scope, manifest, use)` (`apps/api/src/generated-snapshots.ts`) resolves the
+snapshot in one project, verifies the binding and adds the current `rights` for `training` or `evaluation`. A revoked
+research policy leaves the identity relationship verified and reports `rights.status: "blocked"`. A project that never
+admitted the snapshot gets `not_found`. The same handoff admitted in another project binds to that project's own platform digest.
+
+For research admission (#432), a split over a generated population cites the platform digest. The study's declared
+`rowsSha256` must equal `binding.handoff.recordsSha256`, and its `snapshotDigest` must equal
+`binding.platform.snapshotDigest` for the project, with `rights.status` `permitted`.
 
 The whole body, record metadata included, is stored in one
 `domain_dataset_snapshots` row. The repository loads it in every transaction of
@@ -107,4 +141,9 @@ a transaction rose from about 17 ms to 56 ms on the PostgreSQL 17 fixture.
 `scripts/test-dataset-rights.sh` runs `tests/generated-snapshots.test.ts` live
 and after `pg_dump`/restore. By default it uses a small handoff built in the
 test with the same digest rules. With `TEST_GENERATED_HANDOFF_DIR` set to the
-ENG-28 handoff directory, the same test admits the actual records.
+ENG-28 handoff directory, the same test admits the actual records. Both phases
+also verify the binding:
+- in the admitted project and in a second project;
+- against a changed record re-handed-off with consistent digests (`generated_binding_content_digest`);
+- against a tampered platform digest and a forged provenance entry;
+- after the research policy is revoked.

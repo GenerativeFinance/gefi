@@ -6,7 +6,8 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { matchesCurrentDatasetBindings } from "../../../apps/api/src/dataset-rights.js";
-import { admitGeneratedSnapshot, generatorProviderId } from "../../../apps/api/src/generated-snapshots.js";
+import { admitGeneratedSnapshot, generatorProviderId, resolveGeneratedSnapshotBinding } from "../../../apps/api/src/generated-snapshots.js";
+import { generatedSnapshotBinding } from "../../schemas/src/domain/generated-snapshots.js";
 import { createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
 import { canonical } from "../../schemas/src/domain/common.js";
 import { postgresRepository } from "../src/repository.js";
@@ -18,8 +19,19 @@ const userId = "55555555-5555-4555-8555-555555555555";
 const principal = { organizationId: tenantId, subject: "github|20871" };
 const scope = { tenantId, projectId: "research" };
 const unenrolled = { tenantId, projectId: "unenrolled" };
+const replica = { tenantId, projectId: "research-replica" };
 const generator = "synthetic-cashflow-dgp-1.0.0";
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
+
+/** A handoff for changed records: every digest recomputed by the producer's rules, so only the content differs. */
+function rehashed(manifest: Record<string, any>, records: string) {
+  const rows = records.trimEnd().split("\n").map(line => JSON.parse(line));
+  const meta = rows.map(({ id, eventTime, availableAt, vintageId }) => ({ id, eventTime, availableAt, vintageId }));
+  const contentDigest = sha256(canonical(rows.map(({ eventTime: _e, availableAt: _a, vintageId: _v, ...content }) => content)));
+  const ids = { datasetId: manifest.datasetId, snapshotId: manifest.snapshotId, version: manifest.version };
+  return { ...manifest, files: { ...manifest.files, "snapshot-records.jsonl": sha256(records) },
+    snapshot: { ...manifest.snapshot, contentDigest, snapshotDigest: sha256(canonical({ ...ids, records: meta, contentDigest })) } };
+}
 
 /**
  * A generated-snapshot handoff: the actual ENG-28 output when `TEST_GENERATED_HANDOFF_DIR` names it (as written by
@@ -76,12 +88,14 @@ describe.runIf(url)("generated snapshot admission on PostgreSQL", () => {
     await sql`insert into organizations(id,name,slug) values (${tenantId},'Generated data fixture','generated-data-fixture')`;
     await sql`insert into users(id,email,display_name,identity_subject) values (${userId},'generated@example.test','Research operator',${principal.subject})`;
     await sql`insert into memberships(organization_id,user_id,role) values (${tenantId},${userId},'developer')`;
-    await sql`insert into domain_projects(organization_id,id) values (${tenantId},'research'), (${tenantId},'unenrolled')`;
+    await sql`insert into domain_projects(organization_id,id) values (${tenantId},'research'), (${tenantId},'unenrolled'), (${tenantId},'research-replica')`;
     await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
       values (${tenantId},'research',${userId},ARRAY['datasets:read','datasets:write']),
-        (${tenantId},'unenrolled',${userId},ARRAY['datasets:read','datasets:write'])`;
+        (${tenantId},'unenrolled',${userId},ARRAY['datasets:read','datasets:write']),
+        (${tenantId},'research-replica',${userId},ARRAY['datasets:read','datasets:write'])`;
     await sql`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id)
-      values (${tenantId},'research',${userId},${generatorProviderId(generator)})`;
+      values (${tenantId},'research',${userId},${generatorProviderId(generator)}),
+        (${tenantId},'research-replica',${userId},${generatorProviderId(generator)})`;
   });
   afterAll(async () => { await Promise.all([sql.end(), repository.close(), other.close()]); });
 
@@ -176,26 +190,71 @@ describe.runIf(url)("generated snapshot admission on PostgreSQL", () => {
       handoffSnapshotDigest: handoffDigest, policyDigest: admitted.policyDigest, admissionMs: Math.round(admissionMs),
       emptyTransactionMs: Math.round(emptyTransactionMs), loadedTransactionMs: Math.round(loadedTransactionMs) } }));
 
+    // The explicit handoff ↔ platform relationship, recomputed from the stored body and the manifest alone.
+    const binding = await resolveGeneratedSnapshotBinding(second, scope, manifest, "training");
+    expect(binding).toMatchObject({ view: "gefi.generated-snapshot-binding.v1",
+      handoff: { version: manifest.version, recordsSha256: sha256(records), contentDigest: manifest.snapshot.contentDigest,
+        snapshotDigest: handoffDigest, records: manifest.snapshot.records },
+      platform: { scope, providerId: "synthetic-cashflow-dgp-1_0_0", snapshotId: manifest.snapshotId, policyDigest: admitted.policyDigest,
+        contentDigest: manifest.snapshot.contentDigest, snapshotDigest: admitted.snapshot.snapshotDigest },
+      bindingDigest: expect.stringMatching(/^[a-f0-9]{64}$/), rights: { use: "training", status: "permitted" } });
+    // A changed record, re-handed-off with consistent digests, does not bind to the admitted snapshot.
+    const changed = lines.map((line, i) => i === 1 ? line.replace(/"receiptsMinor":"\d+"/, '"receiptsMinor":"1"') : line).join("\n");
+    const changedManifest = rehashed(manifest, changed);
+    await expect(resolveGeneratedSnapshotBinding(second, scope, changedManifest)).rejects.toThrow("generated_binding_content_digest");
+    await expect(admit({ manifest: changedManifest, records: changed })).rejects.toThrow("dataset_exists");
+    // A tampered body or a forged provenance entry breaks the relationship.
+    await expect(generatedSnapshotBinding({ ...resolved, snapshotDigest: handoffDigest }, manifest)).rejects.toThrow("generated_binding_platform_digest");
+    await expect(generatedSnapshotBinding(resolved, { ...manifest, protocol: { ...manifest.protocol, sha256: "6".repeat(64) } }))
+      .rejects.toThrow("generated_binding_provenance");
+    // Another project: the same handoff admitted there has its own platform digest; each project resolves only its own.
+    const replicated = await admitGeneratedSnapshot(datasets, replica, { manifest, records, policy });
+    const replicaBinding = await resolveGeneratedSnapshotBinding(second, replica, manifest);
+    expect(replicated.snapshot.snapshotDigest).not.toBe(admitted.snapshot.snapshotDigest);
+    expect(replicaBinding.handoff).toEqual(binding.handoff);
+    expect(replicaBinding.platform).toMatchObject({ scope: replica, snapshotDigest: replicated.snapshot.snapshotDigest });
+    expect(replicaBinding.bindingDigest).not.toBe(binding.bindingDigest);
+    await expect(generatedSnapshotBinding({ ...resolved, snapshotDigest: replicated.snapshot.snapshotDigest }, manifest))
+      .rejects.toThrow("generated_binding_platform_digest");
+    await expect(resolveGeneratedSnapshotBinding(second, unenrolled, manifest)).rejects.toThrow("not_found");
+    console.info(JSON.stringify({ generatedBinding: { handoff: binding.handoff, platform: binding.platform.snapshotDigest,
+      replica: replicaBinding.platform.snapshotDigest, bindingDigest: binding.bindingDigest } }));
+
     // Revoking the rights blocks later use and keeps the prior policy version.
     await datasets.policy({ schemaVersion: "gefi.domain.v1", ...policy, version: 2, datasetId: manifest.datasetId, scope,
       providerId: "synthetic-cashflow-dgp-1_0_0", revoked: true, permittedUses: ["training", "evaluation"], permittedOutputs: ["aggregate_metrics"] });
     await expect(second.admitUse(scope, manifest.snapshotId, "evaluation", "aggregate_metrics"))
       .resolves.toMatchObject({ status: "blocked", existingArtifactAction: "require_review" });
     await expect(second.resolvePolicy(scope, admitted.policyDigest)).resolves.toMatchObject({ version: 1, revoked: false });
-    const binding = { datasetId: manifest.datasetId, snapshotId: manifest.snapshotId, snapshotDigest: admitted.snapshot.snapshotDigest,
+    const datasetBinding = { datasetId: manifest.datasetId, snapshotId: manifest.snapshotId, snapshotDigest: admitted.snapshot.snapshotDigest,
       schemaDigest: resolved.body.schemaDigest, policyDigest: admitted.policyDigest };
     expect(await repository.transaction(tenantId, async state =>
-      matchesCurrentDatasetBindings(state, scope, [binding], "evaluation", "aggregate_metrics", new Date()))).toBe(false);
+      matchesCurrentDatasetBindings(state, scope, [datasetBinding], "evaluation", "aggregate_metrics", new Date()))).toBe(false);
+    // The research policy is revoked: the identity relationship still verifies, and research use is blocked.
+    const revokedBinding = await resolveGeneratedSnapshotBinding(second, scope, manifest, "training");
+    expect({ ...revokedBinding, rights: undefined }).toEqual({ ...binding, rights: undefined });
+    expect(revokedBinding.rights).toEqual({ use: "training", status: "blocked", reason: "rights_expired_revoked_or_incompatible" });
+    expect((await resolveGeneratedSnapshotBinding(second, replica, manifest, "training")).rights).toMatchObject({ status: "permitted" });
   }, 120_000);
 
   it.runIf(restored)("reopens the generated snapshot with the same digest, provenance and revoked rights after restore", async () => {
     const { manifest, records } = input;
-    const [row] = await sql`select snapshot_digest from domain_dataset_snapshots where organization_id=${tenantId}`;
+    const [row] = await sql`select snapshot_digest from domain_dataset_snapshots where organization_id=${tenantId} and project_id='research'`;
     const resolved = await second.resolve(scope, manifest.snapshotId);
     expect(resolved.snapshotDigest).toBe(row.snapshot_digest);
     expect(resolved.body.records).toHaveLength(records.trimEnd().split("\n").length);
     expect(resolved.body.quality[1].limitation).toContain(manifest.snapshot.snapshotDigest);
     await expect(second.admitUse(scope, manifest.snapshotId, "evaluation", "aggregate_metrics"))
       .resolves.toMatchObject({ status: "blocked", existingArtifactAction: "require_review" });
+    // The relationship is recomputed from the restored body: same identities, research use still revoked here only.
+    const binding = await resolveGeneratedSnapshotBinding(second, scope, manifest, "training");
+    expect(binding).toMatchObject({ handoff: { snapshotDigest: manifest.snapshot.snapshotDigest, recordsSha256: sha256(records) },
+      platform: { snapshotDigest: row.snapshot_digest }, rights: { status: "blocked" } });
+    const replica = await resolveGeneratedSnapshotBinding(second, { tenantId, projectId: "research-replica" }, manifest, "training");
+    expect(replica.handoff).toEqual(binding.handoff);
+    expect(replica.rights).toMatchObject({ status: "permitted" });
+    const changed = records.split("\n").map((line, i) => i === 1 ? line.replace(/"receiptsMinor":"\d+"/, '"receiptsMinor":"1"') : line).join("\n");
+    await expect(resolveGeneratedSnapshotBinding(second, scope, rehashed(manifest, changed))).rejects.toThrow("generated_binding_content_digest");
+    console.info(JSON.stringify({ restoredGeneratedBinding: { bindingDigest: binding.bindingDigest, platform: binding.platform.snapshotDigest } }));
   });
 });
