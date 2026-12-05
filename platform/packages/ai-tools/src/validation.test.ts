@@ -31,6 +31,12 @@ describe('untrusted tool request boundary',()=>{
   const result=invokeTool('run_scenario',valid);expect(result.ok).toBe(true);expect(result.tool).toBe('run_scenario');
   expect(result.result).toMatchObject({metrics:{runway_months:20,net_monthly_burn:50000}});
  });
+ it('rejects non-numeric values for engine financial inputs in assumption proposals',()=>{
+  for(const value of ['lots','1e6',true]) expect(invokeTool('add_assumption',{modelId,scenarioId,key:'cash_on_hand',value,unit:'currency'}).ok).toBe(false);
+  expect(invokeTool('add_assumption',{modelId,scenarioId,key:'monthly_burn',unit:'currency'}).ok).toBe(false);
+  expect(invokeTool('add_assumption',{modelId,scenarioId,key:'pricing_tier',value:'enterprise',unit:'count'}).ok).toBe(true);
+  expect(invokeTool('add_assumption',{modelId,scenarioId,key:'cash_on_hand',value:900000,unit:'currency'}).ok).toBe(true);
+ });
  it('blocks unsupported external-action tool names at runtime',()=>{
   expect(invokeTool('send_payment' as ToolName,{amount:1}).ok).toBe(false);
  });
