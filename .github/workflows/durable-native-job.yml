@@ -127,7 +127,9 @@ jobs:
           TEST_ACCOUNTANT_PYTHON: ${{ runner.temp }}/accountant-python
           TEST_ACCOUNTANT_ROOT: ${{ github.workspace }}/_pinned-accountant/platform/services/privacy-accountant
           TEST_ACCOUNTANT_SOURCE_REVISION: e780ab03b6529726d7cb94a582537706f6f9591e
-        run: python3 ci/bounded_checks.py transport-coordinator --report "$RUNNER_TEMP/bounded-evidence/transport-coordinator.json"
+        run: |
+          mkdir -p "$TEST_TRANSPORT_EVIDENCE_DIR"
+          python3 ci/bounded_checks.py transport-coordinator --report "$RUNNER_TEMP/bounded-evidence/transport-coordinator.json"
       - name: Bounded check summary
         if: always()
         run: python3 platform/ci/bounded_checks.py summary "$RUNNER_TEMP/bounded-evidence" >> "$GITHUB_STEP_SUMMARY"
