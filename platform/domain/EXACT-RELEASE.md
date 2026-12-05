@@ -40,6 +40,13 @@ smoke read; rollback restores the pinned snapshot; `exerciseRecovery` then passe
 prior and the candidate service each read the original result back. The drill is evidence for one candidate in a
 disposable environment. It does not change the review gate, which still needs the approved broker and plan.
 
+Hosted evidence: dispatch **Canonical platform CI** with tier `recovery` (or `release`). The job
+**Platform / Release recovery drill** runs the script in a fresh `initdb` cluster and uploads `release-recovery-drill`
+(per-phase vitest reports, `drill.json`, `execution.txt`; dumps removed). At roll-forward the candidate's migrations
+may add columns but must not change a value in any column the prior release had. Added columns are left out of each
+row's digest, must be NULL on every pre-existing row (a backfill or default fails), and are listed in
+`drill.json` as `rollforward.addedColumns`.
+
 Local validation is policy/control-flow testing, including malformed candidate
 bindings, stale branch/artifact/config reports, missing notices/rights, zero/skipped
 tests, stub/dependency-only native reports, memory smoke, fixture-only restore and
