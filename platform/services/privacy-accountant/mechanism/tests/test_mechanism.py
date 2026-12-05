@@ -98,6 +98,13 @@ class MechanismTests(unittest.TestCase):
             self.assertEqual(json.loads(failed.stdout), {'status': 'rejected', 'code': 'mechanism_unavailable_or_invalid'})
             self.assertEqual(failed.stderr, '')
 
+    def test_oversized_private_request_is_bounded(self):
+        run = subprocess.run([sys.executable, str(HERE/'mechanism.py')], input=' '*1048577,
+                             capture_output=True, text=True, timeout=30)
+        self.assertEqual(run.returncode, 2)
+        self.assertEqual(json.loads(run.stdout), {'status': 'rejected', 'code': 'mechanism_unavailable_or_invalid'})
+        self.assertEqual(run.stderr, '')
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
