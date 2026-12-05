@@ -113,6 +113,7 @@ export type MemoryStore = {
   assumptions: MemoryAssumption[];
   toolChanges: MemoryToolChange[];
   artifacts: MemoryArtifact[];
+  groundedRecords: GroundedRecord[];
   runManifests: RunManifestRow[];
   runAttempts: RunAttemptRow[];
   runOutputs: RunOutputRow[];
@@ -184,6 +185,7 @@ export function createMemoryStore(): MemoryStore {
     assumptions: [],
     toolChanges: [],
     artifacts: [],
+    groundedRecords: [],
     runManifests: [],
   runAttempts: [],
   runOutputs: [],
@@ -278,6 +280,7 @@ export type MemoryParticipant = { id:string; organizationId:string; displayName:
 export type MemoryRosterEntry = { id:string; roundId:string; participantId:string; publicKey:string; policyHash:string; createdAt:Date };
 export type MemoryAssumption = {id:string;modelId:string;scenarioId:string;key:string;value:number|string|boolean;unit:string;source:string|null;confidence:number|null;effectiveFrom:Date};
 export type MemoryToolChange = {id:string;organizationId:string;modelId:string|null;tool:string;args:Record<string,unknown>;inputHash:string;idempotencyKey:string;state:string;proposedBy:string;reviewedBy:string|null;reason:string|null;source:string|null;expectedVersion:number|null;result:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
+export type GroundedRecord={id:string;organizationId:string;modelId:string;projectId:string;kind:string;body:Record<string,unknown>;sha256:string;createdBy:string;createdAt:Date};
 export type MemoryArtifact = {id:string;organizationId:string;modelId:string;kind:string;modelVersion:number;content:string;sha256:string;mediaType:string;createdBy:string;createdAt:Date};
 
 export type RoundOperation = {id:string;organizationId:string;roundId:string;idempotencyKey:string;inputHash:string;contextHash:string;stage:string;revision:number;result:Record<string,unknown>|null;failure:string|null;httpStatus:number;createdAt:Date;updatedAt:Date};
