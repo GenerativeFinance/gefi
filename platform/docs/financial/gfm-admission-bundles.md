@@ -6,7 +6,7 @@ catalogue experiment. For each one it writes a self-verifying admission bundle,
 financial tier's own scope** (`meaning: registered_catalogue_experiment_result_not_project_authorization`).
 It does not make a model available anywhere. A project uses it as follows:
 
-1. An operator adopts it into the project (`adoptCatalogueEvidence`, below).
+1. An owner or admin adopts it into the project through the API (below).
 2. The project admits a registry version bound to it.
 3. An owner or admin records an activation ([model capabilities](model-capabilities.md)).
 
@@ -65,17 +65,15 @@ pnpm --filter @gefi/api exec tsx ../../ci/financial-conformance.mts
 ## Adopt into a project
 
 One exporter and one verifier: the financial tier writes the bundle, and
-`verifyAdmissionBundle` checks it. The only path into a project is the operator
-adoption in `apps/api/src/catalogue-evidence-adoption.ts`, `adoptCatalogueEvidence`
-(#425). It re-admits the result in the project's scope through the PostgreSQL
-repositories. `adoptionInput(bundle, producerBytes)` turns a verified bundle into
-that path's input:
-
-- the tier's `manifest`;
-- the tier's publication of the result (`publication`, as in `summary.json`);
-- the exact report bytes;
-- the producer module bytes from the checkout being bound. These must equal the
-  manifest's engine.
+`verifyAdmissionBundle` checks it. The only path into a project is the
+authorized API operation (#425), `POST /v1/projects/{projectId}/model-evidence/admission-bundles`
+with the retrieved bytes as the body
+([model capabilities](model-capabilities.md#adopting-a-hosted-admission-bundle-into-a-project-81-113-427)).
+`adoptAdmissionBundle` (`apps/api/src/admission-bundle-adoption.ts`) calls
+`verifyAdmissionBundle`, re-records the verified records in the project's scope,
+checks the producer module bytes in the served checkout against the manifest's
+engine, and writes through the PostgreSQL repositories under the caller's
+project grants.
 
 A project can use the model only after an owner or admin activates a registry
 version whose id, tag, engine and environment match the bundle's producer and
