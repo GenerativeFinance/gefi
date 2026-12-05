@@ -6,21 +6,24 @@ import type { AppEnv } from './index.js';
 import { AccessError, currentPrincipal, authorizeRoute, type Principal } from './authorization.js';
 import { canonical } from './contributions.js';
 import { verifyBillingSignature } from './billing-signature.js';
+import { createBillingReconciler, entitlementOf, type ObservationRequest, type ProviderObservation } from './billing-reconcile.js';
+export type { BillingReceipt, ObservationRequest, ProviderObservation } from './billing-reconcile.js';
 const hash = (v: unknown) => createHash('sha256').update(canonical(v)).digest('hex');
-const id = z.string().min(1).max(128), amount = z.number().int().min(0).max(2147483647);
+const id = z.string().min(1).max(128);
 const checkoutInput = z.object({ productId: z.string().uuid() }).strict();
 const checkoutOutput = z.object({ sessionId: id, checkoutUrl: z.string().url().max(2048).refine(s => { const u = new URL(s); return u.origin === 'https://checkout.stripe.com' && !u.username && !u.password; }) }).strict();
 const eventSchema = z.object({ id, type: z.enum(['checkout.session.completed', 'customer.subscription.updated', 'customer.subscription.deleted', 'invoice.paid', 'invoice.payment_failed', 'charge.refunded', 'payout.paid']), created: z.number().int().nonnegative(), livemode: z.boolean(), data: z.object({ object: z.object({ id, metadata: z.object({ gefi_operation_id: z.string().uuid() }).passthrough() }).passthrough() }).passthrough() }).passthrough();
 export type VerifiedBillingEvent = z.infer<typeof eventSchema>;
-const moneySchema = z.object({ kind: z.enum(['invoice', 'refund', 'usage', 'payout']), providerReference: id, invoiceReference: id.nullable(), amount, currency: z.string().regex(/^[A-Z]{3}$/), units: amount }).strict().refine(m => m.kind === 'refund' ? m.invoiceReference !== null : m.invoiceReference === null);
-const receiptSchema = z.object({ accountId: id, operationKey: id, sessionId: id, subscriptionId: id, sequence: z.number().int().min(1).max(2147483647), currentInvoiceReference: id.nullable(), status: z.enum(['active', 'past_due', 'canceled', 'incomplete', 'unpaid']), paid: z.boolean(), periodEnd: z.number().int().min(0).max(2147483647), priceId: id, providerProductId: id, currency: z.string().regex(/^[A-Z]{3}$/), unitAmount: amount, quantity: z.literal(1), money: z.array(moneySchema).max(100) }).strict();
-export type BillingReceipt = z.infer<typeof receiptSchema>;
 /** Trusted private adapter: create once, reconcile uncertain creates, and fetch actual current provider receipts. */
 export interface BillingProvider {
     createCheckout(snapshot: Record<string, unknown>, operationKey: string): Promise<z.infer<typeof checkoutOutput>>;
     reconcileCheckout(operationKey: string): Promise<z.infer<typeof checkoutOutput> | undefined>;
-    /** Must supply actual provider observations and a durable monotonic revision; never just echo webhook fields. */
-    observe(event: VerifiedBillingEvent): Promise<BillingReceipt>;
+    /**
+     * Read the provider's current objects for the operation independently of the notification body.
+     * Return the complete subscription state (every invoice and refund), never webhook fields. The server
+     * assigns the durable revision; `providerRevision` is optional extra evidence when the provider has one.
+     */
+    observe(request: ObservationRequest): Promise<ProviderObservation>;
 }
 export type BillingOptions = {
     provider?: BillingProvider;
@@ -42,6 +45,7 @@ export function registerBillingRoutes(app: Hono<AppEnv>, repository: Repository,
         throw new Error('invalid_billing_lease');
     const available = () => !!options.provider && !!options.accountId && !!options.mode && (options.webhookSecret?.length ?? 0) >= 16;
     const tx = <T>(work: (state: MemoryStore) => Promise<T>) => repository.transaction(tenantId, work);
+    const reconciler = createBillingReconciler(repository, tenantId ?? '', { observe: request => options.provider!.observe(request), accountId: options.accountId ?? '', mode: options.mode ?? 'test', now, leaseMs, fault: options.fault });
     const owned = <T>(c: Context<AppEnv>, work: (state: MemoryStore, actor: Principal) => Promise<T>) => tx(async (state) => {
         const prior = c.get('principal');
         if (!prior || !tenantId)
@@ -177,106 +181,57 @@ export function registerBillingRoutes(app: Hono<AppEnv>, repository: Repository,
                 const op = s.billingOperations.find(o => o.id === event.data.object.metadata.gefi_operation_id);
                 if (!op)
                     throw new AccessError(403, 'provider_operation_scope_required');
-                const row = { id: randomUUID(), organizationId: tenantId, operationId: op.id, providerEventId: event.id, bodyHash, state: 'received', reason: 'provider_receipt_required', receipt: null, createdAt: new Date(now()), updatedAt: new Date(now()) };
+                // Durable before any provider read: a crash from here on leaves a row the retry sweep will pick up.
+                const row = { id: randomUUID(), organizationId: tenantId, operationId: op.id, providerEventId: event.id, bodyHash, state: 'received', reason: 'provider_receipt_required', receipt: null, attempts: 0, nextAttemptAt: new Date(now() + leaseMs), createdAt: new Date(now()), updatedAt: new Date(now()) };
                 s.billingEvents.push(row);
                 return row;
             });
-            if (inbox.state === 'accepted')
-                return c.json({ eventId: inbox.id, state: 'accepted', duplicate: true });
-            let receipt: BillingReceipt;
-            try {
-                receipt = receiptSchema.parse(await options.provider!.observe(event));
-            }
-            catch {
-                await tx(async (s) => { const row = s.billingEvents.find(e => e.id === inbox.id)!; if (row.state !== 'accepted') {
-                    row.state = 'blocked';
-                    row.reason = 'provider_receipt_unavailable';
-                    row.updatedAt = new Date(now());
-                } });
-                return c.json({ eventId: inbox.id, error: 'provider_receipt_unavailable' }, 503);
-            }
-            const result = await tx(async (s) => {
-                const row = s.billingEvents.find(e => e.id === inbox.id)!;
-                if (row.state === 'accepted')
-                    return { status: 200 as const, body: { eventId: row.id, state: 'accepted', duplicate: true } };
-                const op = s.billingOperations.find(o => o.id === row.operationId)!, snapshot = op.snapshot;
-                const blocked = (reason: string): Reply => { row.state = 'blocked'; row.reason = reason; row.updatedAt = new Date(now()); return { status: 503, body: { eventId: row.id, error: reason } }; };
-                if (op.state !== 'completed' || !op.sessionId)
-                    return blocked('checkout_not_reconciled');
-                if (receipt.accountId !== options.accountId || receipt.accountId !== snapshot.accountId || receipt.operationKey !== `billing:${op.id}` || receipt.sessionId !== op.sessionId)
-                    return blocked('provider_context_mismatch');
-                let subscription = s.billingSubscriptions.find(sub => sub.operationId === op.id);
-                if (receipt.priceId !== snapshot.priceId || receipt.providerProductId !== snapshot.providerProductId || receipt.currency !== snapshot.currency || receipt.unitAmount !== snapshot.unitAmount) {
-                    if (subscription && subscription.providerId === receipt.subscriptionId && receipt.sequence >= subscription.sequence) {
-                        subscription.held = true;
-                        subscription.updatedAt = new Date(now());
-                    }
-                    return blocked('provider_price_mismatch');
-                }
-                if (subscription && subscription.providerId !== receipt.subscriptionId)
-                    return blocked('provider_subscription_mismatch');
-                if (receipt.periodEnd > Math.floor(now() / 1000) + 366 * 86400)
-                    return blocked('unsupported_billing_period');
-                if (subscription && receipt.sequence === subscription.sequence && (receipt.status !== subscription.state || receipt.paid !== subscription.paid || receipt.periodEnd * 1000 !== subscription.validUntil.getTime())) {
-                    subscription.held = true;
-                    subscription.updatedAt = new Date(now());
-                    return blocked('provider_order_ambiguous');
-                }
-                if (subscription?.state === 'canceled' && receipt.sequence > subscription.sequence && receipt.status !== 'canceled')
-                    return blocked('canceled_subscription_cannot_reopen');
-                // Validate the entire prospective money ledger before changing entitlement state.
-                const money = [...s.billingLedger];
-                for (const item of receipt.money) {
-                    if (item.currency !== snapshot.currency)
-                        return blocked('receipt_currency_mismatch');
-                    const prior = money.find(m => m.kind === item.kind && m.providerReference === item.providerReference);
-                    if (prior) {
-                        if (prior.operationId !== op.id || prior.amount !== item.amount || prior.currency !== item.currency || prior.invoiceReference !== item.invoiceReference || prior.units !== item.units)
-                            return blocked('money_receipt_rebinding');
-                        continue;
-                    }
-                    if (item.kind === 'refund') {
-                        const invoice = money.find(m => m.operationId === op.id && m.kind === 'invoice' && m.providerReference === item.invoiceReference);
-                        const refunded = money.filter(m => m.kind === 'refund' && m.invoiceReference === item.invoiceReference).reduce((n, r) => n + r.amount, 0);
-                        if (!invoice || refunded + item.amount > invoice.amount)
-                            return blocked('refund_requires_invoice_reconciliation');
-                    }
-                    money.push({ id: randomUUID(), organizationId: tenantId, operationId: op.id, subscriptionId: subscription?.id ?? '', kind: item.kind, providerReference: item.providerReference, invoiceReference: item.invoiceReference, amount: item.amount, currency: item.currency, units: item.units, createdAt: new Date(now()) });
-                }
-                if (receipt.paid && !money.some(m => m.operationId === op.id && m.kind === 'invoice' && m.providerReference === receipt.currentInvoiceReference && m.amount === snapshot.unitAmount)) {
-                    if (subscription && receipt.sequence >= subscription.sequence) {
-                        subscription.held = true;
-                        subscription.updatedAt = new Date(now());
-                    }
-                    return blocked('paid_invoice_missing_or_amount_mismatch');
-                }
-                const previousSequence = subscription?.sequence ?? 0;
-                if (!subscription) {
-                    subscription = { id: randomUUID(), organizationId: tenantId, operationId: op.id, providerId: receipt.subscriptionId, state: receipt.status, sequence: receipt.sequence, paid: receipt.paid, held: false, validUntil: new Date(receipt.periodEnd * 1000), createdAt: new Date(now()), updatedAt: new Date(now()) };
-                    s.billingSubscriptions.push(subscription);
-                }
-                else if (receipt.sequence > subscription.sequence) {
-                    subscription.state = receipt.status;
-                    subscription.sequence = receipt.sequence;
-                    subscription.paid = receipt.paid;
-                    subscription.validUntil = new Date(receipt.periodEnd * 1000);
-                    subscription.updatedAt = new Date(now());
-                }
-                const additions = money.slice(s.billingLedger.length);
-                if (subscription.held && receipt.sequence > previousSequence && additions.some(m => m.kind === 'invoice' && m.providerReference === receipt.currentInvoiceReference) && receipt.status === 'active' && receipt.paid)
-                    subscription.held = false;
-                if (money.some(invoice => invoice.operationId === op.id && invoice.kind === 'invoice' && invoice.providerReference === receipt.currentInvoiceReference && invoice.amount > 0 && money.filter(m => m.kind === 'refund' && m.invoiceReference === invoice.providerReference).reduce((n, m) => n + m.amount, 0) >= invoice.amount))
-                    subscription.held = true;
-                for (const item of additions)
-                    s.billingLedger.push({ ...item, subscriptionId: subscription.id });
-                row.state = 'accepted';
-                row.reason = receipt.sequence < subscription.sequence ? 'older_state_ignored' : 'provider_receipt_accepted';
-                row.receipt = receipt;
-                row.updatedAt = new Date(now());
-                audit(s, 'provider', 'event.accepted', op.id, { eventId: row.id, sequence: receipt.sequence });
-                return { status: 200 as const, body: { eventId: row.id, state: 'accepted' } };
-            });
+            // A verified notification is only a wake-up signal: it triggers an independent provider read.
+            const result = await reconciler.processEvent(inbox.id, event.type);
             return c.json(result.body, result.status);
+        }
+        catch (error) {
+            return errorResponse(c, error);
+        }
+    });
+    app.post('/v1/billing/reconcile', async (c) => {
+        try {
+            if (!available())
+                return c.json({ error: 'billing_provider_unavailable' }, 503);
+            await owned(c, async () => undefined);
+            return c.json(await reconciler.reconcileDue());
+        }
+        catch (error) {
+            return errorResponse(c, error);
+        }
+    });
+    app.get('/v1/billing/operations/:operationId/receipts', async (c) => {
+        try {
+            const operationId = z.string().uuid().parse(c.req.param('operationId'));
+            return await owned(c, async (s) => {
+                const op = s.billingOperations.find(o => o.id === operationId);
+                if (!op)
+                    throw new AccessError(404, 'billing_operation_not_found');
+                const subscription = s.billingSubscriptions.find(sub => sub.operationId === op.id);
+                const money = s.billingLedger.filter(m => m.operationId === op.id);
+                const currencies = [...new Set(money.map(m => m.currency))].sort().map(currency => {
+                    const rows = money.filter(m => m.currency === currency), sum = (kind: string) => rows.filter(m => m.kind === kind).reduce((n, r) => n + r.amount, 0);
+                    return { currency, invoiced: sum('invoice'), refunded: sum('refund'), netCollected: sum('invoice') - sum('refund'), payouts: sum('payout'), usageUnits: rows.filter(m => m.kind === 'usage').reduce((n, r) => n + r.units, 0) };
+                });
+                const observations = s.billingObservations.filter(o => o.operationId === op.id).sort((a, b) => a.revision - b.revision);
+                const events = new Map(s.billingEvents.filter(e => e.operationId === op.id).map(e => [e.id, e]));
+                return c.json({
+                    operationId: op.id, productId: op.productId, accountId: op.snapshot.accountId, mode: op.snapshot.mode,
+                    entitlement: entitlementOf(subscription, now()),
+                    money: currencies,
+                    ledger: money.map(m => ({ kind: m.kind, providerReference: m.providerReference, invoiceReference: m.invoiceReference, amount: m.amount, currency: m.currency, units: m.units })),
+                    receipts: observations.map(o => ({ observationId: o.id, revision: o.revision, providerEventId: events.get(o.eventId)?.providerEventId ?? null, eventState: events.get(o.eventId)?.state ?? null,
+                        accountId: o.accountId, mode: o.mode, sessionId: o.sessionId, subscriptionId: o.subscriptionId, objects: o.objects, observedAt: o.observedAt,
+                        comparedTo: o.comparedTo, comparison: o.comparison, dimensions: (o.evidence as { dimensions?: unknown }).dimensions ?? null,
+                        decision: o.decision, reason: o.reason, effective: o.effective, entitlement: o.entitlement })),
+                    pending: [...events.values()].filter(e => e.state !== 'accepted').map(e => ({ providerEventId: e.providerEventId, state: e.state, reason: e.reason, attempts: e.attempts, nextAttemptAt: e.nextAttemptAt })),
+                });
+            });
         }
         catch (error) {
             return errorResponse(c, error);
