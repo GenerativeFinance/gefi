@@ -1,4 +1,5 @@
 import { ModuleWorkbench } from "@/components/m8/module-workbench";
+import { parseLearningOrigin } from "@/lib/m8/learning-context";
 export const metadata = {"title": "Learning & docs \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
@@ -10,7 +11,7 @@ export default async function LearningPage({searchParams}: {searchParams: Promis
   return (
     <Shell active="learn" crumbs={["Northwind Analytics", "Learning & docs"]}>
 <div className="ph"><div><h1>Task guides and supported demos</h1><p>Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
-<ModuleWorkbench key="learn" view="learn" guide={guide}/>
+<ModuleWorkbench key="learn" view="learn" guide={guide} origin={parseLearningOrigin(params)}/>
 <details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
 <div><h2>Learning & docs</h2><p>Short guides for real jobs in GeFi, with honest notes on what is supported today. Docs for platform version 0.8 (demo).</p></div>
 <div className="acts"><label className="srch" style={{maxWidth: "320px"}}><Icon name="search" size={13} /><input disabled title="Prototype input — not connected" type="search" placeholder="Search guides and reference" aria-label="Search docs" /></label></div>

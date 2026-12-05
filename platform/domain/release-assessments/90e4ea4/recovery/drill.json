@@ -1,0 +1,502 @@
+{
+  "preRollout": {
+    "accepted": {
+      "runId": "3f4d305d-4029-46e0-9e7c-d10387aeb7d5",
+      "receiptId": "portfolio:aff96114-86fd-411d-8621-bc1075c53035",
+      "reviewId": "e858ff07-2a9f-4436-9f99-55fe9370262d",
+      "reviewArtifactSha256": "62d0f808ea7fc3b232dcea514214a1a2459be2a9d2c530c8ec9b1f67d5a18c8e",
+      "decisions": [
+        "approve",
+        "approve"
+      ]
+    },
+    "snapshot": {
+      "snapshotId": "pgdump-1946a550de3214caa15670f3",
+      "stateDigest": "12891c1816722db48c608ba417ceaaa810cfd8d55e3a68b294b17d673eb1105d",
+      "auditDigest": "c42c2a126efcaceadd35817cf7dcf82cd3541bc0755bb983443920efbd8e5a95",
+      "file": "<evidence>/release-validation-drill-1796471965548-0.dump",
+      "fileSha256": "1946a550de3214caa15670f3bc01a5c006ee5a51a79b5a59e1d7edb6b33da703",
+      "reconciliation": {
+        "stateDigest": "12891c1816722db48c608ba417ceaaa810cfd8d55e3a68b294b17d673eb1105d",
+        "auditDigest": "c42c2a126efcaceadd35817cf7dcf82cd3541bc0755bb983443920efbd8e5a95",
+        "tables": [
+          "aggregation_commitments",
+          "artifacts",
+          "assumptions",
+          "audit_events",
+          "billing_events",
+          "billing_ledger",
+          "billing_operations",
+          "billing_products",
+          "billing_subscriptions",
+          "budget_reservations",
+          "calculations",
+          "client_updates",
+          "domain_cash_policies",
+          "domain_cash_review_decisions",
+          "domain_cash_reviews",
+          "domain_cash_runs",
+          "domain_dataset_policies",
+          "domain_dataset_provider_grants",
+          "domain_dataset_snapshots",
+          "domain_datasets",
+          "domain_experiment_plans",
+          "domain_experiment_results",
+          "domain_job_events",
+          "domain_jobs",
+          "domain_model_activation_revocations",
+          "domain_model_activations",
+          "domain_model_versions",
+          "domain_project_grants",
+          "domain_projects",
+          "domain_run_attempts",
+          "domain_run_manifests",
+          "domain_run_outputs",
+          "exposure_events",
+          "governance_events",
+          "governance_reviews",
+          "memberships",
+          "model_privacy_policies",
+          "model_versions",
+          "models",
+          "numeric_verifications",
+          "organizations",
+          "participants",
+          "privacy_budgets",
+          "privacy_release_events",
+          "privacy_releases",
+          "proof_artifacts",
+          "protected_privacy_scopes",
+          "release_authorizations",
+          "round_effects",
+          "round_events",
+          "round_manifests",
+          "round_operations",
+          "round_roster",
+          "scenarios",
+          "tool_changes",
+          "training_rounds",
+          "update_commitments",
+          "users",
+          "verifier_admissions",
+          "verifier_revocations"
+        ],
+        "rowCounts": {
+          "aggregation_commitments": 0,
+          "artifacts": 3,
+          "assumptions": 0,
+          "audit_events": 16,
+          "billing_events": 0,
+          "billing_ledger": 0,
+          "billing_operations": 0,
+          "billing_products": 0,
+          "billing_subscriptions": 0,
+          "budget_reservations": 0,
+          "calculations": 0,
+          "client_updates": 0,
+          "domain_cash_policies": 1,
+          "domain_cash_review_decisions": 3,
+          "domain_cash_reviews": 2,
+          "domain_cash_runs": 5,
+          "domain_dataset_policies": 1,
+          "domain_dataset_provider_grants": 1,
+          "domain_dataset_snapshots": 1,
+          "domain_datasets": 1,
+          "domain_experiment_plans": 8,
+          "domain_experiment_results": 9,
+          "domain_job_events": 0,
+          "domain_jobs": 0,
+          "domain_model_activation_revocations": 2,
+          "domain_model_activations": 3,
+          "domain_model_versions": 3,
+          "domain_project_grants": 5,
+          "domain_projects": 2,
+          "domain_run_attempts": 9,
+          "domain_run_manifests": 7,
+          "domain_run_outputs": 6,
+          "exposure_events": 0,
+          "governance_events": 0,
+          "governance_reviews": 0,
+          "memberships": 5,
+          "model_privacy_policies": 0,
+          "model_versions": 1,
+          "models": 2,
+          "numeric_verifications": 0,
+          "organizations": 2,
+          "participants": 0,
+          "privacy_budgets": 0,
+          "privacy_release_events": 0,
+          "privacy_releases": 0,
+          "proof_artifacts": 0,
+          "protected_privacy_scopes": 0,
+          "release_authorizations": 0,
+          "round_effects": 0,
+          "round_events": 0,
+          "round_manifests": 0,
+          "round_operations": 0,
+          "round_roster": 0,
+          "scenarios": 2,
+          "tool_changes": 0,
+          "training_rounds": 0,
+          "update_commitments": 0,
+          "users": 5,
+          "verifier_admissions": 0,
+          "verifier_revocations": 0
+        },
+        "tableDigests": {
+          "aggregation_commitments": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "artifacts": "a510c4adbd47914a983f0cff738763953e2938d309cd5cdee62d0113e34c307b",
+          "assumptions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "audit_events": "acf7bf3de56bf3cd7e50aa32e532d5aa04643b25250f84b063da8e1ba65e2f1f",
+          "billing_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "billing_ledger": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "billing_operations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "billing_products": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "billing_subscriptions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "budget_reservations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "calculations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "client_updates": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "domain_cash_policies": "f0aa816b0fcaf12682a3815ed9064a0a77fa5eb8a02114266c61f4a6410e1748",
+          "domain_cash_review_decisions": "098bc4d6f22006424a91785b155acc2c13ad15598c125e443d5a4c5b5ac47f2b",
+          "domain_cash_reviews": "51c8e41de3ab5724d64306b1f69496eac95e81495a0903336c5a7f38aa601bd1",
+          "domain_cash_runs": "a0cbd9947115bb7e96bbbe02428644efe93a877d49245b184d98874c981610a5",
+          "domain_dataset_policies": "0a6c172482e15d5344858890cec2128b92f195237cee8aec0509df368a994c66",
+          "domain_dataset_provider_grants": "04986f5bec1b11d06260681a18713808663036a5b94462d6a9a99817888421d0",
+          "domain_dataset_snapshots": "81865bba6b6f741f730cec3f97697965ce0c2297a9cd99e8d29892f378677f00",
+          "domain_datasets": "54bbfe0ac74ebe1e5ec0ca0c808806d4cb87c0400aae4bd2ee5c69be511da57d",
+          "domain_experiment_plans": "e9548dfcc39b8da0a3a9d42a4cef50a1c9b97ae7c9fb0f00f4d8f16b9ae1f118",
+          "domain_experiment_results": "0c92eb5d68c2598a684d69f3cfcb6eada7bc99a1efb1dde07f98eb9d03947690",
+          "domain_job_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "domain_jobs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "domain_model_activation_revocations": "f5ef67d32e593892dc5250189bf79480c0e20fe01959f5ce4781efa684e703c9",
+          "domain_model_activations": "2c7894d651d0da45abeefe6a1a00a5032f64942cdeb17e43f0a503de26c78797",
+          "domain_model_versions": "b579b1107f111dcdbff165afd362a474c2ca4d06299920558c11fe7906542337",
+          "domain_project_grants": "fa39342fc67abe8618769bbb434dfca419e5bdfd48224ac25dd5bb53c8166735",
+          "domain_projects": "d0cb7f7dcea0f00cc84d0a815d254bbdd527cf397cc987bdb233759b5eb39d2c",
+          "domain_run_attempts": "fdf5386ea7b9e7f3125d30cbc2a12a0f1e3a38a15bbc98d7fd66b5ca475cffce",
+          "domain_run_manifests": "30bba2f0b3e0ca3e06a226100d26e38457abdc05bf3d22db18cb4389d51a8cf0",
+          "domain_run_outputs": "eb44749d0fb3b7b6822ff4a8b74a8fb5cec6c95115696009115cbff10b4ecf3b",
+          "exposure_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "governance_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "governance_reviews": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "memberships": "c3a565ff2a2fed0a07703873c8dc4e2f90e119ffad63ae89d042c535a6a16e81",
+          "model_privacy_policies": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "model_versions": "7e9c12a64af3ec5a0793bfa208800e36924a7888b85abba652f24e82f019450f",
+          "models": "373e8e464d68048be23154dcd8d6fdbcf346529e1d4f0029b6fde70c563ce811",
+          "numeric_verifications": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "organizations": "3bc58abe5841ca86a601c740696bc8561ae3fd47eba736ee4fd9c3851bc98a06",
+          "participants": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "privacy_budgets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "privacy_release_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "privacy_releases": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "proof_artifacts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "protected_privacy_scopes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "release_authorizations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "round_effects": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "round_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "round_manifests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "round_operations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "round_roster": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "scenarios": "bfdff62ada91a5df3a79cb50e9d9b4575723d24b68340e71fc64c5a7e691d9ba",
+          "tool_changes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "training_rounds": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "update_commitments": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "users": "e9aaf3fd20821c28d54d4de7cb1e51a0ea19b754839c1a76c405050030a78b6a",
+          "verifier_admissions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "verifier_revocations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "migrations": [
+          {
+            "hash": "3780998c901c214c79296392f931d09f9c31c346c9c05565a968b5c00468c2bd",
+            "createdAt": "1796085668770"
+          },
+          {
+            "hash": "040449315422a7d0e6099c6677474f9407deff8d5164949e477d53b79aeb9938",
+            "createdAt": "1796085711244"
+          },
+          {
+            "hash": "19ca25e15dc386c34c170018d4a242b5167c4a861bc16ef74510159ba3bbfd19",
+            "createdAt": "1796085835705"
+          },
+          {
+            "hash": "e7d2422b292f4bd0b744596a29352384a7dc0f57611db1f2006c31f00cc8fa09",
+            "createdAt": "1796088679641"
+          },
+          {
+            "hash": "cffda2fb39d2d3c347d3777d6e1a64f8286a7032f452cd75f506d67919504727",
+            "createdAt": "1796089318557"
+          },
+          {
+            "hash": "8c3192a8986b2cd08974ba7c1ae04212dca772d4d9a2b4a68d9eace5c91d525c",
+            "createdAt": "1796090733784"
+          },
+          {
+            "hash": "206b95d5c44de272d60db5c62a4451378aa995efe0282887ba963cadba9d8028",
+            "createdAt": "1796092690466"
+          },
+          {
+            "hash": "832c996630063f06a12c075beea42e3e9d242dbed6db717821ff12d7c2caec2f",
+            "createdAt": "1796094157694"
+          },
+          {
+            "hash": "63edc50f2f2620bb6709825ac2059ff747ceb1f3aa8bee1d968ab07f38124eac",
+            "createdAt": "1796095188080"
+          },
+          {
+            "hash": "b9374207224d0036122bf76d5f7ca090d0db184defbb9b7af6358028eb5795cd",
+            "createdAt": "1796117357119"
+          },
+          {
+            "hash": "31dc81feafc29f482e472ebefbb1072a1cf58e58e514a97fb8831ed38018a4aa",
+            "createdAt": "1796118783429"
+          },
+          {
+            "hash": "a138c57e97e44edb35b7efa2ada3f8a74941c72d20a910e85d90affd821a1d73",
+            "createdAt": "1796298786660"
+          },
+          {
+            "hash": "988e67b9e6cc1b1f3cb3fd722bb205726d97ed8e199cb7ba570ddc8f08d9140b",
+            "createdAt": "1796299018383"
+          },
+          {
+            "hash": "db688c93c94731f789dca3213b813a83d08b1df6a40448f7c6de8e74c8999c6b",
+            "createdAt": "1796299224618"
+          },
+          {
+            "hash": "99fa8e8fa9d01a7e0ec573467b349adadf35b7332b712825e6beb5b570a2e1d0",
+            "createdAt": "1796299515959"
+          },
+          {
+            "hash": "358c26acc6f50487aaddea5645911eba7828ad3f8126fc773d84a480294906c7",
+            "createdAt": "1796300400000"
+          },
+          {
+            "hash": "e0adc570e11f424efc1be66b4fabeb9a6dc5b9b12ede3985a90af741918b3f71",
+            "createdAt": "1796304734941"
+          },
+          {
+            "hash": "1926877b056d2bda62d793f0cc42aad20fa81f7d7244569835441ee67debe0d5",
+            "createdAt": "1796306245943"
+          },
+          {
+            "hash": "110dbbca332a6cf904deef48a1e362ee33ea3c350a34709b1b935066de79413b",
+            "createdAt": "1796416944785"
+          },
+          {
+            "hash": "50c5affbc67f89bdccc014ba3493e7d7dd9a1b0cbde3ae46afca4d02069916a9",
+            "createdAt": "1796417473000"
+          }
+        ],
+        "auditEventIds": [
+          "0a0e158a-4e6c-47f5-8a37-29add5377c38",
+          "878b177a-97b5-4513-a144-ba8afdc70bcc",
+          "9d34da64-873f-450c-8d8c-66693c456e77",
+          "ebbde7aa-5121-4e01-9c7d-ee527e8b1cd6",
+          "93666103-2349-4563-8ee7-0944b8eb07d7",
+          "892c6de4-156f-4a5f-a532-93b00df6e2cc",
+          "8cd54938-bb20-4464-9297-c5e627cd4d39",
+          "8c09ce87-c753-46cd-bad4-cffc9258e152",
+          "2087c4ff-ed57-41f4-9071-f060d7635f47",
+          "e7dd0e83-976d-4c5c-8307-6bf90df4a044",
+          "4f82365b-8d91-4292-b44d-3fdf0c090e6d",
+          "d79d4c00-4a87-4df2-a620-2aeb507531bd",
+          "9ffec5aa-97c5-476b-8dd2-8eea3e1dfe30",
+          "92c2da7d-44ca-4591-bb08-8ac775d318ff",
+          "fddfc8fa-547d-4def-9234-351e7ba07829",
+          "e38b327e-777f-4655-9035-a4caa789c2f6"
+        ],
+        "auditRowDigests": [
+          "8e6e9122dd804a414a8b55e822e04d949e450bfb5c594aa13631e60d5557218e",
+          "0322a92d30c23cddb4b3bc2c4d43fe6ecc7fd139c269b11fd2fd7f82e49fc14a",
+          "4983a45eec455f01232f339e7ad0fdc5f6d4fc55ed10c45a596122f68d0b4fcd",
+          "130d9b4e5f95c48c1585bb5dc743ec18d6e73e3eb1a4b5b5f1d23639ba8a98e3",
+          "fafe4f7a617296a4ebcf220381b25ec1591976c889fe11a31e5ed439585df27f",
+          "297cfcf05f127b7bb4351a2f5e45eac5b8978500e0746467cc434169843bcdfc",
+          "b49c3c2c5de5344004ad27917ca9c044241ff9835801ac9b8d69262035d7dd65",
+          "d5af58a12dd39e39af3741339cd7a2943407fd3d87473bf7c2b2fd700c88f6e7",
+          "8c9aa36661aeb653c943812f1add0f298f29deabc4464da9d73b701e1ba21180",
+          "ed11b9959f3236268a36eeffb9afb0bba9e1dcdef6259e3cee58477b026b33f9",
+          "920769e6713a94f47dc4033d8dabc54496e9c3b3f9e796124ebf93c3925a85ea",
+          "a8ab89c35c9ed9aa2f7e921c4ba2317e64c8d99ec6628caeb56d589bc90ebd59",
+          "123d86b46076d8a2f20ea19bf27e9f090494f8810ef61f07a22ff9a7417d6519",
+          "080abba5426e4d55a9cb76bbba7322ed40f3f9c1bd450d0dfe66d1b212670965",
+          "6a08b41e04a08ec775de60508664999b2e020df00b7b69b8b11a5fe3ca0349ea",
+          "4c55d0353b8d574a151fd3628453581acac172543826d0d4b6522fc2cfb433f6"
+        ]
+      }
+    }
+  },
+  "rollout": {
+    "status": "failed",
+    "reason": "smoke_read_of_accepted_result_failed",
+    "configurationFault": "GEFI_CASH_PYTHON unset",
+    "appliedMigrations": 22,
+    "smoke": {
+      "runStatus": 503
+    },
+    "priorStartupGate": "database_migration_history_mismatch",
+    "candidateStartupGate": "passed_after_migration"
+  },
+  "recovery": {
+    "rollout": "failed",
+    "recovery": "restored",
+    "recovered": {
+      "stateDigest": "12891c1816722db48c608ba417ceaaa810cfd8d55e3a68b294b17d673eb1105d",
+      "auditDigest": "c42c2a126efcaceadd35817cf7dcf82cd3541bc0755bb983443920efbd8e5a95"
+    },
+    "migrations": 20,
+    "procedure": {
+      "status": "passed",
+      "executionScope": "actual_persistence",
+      "events": [
+        "backup",
+        "restore",
+        "reconcile",
+        "rollback",
+        "rollback-reconcile"
+      ],
+      "snapshot": {
+        "stateDigest": "12891c1816722db48c608ba417ceaaa810cfd8d55e3a68b294b17d673eb1105d",
+        "auditDigest": "c42c2a126efcaceadd35817cf7dcf82cd3541bc0755bb983443920efbd8e5a95"
+      }
+    }
+  },
+  "afterPriorReads": {
+    "tableDigests": {
+      "aggregation_commitments": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "artifacts": "a510c4adbd47914a983f0cff738763953e2938d309cd5cdee62d0113e34c307b",
+      "assumptions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "audit_events": "eb35df91fe36497a7c93fca98c5682ccc8f5c14f7ac1939c384eda7e3a6f7212",
+      "billing_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "billing_ledger": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "billing_operations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "billing_products": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "billing_subscriptions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "budget_reservations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "calculations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "client_updates": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "domain_cash_policies": "f0aa816b0fcaf12682a3815ed9064a0a77fa5eb8a02114266c61f4a6410e1748",
+      "domain_cash_review_decisions": "098bc4d6f22006424a91785b155acc2c13ad15598c125e443d5a4c5b5ac47f2b",
+      "domain_cash_reviews": "51c8e41de3ab5724d64306b1f69496eac95e81495a0903336c5a7f38aa601bd1",
+      "domain_cash_runs": "a0cbd9947115bb7e96bbbe02428644efe93a877d49245b184d98874c981610a5",
+      "domain_dataset_policies": "0a6c172482e15d5344858890cec2128b92f195237cee8aec0509df368a994c66",
+      "domain_dataset_provider_grants": "04986f5bec1b11d06260681a18713808663036a5b94462d6a9a99817888421d0",
+      "domain_dataset_snapshots": "81865bba6b6f741f730cec3f97697965ce0c2297a9cd99e8d29892f378677f00",
+      "domain_datasets": "54bbfe0ac74ebe1e5ec0ca0c808806d4cb87c0400aae4bd2ee5c69be511da57d",
+      "domain_experiment_plans": "e9548dfcc39b8da0a3a9d42a4cef50a1c9b97ae7c9fb0f00f4d8f16b9ae1f118",
+      "domain_experiment_results": "0c92eb5d68c2598a684d69f3cfcb6eada7bc99a1efb1dde07f98eb9d03947690",
+      "domain_job_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "domain_jobs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "domain_model_activation_revocations": "f5ef67d32e593892dc5250189bf79480c0e20fe01959f5ce4781efa684e703c9",
+      "domain_model_activations": "2c7894d651d0da45abeefe6a1a00a5032f64942cdeb17e43f0a503de26c78797",
+      "domain_model_versions": "b579b1107f111dcdbff165afd362a474c2ca4d06299920558c11fe7906542337",
+      "domain_project_grants": "fa39342fc67abe8618769bbb434dfca419e5bdfd48224ac25dd5bb53c8166735",
+      "domain_projects": "d0cb7f7dcea0f00cc84d0a815d254bbdd527cf397cc987bdb233759b5eb39d2c",
+      "domain_run_attempts": "fdf5386ea7b9e7f3125d30cbc2a12a0f1e3a38a15bbc98d7fd66b5ca475cffce",
+      "domain_run_manifests": "30bba2f0b3e0ca3e06a226100d26e38457abdc05bf3d22db18cb4389d51a8cf0",
+      "domain_run_outputs": "eb44749d0fb3b7b6822ff4a8b74a8fb5cec6c95115696009115cbff10b4ecf3b",
+      "exposure_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "governance_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "governance_reviews": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "memberships": "c3a565ff2a2fed0a07703873c8dc4e2f90e119ffad63ae89d042c535a6a16e81",
+      "model_privacy_policies": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "model_versions": "7e9c12a64af3ec5a0793bfa208800e36924a7888b85abba652f24e82f019450f",
+      "models": "373e8e464d68048be23154dcd8d6fdbcf346529e1d4f0029b6fde70c563ce811",
+      "numeric_verifications": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "organizations": "3bc58abe5841ca86a601c740696bc8561ae3fd47eba736ee4fd9c3851bc98a06",
+      "participants": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "privacy_budgets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "privacy_release_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "privacy_releases": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "proof_artifacts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "protected_privacy_scopes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "release_authorizations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "round_effects": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "round_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "round_manifests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "round_operations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "round_roster": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "scenarios": "bfdff62ada91a5df3a79cb50e9d9b4575723d24b68340e71fc64c5a7e691d9ba",
+      "tool_changes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "training_rounds": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "update_commitments": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "users": "e9aaf3fd20821c28d54d4de7cb1e51a0ea19b754839c1a76c405050030a78b6a",
+      "verifier_admissions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "verifier_revocations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "auditRowDigests": [
+      "8e6e9122dd804a414a8b55e822e04d949e450bfb5c594aa13631e60d5557218e",
+      "0322a92d30c23cddb4b3bc2c4d43fe6ecc7fd139c269b11fd2fd7f82e49fc14a",
+      "4983a45eec455f01232f339e7ad0fdc5f6d4fc55ed10c45a596122f68d0b4fcd",
+      "130d9b4e5f95c48c1585bb5dc743ec18d6e73e3eb1a4b5b5f1d23639ba8a98e3",
+      "fafe4f7a617296a4ebcf220381b25ec1591976c889fe11a31e5ed439585df27f",
+      "297cfcf05f127b7bb4351a2f5e45eac5b8978500e0746467cc434169843bcdfc",
+      "b49c3c2c5de5344004ad27917ca9c044241ff9835801ac9b8d69262035d7dd65",
+      "d5af58a12dd39e39af3741339cd7a2943407fd3d87473bf7c2b2fd700c88f6e7",
+      "8c9aa36661aeb653c943812f1add0f298f29deabc4464da9d73b701e1ba21180",
+      "ed11b9959f3236268a36eeffb9afb0bba9e1dcdef6259e3cee58477b026b33f9",
+      "920769e6713a94f47dc4033d8dabc54496e9c3b3f9e796124ebf93c3925a85ea",
+      "a8ab89c35c9ed9aa2f7e921c4ba2317e64c8d99ec6628caeb56d589bc90ebd59",
+      "123d86b46076d8a2f20ea19bf27e9f090494f8810ef61f07a22ff9a7417d6519",
+      "080abba5426e4d55a9cb76bbba7322ed40f3f9c1bd450d0dfe66d1b212670965",
+      "6a08b41e04a08ec775de60508664999b2e020df00b7b69b8b11a5fe3ca0349ea",
+      "4c55d0353b8d574a151fd3628453581acac172543826d0d4b6522fc2cfb433f6",
+      "bc0e7bad306c9204b3e118a2f153985373d68b82bdb10c4173f63f53bc30de8b"
+    ],
+    "changedTables": [],
+    "audit": {
+      "continuous": true,
+      "retained": 16,
+      "appended": 1
+    },
+    "rowCountChanges": {
+      "audit_events": [
+        16,
+        17
+      ]
+    }
+  },
+  "rollforward": {
+    "status": "passed",
+    "migrations": 22,
+    "preExistingTables": 60,
+    "preExistingRowsChangedByMigration": [],
+    "state": {
+      "stateDigest": "65a203da2a07b6eb38481f959734a44639a8db72f79c0d84131de950fdcfe16b",
+      "auditDigest": "e22fc01f82db189280b94419bd9f4c51571b37f68050d0b6fb4b51904894ac00"
+    },
+    "read": {
+      "runStatus": 200,
+      "receiptId": "aff96114-86fd-411d-8621-bc1075c53035",
+      "receiptArtifactSha256": "62d0f808ea7fc3b232dcea514214a1a2459be2a9d2c530c8ec9b1f67d5a18c8e",
+      "artifactStatus": 200,
+      "artifactSha256": "62d0f808ea7fc3b232dcea514214a1a2459be2a9d2c530c8ec9b1f67d5a18c8e",
+      "artifactHeaderSha256": "62d0f808ea7fc3b232dcea514214a1a2459be2a9d2c530c8ec9b1f67d5a18c8e",
+      "reviewExportStatus": 200,
+      "reviewExportSha256": "62d0f808ea7fc3b232dcea514214a1a2459be2a9d2c530c8ec9b1f67d5a18c8e",
+      "unauthenticated": 401,
+      "foreignOrganization": 403,
+      "readOnlyMemberRun": 200
+    },
+    "sincePreRollout": {
+      "changedTables": [],
+      "audit": {
+        "continuous": true,
+        "retained": 16,
+        "appended": 1
+      }
+    }
+  },
+  "final": {
+    "audit": {
+      "continuous": true,
+      "retained": 16,
+      "appended": 3
+    },
+    "changedTables": [],
+    "state": {
+      "stateDigest": "240520c4b3045474ee074f52dd5aa4bb6d19a0b46c0843d0fe9108d4e72beab6",
+      "auditDigest": "fdcd1dd1c527d59d4df0689a3df61ec667cde0638725fd70ee20fb04c0e8fdb7"
+    }
+  }
+}

@@ -1,18 +1,21 @@
 /**
  * The model-gateway run service.
  *
- * Two operations:
  *   - `runModel(...)`: pick a provider chain, try each in order, persist a
  *     `model_runs` row with `input_sha`/`output_sha`, optionally stream
  *     the output as Server-Sent Events.
- *   - `replayRun(runId)`: load the stored input + provider/model_string,
- *     re-execute against the deterministic provider (so replay is bit-exact)
- *     and assert that the input_sha matches.
- *
- * The deterministic provider is a pure function of the input, so any
- * model that wants to be deterministically replayable should generate
- * its outputs through it (or have caller code post-process the live
- * output through a deterministic refinement step).
+ *   - `retrieveRun(runId)`: return the saved evidence of a run. Nothing is
+ *     executed; the stored input and output are re-hashed against the
+ *     recorded digests.
+ *   - `replayRun(runId, { mode })`, two distinct operations (#91):
+ *       * `exact_replay` re-executes only through a deterministic runner with
+ *         the original provider and model string, and passes only on an
+ *         identical output digest. With no such runner it is `blocked`; it
+ *         never substitutes another provider.
+ *       * `approximate_rerun` re-executes through the original provider as a
+ *         new attempt and makes no claim of reproducing the original output.
+ *     Every attempt, including a blocked one, is appended to
+ *     `model_run_attempts` with an immutable link to its parent run.
  */
 
 import type { Region } from "@gefi/shared-types";
@@ -147,15 +150,6 @@ export async function runModel(
   return { runId, response, inputSha, outputSha };
 }
 
-export interface ReplayResult {
-  runId: string;
-  originalProvider: string;
-  originalOutput: string;
-  replayOutput: string;
-  inputShaMatches: boolean;
-  outputShaMatches: boolean;
-}
-
 /**
  * Convert a stored canonical-JSON record (snake_case fields, see
  * `canonicaliseRequest`) back into a typed `InferenceRequest`
@@ -184,40 +178,199 @@ function storedRecordToRequest(j: Record<string, unknown>): InferenceRequest {
   };
 }
 
+export type ReplayMode = "exact_replay" | "approximate_rerun";
+export type ReplayStatus = "blocked" | "failed" | "passed" | "inconclusive";
+
 /**
- * Replay a run from its stored input. The replay always runs through the
- * deterministic provider — that way the regulator gets the same answer
- * every time, regardless of whether the original used a non-deterministic
- * provider chain. We surface whether the replay matched the original
- * output sha so non-deterministic-by-design models get a clear signal.
+ * A backend that can re-execute a stored run. `provider` and `modelString`
+ * must equal the run's recorded values to be used at all. `deterministic`
+ * declares that the same input always yields the same bytes; only such a
+ * runner may serve an exact replay.
  */
-export async function replayRun(deps: RunDeps, runId: string): Promise<ReplayResult> {
+export interface ReplayRunner {
+  provider: string;
+  modelString: string;
+  deterministic: boolean;
+  generate(req: InferenceRequest): Promise<InferenceResponse>;
+}
+
+/** The deterministic echo provider as a replay runner (exact for runs it produced). */
+export function deterministicReplayRunner(provider = new DeterministicProvider()): ReplayRunner {
+  return { provider: provider.id, modelString: provider.modelString, deterministic: true, generate: (req) => provider.generate(req) };
+}
+
+/** A live provider as a replay runner: usable for approximate reruns only. */
+export function liveReplayRunner(provider: InferenceProvider): ReplayRunner {
+  return { provider: provider.id, modelString: provider.modelString, deterministic: provider.id === "deterministic",
+    generate: (req) => provider.generate(req) };
+}
+
+export interface StoredRun {
+  id: string;
+  modelId: string;
+  versionId: string;
+  tenantId: string;
+  provider: string;
+  modelString: string;
+  inputSha: string;
+  outputSha: string;
+  createdAt: number;
+}
+
+async function loadRun(deps: RunDeps, runId: string) {
   const row = await deps.db
     .prepare("SELECT * FROM model_runs WHERE id = ?")
     .bind(runId)
     .first<Record<string, unknown>>();
-  if (!row) throw new Error("replay_run_not_found");
+  if (!row) return null;
   const stored = JSON.parse(String(row.input_json)) as Record<string, unknown>;
-  const req = storedRecordToRequest(stored);
-  const originalOutput = (JSON.parse(String(row.output_json)) as { text: string }).text;
-  const det = new DeterministicProvider();
-  const replayResp = await det.generate(req);
-  const replayedSha = await sha256Hex(replayResp.text);
-  // Recompute canonical input sha from the typed request. Equivalently
-  // we could `sha256Hex(String(row.input_json))` since input_json IS
-  // the canonical text, but recomputing through `canonicaliseRequest`
-  // also catches drift in the canonicalisation function itself — if a
-  // future refactor changes the canonical form, audits will surface
-  // the mismatch instead of silently re-blessing the new shape.
-  const recomputedInputSha = await sha256Hex(canonicaliseRequest(req));
-  return {
-    runId,
-    originalProvider: String(row.provider),
-    originalOutput,
-    replayOutput: replayResp.text,
-    inputShaMatches: recomputedInputSha === String(row.input_sha),
-    outputShaMatches: replayedSha === String(row.output_sha),
+  const request = storedRecordToRequest(stored);
+  const output = (JSON.parse(String(row.output_json)) as { text: string }).text;
+  const run: StoredRun = {
+    id: String(row.id), modelId: String(row.model_id), versionId: String(row.version_id), tenantId: String(row.tenant_id),
+    provider: String(row.provider), modelString: String(row.model_string), inputSha: String(row.input_sha),
+    outputSha: String(row.output_sha), createdAt: Number(row.created_at),
   };
+  // Recompute through `canonicaliseRequest` (not just the stored text) so
+  // drift in the canonical form surfaces instead of re-blessing a new shape.
+  const inputShaMatches = (await sha256Hex(canonicaliseRequest(request))) === run.inputSha;
+  const outputShaMatches = (await sha256Hex(output)) === run.outputSha;
+  return { run, request, output, inputShaMatches, outputShaMatches };
+}
+
+export interface RetrievedRun {
+  mode: "retrieve_evidence";
+  executed: false;
+  run: StoredRun;
+  output: string;
+  inputShaMatches: boolean;
+  outputShaMatches: boolean;
+  limitation: string;
+}
+
+/** Saved evidence of a run. No provider is called. */
+export async function retrieveRun(deps: RunDeps, runId: string): Promise<RetrievedRun> {
+  const loaded = await loadRun(deps, runId);
+  if (!loaded) throw new Error("run_not_found");
+  return {
+    mode: "retrieve_evidence", executed: false, run: loaded.run, output: loaded.output,
+    inputShaMatches: loaded.inputShaMatches, outputShaMatches: loaded.outputShaMatches,
+    limitation: "Retrieval returns the recorded output and re-checks its digests. It does not re-execute the model.",
+  };
+}
+
+export interface ReplayReceipt {
+  attemptId: string;
+  parentRunId: string;
+  mode: ReplayMode;
+  status: ReplayStatus;
+  reason: string;
+  originalProvider: string;
+  originalModelString: string;
+  runnerProvider: string | null;
+  runnerModelString: string | null;
+  inputSha: string;
+  inputShaMatches: boolean;
+  originalOutputSha: string;
+  outputSha: string | null;
+  /** Exact replay only; `null` for blocked attempts and approximate reruns. */
+  outputShaMatches: boolean | null;
+  output: string | null;
+  requestedBy: string | null;
+  createdAt: number;
+  limitations: string[];
+}
+
+export interface ReplayOptions {
+  mode: ReplayMode;
+  runners: ReplayRunner[];
+  requestedBy: string | null;
+  now?: number;
+  /** Called just before an approximate rerun executes; a returned reason blocks it (quota, entitlement). */
+  preflight?: () => Promise<string | null>;
+}
+
+const LIMITATIONS: Record<ReplayMode, string> = {
+  exact_replay: "An exact replay matches output bytes for the recorded provider and model string. The original run did not record a runner code digest, so equality does not prove the same code ran.",
+  approximate_rerun: "An approximate rerun is a new attempt through the original provider. Its output may differ and is not evidence that the original output was reproduced.",
+};
+
+/**
+ * Exact replay or approximate rerun of a stored run, recorded as an
+ * immutable attempt linked to the run. Never falls back to a provider other
+ * than the original one.
+ */
+export async function replayRun(deps: RunDeps, runId: string, options: ReplayOptions): Promise<ReplayReceipt> {
+  if (options.mode !== "exact_replay" && options.mode !== "approximate_rerun") throw new Error("replay_mode_invalid");
+  const loaded = await loadRun(deps, runId);
+  if (!loaded) throw new Error("replay_run_not_found");
+  const { run, request } = loaded;
+  const same = options.runners.filter((r) => r.provider === run.provider && r.modelString === run.modelString);
+  const runner = options.mode === "exact_replay" ? same.find((r) => r.deterministic) : same[0];
+  let receipt: ReplayReceipt = {
+    attemptId: newId("att"), parentRunId: run.id, mode: options.mode, status: "blocked", reason: "",
+    originalProvider: run.provider, originalModelString: run.modelString,
+    runnerProvider: runner?.provider ?? null, runnerModelString: runner?.modelString ?? null,
+    inputSha: run.inputSha, inputShaMatches: loaded.inputShaMatches, originalOutputSha: run.outputSha,
+    outputSha: null, outputShaMatches: null, output: null, requestedBy: options.requestedBy,
+    createdAt: options.now ?? Math.floor(Date.now() / 1000), limitations: [LIMITATIONS[options.mode]],
+  };
+  if (!loaded.inputShaMatches || !loaded.outputShaMatches) {
+    receipt = { ...receipt, status: "failed", reason: "stored_evidence_digest_mismatch" };
+  } else if (!runner) {
+    receipt = { ...receipt, reason: options.mode === "exact_replay"
+      ? (same.length ? "original_provider_not_deterministic" : "exact_runner_unavailable")
+      : "original_provider_unavailable" };
+  } else {
+    const refused = options.mode === "approximate_rerun" && options.preflight ? await options.preflight() : null;
+    if (refused) {
+      receipt = { ...receipt, reason: refused };
+    } else {
+      try {
+        const response = await runner.generate(request);
+        const outputSha = await sha256Hex(response.text);
+        const identity = response.provider === run.provider && response.modelString === run.modelString;
+        receipt = { ...receipt, outputSha, output: response.text };
+        if (options.mode === "approximate_rerun") {
+          receipt = { ...receipt, status: identity ? "inconclusive" : "failed",
+            reason: identity ? "new_attempt_no_exact_reproduction_claim" : "runner_identity_mismatch" };
+        } else {
+          const matched = identity && outputSha === run.outputSha;
+          receipt = { ...receipt, outputShaMatches: matched, status: matched ? "passed" : "failed",
+            reason: !identity ? "runner_identity_mismatch" : matched ? "exact_output_digest_match" : "output_digest_mismatch" };
+        }
+      } catch (err) {
+        receipt = { ...receipt, status: "failed", reason: `runner_failed:${err instanceof Error ? err.message : String(err)}`.slice(0, 200) };
+      }
+    }
+  }
+  await deps.db
+    .prepare(
+      `INSERT INTO model_run_attempts (id, parent_run_id, tenant_id, requested_by, mode, status, reason,
+       original_provider, original_model_string, runner_provider, runner_model_string,
+       input_sha, original_output_sha, output_sha, output_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(
+      receipt.attemptId, run.id, run.tenantId, receipt.requestedBy, receipt.mode, receipt.status, receipt.reason,
+      run.provider, run.modelString, receipt.runnerProvider, receipt.runnerModelString,
+      run.inputSha, run.outputSha, receipt.outputSha, receipt.output === null ? null : JSON.stringify({ text: receipt.output }),
+      receipt.createdAt,
+    )
+    .run();
+  return receipt;
+}
+
+/** Every recorded replay or rerun attempt of a run, oldest first. */
+export async function listReplayAttempts(deps: RunDeps, runId: string) {
+  const { results } = await deps.db
+    .prepare(
+      `SELECT id, mode, status, reason, runner_provider, runner_model_string, output_sha, requested_by, created_at
+       FROM model_run_attempts WHERE parent_run_id = ? ORDER BY created_at, id`,
+    )
+    .bind(runId)
+    .all<Record<string, unknown>>();
+  return results;
 }
 
 /**

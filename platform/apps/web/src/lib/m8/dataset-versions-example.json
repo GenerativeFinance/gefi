@@ -1,0 +1,795 @@
+{
+ "generatedBy": "apps/web/scripts/generate-dataset-versions.mjs",
+ "note": "Synthetic catalogue in the shared dataset contracts. Recorded policies are the terms bound to each snapshot when it was created; they are not current authorization.",
+ "currentProject": {
+  "tenantId": "northwind-analytics",
+  "projectId": "sme-credit-pilot"
+ },
+ "task": {
+  "id": "MDL-0012-v0.5",
+  "label": "SME credit-risk classifier evaluation and training",
+  "model": "MDL-0012 v0.5",
+  "requiredFields": [
+   "amount",
+   "loan_status_12m"
+  ],
+  "intendedUse": "evaluation",
+  "intendedOutput": "aggregate_metrics"
+ },
+ "versions": [
+  {
+   "key": "DS-0102@1",
+   "dataset": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "DS-0102",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "harbor-credit-union",
+    "name": "SME repayment ledger",
+    "storageBoundary": "participant_local",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     },
+     {
+      "name": "loan_status_12m",
+      "type": "string",
+      "unit": "repaid | default | open"
+     }
+    ]
+   },
+   "recordedPolicy": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "LIC-D-0102",
+    "datasetId": "DS-0102",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "harbor-credit-union",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-06-30T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "training",
+     "evaluation"
+    ],
+    "permittedOutputs": [
+     "aggregate_metrics"
+    ],
+    "existingArtifactAction": "require_review",
+    "retentionUntil": "2027-12-31T00:00:00Z"
+   },
+   "recordedPolicyDigest": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b",
+   "snapshot": {
+    "snapshotDigest": "3b5573ce640e36c0fd5e9e5ac42e3f745af5bdbf2a89d55003f557cb6f5baa87",
+    "body": {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "DS-0102-v1",
+     "datasetId": "DS-0102",
+     "scope": {
+      "tenantId": "northwind-analytics",
+      "projectId": "sme-credit-pilot"
+     },
+     "providerId": "harbor-credit-union",
+     "contentDigest": "846ecfa22917079947c3cf7b3079e03eb491f6479ee310f6a2ebebf8792369ce",
+     "schemaDigest": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+     "policyDigest": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b",
+     "asOf": "2026-03-02T00:00:00Z",
+     "interval": {
+      "start": "2025-01-01T00:00:00Z",
+      "end": "2026-03-01T00:00:00Z"
+     },
+     "records": [
+      {
+       "id": "repayments-2025",
+       "eventTime": "2025-12-31T00:00:00Z",
+       "availableAt": "2026-02-15T00:00:00Z",
+       "vintageId": "original"
+      }
+     ],
+     "quality": [
+      {
+       "checkId": "cutoff-consistency",
+       "status": "passed",
+       "limitation": "Synthetic catalogue: cutoff metadata only."
+      }
+     ],
+     "parentSnapshotId": null,
+     "correctionReason": null
+    }
+   },
+   "supersededBy": "DS-0102@2"
+  },
+  {
+   "key": "DS-0102@2",
+   "dataset": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "DS-0102",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "harbor-credit-union",
+    "name": "SME repayment ledger",
+    "storageBoundary": "participant_local",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     },
+     {
+      "name": "loan_status_12m",
+      "type": "string",
+      "unit": "repaid | default | open"
+     }
+    ]
+   },
+   "recordedPolicy": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "LIC-D-0102",
+    "datasetId": "DS-0102",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "harbor-credit-union",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-06-30T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "training",
+     "evaluation"
+    ],
+    "permittedOutputs": [
+     "aggregate_metrics"
+    ],
+    "existingArtifactAction": "require_review",
+    "retentionUntil": "2027-12-31T00:00:00Z"
+   },
+   "recordedPolicyDigest": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b",
+   "snapshot": {
+    "snapshotDigest": "f78109d0ae7949774018f423f12ca9fbdd978ce5589977569d398613246835fc",
+    "body": {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "DS-0102-v2",
+     "datasetId": "DS-0102",
+     "scope": {
+      "tenantId": "northwind-analytics",
+      "projectId": "sme-credit-pilot"
+     },
+     "providerId": "harbor-credit-union",
+     "contentDigest": "1a9011373990db7eb39f102abc67c6bed36bed23a3c97032530042a158dd7a11",
+     "schemaDigest": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+     "policyDigest": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b",
+     "asOf": "2026-08-04T00:00:00Z",
+     "interval": {
+      "start": "2025-01-01T00:00:00Z",
+      "end": "2026-08-01T00:00:00Z"
+     },
+     "records": [
+      {
+       "id": "repayments-2026h1",
+       "eventTime": "2026-06-30T00:00:00Z",
+       "availableAt": "2026-07-20T00:00:00Z",
+       "vintageId": "original"
+      }
+     ],
+     "quality": [
+      {
+       "checkId": "cutoff-consistency",
+       "status": "passed",
+       "limitation": "Synthetic catalogue: cutoff metadata only."
+      }
+     ],
+     "parentSnapshotId": null,
+     "correctionReason": null
+    }
+   },
+   "supersededBy": "DS-0102@3"
+  },
+  {
+   "key": "DS-0102@3",
+   "dataset": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "DS-0102",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "harbor-credit-union",
+    "name": "SME repayment ledger",
+    "storageBoundary": "participant_local",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     },
+     {
+      "name": "loan_status_12m",
+      "type": "string",
+      "unit": "repaid | default | open"
+     }
+    ]
+   },
+   "recordedPolicy": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "LIC-D-0102",
+    "datasetId": "DS-0102",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "harbor-credit-union",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-06-30T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "training",
+     "evaluation"
+    ],
+    "permittedOutputs": [
+     "aggregate_metrics"
+    ],
+    "existingArtifactAction": "require_review",
+    "retentionUntil": "2027-12-31T00:00:00Z"
+   },
+   "recordedPolicyDigest": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b",
+   "snapshot": {
+    "snapshotDigest": "bc4800a723c3d1017975e5ac59030ec6012d81cd5f6c9889fe3f1f211ea97943",
+    "body": {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "DS-0102-v3",
+     "datasetId": "DS-0102",
+     "scope": {
+      "tenantId": "northwind-analytics",
+      "projectId": "sme-credit-pilot"
+     },
+     "providerId": "harbor-credit-union",
+     "contentDigest": "ebed32572af3ee8cb035b3a4eae4663b1264c92c3705938ae8c8764cf853fa5f",
+     "schemaDigest": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+     "policyDigest": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b",
+     "asOf": "2026-11-18T00:00:00Z",
+     "interval": {
+      "start": "2025-01-01T00:00:00Z",
+      "end": "2026-11-01T00:00:00Z"
+     },
+     "records": [
+      {
+       "id": "repayments-2026h1",
+       "eventTime": "2026-06-30T00:00:00Z",
+       "availableAt": "2026-11-17T00:00:00Z",
+       "vintageId": "corrected"
+      },
+      {
+       "id": "repayments-2026q3",
+       "eventTime": "2026-09-30T00:00:00Z",
+       "availableAt": "2026-11-17T00:00:00Z",
+       "vintageId": "original"
+      }
+     ],
+     "quality": [
+      {
+       "checkId": "cutoff-consistency",
+       "status": "passed",
+       "limitation": "Synthetic catalogue: cutoff metadata only."
+      }
+     ],
+     "parentSnapshotId": "DS-0102-v2",
+     "correctionReason": "Provider corrected 312 historical repayment dates and added 8,420 rows"
+    }
+   }
+  },
+  {
+   "key": "DS-0108@5",
+   "dataset": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "DS-0108",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "fjord-savings-bank",
+    "name": "Fjord SME loan book",
+    "storageBoundary": "participant_local",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     },
+     {
+      "name": "loan_status_12m",
+      "type": "string",
+      "unit": "repaid | default | open"
+     }
+    ]
+   },
+   "recordedPolicy": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "LIC-D-0108",
+    "datasetId": "DS-0108",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "fjord-savings-bank",
+    "version": 2,
+    "validFrom": "2026-06-01T00:00:00Z",
+    "expiresAt": "2026-12-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation"
+    ],
+    "permittedOutputs": [
+     "aggregate_metrics"
+    ],
+    "existingArtifactAction": "require_review",
+    "retentionUntil": "2027-03-01T00:00:00Z"
+   },
+   "recordedPolicyDigest": "5a486e7a4b00431445223f1a519486d971191474ff603779b2afd3bd4a6e8336",
+   "snapshot": {
+    "snapshotDigest": "0f0c5bb0794350955d54bacdfd6f3cedb8a4c7f728e5377c853c286fe2be9db5",
+    "body": {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "DS-0108-v5",
+     "datasetId": "DS-0108",
+     "scope": {
+      "tenantId": "northwind-analytics",
+      "projectId": "sme-credit-pilot"
+     },
+     "providerId": "fjord-savings-bank",
+     "contentDigest": "bbeff662071730ebcb0a97d159fe56aa77439b4b39f78ba01d7e5f3105e43ccd",
+     "schemaDigest": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+     "policyDigest": "5a486e7a4b00431445223f1a519486d971191474ff603779b2afd3bd4a6e8336",
+     "asOf": "2026-11-20T00:00:00Z",
+     "interval": {
+      "start": "2025-06-01T00:00:00Z",
+      "end": "2026-11-01T00:00:00Z"
+     },
+     "records": [
+      {
+       "id": "loan-book-2026q3",
+       "eventTime": "2026-09-30T00:00:00Z",
+       "availableAt": "2026-11-19T00:00:00Z",
+       "vintageId": "original"
+      }
+     ],
+     "quality": [
+      {
+       "checkId": "cutoff-consistency",
+       "status": "passed",
+       "limitation": "Synthetic catalogue: cutoff metadata only."
+      }
+     ],
+     "parentSnapshotId": null,
+     "correctionReason": null
+    }
+   }
+  },
+  {
+   "key": "DS-0111@1",
+   "dataset": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "DS-0111",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "lakeside-coop",
+    "name": "Lakeside co-op loans",
+    "storageBoundary": "participant_local",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "EUR minor units"
+     },
+     {
+      "name": "loan_status_12m",
+      "type": "string",
+      "unit": "repaid | default | open"
+     }
+    ]
+   },
+   "recordedPolicy": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "LIC-D-0111",
+    "datasetId": "DS-0111",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "lakeside-coop",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-12-31T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "training",
+     "evaluation"
+    ],
+    "permittedOutputs": [
+     "aggregate_metrics"
+    ],
+    "existingArtifactAction": "require_review",
+    "retentionUntil": "2028-06-30T00:00:00Z"
+   },
+   "recordedPolicyDigest": "1ef4e096b9c84081890d49bdc17b9e206792c60ae437a24bf05d4cf38b767f42",
+   "snapshot": {
+    "snapshotDigest": "244a408731fbaf1c682250c4bee018b02ec5cae5b2d1d4826ea7356f490d563c",
+    "body": {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "DS-0111-v1",
+     "datasetId": "DS-0111",
+     "scope": {
+      "tenantId": "northwind-analytics",
+      "projectId": "sme-credit-pilot"
+     },
+     "providerId": "lakeside-coop",
+     "contentDigest": "8d795b11007d184bb03cc6f2b48d5971878294459fc8a673dd48424f1bcb619e",
+     "schemaDigest": "688da93647d934d81e292c2016e93bee2e8c323200ecf28ed851f55c766411d5",
+     "policyDigest": "1ef4e096b9c84081890d49bdc17b9e206792c60ae437a24bf05d4cf38b767f42",
+     "asOf": "2026-09-01T00:00:00Z",
+     "interval": {
+      "start": "2025-09-01T00:00:00Z",
+      "end": "2026-09-01T00:00:00Z"
+     },
+     "records": [
+      {
+       "id": "coop-loans-2026q2",
+       "eventTime": "2026-06-30T00:00:00Z",
+       "availableAt": "2026-08-20T00:00:00Z",
+       "vintageId": "original"
+      }
+     ],
+     "quality": [
+      {
+       "checkId": "cutoff-consistency",
+       "status": "passed",
+       "limitation": "Synthetic catalogue: cutoff metadata only."
+      }
+     ],
+     "parentSnapshotId": null,
+     "correctionReason": null
+    }
+   },
+   "supersededBy": "DS-0111@2"
+  },
+  {
+   "key": "DS-0111@2",
+   "dataset": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "DS-0111",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "lakeside-coop",
+    "name": "Lakeside co-op loans",
+    "storageBoundary": "participant_local",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "EUR minor units"
+     }
+    ]
+   },
+   "recordedPolicy": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "LIC-D-0111",
+    "datasetId": "DS-0111",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "lakeside-coop",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-12-31T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "training",
+     "evaluation"
+    ],
+    "permittedOutputs": [
+     "aggregate_metrics"
+    ],
+    "existingArtifactAction": "require_review",
+    "retentionUntil": "2028-06-30T00:00:00Z"
+   },
+   "recordedPolicyDigest": "1ef4e096b9c84081890d49bdc17b9e206792c60ae437a24bf05d4cf38b767f42",
+   "snapshot": {
+    "snapshotDigest": "ec168507a92665e4679e931df25b8b27b1811e8d41965033e451a0a3a5febf4e",
+    "body": {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "DS-0111-v2",
+     "datasetId": "DS-0111",
+     "scope": {
+      "tenantId": "northwind-analytics",
+      "projectId": "sme-credit-pilot"
+     },
+     "providerId": "lakeside-coop",
+     "contentDigest": "21c279f9c03b655e30d5b3499566899c7bf74e9a6a734dbe0ea41d0fdf2adb91",
+     "schemaDigest": "00dc1070752486b4e8a67231c9f514a48f56f80e9a6c31598d83b91d42627019",
+     "policyDigest": "1ef4e096b9c84081890d49bdc17b9e206792c60ae437a24bf05d4cf38b767f42",
+     "asOf": "2026-11-26T00:00:00Z",
+     "interval": {
+      "start": "2025-11-01T00:00:00Z",
+      "end": "2026-11-01T00:00:00Z"
+     },
+     "records": [
+      {
+       "id": "coop-loans-2026q3",
+       "eventTime": "2026-09-30T00:00:00Z",
+       "availableAt": "2026-11-25T00:00:00Z",
+       "vintageId": "original"
+      }
+     ],
+     "quality": [
+      {
+       "checkId": "cutoff-consistency",
+       "status": "passed",
+       "limitation": "Synthetic catalogue: cutoff metadata only."
+      }
+     ],
+     "parentSnapshotId": null,
+     "correctionReason": null
+    }
+   }
+  },
+  {
+   "key": "DS-0120@1",
+   "dataset": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "DS-0120",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "atlas-runway-plan"
+    },
+    "providerId": "northwind-treasury",
+    "name": "Northwind receivables ledger",
+    "storageBoundary": "participant_local",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     },
+     {
+      "name": "loan_status_12m",
+      "type": "string",
+      "unit": "repaid | default | open"
+     }
+    ]
+   },
+   "recordedPolicy": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "LIC-D-0120-ATLAS",
+    "datasetId": "DS-0120",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "atlas-runway-plan"
+    },
+    "providerId": "northwind-treasury",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-09-30T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation"
+    ],
+    "permittedOutputs": [
+     "aggregate_metrics"
+    ],
+    "existingArtifactAction": "require_review",
+    "retentionUntil": "2027-12-31T00:00:00Z"
+   },
+   "recordedPolicyDigest": "e5b21319377ca031dd17908d1a314d654f470b764a6c1842282438a141d16977",
+   "snapshot": {
+    "snapshotDigest": "42b42152fc7b437d7b6ed1bcac24a0e6f77b9df769e0498f516decf8b0f6f8a3",
+    "body": {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "DS-0120-v1",
+     "datasetId": "DS-0120",
+     "scope": {
+      "tenantId": "northwind-analytics",
+      "projectId": "atlas-runway-plan"
+     },
+     "providerId": "northwind-treasury",
+     "contentDigest": "cf354cf6c406df8dcbf0fd2503c55ab19e5533afcb551b6c8f9d96d274298eb0",
+     "schemaDigest": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+     "policyDigest": "e5b21319377ca031dd17908d1a314d654f470b764a6c1842282438a141d16977",
+     "asOf": "2026-09-15T00:00:00Z",
+     "interval": {
+      "start": "2025-09-01T00:00:00Z",
+      "end": "2026-09-01T00:00:00Z"
+     },
+     "records": [
+      {
+       "id": "receivables-2026q2",
+       "eventTime": "2026-06-30T00:00:00Z",
+       "availableAt": "2026-09-10T00:00:00Z",
+       "vintageId": "original"
+      }
+     ],
+     "quality": [
+      {
+       "checkId": "cutoff-consistency",
+       "status": "passed",
+       "limitation": "Synthetic catalogue: cutoff metadata only."
+      }
+     ],
+     "parentSnapshotId": null,
+     "correctionReason": null
+    }
+   },
+   "supersededBy": "DS-0120@2"
+  },
+  {
+   "key": "DS-0120@2",
+   "dataset": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "DS-0120",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "northwind-treasury",
+    "name": "Northwind receivables ledger",
+    "storageBoundary": "participant_local",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     },
+     {
+      "name": "loan_status_12m",
+      "type": "string",
+      "unit": "repaid | default | open"
+     }
+    ]
+   },
+   "recordedPolicy": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "LIC-D-0120",
+    "datasetId": "DS-0120",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "northwind-treasury",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-09-30T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "training",
+     "evaluation"
+    ],
+    "permittedOutputs": [
+     "aggregate_metrics"
+    ],
+    "existingArtifactAction": "require_review",
+    "retentionUntil": "2027-12-31T00:00:00Z"
+   },
+   "recordedPolicyDigest": "26c1d584b90a5cf7de0a1548fe2d04ecae0fe534bfe38e6a05d861d80498d4d2",
+   "snapshot": {
+    "snapshotDigest": "2f7a7f9dfd79638a228e28c9f706a26ec9b7e38354410332c0a31417bede636c",
+    "body": {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "DS-0120-v2",
+     "datasetId": "DS-0120",
+     "scope": {
+      "tenantId": "northwind-analytics",
+      "projectId": "sme-credit-pilot"
+     },
+     "providerId": "northwind-treasury",
+     "contentDigest": "d2d96b9fe4e36a18c9b705c5c480a541a985644c4125f5c4ddef7b258ab16028",
+     "schemaDigest": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+     "policyDigest": "26c1d584b90a5cf7de0a1548fe2d04ecae0fe534bfe38e6a05d861d80498d4d2",
+     "asOf": "2026-11-10T00:00:00Z",
+     "interval": {
+      "start": "2025-09-01T00:00:00Z",
+      "end": "2026-11-01T00:00:00Z"
+     },
+     "records": [
+      {
+       "id": "receivables-2026q2",
+       "eventTime": "2026-06-30T00:00:00Z",
+       "availableAt": "2026-11-09T00:00:00Z",
+       "vintageId": "corrected"
+      }
+     ],
+     "quality": [
+      {
+       "checkId": "cutoff-consistency",
+       "status": "passed",
+       "limitation": "Synthetic catalogue: cutoff metadata only."
+      }
+     ],
+     "parentSnapshotId": null,
+     "correctionReason": null
+    }
+   },
+   "predecessor": {
+    "key": "DS-0120@1",
+    "snapshotId": "DS-0120-v1",
+    "correctionReason": "Treasury reclassified 41 disputed receivables"
+   }
+  }
+ ],
+ "results": [
+  {
+   "id": "EVAL-0431",
+   "label": "MDL-0012 v0.4 evaluation",
+   "completedAt": "2026-09-10T00:00:00Z",
+   "projectId": "sme-credit-pilot",
+   "use": "evaluation",
+   "output": "aggregate_metrics",
+   "binding": {
+    "datasetId": "DS-0102",
+    "snapshotId": "DS-0102-v2",
+    "snapshotDigest": "f78109d0ae7949774018f423f12ca9fbdd978ce5589977569d398613246835fc",
+    "schemaDigest": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+    "policyDigest": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b"
+   }
+  },
+  {
+   "id": "FR-112",
+   "label": "MDL-0012 v0.5 evaluation",
+   "completedAt": "2026-11-24T00:00:00Z",
+   "projectId": "sme-credit-pilot",
+   "use": "evaluation",
+   "output": "aggregate_metrics",
+   "binding": {
+    "datasetId": "DS-0108",
+    "snapshotId": "DS-0108-v5",
+    "snapshotDigest": "0f0c5bb0794350955d54bacdfd6f3cedb8a4c7f728e5377c853c286fe2be9db5",
+    "schemaDigest": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+    "policyDigest": "5a486e7a4b00431445223f1a519486d971191474ff603779b2afd3bd4a6e8336"
+   }
+  },
+  {
+   "id": "FR-104",
+   "label": "MDL-0012 v0.5 evaluation",
+   "completedAt": "2026-10-02T00:00:00Z",
+   "projectId": "sme-credit-pilot",
+   "use": "evaluation",
+   "output": "aggregate_metrics",
+   "binding": {
+    "datasetId": "DS-0111",
+    "snapshotId": "DS-0111-v1",
+    "snapshotDigest": "244a408731fbaf1c682250c4bee018b02ec5cae5b2d1d4826ea7356f490d563c",
+    "schemaDigest": "688da93647d934d81e292c2016e93bee2e8c323200ecf28ed851f55c766411d5",
+    "policyDigest": "1ef4e096b9c84081890d49bdc17b9e206792c60ae437a24bf05d4cf38b767f42"
+   }
+  },
+  {
+   "id": "FR-117",
+   "label": "MDL-0012 v0.5 evaluation",
+   "completedAt": "2026-10-15T00:00:00Z",
+   "projectId": "sme-credit-pilot",
+   "use": "evaluation",
+   "output": "aggregate_metrics",
+   "binding": {
+    "datasetId": "DS-0120",
+    "snapshotId": "DS-0120-v1",
+    "snapshotDigest": "42b42152fc7b437d7b6ed1bcac24a0e6f77b9df769e0498f516decf8b0f6f8a3",
+    "schemaDigest": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+    "policyDigest": "e5b21319377ca031dd17908d1a314d654f470b764a6c1842282438a141d16977"
+   }
+  }
+ ]
+}
