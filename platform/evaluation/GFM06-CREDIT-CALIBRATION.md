@@ -238,3 +238,9 @@ PYTHONPATH=evaluation:services/quant-engine python3 evaluation/credit_calibratio
 
 The first command is the PR-CI check: 11 tests, about 1 s, on a reduced population and the development partitions
 only. The second is the full study: about 40 s. It needs a clean, committed tree and appends a new attempt file.
+
+## Canonical integration handoff
+
+The declaration and actual Python request/response example are in `services/quant-engine/declarations/credit-oracle-1.0.0.json` and `services/quant-engine/declarations/credit-oracle-1.0.0-example.json`. They identify the existing producer, its accepted input shape, units, horizon, missing values and rounding. The declaration pins the original protocol and both attempt files. The PR-tier test checks byte digests, validates the example against both schemas and exercises the proof-required refusal.
+
+The producer emits `experimentStatus: not_run` for an individual computation. The separate retained registered study records `inconclusive` for its synthetic final population. The repository catalogue remains `planned`. Display the registered study status alongside its synthetic scope and metrics if admitted by S02. Project execution requires S01 to approve and bind the configured producer, permissions, current dataset rights, runtime identity, manifest, attempt and artifact. S03 can use the example for integration while availability remains planned.

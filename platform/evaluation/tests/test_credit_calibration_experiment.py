@@ -25,6 +25,50 @@ def small_run():
     return small_run.cached
 
 
+class ProducerDeclaration(unittest.TestCase):
+    def test_request_response_and_required_proof(self):
+        from jsonschema import Draft202012Validator
+        from gefi_quant.credit_oracle import score_borrower
+
+        directory = Path(__file__).resolve().parents[2] / "services/quant-engine/declarations"
+        declaration = json.loads((directory / "credit-oracle-1.0.0.json").read_bytes())
+        example = json.loads((directory / "credit-oracle-1.0.0-example.json").read_bytes())
+        for key in ("inputSchema", "outputSchema"):
+            Draft202012Validator.check_schema(declaration[key])
+        Draft202012Validator(declaration["inputSchema"]).validate(example["input"])
+        output_validator = Draft202012Validator(declaration["outputSchema"])
+        result = score_borrower(example["input"])
+        output_validator.validate(result)
+        self.assertEqual(result, example["output"])
+        blocked = score_borrower({**example["input"], "requestedAssurance": "proof_required"})
+        output_validator.validate(blocked)
+        self.assertEqual((blocked["computationStatus"], blocked["code"]), ("blocked", "UNSUPPORTED_CAPABILITY"))
+
+    def test_retained_attempts_and_protocol_identity(self):
+        from hashlib import sha256
+
+        platform = Path(__file__).resolve().parents[2]
+        engine = platform / "services/quant-engine"
+        declaration = json.loads((engine / "declarations/credit-oracle-1.0.0.json").read_bytes())
+        evidence = declaration["evidence"]
+        self.assertEqual((evidence["population"], evidence["productAvailability"]), ("synthetic", "planned"))
+        protocol = evidence["protocol"]
+        self.assertEqual(sha256((platform / protocol["path"]).read_bytes()).hexdigest(), protocol["sha256"])
+        for stage in ("development", "final"):
+            with self.subTest(stage=stage):
+                record = evidence[stage + "Attempt"]
+                data = (platform / record["path"]).read_bytes()
+                self.assertEqual(sha256(data).hexdigest(), record["sha256"])
+                attempt = json.loads(data)
+                self.assertEqual((attempt["stage"], attempt["attempt"], attempt["treeDirty"]), (stage, 1, False))
+                self.assertEqual(attempt["protocolSha256"], protocol["sha256"])
+                self.assertEqual(attempt["producer"]["version"], declaration["producer"]["version"])
+                for file, expected in attempt["producer"]["files"].items():
+                    self.assertEqual(sha256((engine / file).read_bytes()).hexdigest(), expected, file)
+                if stage == "final":
+                    self.assertEqual(attempt["decision"]["status"], "inconclusive")
+
+
 class KnownAnswers(unittest.TestCase):
     def test_average_precision_ties_and_order(self):
         # Scores .9(1) .8(0) .7(1): AP = 1/2*1 + 1/2*2/3.
