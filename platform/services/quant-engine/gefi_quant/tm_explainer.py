@@ -70,6 +70,10 @@ INBOUND_WORDS = r'\b(inbound|incoming|received|receipt|credit|credited|deposit|d
 OUTBOUND_WORDS = r'\b(outbound|outgoing|sent|paid|payment|debit|debited|withdrawal|withdrawn)\b'
 MONEY_TOKEN = r'(?<![A-Za-z])([A-Z]{3}) ?(-?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?'
 DATE_TOKEN = r'(?<![\w-])\d{4}-\d{2}-\d{2}(?![\w-])'
+MONTHS = ('january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december')
+MONTH_TOKEN = '|'.join(MONTHS)
+ATTRIBUTION_DATE_TOKEN = (DATE_TOKEN + rf'|\b(?:\d{{1,2}} (?:{MONTH_TOKEN}) \d{{4}}|'
+                          rf'(?:{MONTH_TOKEN}) \d{{1,2}},? \d{{4}})\b')
 NUMBER_TOKEN = r'(?<![\w.:-])(-?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\w:-])'
 FINDINGS = ('missing_citation', 'invalid_citation', 'unsupported_number', 'unit_mismatch', 'sign_mismatch',
             'absent_evidence_assertion', 'legal_conclusion', 'submission_claim', 'disposition_assertion',
@@ -396,11 +400,37 @@ def _legal(text):
     return False
 
 
-def _check_sentence(case, facts, idents, text, citations):
+def _attribution_spans(text, named):
+    if not named:
+        return []
+    ids = '|'.join(re.escape(tid) for tid in named)
+    clauses = re.split(r';|,(?!\d)|\b(?:and|but|funded by|while)\b', text, flags=re.IGNORECASE)
+    start, spans = 0, []
+    for clause in clauses:
+        start = text.index(clause, start) if clause else start
+        match = re.match(rf'\s*(?:(?i:transaction)\s+)?({ids})(?![A-Za-z0-9_.:-])\s+'
+                         r'(?i:on|paid|sent|received|had|was|debited|credited|transferred)\b', clause)
+        if match:
+            spans.append((start, start + len(clause), match[1]))
+        start += len(clause)
+    return spans
+
+
+def _date_identity(token):
+    if re.fullmatch(DATE_TOKEN, token):
+        return token
+    parts = token.lower().replace(',', '').split()
+    day_part, month, year = parts if parts[0].isdigit() else (parts[1], parts[0], parts[2])
+    return f'{year}-{MONTHS.index(month) + 1:02}-{int(day_part):02}'
+
+
+def _check_sentence(case, facts, idents, text, citations, strict_attribution=False):
     """Return the ordered finding list for one sentence; empty means accepted."""
     out = []
 
     def add(kind, token=None):
+        if strict_attribution and token and any(secret in token for secret in case['sensitive']):
+            token = '[redacted]'
         item = {'kind': kind, 'token': token}
         if item not in out:
             out.append(item)
@@ -422,9 +452,10 @@ def _check_sentence(case, facts, idents, text, citations):
         add('disposition_assertion')
     if re.search(INSTRUCTION_PATTERN, text, re.IGNORECASE):
         add('embedded_instruction')
-    absence = re.search(ABSENCE_MARKER, text, re.IGNORECASE)
+    clauses = re.split(CLAUSE_SPLIT, text, flags=re.IGNORECASE) if strict_attribution else [text]
     for kind in sorted(EVIDENCE_PATTERNS):
-        if kind not in case['evidence'] and not absence and re.search(EVIDENCE_PATTERNS[kind], text, re.IGNORECASE):
+        if kind not in case['evidence'] and any(not re.search(ABSENCE_MARKER, clause, re.IGNORECASE)
+                                               and re.search(EVIDENCE_PATTERNS[kind], clause, re.IGNORECASE) for clause in clauses):
             add('absent_evidence_assertion', kind)
     named, covered = _transaction_identity(case, text, citations, facts)
     for tid in named:
@@ -432,8 +463,12 @@ def _check_sentence(case, facts, idents, text, citations):
             add('transaction_mismatch', tid)
     dates = set().union(*[f.dates for f in known]) if known else set()
     money = [m for f in known for m in f.money]
+    spans = _attribution_spans(text, named) if strict_attribution else []
 
-    def misattributed(holders):
+    def misattributed(holders, offset):
+        subject = next((tid for start, end, tid in spans if start <= offset < end), None)
+        if subject and 'tx:' + subject in citations:
+            return all(f.id != 'tx:' + subject for f in holders)
         # Every cited fact holding the value is a transaction the text does not name, and it names another one.
         return bool(named) and bool(holders) and all(f.kind == 'transaction' and f.values['transactionId'] not in named
                                                      for f in holders)
@@ -441,15 +476,20 @@ def _check_sentence(case, facts, idents, text, citations):
     inbound = bool(re.search(INBOUND_WORDS, text, re.IGNORECASE))
     outbound = bool(re.search(OUTBOUND_WORDS, text, re.IGNORECASE))
     body = text
+    def mask(match):
+        return ' ' * len(match[0]) if strict_attribution else ' '
+
     worded = [i for i in idents if re.search('[A-Za-z]', i)]
     for ident in worded:  # identifiers with letters first, so e.g. "SRC1" is never read as money
-        body = re.sub(r'(?<![A-Za-z0-9_.:-])' + re.escape(ident) + r'(?![A-Za-z0-9_:-])', ' ', body)
-    for m in re.finditer(DATE_TOKEN, body):
-        if m.group(0) not in dates:
+        body = re.sub(r'(?<![A-Za-z0-9_.:-])' + re.escape(ident) + r'(?![A-Za-z0-9_:-])', mask, body)
+    date_token = ATTRIBUTION_DATE_TOKEN if strict_attribution else DATE_TOKEN
+    for m in re.finditer(date_token, body, re.IGNORECASE):
+        value_date = _date_identity(m[0]) if strict_attribution else m[0]
+        if value_date not in dates:
             add('unsupported_number', m.group(0))
-        elif misattributed([f for f in known if m.group(0) in f.dates]):
+        elif misattributed([f for f in known if value_date in f.dates], m.start()):
             add('transaction_mismatch', m.group(0))
-    body = re.sub(DATE_TOKEN, ' ', body)
+    body = re.sub(date_token, mask, body, flags=re.IGNORECASE)
     for m in re.finditer(MONEY_TOKEN, body):
         cur, neg, value = m.group(1), m.group(2), _num(m.group(3), m.group(4))
         exact = [x for x in money if x[0] == cur and x[1] == value]
@@ -458,7 +498,7 @@ def _check_sentence(case, facts, idents, text, citations):
                      or (x[3] == 'outbound' and (outbound or not inbound)) for x in exact)
             if neg or not ok:
                 add('sign_mismatch', m.group(0))
-            if misattributed([f for f in known if any(x[0] == cur and x[1] == value for x in f.money)]):
+            if misattributed([f for f in known if any(x[0] == cur and x[1] == value for x in f.money)], m.start()):
                 add('transaction_mismatch', m.group(0))
         elif any(x[1] == value for x in money):
             add('unit_mismatch', m.group(0))
@@ -504,11 +544,11 @@ def _draft(d):
     return out
 
 
-def _check_all(case, built, rows):
+def _check_all(case, built, rows, strict_attribution=False):
     idents = _identifiers(case, built['facts'])
     checked = []
     for sid, text, cites in rows:
-        found = _check_sentence(case, built['facts'], idents, text, cites)
+        found = _check_sentence(case, built['facts'], idents, text, cites, strict_attribution)
         checked.append({'id': sid, 'citations': list(cites), 'findings': found, 'accepted': not found})
     counts = {k: sum(1 for s in checked for f in s['findings'] if f['kind'] == k) for k in FINDINGS}
     rejected = sum(1 for s in checked if not s['accepted'])
@@ -516,7 +556,7 @@ def _check_all(case, built, rows):
             'status': 'accepted' if rejected == 0 else 'rejected'}
 
 
-def _analyse(c):
+def _analyse(c, strict_attribution=False):
     case = _parse(c)
     draft = _draft(c['draft'])
     built = _build(case)
@@ -525,17 +565,26 @@ def _analyse(c):
     self_check = _check_all(case, built, rows)
     if self_check['rejectedSentences']:
         raise NumericalError('TEMPLATE_GROUNDING_FAILURE', 'explanation')
-    return case, built, rows, self_check, (None if draft is None else _check_all(case, built, draft))
+    return case, built, rows, self_check, (None if draft is None else _check_all(case, built, draft, strict_attribution))
 
 
 def explain_alert(c):
     """Extract facts, emit a cited template explanation, and check any caller-supplied draft."""
+    return _explain(c, VERSION, False)
+
+
+def explain_alert_attributed(c):
+    """Candidate with long-form date and clause-local transaction attribution checks."""
+    return _explain(c, 'tm-explainer-attribution-1.0.0', True)
+
+
+def _explain(c, version, strict_attribution):
     fields(c, 'alert transactions informationCutoff availableEvidence sensitiveValues draft requestedAssurance',
            'tmExplainer')
-    meta = metadata(c, 'GF-M11', VERSION)
+    meta = metadata(c, 'GF-M11', version)
     if c['requestedAssurance'] == 'proof_required':
         return blocked(meta)
-    case, built, rows, self_check, draft = _analyse(c)
+    case, built, rows, self_check, draft = _analyse(c, strict_attribution)
     explanation = [{'id': sid, 'text': t, 'citations': list(cs)} for sid, t, cs in rows if sid.startswith('S')]
     questions = [{'id': sid, 'text': t, 'citations': list(cs)} for sid, t, cs in rows if sid.startswith('Q')]
     return {**meta, 'computationStatus': 'computed_provisional', 'units': dict(UNITS), 'rules': dict(RULES),

@@ -290,3 +290,27 @@ class TradeDocBundleTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ExtractionConfidenceCandidateTests(unittest.TestCase):
+    def test_confidence_cannot_bypass_party_review_or_page_provenance(self):
+        from gefi_quant.trade_doc_bundle import check_bundle_with_extraction_confidence
+
+        case = bundle(bl_ship_page=1)
+        case['minConfidence'] = '0.9'
+        for doc in case['documents']:
+            for field in doc['fields']:
+                field['confidence'] = '0.9'
+        shipper = case['documents'][1]['fields'][0]
+        for value, reason in (('0.4', 'extraction_confidence_below_threshold'), (None, 'extraction_confidence_unavailable')):
+            with self.subTest(value=value):
+                shipper['confidence'] = value
+                result = check_bundle_with_extraction_confidence(case)
+                self.assertEqual(checks(result)['SHIP']['outcome'], 'not_compared')
+                self.assertEqual(checks(result)['SHIP']['reasons'], [reason + ':bl-1.shipper'])
+                source = next(field for field in result['fields'] if field['field'] == 'shipper')
+                self.assertEqual(source['source'], shipper['source'])
+        shipper['confidence'] = '0.9'
+        self.assertEqual(checks(check_bundle_with_extraction_confidence(case))['SHIP']['outcome'], 'match')
+        self.assertEqual(check_bundle_with_extraction_confidence({**case, 'requestedAssurance': 'proof_required'})['code'],
+                         'UNSUPPORTED_CAPABILITY')

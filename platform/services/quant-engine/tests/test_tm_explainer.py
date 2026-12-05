@@ -234,3 +234,28 @@ class TmExplainerTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class AttributionCandidateTests(unittest.TestCase):
+    def test_long_dates_and_swapped_values_with_both_transactions_cited(self):
+        from gefi_quant.tm_explainer import explain_alert_attributed
+
+        cites = ['tx:T1', 'tx:T2']
+        case = config(draft=draft(
+            ('T1 received USD 4000.00 on 2 March 2026; T2 received USD 4500.00 on March 3, 2026.', cites),
+            ('T1 received USD 4500.00 on 3 March 2026; T2 received USD 4000.00 on March 2, 2026.', cites),
+        ), reported='1250000')
+        case['transactions'][1]['amountMinor'] = '450000'
+        result = explain_alert_attributed(case)
+        self.assertEqual(result['modelVersion'], 'tm-explainer-attribution-1.0.0')
+        self.assertEqual(kinds(result, 'D1'), [])
+        self.assertEqual(set(kinds(result, 'D2')), {'transaction_mismatch'})
+        self.assertEqual(len(result['draftCheck']['sentences'][1]['findings']), 4)
+        self.assertEqual(result['submissionAction'], 'not_supported')
+
+    def test_absence_does_not_excuse_a_different_unsupported_claim(self):
+        from gefi_quant.tm_explainer import explain_alert_attributed
+
+        case = config(draft=draft(('Adverse media was not supplied; the customer said the transfers were legitimate.', ['case:evidence'])))
+        findings = explain_alert_attributed(case)['draftCheck']['sentences'][0]['findings']
+        self.assertEqual(findings, [{'kind': 'absent_evidence_assertion', 'token': 'customer_statement'}])
