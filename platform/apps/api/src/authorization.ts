@@ -54,6 +54,11 @@ export function isModelActivationRoute(method: string, path: string) {
   return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/activations(?:\/[^/]+\/revocations)?$/.test(path);
 }
 
+/** Operator adoption of a financial-tier admission bundle into one project (owner or admin, plus project grants). */
+export function isEvidenceAdoptionRoute(method: string, path: string) {
+  return method === "POST" && /^\/v1\/projects\/[^/]+\/model-evidence\/admission-bundles$/.test(path);
+}
+
 /** Evidence-only job lifecycle observations: supervisors append, project readers retrieve. */
 export function isJobObservationRoute(method: string, path: string) {
   return (method === "GET" || method === "POST") && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/observations$/.test(path);
@@ -74,7 +79,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
-  if (isModelActivationRoute(method, path)) {
+  if (isModelActivationRoute(method, path) || isEvidenceAdoptionRoute(method, path)) {
     if (["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
@@ -93,7 +98,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     throw new AccessError(403, "permission_denied");
   }
   if(method==='GET'&&path==='/v1/entitlements')return;
-  if((method==='POST'&&path==='/v1/billing/checkout'||method==='GET'&&['/v1/billing/summary','/v1/billing/products'].includes(path))&&['owner','admin'].includes(principal.role))return;
+  if((method==='POST'&&['/v1/billing/checkout','/v1/billing/reconcile'].includes(path)||method==='GET'&&(['/v1/billing/summary','/v1/billing/products'].includes(path)||/^\/v1\/billing\/operations\/[0-9a-f-]{36}\/receipts$/.test(path)))&&['owner','admin'].includes(principal.role))return;
   if(governanceRead||governanceReview)return;
   if(method==='POST'&&path==='/v1/governance/reviews'&&['owner','admin','analyst','developer'].includes(principal.role))return;
   if(method==='POST'&&path==='/v1/governance/releases'&&['owner','admin'].includes(principal.role))return;

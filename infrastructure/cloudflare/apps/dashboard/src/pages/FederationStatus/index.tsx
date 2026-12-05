@@ -6,7 +6,8 @@
  *   - Privacy budget gauges per data source
  *   - Contribution leaderboard (TMC-Shapley scores)
  *   - Network topology SVG (stub — force-directed deferred post-launch)
- *   - TEE attestation status per node
+ *   - Security capability status (each capability separately; see ../../assurance.ts)
+ *   - Node attestation claims (labels reported by nodes; never verified hardware evidence)
  */
 import React, { useState } from "react";
 import { useApi } from "../../hooks/useApi.js";
@@ -17,6 +18,7 @@ import { JurisdictionBadge } from "@gefi/ui/primitives/JurisdictionBadge.js";
 import { Button } from "@gefi/ui/Button.js";
 import { Spinner } from "@gefi/ui/Spinner.js";
 import { Badge } from "@gefi/ui/Badge.js";
+import { CAPABILITY_ROWS, DASHBOARD_ASSURANCE, STATUS_TEXT, attestationClaim } from "../../assurance.js";
 
 const STATUS_COLOR: Record<string, string> = {
   init:       "var(--color-muted)",
@@ -67,7 +69,7 @@ function TopologyGraph(): React.ReactElement {
               </text>
               {/* Attestation badge */}
               <text x={nx} y={ny+22} textAnchor="middle" fontSize={7} fill="var(--color-muted)" fontFamily="var(--font-mono)">
-                {node.attestation}
+                {node.attestation === "stub" ? "" : `${node.attestation}?`}
               </text>
             </g>
           );
@@ -160,9 +162,7 @@ export default function FederationStatus(): React.ReactElement {
                           </td>
                           <td className="num">{c.participantId}</td>
                           <td>
-                            <Badge variant={c.attestationKind==="sgx"?"profit":c.attestationKind==="nitro"?"brand":"neutral"}>
-                              {c.attestationKind}
-                            </Badge>
+                            <Badge variant="neutral">{attestationClaim(c.attestationKind)}</Badge>
                           </td>
                           <td className="num" style={{ textAlign:"right" }}>{c.sampleCount.toLocaleString()}</td>
                           <td className="num" style={{ textAlign:"right", fontWeight:600 }}>{c.score.toFixed(4)}</td>
@@ -185,18 +185,34 @@ export default function FederationStatus(): React.ReactElement {
             <TopologyGraph />
           </div>
 
-          {/* Node attestation */}
+          {/* Capability status: one row per capability, as returned by the API */}
+          <div className="gf-card" aria-labelledby="capability-status">
+            <div className="gf-card__header"><h3 className="gf-card__title" id="capability-status">Security capability status</h3></div>
+            <dl style={{ margin:0, display:"grid", gap:"var(--space-2)" }}>
+              {CAPABILITY_ROWS.map((row) => (
+                <div key={row.key} data-capability={row.key}>
+                  <dt style={{ display:"flex", gap:"var(--space-2)", alignItems:"center", fontWeight:600 }}>
+                    {row.label}<Badge variant="warn">{STATUS_TEXT[DASHBOARD_ASSURANCE[row.key]]}</Badge>
+                  </dt>
+                  <dd style={{ margin:0, fontSize:"var(--font-size-xs)", color:"var(--color-muted)" }}>{row.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {/* Node attestation claims */}
           <div className="gf-card">
-            <div className="gf-card__header"><h3 className="gf-card__title">TEE Attestation</h3></div>
+            <div className="gf-card__header"><h3 className="gf-card__title">Node attestation claims</h3></div>
+            <p style={{ margin:"0 0 var(--space-2)", fontSize:"var(--font-size-xs)", color:"var(--color-muted)" }}>
+              Labels reported by nodes. No vendor quote is verified, so none of these is hardware attestation.
+            </p>
             <div style={{ display:"flex", flexDirection:"column", gap:"var(--space-2)" }}>
               {NODES.map((n) => (
                 <div key={n.id} style={{ display:"flex", alignItems:"center", gap:"var(--space-3)", padding:"var(--space-2) 0", borderBottom:"1px solid var(--color-border)" }}>
                   <span style={{ width:8, height:8, borderRadius:"50%", background:n.status==="online"?"var(--color-profit)":"var(--color-loss)", flexShrink:0 }} />
                   <JurisdictionBadge region={n.region} />
                   <span className="num" style={{ flex:1, fontSize:"var(--font-size-xs)", color:"var(--color-muted)" }}>{n.id}</span>
-                  <Badge variant={n.attestation==="sgx"?"profit":n.attestation==="nitro"?"brand":"neutral"}>
-                    {n.attestation}
-                  </Badge>
+                  <Badge variant="neutral">{attestationClaim(n.attestation)}</Badge>
                   <span className="num" style={{ fontSize:"var(--font-size-xs)", color:"var(--color-muted)" }}>{n.uptimePct}%</span>
                 </div>
               ))}

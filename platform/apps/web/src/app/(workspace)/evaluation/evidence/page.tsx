@@ -186,6 +186,49 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
             {Object.values(generator.source).map((file) => <Source key={file.path} file={file} />)}
           </ul>
         </section>
+        {evidence.supplemental.map((item) => {
+          const key = item.experimentId.toLowerCase();
+          const value = (c: (typeof item.criteria)[number]) => c.interval
+            ? `${fixed(c.value ?? 0, 0)} (${c.interval.level * 100}% interval ${fixed(c.interval.lower, 0)} to ${fixed(c.interval.upper, 0)})`
+            : c.unit === "share of deals" && c.value !== null ? percent(c.value) : c.value === null ? "not recorded" : c.value.toLocaleString("en-US");
+          return (
+            <section key={item.experimentId} className="card col" aria-labelledby={`${key}-heading`} data-testid={`${key}-study`} style={{ minWidth: 0 }}>
+              <h3 id={`${key}-heading`}>{item.experimentId} supplemental study · #{item.issue} · {item.stage} attempt {item.attempt}</h3>
+              <p className="sm">
+                <span className={`chip ${item.status === "passed" ? "ok" : "bad"}`}>{item.status}</span> {item.question}
+              </p>
+              <p className="sm" data-testid={`${key}-scope`}><b>Scope:</b> {item.scope} This is a registered study of a declared synthetic population, not an authorized run or a capability release.</p>
+              <dl className="kvs sm">
+                <dt>Model</dt><dd><code>{item.producer.module}</code> {item.producer.version}</dd>
+                <dt>Registered</dt><dd>{item.protocolId} {item.protocolVersion} · {item.registeredAt} · protocol commit <code>{item.protocolCommit.slice(0, 7)}</code> · clean tree {item.treeDirty ? "no" : "yes"}</dd>
+                <dt>Status rule</dt><dd>{item.statusRule}</dd>
+              </dl>
+              <div className="tw" tabIndex={0} role="region" aria-label={`${item.experimentId} criteria`}>
+                <table className="tbl">
+                  <caption className="xs mu" style={{ textAlign: "left", padding: "8px 12px" }}>Registered criteria and the final attempt&apos;s recorded values</caption>
+                  <thead><tr><th scope="col">Criterion</th><th scope="col">Rule</th><th scope="col" className="r">Recorded</th><th scope="col">Unit</th><th scope="col">Outcome</th></tr></thead>
+                  <tbody>{item.criteria.map((c) => (
+                    <tr key={c.id}><th scope="row">{c.id}</th><td>{c.operator === "interval_below_zero" ? "model − baseline interval below 0" : operator(c.operator, c.threshold)}</td>
+                      <td className="r">{value(c)}{c.denominator !== null ? ` / ${c.denominator.toLocaleString("en-US")}` : ""}</td><td>{c.unit}</td>
+                      <td><span className={`chip ${c.status === "passed" ? "ok" : "bad"}`}>{c.status}</span></td></tr>
+                  ))}</tbody>
+                </table>
+              </div>
+              {item.unavailable.length > 0 && (
+                <ul className="xs mu" aria-label={`${item.experimentId} unavailable metrics`}>
+                  {item.unavailable.map((u) => <li key={u.metric}><b>Not measured: {u.metric}.</b> {u.reason}</li>)}
+                </ul>
+              )}
+              <h4 className="sm b">Retained attempts</h4>
+              <ol className="sm" data-testid={`${key}-attempts`}>
+                {item.attempts.map((a) => <li key={`${a.stage}-${a.attempt}`}>{a.stage} attempt {a.attempt}: <b>{a.status}</b>{a.failed.length ? ` · ${a.failed.join(", ")}` : ""}</li>)}
+              </ol>
+              <ul className="col" aria-label={`${item.experimentId} sources`} style={{ margin: 0, paddingLeft: 18 }}>
+                {Object.values(item.source).map((file) => <Source key={file.path} file={file} />)}
+              </ul>
+            </section>
+          );
+        })}
       </section>
     </Shell>
   );

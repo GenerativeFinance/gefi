@@ -26,6 +26,10 @@ pnpm --filter @gefi/db exec tsc --noEmit -p tsconfig.integration.json
 docker exec "$container" createdb -U gefi gefi_auth_test
 TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_auth_test" \
   run_suite postgres-authorization tests/authorization.test.ts
+# Every registered route is classified; each tenant-protected route is checked against two tenants.
+docker exec "$container" createdb -U gefi gefi_route_auth_test
+TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_route_auth_test" \
+  run_suite postgres-route-authorization tests/route-authorization.test.ts
 docker exec "$container" createdb -U gefi gefi_contribution_test
 TEST_CONTRIBUTION_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_contribution_test" \
   run_suite postgres-contribution tests/contributions.test.ts
@@ -45,6 +49,10 @@ TEST_GOVERNANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gef
 docker exec "$container" createdb -U gefi gefi_billing_test
 TEST_BILLING_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_test" \
   run_suite postgres-billing tests/billing.test.ts -t 'durable billing and entitlement reconciliation'
+docker exec "$container" createdb -U gefi gefi_billing_scenario_test
+TEST_BILLING_SCENARIO_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_scenario_test" \
+BILLING_SCENARIO_STATE="$artifacts/billing-scenarios.json" \
+  run_suite postgres-billing-scenarios tests/billing-scenarios.test.ts -t '^customer-visible billing outcomes'
 docker exec "$container" createdb -U gefi gefi_identity_test
 TEST_IDENTITY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_identity_test" \
   run_suite postgres-identity tests/identity-composition.test.ts
@@ -101,6 +109,13 @@ docker exec -i "$container" pg_restore -U gefi -d gefi_billing_restored_test --e
 TEST_BILLING_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_test" \
 RESTORE_BILLING_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_restored_test" \
   run_suite postgres-billing-restore tests/billing.test.ts -t 'restored billing ledger'
+docker exec "$container" pg_dump -U gefi -d gefi_billing_scenario_test -Fc > "$artifacts/billing-scenarios.dump"
+docker exec "$container" createdb -U gefi gefi_billing_scenario_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_billing_scenario_restored_test --exit-on-error < "$artifacts/billing-scenarios.dump"
+TEST_BILLING_SCENARIO_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_scenario_test" \
+RESTORE_BILLING_SCENARIO_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_scenario_restored_test" \
+BILLING_SCENARIO_STATE="$artifacts/billing-scenarios.json" \
+  run_suite postgres-billing-scenarios-restore tests/billing-scenarios.test.ts -t 'restored customer-visible billing outcomes'
 docker exec "$container" pg_dump -U gefi -d gefi_genuine_test -Fc > "$artifacts/genuine.dump"
 docker exec "$container" createdb -U gefi gefi_genuine_restored_test
 docker exec -i "$container" pg_restore -U gefi -d gefi_genuine_restored_test --exit-on-error < "$artifacts/genuine.dump"
