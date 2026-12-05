@@ -134,7 +134,7 @@ failure is `422 admission_bundle_rejected` with a `reason`.
 | Check | How | Reason |
 |---|---|---|
 | Artifact identity | sha256 of the exact request bytes equals `X-Content-SHA256` | `bundle_sha256_mismatch` |
-| Bundle integrity | the tier's `projectAdmission` re-derives every identity (manifest digest, report digest, criteria, configuration, lineage, outcome) | the verifier's own, e.g. `report_digest`, `outcome` |
+| Bundle integrity | the tier's `verifyAdmissionBundle` re-derives every identity (manifest digest, report digest, criteria, configuration, lineage, outcome, publication); the API then re-records it in the project scope (`projectAdmissionBundle`) | the verifier's own, e.g. `report_digest`, `outcome` |
 | Project identity | manifest, plan, receipt and result name the target project; the manifest body is otherwise unchanged | `project_identity` |
 | Environment | `digest("environment", bundle.environment.runtime)` equals the manifest's environment digest | `environment_digest` |
 | Producer digest | the engine sha256 and length equal the module this checkout holds at `producer.path` (under `services/quant-engine`) | `producer_digest`, `producer_unavailable` |
@@ -171,9 +171,9 @@ It covers:
 
 **Responses for Session 04.** These were captured from the hosted artifact:
 
-- run 47451261632, artifact 15902404034 (`financial-conformance-summary`), zip sha256 `99db8825de3b76a2275cd0d64ba4df8557ee05cc8c96e18a83d3296f46e818fb`;
-- bundle `gfm-admissions/GF-M38.json`, sha256 `1a42c560b955454305a339b250e4396ddd19ab6b43c58c1dab3e1845f4c813ab`;
-- source revision `3a54a62d1220f17dd7c3f2d7a0e67372352fdfde`.
+- run 47510172558 (`tier=financial`), artifact 15929350962 (`financial-conformance-summary`), zip sha256 `ccb9eaf276115709ac5f07004b4ee08bf91d2967d18fd26bde44ab94c3bd2faa`, equal to the artifact digest the API reports;
+- bundle `gfm-admissions/GF-M38.json`, sha256 `161f97037ab008f424e8bbb2441b37ed581ee5c5d38fc0fba57916c8d00f2f0b`, equal to the job's `uploaded-sha256.txt` line;
+- source revision `d1ed99e0b3a68f7bbe0b0d88cacf9767fc2cf3e6`, tier manifest `fa88997c92c433368eeded969078673d85fefbfb292e92499e0f2766eccd4e41`, report sha256 `5301bb62ace86635209d24a31404604d7c45ecf0ea481a9bce46fa1dfbf0c7d9`.
 
 The tenant and project ids are fixture values.
 

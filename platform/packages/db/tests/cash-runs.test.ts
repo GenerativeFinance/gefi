@@ -92,7 +92,7 @@ const gfm38Adoption = (projectId: string) => `/v1/projects/${projectId}/model-ev
  * `gfm-admissions/GF-M38.json` (docs/financial/gfm-admission-bundles.md); otherwise the pinned export is used.
  */
 const gfm38Bundle = () => {
-  const path = process.env.TEST_GFM38_BUNDLE ?? join(platformRoot, "packages/db/tests/fixtures/gfm-admission-GF-M38.json");
+  const path = process.env.TEST_GFM38_BUNDLE ?? join(platformRoot, "ci/fixtures/gfm-admission-GF-M38.json");
   return { bytes: readFileSync(path), origin: process.env.TEST_GFM38_BUNDLE ? "hosted-financial-tier-artifact" : "pinned-financial-tier-export" };
 };
 const gfm38Version = "runway-1_0_0";

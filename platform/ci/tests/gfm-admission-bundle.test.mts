@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { canonical } from "../../packages/schemas/src/domain/common.ts";
-import { BUNDLE_MEANING, projectAdmission, verifyAdmissionBundle, type AdmissionBundle } from "../gfm-admission-bundle.mts";
+import { BUNDLE_MEANING, adoptionInput, verifyAdmissionBundle, type AdmissionBundle } from "../gfm-admission-bundle.mts";
 
-// The GF-M38 bundle exported by the financial tier at the revision it names (see the PostgreSQL activation test).
-const original = JSON.parse(readFileSync(new URL("../../packages/db/tests/fixtures/gfm-admission-GF-M38.json", import.meta.url), "utf8")) as AdmissionBundle;
+// The GF-M38 bundle exported by the financial tier at the revision it names.
+const original = JSON.parse(readFileSync(new URL("../fixtures/gfm-admission-GF-M38.json", import.meta.url), "utf8")) as AdmissionBundle;
+const producer = readFileSync(new URL("../../services/quant-engine/gefi_quant/runway.py", import.meta.url));
 const fresh = () => structuredClone(original);
 
 test("the exported GF-M38 bundle verifies and names runway-1.0.0 as an experiment result, not an authorization", async () => {
@@ -33,6 +33,9 @@ test("each substituted identity fails verification for its own reason", async ()
     ["lineage", b => { b.attempt.parentAttemptId = "GF-M38-attempt-0"; }],
     ["outcome", b => { b.result.metrics.find(m => m.id === "reference-check-agreement")!.value = 23; }],
     ["outcome", b => { b.status = "failed"; }],
+    ["publication", b => { b.publication.metrics = b.publication.metrics.map(m => ({ ...m, value: m.value === 0 ? 1 : m.value })); }],
+    ["publication", b => { b.publication.artifacts = [{ role: "gfm-experiment-report", sha256: "0".repeat(64) }]; }],
+    ["publication", b => { b.publication.status = "failed"; }],
   ];
   for (const [reason, mutate] of cases) {
     const bundle = fresh();
@@ -41,18 +44,15 @@ test("each substituted identity fails verification for its own reason", async ()
   }
 });
 
-test("project admission changes only the scope and keeps every content identity", async () => {
-  const scope = { tenantId: "c1c1c1c1-c1c1-4c1c-8c1c-c1c1c1c1c1c1", projectId: "runway-planning" };
-  const admission = await projectAdmission(fresh(), scope);
-  assert.notEqual(admission.manifest.manifestId, original.manifest.manifestId);
-  assert.equal(canonical({ ...admission.manifest.body, scope: original.manifest.body.scope }), canonical(original.manifest.body));
-  for (const row of [admission.plan, admission.attempt, admission.receipt, admission.result]) assert.equal(row.manifestId, admission.manifest.manifestId);
-  assert.deepEqual([admission.plan.scope, admission.receipt.scope, admission.result.scope], [scope, scope, scope]);
-  assert.equal(admission.result.configurationDigest, original.result.configurationDigest);
-  assert.deepEqual(admission.result.metrics, original.result.metrics);
-  assert.equal(admission.report.toString("utf8"), original.report.content);
-  // A tampered bundle cannot be imported.
+test("the adoption input is the tier's manifest, publication and report bytes, with the producer the manifest names", async () => {
+  const input = await adoptionInput(fresh(), producer);
+  assert.deepEqual(input.manifest, original.manifest);
+  assert.deepEqual(input.result, original.publication);
+  assert.equal(input.report.toString("utf8"), original.report.content);
+  assert.deepEqual([input.result.artifacts[0].sha256, input.result.status], [original.report.sha256, "passed"]);
+  // Other producer bytes, or a tampered bundle, give no input.
+  await assert.rejects(adoptionInput(fresh(), Buffer.from("print(1)\n")), /gfm_bundle_producer_bytes/);
   const tampered = fresh();
   tampered.result.metrics[0].value = 0;
-  await assert.rejects(projectAdmission(tampered, scope), /gfm_bundle_outcome/);
+  await assert.rejects(adoptionInput(tampered, producer), /gfm_bundle_outcome/);
 });

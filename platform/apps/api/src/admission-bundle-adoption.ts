@@ -1,7 +1,7 @@
 import type { Repository } from "@gefi/db";
 import { bytesDigest, canonical, digest, type Scope } from "@gefi/schemas/domain/common";
 import type { ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence";
-import type { Attempt, OutputReceipt, RunManifest } from "@gefi/schemas/domain/manifests";
+import { buildManifest, type Attempt, type OutputReceipt, type RunManifest } from "@gefi/schemas/domain/manifests";
 import type { VerifiedDomainPrincipal } from "./domain-access.js";
 import { resolveProjectGrants } from "./project-admission.js";
 import { createExperimentEvidenceRepository } from "./experiment-evidence.js";
@@ -10,25 +10,42 @@ import { createRunManifestRepository } from "./run-manifests.js";
 /** The artifact role every GF-M catalogue admission reports under (ci/gfm-experiment-admission.mts `GFM_ROLE`). */
 export const GFM_REPORT_ROLE = "gfm-experiment-report";
 
-/** A bundle re-recorded in one project's scope: the shape of Session 02's `projectAdmission` (ci/gfm-admission-bundle.mts). */
-export type ProjectedAdmission = {
-  bundle: {
-    view: string; experimentId: string; experimentVersion: string; status: string;
-    producer: { modelDefinitionId: string; modelVersionId: string; version: string; path: string; engine: RunManifest["body"]["engine"] };
-    source: { revision: string; digest: string };
-    environment: { digest: string; runtime: unknown };
-    manifest: RunManifest; criteriaDigest: string;
-    report: { sha256: string; bytes: number };
-  };
-  manifest: RunManifest; plan: ExperimentPlan; attempt: Attempt; receipt: OutputReceipt; result: ExperimentResult; report: Uint8Array;
+/**
+ * A bundle as the financial tier's verifier returns it (`verifyAdmissionBundle`, ci/gfm-admission-bundle.mts): only the
+ * fields adoption reads. The records are in the tier's own scope.
+ */
+export type VerifiedAdmissionBundle = {
+  view: string; experimentId: string; experimentVersion: string; status: string;
+  producer: { modelDefinitionId: string; modelVersionId: string; version: string; path: string; engine: RunManifest["body"]["engine"] };
+  source: { revision: string; digest: string };
+  environment: { digest: string; runtime: unknown };
+  manifest: RunManifest; plan: ExperimentPlan; criteriaDigest: string; attempt: Attempt; receipt: OutputReceipt; result: ExperimentResult;
+  report: { sha256: string; bytes: number; content: string };
 };
 
 export type AdmissionBundleOptions = {
-  /** Verify a retrieved bundle and project it into `scope`; throws `gfm_bundle_<reason>`. Owned by the financial tier. */
-  project(bundle: unknown, scope: Scope): Promise<ProjectedAdmission>;
+  /** Re-derive every identity a retrieved bundle carries; throws `gfm_bundle_<reason>`. Owned by the financial tier. */
+  verify(bundle: unknown): Promise<VerifiedAdmissionBundle>;
   /** The producer module bytes at `path` in the checkout this API serves, or undefined if it holds none there. */
   readProducer(path: string): Promise<Uint8Array | undefined>;
 };
+
+/**
+ * Re-record a verified bundle in one project's scope. Only the scope changes, and with it the manifest id that every
+ * record cites; attempt, receipt and result ids, digests and outcomes are the tier's own.
+ */
+export async function projectAdmissionBundle(bundle: VerifiedAdmissionBundle, scope: Scope) {
+  const manifest = await buildManifest({ ...bundle.manifest.body, scope });
+  const { manifestId } = manifest;
+  return {
+    bundle, manifest,
+    plan: { ...bundle.plan, scope, manifestId } as ExperimentPlan,
+    attempt: { ...bundle.attempt, manifestId } as Attempt,
+    receipt: { ...bundle.receipt, scope, manifestId } as OutputReceipt,
+    result: { ...bundle.result, scope, manifestId } as ExperimentResult,
+    report: new TextEncoder().encode(bundle.report.content),
+  };
+}
 
 export class BundleRejected extends Error {
   constructor(readonly reason: string) { super("admission_bundle_rejected"); }
@@ -41,8 +58,8 @@ const reject = (reason: string): never => { throw new BundleRejected(reason); };
  * later activate the registry version it names. It authorizes nothing by itself.
  *
  * The exact retrieved bytes are hashed and, when the caller states an expected digest, must match it. The financial
- * tier's verifier re-derives every identity the bundle carries and projects it into the target scope. This operation
- * then checks what only the platform can: the projected records name the target project and nothing else changed; the
+ * tier's verifier re-derives every identity the bundle carries, and this operation re-records it in the target scope
+ * (`projectAdmissionBundle`). It then checks what only the platform can: the projected records name the target project and nothing else changed; the
  * environment digest is the digest of the recorded runtime; the producer engine is the exact module this checkout
  * holds at the recorded path; the model version id is the producer version; the receipt names the report bytes; and
  * the bundle reads no datasets. The records are then written through the project's run and evidence repositories,
@@ -62,14 +79,14 @@ export async function adoptAdmissionBundle(
   } catch {
     return reject("bundle_not_json");
   }
-  let projected: ProjectedAdmission;
+  let verified: VerifiedAdmissionBundle;
   try {
-    projected = await options.project(parsed, scope);
+    verified = await options.verify(parsed);
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     return reject(message.startsWith("gfm_bundle_") ? message.slice("gfm_bundle_".length) : "bundle_unverified");
   }
-  const { bundle, manifest, plan, attempt, receipt, result, report } = projected;
+  const { bundle, manifest, plan, attempt, receipt, result, report } = await projectAdmissionBundle(verified, scope);
   const { body } = manifest;
   const same = (left: unknown, right: unknown) => canonical(left) === canonical(right);
 

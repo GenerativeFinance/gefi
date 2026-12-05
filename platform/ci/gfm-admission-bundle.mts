@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { DOMAIN_VERSION, bytesDigest, canonical, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
 import { evaluate, type EvidenceRepository, type ExperimentPlan, type ExperimentResult } from "../packages/schemas/src/domain/evidence.ts";
-import { buildManifest, verifyManifest, type Attempt, type ManifestRepository, type OutputReceipt, type RunManifest } from "../packages/schemas/src/domain/manifests.ts";
+import { verifyManifest, type Attempt, type ManifestRepository, type OutputReceipt, type RunManifest } from "../packages/schemas/src/domain/manifests.ts";
 import { GFM_ROLE, GFM_SCOPE } from "./gfm-experiment-admission.mts";
 
 /**
@@ -11,8 +11,10 @@ import { GFM_ROLE, GFM_SCOPE } from "./gfm-experiment-admission.mts";
  * environment identities they bind.
  *
  * The bundle records an experiment result in the financial tier's own scope. It is not a project's
- * authorization to use the model. A project imports it into its own scope (`projectAdmission`), admits a
- * registry version bound to it, and an owner or admin records an activation (#416).
+ * authorization to use the model. It also carries the tier's publication of the result
+ * (`EvidenceRepository.export`). `adoptionInput` turns a verified bundle into exactly what the authorized
+ * operator path, `adoptCatalogueEvidence` (#425), takes; that path re-admits it in a project, and only an
+ * owner or admin's activation (#416) makes the model available there.
  */
 export const BUNDLE_VIEW = "gfm-admission-bundle-v1";
 export const BUNDLE_MEANING = "registered_catalogue_experiment_result_not_project_authorization";
@@ -25,9 +27,16 @@ export type AdmissionBundle = {
   source: { revision: string; digest: string };
   environment: { digest: string; runtime: unknown };
   manifest: RunManifest; plan: ExperimentPlan; criteriaDigest: string; attempt: Attempt; receipt: OutputReceipt; result: ExperimentResult;
+  /** The tier's publication of the result (`EvidenceRepository.export`), as `summary.json` lists it. */
+  publication: Publication;
   report: { file: string; sha256: string; bytes: number; mediaType: "application/json"; content: string };
   coverage: { evidenceState: string; availability: unknown; admittedVersion: unknown } | null;
 };
+
+type Publication = { experimentId: string; experimentVersion: string; attemptId: string; status: string; sourceRevision: string;
+  manifestId: string; parentAttemptId: string | null; environmentDigest: string; dataVersions: string[]; configurationDigest: string;
+  criteria: ExperimentPlan["criteria"]; metrics: ExperimentResult["metrics"]; limitations: string[]; states: ExperimentResult["states"];
+  artifacts: { role: string; sha256: string }[] } & Record<string, unknown>;
 
 type Parameters = { scope: string; experimentId: string; experimentVersion: string; protocolSha256: string;
   producer: { module: string; path: string; version: string; entry: string } };
@@ -43,7 +52,7 @@ export async function admissionBundle(opts: {
   const reference = result.artifacts.find(artifact => artifact.role === GFM_ROLE);
   if (!attempt || !reference) throw new Error(`gfm_bundle_lineage:${result.experimentId}`);
   const receipt = runs.receipt(context, reference.receiptId);
-  const exported = evidence.export(context, result.id, () => true) as { criteria: ExperimentPlan["criteria"] };
+  const exported = evidence.export(context, result.id, () => true) as unknown as Publication;
   const plan = { schemaVersion: DOMAIN_VERSION, id: result.experimentId, version: result.experimentVersion, scope: result.scope,
     manifestId: manifest.manifestId, criteria: exported.criteria, requiredArtifactRoles: [GFM_ROLE], requiredSuite: false } as ExperimentPlan;
   const parameters = manifest.body.parameters as Parameters;
@@ -54,7 +63,7 @@ export async function admissionBundle(opts: {
       ...parameters.producer, engine: manifest.body.engine },
     source: { revision: manifest.body.sourceRevision, digest: manifest.body.sourceDigest },
     environment: { digest: manifest.body.environmentDigest, runtime: opts.runtime },
-    manifest, plan, criteriaDigest: await digest("criteria", plan.criteria), attempt, receipt, result,
+    manifest, plan, criteriaDigest: await digest("criteria", plan.criteria), attempt, receipt, result, publication: exported,
     report: { file: `gfm-experiment-${result.experimentId}.json`, sha256: await bytesDigest(opts.report), bytes: opts.report.length,
       mediaType: "application/json", content: opts.report.toString("utf8") },
     coverage: opts.coverage ?? null,
@@ -102,22 +111,31 @@ export async function verifyAdmissionBundle(input: unknown): Promise<AdmissionBu
       || !result.artifacts.some(artifact => artifact.role === GFM_ROLE && artifact.receiptId === receipt.id)) fail("lineage");
   if (result.wire.sourceRevision !== body.sourceRevision || result.environmentDigest !== body.environmentDigest) fail("source_environment");
   if (result.wire.status !== bundle.status || evaluate(plan, result.metrics) !== result.wire.status) fail("outcome");
+  // The publication is the same result: identities, criteria, metrics, states and the one report digest.
+  const published = bundle.publication;
+  if (!published || published.experimentId !== result.experimentId || published.experimentVersion !== result.experimentVersion
+      || published.attemptId !== result.attemptId || published.status !== result.wire.status
+      || published.sourceRevision !== result.wire.sourceRevision || published.manifestId !== manifest.manifestId
+      || published.parentAttemptId !== result.parentAttemptId || published.environmentDigest !== result.environmentDigest
+      || canonical(published.dataVersions) !== canonical(result.dataVersions) || published.configurationDigest !== result.configurationDigest
+      || canonical(published.criteria) !== canonical(plan.criteria) || canonical(published.metrics) !== canonical(result.metrics)
+      || canonical(published.states) !== canonical(result.states) || canonical(published.limitations) !== canonical(result.limitations)
+      || canonical(published.artifacts) !== canonical([{ role: GFM_ROLE, sha256: report.sha256 }])) fail("publication");
   return bundle;
 }
 
 /**
- * Re-record a verified bundle in a project's scope. Every content identity is kept: producer engine,
- * model version, source, environment, parameters (so the configuration digest), criteria, metrics,
- * attempt lineage and the exact report bytes. Only the scope, and with it the manifest id, changes.
+ * The input of the authorized adoption path (`adoptCatalogueEvidence`, #425) from a verified bundle: the tier's
+ * manifest and publication, the exact report bytes, and the producer bytes read from the checkout being bound,
+ * which must be the engine the manifest names.
  */
-export async function projectAdmission(input: unknown, scope: { tenantId: string; projectId: string }) {
+export async function adoptionInput(input: unknown, producer: Uint8Array) {
   const bundle = await verifyAdmissionBundle(input);
-  const manifest = await buildManifest({ ...bundle.manifest.body, scope });
-  const plan = { ...bundle.plan, scope, manifestId: manifest.manifestId } as ExperimentPlan;
-  const attempt = { ...bundle.attempt, manifestId: manifest.manifestId };
-  const receipt = { ...bundle.receipt, scope, manifestId: manifest.manifestId };
-  const result = { ...bundle.result, scope, manifestId: manifest.manifestId } as ExperimentResult;
-  return { bundle, manifest, plan, attempt, receipt, result, report: Buffer.from(bundle.report.content, "utf8") };
+  if (await bytesDigest(producer) !== bundle.producer.engine.sha256 || producer.length !== bundle.producer.engine.bytes) {
+    throw new Error("gfm_bundle_producer_bytes");
+  }
+  return { bundle, manifest: bundle.manifest, result: bundle.publication, report: Buffer.from(bundle.report.content, "utf8"),
+    producer: Buffer.from(producer) };
 }
 
 // `tsx ci/gfm-admission-bundle.mts <bundle.json>...` verifies retrieved bundles and prints their identities.

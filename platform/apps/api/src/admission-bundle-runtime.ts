@@ -15,10 +15,10 @@ export async function admissionBundleOptionsFromEnvironment(env: NodeJS.ProcessE
   if (!env.GEFI_SOURCE_ROOT) return;
   const root = resolve(env.GEFI_SOURCE_ROOT);
   const verifier = await import(pathToFileURL(join(root, "ci/gfm-admission-bundle.mts")).href) as
-    { projectAdmission: AdmissionBundleOptions["project"] };
+    { verifyAdmissionBundle: AdmissionBundleOptions["verify"] };
   const producers = resolve(root, PRODUCER_ROOT) + sep;
   return {
-    project: verifier.projectAdmission,
+    verify: verifier.verifyAdmissionBundle,
     async readProducer(path) {
       const target = resolve(root, path);
       if (!target.startsWith(producers) || !target.endsWith(".py")) return;
