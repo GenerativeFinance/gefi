@@ -41,3 +41,58 @@ test("review projection rejects an unknown status", () => {
   assert.ok(reviewResponse.safeParse({ ...base, effectiveStatus: "pending" }).success);
   assert.ok(!reviewResponse.safeParse({ ...base, effectiveStatus: "approved_maybe" }).success);
 });
+
+test("RFC 6901 pointers resolve escapes, arrays and misses", async () => {
+  const { resolvePointer } = await import("./authorized-cash.ts");
+  const doc = { a: [{ "b/c": 1, "d~e": 2 }], "": 3 };
+  assert.equal(resolvePointer(doc, "/a/0/b~1c"), 1);
+  assert.equal(resolvePointer(doc, "/a/0/d~0e"), 2);
+  assert.equal(resolvePointer(doc, "/"), 3);
+  assert.equal(resolvePointer(doc, "/a/1"), undefined);
+  assert.equal(resolvePointer(doc, "/a/01"), undefined);
+  assert.equal(resolvePointer(doc, "/a/0/missing"), undefined);
+  assert.equal(resolvePointer(doc, "a"), undefined);
+  assert.equal(resolvePointer({ toString: 1 }, "/hasOwnProperty"), undefined);
+});
+
+test("first-shortfall citations are checked against the verified bytes, field by field", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { checkCitations, explanationResponse } = await import("./authorized-cash.ts");
+  const example = JSON.parse(readFileSync(new URL("../../../../../docs/financial/examples/cash-explanation-first-shortfall-stale.json", import.meta.url), "utf8"));
+  const parsed = explanationResponse.parse(example);
+  assert.equal(parsed.revision.status, "stale");
+  assert.equal(parsed.revision.changedAssumptions[0].key, "monthly_payments");
+  // Bytes holding exactly the cited values, plus fields the citation does not name.
+  const artifact = {
+    input: { thresholdMinor: "400000" },
+    result: {
+      thresholdCrossing: { status: "observed", date: "2026-05-31", pointIndex: 5 },
+      points: [0, 1, 2, 3, { date: "2026-04-30", kind: "posting", closingMinor: "400000" }, { date: "2026-05-31", kind: "posting", closingMinor: "250000" }],
+      periods: [0, 1, 2, 3, { startDate: "2026-05-01", endExclusive: "2026-06-01", openingMinor: "400000", closingMinor: "250000" }],
+    },
+  };
+  const checks = checkCitations(parsed.explanation.citations, artifact);
+  assert.equal(checks.length, 5);
+  assert.ok(checks.every((check) => check.ok), JSON.stringify(checks.filter((c) => !c.ok)));
+  // One changed byte value fails only that citation.
+  artifact.result.points[5].closingMinor = "250001";
+  const tampered = checkCitations(parsed.explanation.citations, artifact);
+  assert.deepEqual(tampered.filter((check) => !check.ok).map((check) => check.claim), ["first_shortfall_point"]);
+  // A pointer that does not resolve fails.
+  assert.equal(checkCitations([{ claim: "threshold", pointer: "/input/missing", value: "400000" }], artifact)[0].ok, false);
+});
+
+test("not-reached explanations and current revisions parse; recorded values are shown as stored", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { explanationResponse, recordedValue, revisionSchema } = await import("./authorized-cash.ts");
+  const example = JSON.parse(readFileSync(new URL("../../../../../docs/financial/examples/cash-explanation-first-shortfall-not-reached.json", import.meta.url), "utf8"));
+  const parsed = explanationResponse.parse(example);
+  assert.equal(parsed.explanation.status, "not_reached");
+  assert.equal(parsed.explanation.period, null);
+  assert.deepEqual(parsed.revision.changedAssumptions, []);
+  const stale = revisionSchema.parse(JSON.parse(readFileSync(new URL("../../../../../docs/financial/examples/cash-run-revision-stale.json", import.meta.url), "utf8")));
+  assert.equal(recordedValue(stale.changedAssumptions[0].before), "250000 currency · source: Board plan v1");
+  assert.equal(recordedValue(null), "not present");
+  // Unknown change (snapshot unreadable) stays distinguishable from "no change".
+  assert.equal(revisionSchema.parse({ ...stale, changedAssumptions: null }).changedAssumptions, null);
+});

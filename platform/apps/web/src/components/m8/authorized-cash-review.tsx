@@ -4,6 +4,10 @@ import { z } from "zod";
 import {
   artifactResponse,
   cashCall,
+  checkCitations,
+  CLAIM_LABEL,
+  explanationResponse,
+  recordedValue,
   contextsResponse,
   exportMismatch,
   formatMinor,
@@ -16,8 +20,11 @@ import {
   runsResponse,
   sha256Hex,
   versionResponse,
+  type CashExplanation,
   type CashPeriod,
   type CashReview,
+  type CashRevision,
+  type CitationCheck,
   type Recovery,
 } from "@/lib/m8/authorized-cash";
 import { API_BASE } from "@/lib/utils";
@@ -25,13 +32,21 @@ import { StatePanel } from "./state-panel";
 
 type Context = z.infer<typeof contextsResponse>["contexts"][number];
 type Version = z.infer<typeof registryResponse>["versions"][number];
+type Explained =
+  | { state: "verified"; data: CashExplanation; checks: CitationCheck[] }
+  | { state: "mismatch"; data: CashExplanation; checks: CitationCheck[] }
+  | { state: "unavailable"; reason: string };
 type OpenRun = {
   runId: string;
   context: Context;
+  /** The model version this run was calculated at (from the run record, not the current context). */
+  modelVersion: number;
   manifestId: string;
   receiptSha: string;
   periods: CashPeriod[];
   artifactVerified: boolean;
+  revision: CashRevision | null;
+  explained: Explained;
 };
 
 const statusText: Record<CashReview["effectiveStatus"], string> = {
@@ -56,6 +71,8 @@ export function AuthorizedCashReview() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const recoveryRegion = useRef<HTMLElement>(null);
+  /** The run the analyst most recently asked to open; a slower response for any other run is discarded. */
+  const opening = useRef("");
 
   useEffect(() => { if (recovery) recoveryRegion.current?.focus(); }, [recovery]);
 
@@ -75,7 +92,7 @@ export function AuthorizedCashReview() {
   useEffect(() => { void loadProjects(); }, [loadProjects]);
 
   async function chooseProject(id: string) {
-    setProjectId(id); setVersionId(""); setExactCash(null); setRun(null); setReview(null); setRecovery(null); setRuns([]);
+    opening.current = ""; setProjectId(id); setVersionId(""); setExactCash(null); setRun(null); setReview(null); setRecovery(null); setRuns([]);
     if (!id) return;
     const [registry, found, listed] = await Promise.all([
       cashCall(`/v1/projects/${encodeURIComponent(id)}/model-registry`, registryResponse),
@@ -91,7 +108,7 @@ export function AuthorizedCashReview() {
   }
 
   async function chooseVersion(id: string) {
-    setVersionId(id); setExactCash(null); setRun(null); setReview(null); setRecovery(null);
+    opening.current = ""; setVersionId(id); setExactCash(null); setRun(null); setReview(null); setRecovery(null);
     if (!id) return;
     const detail = await cashCall(`/v1/projects/${encodeURIComponent(projectId)}/model-registry/${encodeURIComponent(id)}`, versionResponse);
     if (!detail.ok) return fail(detail.status, detail.error);
@@ -104,42 +121,81 @@ export function AuthorizedCashReview() {
 
   async function readReview(runId: string, reviewId: string) {
     const current = await cashCall(`/v1/financial/cash-runs/${runId}/reviews/${reviewId}`, reviewResponse);
+    if (opening.current !== runId) return;
     if (!current.ok) return fail(current.status, current.error);
     setReview(current.data);
   }
 
   async function openRun(runId: string) {
-    setRecovery(null); setReview(null); setMessage("");
+    opening.current = runId;
+    setRecovery(null); setReview(null); setRun(null); setMessage("");
+    const superseded = () => opening.current !== runId;
     const record = await cashCall(`/v1/financial/cash-runs/${runId}`, runResponse);
+    if (superseded()) return;
     if (!record.ok) return fail(record.status, record.error);
     const receipt = record.data.receipt;
-    const listed = runs.find((candidate) => candidate.runId === runId)!;
-    const context = versionContexts.find((item) => item.modelId === listed.modelId && item.scenarioId === listed.scenarioId)!;
+    let listed = runs.find((candidate) => candidate.runId === runId);
+    if (!listed) {
+      // A recalculation named by a revision may be newer than the list read when the project was chosen.
+      const fresh = await cashCall(`/v1/financial/cash-runs?projectId=${encodeURIComponent(projectId)}`, runsResponse);
+      if (superseded()) return;
+      if (!fresh.ok) return fail(fresh.status, fresh.error);
+      setRuns(fresh.data.runs);
+      listed = fresh.data.runs.find((candidate) => candidate.runId === runId);
+    }
+    const context = listed && contexts.find((item) => item.modelId === listed.modelId && item.scenarioId === listed.scenarioId);
+    if (!listed || !context)
+      return setRecovery({ kind: "not_found", title: "This run is not in an authorized cash context",
+        detail: "The run is not listed for this project's current cash contexts.", action: "Reload the project" });
     if (!receipt || record.data.wire.status !== "passed")
       return setRecovery({ kind: "not_found", title: "No exact result was recorded for this run",
         detail: `The run's status is ${record.data.wire.status}; there are no result bytes to review.`, action: "Choose another run" });
     let bytes: ArrayBuffer;
     try {
       const response = await fetch(`${API_BASE}/v1/financial/cash-runs/${runId}/artifact`, { cache: "no-store" });
+      if (superseded()) return;
       if (!response.ok) {
         const body = await response.json().catch(() => null);
+        if (superseded()) return;
         return fail(response.status, body?.error ?? "unknown");
       }
       bytes = await response.arrayBuffer();
+      if (superseded()) return;
     } catch {
       return fail(0, "control_api_unavailable");
     }
     const computed = await sha256Hex(bytes);
+    if (superseded()) return;
     const parsed = artifactResponse.safeParse(JSON.parse(new TextDecoder().decode(bytes)));
     if (computed !== receipt.artifact.sha256 || !parsed.success)
       return setRecovery({ kind: "integrity", title: "Result bytes do not match the receipt",
         detail: "The displayed result was withheld because its SHA-256 differs from the run receipt.", action: "Reload the run" });
+    const document = JSON.parse(new TextDecoder().decode(bytes));
+    // The explanation is resolved against these verified bytes; a statement with any unmatched citation is withheld.
+    let explained: Explained;
+    const explanation = await cashCall(`/v1/financial/cash-runs/${runId}/explanations/first-shortfall`, explanationResponse);
+    if (superseded()) return;
+    if (!explanation.ok) {
+      if (explanation.status === 401 || explanation.status === 403) return fail(explanation.status, explanation.error);
+      explained = { state: "unavailable", reason: explanation.error === "cash_explanation_inconsistent"
+        ? "The owner found that the producer's recorded threshold crossing disagrees with the reported series, so no explanation is given."
+        : explanation.status === 404 ? "The owner reports no explanation for this run (no exact result was recorded)."
+        : `The owner did not return an explanation (${explanation.error}).` };
+    } else {
+      const checks = checkCitations(explanation.data.explanation.citations, document);
+      const bound = explanation.data.runId === runId && explanation.data.source.artifact.sha256 === receipt.artifact.sha256 &&
+        explanation.data.manifestId === record.data.manifest.manifestId;
+      explained = { state: bound && checks.every((check) => check.ok) ? "verified" : "mismatch", data: explanation.data, checks };
+    }
     setRun({ runId, context, manifestId: record.data.manifest.manifestId, receiptSha: receipt.artifact.sha256,
-      periods: parsed.data.result.periods, artifactVerified: true });
+      modelVersion: record.data.revision?.used.modelVersion ?? record.data.input?.modelVersion ?? context.modelVersion,
+      periods: parsed.data.result.periods, artifactVerified: true, revision: record.data.revision ?? null, explained });
     const reviews = await cashCall(`/v1/financial/cash-runs/${runId}/reviews`, reviewsResponse);
+    if (superseded()) return;
     if (!reviews.ok) return fail(reviews.status, reviews.error);
     const latest = [...reviews.data.reviews].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
     if (latest) await readReview(runId, latest.reviewId);
+    if (superseded()) return;
   }
 
   async function requestReview(event: FormEvent<HTMLFormElement>) {
@@ -201,7 +257,10 @@ export function AuthorizedCashReview() {
       link.download = `cash-run-${run.runId}-review-${review.reviewId}.json`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMessage(`Downloaded the approved bytes of run ${run.runId}. SHA-256 ${computed} matches the response header, the approved review and the run receipt.`);
+      const produced = run.revision
+        ? ` They were produced by model version ${run.revision.used.modelVersion} (snapshot ${run.revision.used.snapshotDigest}, input ${run.revision.used.inputDigest})${run.revision.status === "stale" ? `; the model's current version is ${run.revision.current?.modelVersion ?? "unknown"}, so these approved bytes describe the earlier revision` : ""}.`
+        : " The owner did not report which input revision produced them.";
+      setMessage(`Downloaded the approved bytes of run ${run.runId}. SHA-256 ${computed} matches the response header, the approved review and the run receipt.${produced}`);
     } catch {
       fail(0, "control_api_unavailable");
     } finally {
@@ -304,7 +363,7 @@ export function AuthorizedCashReview() {
         <section className="card col" aria-label="Opened cash result" style={{ minWidth: 0 }}>
           <h2 className="b">2 · Result of run <code>{run.runId}</code></h2>
           <p className="sm">
-            {run.context.modelName} v{run.context.modelVersion} · {run.context.scenarioName} · {run.context.currency} ·
+            {run.context.modelName} v{run.modelVersion} · {run.context.scenarioName} · {run.context.currency} ·
             manifest <code>{run.manifestId}</code>
           </p>
           <p className="sm">Result bytes verified against the receipt · SHA-256 <code data-testid="receipt-sha">{run.receiptSha}</code></p>
@@ -331,8 +390,14 @@ export function AuthorizedCashReview() {
         </section>
       )}
       {run && (
+        <RevisionPanel run={run} onOpen={(id) => void openRun(id)} />
+      )}
+      {run && (
+        <ShortfallPanel run={run} />
+      )}
+      {run && (
         <section className="card col" aria-label="Review of this result">
-          <h2 className="b">3 · Review and approved export</h2>
+          <h2 className="b">5 · Review and approved export</h2>
           {!review ? (
             <form className="col" onSubmit={(event) => void requestReview(event)}>
               <p className="sm">No review exists for this run. Request one from independent project reviewers.</p>
@@ -385,6 +450,102 @@ export function AuthorizedCashReview() {
         </section>
       )}
       {message && <p role="status" className="sm">{message}</p>}
+    </section>
+  );
+}
+
+function RevisionPanel({ run, onOpen }: { run: OpenRun; onOpen: (runId: string) => void }) {
+  const revision = run.revision;
+  return (
+    <section className="card col" aria-labelledby="revision-heading" style={{ minWidth: 0 }}>
+      <h2 className="b" id="revision-heading">3 · Which input revision produced this result?</h2>
+      {!revision ? (
+        <StatePanel title="Revision not reported" tone="warning">
+          The owner did not report which model revision this run used. It is not shown as current.
+        </StatePanel>
+      ) : (
+        <>
+          <p className="sm" data-testid="revision-status">
+            <b>{revision.status === "current" ? "Current" : "Stale"}</b> · calculated at model version {revision.used.modelVersion}
+            {revision.status === "stale" && revision.current ? `; the model is now at version ${revision.current.modelVersion}` : ""}.
+          </p>
+          <dl className="sm kv-list">
+            <dt>Model snapshot used</dt><dd><code data-testid="revision-snapshot">{revision.used.snapshotDigest}</code></dd>
+            <dt>Input digest</dt><dd><code data-testid="revision-input">{revision.used.inputDigest}</code></dd>
+          </dl>
+          <h3 className="sm b">Which assumption changed?</h3>
+          {revision.changedAssumptions === null ? (
+            <p className="sm" data-testid="changed-assumptions">Unknown · a snapshot could not be read, so a change cannot be ruled out.</p>
+          ) : revision.changedAssumptions.length === 0 ? (
+            <p className="sm" data-testid="changed-assumptions">None · the model&apos;s assumptions for this scenario are the ones this run used.</p>
+          ) : (
+            <div className="tw" style={{ maxWidth: "100%", minWidth: 0 }} tabIndex={0} role="region" aria-label="Changed assumptions">
+              <table className="tbl" data-testid="changed-assumptions">
+                <caption className="sm">Recorded values, as each model snapshot stores them</caption>
+                <thead><tr><th scope="col">Assumption</th><th scope="col">Used by this run (v{revision.used.modelVersion})</th><th scope="col">Now (v{revision.current?.modelVersion ?? "?"})</th></tr></thead>
+                <tbody>
+                  {revision.changedAssumptions.map((change) => (
+                    <tr key={change.key}><th scope="row"><code>{change.key}</code></th><td>{recordedValue(change.before)}</td><td>{recordedValue(change.after)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {revision.recalculation && (
+            revision.recalculation.runId ? (
+              <p className="sm">
+                A passed run at version {revision.recalculation.modelVersion} covers this change.{" "}
+                <button type="button" className="btn s wrap" onClick={() => onOpen(revision.recalculation!.runId!)}>
+                  Open recalculated run {revision.recalculation.runId}
+                </button>
+              </p>
+            ) : (
+              <StatePanel title="Recalculation required" tone="warning">
+                No passed run exists at model version {revision.recalculation.modelVersion} yet. This result, its review and any approved
+                export still describe version {revision.used.modelVersion}.
+              </StatePanel>
+            )
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function ShortfallPanel({ run }: { run: OpenRun }) {
+  const explained = run.explained;
+  return (
+    <section className="card col" aria-labelledby="shortfall-heading" style={{ minWidth: 0 }}>
+      <h2 className="b" id="shortfall-heading">4 · When did cash first cross the threshold?</h2>
+      {explained.state === "unavailable" ? (
+        <StatePanel title="No explanation" tone="warning">{explained.reason}</StatePanel>
+      ) : explained.state === "mismatch" ? (
+        <section role="alert" className="st err">
+          <h3 className="sm b">Explanation withheld · its citations do not match the verified result</h3>
+          <p className="sm mu">
+            {explained.checks.filter((check) => !check.ok).map((check) => CLAIM_LABEL[check.claim] ?? check.claim).join(", ") ||
+              "The explanation names a different run, manifest or artifact digest"}.
+          </p>
+        </section>
+      ) : (
+        <>
+          <p className="sm" data-testid="shortfall-statement">{explained.data.explanation.statement}</p>
+          <p className="xs mu">
+            {explained.data.method === "deterministic_template_over_receipt_bytes" ? "Deterministic template over the receipt bytes; no model or AI output." : explained.data.method}{" "}
+            Every cited value below was resolved in the bytes this page verified against SHA-256 {run.receiptSha.slice(0, 12)}….
+          </p>
+          <ul className="col" aria-label="Citations resolved in the verified result" style={{ listStyle: "none", padding: 0, margin: 0, gap: 6 }}>
+            {explained.checks.map((check) => (
+              <li key={check.pointer + check.claim} data-testid={`citation-${check.claim}`} className="sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+                <b>{CLAIM_LABEL[check.claim] ?? check.claim}</b> · matches · <code>{check.pointer}</code>
+                <br />
+                <code>{typeof check.cited === "string" ? check.cited : JSON.stringify(check.cited)}</code>
+              </li>
+            ))}
+          </ul>
+          <ul className="xs mu">{explained.data.limitations.map((limit) => <li key={limit}>{limit}</li>)}</ul>
+        </>
+      )}
     </section>
   );
 }

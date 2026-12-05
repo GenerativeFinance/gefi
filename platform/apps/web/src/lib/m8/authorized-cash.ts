@@ -28,13 +28,46 @@ export const contextsResponse = z.object({
 export const runsResponse = z.object({
   runs: z.array(z.object({ runId: z.uuid(), modelId: z.uuid(), scenarioId: z.uuid(), status: z.string() })),
 });
+// #429: which model revision a run used, what changed since, and whether a recalculation covers it.
+const revisionRef = z.object({ modelVersion: z.number().int(), snapshotDigest: sha, snapshotArtifactId: z.string() });
+const recordedAssumption = z.object({ value: z.unknown(), unit: z.string().nullable(), source: z.string().nullable() }).nullable();
+export const revisionSchema = z.object({
+  status: z.enum(["current", "stale"]),
+  used: revisionRef.extend({ inputDigest: sha }),
+  current: revisionRef.nullable(),
+  // null: a snapshot could not be read, so the change is unknown (never reported as "no change").
+  changedAssumptions: z.array(z.object({ key: z.string(), before: recordedAssumption, after: recordedAssumption })).nullable(),
+  recalculation: z.object({ required: z.boolean(), modelVersion: z.number().int(), snapshotDigest: sha, runId: z.uuid().nullable() }).nullable(),
+});
+export type CashRevision = z.infer<typeof revisionSchema>;
 export const runResponse = z.object({
   runId: z.uuid(),
   manifest: z.object({ manifestId: sha }),
   receipt: z.object({ id: z.string(), modelVersionId: z.string(), artifact: z.object({ sha256: sha, bytes: z.number().int() }) }).nullable(),
   wire: z.object({ status: z.string() }),
+  input: z.object({ modelVersion: z.number().int() }).optional(),
+  // Absent from an owner without #429: shown as "not reported", never as current.
+  revision: revisionSchema.optional(),
 });
+export const explanationResponse = z.object({
+  runId: z.uuid(),
+  modelVersion: z.number().int(),
+  manifestId: sha,
+  source: z.object({ receiptId: z.string(), artifact: z.object({ sha256: sha, uri: z.string() }) }),
+  explanation: z.object({
+    kind: z.literal("first_threshold_shortfall"),
+    status: z.enum(["observed", "not_reached"]),
+    period: z.object({ index: z.number().int(), number: z.number().int(), startDate: z.string(), endExclusive: z.string() }).nullable(),
+    citations: z.array(z.object({ claim: z.string(), pointer: z.string(), value: z.unknown() })).min(1),
+    statement: z.string(),
+  }),
+  method: z.string(),
+  revision: revisionSchema,
+  limitations: z.array(z.string()),
+});
+export type CashExplanation = z.infer<typeof explanationResponse>;
 export const artifactResponse = z.object({
+  input: z.object({ thresholdMinor: minor }).passthrough().optional(),
   result: z.object({
     currency: z.string(), minorDigits: z.number().int().min(0).max(6),
     periods: z.array(z.object({
@@ -134,4 +167,58 @@ export function recoveryFor(status: number, error: string, projectId?: string): 
   if (status === 400 || status === 409)
     return { kind: "invalid", title: "The request was refused", detail: `The owner reported ${error}.`, action: "Review the form and retry" };
   return { kind: "unavailable", title: "Service unavailable", detail: `The owner API could not complete the request (${error}).`, action: "Retry" };
+}
+
+/** RFC 6901 JSON Pointer. Returns undefined when the pointer does not resolve. */
+export function resolvePointer(document: unknown, pointer: string): unknown {
+  if (pointer === "") return document;
+  if (!pointer.startsWith("/")) return undefined;
+  let node: unknown = document;
+  for (const raw of pointer.slice(1).split("/")) {
+    const token = raw.replaceAll("~1", "/").replaceAll("~0", "~");
+    if (Array.isArray(node)) {
+      if (!/^(0|[1-9][0-9]*)$/.test(token) || Number(token) >= node.length) return undefined;
+      node = node[Number(token)];
+    } else if (node && typeof node === "object" && Object.hasOwn(node, token)) {
+      node = (node as Record<string, unknown>)[token];
+    } else return undefined;
+  }
+  return node;
+}
+
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+export type CitationCheck = { claim: string; pointer: string; cited: unknown; found: unknown; ok: boolean };
+/**
+ * Resolves every citation in the bytes the browser verified against the receipt digest. A cited object
+ * names a subset of the fields at its pointer; each named field must be equal. Nothing is trusted from
+ * the explanation response alone.
+ */
+export function checkCitations(citations: { claim: string; pointer: string; value: unknown }[], artifact: unknown): CitationCheck[] {
+  return citations.map(({ claim, pointer, value }) => {
+    const found = resolvePointer(artifact, pointer);
+    let ok: boolean;
+    if (value && typeof value === "object" && !Array.isArray(value))
+      ok = !!found && typeof found === "object" &&
+        Object.entries(value).every(([key, expected]) => same((found as Record<string, unknown>)[key], expected));
+    else ok = same(found, value);
+    return { claim, pointer, cited: value, found, ok };
+  });
+}
+
+/** Plain-language label for a citation claim from the owner's deterministic template. */
+export const CLAIM_LABEL: Record<string, string> = {
+  threshold: "Threshold",
+  producer_threshold_crossing: "Producer's recorded crossing",
+  first_shortfall_point: "First point below the threshold",
+  last_point_at_or_above_threshold: "Last point at or above the threshold",
+  period_containing_shortfall: "Period containing the shortfall",
+  lowest_closing_point: "Lowest closing point",
+};
+
+/** A recorded assumption value as the snapshot stores it; nothing is converted or inferred. */
+export function recordedValue(entry: { value: unknown; unit: string | null; source: string | null } | null) {
+  if (!entry) return "not present";
+  const value = typeof entry.value === "string" ? entry.value : JSON.stringify(entry.value);
+  return `${value}${entry.unit ? ` ${entry.unit}` : ""}${entry.source ? ` · source: ${entry.source}` : ""}`;
 }
