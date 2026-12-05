@@ -10,7 +10,9 @@ import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
 import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isJobObservationRoute, isProjectEvidenceRoute, type ApiSecurity, type Principal } from "./authorization.js";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
+import { Id } from "@gefi/schemas/domain/common";
+import { financialProjectAllowed, financialProjectOf, type FinancialPermission } from "./project-admission.js";
 import { cors } from "hono/cors";
 import { randomUUID } from "node:crypto";
 import { CalculationRequestSchema, ClientVerifyRequestSchema, CONTRACT_VERSION } from "@gefi/schemas";
@@ -180,14 +182,20 @@ export function createApp(
     const store = c.get("store");
     const raw = await c.req.json().catch(() => null);
     if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return c.json({ error: "validation_failed" }, 400);
+    const requested = raw as { organizationId?: unknown; projectId?: unknown };
     // Ownership is resolved before the remaining fields, so a foreign organization stays indistinguishable from a missing one.
-    if (!store.organizations.some(o => o.id === (raw as { organizationId?: unknown }).organizationId)) return c.json({ error: "not_found" }, 404);
+    if (!store.organizations.some(o => o.id === requested.organizationId)) return c.json({ error: "not_found" }, 404);
+    const projectId = requested.projectId === undefined ? null : Id.safeParse(requested.projectId).data;
+    if (projectId === undefined) return c.json({ error: "invalid_project" }, 400);
+    const principal = c.get("principal");
+    if (principal && !financialProjectAllowed(store, principal, projectId, "models:write")) return c.json({ error: "not_found" }, 404);
     const parsed = ModelCreateSchema.safeParse(raw);
     if (!parsed.success) return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
     const body = parsed.data;
     const model = {
       id: randomUUID(),
       organizationId: body.organizationId,
+      projectId,
       name: body.name,
       version: 1,
       status: "draft",
@@ -200,12 +208,17 @@ export function createApp(
     return c.json(model, 201);
   });
 
-  app.get("/v1/models", (c) => c.json({ items: c.get("store").models }));
+  // Project-owned models follow the same shared project check as the financial-tool routes.
+  const modelAllowed = (c: Context<AppEnv>, modelId: string, permission: FinancialPermission) => {
+    const store = c.get("store"), principal = c.get("principal");
+    return !principal || financialProjectAllowed(store, principal, financialProjectOf(store, { modelId }), permission);
+  };
+  app.get("/v1/models", (c) => c.json({ items: c.get("store").models.filter(model => modelAllowed(c, model.id, "models:read")) }));
 
   app.post("/v1/models/:modelId/scenarios", async (c) => {
     const store = c.get("store");
     const modelId = c.req.param("modelId");
-    if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
+    if (!store.models.some(m => m.id === modelId) || !modelAllowed(c, modelId, "models:write")) return c.json({ error: "not_found" }, 404);
     const parsed = ScenarioCreateSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
     const body = parsed.data;
@@ -254,7 +267,7 @@ export function createApp(
   app.get("/v1/calculations/:calculationId", (c) => {
     const store = c.get("store");
     const hit = store.calculations.find((x) => x.id === c.req.param("calculationId"));
-    if (!hit) return c.json({ error: "not_found" }, 404);
+    if (!hit || !modelAllowed(c, hit.modelId, "models:read")) return c.json({ error: "not_found" }, 404);
     return c.json(hit);
   });
 
@@ -466,7 +479,7 @@ export function createApp(
   app.get("/v1/models/:modelId/privacy-budget", (c) => {
     const store = c.get("store");
     const budget = store.privacyBudgets.find(b => b.modelId === c.req.param("modelId"));
-    if (!budget) return c.json({ error: "not_found" }, 404);
+    if (!budget || !modelAllowed(c, budget.modelId, "models:read")) return c.json({ error: "not_found" }, 404);
     return c.json({ ...budget, epsilonReserved: store.budgetReservations.filter(r => r.modelId === budget.modelId && r.status === "reserved").reduce((sum, r) => sum + r.epsilon, 0) });
   });
 

@@ -1,0 +1,60 @@
+// Temporary probe against unmodified main: does any financial-tool route consult project grants?
+import {beforeAll,afterAll,describe,it,expect} from 'vitest';
+import {randomUUID} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import postgres from 'postgres';
+import {drizzle} from 'drizzle-orm/postgres-js';
+import {migrate} from 'drizzle-orm/postgres-js/migrator';
+import {postgresRepository} from '../src/repository';
+import {createApp} from '../../../apps/api/src/index';
+const url=process.env.TEST_TOOL_DATABASE_URL!;
+const org=randomUUID(),ownerB=randomUUID(),admin2=randomUUID(),writerA=randomUUID();
+const subs:Record<string,string>={'Bearer gho_ownerB':'github|11','Bearer gho_admin':'github|12','Bearer gho_writerA':'github|13'};
+const security={mode:'authenticated' as const,audience:'probe',verifyIdentity:async(r:Request)=>({active:true,credential_type:'user',claims:{iss:'https://github.com',sub:subs[r.headers.get('authorization')??'']??'github|0',aud:'probe',iat:Math.floor(Date.now()/1000)-1,exp:Math.floor(Date.now()/1000)+60}})};
+let db:ReturnType<typeof postgres>,repo:ReturnType<typeof postgresRepository>;
+const call=(who:string,path:string,body?:unknown,h:Record<string,string>={})=>createApp(repo,org,security).request('/v1'+path,{method:body===undefined?'GET':'POST',headers:{Authorization:`Bearer gho_${who}`,'content-type':'application/json',...h},...(body!==undefined?{body:JSON.stringify(body)}:{})});
+const log:Record<string,unknown>[]=[];
+const rec=async(label:string,res:Response)=>{const body=await res.clone().json().catch(()=>null);log.push({label,status:res.status,error:body?.error??null});return res;};
+describe.skipIf(!url)('probe',()=>{
+ beforeAll(async()=>{db=postgres(url);repo=postgresRepository(url);
+  await db.unsafe('DROP SCHEMA public CASCADE; CREATE SCHEMA public; DROP SCHEMA IF EXISTS drizzle CASCADE');
+  await migrate(drizzle(db),{migrationsFolder:fileURLToPath(new URL('../drizzle',import.meta.url))});
+  await db`insert into organizations(id,name,slug) values(${org},'Org','org')`;
+  await db`insert into users(id,email,display_name,identity_subject) values(${ownerB},'o@x.test','OwnerB','github|11'),(${admin2},'a@x.test','Admin','github|12'),(${writerA},'w@x.test','WriterA','github|13')`;
+  await db`insert into memberships(organization_id,user_id,role) values(${org},${ownerB},'owner'),(${org},${admin2},'admin'),(${org},${writerA},'analyst')`;
+  await db`insert into domain_projects(organization_id,id) values(${org},'project-a'),(${org},'project-b')`;
+  await db`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values
+   (${org},'project-a',${writerA},ARRAY['models:read','models:write']),(${org},'project-b',${ownerB},ARRAY['models:read','models:write']),
+   (${org},'project-a',${admin2},ARRAY['models:read','models:write']),(${org},'project-b',${admin2},ARRAY['models:read','models:write'])`;
+ });
+ afterAll(async()=>{console.log(JSON.stringify(log,null,1));await repo?.close();await db?.end();});
+ it('same-org user without Project B grant',async()=>{
+  const p=await (await call('ownerB','/ai/tools/create_model',{name:'Project B model'},{'Idempotency-Key':'b-create'})).json();
+  await call('admin',`/ai/changes/${p.id}/review`,{decision:'approve',reason:'ok'});
+  const applied=await (await call('ownerB',`/ai/changes/${p.id}/apply`,{})).json();
+  const modelB=applied.modelId;
+  const scenario=await (await call('ownerB',`/models/${modelB}/scenarios`,{name:'Base'})).json();
+  // Bind the model to Project B with the only existing project/model association.
+  await db`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids) values(${org},'project-b',${modelB},${scenario.id},1,'USD',2,ARRAY[]::text[])`;
+  await rec('writerA GET /models (lists Project B model?)',await call('writerA','/models'));
+  await rec('writerA GET change proposed in Project B',await call('writerA',`/ai/changes/${p.id}`));
+  await rec('writerA GET Project B version snapshot bytes',await call('writerA',applied.artifact.uri.replace('/v1','')));
+  await rec('writerA export Project B model',await call('writerA','/ai/tools/export_model',{modelId:modelB,format:'json'}));
+  const prop=await rec('writerA propose add_assumption on Project B model',await call('writerA','/ai/tools/add_assumption',{modelId:modelB,scenarioId:scenario.id,key:'cash_on_hand',value:1,unit:'currency'},{'Idempotency-Key':'cross-project'}));
+  const change=await prop.json();
+  await rec('admin review of writerA cross-project change',await call('admin',`/ai/changes/${change.id}/review`,{decision:'approve',reason:'looks fine'}));
+  await rec('writerA apply cross-project change',await call('writerA',`/ai/changes/${change.id}/apply`,{}));
+  const [m]=await db`select version from models where id=${modelB}`;log.push({label:'Project B model version after writerA apply',version:m.version});
+  expect(true).toBe(true);
+ });
+ it('grant revoked after creating an artifact',async()=>{
+  const p=await (await call('writerA','/ai/tools/create_model',{name:'Project A model'},{'Idempotency-Key':'a-create'})).json();
+  await call('admin',`/ai/changes/${p.id}/review`,{decision:'approve',reason:'ok'});
+  const applied=await (await call('writerA',`/ai/changes/${p.id}/apply`,{})).json();
+  const exp=await (await call('writerA','/ai/tools/export_model',{modelId:applied.modelId,format:'json'})).json();
+  await db`update domain_project_grants set revoked_at=now() where user_id=${writerA}`;
+  await rec('revoked writerA GET own export bytes',await call('writerA',exp.result.uri.replace('/v1','')));
+  await rec('revoked writerA re-export',await call('writerA','/ai/tools/export_model',{modelId:applied.modelId,format:'json'}));
+  await rec('revoked writerA GET change',await call('writerA',`/ai/changes/${p.id}`));
+ });
+});
