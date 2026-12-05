@@ -1,0 +1,273 @@
+{
+ "artifacts": {
+  "producerViewsSha256": "e172716feac191740b6648ff412447229f3e7da54748476d0e3bab5768711576",
+  "referenceSha256": "e172716feac191740b6648ff412447229f3e7da54748476d0e3bab5768711576"
+ },
+ "attempt": 4,
+ "canaries": [
+  {
+   "case": "d000/base",
+   "check": "interest",
+   "date": "2026-01-31",
+   "detected": true,
+   "exercised": true,
+   "id": "interest-senior-to-junior"
+  },
+  {
+   "case": "d000/base",
+   "check": "sequential",
+   "date": "2026-01-31",
+   "detected": true,
+   "exercised": true,
+   "id": "junior-principal-ahead-of-senior"
+  },
+  {
+   "case": "d000/base",
+   "check": "conservation",
+   "date": "2026-01-31",
+   "detected": true,
+   "exercised": true,
+   "id": "residual-minus-one"
+  },
+  {
+   "case": "d000/base",
+   "check": "writedown",
+   "date": "2026-01-31",
+   "detected": true,
+   "exercised": true,
+   "id": "senior-writedown-before-junior"
+  },
+  {
+   "case": "d000/severe",
+   "check": "residual",
+   "date": "2026-10-28",
+   "detected": true,
+   "exercised": true,
+   "id": "residual-with-arrears"
+  },
+  {
+   "case": "d001/base",
+   "check": "lock",
+   "date": "2026-01-31",
+   "detected": true,
+   "exercised": true,
+   "id": "unlock-after-lock"
+  },
+  {
+   "case": "d000/base",
+   "check": "reserve",
+   "date": "2027-08-24",
+   "detected": true,
+   "exercised": true,
+   "id": "deposit-on-diverted-date"
+  },
+  {
+   "case": "d000/base",
+   "check": "reserve",
+   "date": "2026-01-31",
+   "detected": true,
+   "exercised": true,
+   "id": "reserve-above-target"
+  },
+  {
+   "case": "d000/base",
+   "check": "poolIdentity",
+   "date": "2026-01-31",
+   "detected": true,
+   "exercised": true,
+   "id": "pool-identity-broken"
+  },
+  {
+   "case": "d000/base",
+   "check": "reference",
+   "date": "2026-01-31",
+   "detected": true,
+   "exercised": true,
+   "id": "closing-balance-changed"
+  }
+ ],
+ "decision": {
+  "criteria": {
+   "canaries": "passed",
+   "completeness": "passed",
+   "conservation": "passed",
+   "pool-identity": "passed",
+   "priority": "passed",
+   "reference-agreement": "passed",
+   "stress-consistency": "passed",
+   "stress-exercised": "failed"
+  },
+  "status": "failed"
+ },
+ "descriptive": {
+  "dates-with-residual-while-fee-arrears": 25,
+  "deals-where-severe-lowers-a-tranche-principal-shortfall": 5,
+  "loss-by-tranche-rank": {
+   "base/mezzanine": {
+    "interestShortfallMinor": 431153,
+    "openingMinor": 4777719995,
+    "tranches": 24,
+    "withLoss": 14,
+    "writedownMinor": 1502334515
+   },
+   "base/most_junior": {
+    "interestShortfallMinor": 151057713,
+    "openingMinor": 4979552044,
+    "tranches": 24,
+    "withLoss": 17,
+    "writedownMinor": 2793347814
+   },
+   "base/senior": {
+    "interestShortfallMinor": 64505,
+    "openingMinor": 20227097029,
+    "tranches": 24,
+    "withLoss": 9,
+    "writedownMinor": 1177574524
+   },
+   "severe/mezzanine": {
+    "interestShortfallMinor": 24725713,
+    "openingMinor": 4777719995,
+    "tranches": 24,
+    "withLoss": 22,
+    "writedownMinor": 2402985369
+   },
+   "severe/most_junior": {
+    "interestShortfallMinor": 44559426,
+    "openingMinor": 4979552044,
+    "tranches": 24,
+    "withLoss": 24,
+    "writedownMinor": 3913282697
+   },
+   "severe/senior": {
+    "interestShortfallMinor": 6590774,
+    "openingMinor": 20227097029,
+    "tranches": 24,
+    "withLoss": 12,
+    "writedownMinor": 2462558349
+   }
+  },
+  "triggers-by-scenario-and-version": {
+   "base/pro_rata_until_trigger_v1": {
+    "cases": 12,
+    "withDiversion": 7,
+    "withFailedTest": 7
+   },
+   "base/sequential_pay_oc_ic_turbo_v1": {
+    "cases": 12,
+    "withDiversion": 4,
+    "withFailedTest": 4
+   },
+   "severe/pro_rata_until_trigger_v1": {
+    "cases": 12,
+    "withDiversion": 12,
+    "withFailedTest": 12
+   },
+   "severe/sequential_pay_oc_ic_turbo_v1": {
+    "cases": 12,
+    "withDiversion": 11,
+    "withFailedTest": 11
+   }
+  }
+ },
+ "environment": {
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]"
+ },
+ "experimentId": "GF-M50-SC",
+ "issue": 162,
+ "metrics": {
+  "conservation-violation-count": {
+   "denominator": 3186,
+   "unit": "payment dates plus deal lives",
+   "value": 0
+  },
+  "missing-output-count": {
+   "denominator": 72,
+   "unit": "model and stress calls",
+   "value": 0
+  },
+  "peak-rss-bytes": {
+   "unit": "bytes",
+   "value": 44756992
+  },
+  "pool-identity-violation-count": {
+   "denominator": 3138,
+   "unit": "payment dates",
+   "value": 0
+  },
+  "priority-violation-count": {
+   "byCheck": {
+    "arrears": 0,
+    "diversion": 0,
+    "interest": 0,
+    "lock": 0,
+    "pro_rata_share": 0,
+    "reimbursement": 0,
+    "reserve": 0,
+    "residual": 0,
+    "sequential": 0,
+    "writedown": 0
+   },
+   "denominator": 31380,
+   "unit": "payment dates x checks",
+   "value": 0
+  },
+  "reference-mismatch-count": {
+   "denominator": 178544,
+   "unit": "compared values",
+   "value": 0
+  },
+  "severe-deals-with-failed-test": {
+   "denominator": 24,
+   "unit": "deals",
+   "value": 23
+  },
+  "stress-consistency-mismatch-count": {
+   "denominator": 48,
+   "unit": "deals x scenarios",
+   "value": 0
+  },
+  "undetected-canary-count": {
+   "denominator": 10,
+   "unit": "canaries",
+   "value": 0
+  },
+  "wall-seconds": {
+   "unit": "seconds",
+   "value": 0.7439289649998955
+  }
+ },
+ "missing": [],
+ "population": {
+  "byWaterfallVersion": {
+   "pro_rata_until_trigger_v1": 12,
+   "sequential_pay_oc_ic_turbo_v1": 12
+  },
+  "cases": 48,
+  "deals": 24,
+  "dealsDigest": "635e831d52cb2da5c7e0bf9a984edec6caf183fbccfd0a9967aa1ab8253c06ba",
+  "paymentDates": 3138,
+  "scenarios": [
+   "base",
+   "severe"
+  ]
+ },
+ "producer": {
+  "module": "gefi_quant.securitization",
+  "version": "securitization-1.1.0"
+ },
+ "proofStatus": {
+  "code": "UNSUPPORTED_CAPABILITY",
+  "note": "numerical evidence on the declared deal process only",
+  "status": "blocked"
+ },
+ "protocolCommit": null,
+ "protocolDigest": "eee421a41cef4fc2b704f89fe5ec08b79c100f9329ac83b945138d78940b29a2",
+ "protocolId": "gfm50-stress-conservation",
+ "protocolVersion": "v1",
+ "referenceMismatchExamples": [],
+ "sourceRevision": "8499ea4f861e44d4f4afeeb527452a8ecc1a37d3",
+ "stage": "development",
+ "stressMismatches": [],
+ "treeDirty": true
+}

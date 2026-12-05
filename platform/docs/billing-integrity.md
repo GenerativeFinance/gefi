@@ -90,3 +90,43 @@ allocation, currency/tax/discount/fee policy, marketplace publisher rights, cust
 mapping, asynchronous retries and live account provisioning remain integration
 requirements. No live charge or provider sandbox was called in these tests.
 Provider fixtures retain synthetic outcomes in memory; GeFi state uses PostgreSQL.
+
+## Test-mode Stripe checkout adapter
+
+The checkout bridge uses Stripe's `2026-09-30.endive` API shape. The backend
+supplies a canonical operation and operator-owned tenant/customer/account
+mapping. The adapter checks the recurring provider price and uses the
+existing operation's idempotency key when creating a session. Session and
+subscription metadata carry operation and tenant IDs. It validates returned
+session identity and one actual provider line item. An uncertain create
+recovers by a bounded customer-scoped list and matching operation metadata.
+An incomplete page, ambiguous match or substituted price leaves the
+operation unresolved. Recovery only reads provider resources.
+
+Verify against the [official Stripe OpenAPI specification](https://github.com/stripe/openapi/blob/master/openapi/spec3.json).
+The disposable test exercises an HTTP-shaped provider fixture and real
+PostgreSQL. The checkout bridge requires a test key. Invoice/webhook receipt
+ordering still requires a durable per-operation observation fence and
+monotonic revisions from current provider resources. Stripe event creation
+time and delivery order do not supply those revisions.
+
+## Legacy reconciliation and cutover review
+
+1. Export the legacy account, customer, subscription, invoice, refund and
+   catalog bindings under a fixed backfill watermark. Record each account and
+   currency separately.
+2. Map each legacy operation to a canonical tenant, product and provider
+   account/customer. Quarantine unknown mappings, conflicting subscriptions,
+   price or currency differences, and discounts or prorations outside the
+   supported receipt policy.
+3. Run a read-only reconciliation against current provider resources. Compare
+   paid amounts, refunds, period ends and entitlements with the canonical
+   ledger projection. Store unmatched and ambiguous observations for review.
+4. Before live activation, verify webhook event replay and ordering under test
+   mode with the independently accepted revision fence. Advance ownership at
+   one agreed provider watermark and keep the legacy system available for
+   historical reads. The canonical ledger records all new operations after
+   the cutover.
+5. On rollback, pause new checkout and webhook effects, retain both journals
+   and revalidate the provider cursor and entitlement differences before
+   resuming any writer.
