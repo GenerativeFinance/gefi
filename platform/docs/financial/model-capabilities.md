@@ -92,58 +92,100 @@ the manifest:
 | `engine` | `gefi_quant-runway`, the sha256 and length of `services/quant-engine/gefi_quant/runway.py` |
 
 A registry version accepts such evidence only when its `id` is the manifest's `modelVersionId`, its `version` tag is
-`parameters.producer.version`, and its `engine` and `environment` digests are the manifest's. The tag check applies
-both when a version is appended (`model_version_evidence_unavailable`) and on every activation read
-(`experiment_version_binding_mismatch`). The id, the tag and the engine bytes therefore name the same producer version.
-Because tags are unique per project and definition, no other row can claim that evidence.
+`parameters.producer.version`, and its `engine` and `environment` digests are the manifest's. The id, the tag and the
+engine bytes therefore name the same producer version. Because tags are unique per project and definition, no other
+row can claim that evidence.
+
+The tag rule applies to **writes only**: appending a version (`model_version_evidence_unavailable`) and recording a new
+activation (`409 activation_evidence_rejected`, reason `experiment_version_binding_mismatch`). Capability and activation
+reads re-evaluate the stored records exactly as before (`producerTagMismatch` in `apps/api/src/registry-model-versions.ts`
+is not called on read paths). A version or activation recorded before the rule therefore keeps resolving unchanged; it
+cannot be activated again under a mismatched tag once revoked. The suite inserts such a legacy row
+(`runway-1.0.0-legacy`) directly and checks both.
 
 **Existing registry IDs.** Registry rows are immutable and are never renamed. A version appended under another id
 (for example `runway-v1` in the fixtures) keeps its own evidence and any cash-component binding. It can never accept
 GF-M catalogue evidence, because that evidence names `runway-1_0_0`. If a project already holds tag `runway-1.0.0`
 under another id, it cannot add `runway-1_0_0`. Adopt the evidence into a project that has no such row, or adopt the
-next producer version. No deployed registry rows exist: production startup is blocked and there is no append route.
+next producer version.
 
-**Adoption.** The financial tier admits GF-M results in its own synthetic scope (`synthetic/financial-conformance`).
-`adoptCatalogueEvidence` (`apps/api/src/catalogue-evidence-adoption.ts`) is the operator step that takes one admitted
-result into a project. Its inputs are the tier's manifest and result publication from `summary.json`
-(`gfmExperiments[]`), the admitted report bytes (`gfm-experiment-GF-M38.json`), and the producer bytes from the
-checkout being bound. Before any write it re-verifies all of the following:
+## Adopting a hosted admission bundle into a project (#81, #113, #427)
 
-- the manifest digest;
-- the catalogue scope, experiment and numerical semantics;
-- the producer version;
-- the configuration digest over the parameters;
-- the environment and source identity;
-- the engine against the producer bytes;
-- the report digest against the published artifact;
-- the report's experiment, definition, status and metrics against the publication.
+The financial tier admits GF-M results in its own synthetic scope (`synthetic/financial-conformance`) and exports each
+one as a [GF-M admission bundle](gfm-admission-bundles.md). Session 02 owns the export and its verifier
+(`ci/gfm-admission-bundle.mts`). Adoption into a project is an authorized API operation:
 
-Only the scope changes. The same manifest body, plan criteria, attempt, report receipt, metrics, states and
-limitations are admitted again through the PostgreSQL repositories, which apply every ordinary project check.
-Activation then proceeds through the routes above.
+```
+POST /v1/projects/{projectId}/model-evidence/admission-bundles
+Content-Type: application/json
+X-Content-SHA256: <sha256 of the exact retrieved bytes>     (optional; must match when sent)
+<body: the retrieved gfm-admissions/GF-M38.json, byte for byte, at most 512 KiB>
+```
 
-`packages/db/tests/cash-runs.test.ts` exercises this on PostgreSQL 17, live and after a `pg_dump` restore:
+Only an organization `owner` or `admin` may call it (`403 permission_denied` otherwise). The repositories also require
+the caller's project grants `runs:write` and `evidence:write`. Without them, or for an unknown project, the answer is
+`404 not_found`. The route answers `201` with the adopted identity ([example](examples/gfm38-adoption.json)), and `200`
+with `status: "already_adopted"` when the same records are already present. Adoption authorizes nothing by itself: the
+capability stays `blocked` until an owner or admin records an activation through the routes above.
 
-- adoption and activation in a disposable authorized project;
-- a second project whose member lacks `models:activate` (`403 model_activation_permission_required`);
-- a second activation while one is active (`409 activation_exists`);
-- revocation and renewal;
-- a failed retry of the same plan, which blocks the activation with `superseded_by_later_attempt` and refuses a new one;
-- refused substitutions of the report, producer or metrics;
-- refused legacy-id and wrong-tag versions.
+Before any write, `adoptAdmissionBundle` (`apps/api/src/admission-bundle-adoption.ts`) checks the following. Every
+failure is `422 admission_bundle_rejected` with a `reason`.
 
-By default the test runs the tier's own `admitGfmExperiments` over every registered protocol. With
-`TEST_GFM38_TIER_DIR` set to a `ci-results/financial-conformance` folder, it adopts that run's output unchanged.
+| Check | How | Reason |
+|---|---|---|
+| Artifact identity | sha256 of the exact request bytes equals `X-Content-SHA256` | `bundle_sha256_mismatch` |
+| Bundle integrity | the tier's `projectAdmission` re-derives every identity (manifest digest, report digest, criteria, configuration, lineage, outcome) | the verifier's own, e.g. `report_digest`, `outcome` |
+| Project identity | manifest, plan, receipt and result name the target project; the manifest body is otherwise unchanged | `project_identity` |
+| Environment | `digest("environment", bundle.environment.runtime)` equals the manifest's environment digest | `environment_digest` |
+| Producer digest | the engine sha256 and length equal the module this checkout holds at `producer.path` (under `services/quant-engine`) | `producer_digest`, `producer_unavailable` |
+| Model version | `modelVersionId` is the producer version with dots as `_`, and the receipt names it | `model_version` |
+| Receipt | the report bytes match the receipt artifact and the result cites that receipt | `receipt` |
+| Datasets | the bundle reads none | `datasets_not_supported` |
+| Conflicts | a different bundle for the same experiment is already in the project | `409 conflicting_adoption` |
 
-**Responses for Session 04.** These are captured from the suite with `TEST_GFM38_EXAMPLES_DIR`. Identifiers are
-fixture values.
+The records are then written through the run and evidence repositories with the tier's attempt, receipt and result ids.
+Only the scope, and with it the manifest id, differ from the export. Permitted use is not part of the evidence. The
+owner states it on the activation, and it is returned in the activation's `record.permittedUse`.
 
-- [Authorized capability](examples/gfm38-capability-authorized.json): `GET …/model-registry/runway-1_0_0?definitionId=model-startup-runway-tracker&capability=deterministic`
-  for a caller with `models:read` and `evidence:read`. Its `record` carries the exact metrics, the report receipt and
-  artifact digest, the producer and environment, and `permittedUse`.
-- [Authorized, without `evidence:read`](examples/gfm38-capability-authorized-redacted.json): availability and the
-  activation id only.
-- [After revocation](examples/gfm38-capability-after-revocation.json): `{ status: "blocked", reason: "model_not_implemented" }`.
+**Provisioning.** The server loads the verifier and the producer modules from the checkout at `GEFI_SOURCE_ROOT` (the
+platform directory). Unset, the route answers `503 admission_bundle_adoption_unavailable`.
+
+**Tests.** `packages/db/tests/cash-runs.test.ts` drives this on PostgreSQL 17, live and after a `pg_dump` restore. It
+uses the pinned export by default, or a hosted artifact when `TEST_GFM38_BUNDLE` names its `gfm-admissions/GF-M38.json`.
+It covers:
+
+- refused digests, report and metric tampering, a rewritten runtime, a foreign producer module, a reviewer-role caller
+  and an unknown project, all before any write;
+- the legacy-id and wrong-tag versions;
+- adoption, a repeated adoption, version append and activation in the authorized project;
+- an unrelated project whose member lacks `models:activate` (`403 model_activation_permission_required`), and a result
+  id from another project (`404`);
+- revoked access: once the member's project grant is removed, adoption, evidence, activation and capability all answer
+  `404`, including after restore;
+- revocation and renewal of the activation;
+- a later failed attempt of the same plan, which blocks the activation with `superseded_by_later_attempt` and is not
+  displaced by adopting the bundle again;
+- the legacy registry row and activation described above;
+- after restore, a new API instance reopens the renewed activation with its record digest, and re-adopting the same
+  bytes answers `already_adopted` with the same receipt and result.
+
+**Responses for Session 04.** These were captured from the hosted artifact:
+
+- run 47451261632, artifact 15902404034 (`financial-conformance-summary`), zip sha256 `99db8825de3b76a2275cd0d64ba4df8557ee05cc8c96e18a83d3296f46e818fb`;
+- bundle `gfm-admissions/GF-M38.json`, sha256 `1a42c560b955454305a339b250e4396ddd19ab6b43c58c1dab3e1845f4c813ab`;
+- source revision `3a54a62d1220f17dd7c3f2d7a0e67372352fdfde`.
+
+The tenant and project ids are fixture values.
+
+- [Origin](examples/gfm38-origin.json): the bundle, source, environment, engine, report, receipt and result identities.
+- [Adoption](examples/gfm38-adoption.json): the `201` response of `POST …/model-evidence/admission-bundles`.
+- [Authorized capability](examples/gfm38-authorized.json): `GET …/model-registry/runway-1_0_0?definitionId=model-startup-runway-tracker&capability=deterministic`
+  for a caller with `models:read` and `evidence:read`. Its `record` carries the exact metrics, the receipt and report
+  digest, the producer, source and environment, and `permittedUse`.
+- [Authorized, `models:read` only](examples/gfm38-authorized-readonly.json): availability and the activation id only.
+- [After revocation](examples/gfm38-after-revocation.json): `{ status: "blocked", reason: "model_not_implemented" }`.
   The shared catalogue entry still reads `planned`.
-- [Version detail after revocation and renewal](examples/gfm38-version-after-revocation-and-renewal.json): the revoked
-  activation and its replacement, each with its own status.
+- [Version detail after revocation and renewal](examples/gfm38-revoked-activation.json): the revoked activation and
+  its replacement, each with its own status and record digest.
+- [Superseded](examples/gfm38-superseded.json): version detail after a later failed attempt, with the activation
+  `blocked` by `superseded_by_later_attempt`.

@@ -2,7 +2,7 @@
   "status": "available",
   "definitionId": "model-startup-runway-tracker",
   "versionId": "runway-1_0_0",
-  "activationId": "6326d925-b6e2-4f6c-b20c-2cd9eb0d94a2",
+  "activationId": "73393cbb-102b-44ca-972c-9816b0cd1843",
   "catalogueAvailability": "planned",
   "record": {
     "proof": {
@@ -10,9 +10,9 @@
       "capability": "unsupported"
     },
     "source": {
-      "sourceDigest": "af4c1c6b342ca16bf156fde5c9a45ec71d7644c9af691db186dc4690c5139133",
-      "sourceRevision": "5942aa81ae328f14b201db397b11cf3ef1d43ee5",
-      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542"
+      "sourceDigest": "d6388855e71d12216720f1807a5b2877573eae77cdc998c387d8e9923a1a87a6",
+      "sourceRevision": "3a54a62d1220f17dd7c3f2d7a0e67372352fdfde",
+      "environmentDigest": "6cb9b721404ab007a843b5edd480a397aaa1ff2bfdd248129a12ae70e9615d2f"
     },
     "outcome": {
       "status": "passed",
@@ -109,16 +109,16 @@
       {
         "id": "gfm-experiment-GF-M38",
         "role": "gfm-experiment-report",
-        "bytes": 7359,
-        "sha256": "0362b8b09aa2e2ab125c9a7f9fcb5704a73985baf94a3ca7669751cdc5fed88f",
+        "bytes": 7360,
+        "sha256": "5301bb62ace86635209d24a31404604d7c45ecf0ea481a9bce46fa1dfbf0c7d9",
         "mediaType": "application/json",
-        "receiptId": "GF-M38-attempt-1-report"
+        "receiptId": "GF-M38-receipt-1"
       }
     ],
-    "resultId": "GF-M38-attempt-1-result",
+    "resultId": "GF-M38-result-1",
     "attemptId": "GF-M38-attempt-1",
     "capability": "deterministic",
-    "manifestId": "084cea51c9b375e4403e4e29e5c2422870c0e4913592d335c72bfcc92eb62f88",
+    "manifestId": "0d44978f18cb31f44c08cf09d2ab0c51d9ebec77d51c64170bd8e6e153a5a06d",
     "inputDigest": "7b3ed49acc521c3fc4f07ab8b1d7e8f22ed275cf763bd521db76ecf2a1615d3e",
     "limitations": [
       "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
@@ -142,13 +142,13 @@
       "environment": {
         "id": "financial-tier-environment",
         "bytes": 0,
-        "sha256": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+        "sha256": "6cb9b721404ab007a843b5edd480a397aaa1ff2bfdd248129a12ae70e9615d2f",
         "mediaType": "application/json"
       },
       "configuration": {
-        "id": "runway-2026-12-04",
+        "id": "GF-M38-v1-protocol",
         "bytes": 0,
-        "sha256": "198349abcfb173276c6f00b85cf9b1dd420bede4f645f80b9e1cd4b1555ef1b4",
+        "sha256": "cb5bed4661843a3e166e74e7eaff12f29a9a488bcd932a0b73752f1da72882f1",
         "mediaType": "application/json"
       }
     },
@@ -156,7 +156,7 @@
       "Deterministic startup runway projection for this project's planning"
     ],
     "criteriaDigest": "795f2faf0bf4a46366fb4c79269e60399e6d875af05245835236a94c8c3cecaf",
-    "evidenceDigest": "045becb95355501e586fb20300c34cb4cb4eace78ec8123e78e39bc77d34aacd",
+    "evidenceDigest": "225550ed3b17be7b1bf8e44d247d22c5ebd4b9ccf74dcadf97c6add93d2a859a",
     "experimentVersion": "v1"
   }
 }

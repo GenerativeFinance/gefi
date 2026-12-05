@@ -24,6 +24,23 @@ export type RegistryServices = {
 export type ModelVersionSource = { sourceRevision: string; sourceDigest: string; environmentDigest: string };
 type BoundEvidence = { results: ExperimentResult[]; source: ModelVersionSource };
 
+/**
+ * Catalogue admission names the producer version it measured (`runway-1.0.0`). A new registry version, or a new
+ * activation, may only cite such evidence under that tag and the id derived from it (`runway-1_0_0`). The rule
+ * applies to writes only: versions and activations recorded before it keep resolving exactly as they did.
+ */
+export async function producerTagMismatch(state: MemoryStore, scope: Scope, version: ModelVersion, resultIds = version.acceptedEvidenceIds) {
+  for (const id of resultIds) {
+    const row = state.experimentResults.find(candidate => candidate.id === scopedDomainId(scope.projectId, id));
+    const manifestRow = row && state.runManifests.find(candidate => candidate.id === row.manifestId && candidate.projectId === scope.projectId);
+    if (!manifestRow) continue;
+    const { body } = await verifyManifest(manifestRow.manifest);
+    const producer = (body.parameters as { producer?: { version?: unknown } }).producer;
+    if (producer?.version !== undefined && (producer.version !== version.version || body.modelVersionId !== version.id)) return true;
+  }
+  return false;
+}
+
 export async function boundModelEvidence(state: MemoryStore, scope: Scope, version: ModelVersion): Promise<BoundEvidence | undefined> {
   if (new Set(version.acceptedEvidenceIds).size !== version.acceptedEvidenceIds.length) return;
   const results: ExperimentResult[] = [];
@@ -40,10 +57,6 @@ export async function boundModelEvidence(state: MemoryStore, scope: Scope, versi
     if (body.modelDefinitionId !== version.definitionId || body.modelVersionId !== version.id ||
       body.environmentDigest !== version.environment.sha256 || evidence.environmentDigest !== body.environmentDigest ||
       evidence.wire.sourceRevision !== body.sourceRevision || canonical(body.engine) !== canonical(version.engine)) return;
-    // Catalogue admission names the producer version it measured (`runway-1.0.0`); only the registry version with that
-    // tag, and the id derived from it (`runway-1_0_0`), may accept the evidence.
-    const producer = (body.parameters as { producer?: { version?: unknown } }).producer;
-    if (producer?.version !== undefined && producer.version !== version.version) return;
     const current = { sourceRevision: body.sourceRevision, sourceDigest: body.sourceDigest, environmentDigest: body.environmentDigest };
     if (source && canonical(source) !== canonical(current)) return;
     source = current;
@@ -81,7 +94,7 @@ export function createRegistryModelVersions(
         authorize(access, scope, "models:write");
         definition(version.definitionId);
         const bound = await boundModelEvidence(state, scope, version);
-        if (!bound) throw new Error("model_version_evidence_unavailable");
+        if (!bound || await producerTagMismatch(state, scope, version)) throw new Error("model_version_evidence_unavailable");
         if (services.approveSource && services.approveSource(scope, version, bound.source) !== true) {
           throw new Error("model_version_source_not_approved");
         }
