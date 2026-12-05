@@ -45,7 +45,9 @@ sys.exit(0 if r.wasSuccessful() and not r.skipped and r.testsRun>=10 else 1)
     passed = child.returncode==0 and tests['collected']>=10 and tests['failed']==tests['skipped']==0
     ledger = {'status':'not_run','reason':'owner composition not requested'}
     if passed and args.owner:
-        command=[str(args.node.resolve()),str(args.tsx.resolve()),str(HERE/'ledger.mts'),str(args.owner.resolve()),sys.executable,str(args.accountant_python.resolve()),str(args.out.resolve()/'ledger')]
+        # Resolving a venv's python symlink selects its base interpreter and
+        # silently loses the hash-locked environment. Preserve that executable.
+        command=[str(args.node.resolve()),str(args.tsx.resolve()),str(HERE/'ledger.mts'),str(args.owner.resolve()),sys.executable,str(args.accountant_python.absolute()),str(args.out.resolve()/'ledger')]
         actual = subprocess.run(command,text=True,capture_output=True,timeout=180)
         (args.out/'ledger-execution.txt').write_text(actual.stdout+actual.stderr)
         if actual.returncode==0:
