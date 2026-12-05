@@ -202,7 +202,7 @@ describe("FederationStatus", () => {
     const { container } = await renderWithProviders(<FederationStatus />);
     expect(screen.getByText("Security capability status")).toBeTruthy();
     const states = Object.fromEntries([...container.querySelectorAll("[data-capability]")].map(el => [el.getAttribute("data-capability"), el.querySelector("dt")?.textContent]));
-    expect(states).toEqual({ protocol: "Private aggregationSimulated only", differentialPrivacy: "Differential privacyUnavailable",
+    expect(states).toEqual({ protocol: "Private aggregationSimulated only", numericalVerification: "Numerical verificationNot run", differentialPrivacy: "Differential privacyUnavailable",
       hardwareAttestation: "Hardware attestationUnavailable", financialEvaluation: "Financial evaluationNot evaluated" });
     expect(screen.queryByText("TEE Attestation")).toBeNull();
     expect(screen.getAllByText("sgx claimed · unverified").length).toBeGreaterThan(0);
@@ -213,6 +213,22 @@ describe("FederationStatus", () => {
     const { default: FederationStatus } = await import("./pages/FederationStatus/index.js");
     await renderWithProviders(<FederationStatus />);
     expect(screen.getByText("Network Topology")).toBeTruthy();
+  });
+});
+
+describe("Reference privacy counters", () => {
+  it.each([
+    ["budget", () => import("./pages/DataProvider/Budget.js")],
+    ["portal", () => import("./pages/DataProvider/Portal.js")],
+    ["datasets", () => import("./pages/DataProvider/Datasets.js")],
+    ["rounds", () => import("./pages/DataProvider/Rounds.js")],
+    ["federation", () => import("./pages/FederationStatus/index.js")],
+  ] as const)("labels %s counters without claiming a mechanism or privacy reset", async (_name, load) => {
+    const { default: Page } = await load();
+    const { container } = await renderWithProviders(<Page />);
+    expect(screen.getByText(/Differential privacy is unavailable/)).toBeTruthy();
+    expect(screen.getByText(/not measured privacy expenditure/)).toBeTruthy();
+    expect(container.textContent).not.toMatch(/stronger privacy guarantee|Each federated round adds Gaussian noise|next (privacy )?accounting period|increase ε limit/);
   });
 });
 
