@@ -17,6 +17,19 @@ export type DatasetServices = {
 type Use = z.infer<typeof DataUse>;
 type Output = DataPolicy["permittedOutputs"][number];
 type Binding = z.infer<typeof DatasetBinding>;
+const discoveryLimit = 50;
+
+function metadataPage(ids: string[], after?: string) {
+  const page = ids.filter(id => after === undefined || id > after).sort().slice(0, discoveryLimit + 1);
+  const entries = page.slice(0, discoveryLimit);
+  return { entries, next: page.length > discoveryLimit ? page[discoveryLimit - 1] : null };
+}
+
+function snapshotMetadata({ body, snapshotDigest }: Snapshot) {
+  const { id, datasetId, schemaDigest, policyDigest, asOf, interval, parentSnapshotId, correctionReason } = body;
+  return { id, datasetId, snapshotDigest, schemaDigest, policyDigest, asOf, interval, parentSnapshotId, correctionReason,
+    recordCount: body.records.length, quality: body.quality.map(({ checkId, status }) => ({ checkId, status })) };
+}
 
 function domainDigest(domain: string, value: unknown) {
   return createHash("sha256").update(`gefi/domain/v1/${domain}\0` + canonical(value)).digest("hex");
@@ -103,6 +116,40 @@ export function createDatasetRepository(repository: Repository, principal: Verif
       return transaction(async (state, access) => {
         authorize(access, scope, "datasets:read");
         return immutable(datasetFor(state, scope, id));
+      }, scope.projectId);
+    },
+    discover(scope: Scope, after?: string) {
+      return transaction(async (state, access) => {
+        authorize(access, scope, "datasets:read");
+        const { entries, next } = metadataPage(state.datasets.filter(row =>
+          row.organizationId === scope.tenantId && row.projectId === scope.projectId).map(row => Dataset.parse(row.dataset).id), after);
+        return immutable({ datasets: entries.map(id => datasetFor(state, scope, id)), next });
+      }, scope.projectId);
+    },
+    describe(scope: Scope, id: string, options: { after?: string; snapshotId?: string; request?: { use: Use; output: Output } }) {
+      return transaction(async (state, access) => {
+        authorize(access, scope, "datasets:read");
+        const dataset = datasetFor(state, scope, id);
+        const current = currentPolicy(state, scope, id);
+        let policy: (DataPolicy & { policyDigest: string }) | null = null;
+        if (current) {
+          const body = DataPolicy.parse(current.policy);
+          if (domainDigest("data-policy", body) !== current.policyDigest) throw new Error("dataset_policy_integrity_failed");
+          policy = { ...body, policyDigest: current.policyDigest };
+        }
+        const common = { dataset, policy };
+        if (options.snapshotId) {
+          const snapshot = snapshotFor(state, scope, options.snapshotId);
+          if (snapshot.body.datasetId !== dataset.id) throw new Error("not_found");
+          const decision = options.request
+            ? currentDatasetUse(state, scope, options.snapshotId, options.request.use, options.request.output, now())
+            : null;
+          return immutable({ ...common, snapshot: snapshotMetadata(snapshot), decision });
+        }
+        const { entries, next } = metadataPage(state.datasetSnapshots.filter(row => row.organizationId === scope.tenantId &&
+          row.projectId === scope.projectId && row.datasetId === scopedDomainId(scope.projectId, id))
+          .map(row => SnapshotBody.parse(row.body).id), options.after);
+        return immutable({ ...common, snapshots: entries.map(snapshotId => snapshotMetadata(snapshotFor(state, scope, snapshotId))), next });
       }, scope.projectId);
     },
     policy(input: unknown) {
