@@ -1,8 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ASM_0007_V4 } from "./fixtures.ts";
 import {
+  baselineDraft,
   calculateSessionRun,
+  formatAssumptionValue,
+  parseInputs,
+  parsePercent,
+  percentText,
   filterModels,
   initialRuns,
   inputSignature,
@@ -11,8 +15,8 @@ import {
   sourceBoundExplanation,
   summarizeRun,
 } from "./model-workspace.ts";
-const raw = () =>
-  Object.fromEntries(ASM_0007_V4.map((a) => [a.id, String(a.value)]));
+// Form text as the builder shows it: rates in percentage points (6 = 6%).
+const raw = () => baselineDraft();
 
 test("persisted and unknown sources cannot fall back to fixtures", () => {
   assert.equal(readRegistry("persisted", {}).kind, "unavailable");
@@ -36,8 +40,8 @@ test("blank, non-finite, unsupported rates and margin cannot create a run", () =
   for (const [id, value] of [
     ["A-01", ""],
     ["A-02", "Infinity"],
-    ["A-03", "-1"],
-    ["A-04", "1.1"],
+    ["A-03", "-100"],
+    ["A-04", "110"],
     ["A-05", "-4"],
     ["A-06", "1e999"],
   ]) {
@@ -48,7 +52,7 @@ test("blank, non-finite, unsupported rates and margin cannot create a run", () =
 });
 test("zero and negative-growth supported inputs remain valid without NaN", () => {
   const result = calculateSessionRun(
-    { ...raw(), "A-01": "0", "A-02": "0", "A-03": "-0.5", "A-04": "0" },
+    { ...raw(), "A-01": "0", "A-02": "0", "A-03": "-50", "A-04": "0" },
     1,
   );
   assert.ok(result.ok);
@@ -58,11 +62,11 @@ test("zero and negative-growth supported inputs remain valid without NaN", () =>
 test("new local revisions preserve historical fixture snapshots and exact calculation lineage", () => {
   const fixtures = initialRuns();
   const oldSignature = fixtures[0].signature;
-  const result = calculateSessionRun({ ...raw(), "A-03": "0.03" }, 1);
+  const result = calculateSessionRun({ ...raw(), "A-03": "3" }, 1);
   assert.ok(result.ok);
   assert.equal(result.run.modelVersion, "1.3");
   assert.match(result.run.id, /^LOCAL-RUN-[a-f0-9-]{36}$/);
-  assert.notEqual(result.run.id, calculateSessionRun({ ...raw(), "A-03": "0.03" }, 1).run.id);
+  assert.notEqual(result.run.id, calculateSessionRun({ ...raw(), "A-03": "3" }, 1).run.id);
   assert.equal(fixtures[0].signature, oldSignature);
   assert.equal(
     fixtures[0].assumptions.find((a) => a.id === "A-03").value,
@@ -88,4 +92,70 @@ test("explanation and downloadable report reference the same actual run values a
   }
 });
 
-test("extreme finite inputs cannot publish imprecise monetary outputs",()=>{ const result=calculateSessionRun({...raw(),"A-02":"1000000000000","A-03":"1"},1);assert.equal(result.ok,false);assert.ok(result.errors._form); });
+test("extreme finite inputs cannot publish imprecise monetary outputs",()=>{ const result=calculateSessionRun({...raw(),"A-02":"1000000000000","A-03":"100"},1);assert.equal(result.ok,false);assert.ok(result.errors._form); });
+
+test("a percentage entry of 3 is shown as 3% and calculated as exactly 0.03", () => {
+  assert.equal(raw()["A-03"], "6");
+  assert.equal(raw()["A-04"], "72");
+  const entered = parseInputs({ ...raw(), "A-03": "3" });
+  assert.ok(entered.ok);
+  const growth = entered.assumptions.find((a) => a.id === "A-03");
+  assert.equal(growth.value, 0.03);
+  assert.equal(formatAssumptionValue(growth), "3% per month");
+  // Same financial result as calculating directly with the canonical fraction.
+  const viaPercent = calculateSessionRun({ ...raw(), "A-03": "3" }, 1);
+  const direct = calculateSessionRun({ ...raw(), "A-03": "3%" }, 1);
+  assert.deepEqual(viaPercent.run.periods, direct.run.periods);
+  const fixtureMonthly = initialRuns().find((run) => run.id === "RUN-2292"); // Downside: A-03 = 0.02
+  assert.deepEqual(calculateSessionRun({ ...raw(), "A-03": "2" }, 1).run.periods, fixtureMonthly.periods);
+  assert.equal(Math.round(summarizeRun(viaPercent.run).closing), -927715);
+});
+test("empty, zero, invalid and fractional percentages", () => {
+  const empty = parseInputs({ ...raw(), "A-03": "" });
+  assert.equal(empty.ok, false);
+  assert.match(empty.errors["A-03"], /percentage; this input cannot be blank/);
+  const zero = parseInputs({ ...raw(), "A-03": "0", "A-04": "0", "A-06": "-0" });
+  assert.ok(zero.ok);
+  assert.deepEqual(zero.assumptions.filter((a) => a.unit !== "USD" && a.unit !== "USD/month").map((a) => a.value), [0, 0, 0]);
+  assert.ok(Object.is(zero.assumptions.find((a) => a.id === "A-06").value, 0));
+  for (const text of ["abc", "3%%", "1e1", "0x10", "3,5", "--3", ".5", "Infinity"]) {
+    const invalid = parseInputs({ ...raw(), "A-03": text });
+    assert.equal(invalid.ok, false, text);
+    assert.match(invalid.errors["A-03"], /such as 3 or 2\.5/, text);
+  }
+  for (const [text, fraction] of [["2.5", 0.025], ["0.5", 0.005], ["14.3", 0.143], ["-0.25", -0.0025], ["6.25", 0.0625], ["100", 1], ["3%", 0.03]]) {
+    assert.equal(parsePercent(text), fraction, text);
+    assert.equal(percentText(fraction), text.replace("%", ""), text);
+  }
+  assert.equal(parseInputs({ ...raw(), "A-04": "100.5" }).errors["A-04"], "Use a percentage from 0 to 100 (72 = 72% of revenue).");
+  assert.equal(parseInputs({ ...raw(), "A-03": "-100" }).errors["A-03"], "Use monthly growth above -100% and at most 100% (6 = 6% per month).");
+});
+test("review, comparison and export read rates the same way", () => {
+  const result = calculateSessionRun({ ...raw(), "A-03": "2.5" }, 1);
+  const report = reportBundle(result.run);
+  const growth = report.assumptions.find((a) => a.id === "A-03");
+  assert.equal(growth.value, 0.025);
+  assert.equal(growth.display, "2.5% per month");
+  assert.equal(growth.valueBasis, "fraction (0.03 = 3%)");
+  assert.equal(report.assumptions.find((a) => a.id === "A-04").display, "72% of revenue");
+  assert.equal(report.assumptions.find((a) => a.id === "A-01").valueBasis, "USD amount");
+  assert.equal(sourceBoundExplanation(result.run).growth, 0.025);
+  assert.equal(percentText(sourceBoundExplanation(result.run).growth), "2.5");
+});
+test("an unsubmitted review draft is exported only by explicit choice", async () => {
+  const { reportExport, initialRuns } = await import("./model-workspace.ts");
+  const run = initialRuns()[0];
+  const draft = { choice: "request_changes", reason: "Check source dates before any release." };
+  const off = JSON.stringify(reportExport(run, draft, false));
+  assert.ok(!off.includes(draft.reason) && !off.includes(draft.choice));
+  assert.equal(JSON.parse(off).unsubmittedDecisionDraftInclusion, "excluded");
+  const on = reportExport(run, draft, true);
+  assert.equal(on.unsubmittedDecisionDraft.reason, draft.reason);
+  assert.equal(on.unsubmittedDecisionDraft.runId, run.id);
+  assert.equal(on.unsubmittedDecisionDraftInclusion, "included_by_user_choice");
+  const none = reportExport(run, undefined, true);
+  assert.equal(none.unsubmittedDecisionDraft, null);
+  assert.equal(none.unsubmittedDecisionDraftInclusion, "none_in_session");
+  assert.equal(on.runId, run.id);
+  assert.equal(on.summary.closing, JSON.parse(off).summary.closing);
+});
