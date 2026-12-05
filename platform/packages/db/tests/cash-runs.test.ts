@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
@@ -20,6 +21,7 @@ import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js
 import { postgresRepository } from "../src/repository.js";
 import { CashFlowArtifactV1 } from "../../schemas/src/financial-cash-v1.js";
 import { admitRunwayVersion, runwayEngine } from "./runway-activation-fixture.js";
+import { admitCashComponentVersion } from "./cash-version-fixture.js";
 
 const url = process.env.TEST_CASH_DATABASE_URL;
 const restored = process.env.TEST_CASH_RESTORED === "1";
@@ -30,6 +32,10 @@ const scenario = "44444444-4444-4444-8444-444444444444";
 const artifactId = "55555555-5555-4555-8555-555555555555";
 const otherModel = "66666666-6666-4666-8666-666666666666";
 const otherScenario = "77777777-7777-4777-8777-777777777777";
+// Downside and upside scenarios of the same model; the third has no approved cash policy.
+const downside = "4d4d4d4d-4d4d-4d4d-8d4d-4d4d4d4d4d4d";
+const upside = "4e4e4e4e-4e4e-4e4e-8e4e-4e4e4e4e4e4e";
+const unapproved = "4f4f4f4f-4f4f-4f4f-8f4f-4f4f4f4f4f4f";
 const project = "portfolio";
 const subject = "github|1072";
 const base = "/v1/financial/cash-runs";
@@ -40,6 +46,13 @@ const input = {
     monthlyReceiptsMinor: "100", monthlyPaymentsMinor: "103", growthPpm: 0, collectionDelayDays: 0, events: [] },
 };
 const headers = { authorization: "Bearer gho_cashfixture", "content-type": "application/json" };
+const scenarioInput = { currency: "USD", minorDigits: 2, startDate: "2026-01-01", horizonMonths: 6, openingCashMinor: "1000000",
+  thresholdMinor: "250000", monthlyReceiptsMinor: "120000", monthlyPaymentsMinor: "150000", growthPpm: 0, collectionDelayDays: 0, events: [] };
+const scenarioInputs: Record<string, typeof scenarioInput> = {
+  base: scenarioInput,
+  downside: { ...scenarioInput, monthlyReceiptsMinor: "90000", growthPpm: -50000, collectionDelayDays: 30 },
+  upside: { ...scenarioInput, growthPpm: 80000 },
+};
 // Result reviewers, a read-only project member and a member of another organization.
 const reviewerOne = "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1";
 const reviewerTwo = "a2a2a2a2-a2a2-4a2a-8a2a-a2a2a2a2a2a2";
@@ -48,7 +61,7 @@ const foreignUser = "a4a4a4a4-a4a4-4a4a-8a4a-a4a4a4a4a4a4";
 const foreignOrg = "a5a5a5a5-a5a5-4a5a-8a5a-a5a5a5a5a5a5";
 const tokens: Record<string, string> = {
   "Bearer gho_cashfixture": subject, "Bearer gho_reviewerone": "github|2001", "Bearer gho_reviewertwo": "github|2002",
-  "Bearer gho_readonly": "github|2003", "Bearer gho_foreign": "github|2004",
+  "Bearer gho_readonly": "github|2003", "Bearer gho_foreign": "github|2004", "Bearer gho_modeladmin": "github|2005",
 };
 const as = (token: string) => ({ ...headers, authorization: `Bearer gho_${token}` });
 const security: ApiSecurity = {
@@ -63,6 +76,18 @@ const security: ApiSecurity = {
   },
 };
 const hash = (bytes: string) => createHash("sha256").update(bytes).digest("hex");
+// A second model whose assumption is edited after a reviewed run (#88 staleness and grounded explanation).
+const staleModel = "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1";
+const staleScenario = "b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2";
+const staleSnapshot = "b3b3b3b3-b3b3-4b3b-8b3b-b3b3b3b3b3b3";
+const staleAssumption = "b4b4b4b4-b4b4-4b4b-8b4b-b4b4b4b4b4b4";
+const adminUser = "b5b5b5b5-b5b5-4b5b-8b5b-b5b5b5b5b5b5";
+const staleInput = { currency: "USD", minorDigits: 2, startDate: "2026-01-01", horizonMonths: 6, openingCashMinor: "1000000",
+  thresholdMinor: "400000", monthlyReceiptsMinor: "100000", monthlyPaymentsMinor: "250000", growthPpm: 0, collectionDelayDays: 0, events: [] };
+/** RFC 6901 pointer resolution over parsed artifact bytes, independent of the API's explanation code. */
+const resolvePointer = (document: unknown, pointer: string) => pointer.split("/").slice(1)
+  .map(token => token.replace(/~1/g, "/").replace(/~0/g, "~"))
+  .reduce<unknown>((node, token) => (node as Record<string, unknown>)[token], document);
 
 describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
   const sql = postgres(url!);
@@ -586,6 +611,91 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       "models.activation.revoked", "models.activation.revoked"]);
   }, 30_000);
 
+  it.runIf(!restored)("binds base, downside and upside scenarios to separately approved policies with distinct exact results", async () => {
+    await sql`insert into scenarios(id,model_id,name) values (${downside},${model},'Downside'), (${upside},${model},'Upside'),
+      (${unapproved},${model},'Unapproved')`;
+    await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
+      values (${org},${project},${model},${downside},1,'USD',2,ARRAY['snapshot-1']), (${org},${project},${model},${upside},1,'USD',2,ARRAY['snapshot-1'])`;
+    const contextsOf = async () => (await (await app.request(`/v1/financial/cash-projects/${project}/contexts`, { headers })).json())
+      .contexts.map((row: { scenarioName: string }) => row.scenarioName).sort();
+    expect(await contextsOf()).toEqual(["Base", "Downside", "Upside"]);
+
+    const ids = { base: scenario, downside, upside };
+    const scenarioRuns = await Promise.all(Object.entries(scenarioInputs).map(async ([name, cash]) => {
+      const response = await execute(`scenario-${name}`, { ...input, scenarioId: ids[name as keyof typeof ids], input: cash });
+      expect(response.status).toBe(200);
+      return [name, await response.json()] as const;
+    }));
+    const runs = Object.fromEntries(scenarioRuns);
+    const bytes: Record<string, string> = {};
+    for (const [name, run] of scenarioRuns) {
+      expect(run).toMatchObject({ wire: { status: "passed" }, input: { scenarioId: ids[name as keyof typeof ids], input: scenarioInputs[name] },
+        manifest: { body: { parameters: { scenarioId: ids[name as keyof typeof ids], input: scenarioInputs[name] } } } });
+      const artifact = await another.request(run.artifact.uri, { headers });
+      bytes[name] = await artifact.text();
+      expect(hash(bytes[name])).toBe(run.receipt.artifact.sha256);
+      expect(CashFlowArtifactV1.parse(JSON.parse(bytes[name])).input).toEqual(scenarioInputs[name]);
+      const [row] = await sql`select scenario_id, receipt_id from domain_cash_runs where id=${run.runId}`;
+      expect(row.scenario_id).toBe(ids[name as keyof typeof ids]);
+    }
+    const closing = (name: string) => BigInt(CashFlowArtifactV1.parse(JSON.parse(bytes[name])).result.periods.at(-1)!.closingMinor);
+    expect(closing("downside") < closing("base") && closing("base") < closing("upside")).toBe(true);
+    expect(new Set(scenarioRuns.map(([, run]) => run.manifest.manifestId)).size).toBe(3);
+    expect(new Set(scenarioRuns.map(([, run]) => run.manifest.body.parameters.policyIdentity)).size).toBe(3);
+
+    // Idempotency is per key and exact request: the same key replays, another scenario under it conflicts.
+    const replay = await execute("scenario-upside", { ...input, scenarioId: upside, input: scenarioInputs.upside }, another);
+    expect((await replay.json()).runId).toBe(runs.upside.runId);
+    expect((await execute("scenario-upside", { ...input, scenarioId: downside, input: scenarioInputs.upside })).status).toBe(409);
+    expect((await sql`select id from domain_cash_runs where idempotency_key='scenario-upside'`).length).toBe(1);
+
+    // A scenario of this model without an approved policy, another project and another tenant are all denied.
+    expect((await execute("scenario-unapproved", { ...input, scenarioId: unapproved })).status).toBe(403);
+    expect((await execute("scenario-limited", { ...input, projectId: "limited", scenarioId: upside, input: scenarioInputs.upside })).status).toBe(403);
+    expect((await app.request(`${base}/${runs.upside.runId}`, { headers: as("foreign") })).status).toBe(403);
+    expect((await app.request(runs.upside.artifact.uri, { headers: as("foreign") })).status).toBe(403);
+    expect((await app.request(`/v1/projects/limited/receipts/${runs.upside.receipt.id}/artifact`, { headers })).status).toBe(404);
+    expect((await sql`select id from domain_cash_runs where idempotency_key in ('scenario-unapproved','scenario-limited')`).length).toBe(0);
+
+    // Blocked and failed scenario attempts keep their status and never gain a receipt.
+    const blocked = await execute("scenario-upside-proof", { ...input, scenarioId: upside, input: scenarioInputs.upside, proofRequired: true });
+    expect(blocked.status).toBe(503);
+    expect(await blocked.json()).toMatchObject({ receipt: null, artifact: null, wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } });
+    const failed = await execute("scenario-downside-overflow", { ...input, scenarioId: downside,
+      input: { ...scenarioInputs.downside, openingCashMinor: "9223372036854775807", monthlyPaymentsMinor: "0" } });
+    expect(failed.status).toBe(422);
+    expect(await failed.json()).toMatchObject({ receipt: null, artifact: null, wire: { status: "failed", reason: "AMOUNT_RANGE" } });
+
+    // Reviewers approve the exact upside bytes; the export is those bytes and no other scenario's.
+    const reviewUrl = `${base}/${runs.upside.runId}/reviews`;
+    const ask = { reviewerIds: [reviewerOne, reviewerTwo], reason: "Upside scenario for the board pack" };
+    const created = await app.request(reviewUrl, { method: "POST", headers: { ...headers, "Idempotency-Key": "scenario-upside-pack" },
+      body: JSON.stringify(ask) });
+    expect(created.status).toBe(201);
+    const review = await created.json();
+    expect(review.binding).toMatchObject({ runId: runs.upside.runId, artifact: runs.upside.receipt.artifact });
+    for (const token of ["reviewerone", "reviewertwo"]) {
+      expect((await another.request(`${reviewUrl}/${review.reviewId}/decisions`, { method: "POST", headers: as(token),
+        body: JSON.stringify({ decision: "approve", reason: "Growth assumption is disclosed" }) })).status).toBe(200);
+    }
+    const exported = await app.request(`${reviewUrl}/${review.reviewId}/export`, { headers: as("readonly") });
+    expect(exported.status).toBe(200);
+    expect(await exported.text()).toBe(bytes.upside);
+
+    // Revoking only the downside policy blocks that scenario's reads and new runs; the others are unchanged.
+    await sql`update domain_cash_policies set revoked_at=now() where project_id=${project} and scenario_id=${downside}`;
+    expect(await contextsOf()).toEqual(["Base", "Upside"]);
+    expect((await app.request(`${base}/${runs.downside.runId}`, { headers })).status).toBe(403);
+    expect((await another.request(runs.downside.artifact.uri, { headers })).status).toBe(403);
+    expect((await execute("scenario-downside-after-revocation", { ...input, scenarioId: downside, input: scenarioInputs.downside })).status).toBe(403);
+    for (const name of ["base", "upside"]) {
+      expect(await (await another.request(runs[name].artifact.uri, { headers })).text()).toBe(bytes[name]);
+    }
+    const listed = (await (await app.request(`${base}?projectId=${project}`, { headers })).json()).runs.map((run: { runId: string }) => run.runId);
+    expect(listed).toEqual(expect.arrayContaining([runs.base.runId, runs.upside.runId]));
+    expect(listed).not.toContain(runs.downside.runId);
+  }, 60_000);
+
   it.runIf(restored)("reopens the current runway activation with the same provenance after restore", async () => {
     const [row] = await sql`select id, record_digest from domain_model_activations where idempotency_key='runway-renewed'`;
     const response = await another.request(`/v1/projects/${project}/model-registry/runway-v1?definitionId=model-startup-runway-tracker&capability=deterministic`,
@@ -620,5 +730,201 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(hash(bytes)).toBe(run.artifact.sha256);
     expect(Buffer.byteLength(bytes)).toBe(run.artifact.bytes);
     expect(CashFlowArtifactV1.parse(JSON.parse(bytes)).input.openingCashMinor).toBe("9007199254740993");
+  });
+  /** The grounded first-shortfall explanation of one run, checked only against that run's artifact bytes. */
+  async function checkExplanation(runId: string, target = app) {
+    const response = await target.request(`${base}/${runId}/explanations/first-shortfall`, { headers });
+    expect(response.status).toBe(200);
+    const explained = await response.json();
+    const artifactResponse = await target.request(explained.source.artifact.uri, { headers });
+    const bytes = await artifactResponse.text();
+    expect(artifactResponse.headers.get("x-content-sha256")).toBe(explained.source.artifact.sha256);
+    expect(hash(bytes)).toBe(explained.source.artifact.sha256);
+    const artifact = JSON.parse(bytes);
+    expect(artifact).toMatchObject({ runId, manifestId: explained.manifestId });
+    // Every cited value is exactly what the bytes hold at its pointer.
+    for (const citation of explained.explanation.citations) {
+      const found = resolvePointer(artifact, citation.pointer) as Record<string, unknown> | string;
+      const expected = typeof citation.value === "object" && citation.value !== null
+        ? Object.fromEntries(Object.keys(citation.value).map(key => [key, (found as Record<string, unknown>)[key]])) : found;
+      expect(citation.value).toEqual(expected);
+    }
+    return { explained, artifact };
+  }
+
+  it.runIf(!restored)("keeps a reviewed run and its export after an assumption edit, reports it stale and grounds its first shortfall", async () => {
+    // A second model at version 1 with one recorded assumption, its own approved cash policy and registry version.
+    const createdAt = new Date();
+    const assumptionV1 = { id: staleAssumption, modelId: staleModel, scenarioId: staleScenario, key: "monthly_payments", value: 250000,
+      unit: "currency", source: "Board plan v1", confidence: null, effectiveFrom: createdAt };
+    const snapshotV1 = canonical({ schemaVersion: "gefi.financial-export.v1",
+      model: { id: staleModel, organizationId: org, name: "Burn plan", version: 1, status: "draft" },
+      scenarios: [{ id: staleScenario, modelId: staleModel, name: "Plan", description: null, createdAt: createdAt.toISOString() }],
+      assumptions: [{ ...assumptionV1, effectiveFrom: createdAt.toISOString() }], calculations: [] });
+    await sql`insert into users(id,email,display_name,identity_subject) values (${adminUser},'model-admin@example.test','Model admin','github|2005')`;
+    await sql`insert into memberships(organization_id,user_id,role) values (${org},${adminUser},'admin')`;
+    await first.transaction(org, async state => {
+      state.models.push({ id: staleModel, organizationId: org, name: "Burn plan", version: 1, status: "draft", contentHash: hash(snapshotV1),
+        createdAt, updatedAt: createdAt });
+      state.scenarios.push({ id: staleScenario, modelId: staleModel, name: "Plan", description: null, createdAt });
+      state.assumptions.push(assumptionV1);
+      state.artifacts.push({ id: staleSnapshot, organizationId: org, modelId: staleModel, modelVersion: 1, kind: "version_snapshot",
+        content: snapshotV1, sha256: hash(snapshotV1), mediaType: "application/json", createdBy: user, createdAt });
+      state.modelVersions.push({ id: randomUUID(), modelId: staleModel, version: 1, contentHash: hash(snapshotV1),
+        artifactUri: `/v1/artifacts/${staleSnapshot}`, createdAt });
+    });
+    const principal = { organizationId: org, subject };
+    await admitCashComponentVersion(first, principal, producer, { projectId: project, modelId: staleModel, modelVersion: 1, sample: staleInput });
+    await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
+      values (${org},${project},${staleModel},${staleScenario},1,'USD',2,ARRAY['snapshot-1'])`;
+    const request = (modelVersion: number, cash = staleInput) =>
+      ({ modelId: staleModel, modelVersion, scenarioId: staleScenario, projectId: project, proofRequired: false, input: cash });
+
+    const original = await (await execute("stale-v1", request(1))).json();
+    expect(original).toMatchObject({ wire: { status: "passed" }, revision: { status: "current", used: { modelVersion: 1, snapshotDigest: hash(snapshotV1),
+      snapshotArtifactId: staleSnapshot }, changedAssumptions: [], recalculation: null } });
+    const originalBytes = await (await app.request(original.artifact.uri, { headers })).text();
+    const reviewUrl = `${base}/${original.runId}/reviews`;
+    const review = await (await app.request(reviewUrl, { method: "POST", headers: { ...headers, "Idempotency-Key": "stale-review" },
+      body: JSON.stringify({ reviewerIds: [reviewerOne, reviewerTwo], reason: "Burn plan for the board" }) })).json();
+    for (const token of ["reviewerone", "reviewertwo"]) {
+      expect((await app.request(`${reviewUrl}/${review.reviewId}/decisions`, { method: "POST", headers: as(token),
+        body: JSON.stringify({ decision: "approve", reason: "Matches the plan" }) })).status).toBe(200);
+    }
+    const exportUrl = `${reviewUrl}/${review.reviewId}/export`;
+    expect(await (await app.request(exportUrl, { headers })).text()).toBe(originalBytes);
+
+    // The first shortfall is grounded in the run's own reported series.
+    const { explained, artifact } = await checkExplanation(original.runId);
+    expect(explained).toMatchObject({ runId: original.runId, scenarioId: staleScenario, modelVersion: 1, manifestId: original.manifest.manifestId,
+      source: { receiptId: original.receipt.id, artifact: { sha256: original.artifact.sha256 } },
+      explanation: { kind: "first_threshold_shortfall", status: "observed" }, revision: { status: "current" } });
+    const at = explained.explanation.citations.find((c: { claim: string }) => c.claim === "first_shortfall_point");
+    const index = Number(at.pointer.split("/").at(-1));
+    const series = artifact.result.points as { date: string; closingMinor: string }[];
+    expect(BigInt(series[index].closingMinor)).toBeLessThan(400000n);
+    expect(series.slice(0, index).every(point => BigInt(point.closingMinor) >= 400000n)).toBe(true);
+    expect(artifact.result.thresholdCrossing).toEqual({ status: "observed", date: series[index].date, pointIndex: index });
+    const period = artifact.result.periods[explained.explanation.period.index];
+    expect(period.startDate <= series[index].date && series[index].date < period.endExclusive).toBe(true);
+    expect(explained.explanation.statement).toContain(`below the 4000.00 USD threshold on ${series[index].date}`);
+    expect(explained.explanation.statement).toContain(`period ${explained.explanation.period.number} (${period.startDate} to ${period.endExclusive}`);
+
+    // An applied assumption edit, through the ordinary propose, independent review and apply routes.
+    const proposed = await app.request("/v1/ai/tools/add_assumption", { method: "POST",
+      headers: { ...headers, "Idempotency-Key": "stale-edit", "X-GeFi-Tool-Source": "Board plan v2" },
+      body: JSON.stringify({ modelId: staleModel, scenarioId: staleScenario, key: "monthly_payments", value: 300000, unit: "currency" }) });
+    expect(proposed.status).toBe(201);
+    const change = await proposed.json();
+    expect((await app.request(`/v1/ai/changes/${change.id}/review`, { method: "POST", headers: as("modeladmin"),
+      body: JSON.stringify({ decision: "approve", reason: "Board approved higher payroll" }) })).status).toBe(200);
+    const applied = await app.request(`/v1/ai/changes/${change.id}/apply`, { method: "POST", headers, body: "{}" });
+    expect(applied.status).toBe(200);
+    expect(await applied.json()).toMatchObject({ modelId: staleModel, version: 2, applied: true });
+
+    // The old run, its bytes and its approved export are unchanged; it now reports which revision it used and what changed.
+    const stale = await (await app.request(`${base}/${original.runId}`, { headers })).json();
+    expect(stale.manifest).toEqual(original.manifest);
+    expect(stale.receipt).toEqual(original.receipt);
+    const [current] = await sql`select content_hash from models where id=${staleModel}`;
+    expect(stale.revision).toEqual({ status: "stale",
+      used: { modelVersion: 1, snapshotDigest: hash(snapshotV1), snapshotArtifactId: staleSnapshot, inputDigest: original.manifest.body.parameters.inputDigest },
+      current: { modelVersion: 2, snapshotDigest: current.content_hash, snapshotArtifactId: expect.any(String) },
+      changedAssumptions: [{ key: "monthly_payments", before: { value: 250000, unit: "currency", source: "Board plan v1" },
+        after: { value: 300000, unit: "currency", source: "Board plan v2" } }],
+      recalculation: { required: true, modelVersion: 2, snapshotDigest: current.content_hash, runId: null } });
+    expect(await (await app.request(original.artifact.uri, { headers })).text()).toBe(originalBytes);
+    expect(await (await app.request(exportUrl, { headers })).text()).toBe(originalBytes);
+    expect(await (await app.request(`${reviewUrl}/${review.reviewId}`, { headers })).json()).toMatchObject({ effectiveStatus: "approved" });
+    const staleExplanation = (await checkExplanation(original.runId)).explained;
+    expect(staleExplanation.explanation).toEqual(explained.explanation);
+    expect(staleExplanation.revision).toEqual(stale.revision);
+    expect(staleExplanation.limitations).toContain("The model's assumptions changed after this run; see revision.");
+    // The superseded revision cannot be calculated again, and the current one needs its own approved policy and version.
+    expect((await execute("stale-v1-again", request(1, { ...staleInput, thresholdMinor: "1" }))).status).toBe(409);
+    expect((await execute("stale-v2-unapproved", request(2))).status).toBe(403);
+
+    // A new calculation at the current revision covers the stale run; the old record still names what it used.
+    await admitCashComponentVersion(first, principal, producer, { projectId: project, modelId: staleModel, modelVersion: 2, sample: staleInput });
+    await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
+      values (${org},${project},${staleModel},${staleScenario},2,'USD',2,ARRAY['snapshot-1'])`;
+    const recalculated = await (await execute("stale-v2", request(2, { ...staleInput, monthlyPaymentsMinor: "300000" }))).json();
+    expect(recalculated).toMatchObject({ wire: { status: "passed" }, revision: { status: "current", used: { modelVersion: 2 } } });
+    expect((await (await app.request(`${base}/${original.runId}`, { headers })).json()).revision)
+      .toMatchObject({ status: "stale", used: { modelVersion: 1 }, recalculation: { required: false, modelVersion: 2, runId: recalculated.runId } });
+    const later = (await checkExplanation(recalculated.runId)).explained;
+    expect(later.explanation.status).toBe("observed");
+    expect(later.explanation.period.number).toBeLessThan(explained.explanation.period.number);
+
+    // A run whose receipts cover its payments never crosses the threshold and says so, citing its lowest point;
+    // a foreign tenant sees nothing.
+    const safe = await (await execute("stale-v2-safe", request(2, { ...staleInput, monthlyPaymentsMinor: "300000", monthlyReceiptsMinor: "300000", thresholdMinor: "0" }))).json();
+    const none = (await checkExplanation(safe.runId)).explained;
+    expect(none.explanation).toMatchObject({ status: "not_reached", period: null });
+    expect(none.explanation.statement).toContain("stays at or above the 0.00 USD threshold");
+    expect(none.explanation.statement).toContain("lowest reported closing balance is 10000.00 USD");
+    // Response examples for API consumers, written only when asked, from the responses this test just checked.
+    const examples = process.env.TEST_CASH_EXAMPLES_DIR;
+    if (examples) {
+      mkdirSync(examples, { recursive: true });
+      const save = (name: string, value: unknown) => writeFileSync(`${examples}/${name}.json`, JSON.stringify(value, null, 2) + "\n");
+      save("cash-run-revision-stale", stale.revision);
+      save("cash-explanation-first-shortfall-stale", staleExplanation);
+      save("cash-explanation-first-shortfall-not-reached", none);
+    }
+    // The stale record names the newest passed run at the current revision.
+    expect((await (await app.request(`${base}/${original.runId}`, { headers })).json()).revision.recalculation)
+      .toEqual({ required: false, modelVersion: 2, snapshotDigest: current.content_hash, runId: safe.runId });
+    expect((await app.request(`${base}/${original.runId}/explanations/first-shortfall`, { headers: as("foreign") })).status).toBe(403);
+  }, 60_000);
+
+  it.runIf(restored)("reopens the stale run, its export and its grounded explanation after restore", async () => {
+    const [original] = await sql`select id from domain_cash_runs where idempotency_key='stale-v1'`;
+    const [recalculated] = await sql`select id from domain_cash_runs where idempotency_key='stale-v2-safe'`;
+    const stale = await (await another.request(`${base}/${original.id}`, { headers })).json();
+    expect(stale.revision).toMatchObject({ status: "stale", used: { modelVersion: 1 }, current: { modelVersion: 2 },
+      changedAssumptions: [{ key: "monthly_payments", before: { value: 250000 }, after: { value: 300000 } }],
+      recalculation: { required: false, modelVersion: 2, runId: recalculated.id } });
+    const { explained } = await checkExplanation(original.id, another);
+    expect(explained.explanation).toMatchObject({ status: "observed" });
+    expect(explained.revision.status).toBe("stale");
+    const [review] = await sql`select id from domain_cash_reviews where idempotency_key='stale-review'`;
+    const exported = await another.request(`${base}/${original.id}/reviews/${review.id}/export`, { headers });
+    expect(exported.status).toBe(200);
+    expect(hash(await exported.text())).toBe(stale.receipt.artifact.sha256);
+  });
+
+  it.runIf(restored)("reopens each scenario's exact result, its blocked attempt, review export and revocation after restore", async () => {
+    const rows = await sql`select id, scenario_id, idempotency_key from domain_cash_runs where idempotency_key like 'scenario-%'`;
+    const run = (key: string) => rows.find(row => row.idempotency_key === key)!;
+    expect(rows.map(row => row.idempotency_key).sort()).toEqual(["scenario-base", "scenario-downside", "scenario-downside-overflow",
+      "scenario-upside", "scenario-upside-proof"]);
+    expect([run("scenario-base").scenario_id, run("scenario-downside").scenario_id, run("scenario-upside").scenario_id])
+      .toEqual([scenario, downside, upside]);
+    for (const key of ["scenario-base", "scenario-upside"]) {
+      const reopened = await (await another.request(`${base}/${run(key).id}`, { headers })).json();
+      expect(reopened.input.scenarioId).toBe(run(key).scenario_id);
+      const artifact = await app.request(reopened.artifact.uri, { headers });
+      expect(artifact.status).toBe(200);
+      const content = await artifact.text();
+      expect(hash(content)).toBe(reopened.receipt.artifact.sha256);
+      expect(CashFlowArtifactV1.parse(JSON.parse(content)).input).toEqual(scenarioInputs[key.slice("scenario-".length)]);
+    }
+    expect(await (await app.request(`${base}/${run("scenario-upside-proof").id}`, { headers })).json()).toMatchObject({
+      receipt: null, artifact: null, wire: { status: "blocked" } });
+    expect((await app.request(`${base}/${run("scenario-downside").id}`, { headers })).status).toBe(403);
+    expect((await app.request(`${base}/${run("scenario-downside-overflow").id}`, { headers })).status).toBe(403);
+    const [review] = await sql`select id, run_id, artifact_sha256 from domain_cash_reviews where idempotency_key='scenario-upside-pack'`;
+    expect(review.run_id).toBe(run("scenario-upside").id);
+    const exported = await another.request(`${base}/${review.run_id}/reviews/${review.id}/export`, { headers: as("readonly") });
+    expect(exported.status).toBe(200);
+    expect(hash(await exported.text())).toBe(review.artifact_sha256);
+    const contexts = await (await app.request(`/v1/financial/cash-projects/${project}/contexts`, { headers })).json();
+    type Context = { modelId: string; modelVersion: number; scenarioName: string };
+    expect(contexts.contexts.filter((row: Context) => row.modelId === model).map((row: Context) => row.scenarioName).sort())
+      .toEqual(["Base", "Upside"]);
+    // The stale-revision case's model is discoverable only at its current version.
+    expect(contexts.contexts.filter((row: Context) => row.modelId === staleModel)
+      .map((row: Context) => [row.scenarioName, row.modelVersion])).toEqual([["Plan", 2]]);
   });
 });
