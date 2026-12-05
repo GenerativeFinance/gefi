@@ -64,4 +64,5 @@ class DisclosureFactsTests(unittest.TestCase):
         self.assertEqual(disclosure_facts(c)["code"], "UNSUPPORTED_CAPABILITY")
 
     def test_versioned_reference_study_replays(self):
-        self.assertEqual(len(replay('disclosure-facts-2026-12-04')), 5)
+        # Frozen at 1.0.0; 1.1.0 (#192) changes no archived observation other than the model version.
+        self.assertEqual(len(replay('disclosure-facts-2026-12-04', ('disclosure-facts-1.0.0', 'disclosure-facts-1.1.0'))), 5)

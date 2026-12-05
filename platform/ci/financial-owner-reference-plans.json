@@ -2482,7 +2482,7 @@
       "inputPath": "",
       "resultPath": "",
       "experimentId": "GF-M80",
-      "algorithmVersion": "disclosure-facts-1.0.0",
+      "algorithmVersion": "disclosure-facts-1.1.0",
       "unitlessOutcomes": {
         "no-approved-current-head": {
           "errorCode": "APPROVED_HEAD_REQUIRED",
@@ -2490,8 +2490,145 @@
         },
         "proof-required-blocked": {
           "model": "GF-M80",
-          "modelVersion": "disclosure-facts-1.0.0",
+          "modelVersion": "disclosure-facts-1.1.0",
           "configurationSha256": "09ce356f9bab5bf06267c1e3104136e9230af3014c41f754b4c32711b225fc13",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
+  },
+  {
+    "id": "disclosure-facts-supersession-2026-12-04",
+    "modelDefinitionId": "model-disclosure-drafter",
+    "producer": "gefi_quant.disclosure_facts.disclosure_facts",
+    "fixtureSha256": "921945ec73266cef1ce26bf8c6f0d5d89c2c21b10d0fb177db7c7a3c42610fcd",
+    "protocolDigest": "7890b75fff5250a75a817ce7540243852c07ad6d67d731369ae9d29efd0a3a16",
+    "population": [
+      "ambiguous-heads-through-draft",
+      "broken-supersession-link",
+      "draft-between-approved-prior",
+      "draft-only-cycle-rejected",
+      "drafts-on-top-keep-approved-head",
+      "proof-required-blocked",
+      "two-drafts-between-approved-current"
+    ],
+    "metrics": {
+      "currentVersionId": {
+        "unit": "financial version identity",
+        "denominator": 2
+      },
+      "priorVersionId": {
+        "unit": "financial version identity",
+        "denominator": 1
+      },
+      "ignoredDraftVersionIds": {
+        "unit": "financial version identities",
+        "denominator": 3
+      },
+      "restatements": {
+        "unit": "restatement records",
+        "denominator": 1
+      },
+      "restatements.0.period": {
+        "unit": "tagged restatement period",
+        "denominator": 1
+      },
+      "restatements.0.supersededVersionId": {
+        "unit": "financial version identity",
+        "denominator": 2
+      },
+      "restatements.0.versionId": {
+        "unit": "financial version identity",
+        "denominator": 2
+      },
+      "restatements.0.supersededMinor": {
+        "unit": "USD minor units",
+        "denominator": 2
+      },
+      "restatements.0.currentMinor": {
+        "unit": "USD minor units",
+        "denominator": 2
+      },
+      "restatements.1.supersededVersionId": {
+        "unit": "financial version identity",
+        "denominator": 1
+      },
+      "changes.1.deltaMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "changes.1.relativePercent": {
+        "unit": "percent exact rational",
+        "denominator": 1
+      },
+      "changes.2.deltaMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "changes.2.relativePercent": {
+        "unit": "percent exact rational",
+        "denominator": 1
+      },
+      "financialsPayload.facts.0.value": {
+        "unit": "USD major-unit decimal string",
+        "denominator": 2
+      },
+      "financialsPayload.facts.6.value": {
+        "unit": "USD major-unit decimal string",
+        "denominator": 1
+      },
+      "financialsPayload.facts.8.value": {
+        "unit": "percent decimal string",
+        "denominator": 1
+      },
+      "paragraphs.0.quantities.1.status": {
+        "unit": "tagged stated-quantity status",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged disclosure-facts outcome",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "capability status code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 3
+      }
+    },
+    "archivedObservationsSha256": "479540f8bde81505445af0a65cb3d9e59a3b66b9ed497ca092a1cc0290af890d",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M80",
+      "algorithmVersion": "disclosure-facts-1.1.0",
+      "unitlessOutcomes": {
+        "ambiguous-heads-through-draft": {
+          "errorCode": "APPROVED_HEAD_REQUIRED",
+          "field": "2025-01-01/2025-12-31"
+        },
+        "broken-supersession-link": {
+          "errorCode": "SUPERSESSION_CHAIN",
+          "field": "fy2025-v3"
+        },
+        "draft-only-cycle-rejected": {
+          "errorCode": "SUPERSESSION_CYCLE",
+          "field": "fy2026-v3"
+        },
+        "proof-required-blocked": {
+          "model": "GF-M80",
+          "modelVersion": "disclosure-facts-1.1.0",
+          "configurationSha256": "ddffb74743627908e34df1e805e89aefb6e36e877f874f1ab320d988988a8f58",
           "experimentStatus": "not_run",
           "assurance": "unsupported_complete_workload",
           "sourceIdentityStatus": "caller_declared_not_registry_verified",
