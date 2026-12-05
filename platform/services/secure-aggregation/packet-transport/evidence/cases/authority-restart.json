@@ -53,8 +53,8 @@
    "observedBy": "inbound",
    "outcome": "spliced",
    "receivedBytes": 122,
-   "seconds": 0.4518,
-   "sentBytes": 5742,
+   "seconds": 0.4697,
+   "sentBytes": 5717,
    "tls": [
     "TLSv1.3"
    ]
@@ -67,8 +67,8 @@
    "observedBy": "outbound",
    "outcome": "spliced",
    "receivedBytes": 146,
-   "seconds": 0.4736,
-   "sentBytes": 5742,
+   "seconds": 0.4914,
+   "sentBytes": 5717,
    "tls": [
     "TLSv1.3"
    ]
@@ -80,9 +80,9 @@
    "frameMarkerSent": true,
    "observedBy": "inbound",
    "outcome": "spliced",
-   "receivedBytes": 571,
-   "seconds": 0.1067,
-   "sentBytes": 3954,
+   "receivedBytes": 567,
+   "seconds": 0.1094,
+   "sentBytes": 3940,
    "tls": [
     "TLSv1.3"
    ]
@@ -94,9 +94,9 @@
    "frameMarkerSent": true,
    "observedBy": "outbound",
    "outcome": "spliced",
-   "receivedBytes": 595,
-   "seconds": 0.1285,
-   "sentBytes": 3954,
+   "receivedBytes": 591,
+   "seconds": 0.1308,
+   "sentBytes": 3940,
    "tls": [
     "TLSv1.3"
    ]
@@ -108,37 +108,37 @@
    "frameMarkerSent": true,
    "observedBy": "inbound",
    "outcome": "spliced",
-   "receivedBytes": 567,
+   "receivedBytes": 560,
+   "seconds": 0.1028,
+   "sentBytes": 3940,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-1->recipient-2",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "outbound",
+   "outcome": "spliced",
+   "receivedBytes": 584,
+   "seconds": 0.1244,
+   "sentBytes": 3940,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-1->recipient-3",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "inbound",
+   "outcome": "spliced",
+   "receivedBytes": 570,
    "seconds": 0.1055,
-   "sentBytes": 3954,
-   "tls": [
-    "TLSv1.3"
-   ]
-  },
-  {
-   "connections": 1,
-   "edge": "client-1->recipient-2",
-   "frameMarkerReceived": false,
-   "frameMarkerSent": true,
-   "observedBy": "outbound",
-   "outcome": "spliced",
-   "receivedBytes": 591,
-   "seconds": 0.1269,
-   "sentBytes": 3954,
-   "tls": [
-    "TLSv1.3"
-   ]
-  },
-  {
-   "connections": 1,
-   "edge": "client-1->recipient-3",
-   "frameMarkerReceived": false,
-   "frameMarkerSent": true,
-   "observedBy": "inbound",
-   "outcome": "spliced",
-   "receivedBytes": 567,
-   "seconds": 0.1077,
-   "sentBytes": 3954,
+   "sentBytes": 3940,
    "tls": [
     "TLSv1.3"
    ]
@@ -150,9 +150,9 @@
    "frameMarkerSent": true,
    "observedBy": "outbound",
    "outcome": "spliced",
-   "receivedBytes": 591,
-   "seconds": 0.1288,
-   "sentBytes": 3954,
+   "receivedBytes": 594,
+   "seconds": 0.1273,
+   "sentBytes": 3940,
    "tls": [
     "TLSv1.3"
    ]
@@ -165,8 +165,8 @@
    "observedBy": "inbound",
    "outcome": "spliced",
    "receivedBytes": 122,
-   "seconds": 0.4508,
-   "sentBytes": 5699,
+   "seconds": 0.4732,
+   "sentBytes": 5754,
    "tls": [
     "TLSv1.3"
    ]
@@ -179,8 +179,8 @@
    "observedBy": "outbound",
    "outcome": "spliced",
    "receivedBytes": 146,
-   "seconds": 0.4716,
-   "sentBytes": 5699,
+   "seconds": 0.4946,
+   "sentBytes": 5754,
    "tls": [
     "TLSv1.3"
    ]
@@ -192,9 +192,9 @@
    "frameMarkerSent": true,
    "observedBy": "inbound",
    "outcome": "spliced",
-   "receivedBytes": 563,
-   "seconds": 0.1046,
-   "sentBytes": 3927,
+   "receivedBytes": 566,
+   "seconds": 0.1047,
+   "sentBytes": 3960,
    "tls": [
     "TLSv1.3"
    ]
@@ -206,9 +206,9 @@
    "frameMarkerSent": true,
    "observedBy": "outbound",
    "outcome": "spliced",
-   "receivedBytes": 587,
-   "seconds": 0.1261,
-   "sentBytes": 3927,
+   "receivedBytes": 590,
+   "seconds": 0.1258,
+   "sentBytes": 3960,
    "tls": [
     "TLSv1.3"
    ]
@@ -216,41 +216,41 @@
   {
    "connections": 1,
    "edge": "client-2->recipient-2",
-   "frameMarkerReceived": false,
-   "frameMarkerSent": true,
-   "observedBy": "inbound",
-   "outcome": "spliced",
-   "receivedBytes": 568,
-   "seconds": 0.1029,
-   "sentBytes": 3927,
-   "tls": [
-    "TLSv1.3"
-   ]
-  },
-  {
-   "connections": 1,
-   "edge": "client-2->recipient-2",
-   "frameMarkerReceived": false,
-   "frameMarkerSent": true,
-   "observedBy": "outbound",
-   "outcome": "spliced",
-   "receivedBytes": 592,
-   "seconds": 0.1247,
-   "sentBytes": 3927,
-   "tls": [
-    "TLSv1.3"
-   ]
-  },
-  {
-   "connections": 1,
-   "edge": "client-2->recipient-3",
    "frameMarkerReceived": false,
    "frameMarkerSent": true,
    "observedBy": "inbound",
    "outcome": "spliced",
    "receivedBytes": 571,
-   "seconds": 0.1074,
-   "sentBytes": 3927,
+   "seconds": 0.1086,
+   "sentBytes": 3960,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-2->recipient-2",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "outbound",
+   "outcome": "spliced",
+   "receivedBytes": 595,
+   "seconds": 0.127,
+   "sentBytes": 3960,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-2->recipient-3",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "inbound",
+   "outcome": "spliced",
+   "receivedBytes": 567,
+   "seconds": 0.1062,
+   "sentBytes": 3960,
    "tls": [
     "TLSv1.3"
    ]
@@ -262,9 +262,9 @@
    "frameMarkerSent": true,
    "observedBy": "outbound",
    "outcome": "spliced",
-   "receivedBytes": 595,
-   "seconds": 0.129,
-   "sentBytes": 3927,
+   "receivedBytes": 591,
+   "seconds": 0.1276,
+   "sentBytes": 3960,
    "tls": [
     "TLSv1.3"
    ]
@@ -277,8 +277,8 @@
    "observedBy": "inbound",
    "outcome": "spliced",
    "receivedBytes": 122,
-   "seconds": 0.4322,
-   "sentBytes": 5736,
+   "seconds": 0.4482,
+   "sentBytes": 5800,
    "tls": [
     "TLSv1.3"
    ]
@@ -291,8 +291,8 @@
    "observedBy": "outbound",
    "outcome": "spliced",
    "receivedBytes": 122,
-   "seconds": 0.4557,
-   "sentBytes": 5712,
+   "seconds": 0.4713,
+   "sentBytes": 5776,
    "tls": [
     "TLSv1.3"
    ]
@@ -304,9 +304,9 @@
    "frameMarkerSent": true,
    "observedBy": "inbound",
    "outcome": "spliced",
-   "receivedBytes": 561,
-   "seconds": 0.105,
-   "sentBytes": 3956,
+   "receivedBytes": 572,
+   "seconds": 0.1059,
+   "sentBytes": 3977,
    "tls": [
     "TLSv1.3"
    ]
@@ -318,9 +318,9 @@
    "frameMarkerSent": true,
    "observedBy": "outbound",
    "outcome": "spliced",
-   "receivedBytes": 585,
-   "seconds": 0.1264,
-   "sentBytes": 3956,
+   "receivedBytes": 596,
+   "seconds": 0.1272,
+   "sentBytes": 3977,
    "tls": [
     "TLSv1.3"
    ]
@@ -332,9 +332,9 @@
    "frameMarkerSent": true,
    "observedBy": "inbound",
    "outcome": "spliced",
-   "receivedBytes": 557,
-   "seconds": 0.1031,
-   "sentBytes": 3956,
+   "receivedBytes": 568,
+   "seconds": 0.1038,
+   "sentBytes": 3977,
    "tls": [
     "TLSv1.3"
    ]
@@ -346,9 +346,9 @@
    "frameMarkerSent": true,
    "observedBy": "outbound",
    "outcome": "spliced",
-   "receivedBytes": 581,
-   "seconds": 0.1242,
-   "sentBytes": 3956,
+   "receivedBytes": 592,
+   "seconds": 0.1251,
+   "sentBytes": 3977,
    "tls": [
     "TLSv1.3"
    ]
@@ -360,9 +360,9 @@
    "frameMarkerSent": true,
    "observedBy": "inbound",
    "outcome": "spliced",
-   "receivedBytes": 558,
-   "seconds": 0.1077,
-   "sentBytes": 3956,
+   "receivedBytes": 567,
+   "seconds": 0.108,
+   "sentBytes": 3977,
    "tls": [
     "TLSv1.3"
    ]
@@ -374,9 +374,9 @@
    "frameMarkerSent": true,
    "observedBy": "outbound",
    "outcome": "spliced",
-   "receivedBytes": 582,
-   "seconds": 0.1291,
-   "sentBytes": 3956,
+   "receivedBytes": 591,
+   "seconds": 0.1293,
+   "sentBytes": 3977,
    "tls": [
     "TLSv1.3"
    ]
@@ -388,9 +388,9 @@
    "frameMarkerSent": false,
    "observedBy": "inbound",
    "outcome": "spliced",
-   "receivedBytes": 8105,
-   "seconds": 7.1961,
-   "sentBytes": 24897,
+   "receivedBytes": 8100,
+   "seconds": 7.4054,
+   "sentBytes": 25057,
    "tls": [
     "TLSv1.3"
    ]
@@ -402,9 +402,9 @@
    "frameMarkerSent": false,
    "observedBy": "outbound",
    "outcome": "spliced",
-   "receivedBytes": 8129,
-   "seconds": 8.9125,
-   "sentBytes": 24894,
+   "receivedBytes": 8124,
+   "seconds": 8.8206,
+   "sentBytes": 25054,
    "tls": [
     "TLSv1.3"
    ]
@@ -417,8 +417,8 @@
    "observedBy": "inbound",
    "outcome": "spliced",
    "receivedBytes": 949,
-   "seconds": 0.1268,
-   "sentBytes": 7480,
+   "seconds": 0.1061,
+   "sentBytes": 7475,
    "tls": [
     "TLSv1.3"
    ]
@@ -431,8 +431,8 @@
    "observedBy": "outbound",
    "outcome": "spliced",
    "receivedBytes": 973,
-   "seconds": 0.1481,
-   "sentBytes": 7480,
+   "seconds": 0.1274,
+   "sentBytes": 7475,
    "tls": [
     "TLSv1.3"
    ]
@@ -444,9 +444,9 @@
    "frameMarkerSent": false,
    "observedBy": "inbound",
    "outcome": "spliced",
-   "receivedBytes": 937,
-   "seconds": 0.1038,
-   "sentBytes": 7480,
+   "receivedBytes": 945,
+   "seconds": 0.103,
+   "sentBytes": 7475,
    "tls": [
     "TLSv1.3"
    ]
@@ -458,9 +458,9 @@
    "frameMarkerSent": false,
    "observedBy": "outbound",
    "outcome": "spliced",
-   "receivedBytes": 961,
-   "seconds": 0.125,
-   "sentBytes": 7480,
+   "receivedBytes": 969,
+   "seconds": 0.1245,
+   "sentBytes": 7475,
    "tls": [
     "TLSv1.3"
    ]
@@ -472,9 +472,9 @@
    "frameMarkerSent": false,
    "observedBy": "inbound",
    "outcome": "spliced",
-   "receivedBytes": 938,
-   "seconds": 0.1026,
-   "sentBytes": 7480,
+   "receivedBytes": 936,
+   "seconds": 0.1044,
+   "sentBytes": 7475,
    "tls": [
     "TLSv1.3"
    ]
@@ -486,9 +486,9 @@
    "frameMarkerSent": false,
    "observedBy": "outbound",
    "outcome": "spliced",
-   "receivedBytes": 962,
+   "receivedBytes": 960,
    "seconds": 0.124,
-   "sentBytes": 7480,
+   "sentBytes": 7475,
    "tls": [
     "TLSv1.3"
    ]
@@ -501,8 +501,8 @@
    "observedBy": "inbound",
    "outcome": "spliced",
    "receivedBytes": 942,
-   "seconds": 1.5469,
-   "sentBytes": 1812,
+   "seconds": 1.264,
+   "sentBytes": 1836,
    "tls": [
     "TLSv1.3"
    ]
@@ -515,8 +515,8 @@
    "observedBy": "outbound",
    "outcome": "spliced",
    "receivedBytes": 2139,
-   "seconds": 1.6768,
-   "sentBytes": 3624,
+   "seconds": 1.3937,
+   "sentBytes": 3672,
    "tls": [
     "TLSv1.3"
    ]
@@ -583,157 +583,241 @@
   }
  },
  "matchesReference": true,
+ "observerViews": {
+  "authority": {
+   "acceptedFrom": [
+    "coordinator",
+    "operator"
+   ],
+   "bytesFromPeers": 26893,
+   "framesFrom": [],
+   "refused": []
+  },
+  "client-1": {
+   "acceptedFrom": [],
+   "bytesFromPeers": 0,
+   "framesFrom": [],
+   "refused": []
+  },
+  "client-2": {
+   "acceptedFrom": [],
+   "bytesFromPeers": 0,
+   "framesFrom": [],
+   "refused": []
+  },
+  "client-3": {
+   "acceptedFrom": [],
+   "bytesFromPeers": 0,
+   "framesFrom": [],
+   "refused": []
+  },
+  "coordinator": {
+   "acceptedFrom": [
+    "client-1",
+    "client-2",
+    "client-3"
+   ],
+   "bytesFromPeers": 17271,
+   "framesFrom": [],
+   "refused": []
+  },
+  "recipient-1": {
+   "acceptedFrom": [
+    "client-1",
+    "client-2",
+    "client-3",
+    "coordinator"
+   ],
+   "bytesFromPeers": 19352,
+   "framesFrom": [
+    "client-1",
+    "client-2",
+    "client-3"
+   ],
+   "refused": []
+  },
+  "recipient-2": {
+   "acceptedFrom": [
+    "client-1",
+    "client-2",
+    "client-3",
+    "coordinator"
+   ],
+   "bytesFromPeers": 19352,
+   "framesFrom": [
+    "client-1",
+    "client-2",
+    "client-3"
+   ],
+   "refused": []
+  },
+  "recipient-3": {
+   "acceptedFrom": [
+    "client-1",
+    "client-2",
+    "client-3",
+    "coordinator"
+   ],
+   "bytesFromPeers": 19352,
+   "framesFrom": [
+    "client-1",
+    "client-2",
+    "client-3"
+   ],
+   "refused": []
+  }
+ },
  "passed": true,
  "processes": [
   {
    "exit": -9,
-   "maxRssKiB": 25640,
+   "maxRssKiB": 26196,
    "name": "bridge-authority",
-   "seconds": 14.09,
-   "systemSeconds": 0.033,
-   "userSeconds": 0.097
+   "seconds": 13.612,
+   "systemSeconds": 0.032,
+   "userSeconds": 0.103
   },
   {
    "exit": -9,
-   "maxRssKiB": 25640,
+   "maxRssKiB": 26196,
    "name": "bridge-coordinator",
-   "seconds": 14.05,
-   "systemSeconds": 0.043,
-   "userSeconds": 0.128
+   "seconds": 13.569,
+   "systemSeconds": 0.062,
+   "userSeconds": 0.124
   },
   {
    "exit": -9,
-   "maxRssKiB": 25640,
+   "maxRssKiB": 26196,
    "name": "bridge-client-1",
-   "seconds": 14.0,
-   "systemSeconds": 0.024,
-   "userSeconds": 0.072
-  },
-  {
-   "exit": -9,
-   "maxRssKiB": 25640,
-   "name": "bridge-client-2",
-   "seconds": 13.938,
-   "systemSeconds": 0.013,
-   "userSeconds": 0.069
-  },
-  {
-   "exit": -9,
-   "maxRssKiB": 25640,
-   "name": "bridge-client-3",
-   "seconds": 13.896,
-   "systemSeconds": 0.01,
-   "userSeconds": 0.074
-  },
-  {
-   "exit": -9,
-   "maxRssKiB": 25640,
-   "name": "bridge-recipient-1",
-   "seconds": 13.854,
-   "systemSeconds": 0.016,
-   "userSeconds": 0.065
-  },
-  {
-   "exit": -9,
-   "maxRssKiB": 25640,
-   "name": "bridge-recipient-2",
-   "seconds": 13.787,
-   "systemSeconds": 0.026,
-   "userSeconds": 0.044
-  },
-  {
-   "exit": -9,
-   "maxRssKiB": 25640,
-   "name": "bridge-recipient-3",
-   "seconds": 13.747,
-   "systemSeconds": 0.009,
+   "seconds": 13.502,
+   "systemSeconds": 0.014,
    "userSeconds": 0.066
   },
   {
    "exit": -9,
-   "maxRssKiB": 25640,
-   "name": "bridge-operator",
-   "seconds": 13.706,
-   "systemSeconds": 0.01,
-   "userSeconds": 0.071
+   "maxRssKiB": 26196,
+   "name": "bridge-client-2",
+   "seconds": 13.46,
+   "systemSeconds": 0.042,
+   "userSeconds": 0.066
   },
   {
    "exit": -9,
-   "maxRssKiB": 25640,
-   "name": "authority",
-   "seconds": 11.083,
-   "systemSeconds": 0.04,
-   "userSeconds": 1.239
-  },
-  {
-   "exit": -9,
-   "maxRssKiB": 25640,
-   "name": "recipient-1",
-   "seconds": 13.612,
-   "systemSeconds": 0.044,
-   "userSeconds": 1.537
-  },
-  {
-   "exit": -9,
-   "maxRssKiB": 25640,
-   "name": "recipient-2",
-   "seconds": 12.071,
-   "systemSeconds": 0.023,
-   "userSeconds": 1.45
-  },
-  {
-   "exit": -9,
-   "maxRssKiB": 25640,
-   "name": "recipient-3",
-   "seconds": 10.633,
+   "maxRssKiB": 26196,
+   "name": "bridge-client-3",
+   "seconds": 13.398,
    "systemSeconds": 0.024,
-   "userSeconds": 1.353
+   "userSeconds": 0.062
   },
   {
-   "exit": 0,
-   "maxRssKiB": 25640,
-   "name": "coordinator",
-   "seconds": 8.917,
-   "systemSeconds": 0.026,
-   "userSeconds": 0.013
+   "exit": -9,
+   "maxRssKiB": 26196,
+   "name": "bridge-recipient-1",
+   "seconds": 13.356,
+   "systemSeconds": 0.017,
+   "userSeconds": 0.083
   },
   {
-   "exit": 0,
-   "maxRssKiB": 25640,
-   "name": "client-1",
-   "seconds": 2.262,
-   "systemSeconds": 0.023,
-   "userSeconds": 1.75
+   "exit": -9,
+   "maxRssKiB": 26196,
+   "name": "bridge-recipient-2",
+   "seconds": 13.288,
+   "systemSeconds": 0.017,
+   "userSeconds": 0.072
   },
   {
-   "exit": 0,
-   "maxRssKiB": 25640,
-   "name": "client-2",
-   "seconds": 2.085,
-   "systemSeconds": 0.024,
-   "userSeconds": 1.582
-  },
-  {
-   "exit": 0,
-   "maxRssKiB": 25640,
-   "name": "client-3",
-   "seconds": 2.182,
+   "exit": -9,
+   "maxRssKiB": 26196,
+   "name": "bridge-recipient-3",
+   "seconds": 13.218,
    "systemSeconds": 0.016,
-   "userSeconds": 1.684
+   "userSeconds": 0.06
   },
   {
    "exit": -9,
-   "maxRssKiB": 25640,
+   "maxRssKiB": 26196,
+   "name": "bridge-operator",
+   "seconds": 13.172,
+   "systemSeconds": 0.005,
+   "userSeconds": 0.067
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 26196,
+   "name": "authority",
+   "seconds": 10.879,
+   "systemSeconds": 0.029,
+   "userSeconds": 1.419
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 26196,
+   "name": "recipient-1",
+   "seconds": 13.079,
+   "systemSeconds": 0.041,
+   "userSeconds": 1.368
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 26196,
+   "name": "recipient-2",
+   "seconds": 11.737,
+   "systemSeconds": 0.02,
+   "userSeconds": 1.271
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 26196,
+   "name": "recipient-3",
+   "seconds": 10.498,
+   "systemSeconds": 0.016,
+   "userSeconds": 1.335
+  },
+  {
+   "exit": 0,
+   "maxRssKiB": 26196,
+   "name": "coordinator",
+   "seconds": 8.831,
+   "systemSeconds": 0.037,
+   "userSeconds": 0.008
+  },
+  {
+   "exit": 0,
+   "maxRssKiB": 26196,
+   "name": "client-1",
+   "seconds": 2.144,
+   "systemSeconds": 0.024,
+   "userSeconds": 1.622
+  },
+  {
+   "exit": 0,
+   "maxRssKiB": 26196,
+   "name": "client-2",
+   "seconds": 2.344,
+   "systemSeconds": 0.024,
+   "userSeconds": 1.802
+  },
+  {
+   "exit": 0,
+   "maxRssKiB": 26196,
+   "name": "client-3",
+   "seconds": 2.287,
+   "systemSeconds": 0.008,
+   "userSeconds": 1.784
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 26196,
    "name": "authority#restarted",
-   "seconds": 2.642,
-   "systemSeconds": 0.032,
-   "userSeconds": 1.498
+   "seconds": 2.313,
+   "systemSeconds": 0.012,
+   "userSeconds": 1.274
   }
  ],
  "released": {
   "denominator": 4,
   "model": 9,
-  "release_id": "dd62a2ae9c3dcf9058b62a73d157f546d33fb0ab9bee80df8f0634705f7723f2",
+  "release_id": "0f1f6f4195be2ffe2c8962e388c728b133945cd67c1a196f76877a0cb919e036",
   "weighted_sum": 36
  },
  "statusAfter": {
@@ -747,117 +831,121 @@
  },
  "steps": [
   {
-   "at": 1.336,
+   "at": 1.029,
    "step": "roles-starting"
   },
   {
-   "at": 1.337,
+   "at": 1.03,
    "step": "start bridge-authority"
   },
   {
-   "at": 1.397,
+   "at": 1.093,
    "step": "start bridge-coordinator"
   },
   {
-   "at": 1.467,
+   "at": 1.181,
    "step": "start bridge-client-1"
   },
   {
-   "at": 1.55,
+   "at": 1.244,
    "step": "start bridge-client-2"
   },
   {
-   "at": 1.612,
+   "at": 1.326,
    "step": "start bridge-client-3"
   },
   {
-   "at": 1.674,
+   "at": 1.388,
    "step": "start bridge-recipient-1"
   },
   {
-   "at": 1.761,
+   "at": 1.477,
    "step": "start bridge-recipient-2"
   },
   {
-   "at": 1.822,
+   "at": 1.567,
    "step": "start bridge-recipient-3"
   },
   {
-   "at": 1.945,
+   "at": 1.694,
    "step": "bridges-ready"
   },
   {
-   "at": 1.946,
+   "at": 1.695,
    "step": "start authority"
   },
   {
-   "at": 1.997,
+   "at": 1.747,
    "step": "start recipient-1"
   },
   {
-   "at": 3.559,
+   "at": 3.109,
    "step": "start recipient-2"
   },
   {
-   "at": 5.018,
+   "at": 4.368,
    "step": "start recipient-3"
   },
   {
-   "at": 6.377,
+   "at": 5.677,
    "step": "start coordinator"
   },
   {
-   "at": 6.477,
+   "at": 5.778,
    "step": "roles-listening"
   },
   {
-   "at": 6.478,
+   "at": 5.779,
    "step": "start client-1"
   },
   {
-   "at": 8.739,
+   "at": 7.922,
    "step": "exit client-1 0"
   },
   {
-   "at": 8.741,
+   "at": 7.923,
    "step": "start client-2"
   },
   {
-   "at": 10.825,
+   "at": 10.266,
    "step": "exit client-2 0"
   },
   {
-   "at": 10.827,
+   "at": 10.267,
    "step": "start client-3"
   },
   {
-   "at": 13.007,
+   "at": 12.553,
    "step": "exit client-3 0"
   },
   {
-   "at": 13.029,
+   "at": 12.573,
+   "step": "killed authority -9"
+  },
+  {
+   "at": 12.574,
    "step": "start authority#restarted"
   }
  ],
  "timings": {
-  "setupSeconds": 0.93,
-  "triggerToReleaseSeconds": 0.706
+  "setupSeconds": 0.614,
+  "triggerToReleaseSeconds": 0.606
  },
  "upstreamMetrics": {
-  "authority:authority-11196": {
+  "authority:authority-3393": {
    "counters": {
     "event:admit": 3,
     "event:check-hello": 3,
     "event:listening": 1
    },
-   "peak_rss_kb": 11612,
+   "peak_rss_kb": 11708,
    "phase_seconds": {},
-   "pid": 11196,
+   "pid": 3393,
    "role": "authority",
-   "socket_bytes_received": 20195,
+   "socket_bytes_received": 20322,
    "socket_bytes_sent": 396
   },
-  "authority:authority-11270": {
+  "authority:authority-3468": {
    "counters": {
     "event:disclosure-reserved": 1,
     "event:finish": 1,
@@ -870,59 +958,59 @@
     "event:reserve": 1,
     "event:round-released": 1
    },
-   "peak_rss_kb": 11708,
+   "peak_rss_kb": 11732,
    "phase_seconds": {
-    "finish-to-publish": 0.001806669,
-    "reserve-to-finish": 0.404556833
+    "finish-to-publish": 0.0014613,
+    "reserve-to-finish": 0.372689125
    },
-   "pid": 11270,
+   "pid": 3468,
    "role": "authority",
-   "socket_bytes_received": 8302,
-   "socket_bytes_sent": 9824
+   "socket_bytes_received": 8383,
+   "socket_bytes_sent": 9819
   },
-  "client-1:client-1-11206": {
+  "client-1:client-1-3405": {
    "counters": {
     "event:phase-prove": 1,
     "event:submit": 1
    },
-   "peak_rss_kb": 22104,
+   "peak_rss_kb": 22160,
    "phase_seconds": {
-    "prove": 0.476023278
+    "prove": 0.497796459
    },
-   "pid": 11206,
+   "pid": 3405,
    "role": "client-1",
-   "socket_bytes_received": 1827,
-   "socket_bytes_sent": 17604
+   "socket_bytes_received": 1819,
+   "socket_bytes_sent": 17537
   },
-  "client-2:client-2-11227": {
+  "client-2:client-2-3426": {
    "counters": {
     "event:phase-prove": 1,
     "event:submit": 1
    },
-   "peak_rss_kb": 22248,
+   "peak_rss_kb": 22176,
    "phase_seconds": {
-    "prove": 0.460100393
+    "prove": 0.517543609
    },
-   "pid": 11227,
+   "pid": 3426,
    "role": "client-2",
-   "socket_bytes_received": 1824,
-   "socket_bytes_sent": 17480
+   "socket_bytes_received": 1826,
+   "socket_bytes_sent": 17634
   },
-  "client-3:client-3-11249": {
+  "client-3:client-3-3447": {
    "counters": {
     "event:phase-prove": 1,
     "event:submit": 1
    },
-   "peak_rss_kb": 22164,
+   "peak_rss_kb": 22244,
    "phase_seconds": {
-    "prove": 0.449729932
+    "prove": 0.47854735
    },
-   "pid": 11249,
+   "pid": 3447,
    "role": "client-3",
-   "socket_bytes_received": 1798,
-   "socket_bytes_sent": 17580
+   "socket_bytes_received": 1829,
+   "socket_bytes_sent": 17707
   },
-  "coordinator:coordinator-11200": {
+  "coordinator:coordinator-3399": {
    "counters": {
     "event:authority-reconnect": 1,
     "event:listening": 1,
@@ -930,52 +1018,52 @@
     "event:submit": 3,
     "role-unavailable": 1
    },
-   "peak_rss_kb": 5968,
+   "peak_rss_kb": 5956,
    "phase_seconds": {},
-   "pid": 11200,
+   "pid": 3399,
    "role": "coordinator",
-   "socket_bytes_received": 28082,
-   "socket_bytes_sent": 47700
+   "socket_bytes_received": 28177,
+   "socket_bytes_sent": 47845
   },
-  "recipient-1:recipient-1-11197": {
+  "recipient-1:recipient-1-3394": {
    "counters": {
     "event:aggregate": 1,
     "event:listening": 1,
     "event:packet": 3
    },
-   "peak_rss_kb": 11012,
+   "peak_rss_kb": 11220,
    "phase_seconds": {},
-   "pid": 11197,
+   "pid": 3394,
    "role": "recipient-1",
-   "socket_bytes_received": 19317,
+   "socket_bytes_received": 19352,
+   "socket_bytes_sent": 2654
+  },
+  "recipient-2:recipient-2-3396": {
+   "counters": {
+    "event:aggregate": 1,
+    "event:listening": 1,
+    "event:packet": 3
+   },
+   "peak_rss_kb": 11124,
+   "phase_seconds": {},
+   "pid": 3396,
+   "role": "recipient-2",
+   "socket_bytes_received": 19352,
    "socket_bytes_sent": 2644
   },
-  "recipient-2:recipient-2-11198": {
+  "recipient-3:recipient-3-3397": {
    "counters": {
     "event:aggregate": 1,
     "event:listening": 1,
     "event:packet": 3
    },
-   "peak_rss_kb": 11280,
+   "peak_rss_kb": 11108,
    "phase_seconds": {},
-   "pid": 11198,
-   "role": "recipient-2",
-   "socket_bytes_received": 19317,
-   "socket_bytes_sent": 2629
-  },
-  "recipient-3:recipient-3-11199": {
-   "counters": {
-    "event:aggregate": 1,
-    "event:listening": 1,
-    "event:packet": 3
-   },
-   "peak_rss_kb": 11156,
-   "phase_seconds": {},
-   "pid": 11199,
+   "pid": 3397,
    "role": "recipient-3",
-   "socket_bytes_received": 19317,
-   "socket_bytes_sent": 2634
+   "socket_bytes_received": 19352,
+   "socket_bytes_sent": 2640
   }
  },
- "wallSeconds": 15.675
+ "wallSeconds": 14.89
 }

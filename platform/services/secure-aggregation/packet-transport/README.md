@@ -52,20 +52,52 @@ builds with upstream's `rust-toolchain.toml` (1.85.1) and `Cargo.lock --locked`.
 | `transport-identity` | client-2's host uses its own TLS certificate but client-1's key, credential and enrollment | GeFi bridge | The coordinator bridge refuses with `hello-identity-mismatch`. 0 frames; disclosure `none` |
 | `duplicate-delivery` | client-1 runs a second time after acceptance | upstream recipient | `recipient-equivocation`; the round still releases 36/4 → 9 |
 | `authority-restart` | the authority is SIGKILLed after acks and restarted on the same ledger | upstream durable ledger | Releases 36/4 → 9 |
+| `insufficient-participants` | only client-1 and client-2 contribute | upstream freeze rule (all three required) | Status shows 01/02 `accepted`, 03 `pending`. After the trigger the coordinator stays waiting: 0 aggregate requests, no release. Cancel: `aborted`, disclosure `none` |
+| `recipient-restart` | recipient-2 is SIGKILLed after acks and restarted on its durable store before the trigger | upstream durable recipient | Releases 36/4 → 9, with no `share-unavailable` event, so the restarted recipient's share was used |
+| `coordinator-restart` | the coordinator is SIGKILLed after client-1 and client-2 are admitted, then restarted; client-3 contributes; client-1 retries | upstream (fails closed) | The authority ledger keeps all three admissions (`accepted`). The restarted coordinator does not, because it holds them in memory, so it never freezes. client-1's retry carries fresh randomness and is rejected (`recipient-equivocation`). No release; cancel gives `aborted`, disclosure `none`. **Upstream recovery gap**, consistent in both runs |
+| `revoked-participant` | the operator withdraws client-3's TLS enrollment before the round | GeFi bridge | client-3's connection is refused `unenrolled-certificate` at the coordinator bridge. It is spliced to no role and sends 0 frames. client-3 gets `role-unavailable` and stays `pending`. Cancel gives `aborted`, disclosure `none` |
 
-All 8 cases passed in four full runs. Three runs used an earlier build of the
-same revision, and the committed run used the `build.sh` binaries. No bridge in
-the repetitions logged a `hello-unreadable` or `dial-failed` connection
+All 12 cases passed in two full runs with the `build.sh` binaries; the committed
+reports come from the first. Before the last four cases existed, the first eight
+also passed in three more runs. No bridge in any of these runs logged a
+`hello-unreadable` or `dial-failed` connection
 (`evidence/environment-and-repetitions.json`). Every case also checks:
 - frame confinement;
 - 0700 role homes holding only their own key;
 - no error.
 
+Every report records `observerViews`.
+
+## What each role observes
+
+This table comes from the listening bridges' records in `cases/release.json`
+(`observerViews`) and from upstream's own code. "Sees" means bytes that reach
+the role process.
+
+| Observer | Receives from | Packet frames | What it can learn |
+|---|---|---|---|
+| recipient-i | client-1..3, coordinator | one per client, addressed to it | Its own share and blind for each client, contribution ids, the aggregate permit, and the accepted list. The frame is **unencrypted** (upstream stand-in), so this is everything the recipient process and anyone with its host access sees. |
+| coordinator | client-1..3 | none (upstream refuses `packet-frame-at-coordinator`) | Submissions (contributions, availability acks), aggregate shares returned by recipients, and the released sum |
+| authority | coordinator, operator | none | Admissions, freeze, reservation, the shares the coordinator forwards to `Finish`, and the release. Its ledger is the durable record. |
+| client-i | (dials only) | — | Its own contribution and acks; status for its own serial only |
+| operator | (dials authority only) | — | Full status, cancel, the receipt |
+| GeFi bridges | the role's peer edges | carried, not parsed (only the first `hello` is read) | Byte counts and frame-marker presence. A bridge runs as its role's user, so it is inside that role's trust boundary. |
+
+Collusion and trust assumptions are upstream's, from `docs/PROTECTED-AGGREGATION.md`
+at the pinned revision:
+- at most one colluding recipient;
+- an honest-but-curious coordinator;
+- one honest, non-rollbackable authority.
+
+Two recipients together can reconstruct an individual contribution, and runtime
+checks do not detect that. The released clean sum can reveal a remaining client's
+update if the others are known. The host and its root are trusted by every role here.
+
 ### Measurements (committed `release` run, one host)
 
-- Setup: 0.71 s. All three clients: 7.1 s, mostly proving (about 1.7–2.1 s user CPU per client).
-- From operator trigger to release: 0.59 s. Case wall time: 7.7–15.9 s.
-- Each client sends about 3.96 KB per recipient connection and about 5.7 KB to the coordinator. The bridge's per-edge byte counts are in `cases/release.json` (`edges`).
+- Setup: 0.66 s. All three clients: 7.1 s, mostly proving.
+- From operator trigger to release: 0.55 s. Case wall time: 8.1–24.4 s (coordinator-restart is the longest).
+- Each client sends 3,955 bytes per recipient connection and 5,750 bytes to the coordinator. The bridge's per-edge byte counts are in `cases/release.json` (`edges`).
 - Max RSS: about 20 MiB for upstream role processes and about 23 MiB for each Python bridge.
 
 ## Running
@@ -108,7 +140,13 @@ no root and no binaries. They cover:
 - Protected-unit enrollment, a production sampler and certificate lifecycle
   (rotation and revocation) are out of scope. The certificates are ephemeral and
   issued by a pilot CA.
-- Upstream requires all three clients, so client dropout is unsupported.
+- Upstream requires all three clients, so client dropout aborts the round rather than
+  completing it (`insufficient-participants`).
+- A coordinator crash in the middle of a round is not recoverable upstream
+  (`coordinator-restart`). It fails closed, but the round has to be cancelled and rerun.
+- Revocation is tested only as GeFi withdrawing a TLS enrollment before the round.
+  Revoking an upstream credential or issuer (`retired_issuers`), and revoking in the
+  middle of a round, are not exercised.
   `changed-context` and `role-impersonation` are rejected locally by upstream's
   profile and credential checks before any frame is sent. They show that nothing
   leaves the client, not that a recipient rejects a frame.

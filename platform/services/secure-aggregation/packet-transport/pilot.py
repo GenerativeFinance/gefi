@@ -233,6 +233,7 @@ class Pilot:
         self.observation_files = {}
         self.begin = time.monotonic()
         self.steps = []
+        self.revoked = set()  # roles whose TLS enrollment the operator has withdrawn before the bridges start
         self.operator = root / 'operator'
         self.operator.mkdir(mode=0o700)
         self.master = self.operator / 'setup'
@@ -300,7 +301,8 @@ class Pilot:
                   'listen': None}
         if role in ACCEPTS:
             config['listen'] = {'address': address(role), 'port': PORT,
-                                'enrolled': {self.fingerprints[r]: r for r in (*ROLE_HOSTS, 'operator')},
+                                'enrolled': {self.fingerprints[r]: r for r in (*ROLE_HOSTS, 'operator')
+                                             if r not in self.revoked},
                                 'helloKeys': {r: self.hello_keys[r] for r in ACCEPTS[role]}}
         return config
 
@@ -359,6 +361,13 @@ class Pilot:
                 time.sleep(0.02)
         return proc
 
+    def kill_role(self, name, role):
+        """SIGKILL a role process and remove its stale socket, so readiness is observed only from the restarted process."""
+        self.procs[name].kill()
+        self.mark(f'killed {name} {self.procs[name].code}')
+        (self.dirs[role] / 'sockets' / f'{role}.sock').unlink(missing_ok=True)
+        return self.procs[name].code
+
     def wait_socket(self, role, proc):
         path = self.dirs[role] / 'sockets' / f'{role}.sock'
         deadline = time.monotonic() + LIMIT
@@ -385,14 +394,14 @@ class Pilot:
         self.wait_socket('authority', proc)
         return proc
 
-    def start_recipient(self, index):
+    def start_recipient(self, index, name=None):
         role = f'recipient-{index}'
-        proc = self.start(role, role, self.fzkml(role, 'recipient', '--index', str(index), '--durable'))
+        proc = self.start(name or role, role, self.fzkml(role, 'recipient', '--index', str(index), '--durable'))
         self.wait_socket(role, proc)
         return proc
 
-    def start_coordinator(self):
-        proc = self.start('coordinator', 'coordinator', self.fzkml('coordinator', 'coordinator', '--wait-trigger'))
+    def start_coordinator(self, name='coordinator'):
+        proc = self.start(name, 'coordinator', self.fzkml('coordinator', 'coordinator', '--wait-trigger'))
         self.wait_socket('coordinator', proc)
         return proc
 
@@ -479,6 +488,40 @@ class Pilot:
                                 for m in (b'FZKPKT01', b'FZKPKT01'.hex().encode()))
         return {'edgesCarryingFrames': sorted(carried), 'violations': sorted(set(violations)),
                 'coordinatorOrAuthorityFilesHoldFrames': files_hold_frames}
+
+    def observer_views(self):
+        """What each role actually received, from the listening bridge's records. On an inbound record `sent*` is the
+        direction peer -> this role."""
+        views = {role: {'acceptedFrom': set(), 'framesFrom': set(), 'bytesFromPeers': 0, 'refused': set()}
+                 for role in ROLE_HOSTS}
+        for r in self.observations():
+            if r['direction'] != 'inbound':
+                continue
+            src, dst = r['edge'].split('->')
+            if dst not in views:
+                continue
+            if r.get('outcome') == 'spliced':
+                views[dst]['acceptedFrom'].add(src)
+                views[dst]['bytesFromPeers'] += r.get('sentBytes', 0)
+                if r.get('sentFrameMarker'):
+                    views[dst]['framesFrom'].add(src)
+            else:
+                views[dst]['refused'].add(f"{src}:{r.get('outcome')}")
+        return {role: {k: sorted(v) if isinstance(v, set) else v for k, v in view.items()} for role, view in views.items()}
+
+    def upstream_events(self, role):
+        """Upstream's own event log for a role (event and rejection code only; it never logs packet contents)."""
+        path = self.dirs[role] / 'sockets' / 'logs' / f'{role}.log'
+        if not path.exists():
+            return []
+        return [{k: e[k] for k in ('event', 'code', 'pid') if k in e}
+                for e in (json.loads(l) for l in path.read_text().splitlines() if l.strip())]
+
+    def submissions(self):
+        status = self.operator_request('status')
+        return {'phase': status.get('phase'), 'disclosure_class': status.get('disclosure_class'),
+                'release': status.get('release'),
+                'submissions': {s.get('serial', '')[:2]: s.get('state') for s in status.get('submissions') or []}}
 
     def key_isolation(self):
         held = {role: sorted(p.name for p in (self.dirs[role] / 'setup' / 'keys').iterdir()) for role in ROLE_HOSTS}
@@ -713,11 +756,116 @@ def case_authority_restart(pilot):
     record = {}
     full_roles(pilot)
     record['clients'] = {f'client-{i}': pilot.run_client(i) for i in (1, 2, 3)}
-    pilot.procs['authority'].kill()
-    record['authorityKilledExit'] = pilot.procs['authority'].code
+    record['authorityKilledExit'] = pilot.kill_role('authority', 'authority')
     pilot.start_authority(name='authority#restarted')
     finish_release(pilot, record)
     record['passed'] = all(c['exit'] == 0 for c in record['clients'].values()) and record['matchesReference']
+    return record
+
+
+def wait_coordinator(pilot, name, seconds):
+    proc = pilot.procs[name]
+    deadline = time.monotonic() + seconds
+    while proc.poll() is None and time.monotonic() < deadline:
+        time.sleep(0.1)
+    return proc.poll()
+
+
+def case_insufficient_participants(pilot):
+    """Only participants 1 and 2 contribute. All three are required to freeze (upstream pilot-a1), so the release
+    trigger must not release; the operator then cancels and nothing is disclosed."""
+    record = {}
+    full_roles(pilot)
+    record['clients'] = {f'client-{i}': pilot.run_client(i) for i in (1, 2)}
+    record['statusBeforeTrigger'] = pilot.submissions()
+    pilot.trigger()
+    record['coordinatorExitAfterTrigger'] = wait_coordinator(pilot, 'coordinator', 5)
+    record['released'] = released(pilot)
+    cancelled = pilot.operator_request('cancel')
+    record['cancel'] = {k: cancelled.get(k) for k in ('phase', 'disclosure_class', 'release')}
+    record['aggregateRequests'] = sum(1 for r in pilot.observations() if r['edge'].startswith('coordinator->recipient-'))
+    record['passed'] = (all(c['exit'] == 0 for c in record['clients'].values())
+                        and record['statusBeforeTrigger']['submissions'] == {'01': 'accepted', '02': 'accepted', '03': 'pending'}
+                        and record['coordinatorExitAfterTrigger'] is None and record['released'] is None
+                        and record['aggregateRequests'] == 0
+                        and record['cancel']['phase'] == 'aborted' and record['cancel']['disclosure_class'] == 'none')
+    return record
+
+
+def case_recipient_restart(pilot):
+    """Recipient 2 is killed after acknowledging every packet and restarted on its durable store before the trigger;
+    the release must use its share (no share-unavailable event) and match the reference."""
+    record = {}
+    full_roles(pilot)
+    record['clients'] = {f'client-{i}': pilot.run_client(i) for i in (1, 2, 3)}
+    record['recipientKilledExit'] = pilot.kill_role('recipient-2', 'recipient-2')
+    pilot.start_recipient(2, name='recipient-2#restarted')
+    finish_release(pilot, record)
+    record['coordinatorEvents'] = pilot.upstream_events('coordinator')
+    unavailable = [e for e in record['coordinatorEvents'] if e['event'].startswith('share-unavailable')]
+    record['passed'] = (all(c['exit'] == 0 for c in record['clients'].values()) and record['matchesReference']
+                        and not unavailable)
+    return record
+
+
+def case_coordinator_restart(pilot):
+    """The coordinator is killed after participants 1 and 2 are admitted and restarted. Upstream keeps admissions in
+    the authority's durable ledger but the coordinator's admitted set in memory: the case records whether the round
+    still completes and requires that it either releases the reference exactly or aborts with nothing disclosed."""
+    record = {}
+    full_roles(pilot)
+    record['clients'] = {f'client-{i}': pilot.run_client(i) for i in (1, 2)}
+    record['coordinatorKilledExit'] = pilot.kill_role('coordinator', 'coordinator')
+    pilot.start_coordinator(name='coordinator#restarted')
+    record['statusAfterRestart'] = pilot.submissions()
+    record['clients']['client-3'] = pilot.run_client(3)
+    record['retry'] = {'client-1': pilot.run_client(1, name='client-1#retry')}
+    record['statusAfterRetry'] = pilot.submissions()
+    pilot.trigger()
+    record['coordinatorExitAfterTrigger'] = wait_coordinator(pilot, 'coordinator#restarted', 10)
+    result = released(pilot)
+    expected = reference_release()
+    record['released'] = ({k: result[k] for k in ('weighted_sum', 'denominator', 'model')} if result else None)
+    record['matchesReference'] = bool(result) and all(result[k] == expected[k] for k in ('weighted_sum', 'denominator', 'model'))
+    if result is None:
+        cancelled = pilot.operator_request('cancel')
+        record['cancel'] = {k: cancelled.get(k) for k in ('phase', 'disclosure_class', 'release')}
+    record['outcome'] = 'released' if result else 'aborted'
+    record['coordinatorEvents'] = pilot.upstream_events('coordinator')
+    admissions_kept = (record['statusAfterRestart']['submissions'].get('01') == 'accepted'
+                       and record['statusAfterRestart']['submissions'].get('02') == 'accepted')
+    closed = (record['matchesReference'] if result else
+              record['cancel']['phase'] == 'aborted' and record['cancel']['disclosure_class'] == 'none')
+    record['passed'] = admissions_kept and closed
+    return record
+
+
+def case_revoked_participant(pilot):
+    """The operator withdraws participant 3's TLS enrollment before the round. Its connections must be refused at
+    every bridge before any frame, and the round cannot release without it."""
+    record = {}
+    pilot.revoked = {'client-3'}
+    full_roles(pilot)
+    record['clients'] = {f'client-{i}': pilot.run_client(i) for i in (1, 2, 3)}
+    # The revoked certificate is unknown to every listener, which therefore labels the edge `unenrolled`; identify it by
+    # its fingerprint. Its own outbound bridge sees a completed TLS 1.3 handshake before the server's refusal, so only
+    # the listeners' (inbound) records decide what reached a role.
+    revoked = pilot.fingerprints['client-3']
+    inbound = [r for r in pilot.observations() if r['direction'] == 'inbound' and r.get('peerFingerprint') == revoked]
+    record['revokedInbound'] = sorted({(r['edge'], r.get('outcome')) for r in inbound})
+    record['splicedFromRevoked'] = sum(1 for r in inbound if r.get('outcome') == 'spliced')
+    record['framesFromRevoked'] = sum(1 for r in pilot.observations()
+                                      if (r.get('peerFingerprint') == revoked or r['edge'].startswith('client-3->'))
+                                      and (r.get('sentFrameMarker') or r.get('receivedFrameMarker')))
+    record['statusBeforeCancel'] = pilot.submissions()
+    cancelled = pilot.operator_request('cancel')
+    record['cancel'] = {k: cancelled.get(k) for k in ('phase', 'disclosure_class', 'release')}
+    record['passed'] = (record['clients']['client-1']['exit'] == 0 and record['clients']['client-2']['exit'] == 0
+                        and record['clients']['client-3']['exit'] != 0
+                        and record['framesFromRevoked'] == 0 and record['splicedFromRevoked'] == 0
+                        and record['revokedInbound'] and all(o == 'unenrolled-certificate' for _, o in record['revokedInbound'])
+                        and record['statusBeforeCancel']['submissions'].get('03') == 'pending'
+                        and record['cancel']['phase'] == 'aborted' and record['cancel']['disclosure_class'] == 'none')
     return record
 
 
@@ -725,7 +873,11 @@ CASES = {'release': case_release, 'recipient-dropout': case_recipient_dropout,
          'insufficient-recipients': case_insufficient_recipients, 'changed-context': case_changed_context,
          'role-impersonation': case_role_impersonation, 'transport-identity': case_transport_identity,
          'duplicate-delivery': case_duplicate_delivery,
-         'authority-restart': case_authority_restart}
+         'authority-restart': case_authority_restart,
+         'insufficient-participants': case_insufficient_participants,
+         'recipient-restart': case_recipient_restart,
+         'coordinator-restart': case_coordinator_restart,
+         'revoked-participant': case_revoked_participant}
 
 
 def run_case(bins, out, name):
@@ -744,7 +896,7 @@ def run_case(bins, out, name):
         pilot.stop()
     record.update(case=name, error=error, wallSeconds=round(time.monotonic() - begin, 3),
                   timings=pilot.timings, steps=pilot.steps, edges=pilot.edges(), confinement=pilot.packet_confinement(),
-                  keyIsolation=pilot.key_isolation(), processes=[p.report() for p in pilot.procs.values()],
+                  keyIsolation=pilot.key_isolation(), observerViews=pilot.observer_views(), processes=[p.report() for p in pilot.procs.values()],
                   upstreamMetrics=pilot.metrics())
     conf = record['confinement']
     record['passed'] = bool(record['passed']) and not conf['violations'] and not conf['coordinatorOrAuthorityFilesHoldFrames'] \
