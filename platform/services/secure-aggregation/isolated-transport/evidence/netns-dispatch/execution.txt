@@ -1,0 +1,107 @@
+16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+CPython 3.11.18 OpenSSL 3.0.13 30 Jan 2024
+CPython 3.11.18 dp-accounting 0.6.0
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+ip utility, iproute2-6.1.0, libbpf 1.3.0
+Linux 6.18.44-fc-v1252
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 4.613s
+
+OK
+test_malformed_replies_refuse_before_send (__main__.DispatchReplyBoundary.test_malformed_replies_refuse_before_send) ... ok
+test_valid_reply_is_held (__main__.DispatchReplyBoundary.test_valid_reply_is_held) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.549s
+
+OK
+{"namespace": "gefi-coord", "address": "10.77.0.10", "hostname": "coordinator.gefi.test", "interface": "gefi-n0"}
+{
+  "kind": "linux-network-namespaces",
+  "hostname": "vm",
+  "observedAt": 1796467437.711249,
+  "networkNamespaces": {
+    "coordinator": "net:[4026532312]",
+    "participant-1": "net:[4026532361]",
+    "participant-2": "net:[4026532410]",
+    "participant-3": "net:[4026532459]",
+    "recipient-1": "net:[4026532508]",
+    "recipient-2": "net:[4026532557]",
+    "recipient-3": "net:[4026532610]"
+  },
+  "interfaces": {
+    "coordinator": [
+      "gefi-n0",
+      "lo"
+    ],
+    "participant-1": [
+      "gefi-n1",
+      "lo"
+    ],
+    "participant-2": [
+      "gefi-n2",
+      "lo"
+    ],
+    "participant-3": [
+      "gefi-n3",
+      "lo"
+    ],
+    "recipient-1": [
+      "gefi-n4",
+      "lo"
+    ],
+    "recipient-2": [
+      "gefi-n5",
+      "lo"
+    ],
+    "recipient-3": [
+      "gefi-n6",
+      "lo"
+    ]
+  },
+  "reachability": {
+    "coordinatorLoopbackFromRecipient": 111,
+    "coordinatorAddressFromRecipient": 0,
+    "coordinatorHostnameResolves": "10.77.0.10",
+    "grantServiceHostnameResolves": "10.77.0.1"
+  },
+  "separate": [
+    "network stack (interfaces, loopback, routes, sockets)",
+    "hosts file"
+  ],
+  "shared": {
+    "kernel": true,
+    "clock": true,
+    "filesystem": true,
+    "user": true,
+    "pidNamespace": true,
+    "mountNamespaceDiffersOnlyForHostsFile": true
+  },
+  "notIndependentHosts": true
+}
+
+ RUN  v4.1.12 /home/user/gefi/platform/packages/db
+
+ ✓ tests/transport-netns.integration.ts > actual mTLS coordinator and recipients at distinct addresses (network namespaces) > delivers across namespaces with hostname verification, and refuses a wrong verified name or untrusted grant service 8320ms
+ ✓ tests/transport-netns.integration.ts > actual mTLS coordinator and recipients at distinct addresses (network namespaces) > recipient deadline expires while the grant service delays open_attempt (maxAttempts=1) 10965ms
+ ✓ tests/transport-netns.integration.ts > actual mTLS coordinator and recipients at distinct addresses (network namespaces) > recipient deadline expires while the grant service delays open_attempt (maxAttempts=2) 10980ms
+ ✓ tests/transport-netns.integration.ts > actual mTLS coordinator and recipients at distinct addresses (network namespaces) > coordinator sends after the recipient deadline (injected stall after the departure check; maxAttempts=1) 11162ms
+ ✓ tests/transport-netns.integration.ts > actual mTLS coordinator and recipients at distinct addresses (network namespaces) > coordinator sends after the recipient deadline (injected stall after the departure check; maxAttempts=2) 11301ms
+ ✓ tests/transport-netns.integration.ts > actual mTLS coordinator and recipients at distinct addresses (network namespaces) > coordinator SIGKILLed after-open with maxAttempts=1: recipient observations by attempt and the durable exposure 15974ms
+ ✓ tests/transport-netns.integration.ts > actual mTLS coordinator and recipients at distinct addresses (network namespaces) > coordinator SIGKILLed after-open with maxAttempts=2: recipient observations by attempt and the durable exposure 15973ms
+ ✓ tests/transport-netns.integration.ts > actual mTLS coordinator and recipients at distinct addresses (network namespaces) > coordinator SIGKILLed after-send with maxAttempts=1: recipient observations by attempt and the durable exposure 15607ms
+ ✓ tests/transport-netns.integration.ts > actual mTLS coordinator and recipients at distinct addresses (network namespaces) > coordinator SIGKILLed after-send with maxAttempts=2: recipient observations by attempt and the durable exposure 15347ms
+waiting for server to shut down.... done
+server stopped
+waiting for server to start.... done
+server started
+ ✓ tests/transport-netns.integration.ts > actual mTLS coordinator and recipients at distinct addresses (network namespaces) > keeps the durable exposure and attempt history through a grant service and PostgreSQL restart 18824ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  10:43:58
+   Duration  137.46s (transform 172ms, setup 0ms, import 517ms, tests 136.85s, environment 0ms)
+
+JSON report written to /tmp/claude-0/s/168136186287/scratchpad/ev-6138b12/netns/postgres-transport-netns.json
+PASS: actual mTLS roles in separate network namespaces under durable transport grants (one host)

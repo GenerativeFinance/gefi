@@ -11,6 +11,7 @@ import { admitOwnerReferenceStudies } from "./financial-owner-reference-admissio
 import { experimentCoverage } from "./experiment-coverage.mts";
 import { checkWallClockDeclaration, replayGfmExperiments } from "./gfm-replay.mts";
 import { admitGfmExperiments, loadProtocols, producerIdentity } from "./gfm-experiment-admission.mts";
+import { admissionBundle } from "./gfm-admission-bundle.mts";
 import { projectNumericalReceiptStatus } from "../packages/schemas/src/domain/receipt-status-projection.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 import studies from "./financial-owner-studies.json";
@@ -81,7 +82,7 @@ function requirePassingSuite(value: Suite | null) {
 async function sourceIdentity() {
   const revision = git("rev-parse", "HEAD");
   const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "evaluation",
-    "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/gfm-experiment-admission.mts", "ci/gfm-replay.mts", "ci/experiment-coverage.mts", "ci/compared-reference-admission.mts",
+    "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/gfm-experiment-admission.mts", "ci/gfm-admission-bundle.mts", "ci/gfm-replay.mts", "ci/experiment-coverage.mts", "ci/compared-reference-admission.mts",
     "ci/quote-iv-reference-admission.mts", "ci/variance-curve-reference-admission.mts", "ci/financial-conformance.mts",
     "ci/financial_owner_evidence.py", "ci/financial-owner-studies.json", "ci/financial-owner-observations.mts", "pnpm-lock.yaml");
   return { revision, sourceDigest: await bytesDigest(new TextEncoder().encode(sourceTree)) };
@@ -318,8 +319,22 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     })),
   });
   writeFileSync(join(output, "experiment-coverage.json"), JSON.stringify(coverage, null, 2) + "\n");
+  // One self-verifying admission bundle per experiment: what a project imports before it can activate a version.
+  mkdirSync(join(output, "gfm-admissions"));
+  const gfmAdmissions = [];
+  for (const { id, experimentId } of gfmExperiments) {
+    const row = coverage.models.find(model => model.experimentId === experimentId)!;
+    const bundle = await admissionBundle({ runs, evidence, context, resultId: id, runtime,
+      report: readFileSync(join(output, `gfm-experiment-${experimentId}.json`)),
+      coverage: { evidenceState: row.evidenceState, availability: row.availability, admittedVersion: row.admittedVersion } });
+    const bytes = Buffer.from(JSON.stringify(bundle, null, 2) + "\n");
+    const file = `gfm-admissions/${experimentId}.json`;
+    writeFileSync(join(output, file), bytes, { flag: "wx" });
+    gfmAdmissions.push({ experimentId, file, sha256: await bytesDigest(bytes), bytes: bytes.length,
+      modelVersionId: bundle.producer.modelVersionId, resultId: id });
+  }
   return { status: "passed", sourceRevision: before, sourceDigest, environmentDigest, runtime, experimentCoverage: coverage.totals,
-    suites, components, modelReferenceStudies, gfmExperiments,
+    suites, components, modelReferenceStudies, gfmExperiments, gfmAdmissions,
     gfmReplays: gfmReplays.map(({ experimentId, classification, receipt }) => ({ experimentId, classification, mode: receipt.mode, status: receipt.status })),
     ownerQueue: ownerStudies.find(({ profile }) => profile === "published-2026-12-02"), ownerStudies };
 }

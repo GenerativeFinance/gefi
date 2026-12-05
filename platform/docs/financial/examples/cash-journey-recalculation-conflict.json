@@ -1,0 +1,14 @@
+{
+  "status": 409,
+  "body": {
+    "error": "cash_input_assumption_conflict",
+    "conflicts": [
+      {
+        "key": "monthly_payments",
+        "field": "monthlyPaymentsMinor",
+        "assumption": "250000",
+        "input": "150000"
+      }
+    ]
+  }
+}

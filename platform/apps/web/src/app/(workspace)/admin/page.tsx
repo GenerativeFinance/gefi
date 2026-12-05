@@ -18,7 +18,7 @@ export default function AdminPage() {
 <div className="split">
 <section className="card wide" aria-labelledby="h-u">
 <div className="ch"><h3 id="h-u">Users <span className="xs mu2" style={{fontWeight: "400"}}>· showing 4 of 7</span></h3><label className="srch" style={{maxWidth: "260px"}}><Icon name="search" size={13} /><input disabled title="Prototype input — not connected" type="search" placeholder="Search name or email" aria-label="Search users" /></label></div>
-<div className="tw" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>User</th><th>Access</th><th>Identity</th><th>Memberships · roles</th><th>Last active</th></tr></thead><tbody>
+<div className="tw" role="region" tabIndex={0} aria-labelledby="h-u" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>User</th><th>Access</th><th>Identity</th><th>Memberships · roles</th><th>Last active</th></tr></thead><tbody>
 <tr><td><b>Ana Ribeiro</b><div className="xs mu2">ana@northwind.example</div></td><td><span className="chip ok">Active</span></td><td><span className="chip">Not verified · planned</span></td><td>PRJ-014 owner · PRJ-016 builder</td><td className="mono xs">Dec 1, 10:44</td></tr>
 <tr><td><b>Tomás Weber</b></td><td><span className="chip ok">Active</span></td><td><span className="chip">Not verified · planned</span></td><td>Org risk reviewer</td><td className="mono xs">Dec 1, 09:58</td></tr>
 <tr><td><b>Kenji Mori</b></td><td><span className="chip ok">Active</span></td><td><span className="chip">Not verified · planned</span></td><td>PRJ-011 owner · FED-03 operator</td><td className="mono xs">Dec 1, 10:40</td></tr>

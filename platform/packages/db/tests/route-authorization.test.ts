@@ -1,0 +1,141 @@
+// #58: every route the canonical API registers is classified, and every tenant-protected route is
+// checked against PostgreSQL for anonymous access, another tenant's credential, forged tenant/role
+// headers, and a member presenting another tenant's identifiers. A route added without a
+// classification fails the inventory check, so it cannot ship without an authorization decision.
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { postgresRepository } from "../src/repository";
+import { createApp } from "../../../apps/api/src/index";
+
+const url = process.env.TEST_AUTH_DATABASE_URL;
+
+/** Unauthenticated by design. Each has its own gate, named here. */
+const PUBLIC: Record<string, string> = {
+  "GET /live": "process liveness only",
+  "GET /health": "process health only",
+  "GET /ready": "readiness without tenant data",
+  "POST /v1/billing/webhook": "provider-signed payload (billing-signature.ts), no bearer",
+};
+/** Tenant-protected: anonymous 401, another tenant 403, never another tenant's identifiers. */
+const TENANT = [
+  "GET /v1/auth/me", "POST /v1/organizations", "POST /v1/models", "GET /v1/models",
+  "POST /v1/models/:modelId/scenarios", "POST /v1/models/:modelId/calculations", "GET /v1/calculations/:calculationId",
+  "POST /v1/models/:modelId/validations", "GET /v1/models/:modelId/privacy-budget", "GET /v1/audit",
+  "GET /v1/billing/products", "POST /v1/billing/checkout", "GET /v1/entitlements", "GET /v1/billing/summary",
+  "POST /v1/billing/reconcile", "GET /v1/billing/operations/:operationId/receipts",
+  "POST /v1/governance/reviews", "GET /v1/governance/reviews/:id", "GET /v1/governance/reviews/:id/artifacts/:artifactId",
+  "POST /v1/governance/reviews/:id/decisions", "POST /v1/governance/reviews/:id/findings",
+  "POST /v1/governance/reviews/:id/remediation", "POST /v1/governance/releases",
+  "POST /v1/financial/cash-runs", "POST /v1/ai/tools/project_cash", "GET /v1/financial/cash-runs",
+  "GET /v1/financial/cash-projects", "GET /v1/financial/cash-projects/:id/contexts", "GET /v1/financial/cash-runs/:id",
+  "POST /v1/financial/cash-runs/:id/reviews", "GET /v1/financial/cash-runs/:id/reviews",
+  "GET /v1/financial/cash-runs/:id/reviews/:reviewId", "POST /v1/financial/cash-runs/:id/reviews/:reviewId/decisions",
+  "GET /v1/financial/cash-runs/:id/reviews/:reviewId/export", "GET /v1/financial/cash-runs/:id/explanations/first-shortfall",
+  "GET /v1/financial/cash-runs/:id/artifact",
+  "GET /v1/projects", "GET /v1/projects/:projectId/:resource/:resourceId/:view?",
+  "GET /v1/projects/:projectId/model-registry/:view?", "POST /v1/projects/:projectId/model-registry/:versionId/activations",
+  "POST /v1/projects/:projectId/model-registry/:versionId/activations/:activationId/revocations",
+  "GET /v1/projects/:projectId/jobs/:jobId/observations", "POST /v1/projects/:projectId/jobs/:jobId/observations",
+  "POST /v1/ai/tools/:tool", "GET /v1/ai/changes/:changeId", "POST /v1/ai/changes/:changeId/:action", "GET /v1/artifacts/:artifactId",
+  "POST /v1/federation/rounds", "GET /v1/federation/rounds/:roundId", "POST /v1/federation/rounds/:roundId/updates",
+  "POST /v1/federation/rounds/:roundId/aggregate", "POST /v1/federation/rounds/:roundId/proofs/verify",
+];
+
+const orgA = randomUUID(), orgB = randomUUID(), userA = randomUUID(), userB = randomUUID();
+const modelA = randomUUID(), modelB = randomUUID(), roundA = randomUUID(), roundB = randomUUID();
+const ids = { A: [orgA, modelA, roundA, "project-alpha"], B: [orgB, modelB, roundB, "project-beta"] };
+let admin: ReturnType<typeof postgres>, repo: ReturnType<typeof postgresRepository>;
+const security = {
+  mode: "authenticated" as const, audience: "canonical:test",
+  // The verifier's tenant and role claims are deliberately forged (tenant B, owner): only durable membership counts.
+  verifyIdentity: async (req: Request) => ({
+    active: true, credential_type: "user",
+    claims: { iss: "https://github.com", sub: req.headers.get("authorization") === "Bearer gho_B" ? "github|2" : "github|1",
+      aud: "canonical:test", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60, roles: ["owner"], tenant_id: orgB },
+  }),
+};
+const concrete = (path: string, side: "A" | "B") => path
+  .replace(":modelId", side === "A" ? modelA : modelB).replace(":roundId", side === "A" ? roundA : roundB)
+  .replace(":projectId", side === "A" ? "project-alpha" : "project-beta").replace(":resource", "runs")
+  .replace(":tool", "export_model").replace(":action", "apply").replace(/\/:view\?$/, "").replace(/:[A-Za-z]+/g, () => randomUUID());
+
+describe.skipIf(!url)("route inventory and two-tenant authorization against PostgreSQL", () => {
+  let app: ReturnType<typeof createApp>;
+  beforeAll(async () => {
+    if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
+    admin = postgres(url!); repo = postgresRepository(url!);
+    await admin.unsafe("DROP SCHEMA public CASCADE; CREATE SCHEMA public; DROP SCHEMA IF EXISTS drizzle CASCADE");
+    await migrate(drizzle(admin), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+    await admin`insert into organizations(id,name,slug) values(${orgA},'A','a'),(${orgB},'B','b')`;
+    await admin`insert into users(id,email,display_name,identity_subject) values(${userA},'a@example.test','A','github|1'),(${userB},'b@example.test','B','github|2')`;
+    await admin`insert into memberships(organization_id,user_id,role) values(${orgA},${userA},'analyst'),(${orgB},${userB},'owner')`;
+    await admin`insert into domain_projects(organization_id,id,archived_at) values(${orgA},'project-alpha',null),(${orgB},'project-beta',null)`;
+    await admin`insert into domain_project_grants(organization_id,project_id,user_id,permissions,expires_at) values
+      (${orgA},'project-alpha',${userA},ARRAY['runs:read','models:read'],null),(${orgB},'project-beta',${userB},ARRAY['runs:read','models:read'],null)`;
+    await admin`insert into models(id,organization_id,name) values(${modelA},${orgA},'A'),(${modelB},${orgB},'B')`;
+    await admin`insert into model_versions(model_id,version,content_hash) values(${modelA},1,${"a".repeat(64)}),(${modelB},1,${"b".repeat(64)})`;
+    await admin`insert into training_rounds(id,model_id,model_version_hash,protocol_version,privacy) values
+      (${roundA},${modelA},${"a".repeat(64)},'fixture','{}'),(${roundB},${modelB},${"b".repeat(64)},'fixture','{}')`;
+    await admin`insert into audit_events(organization_id,kind,subject_type,subject_id,payload) values
+      (${orgA},'fixture.a','model',${modelA},'{}'),(${orgB},'fixture.b','model',${modelB},${JSON.stringify({ roundB })})`;
+    app = createApp(repo, orgA, security);
+  });
+  afterAll(async () => { await repo?.close(); await admin?.end(); });
+
+  const call = async (method: string, path: string, headers: Record<string, string>, body?: string) => {
+    const response = await app.request(path, { method, headers: { "content-type": "application/json", "idempotency-key": randomUUID(), ...headers },
+      ...(method === "POST" ? { body: body ?? JSON.stringify({ modelId: modelA, organizationId: orgA, projectId: "project-alpha" }) } : {}) });
+    return { status: response.status, text: await response.text() };
+  };
+
+  it("classifies every registered route exactly once", () => {
+    const registered = [...new Set((app as unknown as { routes: { method: string; path: string }[] }).routes
+      .filter((route) => route.method !== "ALL").map((route) => `${route.method} ${route.path}`))].sort();
+    const classified = [...Object.keys(PUBLIC), ...TENANT].sort();
+    expect(new Set(classified).size).toBe(classified.length);
+    expect(registered.filter((route) => !classified.includes(route)), "registered but unclassified").toEqual([]);
+    expect(classified.filter((route) => !registered.includes(route)), "classified but not registered").toEqual([]);
+  });
+
+  for (const route of TENANT) {
+    const [method, path] = route.split(" ");
+    it(`${route}: anonymous, other tenant, forged headers and foreign identifiers are denied without disclosure`, async () => {
+      const anonymous = await call(method, concrete(path, "A"), {});
+      expect(anonymous.status).toBe(401);
+      const otherTenant = await call(method, concrete(path, "A"), { authorization: "Bearer gho_B" });
+      expect(otherTenant.status).toBe(403);
+      const forged = await call(method, concrete(path, "A"), { authorization: "Bearer gho_B", "x-organization-id": orgA, "x-role": "owner" });
+      expect(forged.status).toBe(403);
+      for (const denied of [anonymous, otherTenant, forged]) for (const id of ids.A) expect(denied.text).not.toContain(id);
+      const foreignIds = await call(method, concrete(path, "B"), { authorization: "Bearer gho_A" });
+      for (const id of ids.B) expect(foreignIds.text, `tenant B identifier in ${route}`).not.toContain(id);
+      if (/:(modelId|roundId|projectId)/.test(path)) expect(foreignIds.status).toBeGreaterThanOrEqual(400);
+      const own = await call(method, concrete(path, "A"), { authorization: "Bearer gho_A" });
+      for (const response of [anonymous, otherTenant, forged, foreignIds, own])
+        expect(response.status === 503 || response.status < 500, `${route} returned ${response.status}`).toBe(true);
+    });
+  }
+
+  it("rejects malformed and incomplete registry bodies with 400 instead of a server error", async () => {
+    const member = { authorization: "Bearer gho_A" };
+    await admin`update memberships set role='developer' where user_id=${userA}`;
+    try {
+      for (const [path, body] of [
+        ["/v1/models", "{not json"], ["/v1/models", "[]"], ["/v1/models", JSON.stringify({ organizationId: orgA })],
+        ["/v1/models", JSON.stringify({ organizationId: orgA, name: "   " })],
+        [`/v1/models/${modelA}/scenarios`, "{not json"], [`/v1/models/${modelA}/scenarios`, JSON.stringify({})],
+      ] as const) expect((await call("POST", path, member, body)).status, `${path} ${body}`).toBe(400);
+      // A foreign organization stays indistinguishable from a missing one, before field validation.
+      expect((await call("POST", "/v1/models", member, JSON.stringify({ organizationId: orgB }))).status).toBe(404);
+      const created = await call("POST", "/v1/models", member, JSON.stringify({ organizationId: orgA, name: " Kept as entered " }));
+      expect(created.status).toBe(201);
+      expect(JSON.parse(created.text).name).toBe(" Kept as entered ");
+    } finally {
+      await admin`update memberships set role='analyst' where user_id=${userA}`;
+    }
+  });
+});

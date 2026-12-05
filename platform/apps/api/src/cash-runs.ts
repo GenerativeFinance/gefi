@@ -13,7 +13,12 @@ import { scopedDomainId, type DomainGrants } from "./domain-access.js";
 import { boundModelEvidence } from "./registry-model-versions.js";
 import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
 import { cashReviewMethods } from "./cash-reviews.js";
-import { assumptionChanges, firstShortfall } from "./cash-explanations.js";
+import { assumptionChanges, assumptionConflicts, assumptionInputs, firstShortfall, type AssumptionConflict } from "./cash-explanations.js";
+
+/** A caller input that disagrees with the scenario assumptions recorded at the requested model version (#88). */
+export class AssumptionInputConflict extends Error {
+  constructor(readonly conflicts: AssumptionConflict[]) { super("cash_input_assumption_conflict"); }
+}
 
 const Identity = z.object({
   modelId: z.uuid(), modelVersion: z.number().int().positive().safe(), scenarioId: z.uuid(), projectId: Id,
@@ -100,7 +105,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     if (!bound || bound.source.sourceRevision !== producer.sourceRevision || bound.source.sourceDigest !== producer.engineDigest) {
       throw new Error("cash_registry_version_unavailable");
     }
-    return { policy, version, snapshotDigest: snapshot.sha256 };
+    return { policy, version, snapshotDigest: snapshot.sha256, assumptions: assumptionInputs(snapshot.content, ids.scenarioId) };
   }
 
   /** A model version's snapshot bytes, verified against the version's content hash; undefined when unavailable. */
@@ -133,7 +138,12 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     let covering: string | null = null;
     for (const candidate of state.cashRuns) {
       if (candidate.projectId !== row.projectId || candidate.modelId !== row.modelId || candidate.scenarioId !== row.scenarioId) continue;
-      const manifest = state.runManifests.find(record => record.id === candidate.manifestId)?.manifest as { body?: { parameters?: { modelVersion?: unknown; modelSnapshotDigest?: unknown } } } | undefined;
+      const manifest = state.runManifests.find(record => record.id === candidate.manifestId)?.manifest as { body?: { parameters?: { modelVersion?: unknown; modelSnapshotDigest?: unknown; assumptionInputs?: { status?: unknown; bound?: { key: string }[] } } } } | undefined;
+      // A run covers the edit only if its input was checked against every changed assumption (#88): a run that took
+      // caller values without that check, or whose recorded binding misses a changed key, is not named.
+      const binding = manifest?.body?.parameters?.assumptionInputs;
+      const boundKeys = new Set(binding?.status === "bound" ? (binding.bound ?? []).map(row => row.key) : []);
+      if (binding?.status !== "bound" || !changedAssumptions || !changedAssumptions.every(change => boundKeys.has(change.key))) continue;
       const result = state.experimentResults.find(record => record.id === candidate.resultId)?.result as { wire?: { status?: unknown } } | undefined;
       if (manifest?.body?.parameters?.modelVersion === current.modelVersion && manifest.body.parameters.modelSnapshotDigest === current.snapshotDigest &&
         result?.wire?.status === "passed") covering = candidate.id;
@@ -218,16 +228,20 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
         if (binding.policy.currency !== input.input.currency || binding.policy.minorDigits !== input.input.minorDigits) {
           throw new Error("cash_currency_metadata_mismatch");
         }
+        // The scenario's recorded assumptions at this revision are the only accepted values for the fields they set.
+        const conflicts = assumptionConflicts(binding.assumptions, input.input);
+        if (conflicts.length) throw new AssumptionInputConflict(conflicts);
         return { binding, access };
       });
       if ("prior" in admission) return admission.prior!;
-      const { policy, version, snapshotDigest } = admission.binding;
+      const { policy, version, snapshotDigest, assumptions } = admission.binding;
       const inputDigest = await digest("cash-input-v1", input.input);
       const manifest = await buildManifest({
         schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: version.definitionId, modelVersionId: version.id,
         sourceRevision: producer.sourceRevision, sourceDigest: producer.engineDigest, environmentDigest: producer.environmentDigest,
         engine, datasets: policy.datasets, transforms: [], numericalSemanticsId: "cashflow-1-0-0",
-        parameters: { ...ids, inputDigest, input: input.input, modelSnapshotDigest: snapshotDigest, policyIdentity: await digest("cash-policy-v1", policy) },
+        parameters: { ...ids, inputDigest, input: input.input, modelSnapshotDigest: snapshotDigest, assumptionInputs: assumptions,
+          policyIdentity: await digest("cash-policy-v1", policy) },
         policies: [policy.policyDigest], ceilings: { cpuSeconds: 10, memoryBytes: 134_217_728, wallSeconds: 10, artifactBytes, gpuCount: 0, spendingMicros: "0" },
         requestedAssurance: input.proofRequired ? "genuine_proof" : "none",
       });

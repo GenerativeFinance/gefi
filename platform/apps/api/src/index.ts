@@ -3,19 +3,22 @@ import { registerProjectEvidenceRoutes } from "./project-evidence-routes.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
 import { registerCashRoutes } from "./cash-routes.js";
 import type { CashRunOptions } from "./cash-runs.js";
+import type { AdmissionBundleOptions } from "./admission-bundle-adoption.js";
 import {registerBillingRoutes,type BillingOptions} from "./billing.js";
 import {registerGovernanceRoutes,type GovernanceAdapter} from "./governance.js";
 import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isJobObservationRoute, isProjectEvidenceRoute, type ApiSecurity, type Principal } from "./authorization.js";
-import { Hono } from "hono";
+import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isEvidenceAdoptionRoute, isJobObservationRoute, isProjectEvidenceRoute, type ApiSecurity, type Principal } from "./authorization.js";
+import { Hono, type Context } from "hono";
+import { Id } from "@gefi/schemas/domain/common";
+import { financialProjectAllowed, financialProjectOf, type FinancialPermission } from "./project-admission.js";
 import { cors } from "hono/cors";
 import { randomUUID } from "node:crypto";
 import { CalculationRequestSchema, ClientVerifyRequestSchema, CONTRACT_VERSION } from "@gefi/schemas";
 import { z } from "zod";
-import { runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
+import { CalculationInputError, runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
 import { memoryRepository, type Repository, type MemoryStore } from "@gefi/db";
 import {
   canSpend,
@@ -36,6 +39,13 @@ export type AppEnv = {
   };
 };
 
+/** Request bodies for the model registry: rejected with 400 before they reach storage. */
+const ModelCreateSchema = z.object({ organizationId: z.string(), name: z.string().max(200).refine((value) => value.trim().length > 0, "name is required") });
+const ScenarioCreateSchema = z.object({
+  name: z.string().max(200).refine((value) => value.trim().length > 0, "name is required"),
+  description: z.string().max(2000).optional(),
+});
+
 export function createApp(
   source: Repository | MemoryStore,
   tenantId: string | null = null,
@@ -45,6 +55,7 @@ export function createApp(
   billing?: BillingOptions,
   checkReadiness?: () => Promise<Readiness>,
   cash?: CashRunOptions,
+  bundles?: AdmissionBundleOptions,
 ) {
   const repository = "transaction" in source ? source : memoryRepository(source);
   tenantId = tenantId?.toLowerCase() ?? null;
@@ -98,7 +109,7 @@ export function createApp(
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
@@ -171,11 +182,22 @@ export function createApp(
 
   app.post("/v1/models", async (c) => {
     const store = c.get("store");
-    const body = await c.req.json<{ organizationId: string; name: string }>();
-    if (!store.organizations.some(o => o.id === body.organizationId)) return c.json({ error: "not_found" }, 404);
+    const raw = await c.req.json().catch(() => null);
+    if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return c.json({ error: "validation_failed" }, 400);
+    const requested = raw as { organizationId?: unknown; projectId?: unknown };
+    // Ownership is resolved before the remaining fields, so a foreign organization stays indistinguishable from a missing one.
+    if (!store.organizations.some(o => o.id === requested.organizationId)) return c.json({ error: "not_found" }, 404);
+    const projectId = requested.projectId === undefined ? null : Id.safeParse(requested.projectId).data;
+    if (projectId === undefined) return c.json({ error: "invalid_project" }, 400);
+    const principal = c.get("principal");
+    if (principal && !financialProjectAllowed(store, principal, projectId, "models:write")) return c.json({ error: "not_found" }, 404);
+    const parsed = ModelCreateSchema.safeParse(raw);
+    if (!parsed.success) return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
+    const body = parsed.data;
     const model = {
       id: randomUUID(),
       organizationId: body.organizationId,
+      projectId,
       name: body.name,
       version: 1,
       status: "draft",
@@ -188,13 +210,20 @@ export function createApp(
     return c.json(model, 201);
   });
 
-  app.get("/v1/models", (c) => c.json({ items: c.get("store").models }));
+  // Project-owned models follow the same shared project check as the financial-tool routes.
+  const modelAllowed = (c: Context<AppEnv>, modelId: string, permission: FinancialPermission) => {
+    const store = c.get("store"), principal = c.get("principal");
+    return !principal || financialProjectAllowed(store, principal, financialProjectOf(store, { modelId }), permission);
+  };
+  app.get("/v1/models", (c) => c.json({ items: c.get("store").models.filter(model => modelAllowed(c, model.id, "models:read")) }));
 
   app.post("/v1/models/:modelId/scenarios", async (c) => {
     const store = c.get("store");
     const modelId = c.req.param("modelId");
-    if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
-    const body = await c.req.json<{ name: string; description?: string }>();
+    if (!store.models.some(m => m.id === modelId) || !modelAllowed(c, modelId, "models:write")) return c.json({ error: "not_found" }, 404);
+    const parsed = ScenarioCreateSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
+    const body = parsed.data;
     const scenario = {
       id: randomUUID(),
       modelId,
@@ -211,7 +240,8 @@ export function createApp(
     if (!demo) return c.json({ error: "exact_cash_context_required" }, 409);
     const store = c.get("store");
     const modelId = c.req.param("modelId");
-    const raw = await c.req.json();
+    const raw = await c.req.json().catch(() => null);
+    if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return c.json({ error: "validation_failed" }, 400);
     const parsed = CalculationRequestSchema.safeParse({ ...raw, modelId });
     if (!parsed.success) {
       return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
@@ -219,7 +249,13 @@ export function createApp(
     if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
     if (!store.scenarios.some(s => s.id === parsed.data.scenarioId && s.modelId === modelId)) return c.json({ error: "not_found" }, 404);
     const warnings = validateModelAssumptions(parsed.data);
-    const result = runRunwayCalculation(parsed.data);
+    let result;
+    try {
+      result = runRunwayCalculation(parsed.data);
+    } catch (error) {
+      if (!(error instanceof CalculationInputError)) throw error;
+      return c.json({ error: "calculation_input_invalid", code: error.code, key: error.key }, 400);
+    }
     result.warnings = [...warnings, ...result.warnings];
     store.calculations.push({
       id: result.calculationId,
@@ -239,7 +275,7 @@ export function createApp(
   app.get("/v1/calculations/:calculationId", (c) => {
     const store = c.get("store");
     const hit = store.calculations.find((x) => x.id === c.req.param("calculationId"));
-    if (!hit) return c.json({ error: "not_found" }, 404);
+    if (!hit || !modelAllowed(c, hit.modelId, "models:read")) return c.json({ error: "not_found" }, 404);
     return c.json(hit);
   });
 
@@ -248,7 +284,8 @@ export function createApp(
     const store = c.get("store");
     const modelId = c.req.param("modelId");
     if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
-    const raw = await c.req.json();
+    const raw = await c.req.json().catch(() => null);
+    if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return c.json({ error: "validation_failed" }, 400);
     const parsed = CalculationRequestSchema.safeParse({ ...raw, modelId });
     if (!parsed.success) {
       return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
@@ -261,7 +298,7 @@ export function createApp(
   registerBillingRoutes(app,repository,tenantId,billing);
   registerGovernanceRoutes(app,repository,tenantId,governance);
   registerCashRoutes(app, repository, tenantId, cash);
-  registerProjectModelRoutes(app, repository, cash);
+  registerProjectModelRoutes(app, repository, cash, bundles);
   // Before the generic project evidence route, which would otherwise match this path.
   registerJobObservationRoutes(app, repository);
   registerProjectEvidenceRoutes(app, repository);
@@ -450,7 +487,7 @@ export function createApp(
   app.get("/v1/models/:modelId/privacy-budget", (c) => {
     const store = c.get("store");
     const budget = store.privacyBudgets.find(b => b.modelId === c.req.param("modelId"));
-    if (!budget) return c.json({ error: "not_found" }, 404);
+    if (!budget || !modelAllowed(c, budget.modelId, "models:read")) return c.json({ error: "not_found" }, 404);
     return c.json({ ...budget, epsilonReserved: store.budgetReservations.filter(r => r.modelId === budget.modelId && r.status === "reserved").reduce((sum, r) => sum + r.epsilon, 0) });
   });
 

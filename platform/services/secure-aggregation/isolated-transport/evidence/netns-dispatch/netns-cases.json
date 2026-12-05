@@ -1,0 +1,5105 @@
+{
+  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+  "leaseMs": 6000,
+  "recipientDeadlineMs": 1000,
+  "openDelayMs": 2000,
+  "oneCost": 2.2141091678455336,
+  "grantService": {
+    "url": "https://grants.gefi.test:45001",
+    "hostname": "grants.gefi.test",
+    "address": "10.77.0.1"
+  },
+  "cases": [
+    {
+      "case": "endpoint_checks",
+      "report": {
+        "scenario": "endpoint-checks",
+        "label": "",
+        "grants": {
+          "recipient-1": "ec1cde26-98f9-489c-9e1a-b7b093fcc2f0",
+          "recipient-2": "5be68b72-8e86-46be-b02c-a42a5cff915c"
+        },
+        "runs": [
+          {
+            "pid": 14621,
+            "epoch": "977a64b54af7b4e7334fac6fa490161a",
+            "exitCode": 0,
+            "termination": "SIGTERM",
+            "telemetry": {
+              "pid": 14621,
+              "wall_seconds": 0.8746956299999056,
+              "user_cpu_seconds": 0.067858,
+              "system_cpu_seconds": 0.02003,
+              "maximum_resident_set_bytes": 23351296,
+              "application_bytes_sent": 967,
+              "application_bytes_received": 1620,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "status": "failed",
+                  "code": "transport_or_message_rejected",
+                  "errorType": "SSLError",
+                  "certificateVerifyCode": null,
+                  "certificateVerifyMessage": null
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "ec1cde26-98f9-489c-9e1a-b7b093fcc2f0",
+                    "attemptNumber": 1
+                  },
+                  "stage": "attempt_opened"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "ec1cde26-98f9-489c-9e1a-b7b093fcc2f0",
+                    "attemptNumber": 1
+                  },
+                  "stage": "sendall_returned"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "ec1cde26-98f9-489c-9e1a-b7b093fcc2f0",
+                    "attemptNumber": 1
+                  },
+                  "dispatchOutcome": {
+                    "recorded": "handed_off",
+                    "status": 201
+                  },
+                  "recipientProcessing": "unconfirmed"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": true,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467444.8614151,
+                "clientPid": 14622,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 38601,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.096599999864338
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467444.934243,
+                "clientPid": 14623,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 38601,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 8.249095999872225
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467445.0349066,
+                "clientPid": 14624,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 38601,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 7.863452000037796
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467445.1360872,
+                "clientPid": 14625,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 38601,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.066052000074706
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467445.2030208,
+                "clientPid": 14626,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 38601,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 7.17874900010429
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 1,
+                "response": null,
+                "clientError": "ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'grants.gefi.test'. (_ssl.c:1018)",
+                "startedAt": 1796467445.2990522
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_transport_delivery",
+                  "dispatchAttempt": {
+                    "attemptNumber": 1,
+                    "grantId": "ec1cde26-98f9-489c-9e1a-b7b093fcc2f0"
+                  },
+                  "releaseId": "public-transport-delivery-v1",
+                  "retry": false,
+                  "status": "passed"
+                },
+                "startedAt": 1796467445.4052124,
+                "clientPid": 14628,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 38601,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "artifact_bytes_received",
+                "requestSentMs": 7.59454499984713,
+                "receivedMs": 54.03706899983263,
+                "processing": {
+                  "artifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "bytes": 128,
+                  "digestMatches": true
+                },
+                "receivedArtifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                "receivedArtifactBytes": 128
+              }
+            ]
+          },
+          {
+            "pid": 14631,
+            "epoch": "935281f3d810ec7cd3299e61d9c4d9c8",
+            "exitCode": 0,
+            "termination": "SIGTERM",
+            "telemetry": {
+              "pid": 14631,
+              "wall_seconds": 0.6841636940000626,
+              "user_cpu_seconds": 0.051977999999999996,
+              "system_cpu_seconds": 0.022831999999999998,
+              "maximum_resident_set_bytes": 23437312,
+              "application_bytes_sent": 583,
+              "application_bytes_received": 1620,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "dispatch_refused",
+                  "status": "failed",
+                  "dispatchError": "dispatch_unavailable"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": false,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467445.8221505,
+                "clientPid": 14632,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 33849,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 8.131022000043231
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467445.9134305,
+                "clientPid": 14633,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 33849,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 4.939207000006718
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467445.9756045,
+                "clientPid": 14634,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 33849,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 7.3162569999567495
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467446.0709672,
+                "clientPid": 14635,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 33849,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.509520000032353
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467446.1424267,
+                "clientPid": 14636,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 33849,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.513442999927065
+              },
+              {
+                "identity": "recipient-2",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "dispatch_refused",
+                  "dispatchError": "dispatch_unavailable",
+                  "status": "failed"
+                },
+                "startedAt": 1796467446.2147782,
+                "clientPid": 14637,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 33849,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "receipt": "reply_without_artifact",
+                "requestSentMs": 7.348944000113988,
+                "receivedMs": 12.470901999904527
+              }
+            ]
+          }
+        ],
+        "physicalDeliveries": [
+          {
+            "coordinatorPid": 14621,
+            "coordinatorEpoch": "977a64b54af7b4e7334fac6fa490161a",
+            "recipient": "recipient-1",
+            "artifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+            "bytes": 128,
+            "dispatchAttempt": {
+              "attemptNumber": 1,
+              "grantId": "ec1cde26-98f9-489c-9e1a-b7b093fcc2f0"
+            }
+          }
+        ],
+        "deliveryCount": 1,
+        "wallSeconds": 1.7406136989593506,
+        "topology": {
+          "hosts": 1,
+          "hostname": "vm",
+          "separateProcesses": true,
+          "networkNamespaces": {
+            "coordinator": "gefi-coord",
+            "participant-1": "gefi-p1",
+            "participant-2": "gefi-p2",
+            "participant-3": "gefi-p3",
+            "recipient-1": "gefi-r1",
+            "recipient-2": "gefi-r2",
+            "recipient-3": "gefi-r3"
+          },
+          "coordinatorProcesses": 2,
+          "clientProcesses": 13
+        },
+        "runtime": {
+          "python": "3.11.18",
+          "ssl": "OpenSSL 3.0.13 30 Jan 2024",
+          "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+        }
+      },
+      "ledger": {
+        "view": [
+          {
+            "grantId": "ec1cde26-98f9-489c-9e1a-b7b093fcc2f0",
+            "maxAttempts": 2,
+            "releaseState": "possible",
+            "nextAttemptNumber": 2,
+            "attempts": [
+              {
+                "attemptNumber": 1,
+                "outcome": "handed_off",
+                "detailCode": "sendall_returned"
+              }
+            ]
+          },
+          {
+            "grantId": "5be68b72-8e86-46be-b02c-a42a5cff915c",
+            "maxAttempts": 2,
+            "releaseState": "possible",
+            "nextAttemptNumber": 1,
+            "attempts": []
+          }
+        ],
+        "exposures": [
+          "a76cc1cb-1e9b-4fab-89f4-81f2cff99f7c"
+        ],
+        "reservations": 0,
+        "epsilon": 2.2141091678455336,
+        "attempts": [
+          [
+            1,
+            "handed_off",
+            "sendall_returned",
+            "github|502"
+          ]
+        ],
+        "events": [
+          "release.reserved",
+          "disclosure.possible",
+          "transport.grant_issued",
+          "transport.grant_issued"
+        ],
+        "releaseState": "possible"
+      },
+      "delivery": [
+        {
+          "attemptNumber": 1,
+          "senderOutcome": "handed_off",
+          "senderDetail": "sendall_returned",
+          "localSendCompleted": true,
+          "recipientReceivedBytes": true,
+          "recipientProcessed": true,
+          "processingAsKnownToSender": "unknown"
+        }
+      ]
+    },
+    {
+      "case": "deadline_delayed_open_max1",
+      "maxAttempts": 1,
+      "report": {
+        "scenario": "deadline-delayed-open",
+        "label": "",
+        "grants": {
+          "recipient-1": "33b58f9e-da2f-44c0-a65b-fb3b90ad98e8"
+        },
+        "runs": [
+          {
+            "pid": 14687,
+            "epoch": "d7845b05e6f26b0147c64b62c1e1a5a7",
+            "exitCode": 0,
+            "termination": "SIGTERM",
+            "telemetry": {
+              "pid": 14687,
+              "wall_seconds": 4.760815739999998,
+              "user_cpu_seconds": 0.069837,
+              "system_cpu_seconds": 0.016758,
+              "maximum_resident_set_bytes": 23429120,
+              "application_bytes_sent": 587,
+              "application_bytes_received": 1831,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "33b58f9e-da2f-44c0-a65b-fb3b90ad98e8",
+                    "attemptNumber": 1
+                  },
+                  "stage": "attempt_opened"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "33b58f9e-da2f-44c0-a65b-fb3b90ad98e8",
+                    "attemptNumber": 1
+                  },
+                  "dispatchOutcome": {
+                    "recorded": "not_sent",
+                    "status": 201
+                  }
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "dispatch_refused",
+                  "status": "failed",
+                  "dispatchError": "grant_attempts_exhausted"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": true,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467452.888754,
+                "clientPid": 14688,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 34447,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 8.588115999828005
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467452.9816325,
+                "clientPid": 14689,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 34447,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.1221780001687875
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467453.0644333,
+                "clientPid": 14690,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 34447,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.816011999968396
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467453.1338995,
+                "clientPid": 14691,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 34447,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 7.398024000167425
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467453.2177427,
+                "clientPid": 14692,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 34447,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 4.946521999954712
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": null,
+                "startedAt": 1796467453.2811508,
+                "clientPid": 14694,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 34447,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "none_before_deadline",
+                "deadlineMs": 1000,
+                "requestSentMs": 5.558882000059384,
+                "closeError": null
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "dispatch_refused",
+                  "dispatchError": "grant_attempts_exhausted",
+                  "status": "failed"
+                },
+                "startedAt": 1796467457.3540168,
+                "clientPid": 14698,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 34447,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "reply_without_artifact",
+                "requestSentMs": 5.728353999984392,
+                "receivedMs": 30.124395000029836
+              }
+            ]
+          }
+        ],
+        "physicalDeliveries": [],
+        "deliveryCount": 0,
+        "wallSeconds": 4.838749885559082,
+        "topology": {
+          "hosts": 1,
+          "hostname": "vm",
+          "separateProcesses": true,
+          "networkNamespaces": {
+            "coordinator": "gefi-coord",
+            "participant-1": "gefi-p1",
+            "participant-2": "gefi-p2",
+            "participant-3": "gefi-p3",
+            "recipient-1": "gefi-r1",
+            "recipient-2": "gefi-r2",
+            "recipient-3": "gefi-r3"
+          },
+          "coordinatorProcesses": 1,
+          "clientProcesses": 7
+        },
+        "runtime": {
+          "python": "3.11.18",
+          "ssl": "OpenSSL 3.0.13 30 Jan 2024",
+          "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+        }
+      },
+      "ledger": {
+        "view": [
+          {
+            "grantId": "33b58f9e-da2f-44c0-a65b-fb3b90ad98e8",
+            "maxAttempts": 1,
+            "releaseState": "possible",
+            "nextAttemptNumber": null,
+            "attempts": [
+              {
+                "attemptNumber": 1,
+                "outcome": "not_sent",
+                "detailCode": "recipient_departed_before_send"
+              }
+            ]
+          }
+        ],
+        "exposures": [
+          "49b7bdfb-b724-43b9-aae4-a371e7b402e3"
+        ],
+        "reservations": 0,
+        "epsilon": 2.2141091678455336,
+        "attempts": [
+          [
+            1,
+            "not_sent",
+            "recipient_departed_before_send",
+            "github|502"
+          ]
+        ],
+        "events": [
+          "release.reserved",
+          "disclosure.possible",
+          "transport.grant_issued"
+        ],
+        "releaseState": "possible"
+      },
+      "delivery": [
+        {
+          "attemptNumber": 1,
+          "senderOutcome": "not_sent",
+          "senderDetail": "recipient_departed_before_send",
+          "localSendCompleted": false,
+          "recipientReceivedBytes": false,
+          "recipientProcessed": false,
+          "processingAsKnownToSender": "unknown"
+        }
+      ]
+    },
+    {
+      "case": "deadline_delayed_open_max2",
+      "maxAttempts": 2,
+      "report": {
+        "scenario": "deadline-delayed-open",
+        "label": "",
+        "grants": {
+          "recipient-1": "5c1e662b-f6b7-4942-9a71-9a710ebd3b88"
+        },
+        "runs": [
+          {
+            "pid": 14752,
+            "epoch": "05a58882c18b67032ded7e3dd43261d2",
+            "exitCode": 0,
+            "termination": "SIGTERM",
+            "telemetry": {
+              "pid": 14752,
+              "wall_seconds": 4.772230240999988,
+              "user_cpu_seconds": 0.09924,
+              "system_cpu_seconds": 0.015521,
+              "maximum_resident_set_bytes": 23388160,
+              "application_bytes_sent": 966,
+              "application_bytes_received": 1831,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "5c1e662b-f6b7-4942-9a71-9a710ebd3b88",
+                    "attemptNumber": 1
+                  },
+                  "stage": "attempt_opened"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "5c1e662b-f6b7-4942-9a71-9a710ebd3b88",
+                    "attemptNumber": 1
+                  },
+                  "dispatchOutcome": {
+                    "recorded": "not_sent",
+                    "status": 201
+                  }
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "5c1e662b-f6b7-4942-9a71-9a710ebd3b88",
+                    "attemptNumber": 2
+                  },
+                  "stage": "attempt_opened"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "5c1e662b-f6b7-4942-9a71-9a710ebd3b88",
+                    "attemptNumber": 2
+                  },
+                  "stage": "sendall_returned"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "5c1e662b-f6b7-4942-9a71-9a710ebd3b88",
+                    "attemptNumber": 2
+                  },
+                  "dispatchOutcome": {
+                    "recorded": "handed_off",
+                    "status": 201
+                  },
+                  "recipientProcessing": "unconfirmed"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": true,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467463.9177802,
+                "clientPid": 14753,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 46087,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.1328919998686615
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467463.991733,
+                "clientPid": 14754,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 46087,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.654026999991402
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467464.06498,
+                "clientPid": 14755,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 46087,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 7.7433700000710814
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467464.1465335,
+                "clientPid": 14756,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 46087,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 7.724021000058201
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467464.2434506,
+                "clientPid": 14757,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 46087,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.872869000086212
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": null,
+                "startedAt": 1796467464.3310072,
+                "clientPid": 14758,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 46087,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "none_before_deadline",
+                "deadlineMs": 1000,
+                "requestSentMs": 5.546476000063194,
+                "closeError": null
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_transport_delivery",
+                  "dispatchAttempt": {
+                    "attemptNumber": 2,
+                    "grantId": "5c1e662b-f6b7-4942-9a71-9a710ebd3b88"
+                  },
+                  "releaseId": "public-transport-delivery-v1",
+                  "retry": true,
+                  "status": "passed"
+                },
+                "startedAt": 1796467468.3931456,
+                "clientPid": 14761,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 46087,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "artifact_bytes_received",
+                "requestSentMs": 5.048553999813521,
+                "receivedMs": 41.907772999820736,
+                "processing": {
+                  "artifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "bytes": 128,
+                  "digestMatches": true
+                },
+                "receivedArtifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                "receivedArtifactBytes": 128
+              }
+            ]
+          }
+        ],
+        "physicalDeliveries": [
+          {
+            "coordinatorPid": 14752,
+            "coordinatorEpoch": "05a58882c18b67032ded7e3dd43261d2",
+            "recipient": "recipient-1",
+            "artifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+            "bytes": 128,
+            "dispatchAttempt": {
+              "attemptNumber": 2,
+              "grantId": "5c1e662b-f6b7-4942-9a71-9a710ebd3b88"
+            }
+          }
+        ],
+        "deliveryCount": 1,
+        "wallSeconds": 4.87287449836731,
+        "topology": {
+          "hosts": 1,
+          "hostname": "vm",
+          "separateProcesses": true,
+          "networkNamespaces": {
+            "coordinator": "gefi-coord",
+            "participant-1": "gefi-p1",
+            "participant-2": "gefi-p2",
+            "participant-3": "gefi-p3",
+            "recipient-1": "gefi-r1",
+            "recipient-2": "gefi-r2",
+            "recipient-3": "gefi-r3"
+          },
+          "coordinatorProcesses": 1,
+          "clientProcesses": 7
+        },
+        "runtime": {
+          "python": "3.11.18",
+          "ssl": "OpenSSL 3.0.13 30 Jan 2024",
+          "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+        }
+      },
+      "ledger": {
+        "view": [
+          {
+            "grantId": "5c1e662b-f6b7-4942-9a71-9a710ebd3b88",
+            "maxAttempts": 2,
+            "releaseState": "possible",
+            "nextAttemptNumber": null,
+            "attempts": [
+              {
+                "attemptNumber": 1,
+                "outcome": "not_sent",
+                "detailCode": "recipient_departed_before_send"
+              },
+              {
+                "attemptNumber": 2,
+                "outcome": "handed_off",
+                "detailCode": "sendall_returned"
+              }
+            ]
+          }
+        ],
+        "exposures": [
+          "80b9027a-d7ec-42c0-9f32-a083091b02f2"
+        ],
+        "reservations": 0,
+        "epsilon": 2.2141091678455336,
+        "attempts": [
+          [
+            1,
+            "not_sent",
+            "recipient_departed_before_send",
+            "github|502"
+          ],
+          [
+            2,
+            "handed_off",
+            "sendall_returned",
+            "github|502"
+          ]
+        ],
+        "events": [
+          "release.reserved",
+          "disclosure.possible",
+          "transport.grant_issued"
+        ],
+        "releaseState": "possible"
+      },
+      "delivery": [
+        {
+          "attemptNumber": 1,
+          "senderOutcome": "not_sent",
+          "senderDetail": "recipient_departed_before_send",
+          "localSendCompleted": false,
+          "recipientReceivedBytes": false,
+          "recipientProcessed": false,
+          "processingAsKnownToSender": "unknown"
+        },
+        {
+          "attemptNumber": 2,
+          "senderOutcome": "handed_off",
+          "senderDetail": "sendall_returned",
+          "localSendCompleted": true,
+          "recipientReceivedBytes": true,
+          "recipientProcessed": true,
+          "processingAsKnownToSender": "unknown"
+        }
+      ]
+    },
+    {
+      "case": "deadline_late_send_max1",
+      "maxAttempts": 1,
+      "report": {
+        "scenario": "deadline-late-send",
+        "label": "",
+        "grants": {
+          "recipient-1": "81dbb8b3-642e-4258-a969-994b77aef538"
+        },
+        "runs": [
+          {
+            "pid": 14810,
+            "epoch": "f42095796dd06c89318048daab2397c1",
+            "exitCode": 0,
+            "termination": "SIGTERM",
+            "telemetry": {
+              "pid": 14810,
+              "wall_seconds": 4.7354055109999535,
+              "user_cpu_seconds": 0.06992799999999999,
+              "system_cpu_seconds": 0.008591,
+              "maximum_resident_set_bytes": 23367680,
+              "application_bytes_sent": 1056,
+              "application_bytes_received": 1831,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "81dbb8b3-642e-4258-a969-994b77aef538",
+                    "attemptNumber": 1
+                  },
+                  "stage": "attempt_opened"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "81dbb8b3-642e-4258-a969-994b77aef538",
+                    "attemptNumber": 1
+                  },
+                  "stage": "sendall_returned"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "81dbb8b3-642e-4258-a969-994b77aef538",
+                    "attemptNumber": 1
+                  },
+                  "dispatchOutcome": {
+                    "recorded": "handed_off",
+                    "status": 201
+                  },
+                  "recipientProcessing": "unconfirmed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "dispatch_refused",
+                  "status": "failed",
+                  "dispatchError": "grant_attempts_exhausted"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": true,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467474.6893103,
+                "clientPid": 14811,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 42955,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.598942000005991
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467474.7661514,
+                "clientPid": 14812,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 42955,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.106288999944809
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467474.8381143,
+                "clientPid": 14813,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 42955,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.361737999919569
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467474.916033,
+                "clientPid": 14814,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 42955,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.641344999958164
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467475.009566,
+                "clientPid": 14815,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 42955,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.564247999927829
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": null,
+                "startedAt": 1796467475.0822308,
+                "clientPid": 14816,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 42955,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "none_before_deadline",
+                "deadlineMs": 1000,
+                "requestSentMs": 5.456016999914937,
+                "closeError": null
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "dispatch_refused",
+                  "dispatchError": "grant_attempts_exhausted",
+                  "status": "failed"
+                },
+                "startedAt": 1796467479.1496608,
+                "clientPid": 14819,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 42955,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "reply_without_artifact",
+                "requestSentMs": 4.906076999986908,
+                "receivedMs": 20.87981900012892
+              }
+            ]
+          }
+        ],
+        "physicalDeliveries": [],
+        "deliveryCount": 0,
+        "wallSeconds": 4.806065320968628,
+        "topology": {
+          "hosts": 1,
+          "hostname": "vm",
+          "separateProcesses": true,
+          "networkNamespaces": {
+            "coordinator": "gefi-coord",
+            "participant-1": "gefi-p1",
+            "participant-2": "gefi-p2",
+            "participant-3": "gefi-p3",
+            "recipient-1": "gefi-r1",
+            "recipient-2": "gefi-r2",
+            "recipient-3": "gefi-r3"
+          },
+          "coordinatorProcesses": 1,
+          "clientProcesses": 7
+        },
+        "runtime": {
+          "python": "3.11.18",
+          "ssl": "OpenSSL 3.0.13 30 Jan 2024",
+          "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+        }
+      },
+      "ledger": {
+        "view": [
+          {
+            "grantId": "81dbb8b3-642e-4258-a969-994b77aef538",
+            "maxAttempts": 1,
+            "releaseState": "possible",
+            "nextAttemptNumber": null,
+            "attempts": [
+              {
+                "attemptNumber": 1,
+                "outcome": "handed_off",
+                "detailCode": "sendall_returned"
+              }
+            ]
+          }
+        ],
+        "exposures": [
+          "475eccbc-bf3b-4ff9-954a-d2106e8a3960"
+        ],
+        "reservations": 0,
+        "epsilon": 2.2141091678455336,
+        "attempts": [
+          [
+            1,
+            "handed_off",
+            "sendall_returned",
+            "github|502"
+          ]
+        ],
+        "events": [
+          "release.reserved",
+          "disclosure.possible",
+          "transport.grant_issued"
+        ],
+        "releaseState": "possible"
+      },
+      "delivery": [
+        {
+          "attemptNumber": 1,
+          "senderOutcome": "handed_off",
+          "senderDetail": "sendall_returned",
+          "localSendCompleted": true,
+          "recipientReceivedBytes": false,
+          "recipientProcessed": false,
+          "processingAsKnownToSender": "unknown"
+        }
+      ]
+    },
+    {
+      "case": "deadline_late_send_max2",
+      "maxAttempts": 2,
+      "report": {
+        "scenario": "deadline-late-send",
+        "label": "",
+        "grants": {
+          "recipient-1": "185a359a-870a-4464-a9ee-5787250edd2c"
+        },
+        "runs": [
+          {
+            "pid": 14872,
+            "epoch": "4139cc15e302af268759b246e663a27f",
+            "exitCode": 0,
+            "termination": "SIGTERM",
+            "telemetry": {
+              "pid": 14872,
+              "wall_seconds": 4.723261076999961,
+              "user_cpu_seconds": 0.062091999999999994,
+              "system_cpu_seconds": 0.023930999999999997,
+              "maximum_resident_set_bytes": 23359488,
+              "application_bytes_sent": 1435,
+              "application_bytes_received": 1831,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "185a359a-870a-4464-a9ee-5787250edd2c",
+                    "attemptNumber": 1
+                  },
+                  "stage": "attempt_opened"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "185a359a-870a-4464-a9ee-5787250edd2c",
+                    "attemptNumber": 1
+                  },
+                  "stage": "sendall_returned"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "185a359a-870a-4464-a9ee-5787250edd2c",
+                    "attemptNumber": 1
+                  },
+                  "dispatchOutcome": {
+                    "recorded": "handed_off",
+                    "status": 201
+                  },
+                  "recipientProcessing": "unconfirmed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "185a359a-870a-4464-a9ee-5787250edd2c",
+                    "attemptNumber": 2
+                  },
+                  "stage": "attempt_opened"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "185a359a-870a-4464-a9ee-5787250edd2c",
+                    "attemptNumber": 2
+                  },
+                  "stage": "sendall_returned"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "185a359a-870a-4464-a9ee-5787250edd2c",
+                    "attemptNumber": 2
+                  },
+                  "dispatchOutcome": {
+                    "recorded": "handed_off",
+                    "status": 201
+                  },
+                  "recipientProcessing": "unconfirmed"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": true,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467485.9078133,
+                "clientPid": 14873,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41311,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.881502999955046
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467485.9771228,
+                "clientPid": 14874,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41311,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.962682999983372
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467486.068036,
+                "clientPid": 14875,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41311,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.486042999791607
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467486.1472912,
+                "clientPid": 14876,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41311,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.010807999951794
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467486.2105587,
+                "clientPid": 14877,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41311,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 4.937506000032954
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": null,
+                "startedAt": 1796467486.2751956,
+                "clientPid": 14878,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41311,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "none_before_deadline",
+                "deadlineMs": 1000,
+                "requestSentMs": 5.068384999958653,
+                "closeError": null
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_transport_delivery",
+                  "dispatchAttempt": {
+                    "attemptNumber": 2,
+                    "grantId": "185a359a-870a-4464-a9ee-5787250edd2c"
+                  },
+                  "releaseId": "public-transport-delivery-v1",
+                  "retry": true,
+                  "status": "passed"
+                },
+                "startedAt": 1796467490.336289,
+                "clientPid": 14883,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41311,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "artifact_bytes_received",
+                "requestSentMs": 5.631751000009899,
+                "receivedMs": 44.05308400009744,
+                "processing": {
+                  "artifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "bytes": 128,
+                  "digestMatches": true
+                },
+                "receivedArtifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                "receivedArtifactBytes": 128
+              }
+            ]
+          }
+        ],
+        "physicalDeliveries": [
+          {
+            "coordinatorPid": 14872,
+            "coordinatorEpoch": "4139cc15e302af268759b246e663a27f",
+            "recipient": "recipient-1",
+            "artifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+            "bytes": 128,
+            "dispatchAttempt": {
+              "attemptNumber": 2,
+              "grantId": "185a359a-870a-4464-a9ee-5787250edd2c"
+            }
+          }
+        ],
+        "deliveryCount": 1,
+        "wallSeconds": 4.805086851119995,
+        "topology": {
+          "hosts": 1,
+          "hostname": "vm",
+          "separateProcesses": true,
+          "networkNamespaces": {
+            "coordinator": "gefi-coord",
+            "participant-1": "gefi-p1",
+            "participant-2": "gefi-p2",
+            "participant-3": "gefi-p3",
+            "recipient-1": "gefi-r1",
+            "recipient-2": "gefi-r2",
+            "recipient-3": "gefi-r3"
+          },
+          "coordinatorProcesses": 1,
+          "clientProcesses": 7
+        },
+        "runtime": {
+          "python": "3.11.18",
+          "ssl": "OpenSSL 3.0.13 30 Jan 2024",
+          "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+        }
+      },
+      "ledger": {
+        "view": [
+          {
+            "grantId": "185a359a-870a-4464-a9ee-5787250edd2c",
+            "maxAttempts": 2,
+            "releaseState": "possible",
+            "nextAttemptNumber": null,
+            "attempts": [
+              {
+                "attemptNumber": 1,
+                "outcome": "handed_off",
+                "detailCode": "sendall_returned"
+              },
+              {
+                "attemptNumber": 2,
+                "outcome": "handed_off",
+                "detailCode": "sendall_returned"
+              }
+            ]
+          }
+        ],
+        "exposures": [
+          "becf7437-7f0c-4e9c-84c0-44bb8751029e"
+        ],
+        "reservations": 0,
+        "epsilon": 2.2141091678455336,
+        "attempts": [
+          [
+            1,
+            "handed_off",
+            "sendall_returned",
+            "github|502"
+          ],
+          [
+            2,
+            "handed_off",
+            "sendall_returned",
+            "github|502"
+          ]
+        ],
+        "events": [
+          "release.reserved",
+          "disclosure.possible",
+          "transport.grant_issued"
+        ],
+        "releaseState": "possible"
+      },
+      "delivery": [
+        {
+          "attemptNumber": 1,
+          "senderOutcome": "handed_off",
+          "senderDetail": "sendall_returned",
+          "localSendCompleted": true,
+          "recipientReceivedBytes": false,
+          "recipientProcessed": false,
+          "processingAsKnownToSender": "unknown"
+        },
+        {
+          "attemptNumber": 2,
+          "senderOutcome": "handed_off",
+          "senderDetail": "sendall_returned",
+          "localSendCompleted": true,
+          "recipientReceivedBytes": true,
+          "recipientProcessed": true,
+          "processingAsKnownToSender": "unknown"
+        }
+      ]
+    },
+    {
+      "case": "killed_after_open_max1",
+      "maxAttempts": 1,
+      "report": {
+        "scenario": "after-open",
+        "label": "",
+        "grants": {
+          "recipient-1": "db8ed9c1-adca-49f6-93b6-cd90245afcbf"
+        },
+        "runs": [
+          {
+            "pid": 14934,
+            "epoch": "7518275eea8adbc651fc7e5d0e1fba9f",
+            "exitCode": -9,
+            "termination": "SIGKILL",
+            "telemetry": {
+              "pid": 14934,
+              "wall_seconds": 0.5000439729999471,
+              "user_cpu_seconds": 0.068148,
+              "system_cpu_seconds": 0.007977,
+              "maximum_resident_set_bytes": 23375872,
+              "application_bytes_sent": 498,
+              "application_bytes_received": 1620,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "db8ed9c1-adca-49f6-93b6-cd90245afcbf",
+                    "attemptNumber": 1
+                  },
+                  "stage": "attempt_opened"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": true,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467497.5365384,
+                "clientPid": 14935,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44331,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 7.198910999932195
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467497.6264029,
+                "clientPid": 14936,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44331,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 7.142920999967828
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467497.7136655,
+                "clientPid": 14937,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44331,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.9661929999256245
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467497.7999704,
+                "clientPid": 14938,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44331,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.968291000044701
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467497.868855,
+                "clientPid": 14939,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44331,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.847833000165338
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": null,
+                "startedAt": 1796467497.9557314,
+                "clientPid": 14941,
+                "tls": null,
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44331,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "none_connection_closed",
+                "deadlineMs": 1000,
+                "requestSentMs": 5.044657000098596,
+                "closeError": "ValueError"
+              }
+            ],
+            "fault": {
+              "fault": "after-open",
+              "pid": 14934
+            },
+            "killedAfterSeconds": 0.08199405670166016
+          },
+          {
+            "pid": 14942,
+            "epoch": "fe86c9c6bc246bb9d4c175da700008b9",
+            "exitCode": 0,
+            "termination": "SIGTERM",
+            "telemetry": {
+              "pid": 14942,
+              "wall_seconds": 0.7249050259999876,
+              "user_cpu_seconds": 0.059793,
+              "system_cpu_seconds": 0.008827,
+              "maximum_resident_set_bytes": 23425024,
+              "application_bytes_sent": 580,
+              "application_bytes_received": 1620,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "dispatch_refused",
+                  "status": "failed",
+                  "dispatchError": "attempt_in_flight"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": false,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467498.1041665,
+                "clientPid": 14943,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 38873,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.98941000018749
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467498.1916068,
+                "clientPid": 14944,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 38873,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.119354000044041
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467498.2659888,
+                "clientPid": 14945,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 38873,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 7.426526000017475
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467498.3588104,
+                "clientPid": 14946,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 38873,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 8.95122299994
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467498.4444625,
+                "clientPid": 14947,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 38873,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 7.632888999978604
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "dispatch_refused",
+                  "dispatchError": "attempt_in_flight",
+                  "status": "failed"
+                },
+                "startedAt": 1796467498.5372283,
+                "clientPid": 14948,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 38873,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "reply_without_artifact",
+                "requestSentMs": 6.781092999972316,
+                "receivedMs": 21.901286000002074
+              }
+            ]
+          },
+          {
+            "pid": 14954,
+            "epoch": "93e959168237bf472214e0a0b6e4d2e4",
+            "exitCode": 0,
+            "termination": "SIGTERM",
+            "telemetry": {
+              "pid": 14954,
+              "wall_seconds": 0.6377725309998823,
+              "user_cpu_seconds": 0.054778,
+              "system_cpu_seconds": 0.024031,
+              "maximum_resident_set_bytes": 23347200,
+              "application_bytes_sent": 587,
+              "application_bytes_received": 1620,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "dispatch_refused",
+                  "status": "failed",
+                  "dispatchError": "grant_attempts_exhausted"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": false,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467506.4157348,
+                "clientPid": 14955,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 40253,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 7.651034999980766
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467506.4971304,
+                "clientPid": 14956,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 40253,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 4.917918000046484
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467506.5593314,
+                "clientPid": 14957,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 40253,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.166310000049634
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467506.6228895,
+                "clientPid": 14958,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 40253,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.05148099998587
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467506.6986668,
+                "clientPid": 14959,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 40253,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.359112999916761
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "dispatch_refused",
+                  "dispatchError": "grant_attempts_exhausted",
+                  "status": "failed"
+                },
+                "startedAt": 1796467506.7754858,
+                "clientPid": 14960,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 40253,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "reply_without_artifact",
+                "requestSentMs": 4.831800000147268,
+                "receivedMs": 20.922506000033536
+              }
+            ]
+          }
+        ],
+        "physicalDeliveries": [],
+        "deliveryCount": 0,
+        "wallSeconds": 9.598251342773438,
+        "topology": {
+          "hosts": 1,
+          "hostname": "vm",
+          "separateProcesses": true,
+          "networkNamespaces": {
+            "coordinator": "gefi-coord",
+            "participant-1": "gefi-p1",
+            "participant-2": "gefi-p2",
+            "participant-3": "gefi-p3",
+            "recipient-1": "gefi-r1",
+            "recipient-2": "gefi-r2",
+            "recipient-3": "gefi-r3"
+          },
+          "coordinatorProcesses": 3,
+          "clientProcesses": 18
+        },
+        "runtime": {
+          "python": "3.11.18",
+          "ssl": "OpenSSL 3.0.13 30 Jan 2024",
+          "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+        }
+      },
+      "ledger": {
+        "view": [
+          {
+            "grantId": "db8ed9c1-adca-49f6-93b6-cd90245afcbf",
+            "maxAttempts": 1,
+            "releaseState": "possible",
+            "nextAttemptNumber": null,
+            "attempts": [
+              {
+                "attemptNumber": 1,
+                "outcome": "lease_expired_unknown",
+                "detailCode": "lease_expired_without_outcome"
+              }
+            ]
+          }
+        ],
+        "exposures": [
+          "b2bea878-af73-435d-9799-88085ef4e0bb"
+        ],
+        "reservations": 0,
+        "epsilon": 2.2141091678455336,
+        "attempts": [
+          [
+            1,
+            "lease_expired_unknown",
+            "lease_expired_without_outcome",
+            "system:lease_expiry"
+          ]
+        ],
+        "events": [
+          "release.reserved",
+          "disclosure.possible",
+          "transport.grant_issued"
+        ],
+        "releaseState": "possible"
+      },
+      "delivery": [
+        {
+          "attemptNumber": 1,
+          "senderOutcome": "lease_expired_unknown",
+          "senderDetail": "lease_expired_without_outcome",
+          "localSendCompleted": "unknown",
+          "recipientReceivedBytes": false,
+          "recipientProcessed": false,
+          "processingAsKnownToSender": "unknown"
+        }
+      ],
+      "duplicateDelivery": null
+    },
+    {
+      "case": "killed_after_open_max2",
+      "maxAttempts": 2,
+      "report": {
+        "scenario": "after-open",
+        "label": "",
+        "grants": {
+          "recipient-1": "4a7ef412-a9d9-4598-8568-b97e48cc637a"
+        },
+        "runs": [
+          {
+            "pid": 15009,
+            "epoch": "fce705f8806070d35152d6a6a63aa779",
+            "exitCode": -9,
+            "termination": "SIGKILL",
+            "telemetry": {
+              "pid": 15009,
+              "wall_seconds": 0.4123569520002093,
+              "user_cpu_seconds": 0.058124999999999996,
+              "system_cpu_seconds": 0.017242999999999998,
+              "maximum_resident_set_bytes": 23425024,
+              "application_bytes_sent": 498,
+              "application_bytes_received": 1620,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "4a7ef412-a9d9-4598-8568-b97e48cc637a",
+                    "attemptNumber": 1
+                  },
+                  "stage": "attempt_opened"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": true,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467513.412386,
+                "clientPid": 15010,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41491,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.121239000118294
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467513.4779143,
+                "clientPid": 15011,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41491,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 4.782638999813571
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467513.5391593,
+                "clientPid": 15012,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41491,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.025855999974738
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467513.6013527,
+                "clientPid": 15013,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41491,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.369513999994524
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467513.6700132,
+                "clientPid": 15014,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41491,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.931884999881731
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": null,
+                "startedAt": 1796467513.7361546,
+                "clientPid": 15016,
+                "tls": null,
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41491,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "none_connection_closed",
+                "deadlineMs": 1000,
+                "requestSentMs": 6.120343000020512,
+                "closeError": "ValueError"
+              }
+            ],
+            "fault": {
+              "fault": "after-open",
+              "pid": 15009
+            },
+            "killedAfterSeconds": 0.08177495002746582
+          },
+          {
+            "pid": 15017,
+            "epoch": "fa55a54d7a551293b9c3c89a28ffb301",
+            "exitCode": 0,
+            "termination": "SIGTERM",
+            "telemetry": {
+              "pid": 15017,
+              "wall_seconds": 0.670860724000022,
+              "user_cpu_seconds": 0.052879999999999996,
+              "system_cpu_seconds": 0.016285,
+              "maximum_resident_set_bytes": 23359488,
+              "application_bytes_sent": 580,
+              "application_bytes_received": 1620,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "dispatch_refused",
+                  "status": "failed",
+                  "dispatchError": "attempt_in_flight"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": false,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467513.881909,
+                "clientPid": 15018,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 45189,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 9.41898900009619
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467513.9674287,
+                "clientPid": 15019,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 45189,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.087583999966228
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467514.0319915,
+                "clientPid": 15021,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 45189,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.377404999990176
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467514.0957599,
+                "clientPid": 15022,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 45189,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.350311999995029
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467514.1741273,
+                "clientPid": 15023,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 45189,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.382935000146972
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "dispatch_refused",
+                  "dispatchError": "attempt_in_flight",
+                  "status": "failed"
+                },
+                "startedAt": 1796467514.2520719,
+                "clientPid": 15024,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 45189,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "reply_without_artifact",
+                "requestSentMs": 7.414297999957853,
+                "receivedMs": 22.912800999847605
+              }
+            ]
+          },
+          {
+            "pid": 15034,
+            "epoch": "3dd39012581472edf8707f8c655b9c17",
+            "exitCode": 0,
+            "termination": "SIGTERM",
+            "telemetry": {
+              "pid": 15034,
+              "wall_seconds": 0.685683741000048,
+              "user_cpu_seconds": 0.070786,
+              "system_cpu_seconds": 0.017696,
+              "maximum_resident_set_bytes": 23359488,
+              "application_bytes_sent": 967,
+              "application_bytes_received": 1620,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "4a7ef412-a9d9-4598-8568-b97e48cc637a",
+                    "attemptNumber": 2
+                  },
+                  "stage": "attempt_opened"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "4a7ef412-a9d9-4598-8568-b97e48cc637a",
+                    "attemptNumber": 2
+                  },
+                  "stage": "sendall_returned"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "4a7ef412-a9d9-4598-8568-b97e48cc637a",
+                    "attemptNumber": 2
+                  },
+                  "dispatchOutcome": {
+                    "recorded": "handed_off",
+                    "status": 201
+                  },
+                  "recipientProcessing": "unconfirmed"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": true,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467522.1378977,
+                "clientPid": 15035,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 36355,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 8.959166999829904
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467522.242903,
+                "clientPid": 15036,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 36355,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 4.892828000038207
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467522.314057,
+                "clientPid": 15037,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 36355,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.202405000090948
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467522.3766522,
+                "clientPid": 15038,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 36355,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 7.354333000193947
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467522.467335,
+                "clientPid": 15039,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 36355,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 4.8627070000293315
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_transport_delivery",
+                  "dispatchAttempt": {
+                    "attemptNumber": 2,
+                    "grantId": "4a7ef412-a9d9-4598-8568-b97e48cc637a"
+                  },
+                  "releaseId": "public-transport-delivery-v1",
+                  "retry": false,
+                  "status": "passed"
+                },
+                "startedAt": 1796467522.52743,
+                "clientPid": 15040,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 36355,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "artifact_bytes_received",
+                "requestSentMs": 4.914431999850422,
+                "receivedMs": 47.07788699988669,
+                "processing": {
+                  "artifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "bytes": 128,
+                  "digestMatches": true
+                },
+                "receivedArtifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                "receivedArtifactBytes": 128
+              }
+            ]
+          }
+        ],
+        "physicalDeliveries": [
+          {
+            "coordinatorPid": 15034,
+            "coordinatorEpoch": "3dd39012581472edf8707f8c655b9c17",
+            "recipient": "recipient-1",
+            "artifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+            "bytes": 128,
+            "dispatchAttempt": {
+              "attemptNumber": 2,
+              "grantId": "4a7ef412-a9d9-4598-8568-b97e48cc637a"
+            }
+          }
+        ],
+        "deliveryCount": 1,
+        "wallSeconds": 9.496564149856567,
+        "topology": {
+          "hosts": 1,
+          "hostname": "vm",
+          "separateProcesses": true,
+          "networkNamespaces": {
+            "coordinator": "gefi-coord",
+            "participant-1": "gefi-p1",
+            "participant-2": "gefi-p2",
+            "participant-3": "gefi-p3",
+            "recipient-1": "gefi-r1",
+            "recipient-2": "gefi-r2",
+            "recipient-3": "gefi-r3"
+          },
+          "coordinatorProcesses": 3,
+          "clientProcesses": 18
+        },
+        "runtime": {
+          "python": "3.11.18",
+          "ssl": "OpenSSL 3.0.13 30 Jan 2024",
+          "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+        }
+      },
+      "ledger": {
+        "view": [
+          {
+            "grantId": "4a7ef412-a9d9-4598-8568-b97e48cc637a",
+            "maxAttempts": 2,
+            "releaseState": "possible",
+            "nextAttemptNumber": null,
+            "attempts": [
+              {
+                "attemptNumber": 1,
+                "outcome": "lease_expired_unknown",
+                "detailCode": "lease_expired_without_outcome"
+              },
+              {
+                "attemptNumber": 2,
+                "outcome": "handed_off",
+                "detailCode": "sendall_returned"
+              }
+            ]
+          }
+        ],
+        "exposures": [
+          "384a0941-8826-44a6-b1c7-e80980ee037e"
+        ],
+        "reservations": 0,
+        "epsilon": 2.2141091678455336,
+        "attempts": [
+          [
+            1,
+            "lease_expired_unknown",
+            "lease_expired_without_outcome",
+            "system:lease_expiry"
+          ],
+          [
+            2,
+            "handed_off",
+            "sendall_returned",
+            "github|502"
+          ]
+        ],
+        "events": [
+          "release.reserved",
+          "disclosure.possible",
+          "transport.grant_issued"
+        ],
+        "releaseState": "possible"
+      },
+      "delivery": [
+        {
+          "attemptNumber": 1,
+          "senderOutcome": "lease_expired_unknown",
+          "senderDetail": "lease_expired_without_outcome",
+          "localSendCompleted": "unknown",
+          "recipientReceivedBytes": false,
+          "recipientProcessed": false,
+          "processingAsKnownToSender": "unknown"
+        },
+        {
+          "attemptNumber": 2,
+          "senderOutcome": "handed_off",
+          "senderDetail": "sendall_returned",
+          "localSendCompleted": true,
+          "recipientReceivedBytes": true,
+          "recipientProcessed": true,
+          "processingAsKnownToSender": "unknown"
+        }
+      ],
+      "duplicateDelivery": null
+    },
+    {
+      "case": "killed_after_send_max1",
+      "maxAttempts": 1,
+      "report": {
+        "scenario": "after-send",
+        "label": "",
+        "grants": {
+          "recipient-1": "451193f1-607b-4b73-add4-6c002306ef25"
+        },
+        "runs": [
+          {
+            "pid": 15089,
+            "epoch": "cb89353c7bdc320e82e91e3473ffff18",
+            "exitCode": -9,
+            "termination": "SIGKILL",
+            "telemetry": {
+              "pid": 15089,
+              "wall_seconds": 0.4833071820000896,
+              "user_cpu_seconds": 0.051732,
+              "system_cpu_seconds": 0.021519,
+              "maximum_resident_set_bytes": 23465984,
+              "application_bytes_sent": 967,
+              "application_bytes_received": 1620,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "451193f1-607b-4b73-add4-6c002306ef25",
+                    "attemptNumber": 1
+                  },
+                  "stage": "attempt_opened"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "451193f1-607b-4b73-add4-6c002306ef25",
+                    "attemptNumber": 1
+                  },
+                  "stage": "sendall_returned"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": true,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467529.144663,
+                "clientPid": 15090,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 39451,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 7.021369000085542
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467529.230755,
+                "clientPid": 15091,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 39451,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.2825080001639435
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467529.2942364,
+                "clientPid": 15092,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 39451,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.7446970001583395
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467529.3721948,
+                "clientPid": 15093,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 39451,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.72585600000275
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467529.4566066,
+                "clientPid": 15094,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 39451,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.469999999808351
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_transport_delivery",
+                  "dispatchAttempt": {
+                    "attemptNumber": 1,
+                    "grantId": "451193f1-607b-4b73-add4-6c002306ef25"
+                  },
+                  "releaseId": "public-transport-delivery-v1",
+                  "retry": false,
+                  "status": "passed"
+                },
+                "startedAt": 1796467529.5377736,
+                "clientPid": 15096,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 39451,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "artifact_bytes_received",
+                "requestSentMs": 6.647826000062196,
+                "receivedMs": 51.25713100005669,
+                "processing": {
+                  "artifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "bytes": 128,
+                  "digestMatches": true
+                },
+                "receivedArtifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                "receivedArtifactBytes": 128
+              }
+            ],
+            "fault": {
+              "fault": "after-send",
+              "pid": 15089
+            },
+            "killedAfterSeconds": 0.12391090393066406
+          },
+          {
+            "pid": 15097,
+            "epoch": "e627ba44ef6069d081f0f05f47b94b34",
+            "exitCode": 0,
+            "termination": "SIGTERM",
+            "telemetry": {
+              "pid": 15097,
+              "wall_seconds": 0.689126473999977,
+              "user_cpu_seconds": 0.07439899999999999,
+              "system_cpu_seconds": 0.012943,
+              "maximum_resident_set_bytes": 23465984,
+              "application_bytes_sent": 580,
+              "application_bytes_received": 1620,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "dispatch_refused",
+                  "status": "failed",
+                  "dispatchError": "attempt_in_flight"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": false,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467529.73722,
+                "clientPid": 15098,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 40517,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.7429440000523755
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467529.819847,
+                "clientPid": 15099,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 40517,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.381672999850707
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467529.9055119,
+                "clientPid": 15100,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 40517,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.349016000058327
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467529.9815516,
+                "clientPid": 15101,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 40517,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.6771369999969465
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467530.0611994,
+                "clientPid": 15102,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 40517,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.296189999829949
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "dispatch_refused",
+                  "dispatchError": "attempt_in_flight",
+                  "status": "failed"
+                },
+                "startedAt": 1796467530.1361039,
+                "clientPid": 15103,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 40517,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "reply_without_artifact",
+                "requestSentMs": 6.734805999940363,
+                "receivedMs": 22.35006599994449
+              }
+            ]
+          },
+          {
+            "pid": 15108,
+            "epoch": "641f54d6117f87154c07b92b98ab8ae1",
+            "exitCode": 0,
+            "termination": "SIGTERM",
+            "telemetry": {
+              "pid": 15108,
+              "wall_seconds": 0.6328631380001752,
+              "user_cpu_seconds": 0.067996,
+              "system_cpu_seconds": 0.013717,
+              "maximum_resident_set_bytes": 23334912,
+              "application_bytes_sent": 587,
+              "application_bytes_received": 1620,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "dispatch_refused",
+                  "status": "failed",
+                  "dispatchError": "grant_attempts_exhausted"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": false,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467538.018784,
+                "clientPid": 15109,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41087,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.357921000017086
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467538.0941901,
+                "clientPid": 15110,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41087,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.289260000130525
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467538.1675353,
+                "clientPid": 15111,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41087,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 4.472291000183759
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467538.2253537,
+                "clientPid": 15112,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41087,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 6.480667000005269
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467538.3014789,
+                "clientPid": 15113,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41087,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.798060999950394
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "dispatch_refused",
+                  "dispatchError": "grant_attempts_exhausted",
+                  "status": "failed"
+                },
+                "startedAt": 1796467538.36492,
+                "clientPid": 15114,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 41087,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "reply_without_artifact",
+                "requestSentMs": 4.677555999933247,
+                "receivedMs": 21.06620299991846
+              }
+            ]
+          }
+        ],
+        "physicalDeliveries": [
+          {
+            "coordinatorPid": 15089,
+            "coordinatorEpoch": "cb89353c7bdc320e82e91e3473ffff18",
+            "recipient": "recipient-1",
+            "artifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+            "bytes": 128,
+            "dispatchAttempt": {
+              "attemptNumber": 1,
+              "grantId": "451193f1-607b-4b73-add4-6c002306ef25"
+            }
+          }
+        ],
+        "deliveryCount": 1,
+        "wallSeconds": 9.584847927093506,
+        "topology": {
+          "hosts": 1,
+          "hostname": "vm",
+          "separateProcesses": true,
+          "networkNamespaces": {
+            "coordinator": "gefi-coord",
+            "participant-1": "gefi-p1",
+            "participant-2": "gefi-p2",
+            "participant-3": "gefi-p3",
+            "recipient-1": "gefi-r1",
+            "recipient-2": "gefi-r2",
+            "recipient-3": "gefi-r3"
+          },
+          "coordinatorProcesses": 3,
+          "clientProcesses": 18
+        },
+        "runtime": {
+          "python": "3.11.18",
+          "ssl": "OpenSSL 3.0.13 30 Jan 2024",
+          "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+        }
+      },
+      "ledger": {
+        "view": [
+          {
+            "grantId": "451193f1-607b-4b73-add4-6c002306ef25",
+            "maxAttempts": 1,
+            "releaseState": "possible",
+            "nextAttemptNumber": null,
+            "attempts": [
+              {
+                "attemptNumber": 1,
+                "outcome": "lease_expired_unknown",
+                "detailCode": "lease_expired_without_outcome"
+              }
+            ]
+          }
+        ],
+        "exposures": [
+          "45e4837a-9f92-4bb0-a873-aa1ec5220eda"
+        ],
+        "reservations": 0,
+        "epsilon": 2.2141091678455336,
+        "attempts": [
+          [
+            1,
+            "lease_expired_unknown",
+            "lease_expired_without_outcome",
+            "system:lease_expiry"
+          ]
+        ],
+        "events": [
+          "release.reserved",
+          "disclosure.possible",
+          "transport.grant_issued"
+        ],
+        "releaseState": "possible"
+      },
+      "delivery": [
+        {
+          "attemptNumber": 1,
+          "senderOutcome": "lease_expired_unknown",
+          "senderDetail": "lease_expired_without_outcome",
+          "localSendCompleted": "unknown",
+          "recipientReceivedBytes": true,
+          "recipientProcessed": true,
+          "processingAsKnownToSender": "unknown"
+        }
+      ],
+      "duplicateDelivery": null
+    },
+    {
+      "case": "killed_after_send_max2",
+      "maxAttempts": 2,
+      "report": {
+        "scenario": "after-send",
+        "label": "",
+        "grants": {
+          "recipient-1": "799e9b44-a6ed-4e8a-8e1e-f641396229af"
+        },
+        "runs": [
+          {
+            "pid": 15165,
+            "epoch": "23b5ab9190cd3f8bf00d8e4728918d0a",
+            "exitCode": -9,
+            "termination": "SIGKILL",
+            "telemetry": {
+              "pid": 15165,
+              "wall_seconds": 0.4541668120000395,
+              "user_cpu_seconds": 0.054116,
+              "system_cpu_seconds": 0.021908999999999998,
+              "maximum_resident_set_bytes": 23388160,
+              "application_bytes_sent": 967,
+              "application_bytes_received": 1620,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "799e9b44-a6ed-4e8a-8e1e-f641396229af",
+                    "attemptNumber": 1
+                  },
+                  "stage": "attempt_opened"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "799e9b44-a6ed-4e8a-8e1e-f641396229af",
+                    "attemptNumber": 1
+                  },
+                  "stage": "sendall_returned"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": true,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467544.798776,
+                "clientPid": 15166,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 33351,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.426597999985461
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467544.8830438,
+                "clientPid": 15167,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 33351,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.50259300007383
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467544.9621093,
+                "clientPid": 15168,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 33351,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 4.991199000187407
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467545.0279956,
+                "clientPid": 15169,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 33351,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.0236170000061975
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467545.0978322,
+                "clientPid": 15170,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 33351,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.233371000031184
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_transport_delivery",
+                  "dispatchAttempt": {
+                    "attemptNumber": 1,
+                    "grantId": "799e9b44-a6ed-4e8a-8e1e-f641396229af"
+                  },
+                  "releaseId": "public-transport-delivery-v1",
+                  "retry": false,
+                  "status": "passed"
+                },
+                "startedAt": 1796467545.1596396,
+                "clientPid": 15172,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 33351,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "artifact_bytes_received",
+                "requestSentMs": 5.804441000009319,
+                "receivedMs": 49.39319400000386,
+                "processing": {
+                  "artifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "bytes": 128,
+                  "digestMatches": true
+                },
+                "receivedArtifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                "receivedArtifactBytes": 128
+              }
+            ],
+            "fault": {
+              "fault": "after-send",
+              "pid": 15165
+            },
+            "killedAfterSeconds": 0.1277468204498291
+          },
+          {
+            "pid": 15173,
+            "epoch": "74d5c790c010e056cb01c9695a18168d",
+            "exitCode": 0,
+            "termination": "SIGTERM",
+            "telemetry": {
+              "pid": 15173,
+              "wall_seconds": 0.6470587789999627,
+              "user_cpu_seconds": 0.06454399999999999,
+              "system_cpu_seconds": 0.014249999999999999,
+              "maximum_resident_set_bytes": 23465984,
+              "application_bytes_sent": 580,
+              "application_bytes_received": 1620,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "dispatch_refused",
+                  "status": "failed",
+                  "dispatchError": "attempt_in_flight"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": false,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467545.3523412,
+                "clientPid": 15174,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44171,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 4.997908999939682
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467545.416794,
+                "clientPid": 15175,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44171,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 7.077084999991712
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467545.5040295,
+                "clientPid": 15176,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44171,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.402333999882103
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467545.5773196,
+                "clientPid": 15177,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44171,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.789611000182049
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467545.6519864,
+                "clientPid": 15180,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44171,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.641722999826015
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "dispatch_refused",
+                  "dispatchError": "attempt_in_flight",
+                  "status": "failed"
+                },
+                "startedAt": 1796467545.7235641,
+                "clientPid": 15181,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44171,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "reply_without_artifact",
+                "requestSentMs": 5.034258000023328,
+                "receivedMs": 24.078081999959977
+              }
+            ]
+          },
+          {
+            "pid": 15188,
+            "epoch": "efcfdb9fc621639fcc31ad44bbfe1d00",
+            "exitCode": 0,
+            "termination": "SIGTERM",
+            "telemetry": {
+              "pid": 15188,
+              "wall_seconds": 0.5954503620000651,
+              "user_cpu_seconds": 0.058247999999999994,
+              "system_cpu_seconds": 0.008329999999999999,
+              "maximum_resident_set_bytes": 23367680,
+              "application_bytes_sent": 967,
+              "application_bytes_received": 1620,
+              "events": [
+                {
+                  "peerCertificateSha256": "a4ce3dc72b93f3daa5fdab63cebb83b28c2df89dfa5e10197d2809c40a756fbe",
+                  "peerAddress": "10.77.0.11",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "83ebbb7d61e8e2006c4e2da5c724926c64db4d845b358bbe7e010a8aacdef0a1",
+                  "peerAddress": "10.77.0.12",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "eb4377cbc464961fc53f873791f70a13acf5a7955f9a73f14b0449d715c0fc9e",
+                  "peerAddress": "10.77.0.13",
+                  "tls": "TLSv1.3",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "a7f87de8e10ab5e758f75f161ce551e131c9e9731882fa0e01acc3478d53d078",
+                  "peerAddress": "10.77.0.22",
+                  "tls": "TLSv1.3",
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "799e9b44-a6ed-4e8a-8e1e-f641396229af",
+                    "attemptNumber": 2
+                  },
+                  "stage": "attempt_opened"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "799e9b44-a6ed-4e8a-8e1e-f641396229af",
+                    "attemptNumber": 2
+                  },
+                  "stage": "sendall_returned"
+                },
+                {
+                  "peerCertificateSha256": "70fdc35abc32e5e18dd92b282d06020296b224c326ebb1d5cc7b991d508e9ae1",
+                  "peerAddress": "10.77.0.21",
+                  "tls": "TLSv1.3",
+                  "code": "public_transport_delivery",
+                  "status": "passed",
+                  "dispatchAttempt": {
+                    "grantId": "799e9b44-a6ed-4e8a-8e1e-f641396229af",
+                    "attemptNumber": 2
+                  },
+                  "dispatchOutcome": {
+                    "recorded": "handed_off",
+                    "status": 201
+                  },
+                  "recipientProcessing": "unconfirmed"
+                }
+              ],
+              "participants_staged": 3,
+              "recipients_ready": 2,
+              "public_delivery_observed": true,
+              "durable_acceptance": "unavailable"
+            },
+            "recipientObservations": [
+              {
+                "identity": "participant-1",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467553.5732882,
+                "clientPid": 15189,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44113,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.11",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 4.664908999984618
+              },
+              {
+                "identity": "participant-2",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467553.6304805,
+                "clientPid": 15190,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44113,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.12",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.676386000004641
+              },
+              {
+                "identity": "participant-3",
+                "op": "contribute",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_artifact_staged",
+                  "status": "passed"
+                },
+                "startedAt": 1796467553.7067916,
+                "clientPid": 15191,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44113,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.13",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 4.905930999939301
+              },
+              {
+                "identity": "recipient-1",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467553.7676184,
+                "clientPid": 15192,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44113,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 4.692029999887382
+              },
+              {
+                "identity": "recipient-2",
+                "op": "ready",
+                "clientExitCode": 0,
+                "response": {
+                  "code": "recipient_ready",
+                  "status": "passed"
+                },
+                "startedAt": 1796467553.8260055,
+                "clientPid": 15193,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44113,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.22",
+                "peerAddress": "10.77.0.10",
+                "requestSentMs": 5.018113999994966
+              },
+              {
+                "identity": "recipient-1",
+                "op": "release",
+                "clientExitCode": 0,
+                "response": {
+                  "artifactDigest": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "code": "public_transport_delivery",
+                  "dispatchAttempt": {
+                    "attemptNumber": 2,
+                    "grantId": "799e9b44-a6ed-4e8a-8e1e-f641396229af"
+                  },
+                  "releaseId": "public-transport-delivery-v1",
+                  "retry": false,
+                  "status": "passed"
+                },
+                "startedAt": 1796467553.8850017,
+                "clientPid": 15194,
+                "tls": "TLSv1.3",
+                "endpoint": {
+                  "host": "coordinator.gefi.test",
+                  "port": 44113,
+                  "serverName": "coordinator.gefi.test"
+                },
+                "localAddress": "10.77.0.21",
+                "peerAddress": "10.77.0.10",
+                "receipt": "artifact_bytes_received",
+                "requestSentMs": 4.574009999942064,
+                "receivedMs": 36.345477999930154,
+                "processing": {
+                  "artifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                  "bytes": 128,
+                  "digestMatches": true
+                },
+                "receivedArtifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+                "receivedArtifactBytes": 128
+              }
+            ]
+          }
+        ],
+        "physicalDeliveries": [
+          {
+            "coordinatorPid": 15165,
+            "coordinatorEpoch": "23b5ab9190cd3f8bf00d8e4728918d0a",
+            "recipient": "recipient-1",
+            "artifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+            "bytes": 128,
+            "dispatchAttempt": {
+              "attemptNumber": 1,
+              "grantId": "799e9b44-a6ed-4e8a-8e1e-f641396229af"
+            }
+          },
+          {
+            "coordinatorPid": 15188,
+            "coordinatorEpoch": "efcfdb9fc621639fcc31ad44bbfe1d00",
+            "recipient": "recipient-1",
+            "artifactSha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+            "bytes": 128,
+            "dispatchAttempt": {
+              "attemptNumber": 2,
+              "grantId": "799e9b44-a6ed-4e8a-8e1e-f641396229af"
+            }
+          }
+        ],
+        "deliveryCount": 2,
+        "wallSeconds": 9.45129919052124,
+        "topology": {
+          "hosts": 1,
+          "hostname": "vm",
+          "separateProcesses": true,
+          "networkNamespaces": {
+            "coordinator": "gefi-coord",
+            "participant-1": "gefi-p1",
+            "participant-2": "gefi-p2",
+            "participant-3": "gefi-p3",
+            "recipient-1": "gefi-r1",
+            "recipient-2": "gefi-r2",
+            "recipient-3": "gefi-r3"
+          },
+          "coordinatorProcesses": 3,
+          "clientProcesses": 18
+        },
+        "runtime": {
+          "python": "3.11.18",
+          "ssl": "OpenSSL 3.0.13 30 Jan 2024",
+          "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+        }
+      },
+      "ledger": {
+        "view": [
+          {
+            "grantId": "799e9b44-a6ed-4e8a-8e1e-f641396229af",
+            "maxAttempts": 2,
+            "releaseState": "possible",
+            "nextAttemptNumber": null,
+            "attempts": [
+              {
+                "attemptNumber": 1,
+                "outcome": "lease_expired_unknown",
+                "detailCode": "lease_expired_without_outcome"
+              },
+              {
+                "attemptNumber": 2,
+                "outcome": "handed_off",
+                "detailCode": "sendall_returned"
+              }
+            ]
+          }
+        ],
+        "exposures": [
+          "fb227e88-3cad-4010-910c-cfe737beaf8e"
+        ],
+        "reservations": 0,
+        "epsilon": 2.2141091678455336,
+        "attempts": [
+          [
+            1,
+            "lease_expired_unknown",
+            "lease_expired_without_outcome",
+            "system:lease_expiry"
+          ],
+          [
+            2,
+            "handed_off",
+            "sendall_returned",
+            "github|502"
+          ]
+        ],
+        "events": [
+          "release.reserved",
+          "disclosure.possible",
+          "transport.grant_issued"
+        ],
+        "releaseState": "possible"
+      },
+      "delivery": [
+        {
+          "attemptNumber": 1,
+          "senderOutcome": "lease_expired_unknown",
+          "senderDetail": "lease_expired_without_outcome",
+          "localSendCompleted": "unknown",
+          "recipientReceivedBytes": true,
+          "recipientProcessed": true,
+          "processingAsKnownToSender": "unknown"
+        },
+        {
+          "attemptNumber": 2,
+          "senderOutcome": "handed_off",
+          "senderDetail": "sendall_returned",
+          "localSendCompleted": true,
+          "recipientReceivedBytes": true,
+          "recipientProcessed": true,
+          "processingAsKnownToSender": "unknown"
+        }
+      ],
+      "duplicateDelivery": [
+        {
+          "attemptNumber": 1,
+          "grantId": "799e9b44-a6ed-4e8a-8e1e-f641396229af"
+        },
+        {
+          "attemptNumber": 2,
+          "grantId": "799e9b44-a6ed-4e8a-8e1e-f641396229af"
+        }
+      ]
+    },
+    {
+      "case": "restart",
+      "restarted": {
+        "grantService": true,
+        "postgres": true
+      },
+      "releases": 9,
+      "exposures": [
+        {
+          "exposures": [
+            "a76cc1cb-1e9b-4fab-89f4-81f2cff99f7c"
+          ],
+          "releaseState": "possible",
+          "attempts": [
+            [
+              1,
+              "handed_off",
+              "sendall_returned",
+              "github|502"
+            ]
+          ]
+        },
+        {
+          "exposures": [
+            "49b7bdfb-b724-43b9-aae4-a371e7b402e3"
+          ],
+          "releaseState": "possible",
+          "attempts": [
+            [
+              1,
+              "not_sent",
+              "recipient_departed_before_send",
+              "github|502"
+            ]
+          ]
+        },
+        {
+          "exposures": [
+            "80b9027a-d7ec-42c0-9f32-a083091b02f2"
+          ],
+          "releaseState": "possible",
+          "attempts": [
+            [
+              1,
+              "not_sent",
+              "recipient_departed_before_send",
+              "github|502"
+            ],
+            [
+              2,
+              "handed_off",
+              "sendall_returned",
+              "github|502"
+            ]
+          ]
+        },
+        {
+          "exposures": [
+            "475eccbc-bf3b-4ff9-954a-d2106e8a3960"
+          ],
+          "releaseState": "possible",
+          "attempts": [
+            [
+              1,
+              "handed_off",
+              "sendall_returned",
+              "github|502"
+            ]
+          ]
+        },
+        {
+          "exposures": [
+            "becf7437-7f0c-4e9c-84c0-44bb8751029e"
+          ],
+          "releaseState": "possible",
+          "attempts": [
+            [
+              1,
+              "handed_off",
+              "sendall_returned",
+              "github|502"
+            ],
+            [
+              2,
+              "handed_off",
+              "sendall_returned",
+              "github|502"
+            ]
+          ]
+        },
+        {
+          "exposures": [
+            "b2bea878-af73-435d-9799-88085ef4e0bb"
+          ],
+          "releaseState": "possible",
+          "attempts": [
+            [
+              1,
+              "lease_expired_unknown",
+              "lease_expired_without_outcome",
+              "system:lease_expiry"
+            ]
+          ]
+        },
+        {
+          "exposures": [
+            "384a0941-8826-44a6-b1c7-e80980ee037e"
+          ],
+          "releaseState": "possible",
+          "attempts": [
+            [
+              1,
+              "lease_expired_unknown",
+              "lease_expired_without_outcome",
+              "system:lease_expiry"
+            ],
+            [
+              2,
+              "handed_off",
+              "sendall_returned",
+              "github|502"
+            ]
+          ]
+        },
+        {
+          "exposures": [
+            "45e4837a-9f92-4bb0-a873-aa1ec5220eda"
+          ],
+          "releaseState": "possible",
+          "attempts": [
+            [
+              1,
+              "lease_expired_unknown",
+              "lease_expired_without_outcome",
+              "system:lease_expiry"
+            ]
+          ]
+        },
+        {
+          "exposures": [
+            "fb227e88-3cad-4010-910c-cfe737beaf8e"
+          ],
+          "releaseState": "possible",
+          "attempts": [
+            [
+              1,
+              "lease_expired_unknown",
+              "lease_expired_without_outcome",
+              "system:lease_expiry"
+            ],
+            [
+              2,
+              "handed_off",
+              "sendall_returned",
+              "github|502"
+            ]
+          ]
+        }
+      ],
+      "identicalAfterRestart": true
+    }
+  ]
+}
