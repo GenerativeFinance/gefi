@@ -2,7 +2,8 @@
  * Model gateway handlers.
  *
  *   POST /v1/models/:id/run            — invoke the current version, SSE stream
- *   POST /v1/runs/:runId/replay        — deterministic replay of a stored run
+ *   GET  /v1/runs/:runId               — retrieve saved evidence (executes nothing) + attempts
+ *   POST /v1/runs/:runId/replay        — exact replay (default) or approximate rerun; every attempt retained
  *   POST /v1/models/:id/paper-trade    — record a paper trade tied to the latest run
  */
 
@@ -11,7 +12,13 @@ import {
   resolveProviderChain,
   runModel,
   replayRun,
+  retrieveRun,
+  listReplayAttempts,
+  deterministicReplayRunner,
+  liveReplayRunner,
   responseToSseStream,
+  type ReplayMode,
+  type ReplayRunner,
   type InferenceProvider,
   type InferenceRequest,
 } from "@gefi/model-gateway";
@@ -42,6 +49,67 @@ function deps(env: {
   };
 }
 
+type RunClaims = NonNullable<ReturnType<typeof requireAuth>["claims"]>;
+type RegistryModel = NonNullable<Awaited<ReturnType<typeof getModel>>>;
+
+async function visibilityDenial(d: ReturnType<typeof deps>, model: RegistryModel, c: RunClaims) {
+  const isOwner = model.developerTenantId === c.tenant_id;
+  if (!isOwner && (model.visibility !== "public" || model.status !== "approved")) {
+    return Response.json({ ok: false, error: "model_not_runnable" }, { status: 403 });
+  }
+  // Jurisdiction policy enforcement: a model's metadata can declare
+  // `jurisdictionsSupported` (e.g. ["us"]) — direct /:id/run access
+  // must respect that even when ownership / visibility would otherwise
+  // permit the call. Owners are exempt so a developer can sandbox-run
+  // their own EU-only model from a US tenant during dev. An empty list
+  // means "all jurisdictions allowed".
+  if (!isOwner) {
+    const meta = await getMetadata(d, model.id);
+    const allowed = meta?.jurisdictionsSupported ?? [];
+    if (allowed.length > 0 && !allowed.includes(c.jurisdiction)) {
+      return Response.json(
+        { ok: false, error: "model_not_available_in_jurisdiction", jurisdiction: c.jurisdiction },
+        { status: 403 },
+      );
+    }
+  }
+  return null;
+}
+
+async function subscriptionDenial(d: ReturnType<typeof deps>, model: RegistryModel, c: RunClaims) {
+  // Per-model subscription gate. Quotas alone (requests/tokens/
+  // inferences) are tenant-wide and DO NOT prove the caller has paid
+  // for THIS model — without this check, any tenant on any tier could
+  // run any paid public model just by passing the generic quota
+  // checks below. Owners are exempt (they don't pay themselves) and
+  // free models (monthlyPriceCents == 0) are exempt by definition.
+  // Everyone else must hold an `active` or `trialing` subscription
+  // row of `kind='model'` for this model.
+  if (model.developerTenantId !== c.tenant_id && (model.monthlyPriceCents ?? 0) > 0) {
+    const sub = await d.db.prepare(
+      `SELECT id FROM subscriptions
+       WHERE tenant_id = ? AND model_id = ? AND kind = 'model'
+         AND status IN ('active','trialing')
+       LIMIT 1`,
+    )
+      .bind(c.tenant_id, model.id)
+      .first<{ id: string }>();
+    if (!sub) {
+      return Response.json(
+        {
+          ok: false,
+          error: "model_subscription_required",
+          model_id: model.id,
+          monthly_price_cents: model.monthlyPriceCents,
+        },
+        { status: 402 },
+      );
+    }
+  }
+
+  return null;
+}
+
 interface RunBody {
   prompt?: string;
   system?: string;
@@ -66,60 +134,13 @@ export const runModelHandler: Handler = async (rc) => {
   if (!model.currentVersionId) {
     return Response.json({ ok: false, error: "no_approved_version" }, { status: 409 });
   }
-  // Cross-tenant gating: the model must either be visible publicly OR
-  // belong to this tenant. Approval is implied by `currentVersionId`.
-  const isOwner = model.developerTenantId === c.tenant_id;
-  if (!isOwner && (model.visibility !== "public" || model.status !== "approved")) {
-    return Response.json({ ok: false, error: "model_not_runnable" }, { status: 403 });
-  }
-  // Jurisdiction policy enforcement: a model's metadata can declare
-  // `jurisdictionsSupported` (e.g. ["us"]) — direct /:id/run access
-  // must respect that even when ownership / visibility would otherwise
-  // permit the call. Owners are exempt so a developer can sandbox-run
-  // their own EU-only model from a US tenant during dev. An empty list
-  // means "all jurisdictions allowed".
-  if (!isOwner) {
-    const meta = await getMetadata(d, model.id);
-    const allowed = meta?.jurisdictionsSupported ?? [];
-    if (allowed.length > 0 && !allowed.includes(c.jurisdiction)) {
-      return Response.json(
-        { ok: false, error: "model_not_available_in_jurisdiction", jurisdiction: c.jurisdiction },
-        { status: 403 },
-      );
-    }
-  }
+  const denied = await visibilityDenial(d, model, c);
+  if (denied) return denied;
   const version = await getVersion(d, model.currentVersionId);
   if (!version) return Response.json({ ok: false, error: "version_missing" }, { status: 404 });
 
-  // Per-model subscription gate. Quotas alone (requests/tokens/
-  // inferences) are tenant-wide and DO NOT prove the caller has paid
-  // for THIS model — without this check, any tenant on any tier could
-  // run any paid public model just by passing the generic quota
-  // checks below. Owners are exempt (they don't pay themselves) and
-  // free models (monthlyPriceCents == 0) are exempt by definition.
-  // Everyone else must hold an `active` or `trialing` subscription
-  // row of `kind='model'` for this model.
-  if (!isOwner && (model.monthlyPriceCents ?? 0) > 0) {
-    const sub = await rc.env.DB.prepare(
-      `SELECT id FROM subscriptions
-       WHERE tenant_id = ? AND model_id = ? AND kind = 'model'
-         AND status IN ('active','trialing')
-       LIMIT 1`,
-    )
-      .bind(c.tenant_id, model.id)
-      .first<{ id: string }>();
-    if (!sub) {
-      return Response.json(
-        {
-          ok: false,
-          error: "model_subscription_required",
-          model_id: model.id,
-          monthly_price_cents: model.monthlyPriceCents,
-        },
-        { status: 402 },
-      );
-    }
-  }
+  const subscription = await subscriptionDenial(d, model, c);
+  if (subscription) return subscription;
 
   let body: RunBody;
   try {
@@ -342,22 +363,108 @@ export const runModelHandler: Handler = async (rc) => {
   });
 };
 
-export const replayRunHandler: Handler = async (rc) => {
+/** Recheck the stored run's tenant and its original model/version against current source rights. */
+type RunAccess =
+  | { ok: false; response: Response }
+  | { ok: true; claims: NonNullable<ReturnType<typeof requireAuth>["claims"]>; runId: string; slug: string | null };
+
+async function authorizeRun(rc: Parameters<Handler>[0], runId: string | undefined): Promise<RunAccess> {
   const auth = requireAuth(rc, ["read", "model"]);
-  if (auth.response) return auth.response;
-  const c = auth.claims;
-  const runId = rc.params["runId"];
-  if (!runId) return Response.json({ ok: false, error: "runId_required" }, { status: 400 });
-  // Tenant ownership guard via D1 read.
-  const row = await rc.env.DB.prepare("SELECT tenant_id FROM model_runs WHERE id = ?")
-    .bind(runId)
-    .first<{ tenant_id: string }>();
-  if (!row) return Response.json({ ok: false, error: "not_found" }, { status: 404 });
-  if (row.tenant_id !== c.tenant_id && !c.roles.includes("admin")) {
-    return Response.json({ ok: false, error: "forbidden" }, { status: 403 });
+  if (auth.response) return { ok: false, response: auth.response };
+  if (!runId) return { ok: false, response: Response.json({ ok: false, error: "runId_required" }, { status: 400 }) };
+  const row = await rc.env.DB.prepare(
+    "SELECT model_id, version_id FROM model_runs WHERE id = ? AND tenant_id = ?",
+  ).bind(runId, auth.claims.tenant_id).first<{ model_id: string; version_id: string }>();
+  const notFound = () => ({ ok: false as const, response: Response.json({ ok: false, error: "not_found" }, { status: 404 }) });
+  if (!row) return notFound();
+  const d = deps(rc.env);
+  const model = await getModel(d, row.model_id);
+  const version = await getVersion(d, row.version_id);
+  if (!model || model.id !== row.model_id || !version || version.modelId !== model.id) return notFound();
+  const denied = await visibilityDenial(d, model, auth.claims) ?? await subscriptionDenial(d, model, auth.claims);
+  if (denied) return { ok: false, response: denied };
+  return { ok: true, claims: auth.claims, runId, slug: model.slug };
+
+}
+
+/** GET /v1/runs/:runId — the stored evidence as recorded, with digest checks and every retained attempt. */
+export const getRunEvidenceHandler: Handler = async (rc) => {
+  const access = await authorizeRun(rc, rc.params["runId"]);
+  if (!access.ok) return access.response;
+  const evidence = await retrieveRun({ db: rc.env.DB }, access.runId);
+  if (!evidence.inputShaMatches || !evidence.outputShaMatches) {
+    return Response.json({ ok: false, error: "stored_evidence_digest_mismatch" }, { status: 503 });
   }
-  const result = await replayRun({ db: rc.env.DB }, runId);
-  return Response.json({ ok: true, ...result });
+  const attempts = await listReplayAttempts({ db: rc.env.DB }, access.runId);
+  return Response.json({ ok: true, ...evidence, attempts });
+};
+
+/**
+ * POST /v1/runs/:runId/replay  body: { mode?: "exact_replay" | "approximate_rerun" }
+ *
+ * Runners are offered under their real identities; the gateway uses one only
+ * when it matches the run's recorded provider and model string. An exact
+ * replay of a live-provider run is therefore blocked, never served by the
+ * deterministic echo. Approximate reruns call a live provider, so they pass
+ * the same request/inference quotas as a normal run first.
+ */
+export const replayRunHandler: Handler = async (rc) => {
+  const access = await authorizeRun(rc, rc.params["runId"]);
+  if (!access.ok) return access.response;
+  let mode: ReplayMode = "exact_replay";
+  const text = await rc.request.text();
+  if (text.trim()) {
+    let body: unknown;
+    try {
+      body = JSON.parse(text) as unknown;
+    } catch {
+      return Response.json({ ok: false, error: "invalid_json" }, { status: 400 });
+    }
+    if (body === null || typeof body !== "object" || Array.isArray(body)) {
+      return Response.json({ ok: false, error: "invalid_json" }, { status: 400 });
+    }
+    if ("mode" in body && body.mode !== undefined) {
+      if (body.mode !== "exact_replay" && body.mode !== "approximate_rerun") {
+        return Response.json({ ok: false, error: "invalid_mode", allowed: ["exact_replay", "approximate_rerun"] }, { status: 400 });
+      }
+      mode = body.mode;
+    }
+  }
+  const c = access.claims;
+  const runners: ReplayRunner[] = [deterministicReplayRunner()];
+  if (access.slug && isReferenceSlug(access.slug)) {
+    const slug = access.slug;
+    runners.push({
+      provider: "reference",
+      modelString: `reference:${slug}`,
+      deterministic: true,
+      generate: async (req) => {
+        const out = await executeReferenceModel(slug, {
+          prompt: req.prompt, system: req.system, context: req.context, maxTokens: req.maxTokens, temperature: req.temperature,
+        });
+        return { text: out.text, tokensIn: out.tokensIn, tokensOut: out.tokensOut, latencyMs: out.latencyMs, provider: out.provider, modelString: out.modelString };
+      },
+    });
+  }
+  if (mode === "approximate_rerun") {
+    for (const provider of resolveProviderChain({ region: c.jurisdiction, ai: rc.env.AI, secrets: rc.env })) {
+      if (provider.id !== "deterministic") runners.push(liveReplayRunner(provider));
+    }
+  }
+  const billingDeps = { db: rc.env.DB, kv: rc.env.CACHE };
+  const receipt = await replayRun({ db: rc.env.DB }, access.runId, {
+    mode,
+    runners,
+    requestedBy: c.sub,
+    preflight: async () => {
+      const req = await consume(billingDeps, c.tenant_id, "requests_per_day", 1);
+      if (!req.allowed) return "quota_exceeded:requests_per_day";
+      const inf = await consume(billingDeps, c.tenant_id, "inferences_per_month", 1);
+      return inf.allowed ? null : "quota_exceeded:inferences_per_month";
+    },
+  });
+  // A blocked or failed attempt is still a recorded outcome, not a transport error.
+  return Response.json({ ok: receipt.status !== "failed" && receipt.status !== "blocked", ...receipt });
 };
 
 interface PaperTradeBody {

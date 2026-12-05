@@ -23,14 +23,15 @@ LIMITATIONS=[
     "No production privacy, DP, financial quality or payment approval is established."
 ]
 
-def certs(root):
+def certs(root,sans=None):
+    """Ephemeral CA and role certificates. sans maps a role to its subjectAltName (default: the one-host loopback names)."""
     root.mkdir(mode=0o700)
     def run(args):subprocess.run(["openssl",*args],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,check=True,timeout=10)
     run(["req","-x509","-newkey","ec","-pkeyopt","ec_paramgen_curve:P-256","-nodes","-keyout","ca.key","-out","ca.pem","-subj","/CN=GeFi public research ephemeral CA","-days","1","-sha256"])
     names=["coordinator",*(f"participant-{i}" for i in range(1,4)),*(f"recipient-{i}" for i in range(1,4)),"unenrolled"]
     for name in names:
         run(["req","-new","-newkey","ec","-pkeyopt","ec_paramgen_curve:P-256","-nodes","-keyout",name+".key","-out",name+".csr","-subj","/CN="+name])
-        (root/(name+".ext")).write_text("basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage="+("serverAuth" if name=="coordinator" else "clientAuth")+"\nsubjectAltName=DNS:localhost,IP:127.0.0.1\n")
+        (root/(name+".ext")).write_text("basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage="+("serverAuth" if name=="coordinator" else "clientAuth")+"\nsubjectAltName="+(sans or {}).get(name,"DNS:localhost,IP:127.0.0.1")+"\n")
         run(["x509","-req","-in",name+".csr","-CA","ca.pem","-CAkey","ca.key","-CAcreateserial","-out",name+".pem","-days","1","-sha256","-extfile",name+".ext"])
         os.chmod(root/(name+".key"),0o600)
     os.chmod(root/"ca.key",0o600)

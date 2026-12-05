@@ -1,13 +1,15 @@
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
 import { randomUUID, createHmac } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { writeFileSync } from 'node:fs';
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import { postgresRepository } from '../src/repository';
 import { createApp } from '../../../apps/api/src/index';
 import type { ApiSecurity } from '../../../apps/api/src/authorization';
-import type { BillingProvider, BillingOptions, BillingReceipt, VerifiedBillingEvent } from '../../../apps/api/src/billing';
+import type { BillingProvider, BillingOptions, BillingReceipt, ObservationRequest, VerifiedBillingEvent } from '../../../apps/api/src/billing';
+import { createStripeCheckoutAdapter } from '../../../apps/api/src/stripe-checkout.js';
 import { verifyBillingSignature } from '../../../apps/api/src/billing-signature';
 const url = process.env.TEST_BILLING_DATABASE_URL, restore = process.env.RESTORE_BILLING_DATABASE_URL;
 const org = randomUUID(), other = randomUUID(), adminId = randomUUID(), viewerId = randomUUID();
@@ -28,8 +30,10 @@ class ProviderFixture implements BillingProvider {
     async createCheckout(snapshot: Record<string, unknown>, key: string) { this.calls.set(key, (this.calls.get(key) ?? 0) + 1); this.snapshots.set(key, snapshot); const result = { sessionId: `cs_${key.split(':')[1]}`, checkoutUrl: `https://checkout.stripe.com/c/pay/${key.split(':')[1]}` }; this.sessions.set(key, result); await this.onCreate?.(); if (this.loseAck)
         throw new Error('created checkout, acknowledgement lost'); return result; }
     async reconcileCheckout(key: string) { return this.unknown ? undefined : this.sessions.get(key); }
-    async observe(event: VerifiedBillingEvent) { const receipt = this.receipts.get(event.id); if (!receipt)
-        throw new Error('provider unavailable'); return structuredClone(receipt); }
+    observed: ObservationRequest[] = [];
+    /** Fixture receipts keep the adapter-attested `sequence`; it reaches the server only as `providerRevision` evidence. */
+    async observe(request: ObservationRequest) { this.observed.push(request); const receipt = this.receipts.get(request.eventId); if (!receipt)
+        throw new Error('provider unavailable'); const { sequence, ...read } = structuredClone(receipt); return { ...read, providerRevision: sequence }; }
 }
 async function fixture() {
     const model = randomUUID(), product = randomUUID();
@@ -49,7 +53,7 @@ async function checkout(f: Awaited<ReturnType<typeof fixture>>, key = `checkout:
 }
 function receipt(f: Awaited<ReturnType<typeof fixture>>, operationId: string): BillingReceipt {
     const key = `billing:${operationId}`, snapshot = f.provider.snapshots.get(key)!;
-    return { accountId: 'acct_fixture', operationKey: key, sessionId: f.provider.sessions.get(key)!.sessionId, subscriptionId: `sub_${operationId}`, sequence: 1, status: 'active', paid: true, periodEnd: Math.floor(f.clock() / 1000) + 86400, currentInvoiceReference: `in_${operationId}`, priceId: String(snapshot.priceId), providerProductId: String(snapshot.providerProductId), currency: 'USD', unitAmount: 2900, quantity: 1, money: [{ kind: 'invoice', providerReference: `in_${operationId}`, invoiceReference: null, amount: 2900, currency: 'USD', units: 0 }] };
+    return { accountId: 'acct_fixture', mode: 'test', operationKey: key, sessionId: f.provider.sessions.get(key)!.sessionId, subscriptionId: `sub_${operationId}`, sequence: 1, status: 'active', paid: true, periodEnd: Math.floor(f.clock() / 1000) + 86400, currentInvoiceReference: `in_${operationId}`, priceId: String(snapshot.priceId), providerProductId: String(snapshot.providerProductId), currency: 'USD', unitAmount: 2900, quantity: 1, money: [{ kind: 'invoice', providerReference: `in_${operationId}`, invoiceReference: null, amount: 2900, currency: 'USD', units: 0 }] };
 }
 function eventBody(f: Awaited<ReturnType<typeof fixture>>, eventId: string, operationId: string) { return JSON.stringify({ id: eventId, type: 'customer.subscription.updated', created: Math.floor(f.clock() / 1000), livemode: false, data: { object: { id: `sub_${operationId}`, metadata: { gefi_operation_id: operationId } } } }); }
 function signed(instance: ReturnType<typeof createApp>, body: string, time: number, signature?: string) { const header = signature ?? `t=${time},v1=${createHmac('sha256', secret).update(`${time}.${body}`).digest('hex')}`; return instance.request('/v1/billing/webhook', { method: 'POST', headers: { 'content-type': 'application/json', 'Stripe-Signature': header }, body }); }
@@ -142,6 +146,191 @@ describe.skipIf(!url || !!restore)('durable billing and entitlement reconciliati
             expect((await checkout(f, point)).sessionId).toBeTruthy();
             expect([...f.provider.calls.values()]).toEqual([1]);
         });
+    it('reconciles a lost Stripe HTTP acknowledgement through the canonical PostgreSQL operation', async () => {
+        const f = await fixture();
+        // Deterministic HTTP-shaped Stripe test-mode fixture: one session exists provider-side once POST is accepted.
+        const price = { id: 'price_pro', product: 'prod_model', currency: 'usd', unit_amount: 2900, livemode: false,
+            type: 'recurring', billing_scheme: 'per_unit', active: true };
+        let external: Record<string, unknown> | undefined;
+        const calls: { process: string; method: string; path: string; account: string | null; version: string | null; idempotencyKey: string | null; query: Record<string, string>; body: Record<string, string> | null }[] = [];
+        const http = (apiProcess: string): typeof fetch => async (input, options) => {
+            const url = new URL(String(input)), headers = new Headers(options?.headers);
+            const body = options?.body instanceof URLSearchParams ? Object.fromEntries(options.body) : null;
+            calls.push({ process: apiProcess, method: options?.method ?? 'GET', path: url.pathname, account: headers.get('Stripe-Account'), version: headers.get('Stripe-Version'),
+                idempotencyKey: headers.get('Idempotency-Key'), query: Object.fromEntries(url.searchParams), body });
+            expect(url.origin).toBe('https://api.stripe.com');
+            expect(headers.get('Authorization')).toBe('Bearer sk_test_fixture');
+            if (url.pathname === '/v1/prices/price_pro') return Response.json(price);
+            if (options?.method === 'POST') {
+                const operationId = body!['metadata[gefi_operation_id]'];
+                external = { id: 'cs_test_durable', customer: body!.customer, livemode: false, mode: 'subscription',
+                    url: 'https://checkout.stripe.com/c/pay/cs_test_durable', client_reference_id: body!.client_reference_id,
+                    metadata: { gefi_operation_id: operationId, gefi_organization_id: body!['metadata[gefi_organization_id]'] } };
+                throw new Error('fixture: acknowledgement lost after provider accepted the session');
+            }
+            if (url.pathname === '/v1/checkout/sessions')
+                return Response.json({ has_more: false, data: external ? [{ ...external, id: 'cs_test_foreign', customer: 'cus_other_tenant' }, external] : [] });
+            expect(url.pathname).toBe('/v1/checkout/sessions/cs_test_durable/line_items');
+            return Response.json({ has_more: false, data: [{ quantity: 1, price }] });
+        };
+        // Each simulated API process has its own adapter and its own PostgreSQL pool; only the database is shared.
+        const over = (repository: typeof repo, apiProcess: string) => {
+            const checkout = createStripeCheckoutAdapter({
+                testKey: 'sk_test_fixture', successUrl: 'https://example.test/done', cancelUrl: 'https://example.test/cancel', fetch: http(apiProcess),
+                resolveBinding: key => repository.transaction(org, async state => {
+                    const op = state.billingOperations.find(row => key === `billing:${row.id}`);
+                    if (!op || op.snapshot.mode !== 'test') return;
+                    return { operationId: op.id, organizationId: op.organizationId, customerId: 'cus_tenant',
+                        accountId: String(op.snapshot.accountId), priceId: String(op.snapshot.priceId),
+                        providerProductId: String(op.snapshot.providerProductId), currency: String(op.snapshot.currency),
+                        unitAmount: Number(op.snapshot.unitAmount), createdAt: Math.floor(op.createdAt.getTime() / 1000) };
+                }),
+            });
+            return f.instance(repository, { provider: { ...checkout, observe: event => f.provider.observe(event) } });
+        };
+        const key = 'stripe-lost-fixture';
+        const firstRepository = postgresRepository(url!);
+        let pending: { operationId: string; state: string };
+        try {
+            // The client cannot choose a price: the request carries only the product id.
+            const first = await request(over(firstRepository, 'api-1'), '/billing/checkout', 'POST', { productId: f.product }, key);
+            expect(first.status).toBe(202);
+            pending = await first.json();
+            expect(pending.state).toBe('uncertain');
+        } finally {
+            await firstRepository.close();
+        }
+        const secondRepository = postgresRepository(url!);
+        try {
+            const second = await request(over(secondRepository, 'api-2'), '/billing/checkout', 'POST', { productId: f.product }, key);
+            expect(second.status).toBe(200);
+            expect(await second.json()).toEqual({ operationId: pending.operationId, sessionId: 'cs_test_durable', checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_durable' });
+        } finally {
+            await secondRepository.close();
+        }
+        const operationKey = `billing:${pending.operationId}`;
+        const [row] = await db `select state, session_id, idempotency_key, snapshot from billing_operations where id=${pending.operationId}`;
+        expect(row).toMatchObject({ state: 'completed', session_id: 'cs_test_durable', idempotency_key: key });
+        expect(row.snapshot).toMatchObject({ productId: f.product, priceId: 'price_pro', providerProductId: 'prod_model', currency: 'USD', unitAmount: 2900, accountId: 'acct_fixture', mode: 'test', organizationId: org });
+        const posts = calls.filter(c => c.method === 'POST');
+        expect(posts).toHaveLength(1);
+        expect(posts[0]).toMatchObject({ process: 'api-1', path: '/v1/checkout/sessions', account: 'acct_fixture', idempotencyKey: operationKey });
+        expect(posts[0].body).toEqual({
+            mode: 'subscription', customer: 'cus_tenant', client_reference_id: operationKey,
+            'line_items[0][price]': 'price_pro', 'line_items[0][quantity]': '1',
+            'metadata[gefi_operation_id]': pending.operationId, 'metadata[gefi_organization_id]': org,
+            'subscription_data[metadata][gefi_operation_id]': pending.operationId, 'subscription_data[metadata][gefi_organization_id]': org,
+            allow_promotion_codes: 'false', success_url: 'https://example.test/done', cancel_url: 'https://example.test/cancel',
+        });
+        expect(calls.map(c => `${c.process} ${c.method} ${c.path}`)).toEqual([
+            'api-1 GET /v1/prices/price_pro',
+            'api-1 POST /v1/checkout/sessions',
+            'api-2 GET /v1/checkout/sessions',
+            'api-2 GET /v1/checkout/sessions/cs_test_durable/line_items',
+        ]);
+        expect(calls[2].query).toMatchObject({ customer: 'cus_tenant', limit: '25' });
+        expect(calls.every(c => c.account === 'acct_fixture' && c.version === '2026-09-30.endive')).toBe(true);
+        if (process.env.BILLING_EVIDENCE_LOG) writeFileSync(process.env.BILLING_EVIDENCE_LOG, JSON.stringify({ operationId: pending.operationId, operation: row, calls }, null, 1));
+        expect(await licenses(f)).toEqual([]);
+    });
+    it('traces a verified notification through the Stripe adapter read, a provider outage and the scheduled retry', async () => {
+        const f = await fixture();
+        // HTTP-shaped Stripe test-mode fixture (not the provider): GET-only reads of one subscription's current objects.
+        const world = { down: false, session: undefined as Record<string, unknown> | undefined, subscription: undefined as Record<string, unknown> | undefined,
+            invoices: [] as Record<string, unknown>[], payments: [] as Record<string, unknown>[], refunds: [] as Record<string, unknown>[] };
+        const price = { id: 'price_pro', product: 'prod_model', currency: 'usd', unit_amount: 2900, livemode: false, type: 'recurring', billing_scheme: 'per_unit', active: true };
+        const calls: string[] = [];
+        const http: typeof fetch = async (input, options) => {
+            const url = new URL(String(input)), method = options?.method ?? 'GET', headers = new Headers(options?.headers);
+            calls.push(`${method} ${url.pathname}${url.search}`);
+            expect(headers.get('Authorization')).toBe('Bearer sk_test_fixture');
+            expect(headers.get('Stripe-Account')).toBe('acct_fixture');
+            if (url.pathname === '/v1/prices/price_pro') return Response.json(price);
+            if (method === 'POST') {
+                const body = Object.fromEntries(options!.body as URLSearchParams);
+                world.session = { id: 'cs_test_trace', customer: body.customer, livemode: false, mode: 'subscription', url: 'https://checkout.stripe.com/c/pay/cs_test_trace',
+                    client_reference_id: body.client_reference_id, subscription: null,
+                    metadata: { gefi_operation_id: body['metadata[gefi_operation_id]'], gefi_organization_id: body['metadata[gefi_organization_id]'] } };
+                return Response.json(world.session);
+            }
+            if (url.pathname === '/v1/checkout/sessions/cs_test_trace/line_items') return Response.json({ has_more: false, data: [{ quantity: 1, price }] });
+            if (world.down) return new Response('{"error":{"type":"api_error"}}', { status: 503 });
+            if (url.pathname === '/v1/checkout/sessions/cs_test_trace') return Response.json(world.session);
+            if (url.pathname === '/v1/subscriptions/sub_test_trace') return Response.json(world.subscription);
+            if (url.pathname === '/v1/invoices') return Response.json({ has_more: false, data: world.invoices.filter(() => url.searchParams.get('subscription') === 'sub_test_trace') });
+            if (url.pathname === '/v1/invoice_payments') return Response.json({ has_more: false, data: world.payments.filter(p => p.invoice === url.searchParams.get('invoice')) });
+            if (url.pathname === '/v1/refunds') return Response.json({ has_more: false, data: world.refunds.filter(r => r.payment_intent === url.searchParams.get('payment_intent')) });
+            return new Response('{}', { status: 404 });
+        };
+        const adapter = createStripeCheckoutAdapter({ testKey: 'sk_test_fixture', successUrl: 'https://example.test/done', cancelUrl: 'https://example.test/cancel', fetch: http,
+            resolveBinding: key => repo.transaction(org, async state => {
+                const op = state.billingOperations.find(row => key === `billing:${row.id}`);
+                if (!op || op.snapshot.mode !== 'test') return;
+                return { operationId: op.id, organizationId: op.organizationId, customerId: 'cus_tenant', accountId: String(op.snapshot.accountId),
+                    priceId: String(op.snapshot.priceId), providerProductId: String(op.snapshot.providerProductId), currency: String(op.snapshot.currency),
+                    unitAmount: Number(op.snapshot.unitAmount), createdAt: Math.floor(op.createdAt.getTime() / 1000) };
+            }) });
+        const api = f.instance(repo, { provider: adapter });
+        const started = await request(api, '/billing/checkout', 'POST', { productId: f.product }, 'stripe-trace');
+        expect(started.status).toBe(200);
+        const { operationId } = await started.json();
+        // Provider-side state after the customer pays: subscription, one paid invoice and its payment.
+        const periodEnd = Math.floor(f.clock() / 1000) + 30 * 86400;
+        world.session = { ...world.session, subscription: 'sub_test_trace' };
+        world.subscription = { id: 'sub_test_trace', customer: 'cus_tenant', livemode: false, status: 'active', latest_invoice: 'in_test_trace_1',
+            metadata: { gefi_operation_id: operationId, gefi_organization_id: org },
+            items: { has_more: false, data: [{ quantity: 1, current_period_end: periodEnd, price }] } };
+        world.invoices = [{ id: 'in_test_trace_1', customer: 'cus_tenant', livemode: false, created: periodEnd - 30 * 86400, status: 'paid', amount_paid: 2900, currency: 'usd' }];
+        world.payments = [{ id: 'inpay_test_trace_1', invoice: 'in_test_trace_1', status: 'paid', payment: { type: 'payment_intent', payment_intent: 'pi_test_trace_1' } }];
+        // 1. A verified notification arrives while the provider read fails: nothing is granted, the event waits for retry.
+        world.down = true;
+        const paidBody = JSON.stringify({ id: 'evt_test_trace_paid', type: 'invoice.paid', created: Math.floor(f.clock() / 1000), livemode: false,
+            data: { object: { id: 'in_test_trace_1', amount_paid: 999999, metadata: { gefi_operation_id: operationId } } } });
+        const first = await signed(api, paidBody, Math.floor(f.clock() / 1000));
+        expect(first.status).toBe(503);
+        expect(await first.json()).toMatchObject({ error: 'provider_receipt_unavailable' });
+        expect(await licenses(f)).toEqual([]);
+        const [waiting] = await db `select state, reason, attempts from billing_events where provider_event_id='evt_test_trace_paid'`;
+        expect(waiting).toMatchObject({ reason: 'provider_receipt_unavailable', attempts: 1 });
+        // 2. The provider recovers; the scheduled sweep (no route call) retries after the backoff and reads again.
+        world.down = false;
+        const stop = new AbortController(), swept: unknown[] = [];
+        createApp(repo, org, security, undefined, undefined, { provider: adapter, webhookSecret: secret, accountId: 'acct_fixture', mode: 'test', now: f.clock,
+            reconcileEveryMs: 250, signal: stop.signal, onReconcile: outcome => swept.push(outcome) });
+        try {
+            await new Promise(resolve => setTimeout(resolve, 600));
+            expect((await db `select state from billing_events where provider_event_id='evt_test_trace_paid'`)[0].state).not.toBe('accepted');
+            f.advance(30_001);
+            for (let i = 0; i < 40 && !swept.some(o => (o as { processed?: number }).processed); i++) await new Promise(resolve => setTimeout(resolve, 100));
+        } finally {
+            stop.abort();
+        }
+        expect(swept.find(o => (o as { processed?: number }).processed)).toMatchObject({ processed: 1, results: [{ status: 200 }] });
+        const [accepted] = await db `select state, attempts from billing_events where provider_event_id='evt_test_trace_paid'`;
+        expect(accepted).toMatchObject({ state: 'accepted', attempts: 2 });
+        expect(await licenses(f)).toHaveLength(1);
+        // 3. A refund reaches the subscription through the invoice's payment; the next notification's read holds the license.
+        world.refunds = [{ id: 're_test_trace_1', amount: 2900, currency: 'usd', status: 'succeeded', payment_intent: 'pi_test_trace_1' }];
+        const refundBody = JSON.stringify({ id: 'evt_test_trace_refund', type: 'charge.refunded', created: Math.floor(f.clock() / 1000), livemode: false,
+            data: { object: { id: 'ch_test_trace_1', metadata: { gefi_operation_id: operationId } } } });
+        expect((await signed(api, refundBody, Math.floor(f.clock() / 1000))).status).toBe(200);
+        const trail = await (await request(api, `/billing/operations/${operationId}/receipts`)).json();
+        expect(trail.receipts.map((r: { revision: number; decision: string; reason: string }) => [r.revision, r.decision, r.reason]))
+            .toEqual([[1, 'granted', expect.any(String)], [2, 'held', 'invoice_fully_refunded']]);
+        expect([...trail.ledger].sort((x: { kind: string }, y: { kind: string }) => x.kind.localeCompare(y.kind))).toEqual([
+            { kind: 'invoice', providerReference: 'in_test_trace_1', invoiceReference: null, amount: 2900, currency: 'USD', units: 1 },
+            { kind: 'refund', providerReference: 're_test_trace_1', invoiceReference: 'in_test_trace_1', amount: 2900, currency: 'USD', units: 1 }]);
+        expect(trail.entitlement).toMatchObject({ licensed: false, held: true });
+        // The notification bodies granted nothing: amount_paid 999999 never reached the ledger. Reads after checkout are GET only.
+        const checkoutDone = calls.findIndex(call => call.startsWith('GET /v1/checkout/sessions/cs_test_trace/line_items'));
+        expect(checkoutDone).toBeGreaterThan(0);
+        const reads = calls.slice(checkoutDone + 1);
+        expect(reads.every(call => call.startsWith('GET '))).toBe(true);
+        expect(reads).toContain('GET /v1/invoice_payments?invoice=in_test_trace_1&limit=10');
+        expect(reads).toContain('GET /v1/refunds?payment_intent=pi_test_trace_1&limit=100');
+        if (process.env.BILLING_EVIDENCE_LOG) writeFileSync(process.env.BILLING_EVIDENCE_LOG.replace(/\.json$/, '') + '-observe.json',
+            JSON.stringify({ evidence: 'HTTP-shaped Stripe test-mode fixture; no provider call', operationId, calls, swept, trail }, null, 1));
+    });
     it('rejects invalid, expired and mutated webhook signatures before any accepted state', async () => {
         const f = await fixture(), op = await checkout(f), body = eventBody(f, 'evt_invalid', op.operationId), now = Math.floor(f.clock() / 1000);
         expect((await signed(f.instance(), body, now, 't=1,v1=bad')).status).toBe(403);
@@ -165,7 +354,7 @@ describe.skipIf(!url || !!restore)('durable billing and entitlement reconciliati
     it('blocks cheaper/unrelated provider prices and holds an existing license until reconciled', async () => {
         const f = await fixture(), op = await checkout(f), valid = receipt(f, op.operationId);
         expect((await send(f, op.operationId, valid)).status).toBe(200);
-        const wrong = { ...valid, sequence: 2, priceId: 'price_cheap', unitAmount: 1, money: [] };
+        const wrong = { ...valid, sequence: 2, priceId: 'price_cheap', unitAmount: 1 };
         expect((await send(f, op.operationId, wrong)).status).toBe(503);
         expect(await licenses(f)).toEqual([]);
     });
@@ -179,21 +368,21 @@ describe.skipIf(!url || !!restore)('durable billing and entitlement reconciliati
     it('does not revive licenses from out-of-order or canceled subscription events', async () => {
         const f = await fixture(), op = await checkout(f), active = receipt(f, op.operationId);
         await send(f, op.operationId, active);
-        expect((await send(f, op.operationId, { ...active, sequence: 2, status: 'past_due', paid: false, money: [] })).status).toBe(200);
+        expect((await send(f, op.operationId, { ...active, sequence: 2, status: 'past_due', paid: false })).status).toBe(200);
         expect(await licenses(f)).toEqual([]);
-        expect((await send(f, op.operationId, { ...active, money: [] })).status).toBe(200);
+        expect((await send(f, op.operationId, { ...active })).status).toBe(200);
         expect(await licenses(f)).toEqual([]);
-        expect((await send(f, op.operationId, { ...active, sequence: 3, status: 'canceled', paid: false, money: [] })).status).toBe(200);
-        expect((await send(f, op.operationId, { ...active, sequence: 4, money: [] })).status).toBe(503);
+        expect((await send(f, op.operationId, { ...active, sequence: 3, status: 'canceled', paid: false })).status).toBe(200);
+        expect((await send(f, op.operationId, { ...active, sequence: 4 })).status).toBe(503);
         expect(await licenses(f)).toEqual([]);
     });
     it('holds contradictory same-revision state and expires paid licenses at their provider period end', async () => {
         const f = await fixture(), op = await checkout(f), active = receipt(f, op.operationId);
         await send(f, op.operationId, active);
         expect(await licenses(f)).toHaveLength(1);
-        expect((await send(f, op.operationId, { ...active, status: 'past_due', paid: false, money: [] })).status).toBe(503);
+        expect((await send(f, op.operationId, { ...active, status: 'past_due', paid: false })).status).toBe(503);
         expect(await licenses(f)).toEqual([]);
-        const next = { ...active, sequence: 2, currentInvoiceReference: `in_new_${op.operationId}`, money: [{ kind: 'invoice' as const, providerReference: `in_new_${op.operationId}`, invoiceReference: null, amount: 2900, currency: 'USD', units: 0 }] };
+        const next = { ...active, sequence: 2, currentInvoiceReference: `in_new_${op.operationId}`, money: [...active.money, { kind: 'invoice' as const, providerReference: `in_new_${op.operationId}`, invoiceReference: null, amount: 2900, currency: 'USD', units: 0 }] };
         expect((await send(f, op.operationId, next)).status).toBe(200);
         expect(await licenses(f)).toHaveLength(1);
         f.advance(86401000);
@@ -202,7 +391,7 @@ describe.skipIf(!url || !!restore)('durable billing and entitlement reconciliati
     it('reconciles invoices, refunds, usage and payout totals from immutable accepted receipts', async () => {
         const f = await fixture(), op = await checkout(f), active = receipt(f, op.operationId);
         await send(f, op.operationId, active);
-        const refund = { ...active, sequence: 2, money: [{ kind: 'refund' as const, providerReference: `re_${op.operationId}`, invoiceReference: active.currentInvoiceReference, amount: 2900, currency: 'USD', units: 0 }, { kind: 'usage' as const, providerReference: `usage_${op.operationId}`, invoiceReference: null, amount: 0, currency: 'USD', units: 12 }, { kind: 'payout' as const, providerReference: `po_${op.operationId}`, invoiceReference: null, amount: 1900, currency: 'USD', units: 0 }] };
+        const refund = { ...active, sequence: 2, money: [...active.money, { kind: 'refund' as const, providerReference: `re_${op.operationId}`, invoiceReference: active.currentInvoiceReference, amount: 2900, currency: 'USD', units: 0 }, { kind: 'usage' as const, providerReference: `usage_${op.operationId}`, invoiceReference: null, amount: 0, currency: 'USD', units: 12 }, { kind: 'payout' as const, providerReference: `po_${op.operationId}`, invoiceReference: null, amount: 1900, currency: 'USD', units: 0 }] };
         expect((await send(f, op.operationId, refund)).status).toBe(200);
         expect(await licenses(f)).toEqual([]);
         const summary = await (await request(f.instance(), '/billing/summary')).json();
@@ -221,14 +410,14 @@ describe.skipIf(!url || !!restore)('durable billing and entitlement reconciliati
             units: number;
         }) => { a[r.kind] += r.kind === 'usage' ? r.units : r.amount; return a; }, { invoice: 0, refund: 0, payout: 0, usage: 0 });
         expect(own).toEqual({ invoice: 2900, refund: 2900, payout: 1900, usage: 12 });
-        expect((await send(f, op.operationId, { ...refund, sequence: 3, money: [{ ...refund.money[0], providerReference: `re_over_${op.operationId}`, amount: 1 }] })).status).toBe(503);
+        expect((await send(f, op.operationId, { ...refund, sequence: 3, money: [...refund.money, { ...refund.money[1], providerReference: `re_over_${op.operationId}`, amount: 1 }] })).status).toBe(503);
     });
     it('blocks refund-before-invoice and safely retries it after invoice reconciliation', async () => {
         const f = await fixture(), op = await checkout(f), active = receipt(f, op.operationId), refund = { ...active, paid: false, money: [{ kind: 'refund' as const, providerReference: `re_early_${op.operationId}`, invoiceReference: active.currentInvoiceReference, amount: 500, currency: 'USD', units: 0 }] }, eventId = `evt_${randomUUID()}`;
         expect((await send(f, op.operationId, refund, eventId)).status).toBe(503);
         expect((await db `select id from billing_subscriptions where operation_id=${op.operationId}`).length).toBe(0);
         expect((await send(f, op.operationId, active)).status).toBe(200);
-        expect((await send(f, op.operationId, { ...refund, paid: true }, eventId)).status).toBe(200);
+        expect((await send(f, op.operationId, { ...refund, paid: true, money: [...active.money, ...refund.money] }, eventId)).status).toBe(200);
         expect((await db `select id from billing_ledger where operation_id=${op.operationId} and kind='refund'`).length).toBe(1);
     });
     it('cannot accept another tenant\'s product or webhook operation, or let viewers create charges', async () => {

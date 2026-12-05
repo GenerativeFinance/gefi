@@ -1,0 +1,348 @@
+import { z } from "zod";
+// Same-origin control proxy (see @/lib/utils API_BASE); kept local so node --test can load this module.
+const API_BASE = "/api/control";
+
+// Read projections of the owner API (#415 cash reviews, #416 project model registry).
+// The owner validates and authorizes; the browser only displays and re-verifies bytes.
+const sha = z.string().regex(/^[0-9a-f]{64}$/);
+const minor = z.string().regex(/^-?(0|[1-9][0-9]*)$/);
+export const projectsResponse = z.object({ projectIds: z.array(z.string()) });
+export const registryResponse = z.object({
+  versions: z.array(z.object({ id: z.string(), definitionId: z.string(), version: z.string() })),
+  definitions: z.array(z.object({ id: z.string(), name: z.string(), experimentId: z.string(), projectAvailability: z.string() })),
+});
+export const versionResponse = z.object({
+  evidenceStatus: z.string(),
+  exactCash: z.discriminatedUnion("status", [
+    z.object({ status: z.literal("available"), profile: z.string() }),
+    z.object({ status: z.literal("blocked"), reason: z.string() }),
+  ]),
+});
+export const contextsResponse = z.object({
+  contexts: z.array(z.object({
+    projectId: z.string(), modelId: z.uuid(), modelVersion: z.number().int(), scenarioId: z.uuid(),
+    modelName: z.string(), scenarioName: z.string(), registryVersionId: z.string(),
+    currency: z.string(), minorDigits: z.number().int().min(0).max(6),
+  })),
+});
+export const runsResponse = z.object({
+  runs: z.array(z.object({ runId: z.uuid(), modelId: z.uuid(), scenarioId: z.uuid(), status: z.string() })),
+});
+// #429: which model revision a run used, what changed since, and whether a recalculation covers it.
+const revisionRef = z.object({ modelVersion: z.number().int(), snapshotDigest: sha, snapshotArtifactId: z.string() });
+const recordedAssumption = z.object({ value: z.unknown(), unit: z.string().nullable(), source: z.string().nullable() }).nullable();
+export const revisionSchema = z.object({
+  status: z.enum(["current", "stale"]),
+  used: revisionRef.extend({ inputDigest: sha }),
+  current: revisionRef.nullable(),
+  // null: a snapshot could not be read, so the change is unknown (never reported as "no change").
+  changedAssumptions: z.array(z.object({ key: z.string(), before: recordedAssumption, after: recordedAssumption })).nullable(),
+  recalculation: z.object({ required: z.boolean(), modelVersion: z.number().int(), snapshotDigest: sha, runId: z.uuid().nullable() }).nullable(),
+});
+export type CashRevision = z.infer<typeof revisionSchema>;
+const datasetBinding = z.object({ datasetId: z.string(), snapshotId: z.string(), snapshotDigest: sha, policyDigest: sha });
+const assuranceStates = z.object({ computation: z.string(), proof: z.string(), privacy: z.string(), review: z.string() });
+export const runResponse = z.object({
+  runId: z.uuid(),
+  manifest: z.object({
+    manifestId: sha,
+    // Optional so an owner that omits it yields "unknown" answers rather than a failed read.
+    body: z.object({
+      scope: z.object({ projectId: z.string() }),
+      modelVersionId: z.string(),
+      environmentDigest: sha,
+      datasets: z.array(datasetBinding),
+    }).optional(),
+  }),
+  evidenceId: z.string().optional(),
+  assurance: assuranceStates.optional(),
+  artifact: z.object({ mediaType: z.string(), bytes: z.number().int() }).optional(),
+  receipt: z.object({ id: z.string(), modelVersionId: z.string(), artifact: z.object({ sha256: sha, bytes: z.number().int() }) }).nullable(),
+  wire: z.object({ status: z.string() }),
+  input: z.object({ modelVersion: z.number().int() }).optional(),
+  // Absent from an owner without #429: shown as "not reported", never as current.
+  revision: revisionSchema.optional(),
+});
+export const explanationResponse = z.object({
+  runId: z.uuid(),
+  modelVersion: z.number().int(),
+  manifestId: sha,
+  source: z.object({ receiptId: z.string(), artifact: z.object({ sha256: sha, uri: z.string() }) }),
+  explanation: z.object({
+    kind: z.literal("first_threshold_shortfall"),
+    status: z.enum(["observed", "not_reached"]),
+    period: z.object({ index: z.number().int(), number: z.number().int(), startDate: z.string(), endExclusive: z.string() }).nullable(),
+    citations: z.array(z.object({ claim: z.string(), pointer: z.string(), value: z.unknown() })).min(1),
+    statement: z.string(),
+  }),
+  method: z.string(),
+  revision: revisionSchema,
+  limitations: z.array(z.string()),
+});
+export type CashExplanation = z.infer<typeof explanationResponse>;
+export const artifactResponse = z.object({
+  input: z.object({ thresholdMinor: minor }).passthrough().optional(),
+  result: z.object({
+    currency: z.string(), minorDigits: z.number().int().min(0).max(6),
+    periods: z.array(z.object({
+      startDate: z.string(), endExclusive: z.string(), openingMinor: minor,
+      inflowsMinor: minor, outflowsMinor: minor, closingMinor: minor,
+    })).min(1),
+  }),
+});
+export const reviewStatus = z.enum(["pending", "approved", "rejected", "stale"]);
+export const reviewResponse = z.object({
+  reviewId: z.uuid(), runId: z.uuid(), projectId: z.string(), bindingDigest: sha,
+  binding: z.object({ artifact: z.object({ sha256: sha }) }),
+  reviewerIds: z.array(z.uuid()), reason: z.string(), effectiveStatus: reviewStatus, requestedBy: z.string().optional(),
+  decisions: z.array(z.object({ reviewerId: z.uuid(), decision: z.enum(["approve", "reject"]), reason: z.string(), counted: z.boolean() })),
+  export: z.object({ uri: z.string(), sha256: sha }).nullable(),
+});
+export const reviewsResponse = z.object({
+  reviews: z.array(z.object({ reviewId: z.uuid(), effectiveStatus: reviewStatus, createdAt: z.string() })),
+});
+export type CashReview = z.infer<typeof reviewResponse>;
+export type CashPeriod = z.infer<typeof artifactResponse>["result"]["periods"][number];
+
+/** Exact signed minor units → "−1,234.56 USD" (no floating point). */
+export function formatMinor(value: string, minorDigits: number, currency: string) {
+  const negative = value.startsWith("-");
+  const digits = (negative ? value.slice(1) : value).padStart(minorDigits + 1, "0");
+  const whole = digits.slice(0, digits.length - minorDigits).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const fraction = minorDigits ? "." + digits.slice(digits.length - minorDigits) : "";
+  return `${negative && /[1-9]/.test(digits) ? "-" : ""}${whole}${fraction} ${currency}`;
+}
+
+export async function sha256Hex(bytes: ArrayBuffer) {
+  const hashed = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return Array.from(hashed, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** Every recorded identity must agree with the bytes actually received. */
+export function exportMismatch(computed: string, expected: { header: string | null; review: string | null | undefined; receipt: string | null | undefined }) {
+  const named = [["response header", expected.header], ["approved review", expected.review], ["run receipt", expected.receipt]] as const;
+  for (const [label, value] of named) if (value !== computed) return label;
+  return null;
+}
+
+export type CashCallResult<T> = { ok: true; status: number; data: T; headers: Headers } | { ok: false; status: number; error: string };
+
+/** Browser requests stay on the web origin; the owner API resolves identity and authority. */
+export async function cashCall<T>(path: string, parse: z.ZodType<T>, init?: RequestInit): Promise<CashCallResult<T>> {
+  let response: Response;
+  try {
+    response = await fetch(API_BASE + path, { cache: "no-store", ...init });
+  } catch {
+    return { ok: false, status: 0, error: "control_api_unavailable" };
+  }
+  const body = await response.json().catch(() => null);
+  if (!response.ok) return { ok: false, status: response.status, error: typeof body?.error === "string" ? body.error : "unknown" };
+  const parsed = parse.safeParse(body);
+  return parsed.success ? { ok: true, status: response.status, data: parsed.data, headers: response.headers }
+    : { ok: false, status: 502, error: "unexpected_response_shape" };
+}
+
+export type Recovery = {
+  kind: "pending_approval" | "access_revoked" | "sign_in" | "stale_review" | "rejected" | "integrity" | "unavailable" | "not_found" | "invalid";
+  title: string;
+  detail: string;
+  action: string;
+};
+
+/** Maps an owner response to a state the user can act on. Nothing is downloaded in any of these states. */
+export function recoveryFor(status: number, error: string, projectId?: string): Recovery {
+  const project = projectId ? `project ${projectId}` : "this project";
+  if (error === "cash_review_not_approved")
+    return { kind: "pending_approval", title: "Approval pending · nothing was downloaded",
+      detail: "Every assigned reviewer must approve this exact result before its bytes can be exported.",
+      action: "Refresh review status" };
+  if (status === 401 || error === "verified_identity_required" || error === "unauthorized")
+    return { kind: "sign_in", title: "Sign-in required · nothing was downloaded",
+      detail: "Your identity was not accepted or has expired. Sign in again, then retry.", action: "Retry after signing in" };
+  if (error === "assigned_independent_reviewer_required")
+    return { kind: "invalid", title: "Only an assigned reviewer can decide",
+      detail: "You are not one of this review's assigned, independent reviewers with the results:review permission. No decision was recorded.",
+      action: "Ask an assigned reviewer to decide" };
+  if (error === "independent_current_reviewers_required")
+    return { kind: "invalid", title: "Choose independent reviewers",
+      detail: "Reviewers must be current project members with results:review, distinct from each other and from the run's creator. No review was requested.",
+      action: "Change the reviewers and retry" };
+  if (status === 403)
+    return { kind: "access_revoked", title: "Access to this result is no longer granted",
+      detail: `The owner refused this request for ${project} (${error}). Your access may have been revoked or expired; previously displayed values were cleared. Ask a project owner to restore the runs:read, evidence:read and models:read permissions.`,
+      action: "Retry after access is restored" };
+  if (error === "cash_review_stale")
+    return { kind: "stale_review", title: "The review no longer matches the run",
+      detail: "The recorded result changed after the review was requested. Request a new review of the current result.",
+      action: "Request a new review" };
+  if (status === 404)
+    return { kind: "not_found", title: "Not found in this project",
+      detail: "The run or review is not visible to you in this project.", action: "Reload the project" };
+  if (status === 400 || status === 409)
+    return { kind: "invalid", title: "The request was refused", detail: `The owner reported ${error}.`, action: "Review the form and retry" };
+  return { kind: "unavailable", title: "Service unavailable", detail: `The owner API could not complete the request (${error}).`, action: "Retry" };
+}
+
+/** RFC 6901 JSON Pointer. Returns undefined when the pointer does not resolve. */
+export function resolvePointer(document: unknown, pointer: string): unknown {
+  if (pointer === "") return document;
+  if (!pointer.startsWith("/")) return undefined;
+  let node: unknown = document;
+  for (const raw of pointer.slice(1).split("/")) {
+    const token = raw.replaceAll("~1", "/").replaceAll("~0", "~");
+    if (Array.isArray(node)) {
+      if (!/^(0|[1-9][0-9]*)$/.test(token) || Number(token) >= node.length) return undefined;
+      node = node[Number(token)];
+    } else if (node && typeof node === "object" && Object.hasOwn(node, token)) {
+      node = (node as Record<string, unknown>)[token];
+    } else return undefined;
+  }
+  return node;
+}
+
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+export type CitationCheck = { claim: string; pointer: string; cited: unknown; found: unknown; ok: boolean };
+/**
+ * Resolves every citation in the bytes the browser verified against the receipt digest. A cited object
+ * names a subset of the fields at its pointer; each named field must be equal. Nothing is trusted from
+ * the explanation response alone.
+ */
+export function checkCitations(citations: { claim: string; pointer: string; value: unknown }[], artifact: unknown): CitationCheck[] {
+  return citations.map(({ claim, pointer, value }) => {
+    const found = resolvePointer(artifact, pointer);
+    let ok: boolean;
+    if (value && typeof value === "object" && !Array.isArray(value))
+      ok = !!found && typeof found === "object" &&
+        Object.entries(value).every(([key, expected]) => same((found as Record<string, unknown>)[key], expected));
+    else ok = same(found, value);
+    return { claim, pointer, cited: value, found, ok };
+  });
+}
+
+/** Plain-language label for a citation claim from the owner's deterministic template. */
+export const CLAIM_LABEL: Record<string, string> = {
+  threshold: "Threshold",
+  producer_threshold_crossing: "Producer's recorded crossing",
+  first_shortfall_point: "First point below the threshold",
+  last_point_at_or_above_threshold: "Last point at or above the threshold",
+  period_containing_shortfall: "Period containing the shortfall",
+  lowest_closing_point: "Lowest closing point",
+};
+
+/** A recorded assumption value as the snapshot stores it; nothing is converted or inferred. */
+export function recordedValue(entry: { value: unknown; unit: string | null; source: string | null } | null) {
+  if (!entry) return "not present";
+  const value = typeof entry.value === "string" ? entry.value : JSON.stringify(entry.value);
+  return `${value}${entry.unit ? ` ${entry.unit}` : ""}${entry.source ? ` · source: ${entry.source}` : ""}`;
+}
+
+export type CashRun = z.infer<typeof runResponse>;
+export const receiptRecord = z.object({
+  id: z.string(), runId: z.string(), manifestId: sha, modelVersionId: z.string(),
+  artifact: z.object({ sha256: sha, bytes: z.number().int(), mediaType: z.string() }),
+});
+export const evidenceRecord = z.object({
+  id: z.string(), manifestId: sha, scope: z.object({ projectId: z.string() }), dataVersions: z.array(z.string()),
+  states: assuranceStates, artifacts: z.array(z.object({ role: z.string(), receiptId: z.string() })), limitations: z.array(z.string()),
+});
+
+export type PrivacyState = "recorded" | "checked" | "unknown" | "mismatch";
+export type PrivacyAnswer = { id: string; question: string; state: PrivacyState; summary: string; details: string[] };
+const FIELD: Record<string, (value: Record<string, unknown>) => string> = {
+  input: (value) => `the cash inputs used: ${Object.keys(value).sort().join(", ")}`,
+  result: (value) => {
+    const periods = Array.isArray(value.periods) ? value.periods.length : 0;
+    const points = Array.isArray(value.points) ? value.points.length : 0;
+    return `the calculated result: ${periods} monthly periods, ${points} dated balance points, threshold and zero-cash crossings, static runway`;
+  },
+  scope: () => "your organization (tenant) ID and the project ID",
+  runId: () => "the run ID", manifestId: () => "the run manifest digest", attemptId: () => "the attempt ID",
+  engineDigest: () => "a digest of the producer code", environmentDigest: () => "a digest of the producer environment",
+  sourceRevision: () => "the producer source revision", schemaVersion: () => "the artifact format version",
+};
+const short = (digest: string) => digest.slice(0, 12) + "…";
+
+/**
+ * Plain answers about one exact cash result before an export: which project and run, who can receive it, what it
+ * contains, recorded restrictions on input use, protections and processing location. Only the owner's records and
+ * the verified bytes are used; anything the owner does not supply is "unknown" with the reason.
+ */
+export function privacyAnswers(input: {
+  projectId: string; run: CashRun; receiptSha: string; text: string; document: Record<string, unknown>; review: CashReview | null;
+}): PrivacyAnswer[] {
+  const { run, review } = input;
+  const requestedBy = review?.requestedBy ?? null;
+  const body = run.manifest.body;
+  const answers: PrivacyAnswer[] = [];
+  const recordedProject = body?.scope.projectId ?? review?.projectId ?? null;
+  answers.push(recordedProject !== null && recordedProject !== input.projectId
+    ? { id: "applies", question: "Which project and run does this apply to?", state: "mismatch",
+        summary: `The run record names project ${recordedProject}, not the selected project ${input.projectId}. Do not export it from here.`, details: [] }
+    : { id: "applies", question: "Which project and run does this apply to?", state: "recorded",
+        summary: `Project ${input.projectId} · run ${run.runId}`,
+        details: [
+          body ? `Model version ${body.modelVersionId}` : "Model version not returned by the owner",
+          `Output SHA-256 ${input.receiptSha}`, `Run manifest ${run.manifest.manifestId}`,
+        ] });
+  answers.push({ id: "recipients", question: "Who can receive the export?", state: "unknown",
+    summary: "Unknown · the owner API does not list who may download the approved bytes.",
+    details: [
+      "This page downloads only after the owner re-reads an approved review and your current access, at the moment you ask.",
+      review
+        ? `Approval was requested${requestedBy ? ` by ${requestedBy}` : ""} from ${review.reviewerIds.join(", ")}. Reviewers approve the bytes; they are not a list of recipients.`
+        : "No review has been requested, so nothing can be downloaded yet.",
+    ] });
+  const fields = Object.keys(input.document).sort().map((key) => {
+    const value = input.document[key];
+    const describe = FIELD[key];
+    return `${key}: ${describe ? describe(value && typeof value === "object" ? (value as Record<string, unknown>) : {}) : "not described by this page"}`;
+  });
+  const leaks = review ? [review.reason, ...review.reviewerIds, ...(requestedBy ? [requestedBy] : [])]
+    .filter((value) => value.trim().length > 0 && input.text.includes(value)) : [];
+  answers.push({ id: "contents", question: "What does the export contain?", state: leaks.length ? "mismatch" : "checked",
+    summary: `Exactly the verified result bytes: ${new TextEncoder().encode(input.text).length} bytes${run.artifact ? `, ${run.artifact.mediaType}` : ""}, SHA-256 ${short(input.receiptSha)}`,
+    details: [...fields, review
+      ? leaks.length ? `The bytes contain review information: ${leaks.length} value(s) from the review were found.`
+        : "Checked in this browser: the bytes contain none of the review's reason, reviewer IDs or requester ID."
+      : "Review decisions and reasons are not part of the result bytes."] });
+  answers.push(!body
+    ? { id: "input-use", question: "Are there recorded restrictions on input use?", state: "unknown",
+        summary: "Unknown · the owner did not return the run's dataset bindings.", details: [] }
+    : body.datasets.length === 0
+      ? { id: "input-use", question: "Are there recorded restrictions on input use?", state: "recorded",
+          summary: "No dataset is bound to this run; its inputs are the values in the run request.", details: [] }
+      : { id: "input-use", question: "Are there recorded restrictions on input use?", state: "unknown",
+          summary: "Unknown terms · the run records which dataset policy governed its inputs, but no route available to you returns that policy's permitted uses, outputs, retention or training terms.",
+          details: body.datasets.map((binding) =>
+            `Bound to dataset ${binding.datasetId}, snapshot ${binding.snapshotId} (digest ${short(binding.snapshotDigest)}), under policy digest ${short(binding.policyDigest)}`) });
+  answers.push(run.assurance
+    ? { id: "protections", question: "Which privacy protections were applied?", state: "recorded",
+        summary: `Recorded privacy assurance: ${run.assurance.privacy.replaceAll("_", " ")} · proof: ${run.assurance.proof.replaceAll("_", " ")}.`,
+        details: [run.assurance.privacy === "not_run" && run.assurance.proof === "not_run"
+          ? "No differential privacy, secure aggregation or zero-knowledge proof is claimed for this result."
+          : "See the supporting evidence for what the recorded state covers."] }
+    : { id: "protections", question: "Which privacy protections were applied?", state: "unknown",
+        summary: "Unknown · the owner did not return assurance states for this run.", details: [] });
+  answers.push({ id: "location", question: "Where was it processed?", state: "unknown",
+    summary: "Unknown · the run records a producer environment digest, not a processing location or region.",
+    details: body ? [`Environment digest ${short(body.environmentDigest)}`] : [] });
+  return answers;
+}
+
+/** The owner's receipt and evidence records for a run, checked against the bytes this page verified. */
+export function checkSupportingEvidence(input: {
+  run: CashRun; receiptSha: string; receipt: z.infer<typeof receiptRecord>; evidence: z.infer<typeof evidenceRecord>;
+}) {
+  const snapshots = input.run.manifest.body?.datasets.map((binding) => binding.snapshotId) ?? null;
+  const checks = [
+    { id: "receipt-bytes", label: "The receipt names the bytes this page verified", ok: input.receipt.artifact.sha256 === input.receiptSha },
+    { id: "receipt-run", label: "The receipt belongs to this run and manifest",
+      ok: input.receipt.runId === input.run.runId && input.receipt.manifestId === input.run.manifest.manifestId },
+    { id: "evidence-run", label: "The evidence record cites this manifest and receipt",
+      ok: input.evidence.manifestId === input.run.manifest.manifestId && input.evidence.artifacts.some((artifact) => artifact.receiptId === input.receipt.id) },
+    { id: "evidence-data", label: "The evidence names the same dataset snapshots as the run",
+      ok: snapshots !== null && JSON.stringify([...input.evidence.dataVersions].sort()) === JSON.stringify([...snapshots].sort()) },
+  ];
+  return { checks, ok: checks.every((check) => check.ok), states: input.evidence.states, limitations: input.evidence.limitations };
+}

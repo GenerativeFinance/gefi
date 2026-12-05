@@ -1,0 +1,189 @@
+{
+  "runId": "732eda3b-bd53-49da-b835-5978d563c178",
+  "input": {
+    "modelId": "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1",
+    "modelVersion": 2,
+    "scenarioId": "b6b6b6b6-b6b6-4b6b-8b6b-b6b6b6b6b6b6",
+    "projectId": "portfolio",
+    "input": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "startDate": "2026-01-01",
+      "horizonMonths": 6,
+      "openingCashMinor": "1000000",
+      "thresholdMinor": "250000",
+      "monthlyReceiptsMinor": "90000",
+      "monthlyPaymentsMinor": "250000",
+      "growthPpm": -50000,
+      "collectionDelayDays": 30,
+      "events": []
+    },
+    "proofRequired": false
+  },
+  "manifest": {
+    "manifestId": "938b8bd49522619dd40d7281d1e695f84be00a1701a5ffa8848c00a6493d7da3",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "projectId": "portfolio"
+      },
+      "modelDefinitionId": "model-startup-runway-tracker",
+      "modelVersionId": "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1-v2",
+      "sourceRevision": "a687d66323f07ba9e59d6438e4484e125f516ac2",
+      "sourceDigest": "4b2767aa5ff1026ee9fc4d9e14376b59972daf366e7ba07264a336f4ed39ef85",
+      "environmentDigest": "494afbdf80dafb43da63f1945154097bcdebdbba854aba4368135ff210dc39a1",
+      "engine": {
+        "id": "cashflow-1-0-0",
+        "sha256": "4b2767aa5ff1026ee9fc4d9e14376b59972daf366e7ba07264a336f4ed39ef85",
+        "mediaType": "application/x-python",
+        "bytes": 29051
+      },
+      "datasets": [
+        {
+          "datasetId": "fixture-data",
+          "snapshotId": "snapshot-1",
+          "snapshotDigest": "3c893be7c1917e02fcafb4411548d8b15e25f63c38b1bc36e7092a1aeb5e90f5",
+          "schemaDigest": "7fc0c2e7da618a265ed9237fe80519175c7e99f9bdc1a33f8c74269fec718b86",
+          "policyDigest": "d33eab1a777a71f9705b356f0c94fc1518d7e82a25a5adc95223a6bec24df460"
+        }
+      ],
+      "transforms": [],
+      "numericalSemanticsId": "cashflow-1-0-0",
+      "parameters": {
+        "modelId": "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1",
+        "modelVersion": 2,
+        "scenarioId": "b6b6b6b6-b6b6-4b6b-8b6b-b6b6b6b6b6b6",
+        "projectId": "portfolio",
+        "inputDigest": "dee7b3fb7532a7c607277a8e1a8e252d6d85d3eb7ab83593cc65881b30efab98",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "startDate": "2026-01-01",
+          "horizonMonths": 6,
+          "openingCashMinor": "1000000",
+          "thresholdMinor": "250000",
+          "monthlyReceiptsMinor": "90000",
+          "monthlyPaymentsMinor": "250000",
+          "growthPpm": -50000,
+          "collectionDelayDays": 30,
+          "events": []
+        },
+        "modelSnapshotDigest": "0ad78816adfe5da13b0fad7417a5093137d0da1c69876c97e16341eff80c7f01",
+        "assumptionInputs": {
+          "status": "bound",
+          "bound": [
+            {
+              "key": "collection_delay_days",
+              "field": "collectionDelayDays",
+              "value": 30,
+              "unit": "days",
+              "source": "Board plan v1"
+            },
+            {
+              "key": "monthly_payments",
+              "field": "monthlyPaymentsMinor",
+              "value": "250000",
+              "unit": "currency",
+              "source": "Board plan v2"
+            },
+            {
+              "key": "monthly_receipts",
+              "field": "monthlyReceiptsMinor",
+              "value": "90000",
+              "unit": "currency",
+              "source": "Board plan v1"
+            },
+            {
+              "key": "receipts_growth_ppm",
+              "field": "growthPpm",
+              "value": -50000,
+              "unit": "ppm",
+              "source": "Board plan v1"
+            }
+          ],
+          "unbound": []
+        },
+        "policyIdentity": "cf7411f4c3fb855add389140d4832ddae283f0a95ad89d274b320869d7d7ba65"
+      },
+      "policies": [
+        "3329cfdd100eaa0b53d8564abfa79f97a0053d3d9b81534f13c7a6682c91f8a7"
+      ],
+      "ceilings": {
+        "cpuSeconds": 10,
+        "memoryBytes": 134217728,
+        "wallSeconds": 10,
+        "artifactBytes": 4194304,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "attempt": {
+    "id": "df18118b-6035-4e13-a392-73166042e33e",
+    "runId": "732eda3b-bd53-49da-b835-5978d563c178",
+    "manifestId": "938b8bd49522619dd40d7281d1e695f84be00a1701a5ffa8848c00a6493d7da3",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-05T13:25:11.627Z"
+  },
+  "receipt": {
+    "id": "cf8b7942-b509-45ba-8eb4-deb965dbf292",
+    "scope": {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "projectId": "portfolio"
+    },
+    "runId": "732eda3b-bd53-49da-b835-5978d563c178",
+    "attemptId": "df18118b-6035-4e13-a392-73166042e33e",
+    "manifestId": "938b8bd49522619dd40d7281d1e695f84be00a1701a5ffa8848c00a6493d7da3",
+    "modelVersionId": "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1-v2",
+    "artifact": {
+      "id": "dd2e0f20-fcdb-4375-bb41-56ac4c601872",
+      "sha256": "ee00ff661afe755fd2fcd0e55f57de57e35788b7be6bb9802b195b9f1627963b",
+      "mediaType": "application/json",
+      "bytes": 3543
+    },
+    "createdAt": "2026-12-05T13:25:11.697Z"
+  },
+  "evidenceId": "0c51e806-360b-43fc-846d-17e9e947c2b4",
+  "wire": {
+    "schemaVersion": "gefi.contracts.v1",
+    "runId": "732eda3b-bd53-49da-b835-5978d563c178",
+    "status": "passed",
+    "sourceRevision": "a687d66323f07ba9e59d6438e4484e125f516ac2",
+    "reason": "exact_calendar_cash_computed"
+  },
+  "assurance": {
+    "computation": "passed",
+    "proof": "not_run",
+    "privacy": "not_run",
+    "review": "unreviewed"
+  },
+  "artifact": {
+    "id": "dd2e0f20-fcdb-4375-bb41-56ac4c601872",
+    "sha256": "ee00ff661afe755fd2fcd0e55f57de57e35788b7be6bb9802b195b9f1627963b",
+    "mediaType": "application/json",
+    "bytes": 3543,
+    "uri": "/v1/financial/cash-runs/732eda3b-bd53-49da-b835-5978d563c178/artifact"
+  },
+  "limitations": [
+    "Deterministic cash projection only. Full-model empirical evaluation is outside this record.",
+    "CPU and memory ceilings are declared context. The producer enforces a subprocess deadline and output bound."
+  ],
+  "revision": {
+    "status": "current",
+    "used": {
+      "modelVersion": 2,
+      "snapshotDigest": "0ad78816adfe5da13b0fad7417a5093137d0da1c69876c97e16341eff80c7f01",
+      "snapshotArtifactId": "7919df54-df01-456e-a998-11e1675f684c",
+      "inputDigest": "dee7b3fb7532a7c607277a8e1a8e252d6d85d3eb7ab83593cc65881b30efab98"
+    },
+    "current": {
+      "modelVersion": 2,
+      "snapshotDigest": "0ad78816adfe5da13b0fad7417a5093137d0da1c69876c97e16341eff80c7f01",
+      "snapshotArtifactId": "7919df54-df01-456e-a998-11e1675f684c"
+    },
+    "changedAssumptions": [],
+    "recalculation": null
+  }
+}

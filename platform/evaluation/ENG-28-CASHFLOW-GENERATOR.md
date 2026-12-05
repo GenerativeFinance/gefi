@@ -58,7 +58,8 @@ Provenance:
 - **Secondary #86 comparison** (`compare_forecasts`, medians, absolute loss):
   - Status `passed`: mean loss difference −0.271, block-bootstrap interval [−0.308, −0.234].
   - Diebold–Mariano statistic −17.4.
-  - Caveat: this interval and statistic treat the 976 rows as one series ordered by origin. Entities scored at several origins are not resampled as clusters, which the registered primary does. The #86 follow-up (a separate, unmerged PR) adds cluster resampling. These retained rows have not been reanalysed with it in this repository.
+  - Caveat: this interval and statistic treat the 976 rows as one series ordered by origin. Entities scored at several origins are not resampled as clusters, which the registered primary does.
+  - Post-hoc entity-cluster reanalysis (#86 cluster resampling; `eng28_secondary_reanalysis.py`, output `results/eng28/final-attempt-1.secondary-cluster-reanalysis.json`). It first reproduces the stored moving-block result exactly, then reruns the comparison with one cluster per entity. Result: interval [−0.303, −0.238], 153 clusters; cluster-robust t −15.8 on 152 degrees of freedom; status still `passed`. Per-entity persistence in this loss difference is weak, so the secondary conclusion is unchanged. This is not a registered criterion and not a new holdout read.
   - The retained file's `secondaryComparison.limitations` contains the #86 library's fixture text "no model experiment advanced". It does not describe this run. Later runs replace it with this run's own limitations; the retained attempt is not rewritten.
 
 ### Representative failure cases (model worse than baseline)
@@ -104,7 +105,7 @@ Thresholds, baseline, partitions, seeds and the synthetic process are unchanged 
 - Protocol: `evaluation/protocols/eng28-cashflow-generator-v1.json`. Results: `evaluation/results/eng28/*.json`.
 - `final-attempt-1.contract.json` maps the result to #73 `ExperimentPlan` criteria and `ExperimentResult` metrics. Each `within` band becomes a gte and an lte criterion. The primary becomes lte on its interval, with the largest float below 0 as threshold. A test checks, for all five stored attempts, that the #73 rule reproduces every registered per-criterion outcome and gives the plan-level computation state. It also tests the primary boundaries.
 - `example-output.json` is an actual generator output (1.3.0) for holdout unit `e089@2025-07`, with paths reduced to 3 for display. Its static runway is `unbounded` while the stress-conditioned paths project about −USD 112k cumulative net, which shows why the two are kept apart.
-- Bounded PR suite: `evaluation/tests/test_cashflow_generator_experiment.py` (14 tests, under 1 s) and `services/quant-engine/tests/test_cashflow_generator.py` (10 tests).
+- Bounded PR suite: `evaluation/tests/test_cashflow_generator_experiment.py` (16 tests, about 2 s) and `services/quant-engine/tests/test_cashflow_generator.py` (10 tests).
 - Larger evaluation (about 2 minutes on one CPU), from `platform/`:
   - `PYTHONPATH=evaluation:services/quant-engine python3 evaluation/cashflow_generator_experiment.py --stage development`
   - `PYTHONPATH=evaluation:services/quant-engine python3 evaluation/cashflow_generator_experiment.py --stage final`

@@ -1,0 +1,133 @@
+{
+  "admitted": true,
+  "experimentId": "research-rolling-fixture",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "resultId": "research-rolling-fixture-final-attempt-1-result",
+  "manifestId": "0e1f6c63504d52a0cafd417a25e93bd36cf175d050aad524c4097b3e005bf061",
+  "modelVersionId": "cash-forecast-0_3_0",
+  "source": {
+    "revision": "75799dcf87dd29e297db858762e8c261a7a20282",
+    "digest": "37380972beb7b53ceffd3825a4fcf7f921a85acbc9ff228746da7d7ec2f522d5"
+  },
+  "environmentDigest": "67eeedc878f3a2742c97d4d2230b8a0ba256992a83c5bb63c576588c412bb145",
+  "population": {
+    "datasetId": "synthetic-cash-population",
+    "name": "seeded synthetic cash population",
+    "providerId": "gefi-synthetic",
+    "rights": {
+      "policyId": "synthetic-rights",
+      "version": 1,
+      "permittedUses": [
+        "training",
+        "evaluation"
+      ],
+      "permittedOutputs": [
+        "aggregate_metrics"
+      ],
+      "expiresAt": "2027-12-01T00:00:00Z"
+    }
+  },
+  "snapshot": {
+    "id": "synthetic-cash-seed-7",
+    "digest": "f03882a21cd74897c0d93c71b7f69565536fae083eff5345ac1fdb061324baa4",
+    "rowsSha256": "5fcce9a9a3889914eefd86f32e07789578d717d5f3aea0c20df6a6585591e218",
+    "records": 10
+  },
+  "split": {
+    "dataVersions": [
+      "synthetic-cash-seed-7"
+    ],
+    "splitDigest": "aeb906101ec80c5cda33620f04c110bb0f367090958c52f8f32ffd42b6bdb9fe",
+    "testSetDigest": "07358e6f0ccfb34425f635ada9c1876d87dc3fda95e2cf90ba87d168ce9a136e",
+    "counts": {
+      "train": 4,
+      "validation": 2,
+      "test": 2,
+      "context": 2,
+      "excluded": 0,
+      "origins": {
+        "development": 2,
+        "final": 2,
+        "historyReads": 9
+      }
+    },
+    "originsDigest": "211cf9b8fecce0439c75a619c4d2eeb6fd61eea34ea2c23462637771c67b705e",
+    "limitations": [
+      "Entity membership is declared by the protocol; snapshot metadata does not prove it.",
+      "Provider record metadata and quality declarations are not evidence of truthful records."
+    ]
+  },
+  "criteriaDigest": "87636a0f2271058b411ba56408bd4d6d541f8a4c875b3a27d7ce43fe3ad51abe",
+  "retainedAttempts": [
+    {
+      "id": "dev-attempt-1",
+      "stage": "development",
+      "registeredStatus": "incomplete",
+      "modelVersion": "cash-forecast-0.2.0",
+      "reportSha256": "7ef9a23a716334095f9fc6f6f785f83dbcd5cc28c68f03ad7d742ab4f5b6f061",
+      "reportBytes": 138
+    },
+    {
+      "id": "dev-attempt-2",
+      "stage": "development",
+      "registeredStatus": "failed",
+      "modelVersion": "cash-forecast-0.3.0",
+      "reportSha256": "b4fd1bd4cb954a35da9150587ee03239aae274668097281d592b7e289b264e6a",
+      "reportBytes": 134
+    },
+    {
+      "id": "final-attempt-1",
+      "stage": "final",
+      "registeredStatus": "passed",
+      "modelVersion": "cash-forecast-0.3.0",
+      "reportSha256": "fa2d04022dc1cdc898922ac4c45eb7bbcea02deff10fa2b46776bc5eee32f748",
+      "reportBytes": 130
+    }
+  ],
+  "baseline": {
+    "id": "last-value",
+    "description": "Repeat the last available observation at each origin"
+  },
+  "criteria": [
+    {
+      "id": "beats-naive",
+      "metricId": "mase-vs-naive",
+      "unit": "ratio",
+      "operator": "lte",
+      "threshold": 1,
+      "description": "Mean absolute scaled error against the last-value baseline is at most 1 over final origins"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "mase-vs-naive",
+      "value": 0.82,
+      "unit": "ratio",
+      "denominator": 2,
+      "interval": [
+        0.7,
+        0.95
+      ]
+    },
+    {
+      "id": "coverage-80",
+      "value": null,
+      "unit": "proportion",
+      "denominator": null,
+      "interval": null
+    }
+  ],
+  "unavailableMetrics": [
+    "coverage-80"
+  ],
+  "limitations": [
+    "Two final origins on one held-out entity; the interval is wide relative to a real study.",
+    "coverage-80 is unavailable: the model emits point forecasts only.",
+    "Entity membership is declared by the protocol; snapshot metadata does not prove it.",
+    "Provider record metadata and quality declarations are not evidence of truthful records.",
+    "Retained attempts bound with this result: dev-attempt-1 (incomplete), dev-attempt-2 (failed), final-attempt-1 (passed)."
+  ],
+  "meaning": "registered_research_experiment_result_not_project_authorization",
+  "projectAvailability": "not_activated"
+}

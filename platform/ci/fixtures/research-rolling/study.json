@@ -1,0 +1,98 @@
+{
+  "experimentId": "research-rolling-fixture",
+  "experimentVersion": "v1",
+  "registeredAt": "2026-11-20",
+  "protocol": {
+    "path": "protocol.json",
+    "sha256": "c02d16617a0a427a2a23d9adbc69c8f27b066f6ab8a7c692542ada99b857c6c6"
+  },
+  "baseline": {
+    "id": "last-value",
+    "description": "Repeat the last available observation at each origin"
+  },
+  "dataset": {
+    "id": "synthetic-cash-population",
+    "providerId": "gefi-synthetic",
+    "name": "seeded synthetic cash population",
+    "storageBoundary": "tenant",
+    "fields": [
+      {
+        "name": "net_cash",
+        "type": "number",
+        "unit": "USD thousands"
+      }
+    ]
+  },
+  "rights": {
+    "id": "synthetic-rights",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-12-01T00:00:00Z",
+    "retentionUntil": "2027-12-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+      "training",
+      "evaluation"
+    ],
+    "permittedOutputs": [
+      "aggregate_metrics"
+    ],
+    "existingArtifactAction": "quarantine"
+  },
+  "snapshot": {
+    "id": "synthetic-cash-seed-7",
+    "asOf": "2026-09-01T00:00:00Z",
+    "interval": {
+      "start": "2026-01-01T00:00:00Z",
+      "end": "2026-09-01T00:00:00Z"
+    },
+    "quality": [
+      {
+        "checkId": "generator-seed",
+        "status": "passed",
+        "limitation": "Seeded synthetic rows; not observations of real companies"
+      }
+    ],
+    "rows": "rows.jsonl",
+    "rowsSha256": "5fcce9a9a3889914eefd86f32e07789578d717d5f3aea0c20df6a6585591e218"
+  },
+  "split": "split.json",
+  "model": {
+    "definitionId": "model-cash-forecast",
+    "module": "gefi_quant.cash_forecast",
+    "version": "cash-forecast-0.3.0",
+    "entry": "gefi_quant.cash_forecast.forecast",
+    "path": "model.py"
+  },
+  "attempts": [
+    {
+      "id": "dev-attempt-1",
+      "stage": "development",
+      "registeredStatus": "incomplete",
+      "modelVersion": "cash-forecast-0.2.0",
+      "report": "reports/dev-attempt-1.json"
+    },
+    {
+      "id": "dev-attempt-2",
+      "stage": "development",
+      "registeredStatus": "failed",
+      "modelVersion": "cash-forecast-0.3.0",
+      "report": "reports/dev-attempt-2.json"
+    },
+    {
+      "id": "final-attempt-1",
+      "stage": "final",
+      "registeredStatus": "passed",
+      "modelVersion": "cash-forecast-0.3.0",
+      "report": "reports/final-attempt-1.json"
+    }
+  ],
+  "final": {
+    "attemptId": "final-attempt-1",
+    "contract": "contract.json",
+    "startedAt": "2026-12-02T00:00:00Z",
+    "completedAt": "2026-12-02T01:00:00Z"
+  },
+  "evaluationStartedAt": "2026-12-02T00:00:00Z",
+  "now": "2026-12-04T00:00:00Z"
+}

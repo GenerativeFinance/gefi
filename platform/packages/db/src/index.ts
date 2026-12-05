@@ -23,6 +23,8 @@ export type MemoryOrg = {
 export type MemoryModel = {
   id: string;
   organizationId: string;
+  /** Owning project; null only for legacy organization-level models. */
+  projectId?: string | null;
   name: string;
   version: number;
   status: string;
@@ -111,6 +113,7 @@ export type MemoryStore = {
   assumptions: MemoryAssumption[];
   toolChanges: MemoryToolChange[];
   artifacts: MemoryArtifact[];
+  groundedRecords: GroundedRecord[];
   runManifests: RunManifestRow[];
   runAttempts: RunAttemptRow[];
   runOutputs: RunOutputRow[];
@@ -119,6 +122,7 @@ export type MemoryStore = {
   cashReviewDecisions: CashReviewDecisionRow[];
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
+  cashReplays: CashReplayRow[];
   domainProjects: DomainProjectRow[];
   projectGrants: ProjectGrantRow[];
   datasetProviderGrants: DatasetProviderGrantRow[];
@@ -147,10 +151,12 @@ export type MemoryStore = {
   billingOperations: BillingOperation[];
   billingSubscriptions: BillingSubscription[];
   billingEvents: BillingEvent[];
+  billingObservations: BillingObservation[];
   billingLedger: BillingLedger[];
   governanceReviews: GovernanceReview[];
   governanceEvents: GovernanceEvent[];
   releaseAuthorizations: ReleaseAuthorization[];
+  releaseExecutions: ReleaseExecution[];
   roundOperations: RoundOperation[];
   roundEffects: RoundEffect[];
   roundEvents: RoundEvent[];
@@ -180,6 +186,7 @@ export function createMemoryStore(): MemoryStore {
     assumptions: [],
     toolChanges: [],
     artifacts: [],
+    groundedRecords: [],
     runManifests: [],
   runAttempts: [],
   runOutputs: [],
@@ -188,6 +195,7 @@ export function createMemoryStore(): MemoryStore {
   cashReviewDecisions: [],
   modelActivations: [],
   modelActivationRevocations: [],
+  cashReplays: [],
   domainProjects: [],
   projectGrants: [],
   datasetProviderGrants: [],
@@ -216,10 +224,12 @@ export function createMemoryStore(): MemoryStore {
     billingOperations: [],
     billingSubscriptions: [],
     billingEvents: [],
+    billingObservations: [],
     billingLedger: [],
     governanceReviews: [],
     governanceEvents: [],
     releaseAuthorizations: [],
+    releaseExecutions: [],
     roundOperations: [],
     roundEffects: [],
     roundEvents: [],
@@ -272,6 +282,7 @@ export type MemoryParticipant = { id:string; organizationId:string; displayName:
 export type MemoryRosterEntry = { id:string; roundId:string; participantId:string; publicKey:string; policyHash:string; createdAt:Date };
 export type MemoryAssumption = {id:string;modelId:string;scenarioId:string;key:string;value:number|string|boolean;unit:string;source:string|null;confidence:number|null;effectiveFrom:Date};
 export type MemoryToolChange = {id:string;organizationId:string;modelId:string|null;tool:string;args:Record<string,unknown>;inputHash:string;idempotencyKey:string;state:string;proposedBy:string;reviewedBy:string|null;reason:string|null;source:string|null;expectedVersion:number|null;result:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
+export type GroundedRecord={id:string;organizationId:string;modelId:string;projectId:string;kind:string;body:Record<string,unknown>;sha256:string;createdBy:string;createdAt:Date};
 export type MemoryArtifact = {id:string;organizationId:string;modelId:string;kind:string;modelVersion:number;content:string;sha256:string;mediaType:string;createdBy:string;createdAt:Date};
 
 export type RoundOperation = {id:string;organizationId:string;roundId:string;idempotencyKey:string;inputHash:string;contextHash:string;stage:string;revision:number;result:Record<string,unknown>|null;failure:string|null;httpStatus:number;createdAt:Date;updatedAt:Date};
@@ -282,11 +293,14 @@ export type ExposureEvent = {id:string;organizationId:string;modelId:string;roun
 export type GovernanceReview={id:string;organizationId:string;modelId:string;artifactId:string;scopeHash:string;scope:Record<string,unknown>;requestedBy:string;reviewerIds:string[];reason:string;createdAt:Date};
 export type GovernanceEvent={id:string;organizationId:string;reviewId:string;actorId:string;kind:string;reason:string;payload:Record<string,unknown>;createdAt:Date};
 export type ReleaseAuthorization={id:string;organizationId:string;reviewId:string;idempotencyKey:string;inputHash:string;action:string;environment:string;status:string;reason:string;artifactDigest:string;monitoringPolicyDigest:string;targetId:string|null;authorizedBy:string;createdAt:Date};
+export type ReleaseExecution={id:string;organizationId:string;authorizationId:string;kind:'dispatched'|'completed'|'failed'|'identity_mismatch';action:string;environment:string;artifactDigest:string;reportedArtifactDigest:string|null;deploymentRef:string|null;detailCode:string;recordedBy:string;createdAt:Date};
 
 export type BillingProduct={id:string;organizationId:string;modelId:string|null;kind:string;tier:string;priceId:string;providerProductId:string;currency:string;unitAmount:number;active:boolean;createdAt:Date};
 export type BillingOperation={id:string;organizationId:string;productId:string;idempotencyKey:string;inputHash:string;snapshot:Record<string,unknown>;state:string;revision:number;leaseToken:string|null;leaseUntil:Date|null;sessionId:string|null;result:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
 export type BillingSubscription={id:string;organizationId:string;operationId:string;providerId:string;state:string;sequence:number;paid:boolean;held:boolean;validUntil:Date;createdAt:Date;updatedAt:Date};
-export type BillingEvent={id:string;organizationId:string;operationId:string;providerEventId:string;bodyHash:string;state:string;reason:string;receipt:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
+export type BillingEvent={id:string;organizationId:string;operationId:string;providerEventId:string;bodyHash:string;state:string;reason:string;receipt:Record<string,unknown>|null;attempts:number;nextAttemptAt:Date|null;createdAt:Date;updatedAt:Date};
+/** One independent provider read and the entitlement decision taken from it. Append-only. */
+export type BillingObservation={id:string;organizationId:string;operationId:string;eventId:string;revision:number;accountId:string;mode:string;sessionId:string;subscriptionId:string;objects:Record<string,unknown>;observation:Record<string,unknown>;observationHash:string;evidence:Record<string,unknown>;comparedTo:string|null;comparison:string;decision:string;reason:string;effective:boolean;entitlement:Record<string,unknown>;observedAt:Date;createdAt:Date};
 export type BillingLedger={id:string;organizationId:string;operationId:string;subscriptionId:string;kind:string;providerReference:string;invoiceReference:string|null;amount:number;currency:string;units:number;createdAt:Date};
 
 export type VerifierAdmission={id:string;organizationId:string;roundId:string;modelId:string;subject:string;applicationHash:string;request:Record<string,unknown>;expiresAt:Date;createdAt:Date};
@@ -312,6 +326,12 @@ export type DatasetPolicyRow = DatasetScopeRow & {
 };
 export type DatasetSnapshotRow = DatasetScopeRow & {
   datasetId: string; policyDigest: string; parentSnapshotId: string | null; snapshotDigest: string; body: unknown;
+};
+
+export type CashReplayRow = {
+  id: string; organizationId: string; projectId: string; originalRunId: string; attemptId: string;
+  outputReceiptId: string | null; idempotencyKey: string; binding: unknown; result: unknown;
+  createdBy: string; createdAt: Date; completedAt: Date | null;
 };
 
 export type CashRunRow = {

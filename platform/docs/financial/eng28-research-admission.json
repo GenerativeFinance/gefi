@@ -1,0 +1,331 @@
+{
+  "admitted": true,
+  "experimentId": "ENG-28",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "resultId": "ENG-28-final-attempt-1-result",
+  "manifestId": "60343e38b2e45df8cbb22650d524a9f49cd985787102245a3e86abccf8dc30c3",
+  "modelVersionId": "cashflow-generator-1_3_0",
+  "source": {
+    "revision": "5d0a743ea2c853b4d50d6523bdd8b4f07b135035",
+    "digest": "a31b57a5826db2a992173a296ee3a5ebacd6a23ea9a9ae00600470c86653ffd2"
+  },
+  "environmentDigest": "e13bf263580f325ad38e6746bfe2556527f18ce7b0dbda7fbd119c68fbaddd72",
+  "population": {
+    "datasetId": "eng28-synthetic-cashflow",
+    "name": "synthetic-cashflow-dgp-1.0.0 seed 87",
+    "providerId": "synthetic-cashflow-dgp-1_0_0",
+    "rights": {
+      "policyId": "eng28-synthetic-cashflow-rights",
+      "version": 1,
+      "permittedUses": [
+        "training",
+        "evaluation"
+      ],
+      "permittedOutputs": [
+        "aggregate_metrics"
+      ],
+      "expiresAt": "2028-01-01T00:00:00Z"
+    }
+  },
+  "snapshot": {
+    "id": "eng28-synthetic-cashflow-seed87-v1",
+    "digest": "c0476deefe5a0a025950ca67b3ff3cf6b1378aa8c0926fef0e46b2da4c8223ff",
+    "rowsSha256": "0906214c676d8eba02427b40e7a3b0ad54c2e0188ab362ba0ab2e12fd45486c2",
+    "records": 22969
+  },
+  "split": {
+    "dataVersions": [
+      "eng28-synthetic-cashflow-seed87-v1"
+    ],
+    "splitDigest": "d294b60a9ea42be1251de08bfa4257dc5e118158e25468f97c9fd298de1e764f",
+    "testSetDigest": "198e385082d85f41da71a579342504048345078aa0f0e3c3c3805a21bb74859b",
+    "counts": {
+      "train": 0,
+      "validation": 5450,
+      "test": 3426,
+      "context": 11506,
+      "excluded": 2587,
+      "origins": {
+        "development": 419,
+        "final": 976,
+        "historyReads": 101252
+      }
+    },
+    "originsDigest": "3d52fe9ac092cc85ed3b9d67f9e08f3127988cb858b2f81e68916b07b87cee03",
+    "limitations": [
+      "Entity membership is declared by the protocol; snapshot metadata does not prove it.",
+      "Provider record metadata and quality declarations are not evidence of truthful records."
+    ]
+  },
+  "criteriaDigest": "f92d221f3f43ccede715a969ef718e24c3d484e7e224d0ee33ff445c30240f6a",
+  "retainedAttempts": [
+    {
+      "id": "development-attempt-1",
+      "stage": "development",
+      "registeredStatus": "incomplete",
+      "modelVersion": "cashflow-generator-1.0.0",
+      "reportSha256": "0f07581870a8a3b05df90ee207c2282c25212d5cd3cc9c976d9d50205ad6dbce",
+      "reportBytes": 465110
+    },
+    {
+      "id": "development-attempt-2",
+      "stage": "development",
+      "registeredStatus": "failed",
+      "modelVersion": "cashflow-generator-1.1.0",
+      "reportSha256": "d44a782a65ff035527d716533899018c29610baa0abdae27d7bae07e0765cc5a",
+      "reportBytes": 465498
+    },
+    {
+      "id": "development-attempt-3",
+      "stage": "development",
+      "registeredStatus": "failed",
+      "modelVersion": "cashflow-generator-1.2.0",
+      "reportSha256": "5db2c5e55addd166459fd7918ecfa5401de16478a844d607335e40eff4e0f377",
+      "reportBytes": 465442
+    },
+    {
+      "id": "development-attempt-4",
+      "stage": "development",
+      "registeredStatus": "passed",
+      "modelVersion": "cashflow-generator-1.3.0",
+      "reportSha256": "cb35d64496c1ddcd37e35d76e6cfa3855778835f1d66110ae5239e130d912eb5",
+      "reportBytes": 465440
+    },
+    {
+      "id": "final-attempt-1",
+      "stage": "final",
+      "registeredStatus": "passed",
+      "modelVersion": "cashflow-generator-1.3.0",
+      "reportSha256": "9f85bf59fa737aad72df135d896ecb47cf862dbd336d2e9caf10e40d06d05c1b",
+      "reportBytes": 1070561
+    }
+  ],
+  "baseline": {
+    "id": "seasonal_naive_bootstrap",
+    "description": "seasonal naive with one bootstrapped year-over-year log change per path. Same history, opening cash and horizon; it ignores the scenario condition by design"
+  },
+  "criteria": [
+    {
+      "description": "Mean over scored units of scaled CRPS(model) - CRPS(baseline) for the 6-month cumulative net; passed if the 95% entity-cluster bootstrap upper bound < 0, failed if the lower bound > 0, else inconclusive. No minimum effect size is claimed.",
+      "id": "primary-scaled-crps",
+      "metricId": "scaled-crps-difference",
+      "operator": "lte",
+      "threshold": -5e-324,
+      "unit": "months of receipts"
+    },
+    {
+      "description": "Closing cash equals opening cash plus cumulative receipts minus payments, exactly in integers, for every generated path-month of both methods.",
+      "id": "accounting-identity",
+      "metricId": "accounting-identity-violation-count",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "path-months"
+    },
+    {
+      "description": "Generated receipts and payments are non-negative.",
+      "id": "nonnegative-flows",
+      "metricId": "negative-flow-violation-count",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "path-months"
+    },
+    {
+      "description": "Every unit's model and baseline output regenerates byte-identically with the same seed on the same platform.",
+      "id": "reexecution",
+      "metricId": "reexecution-mismatch-count",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "generator outputs"
+    },
+    {
+      "description": "No history month at or after the origin enters a unit, and the producer refuses the canary.",
+      "id": "information-cutoff",
+      "metricId": "information-cutoff-violation-count",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "units plus canary"
+    },
+    {
+      "description": "Eligible labelled units with a non-computed model or baseline outcome; any makes the result incomplete.",
+      "id": "completeness",
+      "metricId": "generator-output-missing-count",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "eligible labelled units"
+    },
+    {
+      "description": "Share of scored units whose realised cumulative net lies in the model's central 90% interval. Band: about 900 units with intra-entity correlation (design effect up to 2) gives a standard error near 0.014, so +/-0.04 is about 2.8 standard errors.",
+      "id": "coverage-90-lower",
+      "metricId": "coverage-90",
+      "operator": "gte",
+      "threshold": 0.86,
+      "unit": "fraction of units"
+    },
+    {
+      "description": "Share of scored units whose realised cumulative net lies in the model's central 90% interval. Band: about 900 units with intra-entity correlation (design effect up to 2) gives a standard error near 0.014, so +/-0.04 is about 2.8 standard errors.",
+      "id": "coverage-90-upper",
+      "metricId": "coverage-90",
+      "operator": "lte",
+      "threshold": 0.94,
+      "unit": "fraction of units"
+    },
+    {
+      "description": "Same for the central 50% interval; standard error near 0.024, so +/-0.06 is about 2.5 standard errors.",
+      "id": "coverage-50-lower",
+      "metricId": "coverage-50",
+      "operator": "gte",
+      "threshold": 0.44,
+      "unit": "fraction of units"
+    },
+    {
+      "description": "Same for the central 50% interval; standard error near 0.024, so +/-0.06 is about 2.5 standard errors.",
+      "id": "coverage-50-upper",
+      "metricId": "coverage-50",
+      "operator": "lte",
+      "threshold": 0.56,
+      "unit": "fraction of units"
+    },
+    {
+      "description": "Adverse-tail calibration: share of units whose realised cumulative net is below the model's 5% quantile; standard error near 0.010, so +/-0.03 is about 3 standard errors.",
+      "id": "lower-tail-05-lower",
+      "metricId": "lower-tail-exceedance-05",
+      "operator": "gte",
+      "threshold": 0.02,
+      "unit": "fraction of units"
+    },
+    {
+      "description": "Adverse-tail calibration: share of units whose realised cumulative net is below the model's 5% quantile; standard error near 0.010, so +/-0.03 is about 3 standard errors.",
+      "id": "lower-tail-05-upper",
+      "metricId": "lower-tail-exceedance-05",
+      "operator": "lte",
+      "threshold": 0.08,
+      "unit": "fraction of units"
+    },
+    {
+      "description": "With common random numbers, mean generated horizon receipts under an all-stress condition are below those under an all-normal condition for every scored unit (the true effect is negative for every entity).",
+      "id": "stress-sensitivity",
+      "metricId": "stress-sensitivity-sign-violation-count",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "units"
+    },
+    {
+      "description": "Compute bound for the whole stage on one CPU, including re-execution and seed dispersion.",
+      "id": "wall-time",
+      "metricId": "wall-seconds",
+      "operator": "lte",
+      "threshold": 900,
+      "unit": "seconds"
+    },
+    {
+      "description": "Peak resident memory of the run.",
+      "id": "memory",
+      "metricId": "peak-rss-bytes",
+      "operator": "lte",
+      "threshold": 1073741824,
+      "unit": "bytes"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "accounting-identity-violation-count",
+      "value": 0,
+      "unit": "path-months",
+      "denominator": 5856000,
+      "interval": null
+    },
+    {
+      "id": "coverage-50",
+      "value": 0.45389344262295084,
+      "unit": "fraction of units",
+      "denominator": 976,
+      "interval": null
+    },
+    {
+      "id": "coverage-90",
+      "value": 0.867827868852459,
+      "unit": "fraction of units",
+      "denominator": 976,
+      "interval": null
+    },
+    {
+      "id": "generator-output-missing-count",
+      "value": 0,
+      "unit": "eligible labelled units",
+      "denominator": 976,
+      "interval": null
+    },
+    {
+      "id": "information-cutoff-violation-count",
+      "value": 0,
+      "unit": "units plus canary",
+      "denominator": 977,
+      "interval": null
+    },
+    {
+      "id": "lower-tail-exceedance-05",
+      "value": 0.05225409836065574,
+      "unit": "fraction of units",
+      "denominator": 976,
+      "interval": null
+    },
+    {
+      "id": "negative-flow-violation-count",
+      "value": 0,
+      "unit": "path-months",
+      "denominator": 5856000,
+      "interval": null
+    },
+    {
+      "id": "peak-rss-bytes",
+      "value": 70631424,
+      "unit": "bytes",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "value": 0,
+      "unit": "generator outputs",
+      "denominator": 1952,
+      "interval": null
+    },
+    {
+      "id": "scaled-crps-difference",
+      "value": -0.19543942062314362,
+      "unit": "months of receipts",
+      "denominator": 976,
+      "interval": [
+        -0.21975338443977263,
+        -0.17233056274225364
+      ]
+    },
+    {
+      "id": "stress-sensitivity-sign-violation-count",
+      "value": 0,
+      "unit": "units",
+      "denominator": 976,
+      "interval": null
+    },
+    {
+      "id": "wall-seconds",
+      "value": 106.84304810100002,
+      "unit": "seconds",
+      "denominator": null,
+      "interval": null
+    }
+  ],
+  "unavailableMetrics": [],
+  "limitations": [
+    "synthetic population only; no claim about real entities",
+    "Registration and evaluation times are git commit timestamps: protocol commit 5d0a743ea2c853b4d50d6523bdd8b4f07b135035 (2026-12-04T21:07:36.000Z); the final attempt ran from a clean tree at that commit and was recorded at 2026-12-04T21:09:40+00:00.",
+    "The scenario condition (horizon stress flags) is a declared conditional input equal to the realised macro stress path in scoring. It is not a reported record and is not claimed available at the origin.",
+    "The rights policy was recorded at admission from the protocol's dataRights statement (explicit synthetic generating process only).",
+    "Entity membership is declared by the protocol; snapshot metadata does not prove it.",
+    "Provider record metadata and quality declarations are not evidence of truthful records.",
+    "Retained attempts bound with this result: development-attempt-1 (incomplete), development-attempt-2 (failed), development-attempt-3 (failed), development-attempt-4 (passed), final-attempt-1 (passed)."
+  ],
+  "meaning": "registered_research_experiment_result_not_project_authorization",
+  "projectAvailability": "not_activated"
+}
