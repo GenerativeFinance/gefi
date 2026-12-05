@@ -42,6 +42,10 @@ TEST_ACCEPTANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gef
 docker exec "$container" createdb -U gefi gefi_governance_test
 TEST_GOVERNANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_governance_test" \
   run_suite postgres-governance tests/governance.test.ts -t 'durable scoped governance'
+# #188-#192 grounded drafts: authorized sources, blocked provider attempts, independent review and export.
+docker exec "$container" createdb -U gefi gefi_grounded_test
+TEST_GROUNDED_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_grounded_test" \
+  run_suite postgres-grounding tests/generative-grounding.test.ts -t 'durable authorized grounding and draft review'
 docker exec "$container" createdb -U gefi gefi_billing_test
 TEST_BILLING_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_test" \
   run_suite postgres-billing tests/billing.test.ts -t 'durable billing and entitlement reconciliation'
@@ -95,6 +99,12 @@ docker exec -i "$container" pg_restore -U gefi -d gefi_governance_restored_test 
 TEST_GOVERNANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_governance_test" \
 RESTORE_GOVERNANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_governance_restored_test" \
   run_suite postgres-governance-restore tests/governance.test.ts -t 'restored governance history'
+docker exec "$container" pg_dump -U gefi -d gefi_grounded_test -Fc > "$artifacts/grounding.dump"
+docker exec "$container" createdb -U gefi gefi_grounded_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_grounded_restored_test --exit-on-error < "$artifacts/grounding.dump"
+TEST_GROUNDED_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_grounded_test" \
+RESTORE_GROUNDED_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_grounded_restored_test" \
+  run_suite postgres-grounding-restore tests/generative-grounding.test.ts -t 'restored grounded drafts'
 docker exec "$container" pg_dump -U gefi -d gefi_billing_test -Fc > "$artifacts/billing.dump"
 docker exec "$container" createdb -U gefi gefi_billing_restored_test
 docker exec -i "$container" pg_restore -U gefi -d gefi_billing_restored_test --exit-on-error < "$artifacts/billing.dump"

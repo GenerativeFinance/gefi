@@ -66,6 +66,12 @@ export function isProjectEvidenceRoute(method: string, path: string) {
 
 /** Complete allowlist for today's canonical routes. New feature modules must declare policy. */
 export function authorizeRoute(principal: Principal, method: string, path: string): void {
+  if(path.startsWith('/v1/generative/')) {
+    if(method==='GET'&&/^\/v1\/generative\/(drafts\/[^/]+|attempts)$/.test(path)&&['owner','admin','analyst','developer','reviewer','viewer','regulator'].includes(principal.role))return;
+    if(method==='POST'&&/^\/v1\/generative\/drafts\/[^/]+\/reviews$/.test(path)&&['owner','admin','analyst','reviewer'].includes(principal.role))return;
+    if(method==='POST'&&/^\/v1\/generative\/(attempts|drafts\/[^/]+\/(revisions|exports))$/.test(path)&&['owner','admin','analyst','developer'].includes(principal.role))return;
+    throw new AccessError(403,'permission_denied');
+  }
   const governanceRead=method==='GET'&&/^\/v1\/governance\/reviews\/[^/]+(?:\/artifacts\/[^/]+)?$/.test(path);
   const governanceReview=method==='POST'&&/^\/v1\/governance\/reviews\/[^/]+\/(decisions|findings|remediation)$/.test(path);
   if (isCashReviewRoute(method, path)) {

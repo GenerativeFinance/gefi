@@ -819,3 +819,8 @@ export const domainCashPolicies = pgTable("domain_cash_policies", {
   foreignKey({ name: "domain_cash_policy_project", columns: [table.organizationId, table.projectId],
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
 ]);
+
+/** Internal orchestration records for grounded drafts (#188-#192); shared model/run/result envelopes stay unchanged. */
+export const groundedRecords=pgTable("grounded_records",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),modelId:uuid("model_id").notNull().references(()=>models.id),projectId:text("project_id").notNull(),kind:text("kind").notNull(),body:jsonb("body").notNull(),sha256:text("sha256").notNull(),createdBy:uuid("created_by").notNull().references(()=>users.id),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});
