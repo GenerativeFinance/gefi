@@ -1,0 +1,163 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M82",
+  "issue": 194,
+  "modelDefinitionId": "model-irrbb-alm-modeler",
+  "engine": "gefi_quant.irrbb",
+  "population": {
+    "study": "irrbb-2026-12-04",
+    "inputSha256": "81adacb2af098ab53451431c104405ae08e6692865a94cf97662b815e3a66c9a",
+    "caseIds": [
+      "reference-parallel-shocks",
+      "constant-balance-sheet-nii",
+      "zero-spread-floater-par",
+      "floored-down-shock",
+      "unknown-balance-sheet-treatment",
+      "proof-required-blocked"
+    ],
+    "perturbationGrid": {
+      "niiSettings": [
+        {
+          "case": "constant-balance-sheet-nii",
+          "balanceSheetTreatment": "run_off",
+          "niiHorizonPeriods": 1
+        },
+        {
+          "case": "constant-balance-sheet-nii",
+          "balanceSheetTreatment": "run_off",
+          "niiHorizonPeriods": 2
+        },
+        {
+          "case": "constant-balance-sheet-nii",
+          "balanceSheetTreatment": "run_off",
+          "niiHorizonPeriods": 3
+        },
+        {
+          "case": "reference-parallel-shocks",
+          "balanceSheetTreatment": "run_off",
+          "niiHorizonPeriods": 2
+        },
+        {
+          "case": "reference-parallel-shocks",
+          "balanceSheetTreatment": "run_off",
+          "niiHorizonPeriods": 3
+        }
+      ],
+      "floorRemoved": {
+        "case": "floored-down-shock",
+        "floorPpm": null
+      },
+      "appliesTo": "niiSettings: the named case with only balanceSheetTreatment and niiHorizonPeriods replaced, 5 executions (EVE must not move, NII may). floorRemoved: floored-down-shock with floorPpm null and nothing else changed, 1 execution"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of irrbb-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 22,
+      "description": "Every hand-derived check of the frozen irrbb reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "shock-unit-violation-count",
+      "metricId": "shock-unit-violation-count",
+      "unit": "tenor points",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "tenor points of every shock result of every computed execution (reference cases and grid points) where shockedCurvePpm differs from baseCurvePpm_t + 100 * bps_t (bps from the input shock, parallel bps repeated, 0 for base), raised to floorPpm for non-base shocks when floorPpm is not null; a result of the wrong length counts every tenor"
+    },
+    {
+      "id": "valuation-residual-max",
+      "metricId": "valuation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every shock result of every computed execution of |instrument presentValue - PV|, |eve - sum of PV| and |eveMinor - half-even(sum of PV)|, |deltaEveMinor - half-even(EVE - base EVE)|, where PV is priced independently from the input with exact rationals on the shocked curve: DF_t = (1 + r_t/(1e6 m))^-t, forward f_t = DF_t-1/DF_t - 1; fixed coupon couponPpm/(1e6 m), floating couponPpm/(1e6 m) in period 1 then f_t + spreadPpm/(1e6 m); behavioural NMD rate max(0, ratePpm + passThroughBeta * 100 * bps_1)/(1e6 m) with principal runOffProfile share * notional (remainder in the last profile period); bullet or linear principal; PV = sign * sum_t (interest on opening balance + principal_t) * DF_t, sign +1 asset, -1 liability"
+    },
+    {
+      "id": "earnings-residual-max",
+      "metricId": "earnings-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every shock result of every computed execution of |instrument horizonInterest - I|, |nii - sum of I|, |niiMinor - half-even(sum of I)| and |deltaNiiMinor - half-even(NII - base NII)|, where I = sign * undiscounted interest for periods 1..min(niiHorizonPeriods, maturity) on the same independent cash flows as valuation-residual-max, plus for constant_balance_sheet the repaid principal from earlier periods earning, in each horizon period t, the deposit rate (nmd), f_t + spreadPpm/(1e6 m) (floating) or f_t + replacementSpreadPpm/(1e6 m) (fixed)"
+    },
+    {
+      "id": "measure-separation-violation-count",
+      "metricId": "measure-separation-violation-count",
+      "unit": "shock results",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "shock results of the 5 niiSettings executions whose eve or any instrument presentValue differs from the same shock result of the source case: EVE is a discounted run-off value and must not depend on the NII horizon or balance-sheet treatment"
+    },
+    {
+      "id": "repricing-gap-reconciliation-residual-max",
+      "metricId": "repricing-gap-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions of |sum over buckets of assetsMinor - sum of asset notionals|, |sum of liabilitiesMinor - sum of liability notionals|, per bucket |gapMinor - (assetsMinor - liabilitiesMinor)| and |cumulativeGapMinor - running sum of gapMinor|, and per bucket |assetsMinor or liabilitiesMinor - independently bucketed behavioural principal| (floating notional in period 1, fixed and NMD principal in its repayment period); every principal flow in this population is a whole number of minor units"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "eve-sensitivity-up200",
+      "unit": "USD minor units",
+      "method": "exact eve of shock up200 minus base eve for reference-parallel-shocks"
+    },
+    {
+      "metricId": "nii-sensitivity-up200",
+      "unit": "USD minor units",
+      "method": "exact nii of shock up200 minus base nii for reference-parallel-shocks"
+    },
+    {
+      "metricId": "eve-worst-shock-delta",
+      "unit": "USD minor units",
+      "method": "minimum over the non-base shocks of reference-parallel-shocks of exact eve minus base eve"
+    },
+    {
+      "metricId": "floor-optionality-eve",
+      "unit": "USD minor units",
+      "method": "exact eve of shock down700 in floored-down-shock (floor 0) minus the same with floorRemoved"
+    },
+    {
+      "metricId": "behavioural-switch-eve-effect",
+      "unit": "USD minor units",
+      "method": "deltaEveBehaviouralMinor minus deltaEveContractualMinor for shock up200 of reference-parallel-shocks"
+    }
+  ]
+}

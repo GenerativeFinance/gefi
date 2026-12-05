@@ -15,6 +15,11 @@ WINDOW = ("2025-01-01T00:00:00Z", "2025-07-01T00:00:00Z", "2026-01-01T00:00:00Z"
 # Producers whose complete observations include platform-dependent floats.
 FLOAT_DIAGNOSTICS = {"basel-rwa"}
 
+# Producer version revisions after a study was frozen: (archived modelVersion, current modelVersion).
+# The archive stays byte-identical; replay requires every other observation to be unchanged.
+# disclosure-facts 1.1.0 (#192) makes supersession transitive through drafts; no frozen case has such a chain.
+REVISIONS = {"disclosure-facts": ("disclosure-facts-1.0.0", "disclosure-facts-1.1.0")}
+
 # profile -> (inputs sha256, archived receipt sha256)
 DIGESTS = {
     "credit-memo-facts-2026-12-04": (
@@ -32,6 +37,10 @@ DIGESTS = {
     "disclosure-facts-2026-12-04": (
         "59112f5fe889a3cf7606072b9365cebff0a64eddb9ce382ae7980dd9fe70daf7",
         "9b5cfdf5fff81578af65f61277ce0dc99855fb8dcb389e88fd74c09740bf22d6",
+    ),
+    "disclosure-facts-supersession-2026-12-04": (
+        "921945ec73266cef1ce26bf8c6f0d5d89c2c21b10d0fb177db7c7a3c42610fcd",
+        "479540f8bde81505445af0a65cb3d9e59a3b66b9ed497ca092a1cc0290af890d",
     ),
     "ecl-2026-12-04": (
         "52d5aa18e15df116e914263c61a8e5e495edadc60db89ec7c92bad18e6048939",
@@ -153,6 +162,18 @@ DIGESTS = {
         "e9d5e234671a421125c63fb0ea5d05c808d0d1ca566817b52b8f8789cb1f315a",
         "2a3b5454308a276f8045fa85e44e0e4f6b783df8d44a617293bc515404b96dd8",
     ),
+    "accretion-sensitivity-2026-12-04": (
+        "198f6315b306959085dfc7e5e70d41f647904018f3e88cc91bac65cb8cfad6ea",
+        "311224cdef8bc138ef7e0d53d0df6277fcc7ef4eeabe40f35e7c0dd95f8a956f",
+    ),
+    "accretion-dated-sensitivity-2026-12-04": (
+        "32068a060be5ee337ba2f148eac40e91d7cc80d579f6a116446e94873cdc3d1b",
+        "061954e5e73c3636ceb8727dc966d2d58209dcdd9b26667a9d8c763d7e1e6fb7",
+    ),
+    "working-capital-forecast-2026-12-04": (
+        "6a2c0bd7d8b2714745e8ea6ebf092a2520e88f3a3aca0ad8d037705f7b007152",
+        "42b92d415338ba94dfcc78ee1ddc4308d8812847ddcc6671896ade559d5fb5bd",
+    ),
 }
 
 
@@ -187,7 +208,7 @@ def run_s03_model_reference(name):
     # but their complete observations are compared to the archive only within the owner test's tolerance.
     return frozen_report(profile, input_digest, archive_digest, study["units"], _split(profile, study),
                          study["experiment"], f'gefi_quant.{study["module"]}.{study["entry"]}',
-                         require_exact_archive=name not in FLOAT_DIAGNOSTICS)
+                         require_exact_archive=name not in FLOAT_DIAGNOSTICS, revision=REVISIONS.get(name))
 
 
 def run_s03_model_references():

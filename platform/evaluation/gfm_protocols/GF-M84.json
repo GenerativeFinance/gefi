@@ -1,0 +1,171 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M84",
+  "issue": 196,
+  "modelDefinitionId": "model-basel-rwa-capital-calculator",
+  "engine": "gefi_quant.basel_rwa",
+  "population": {
+    "study": "basel-rwa-2026-12-04",
+    "inputSha256": "288b9ea7720b9c24f93b7a18d25642ae2f5a5c36bc70b9b5c802a000ea7ac655",
+    "caseIds": [
+      "reference-sa-crm-firb",
+      "irb-pd-ten-basis-points",
+      "sa-only-capital-ratios",
+      "guarantee-not-beneficial",
+      "ltv-band-upper-boundary",
+      "unresolved-grade-ineligible-collateral",
+      "irb-not-authorised",
+      "proof-required-blocked"
+    ],
+    "perturbationGrid": {
+      "mortgageLtv": [
+        "0.5",
+        "0.6",
+        "0.8",
+        "1",
+        "1.01"
+      ],
+      "irbPd": [
+        "0.0001",
+        "0.0003",
+        "0.001",
+        "0.01",
+        "0.1"
+      ],
+      "equityCollateralValueMinor": [
+        "0",
+        "500000"
+      ],
+      "commitmentCcfType": [
+        "commitment_unconditionally_cancellable",
+        "trade_letter_of_credit",
+        "direct_credit_substitute"
+      ],
+      "rejectionControls": [
+        {
+          "change": "reportingDate 2025-12-31 (before rulePack.effectiveFrom)",
+          "expectedErrorCode": "RULE_PACK_NOT_EFFECTIVE"
+        },
+        {
+          "change": "rulePack.ccf.commitment_other removed",
+          "expectedErrorCode": "CCF_MISSING"
+        },
+        {
+          "change": "rulePack.irbFoundationCorporate.pdFloor removed",
+          "expectedErrorCode": "INPUT_FIELDS"
+        }
+      ],
+      "appliesTo": "all derived from reference-sa-crm-firb with one field changed: mortgageLtv replaces mortgage-75 ltv (5 executions); irbPd replaces corp-irb pd (5); equityCollateralValueMinor replaces the corp-bbb-equity-fx main_index_equity valueMinor (2); commitmentCcfType replaces the corp-unrated-guaranteed offBalance type (3); rejectionControls apply one change each (3); 18 executions"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of basel-rwa-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 25,
+      "description": "Every hand-derived check of the frozen basel-rwa reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "rule-pack-control-violation-count",
+      "metricId": "rule-pack-control-violation-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "executions with an output (computed or incomplete_unresolved_classifications, reference cases and grid points) whose rulePack.sha256 differs from SHA-256 of the input rulePack serialised with sorted keys, separators ',' and ':' and ASCII escaping, or whose rulePack id, version, jurisdiction, effectiveFrom or effectiveUntil differs from the input; plus rejectionControls executions that do not return their expectedErrorCode"
+    },
+    {
+      "id": "rwa-allocation-residual-max",
+      "metricId": "rwa-allocation-residual-max",
+      "unit": "EUR minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over executions with an output of |totalRwaMinor - sum of exposure rwaMinor|, |totalRwaMinor - sum of rwaByClassMinor| and per class |rwaByClassMinor - sum of rwaMinor of that class's rows|; integers, never reading allocationResidualMinor"
+    },
+    {
+      "id": "rwa-posting-residual-max",
+      "metricId": "rwa-posting-residual-max",
+      "unit": "EUR minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every exposure row of executions with an output of: |eadMinor - half-even(EAD)| with EAD = onBalance + sum CCF * offBalance from the input rule pack; for standardised rows |rwaExact - R| and |rwaMinor - half-even(R)| with R recomputed in exact rationals: E* = max(0, EAD - sum over collateral types present in collateralHaircuts of value * max(0, 1 - Hc - fxHaircut if currencyMismatch)), obligor weight = defaultedRiskWeight if defaulted, else the first LTV band with ltv <= maxLtv (null last) for residential_mortgage, else saRiskWeights[class][grade]; guarantor weight from saRiskWeights substitutes on covered = min(E*, coveredMinor) only when lower; R = covered * guarantor weight + (E* - covered) * obligor weight; for foundation-IRB rows |rwaMinor - half-even(riskWeightFloat * EAD)| using the exact binary value of the reported float"
+    },
+    {
+      "id": "irb-risk-weight-deviation-max",
+      "metricId": "irb-risk-weight-deviation-max",
+      "unit": "ratio",
+      "operator": "lte",
+      "threshold": 1e-12,
+      "description": "max over foundation-IRB rows of executions with an output (corp-irb in every reference case with an output except sa-only-capital-ratios, and in every grid point other than rejectionControls) of |riskWeightFloat - w|, w recomputed outside the engine in float with math.exp, math.log and statistics.NormalDist from the input: PD = max(pd, pdFloor), LGD lgdSeniorUnsecured, M maturityYears, scaling scalingFactor, BCBS corporate ASRF correlation and maturity adjustment, K * 12.5 * scaling; tolerance is the pre-existing absolute float tolerance 1e-12 of the owner test tests/test_basel_rwa.py (test_versioned_reference_study_replays, math.isclose abs_tol=1e-12)"
+    },
+    {
+      "id": "capital-reconciliation-violation-count",
+      "metricId": "capital-reconciliation-violation-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "items of executions with an output that differ from the integer and exact-rational recomputation: capital bridge cet1 = cet1GrossMinor - sum of deductions, tier1 = cet1 + at1, total = tier1 + tier2; each of the cet1, tier1 and total ratios is unavailable exactly when unresolvedClassifications is non-empty or total RWA is 0, otherwise numeratorMinor equals the recomputed capital, denominatorRwaMinor equals the sum of exposure rwaMinor, ratio equals their exact quotient and meetsMinimum equals ratio >= the rule-pack minimum"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "exposure-coverage-min",
+      "unit": "ratio",
+      "method": "minimum over reference cases with an output of exposure rows / input exposures"
+    },
+    {
+      "metricId": "unresolved-classification-count",
+      "unit": "exposures",
+      "method": "unresolvedClassifications entries summed over the reference cases"
+    },
+    {
+      "metricId": "data-exception-count",
+      "unit": "items",
+      "method": "dataExceptions entries summed over the reference cases"
+    },
+    {
+      "metricId": "source-reference-completeness-min",
+      "unit": "ratio",
+      "method": "minimum over reference cases with an output of the share of sourceReferences.rulesUsed keys present in the input rulePack.references"
+    },
+    {
+      "metricId": "irb-pd-sensitivity",
+      "unit": "EUR minor units",
+      "method": "corp-irb rwaMinor at irbPd 0.01 minus at irbPd 0.001 (analytical comparison only)"
+    }
+  ]
+}

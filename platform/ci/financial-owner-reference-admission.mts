@@ -26,7 +26,8 @@ type Profile = {
 
 // Where a frozen study input carries its money context; every result reports it at its root.
 const FROZEN_INPUT_UNIT_PATHS = new Set<string | null>(["", "/market", "/quoteArtifact", "/transaction", "/forecast/transaction", "/performance", "/operating",
-  "/allocation", "/stepup/allocation", "/separation", "/project", "/debt"]);
+  "/allocation", "/stepup/allocation", "/separation", "/project", "/debt",
+  "/baseForecast/transaction", "/sensitivity/baseForecast/transaction"]);
 
 function validateFrozenStudyUnits(plan: Plan, profile: Profile) {
   const binding = plan.unitBinding;

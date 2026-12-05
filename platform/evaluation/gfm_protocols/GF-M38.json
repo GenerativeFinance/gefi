@@ -1,0 +1,142 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M38",
+  "issue": 113,
+  "modelDefinitionId": "model-startup-runway-tracker",
+  "engine": "gefi_quant.runway",
+  "population": {
+    "study": "runway-2026-12-04",
+    "inputSha256": "198349abcfb173276c6f00b85cf9b1dd420bede4f645f80b9e1cd4b1555ef1b4",
+    "caseIds": [
+      "reference-hires-and-seed",
+      "collection-delay-15-days",
+      "no-funding-scenario",
+      "half-even-proration",
+      "stale-allowed-with-warning",
+      "stale-blocked",
+      "zero-funding-rejected"
+    ],
+    "perturbationGrid": {
+      "growthPpm": [
+        -100000,
+        100000
+      ],
+      "collectionDelayDays": [
+        30,
+        60
+      ],
+      "zeroBurn": {
+        "monthlyPaymentsMinor": "10000",
+        "hires": []
+      },
+      "appliesTo": "reference-hires-and-seed with cash.growthPpm replaced (2 executions), with cash.collectionDelayDays replaced (2 executions), and one zero-burn point with cash.monthlyPaymentsMinor equal to cash.monthlyReceiptsMinor (10000) and no hires (1 execution); funding and every other input unchanged"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of runway-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 24,
+      "description": "Every hand-derived check of the frozen runway reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "balance-continuity-residual-max",
+      "metricId": "balance-continuity-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every computed execution (output without errorCode; reference cases and grid points) of |openingMinor + inflowsMinor - outflowsMinor - closingMinor| for every projection.points and projection.periods entry, |openingMinor(k) - closingMinor(k-1)| between consecutive points and between consecutive periods, |points[0].openingMinor - input openingCashMinor|, |points[0].closingMinor - input openingCashMinor|, |periods[0].openingMinor - input openingCashMinor| and |last point closingMinor - last period closingMinor|; integers, never reading reconciliationResidualMinor"
+    },
+    {
+      "id": "cash-conservation-residual-max",
+      "metricId": "cash-conservation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions and months i of |(periods[i].closingMinor - periods[i].openingMinor) - X(i)| and |pendingReceiptsMinor - P|, recomputed from inputs: receipts R(0) = monthlyReceiptsMinor and R(j+1) = half-even(R(j) x (1e6 + growthPpm) / 1e6), each R(j) posted on month j's last day + collectionDelayDays if before the horizon end and otherwise added to P; X(i) = receipts posted in month i + input funding and events dated in month i - monthlyPaymentsMinor - the recomputed hiring cost of month i (hiring-proration rule); integers"
+    },
+    {
+      "id": "hiring-proration-residual-max",
+      "metricId": "hiring-proration-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions and months i of |hiringCostByPeriodMinor[i] - sum over input hires of half-even(monthlyCostMinor x activeDays / monthDays)|, activeDays = max(0, min(month end exclusive, hire endExclusive or the horizon end) - max(month start, hire startDate)) in calendar days, monthDays = calendar days of month i; covers every computed case and every grid point except zeroBurn (no hires, expected 0)"
+    },
+    {
+      "id": "crossing-logic-violation-count",
+      "metricId": "crossing-logic-violation-count",
+      "unit": "crossings",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "over computed executions, threshold and zero-cash crossings whose (status, date, pointIndex) differ from those recomputed on the same projection.points series: thresholdCrossing is the first point with closingMinor < input thresholdMinor (strict), zeroCashCrossing the first point with closingMinor <= 0, both not_reached with null date and pointIndex when none; plus executions whose staticRunway is not finite with numerator openingCashMinor and denominator monthlyPaymentsMinor - monthlyReceiptsMinor when that difference is positive, or not unbounded otherwise"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "static-runway-reference",
+      "unit": "months",
+      "method": "projection.staticRunway numerator / denominator for reference-hires-and-seed"
+    },
+    {
+      "metricId": "forecast-horizon-days",
+      "unit": "calendar days",
+      "method": "projection.endExclusive minus projection.startDate for reference-hires-and-seed"
+    },
+    {
+      "metricId": "threshold-crossing-count",
+      "unit": "executions",
+      "method": "computed reference cases and grid points whose projection.thresholdCrossing.status is observed"
+    },
+    {
+      "metricId": "zero-cash-crossing-count",
+      "unit": "executions",
+      "method": "computed reference cases and grid points whose projection.zeroCashCrossing.status is observed"
+    },
+    {
+      "metricId": "stale-input-age-max",
+      "unit": "calendar days",
+      "method": "largest dataFreshness.ageDays over computed reference cases and grid points"
+    },
+    {
+      "metricId": "growth-sensitivity",
+      "unit": "USD minor units",
+      "method": "final period closingMinor at growthPpm 100000 minus at -100000 for reference-hires-and-seed"
+    }
+  ]
+}

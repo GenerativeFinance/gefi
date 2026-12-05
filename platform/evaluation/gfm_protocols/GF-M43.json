@@ -1,0 +1,144 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M43",
+  "issue": 155,
+  "modelDefinitionId": "model-infrastructure-investment-modeler",
+  "engine": "gefi_quant.infrastructure",
+  "population": {
+    "study": "infrastructure-2026-12-04",
+    "inputSha256": "c8278d37a0ce8c1111f4698f56a8180d9d1f072176bce2cfbb5a7b77d2f11586",
+    "caseIds": [
+      "reference-capped-toll-handback",
+      "mid-year-completion",
+      "tariff-cap-removed",
+      "final-year-zero-utilisation",
+      "ten-percent-period-discount",
+      "compensation-without-termination",
+      "mid-period-termination"
+    ],
+    "perturbationGrid": {
+      "maintenanceSpikeMinor": 30,
+      "earlyTermination": {
+        "terminationDate": "2028-01-01",
+        "terminationCompensationMinor": "40",
+        "terminationPeriodScheduledPrincipalMinor": "80"
+      },
+      "appliesTo": "reference-capped-toll-handback only: (a) maintenance spike, 1 execution: maintenanceCapexMinor of the 2027-01-01 project period raised by 30 to \"30\", every other field unchanged; (b) early termination, 1 execution: terminationDate \"2028-01-01\" (an existing period boundary), terminationCompensationMinor \"40\", and the scheduledPrincipalMinor of the loan action in the 2027-01-01 period raised from \"40\" to \"80\" so the outstanding principal is due at the termination boundary, every other field unchanged"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of infrastructure-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 23,
+      "description": "Every hand-derived check of the frozen infrastructure reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "timeline-ordering-violation-count",
+      "metricId": "timeline-ordering-violation-count",
+      "unit": "periods",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Timeline rows over every executed path (study cases and grid points whose output has operatingTimeline and projectFinance, including blocked_terminal_debt and blocked_default_terms_required paths; rejected executions are excluded) where any of the following fails, with E = terminationDate if non-null else concessionEndExclusive; the included periods are the input project periods with startDate < E, in input order; for included period k with dates [a_k, b_k), active_k = max(0, (min(b_k, E) - max(a_k, completionDate)) in days), q_k = fullPeriodUnits x utilizationPpm/1000000 x active_k/(b_k - a_k in days) and p_k = min(tariffMinorPerUnit, tariffCapMinorPerUnit) (tariffMinorPerUnit when the cap is null) from operatingDrivers[k]; R_k = q_k x p_k rounded half-even to an integer: row k has the dates of included period k (and the row count equals the number of included periods); row k endExclusive equals row k+1 startDate; the last row ends exactly at E and no row starts at or after E; activeDays = active_k; quantityExact = q_k exactly; operatingRevenueMinor = 0 when active_k = 0 (no revenue before completion or after E); terminationCompensationMinor and handbackCostMinor are \"0\" on every row except the last; projectFinance.periods[k] has the dates of row k and phase operation iff active_k > 0 (construction otherwise); projectFinance.periods has no more rows than the timeline. A row-count mismatch counts once per missing or extra row"
+    },
+    {
+      "id": "revenue-reconciliation-residual-max",
+      "metricId": "revenue-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max |operatingRevenueMinor_k - R_k| and |appliedTariffMinorPerUnit_k - p_k| over timeline rows over every executed path (study cases and grid points whose output has operatingTimeline and projectFinance, including blocked_terminal_debt and blocked_default_terms_required paths; rejected executions are excluded), with E = terminationDate if non-null else concessionEndExclusive; the included periods are the input project periods with startDate < E, in input order; for included period k with dates [a_k, b_k), active_k = max(0, (min(b_k, E) - max(a_k, completionDate)) in days), q_k = fullPeriodUnits x utilizationPpm/1000000 x active_k/(b_k - a_k in days) and p_k = min(tariffMinorPerUnit, tariffCapMinorPerUnit) (tariffMinorPerUnit when the cap is null) from operatingDrivers[k]; R_k = q_k x p_k rounded half-even to an integer; quantity is recomputed independently of quantityExact; exact rationals"
+    },
+    {
+      "id": "end-of-life-cfads-residual-max",
+      "metricId": "end-of-life-cfads-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over projectFinance output periods over every executed path (study cases and grid points whose output has operatingTimeline and projectFinance, including blocked_terminal_debt and blocked_default_terms_required paths; rejected executions are excluded) of |cfadsMinor_k - (R_k + C_k - cashOperatingCostMinor_k - taxPaidMinor_k - workingCapitalIncreaseMinor_k - (maintenanceCapexMinor_k + H_k))|, where C_k and H_k are the input terminationCompensationMinor and handbackCostMinor on the last included period and 0 elsewhere, other drivers from the input project period; plus, on the last timeline row, |terminationCompensationMinor - input terminationCompensationMinor| and |handbackCostMinor - input handbackCostMinor|; integers"
+    },
+    {
+      "id": "cash-waterfall-residual-max",
+      "metricId": "cash-waterfall-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every executed path (study cases and grid points whose output has operatingTimeline and projectFinance, including blocked_terminal_debt and blocked_default_terms_required paths; rejected executions are excluded) of the projectFinance period cash residual |O_k + cfads_k - constructionCapexMinor_k + equityContributionMinor_k + sum drawMinor - sum (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - sponsorDistributionMinor_k - closingCashMinor_k| (O_0 = input openingCashMinor, O_k = closingCashMinor_{k-1}, cfads_k the recomputed value of end-of-life-cfads-residual-max), the facility principal roll-forward |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor| with openingPrincipalMinor of period k+1 equal to closingPrincipalMinor of period k, and |debtTailMinor - sum closingPrincipalMinor of the last output period| (end-of-life debt obligation); integers, never the engine's cashResidualMinor or principalResidualMinor"
+    },
+    {
+      "id": "npv-reconciliation-residual-max",
+      "metricId": "npv-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max |projectNpvMinor - sum_{k=1..n} (cfads_k - constructionCapexMinor_k) / (1 + discountRatePpmPerPeriod/1000000)^k| over executed paths with non-null projectNpvMinor, where k runs over the n included periods in order, cfads_k is recomputed from inputs as above and nothing is dated at the origin; exact rationals"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "completion-delay-npv-sensitivity",
+      "unit": "USD minor units",
+      "method": "projectNpvMinor of mid-year-completion minus projectNpvMinor of reference-capped-toll-handback, exact rationals"
+    },
+    {
+      "metricId": "tariff-cap-npv-sensitivity",
+      "unit": "USD minor units",
+      "method": "projectNpvMinor of tariff-cap-removed minus projectNpvMinor of reference-capped-toll-handback, exact rationals"
+    },
+    {
+      "metricId": "maintenance-spike-npv-sensitivity",
+      "unit": "USD minor units",
+      "method": "projectNpvMinor of the maintenance-spike grid point minus projectNpvMinor of reference-capped-toll-handback, exact rationals"
+    },
+    {
+      "metricId": "early-termination-npv-sensitivity",
+      "unit": "USD minor units",
+      "method": "projectNpvMinor of the early-termination grid point minus projectNpvMinor of reference-capped-toll-handback, exact rationals"
+    },
+    {
+      "metricId": "funding-gap-max",
+      "unit": "USD minor units",
+      "method": "largest per-execution sum of projectFinance.periods fundingShortfallMinor over every executed path including grid points"
+    },
+    {
+      "metricId": "covenant-breach-count",
+      "unit": "periods",
+      "method": "total number of projectFinance.breachDates entries over every executed path including grid points"
+    }
+  ]
+}

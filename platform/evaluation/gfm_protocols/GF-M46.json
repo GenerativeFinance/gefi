@@ -1,0 +1,190 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M46",
+  "issue": 158,
+  "modelDefinitionId": "model-re-acquisition-underwriter",
+  "engine": "gefi_quant.real_estate",
+  "population": {
+    "study": "real-estate-2026-12-04",
+    "inputSha256": "be86cce4ff62f1ebbf89eb426c51cae108c728a706d3e55a1039a7d7dc201b87",
+    "caseIds": [
+      "reference-levered-two-year-hold",
+      "year-one-vacancy",
+      "selling-cost-two-percent",
+      "equity-shortfall-blocks-path",
+      "exit-below-payoff",
+      "noi-after-interest-policy",
+      "non-prepayable-loan-at-exit"
+    ],
+    "perturbationGrid": {
+      "occupancyPpm": [
+        800000,
+        900000
+      ],
+      "concessionsMinor": [
+        "10",
+        "20"
+      ],
+      "expenseInflationPpm": [
+        50000,
+        100000
+      ],
+      "loanDrawMinor": [
+        400,
+        800
+      ],
+      "refinancing": {
+        "addedFacility": {
+          "id": "refi",
+          "kind": "term",
+          "priority": 1,
+          "commitmentMinor": "600",
+          "openingPrincipalMinor": "0",
+          "openingUnpaidInterestMinor": "0",
+          "openingUnpaidFeesMinor": "0",
+          "drawPolicy": "up_to_commitment",
+          "prepayAllowed": true,
+          "maturityDate": "2030-01-01",
+          "referenceFloorPpm": 0,
+          "spreadPpm": 0,
+          "undrawnFeePpm": 0,
+          "dayCount": "ACT/365F",
+          "ratePath": [
+            {
+              "effectiveDate": "2020-01-01",
+              "referenceRatePpm": 0
+            }
+          ],
+          "prepaymentFeePolicy": "none",
+          "interestCapitalization": "none",
+          "arrearsPolicy": "stop_on_missed_mandatory"
+        },
+        "year1Actions": [
+          {
+            "facilityId": "refi",
+            "drawMinor": "0",
+            "scheduledPrincipalMinor": "0",
+            "fixedFeeMinor": "0"
+          }
+        ],
+        "year2Actions": [
+          {
+            "facilityId": "loan",
+            "drawMinor": "0",
+            "scheduledPrincipalMinor": "600",
+            "fixedFeeMinor": "0"
+          },
+          {
+            "facilityId": "refi",
+            "drawMinor": "600",
+            "scheduledPrincipalMinor": "0",
+            "fixedFeeMinor": "0"
+          }
+        ]
+      },
+      "appliesTo": "reference-levered-two-year-hold only: occupancyPpm replaces the rent line's occupancyPpm in both years (2 executions); concessionsMinor replaces the rent line's concessionsMinor in both years (2 executions); expenseInflationPpm sets year-2 propertyOperatingExpensesMinor to 100 x (1e6 + ppm) / 1e6, i.e. 105 and 110 (2 executions); loanDrawMinor D sets the loan commitmentMinor and year-1 drawMinor to D and equityContributionMinor to 1000 - D (2 executions); refinancing appends the zero-rate facility refi, appends its year-1 action and replaces the year-2 actions as declared (1 execution). Exit-cap changes use the study's own exitCapScenariosPpm outputs"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of real-estate-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 25,
+      "description": "Every hand-derived check of the frozen real-estate reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "rent-roll-reconciliation-residual-max",
+      "metricId": "rent-roll-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every reported period of computed executions (output without errorCode, including the blocked partial path; reference cases and grid points) of |grossPotentialRentMinor - sum of input annualRentMinor|, |occupiedGrossRentMinor - sum of half-even(annualRentMinor x occupancyPpm / 1e6) per rent line|, |concessionsMinor - sum of input concessionsMinor| and |effectiveRentMinor - (occupiedGrossRentMinor - concessionsMinor)|; integers from the input rent roll, never reading rentResidualMinor"
+    },
+    {
+      "id": "noi-definition-residual-max",
+      "metricId": "noi-definition-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over reported periods of computed executions of |noiMinor - (recomputed effective rent + input otherIncomeMinor - input propertyOperatingExpensesMinor)|, the declared NOI that excludes debt service, capex and income tax; plus max |noiMinor(t) of a loanDrawMinor or refinancing grid point - noiMinor(t) of reference-levered-two-year-hold|, since financing-only changes must not move NOI; never reading noiResidualMinor"
+    },
+    {
+      "id": "cash-flow-residual-max",
+      "metricId": "cash-flow-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over reported periods of computed executions of |O(t) + noiMinor - input capexMinor + debt.drawsMinor - debt.cashPaidMinor - investorDistributionMinor - closingCashMinor| and |debt.openingCashMinor - O(t)|, with O(0) = equityContributionMinor - purchasePriceMinor - acquisitionCostsMinor - initialCapexMinor and O(t) = previous closingCashMinor; and, for executions with an exit, |sum of investorCashFlows - (-equityContributionMinor + sum of distributions + exit.equityExitAfterPayoffRequirementMinor)| and |sum of propertyCashFlows - (-(purchase + acquisition costs + initial capex) + sum of (noiMinor - capexMinor) + exit.netSaleMinor)|; integers, never reading cashResidualMinor"
+    },
+    {
+      "id": "exit-reconciliation-residual-max",
+      "metricId": "exit-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over the exit and every exitSensitivities entry of computed executions with an exit of |grossSaleMinor - half-even(exitNextYearNoiMinor x 1e6 / cap)|, |sellingCostsMinor - (half-even(grossSaleMinor x sellingCostPpm / 1e6) + exitFixedCostMinor)|, |netSaleMinor - (grossSaleMinor - sellingCostsMinor)|, |equityExitAfterPayoffRequirementMinor - (last closingCashMinor + netSaleMinor - T)| and |exitFundingGapMinor - max(0, -equityExitAfterPayoffRequirementMinor)|, where cap is the entry's input exit cap (exitCapRatePpm, then exitCapScenariosPpm in order) and T = sum over the last reported period's debt facilities of closingPrincipalMinor + unpaidInterestMinor + unpaidFeesMinor; plus |outstandingDebtAndArrearsBeforeExitMinor - T| for every computed execution; never reading exitResidualMinor"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "investor-irr-reference",
+      "unit": "annual rate",
+      "method": "investorIrr.annualRate for reference-levered-two-year-hold"
+    },
+    {
+      "metricId": "exit-cap-sensitivity",
+      "unit": "USD minor units",
+      "method": "equityExitAfterPayoffRequirementMinor of the exitSensitivities entry at cap 125000 minus the entry at cap 100000 for reference-levered-two-year-hold"
+    },
+    {
+      "metricId": "leverage-sensitivity",
+      "unit": "ratio",
+      "method": "year-1 cashOnCash at loanDrawMinor 800 minus at 400"
+    },
+    {
+      "metricId": "vacancy-noi-sensitivity",
+      "unit": "USD minor units",
+      "method": "year-1 noiMinor at occupancyPpm 800000 minus reference-levered-two-year-hold year-1 noiMinor"
+    },
+    {
+      "metricId": "unfunded-scenario-count",
+      "unit": "executions",
+      "method": "executions without errorCode whose computationStatus is not funded_scenario, over reference cases and grid points"
+    }
+  ]
+}

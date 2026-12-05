@@ -34,3 +34,17 @@ cost/return semantics and independent known-answer tests.
 - **`seed_dispersion`:** reports a metric's spread across at least two distinct seeds.
 
 Tests: `evaluation/tests/test_backtest.py` (20 known-answer and null-rate fixtures). They are synthetic and do not advance any GF model experiment. Durable protocol storage is not included, and real universes or market data are not claimed.
+
+## Conditional cash-flow generator experiment (ENG-28, #87, Session 03)
+
+`cashflow_generator_experiment.py` runs the registered protocol `protocols/eng28-cashflow-generator-v1.json`
+on the explicit synthetic process `synthetic_cashflow_dgp.py`, comparing `gefi_quant.cashflow_generator`
+against a seasonal-naive bootstrap baseline. It builds on `rolling_origin`, `compare_forecasts` and
+`seed_dispersion` above, and adds only what a generator needs:
+- CRPS with an entity-cluster bootstrap;
+- interval and tail calibration;
+- zero-cash crossing scoring;
+- exact accounting checks and conditional checks.
+
+Every attempt is retained under `results/eng28/`. Results, limitations and commands are in
+`ENG-28-CASHFLOW-GENERATOR.md`. The bounded tests are `tests/test_cashflow_generator_experiment.py`.

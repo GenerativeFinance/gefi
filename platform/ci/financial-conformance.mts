@@ -8,7 +8,9 @@ import { buildManifest, ManifestRepository } from "../packages/schemas/src/domai
 import { validateRegistry } from "../packages/schemas/src/domain/models.ts";
 import { NUMERICAL_CONFORMANCE_ROLE, NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId, recordNumericalConformance, type NumericalComponent } from "../packages/schemas/src/domain/numerical-evidence.ts";
 import { admitOwnerReferenceStudies } from "./financial-owner-reference-admission.mts";
-import { admitGfmExperiments } from "./gfm-experiment-admission.mts";
+import { experimentCoverage } from "./experiment-coverage.mts";
+import { checkWallClockDeclaration, replayGfmExperiments } from "./gfm-replay.mts";
+import { admitGfmExperiments, loadProtocols, producerIdentity } from "./gfm-experiment-admission.mts";
 import { projectNumericalReceiptStatus } from "../packages/schemas/src/domain/receipt-status-projection.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 import studies from "./financial-owner-studies.json";
@@ -75,6 +77,22 @@ function requirePassingSuite(value: Suite | null) {
   return value;
 }
 
+/** The source the financial tier depends on, measured from the checkout (re-measured independently by the replay). */
+async function sourceIdentity() {
+  const revision = git("rev-parse", "HEAD");
+  const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "evaluation",
+    "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/gfm-experiment-admission.mts", "ci/gfm-replay.mts", "ci/experiment-coverage.mts", "ci/compared-reference-admission.mts",
+    "ci/quote-iv-reference-admission.mts", "ci/variance-curve-reference-admission.mts", "ci/financial-conformance.mts",
+    "ci/financial_owner_evidence.py", "ci/financial-owner-studies.json", "ci/financial-owner-observations.mts", "pnpm-lock.yaml");
+  return { revision, sourceDigest: await bytesDigest(new TextEncoder().encode(sourceTree)) };
+}
+
+/** The interpreters and platform the run executes on (re-measured independently by the replay). */
+async function environmentIdentity() {
+  const runtime = { node: process.version, pnpm: command("pnpm", ["--version"]), python: command(python, ["--version"]), platform: process.platform, arch: process.arch };
+  return { runtime, environmentDigest: await digest("environment", runtime) };
+}
+
 async function run() {
   if (git("status", "--porcelain")) throw new Error("financial conformance requires a clean checkout");
   mkdirSync(dirname(output), { recursive: true });
@@ -82,13 +100,8 @@ async function run() {
   const before = sourceRevision = git("rev-parse", "HEAD");
   const catalogue = validateRegistry(JSON.parse(readFileSync(join(root, "packages/schemas/src/domain/catalogue.v1.json"), "utf8")));
   const byExperiment = new Map(catalogue.map((definition) => [definition.experimentId, definition]));
-  const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "evaluation",
-    "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/gfm-experiment-admission.mts", "ci/compared-reference-admission.mts",
-    "ci/quote-iv-reference-admission.mts", "ci/variance-curve-reference-admission.mts", "ci/financial-conformance.mts",
-    "ci/financial_owner_evidence.py", "ci/financial-owner-studies.json", "ci/financial-owner-observations.mts", "pnpm-lock.yaml");
-  const sourceDigest = await bytesDigest(new TextEncoder().encode(sourceTree));
-  const runtime = { node: process.version, pnpm: command("pnpm", ["--version"]), python: command(python, ["--version"]), platform: process.platform, arch: process.arch };
-  const environmentDigest = await digest("environment", runtime);
+  const { sourceDigest } = await sourceIdentity();
+  const { runtime, environmentDigest } = await environmentIdentity();
   const runnerBytes = readFileSync(fileURLToPath(import.meta.url));
   const engine = { id: "financial-conformance-runner", sha256: await bytesDigest(runnerBytes), bytes: runnerBytes.length, mediaType: "text/typescript" };
   const policy = await digest("policy", { fixtureScope: "public_synthetic", requestedAssurance: "none" });
@@ -244,12 +257,47 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
   const gfmRunnerBytes = readFileSync(gfmRunner);
   const gfmExperiments = await admitGfmExperiments({
     runs, evidence, context, scope, sourceRevision: before, sourceDigest, environmentDigest, policy, output,
-    protocols: join(root, "evaluation/gfm_protocols"),
-    engine: { id: "gfm-experiment-runner", sha256: await bytesDigest(gfmRunnerBytes), bytes: gfmRunnerBytes.length, mediaType: "text/x-python" },
+    protocols: join(root, "evaluation/gfm_protocols"), pythonVersion: runtime.python,
+    runner: { id: "gfm-experiment-runner", sha256: await bytesDigest(gfmRunnerBytes), bytes: gfmRunnerBytes.length, mediaType: "text/x-python" },
+    referencePlans: JSON.parse(readFileSync(join(root, "ci/financial-owner-reference-plans.json"), "utf8")),
+    producerRoot: join(root, "services/quant-engine"), evaluationRoot: join(root, "evaluation"),
+    measures: () => JSON.parse(command(python, [gfmRunner, "--measures"])),
     observe() {
       const reports = join(output, "gfm-reports");
       command(python, [gfmRunner, reports]);
       return reports;
+    },
+  });
+  // #72/#91: retrieve each admitted report's exact bytes and execute it again, classified by the replay lifecycle.
+  const gfmProtocols = join(root, "evaluation/gfm_protocols");
+  const replayProtocols = loadProtocols(gfmProtocols);
+  checkWallClockDeclaration(replayProtocols.map(({ protocol }) => protocol));
+  const parametersOf = (experimentId: string) => gfmExperiments.find(e => e.experimentId === experimentId)!.manifest.body.parameters as
+    { measurement: { module: string; dependencies: { module: string }[] } };
+  // The replay runner measures its own identity now, from the checkout, the reference plans and the interpreters,
+  // instead of reusing the values frozen into the manifests.
+  const replaySource = await sourceIdentity();
+  const replayEnvironment = await environmentIdentity();
+  const replayPlans = JSON.parse(readFileSync(join(root, "ci/financial-owner-reference-plans.json"), "utf8"));
+  const replayReports = join(output, "gfm-replay-reports");
+  let replayed = false;
+  const gfmReplays = await replayGfmExperiments({
+    runs, context, admitted: gfmExperiments,
+    inputs: experimentId => ({ protocol: readFileSync(join(gfmProtocols, `${experimentId}.json`)),
+      measurement: readFileSync(join(root, "evaluation", parametersOf(experimentId).measurement.module)),
+      dependencies: parametersOf(experimentId).measurement.dependencies.map(({ module }) => ({ module, bytes: readFileSync(join(root, "evaluation", module)) })) }),
+    stored: experimentId => readFileSync(join(output, `gfm-experiment-${experimentId}.json`)),
+    async runner(experimentId) {
+      const { protocol } = replayProtocols.find(({ protocol }) => protocol.experimentId === experimentId)!;
+      const producer = await producerIdentity(protocol, replayPlans, join(root, "services/quant-engine"));
+      return { sourceRevision: replaySource.revision, sourceDigest: replaySource.sourceDigest, environmentDigest: replayEnvironment.environmentDigest,
+        engine: producer.engine, modelVersionId: producer.modelVersionId,
+        additional: producer.producer.additional.map(({ module, sha256 }) => ({ module, sha256 })) };
+    },
+    execute(experimentId) {
+      // One fresh execution of every experiment, into a new folder, serves all replays of this run.
+      if (!replayed) { command(python, [gfmRunner, replayReports]); replayed = true; }
+      return readFileSync(join(replayReports, `${experimentId}.json`));
     },
   });
   if (git("status", "--porcelain") || git("rev-parse", "HEAD") !== before) throw new Error("checkout changed during financial conformance");
@@ -259,8 +307,21 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     publicationPolicy: result => result.scope.tenantId === scope.tenantId && result.scope.projectId === scope.projectId,
   });
   writeFileSync(join(output, "receipt-status-projection.json"), JSON.stringify(statusProjection, null, 2) + "\n");
-  return { status: "passed", sourceRevision: before, sourceDigest, environmentDigest, runtime,
-    suites, components, modelReferenceStudies, gfmExperiments, ownerQueue: ownerStudies.find(({ profile }) => profile === "published-2026-12-02"), ownerStudies };
+  const coverage = experimentCoverage({
+    catalogue, context, runs, evidence, sourceRevision: before,
+    referenceResultIds: modelReferenceStudies.map(({ id }) => id),
+    experimentResultIds: gfmExperiments.map(({ id }) => id),
+    replays: Object.fromEntries(gfmReplays.map(replay => [replay.resultId, replay])),
+    protocols: Object.fromEntries(gfmExperiments.map(({ experimentId }) => {
+      const { registeredBy, registeredAt, issue } = JSON.parse(readFileSync(join(root, "evaluation/gfm_protocols", `${experimentId}.json`), "utf8"));
+      return [experimentId, { registeredBy, registeredAt, issue }];
+    })),
+  });
+  writeFileSync(join(output, "experiment-coverage.json"), JSON.stringify(coverage, null, 2) + "\n");
+  return { status: "passed", sourceRevision: before, sourceDigest, environmentDigest, runtime, experimentCoverage: coverage.totals,
+    suites, components, modelReferenceStudies, gfmExperiments,
+    gfmReplays: gfmReplays.map(({ experimentId, classification, receipt }) => ({ experimentId, classification, mode: receipt.mode, status: receipt.status })),
+    ownerQueue: ownerStudies.find(({ profile }) => profile === "published-2026-12-02"), ownerStudies };
 }
 
 try {

@@ -201,7 +201,8 @@ def measure(protocol, spec, run, observed):
     return [
         metric('zero-volatility-violation-count', violations, 'values', values),
         metric('moment-tolerance-violation-count', moment_fail, 'tests', moment_tests),
-        unavailable('drift-convention-ratio-error-max', 'ratio') if ratio_missing
+        unavailable('drift-convention-ratio-error-max', 'ratio',
+                    'a drift-convention pair execution returned an error, so no pathwise ratio exists') if ratio_missing
         else metric('drift-convention-ratio-error-max', ratio_error, 'ratio', ratio_points),
         metric('covariance-misclassification-count', misclassified, 'matrices', matrices),
         metric('seed-collision-count', collisions, 'pairs', pairs),

@@ -6,6 +6,16 @@ import plans from "../financial-owner-reference-plans.json";
 
 const source = "a".repeat(40);
 type Case = { id: string; input?: Record<string, unknown>; observed?: Record<string, unknown> };
+// Producer version revisions declared in evaluation/s03_model_references.py (REVISIONS): the archive stays
+// unchanged and the replayed report carries the current modelVersion with every other observation equal.
+const REVISED: Record<string, [string, string]> = {
+  "disclosure-facts-2026-12-04": ["disclosure-facts-1.0.0", "disclosure-facts-1.1.0"],
+};
+const revised = (profile: string, cases: Case[]) => {
+  const revision = REVISED[profile];
+  return revision ? cases.map(row => row.observed?.modelVersion === revision[0]
+    ? { ...row, observed: { ...row.observed, modelVersion: revision[1] } } : row) : cases;
+};
 
 function envelope() {
   return { source_revision: source, profiles: plans.map(plan => ({
@@ -19,7 +29,7 @@ function envelope() {
       replay_runtime: { python: "3.12 test", implementation: "CPython", os: "test", libc: ["", ""] },
     } : {}),
     observations: plan.unitBinding
-      ? (JSON.parse(readFileSync(new URL(
+      ? revised(plan.id, JSON.parse(readFileSync(new URL(
           `../../services/quant-engine/tests/reference_studies/${plan.id}-observed.json`, import.meta.url,
         ), "utf8")).cases as Case[])
       : plan.population.map<Case>(id => ({ id })),
@@ -217,7 +227,7 @@ test("binds the GF-M85/86/87/88 model identities and GF-M91 root money units", (
 test("binds the Session 03 GF-M17/18, M25..M32, M38, M46..M49 and M77..M84 studies to model identity and money context", () => {
   const report = envelope();
   const admitted = validateOwnerReferenceReport(report, source);
-  const session03 = ["credit-memo-facts", "lp-report-facts", "scenario-comparison", "disclosure-facts", "ecl", "irrbb",
+  const session03 = ["credit-memo-facts", "lp-report-facts", "scenario-comparison", "disclosure-facts", "disclosure-facts-supersession", "ecl", "irrbb",
     "deposit-behavior", "basel-rwa", "spin-off", "carve-out", "recapitalization", "purchase-allocation",
     "purchase-allocation-stepup", "growth-equity", "ipo", "startup", "financed-startup", "vc-valuation",
     "real-estate", "lease-buy", "debt", "working-capital", "runway", "regulatory-change", "esg-materiality"].map(name => `${name}-2026-12-04`);
@@ -225,7 +235,8 @@ test("binds the Session 03 GF-M17/18, M25..M32, M38, M46..M49 and M77..M84 studi
     .map(row => [row.profile, [row.observations.length, Object.values(row.metrics).reduce((sum, metric) => sum + metric.matched, 0)]]));
   assert.deepEqual(counts, {
     "credit-memo-facts-2026-12-04": [8, 25], "lp-report-facts-2026-12-04": [6, 23], "scenario-comparison-2026-12-04": [6, 25],
-    "disclosure-facts-2026-12-04": [5, 24], "ecl-2026-12-04": [8, 25], "irrbb-2026-12-04": [6, 22],
+    "disclosure-facts-2026-12-04": [5, 24], "disclosure-facts-supersession-2026-12-04": [7, 34],
+    "ecl-2026-12-04": [8, 25], "irrbb-2026-12-04": [6, 22],
     "deposit-behavior-2026-12-04": [7, 23], "basel-rwa-2026-12-04": [8, 25], "spin-off-2026-12-04": [6, 24],
     "carve-out-2026-12-04": [7, 22], "recapitalization-2026-12-04": [6, 23], "purchase-allocation-2026-12-04": [7, 24],
     "purchase-allocation-stepup-2026-12-04": [7, 23], "growth-equity-2026-12-04": [7, 25], "ipo-2026-12-04": [7, 22],
@@ -234,6 +245,15 @@ test("binds the Session 03 GF-M17/18, M25..M32, M38, M46..M49 and M77..M84 studi
     "working-capital-2026-12-04": [6, 23], "runway-2026-12-04": [7, 24], "regulatory-change-2026-12-04": [8, 23],
     "esg-materiality-2026-12-04": [8, 25],
   });
+
+  // #192: the frozen disclosure-facts archive (1.0.0) is admitted only as replayed by disclosure-facts-1.1.0.
+  const disclosure = report.profiles.find(row => row.profile === "disclosure-facts-2026-12-04")!;
+  const replayed = disclosure.observations;
+  disclosure.observations = JSON.parse(readFileSync(new URL(
+    "../../services/quant-engine/tests/reference_studies/disclosure-facts-2026-12-04-observed.json", import.meta.url,
+  ), "utf8")).cases;
+  assert.throws(() => validateOwnerReferenceReport(report, source), /model_binding_mismatch|unitless_outcome_mismatch/);
+  disclosure.observations = replayed;
 
   for (const profileId of session03) {
     const profile = report.profiles.find(row => row.profile === profileId)!;
@@ -278,17 +298,20 @@ test("binds the Session 03 GF-M17/18, M25..M32, M38, M46..M49 and M77..M84 studi
   assert.deepEqual(validateOwnerReferenceReport(report, source).length, plans.length);
 });
 
-test("binds the Session 03 GF-M21, M22, M28 kernel and GF-M42..M45 core studies to model identity and money context", () => {
+test("binds the Session 03 GF-M21, M22, M28, M49 kernel and GF-M42..M45 core studies to model identity and money context", () => {
   const report = envelope();
   const admitted = validateOwnerReferenceReport(report, source);
   const names = ["merger-forecast", "merger-accrual", "accretion-forecast", "accretion-dated", "purchase-journals",
-    "project-finance", "infrastructure", "renewable", "re-development"].map(name => `${name}-2026-12-04`);
+    "project-finance", "infrastructure", "renewable", "re-development", "accretion-sensitivity", "accretion-dated-sensitivity",
+    "working-capital-forecast"].map(name => `${name}-2026-12-04`);
   const counts = Object.fromEntries(admitted.filter(row => names.includes(row.profile))
     .map(row => [row.profile, [row.observations.length, Object.values(row.metrics).reduce((sum, metric) => sum + metric.matched, 0)]]));
   assert.deepEqual(counts, {
     "merger-forecast-2026-12-04": [7, 24], "merger-accrual-2026-12-04": [7, 22], "accretion-forecast-2026-12-04": [7, 22],
     "accretion-dated-2026-12-04": [6, 23], "purchase-journals-2026-12-04": [8, 24], "project-finance-2026-12-04": [7, 24],
     "infrastructure-2026-12-04": [7, 23], "renewable-2026-12-04": [6, 25], "re-development-2026-12-04": [7, 25],
+    "accretion-sensitivity-2026-12-04": [6, 25], "accretion-dated-sensitivity-2026-12-04": [6, 24],
+    "working-capital-forecast-2026-12-04": [6, 24],
   });
 
   for (const profileId of names) {
@@ -311,7 +334,9 @@ test("binds the Session 03 GF-M21, M22, M28 kernel and GF-M42..M45 core studies 
     ["accretion-dated-2026-12-04", (c: Case) => nested(c, "forecast", "transaction")],
     ["purchase-journals-2026-12-04", (c: Case) => nested(c, "stepup", "allocation")],
     ["project-finance-2026-12-04", (c: Case) => c.input!], ["infrastructure-2026-12-04", (c: Case) => nested(c, "project")],
-    ["renewable-2026-12-04", (c: Case) => nested(c, "project")], ["re-development-2026-12-04", (c: Case) => nested(c, "debt")]] as const) {
+    ["renewable-2026-12-04", (c: Case) => nested(c, "project")], ["re-development-2026-12-04", (c: Case) => nested(c, "debt")],
+    ["accretion-sensitivity-2026-12-04", (c: Case) => nested(c, "baseForecast", "transaction")],
+    ["accretion-dated-sensitivity-2026-12-04", (c: Case) => nested(c, "sensitivity", "baseForecast", "transaction")]] as const) {
     const profile = report.profiles.find(row => row.profile === profileId)!;
     const computed = profile.observations.find(row => row.observed?.model)!;
     const digits = computed.observed!.minorDigits;
