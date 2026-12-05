@@ -94,7 +94,7 @@ Provider fixtures retain synthetic outcomes in memory; GeFi state uses PostgreSQ
 
 ## Durable provider receipts
 
-Migration 0022 adds `billing_observations` and retry fields on `billing_events`.
+Migration 0023 adds `billing_observations` and retry fields on `billing_events`.
 
 **Flow.** A verified webhook first commits its inbox row (`received`, with
 `next_attempt_at` one lease ahead). Then the reconciler:

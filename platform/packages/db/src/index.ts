@@ -23,6 +23,8 @@ export type MemoryOrg = {
 export type MemoryModel = {
   id: string;
   organizationId: string;
+  /** Owning project; null only for legacy organization-level models. */
+  projectId?: string | null;
   name: string;
   version: number;
   status: string;

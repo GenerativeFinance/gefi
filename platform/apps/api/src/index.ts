@@ -10,7 +10,9 @@ import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
 import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isJobObservationRoute, isProjectEvidenceRoute, type ApiSecurity, type Principal } from "./authorization.js";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
+import { Id } from "@gefi/schemas/domain/common";
+import { financialProjectAllowed, financialProjectOf, type FinancialPermission } from "./project-admission.js";
 import { cors } from "hono/cors";
 import { randomUUID } from "node:crypto";
 import { CalculationRequestSchema, ClientVerifyRequestSchema, CONTRACT_VERSION } from "@gefi/schemas";
@@ -171,11 +173,16 @@ export function createApp(
 
   app.post("/v1/models", async (c) => {
     const store = c.get("store");
-    const body = await c.req.json<{ organizationId: string; name: string }>();
+    const body = await c.req.json<{ organizationId: string; name: string; projectId?: unknown }>();
     if (!store.organizations.some(o => o.id === body.organizationId)) return c.json({ error: "not_found" }, 404);
+    const projectId = body.projectId === undefined ? null : Id.safeParse(body.projectId).data;
+    if (projectId === undefined) return c.json({ error: "invalid_project" }, 400);
+    const principal = c.get("principal");
+    if (principal && !financialProjectAllowed(store, principal, projectId, "models:write")) return c.json({ error: "not_found" }, 404);
     const model = {
       id: randomUUID(),
       organizationId: body.organizationId,
+      projectId,
       name: body.name,
       version: 1,
       status: "draft",
@@ -188,12 +195,17 @@ export function createApp(
     return c.json(model, 201);
   });
 
-  app.get("/v1/models", (c) => c.json({ items: c.get("store").models }));
+  // Project-owned models follow the same shared project check as the financial-tool routes.
+  const modelAllowed = (c: Context<AppEnv>, modelId: string, permission: FinancialPermission) => {
+    const store = c.get("store"), principal = c.get("principal");
+    return !principal || financialProjectAllowed(store, principal, financialProjectOf(store, { modelId }), permission);
+  };
+  app.get("/v1/models", (c) => c.json({ items: c.get("store").models.filter(model => modelAllowed(c, model.id, "models:read")) }));
 
   app.post("/v1/models/:modelId/scenarios", async (c) => {
     const store = c.get("store");
     const modelId = c.req.param("modelId");
-    if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
+    if (!store.models.some(m => m.id === modelId) || !modelAllowed(c, modelId, "models:write")) return c.json({ error: "not_found" }, 404);
     const body = await c.req.json<{ name: string; description?: string }>();
     const scenario = {
       id: randomUUID(),
@@ -239,7 +251,7 @@ export function createApp(
   app.get("/v1/calculations/:calculationId", (c) => {
     const store = c.get("store");
     const hit = store.calculations.find((x) => x.id === c.req.param("calculationId"));
-    if (!hit) return c.json({ error: "not_found" }, 404);
+    if (!hit || !modelAllowed(c, hit.modelId, "models:read")) return c.json({ error: "not_found" }, 404);
     return c.json(hit);
   });
 
@@ -450,7 +462,7 @@ export function createApp(
   app.get("/v1/models/:modelId/privacy-budget", (c) => {
     const store = c.get("store");
     const budget = store.privacyBudgets.find(b => b.modelId === c.req.param("modelId"));
-    if (!budget) return c.json({ error: "not_found" }, 404);
+    if (!budget || !modelAllowed(c, budget.modelId, "models:read")) return c.json({ error: "not_found" }, 404);
     return c.json({ ...budget, epsilonReserved: store.budgetReservations.filter(r => r.modelId === budget.modelId && r.status === "reserved").reduce((sum, r) => sum + r.epsilon, 0) });
   });
 

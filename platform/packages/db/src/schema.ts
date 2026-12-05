@@ -53,13 +53,18 @@ export const models = pgTable("models", {
   organizationId: uuid("organization_id")
     .notNull()
     .references(() => organizations.id),
+  /** Project that owns the financial model; null only for legacy organization-level models. */
+  projectId: text("project_id"),
   name: text("name").notNull(),
   version: integer("version").notNull().default(1),
   status: text("status").notNull().default("draft"),
   contentHash: text("content_hash"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, table => [
+  foreignKey({ name: "model_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
 
 export const scenarios = pgTable("scenarios", {
   id: uuid("id").primaryKey().defaultRandom(),

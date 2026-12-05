@@ -32,6 +32,10 @@ TEST_CONTRIBUTION_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/g
 docker exec "$container" createdb -U gefi gefi_tools_test
 TEST_TOOL_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tools_test" \
   run_suite postgres-tools tests/tools.test.ts -t 'durable financial tool lifecycle'
+# #66 project boundary, reviewed lifecycle through two API processes, export digests and adversarial input.
+docker exec "$container" createdb -U gefi gefi_tool_projects_test
+TEST_TOOL_PROJECT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tool_projects_test" \
+  run_suite postgres-tool-projects tests/tool-projects.test.ts
 docker exec "$container" createdb -U gefi gefi_acceptance_test
 TEST_ACCEPTANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_acceptance_test" \
   run_suite postgres-acceptance tests/acceptance.test.ts -t 'durable round acceptance and exposure'
@@ -76,6 +80,13 @@ docker exec -i "$container" pg_restore -U gefi -d gefi_tools_restored_test --exi
 TEST_TOOL_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tools_test" \
 RESTORE_TOOL_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tools_restored_test" \
   run_suite postgres-tools-restore tests/tools.test.ts -t 'restored tool lifecycle'
+# Critical financial-tool read repeated through the API process against a restored copy.
+docker exec "$container" pg_dump -U gefi -d gefi_tool_projects_test -Fc > "$artifacts/tool-projects.dump"
+docker exec "$container" createdb -U gefi gefi_tool_projects_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_tool_projects_restored_test --exit-on-error < "$artifacts/tool-projects.dump"
+TEST_TOOL_PROJECT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tool_projects_test" \
+RESTORE_TOOL_PROJECT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tool_projects_restored_test" \
+  run_suite postgres-tool-projects-restore tests/tool-projects.test.ts
 docker exec "$container" pg_dump -U gefi -d gefi_acceptance_test -Fc > "$artifacts/acceptance.dump"
 docker exec "$container" createdb -U gefi gefi_acceptance_restored_test
 docker exec -i "$container" pg_restore -U gefi -d gefi_acceptance_restored_test --exit-on-error < "$artifacts/acceptance.dump"
