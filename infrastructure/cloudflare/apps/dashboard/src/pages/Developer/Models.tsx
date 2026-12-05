@@ -84,12 +84,12 @@ export default function DeveloperModels(): React.ReactElement {
           {w.step === 1 && (
             <>
               <h2 className="wizard__title">Training algorithm</h2>
-              <p className="wizard__sub">Choose how your model will be trained. FedAvg enables privacy-preserving distributed training via GeFi's federation network.</p>
+              <p className="wizard__sub">Choose how your model will be trained. FedAvg trains across GeFi's federation network.</p>
               <Select label="Algorithm" options={ALGOS} value={w.algorithm} onChange={(e) => setW((s) => ({ ...s, algorithm: e.target.value }))} />
               {w.algorithm === "fedavg" && (
                 <div style={{ marginTop: "var(--space-4)", padding: "var(--space-4)", background: "var(--color-brand-subtle)", borderRadius: "var(--radius-md)" }}>
                   <p style={{ margin: 0, fontSize: "var(--font-size-sm)", color: "var(--color-text-2)" }}>
-                    FedAvg rounds your model across participant data nodes with DP-SGD noise (ε configurable) and Bonawitz secure aggregation. Contribution scores are computed via TMC-Shapley.
+                    FedAvg rounds your model across participant data nodes. Aggregation in this release is a public reference simulation: private aggregation, differential privacy and hardware attestation are unavailable, and rounds that require them are refused. Contribution scores are computed via TMC-Shapley.
                   </p>
                 </div>
               )}
