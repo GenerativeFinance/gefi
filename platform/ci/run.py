@@ -274,6 +274,9 @@ def python_tests():
         ("python-relative-value-model-tests", ROOT / "services/quant-engine/tests", "test_m6[1-8]_*.py", (ROOT / "services/quant-engine",)),
         # GF-M42..M45 follow-on adapters over the merged project-finance producers.
         ("python-project-finance-adapter-tests", ROOT / "services/quant-engine/tests", "test_m4[2-5]_*.py", (ROOT / "services/quant-engine",)),
+        # GF-M19 liquidation and GF-M20 real options: version declarations held to their producers, reconciliation and
+        # restricted-policy invariants, and the published worked examples. Arithmetic checks only.
+        ("python-valuation-model-tests", ROOT / "services/quant-engine/tests", "test_m[12][90]_*_declaration.py", (ROOT / "services/quant-engine",)),
     )
     checks = []
     for name, folder, pattern, *extra in groups:
