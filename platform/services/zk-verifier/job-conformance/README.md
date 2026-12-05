@@ -102,3 +102,10 @@ The fix:
 4. the real snapshots through the #417 PostgreSQL ingestion route.
 
 The route checks eviction, duplicate and reverse-order delivery, and the shutdown record delivered late, after process termination, recovery and a new reservation. All of it is attributed to the original attempt, worker and fence. A stored reaped exit for the killed worker still leaves `recover` refusing with `worker_stop_unconfirmed`: measurements are evidence only and never stop authority.
+
+### Late evidence against lease expiry and recovery
+The second case in `native-observation-ingestion.integration.ts` uses its own organization, so capacity counts only its jobs. It reserves a job, lets the 0.5 s lease expire without recovery, then delivers the real post-shutdown ring snapshot normalized for that attempt: reversed, then a third of it replayed. It checks:
+- **Only the observation table changes.** Every other table (64 at the time of writing, including the durable job, attempt-binding and privacy-ledger tables) is compared row for row before and after recording. None changes.
+- **Capacity, completion and recovery are unaffected.** After recording, a second job's reservation is still refused (`capacity_reserved`), and completion is refused (`stale_worker_lease`). Recovery is refused (`worker_stop_unconfirmed`) even though the reaped worker exits and the `supervisor_shutdown` record are stored. Only the trusted stop callback lets recovery proceed, and only then is capacity released.
+- **Ordering, duplicates and gaps.** Stored records are ordered by producer sequence whatever the delivery order, and replays come back as duplicates. Gaps in the stored sequence stay visible and are checked against the snapshots: every missing sequence was evicted between snapshots and never delivered.
+- **Unavailable stays unavailable.** Measurements that were not available stay `null` in stored records and are never coerced to 0. The summary's per-attempt CPU, cost and GPU stay `null`.
