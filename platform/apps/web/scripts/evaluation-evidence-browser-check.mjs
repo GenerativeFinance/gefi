@@ -1,0 +1,108 @@
+// Browser check of /evaluation/evidence (#103): published study evidence vs the selected run, checks on a changed
+// result, phone ordering (outcome and limitation before raw data), keyboard run selection, 1440 / 1024 / 390 px.
+//   WEB_TEST_URL=http://127.0.0.1:3216 node scripts/evaluation-evidence-browser-check.mjs
+import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { chromium } from "playwright";
+
+const base = (process.env.WEB_TEST_URL || "http://127.0.0.1:3216").replace(/\/$/, "");
+const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-evaluation-evidence";
+mkdirSync(output, { recursive: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
+const errors = [];
+const results = [];
+const top = async (locator) => (await locator.boundingBox()).y;
+try {
+  for (const width of [1440, 1024, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    page.on("pageerror", (error) => errors.push(`${width}: ${error}`));
+    page.on("dialog", (dialog) => dialog.accept());
+    const steps = [];
+    const response = await page.goto(`${base}/evaluation/evidence`);
+    assert.equal(response.status(), 200);
+    await page.getByTestId("selected-outcome").waitFor();
+    if (width === 390) await page.screenshot({ path: `${output}/evidence-390-first-screen.png` });
+    const selected = page.getByTestId("selected-run");
+    await selected.getByRole("heading", { name: "Your selected run · Atlas Runway Plan · RUN-2291" }).waitFor();
+    assert.match(await page.getByTestId("checks-summary").textContent(), /^Only the reconciliation below has run on RUN-2291; no published study check has run on it\.$/);
+    await page.getByTestId("check-reconciliation").getByText("Passed on this run").waitFor();
+    await page.getByTestId("check-gf-m38").getByText("Not run on this run").waitFor();
+    await page.getByTestId("check-eng-28").getByText("Does not apply to this run").waitFor();
+    steps.push("RUN-2291: reconciliation passed in this browser; GF-M38 checks not run on it; ENG-28 does not apply");
+
+    // Published evidence is a separate region whose heading says it was not computed from the run.
+    const published = page.getByRole("region", { name: "Published study evidence · not computed from your run" });
+    await published.waitFor();
+    assert.equal(await selected.evaluate((node, other) => !!(node.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING),
+      await published.elementHandle()), true);
+    // Outcome and limitation come before raw data at every width (checked on the phone layout too).
+    const order = [await top(page.getByTestId("selected-outcome")), await top(page.getByTestId("selected-limitation")),
+      await top(page.getByTestId("m38-outcome")), await top(page.getByTestId("m38-limitation")),
+      await top(page.getByRole("region", { name: "GF-M38 registered criteria" })),
+      await top(page.getByTestId("eng28-outcome")), await top(page.getByTestId("eng28-limitation")),
+      await top(page.getByRole("region", { name: "ENG-28 registered criteria" }))];
+    assert.deepEqual(order, [...order].sort((a, b) => a - b), `vertical order at ${width}: ${order}`);
+    steps.push("order: selected outcome → its limitation → GF-M38 outcome → limitation → criteria table → ENG-28 outcome → limitation → criteria table");
+
+    // GF-M38: the 24 checks and the cases they covered.
+    await page.getByTestId("m38-outcome").getByText("24 of 24 hand-derived checks match the recorded engine output across 7 cases").waitFor();
+    await page.getByTestId("m38-checks").locator("summary").first().click();
+    assert.equal(await page.getByTestId("m38-checks").locator(".chip.ok").count(), 24);
+    await page.getByTestId("m38-check-reference-hires-and-seed-projection.periods.0.closingMinor")
+      .getByText("expected 64000 (640.00 USD) · observed 64000 (640.00 USD)").waitFor();
+    await page.getByRole("region", { name: "Case stale-blocked" }).getByRole("heading", { name: /stale-blocked · refused: / }).waitFor();
+    steps.push("GF-M38: expanded 24 checks across 7 cases, all matching; refused cases are labelled");
+
+    // ENG-28: population, baseline, units, interval, exclusions, unavailable reasons, earlier attempts.
+    const eng = page.getByTestId("study-eng-28");
+    await eng.getByText(/976 scored units from 153 entities at 7 origins \(2025-01 to 2026-07\)/).waitFor();
+    await eng.getByText(/seasonal_naive_bootstrap/).first().waitFor();
+    await page.getByTestId("eng28-outcome").getByText(/−0\.195 months of receipts .*−0\.220 to −0\.172, 153 entities/).waitFor();
+    await page.getByTestId("eng28-unavailable").getByText(/7 of 976 units; the rule is scored on 969\. Recorded reason last_month_unreported/).waitFor();
+    const attempts = page.getByTestId("eng28-attempts");
+    await attempts.getByTestId("eng28-attempt-1").filter({ hasText: /cashflow-generator-1\.0\.0 incomplete[\s\S]*singular_design/ }).waitFor();
+    await attempts.getByTestId("eng28-attempt-2").filter({ hasText: /Failed criteria: coverage-50 failed, coverage-90 failed/ }).waitFor();
+    await page.getByTestId("eng28-excluded").locator("summary").click();
+    assert.equal(await page.getByTestId("eng28-excluded").locator("li").count(), 144);
+    steps.push("ENG-28: population, baseline, unit and interval shown; 7 missing static runways with recorded reason; attempts 1–4 with failed criteria; 144 exclusions listed");
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(overflow <= 1, `${width}: horizontal overflow ${overflow}px`);
+    await page.screenshot({ path: `${output}/evidence-${width}.png`, fullPage: width !== 1440 });
+
+    // Change an assumption; the new result says which checks have run on it.
+    if (width === 1440 || width === 390) {
+      await page.goto(`${base}/models/builder?model=MDL-0007&source=demo&run=RUN-2291`);
+      await page.getByLabel(/· A-03/).fill("0.03");
+      await page.getByRole("button", { name: "Calculate local snapshot" }).click();
+      await page.waitForURL((url) => /^LOCAL-RUN-/.test(url.searchParams.get("run") ?? ""));
+      const local = new URL(page.url()).searchParams.get("run");
+      await page.getByRole("navigation", { name: "Financial journey" }).getByRole("link", { name: "Evaluation" }).click();
+      await page.waitForURL(/\/evaluation\?/);
+      await page.getByRole("link", { name: "Evidence and checks for the selected run" }).click();
+      await page.waitForURL((url) => url.pathname === "/evaluation/evidence" && url.searchParams.get("run") === local);
+      await page.getByTestId("checks-summary").filter({ hasText: `You changed assumptions (ASM-0007 session revision` }).waitFor();
+      assert.match(await page.getByTestId("checks-summary").textContent(), new RegExp(`Only the reconciliation below has run on ${local}; no published study check has run on it`));
+      await page.getByTestId("check-reconciliation").getByText(`Recomputed in this browser for ${local}`).waitFor();
+      await page.getByTestId("check-gf-m38").getByText("Not run on this run").waitFor();
+      steps.push(`changed A-03 to 0.03 → ${local}; evidence page states only the browser reconciliation ran on it`);
+
+      // Keyboard: choose another run in this session; the summary updates (polite live region).
+      const chooser = page.getByLabel("Run in this session");
+      await chooser.focus();
+      await page.keyboard.press("Home");
+      await page.waitForURL((url) => url.searchParams.get("run") === "RUN-2291");
+      await page.getByTestId("checks-summary").filter({ hasText: "run on RUN-2291" }).waitFor();
+      steps.push("keyboard: run chooser Home → RUN-2291; checks summary updated");
+      await page.screenshot({ path: `${output}/evidence-changed-${width}.png` });
+    }
+    results.push({ width, steps });
+    await context.close();
+  }
+  assert.deepEqual(errors, []);
+  writeFileSync(`${output}/results.json`, JSON.stringify({ base, results }, null, 2));
+  console.log(JSON.stringify({ base, widths: results.map((r) => r.width), pageErrors: 0, evidence: output }));
+} finally {
+  await browser.close();
+}

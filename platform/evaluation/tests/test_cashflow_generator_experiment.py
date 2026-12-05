@@ -211,5 +211,23 @@ class ContractHandoff(unittest.TestCase):
         self.assertEqual(stored["states"]["proof"], "not_run")
 
 
+class SecondaryReanalysis(unittest.TestCase):
+    """Post-hoc #86 entity-cluster reanalysis of the retained final secondary comparison."""
+
+    def test_stored_reanalysis_reproduces(self):
+        import eng28_secondary_reanalysis as r
+        self.assertEqual(r.main(["--check"]), 0)
+        stored = json.loads(r.OUTPUT.read_text())
+        self.assertEqual((stored["rows"], stored["entities"], stored["entityCluster"]["clusters"]), (976, 153, 153))
+        self.assertEqual(stored["sourceSha256"][:8], "9f85bf59")
+
+    def test_refuses_when_the_stored_secondary_is_not_reproduced(self):
+        import eng28_secondary_reanalysis as r
+        result = json.loads(r.SOURCE.read_text())
+        result["secondaryComparison"]["bootstrap"]["upper"] += 1e-9
+        with self.assertRaisesRegex(ValueError, "not reproduced: bootstrap"):
+            r.reanalyse(PROTOCOL, result)
+
+
 if __name__ == "__main__":
     unittest.main()

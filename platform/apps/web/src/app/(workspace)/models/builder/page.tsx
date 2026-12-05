@@ -16,7 +16,7 @@ export default async function ModelBuilderPage({searchParams}: {searchParams: Pr
 <h1 style={{marginTop: "8px"}}>Atlas cash-flow & runway</h1><p>Monthly USD plan, Jan 2027 – Dec 2028 (24 periods). Owner Ana Ribeiro · purpose: board runway review.</p></div>
 
 </div>
-<FinancialJourney view="builder" runId={value("run")} modelId={value("model")} source={value("source")} />
+<FinancialJourney view="builder" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <nav className="otabs" aria-label="Model sections"><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Overview</span><span  className="on" aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Build</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Runs 3</span><Link href="/scenarios">Scenarios 2</Link><Link href="/evidence">Evidence</Link><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Versions</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Releases</span></nav>
 <ol className="steps" aria-label="Builder steps" style={{listStyle: "none", margin: "0", padding: "0"}}>
