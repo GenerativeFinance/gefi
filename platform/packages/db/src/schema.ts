@@ -312,6 +312,11 @@ export const governanceEvents = pgTable("governance_events", {
 export const releaseAuthorizations = pgTable("release_authorizations", {
  id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),reviewId:uuid("review_id").notNull().references(()=>governanceReviews.id),idempotencyKey:text("idempotency_key").notNull(),inputHash:text("input_hash").notNull(),action:text("action").notNull(),environment:text("environment").notNull(),status:text("status").notNull(),reason:text("reason").notNull(),artifactDigest:text("artifact_digest").notNull(),monitoringPolicyDigest:text("monitoring_policy_digest").notNull(),targetId:uuid("target_id"),authorizedBy:text("authorized_by").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
 },t=>({key:uniqueIndex("release_authorization_key").on(t.organizationId,t.idempotencyKey)}));
+// #83: what an authorized runtime deployment adapter reported for one release authorization. Append-only:
+// one "dispatched" row before the adapter is called, then at most one outcome row.
+export const releaseExecutions = pgTable("release_executions", {
+ id:uuid("id").primaryKey(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),authorizationId:uuid("authorization_id").notNull(),kind:text("kind").notNull(),action:text("action").notNull(),environment:text("environment").notNull(),artifactDigest:text("artifact_digest").notNull(),reportedArtifactDigest:text("reported_artifact_digest"),deploymentRef:text("deployment_ref"),detailCode:text("detail_code").notNull(),recordedBy:text("recorded_by").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).notNull()
+},t=>({dispatch:uniqueIndex("release_execution_dispatch_once").on(t.authorizationId).where(sql`kind = 'dispatched'`),outcome:uniqueIndex("release_execution_outcome_once").on(t.authorizationId).where(sql`kind <> 'dispatched'`)}));
 
 export const billingProducts=pgTable("billing_products",{
  id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),modelId:uuid("model_id").references(()=>models.id),kind:text("kind").notNull(),tier:text("tier").notNull(),priceId:text("price_id").notNull(),providerProductId:text("provider_product_id").notNull(),currency:text("currency").notNull(),unitAmount:integer("unit_amount").notNull(),active:boolean("active").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
@@ -719,6 +724,25 @@ export const domainModelActivationRevocations = pgTable("domain_model_activation
     foreignColumns: [domainModelActivations.organizationId, domainModelActivations.projectId, domainModelActivations.id] }),
 ]);
 
+export const domainCashReplays = pgTable("domain_cash_replays", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  originalRunId: uuid("original_run_id").notNull().references(() => domainCashRuns.id),
+  attemptId: text("attempt_id").notNull(),
+  outputReceiptId: text("output_receipt_id"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  binding: jsonb("binding").notNull(),
+  result: jsonb("result").notNull(),
+  createdBy: uuid("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+}, table => [
+  unique("domain_cash_replay_idempotency").on(table.organizationId, table.createdBy, table.idempotencyKey),
+  foreignKey({ name: "domain_cash_replay_attempt", columns: [table.organizationId, table.attemptId], foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.id] }),
+  foreignKey({ name: "domain_cash_replay_output", columns: [table.organizationId, table.outputReceiptId], foreignColumns: [domainRunOutputs.organizationId, domainRunOutputs.id] }),
+]);
+
 const datasetScope = () => ({
   id: text("id").notNull(),
   organizationId: uuid("organization_id").notNull().references(() => organizations.id),
@@ -818,3 +842,8 @@ export const domainCashPolicies = pgTable("domain_cash_policies", {
   foreignKey({ name: "domain_cash_policy_project", columns: [table.organizationId, table.projectId],
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
 ]);
+
+/** Internal orchestration records for grounded drafts (#188-#192); shared model/run/result envelopes stay unchanged. */
+export const groundedRecords=pgTable("grounded_records",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),modelId:uuid("model_id").notNull().references(()=>models.id),projectId:text("project_id").notNull(),kind:text("kind").notNull(),body:jsonb("body").notNull(),sha256:text("sha256").notNull(),createdBy:uuid("created_by").notNull().references(()=>users.id),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+});

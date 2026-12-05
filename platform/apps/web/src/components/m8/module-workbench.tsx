@@ -16,6 +16,8 @@ import { useWorkspace } from "./workspace-provider";
 import { StatePanel } from "./state-panel";
 import { DraftField } from "./draft-field";
 import { CollaborationDrafts } from "./collaboration-drafts";
+import { OriginHelp, RunwayChoice } from "./learning-context";
+import type { LearningOrigin } from "@/lib/m8/learning-context";
 type View =
   | "marketplace"
   | "portfolio"
@@ -31,9 +33,12 @@ const draftKinds: Record<View, readonly LocalDraftKind[]> = {
 export function ModuleWorkbench({
   view,
   guide = "runway",
+  origin,
 }: {
   view: View;
   guide?: string;
+  /** Learning only: the run, comparison and page the reader opened help from (#111). */
+  origin?: LearningOrigin;
 }) {
   const { runs, moduleDrafts, keepModuleDraft } = useWorkspace();
   const visibleDrafts = moduleDrafts.filter(draft => draftKinds[view].includes(draft.kind));
@@ -118,6 +123,10 @@ export function ModuleWorkbench({
   }
   const guideRecord = GUIDES.find((record) => record.id === guide);
   const guidePlacement = selectionPlacement(guideResults, guideRecord?.id);
+  const readGuides = new Set(
+    moduleDrafts.filter((draft) => draft.kind === "learning").map((draft) => draft.scope),
+  );
+  const nextGuide = guideRecord && GUIDES.find((record) => record.id === guideRecord.next);
   return (
     <section className="col" aria-label="Connected module demo">
       <div className="call sim">
@@ -458,6 +467,7 @@ export function ModuleWorkbench({
       )}
       {view === "learn" && (
         <>
+          {origin && <OriginHelp origin={origin} runs={runs} />}
           <section className="card col">
             <h2 className="b">Task guides</h2>
             <label className="col sm">
@@ -493,6 +503,9 @@ export function ModuleWorkbench({
                       {record.title}
                     </Link>{" "}
                     · {record.task}
+                    {readGuides.has(record.id) && (
+                      <span className="xs mu"> · read in this session</span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -549,17 +562,32 @@ export function ModuleWorkbench({
                 {guideRecord.title}
               </h2>
               <p className="sm mu">
-                Compatibility: {guideRecord.version}. Prerequisite: use the
-                labelled demo, not production accounts or protected data.
+                Task: {guideRecord.task} · Compatibility: {guideRecord.version} ·{" "}
+                {guideRecord.steps.length} steps
               </p>
+              <h3 className="b sm">Before you start</h3>
+              <ul className="sm">
+                {guideRecord.prerequisites.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <h3 className="b sm">Steps</h3>
               <ol className="col sm">
                 {guideRecord.steps.map((step) => (
                   <li key={step}>{step}</li>
                 ))}
               </ol>
-              <Link className="btn p" href={guideRecord.href}>
-                Open the supported demo step
-              </Link>
+              {guideRecord.id === "runway" ? (
+                <RunwayChoice
+                  origin={origin}
+                  runs={runs}
+                  guideVersion={guideRecord.compatibleWith}
+                />
+              ) : (
+                <Link className="btn p" href={guideRecord.href}>
+                  Open the supported demo step
+                </Link>
+              )}
               <button
                 className="btn"
                 type="button"
@@ -573,10 +601,23 @@ export function ModuleWorkbench({
               >
                 Mark read in this session
               </button>
+              {readGuides.has(guideRecord.id) && (
+                <p className="sm" data-testid="guide-read">
+                  Marked read in this session. It is kept in this browser&apos;s
+                  memory only and is cleared by a refresh.
+                </p>
+              )}
               <p className="xs mu">
-                Reading progress is local only. No course completion,
-                certification or external community message is implied.
+                Reading progress is not saved to an account or server. &ldquo;Read
+                in this session&rdquo; records only that you marked it; it is not
+                an assessment, course completion or certificate.
               </p>
+              {nextGuide && (
+                <p className="sm">
+                  Next:{" "}
+                  <Link href={`/learn?guide=${nextGuide.id}`}>{nextGuide.title}</Link>
+                </p>
+              )}
             </article>
           )}
         </>

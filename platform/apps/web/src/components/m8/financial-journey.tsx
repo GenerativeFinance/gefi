@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ASM_0007_V4, usd } from "@/lib/m8/fixtures";
 import {
   baselineDraft,
@@ -22,6 +22,16 @@ import {
 } from "@/lib/m8/model-workspace";
 import { ReportDownload } from "./report-download";
 import { StatePanel } from "./state-panel";
+import {
+  describeOrigin,
+  helpHref,
+  originParams,
+  originStatus,
+  parseLearningOrigin,
+  returnHref,
+  WORKED_EXAMPLE,
+  type Metric,
+} from "@/lib/m8/learning-context";
 import { useWorkspace } from "./workspace-provider";
 
 type View =
@@ -56,6 +66,8 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
     setReviewDraft,
   } = useWorkspace();
   const router = useRouter();
+  // Set when this page was opened from the runway guide as the worked example (#111).
+  const origin = parseLearningOrigin(useSearchParams());
   const form = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState("");
@@ -126,10 +138,18 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
   const compare = runs.find((candidate) => candidate.id === comparison);
   const delta = compare ? comparisonSummary(run, compare) : undefined;
   const carriedCompare = compare ? compare.id : undefined;
+  // While the reader is inside the worked example, every journey link keeps the way back to their own analysis.
+  const exampleOrigin = origin && origin.run !== run.id ? origin : undefined;
+  const carry = exampleOrigin ? `&${originParams(exampleOrigin)}` : "";
   const href = (target: View) =>
-    `${VIEW_PATH[target]}?${journeyQuery(run.id, carriedCompare)}`;
+    `${VIEW_PATH[target]}?${journeyQuery(run.id, carriedCompare)}${carry}`;
   const go = (nextRun: string, nextCompare?: string) =>
-    router.push(`${VIEW_PATH[view]}?${journeyQuery(nextRun, nextCompare)}`);
+    router.push(`${VIEW_PATH[view]}?${journeyQuery(nextRun, nextCompare)}${carry}`);
+  const help = (metric?: Metric) =>
+    exampleOrigin
+      ? helpHref({ ...exampleOrigin, ...(metric ? { metric } : {}) })
+      : helpHref({ run: run.id, compare: carriedCompare, view, ...(metric ? { metric } : {}) });
+  const exampleStatus = exampleOrigin ? originStatus(exampleOrigin, runs.map((item) => item.id)) : undefined;
   const otherThan = (id: string) =>
     runs.find((item) => item.id !== id)?.id;
   function calculate(event: FormEvent) {
@@ -192,7 +212,31 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           approval.
         </span>
       </div>
-      <Link className="sm" href="/learn?guide=runway">Return to the runway guide</Link>
+      {exampleOrigin ? (
+        <div className="call inf any" role="note" data-testid="worked-example-banner">
+          <span>
+            <b>Worked example</b> · You opened {run.id} from the runway guide.
+            {run.id === WORKED_EXAMPLE.runId ? " It is a labelled demo fixture, not your analysis." : " It is not the analysis you came from."}{" "}
+            {exampleStatus === "run_lost" ? (
+              <>
+                Your analysis {exampleOrigin.run} is no longer in this browser session.{" "}
+                <Link href={help()}>See what was lost and how to recover</Link>.
+              </>
+            ) : (
+              <Link
+                href={returnHref(
+                  exampleStatus === "comparison_lost" ? { ...exampleOrigin, compare: undefined } : exampleOrigin,
+                )}
+              >
+                Return to your analysis: {describeOrigin(exampleOrigin)}
+              </Link>
+            )}{" "}
+            · <Link href={help()}>Return to the runway guide</Link>
+          </span>
+        </div>
+      ) : (
+        <Link className="sm" href={help()}>Return to the runway guide</Link>
+      )}
       <nav className="row" aria-label="Financial journey">
         {(
           [
@@ -358,6 +402,9 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             {usd(summary.closing)}
           </div>
           <div className="ks">{run.id}/D-05/24 · local calculation</div>
+          <Link className="xs" href={help("closing")} aria-label={`How closing cash is calculated for ${run.id}`}>
+            How is this calculated?
+          </Link>
         </div>
         <div className="kpi">
           <div className="kl">Runway · full non-negative months</div>
@@ -365,6 +412,9 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           <div className="ks">
             24+ means no shortfall within this horizon, not unlimited funding.
           </div>
+          <Link className="xs" href={help("runway")} aria-label={`How runway is calculated for ${run.id}`}>
+            How is this calculated?
+          </Link>
         </div>
         <div className="kpi">
           <div className="kl">C-01 reconciliation</div>
@@ -373,6 +423,9 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             Opening cash + sum of net cash flows = closing cash; tolerance USD
             0.50. No forecast-quality or proof claim.
           </div>
+          <Link className="xs" href={help("reconciliation")} aria-label={`How the C-01 reconciliation is checked for ${run.id}`}>
+            How is this checked?
+          </Link>
         </div>
       </div>
       {(view === "scenarios" ||
