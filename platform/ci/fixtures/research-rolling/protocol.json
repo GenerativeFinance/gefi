@@ -1,0 +1,18 @@
+{
+  "experimentId": "research-rolling-fixture",
+  "version": "v1",
+  "registeredAt": "2026-11-20",
+  "question": "Does the cash forecast beat the last-value baseline on a held-out entity at rolling origins?",
+  "baseline": "last-value",
+  "criteria": [
+    {
+      "id": "beats-naive",
+      "metricId": "mase-vs-naive",
+      "unit": "ratio",
+      "operator": "lte",
+      "threshold": 1,
+      "description": "Mean absolute scaled error against the last-value baseline is at most 1 over final origins"
+    }
+  ],
+  "note": "Synthetic example for the research admission command; not a registered GF-M study."
+}

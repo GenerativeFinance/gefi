@@ -25,7 +25,7 @@ def main():
     stream=io.StringIO()
     tests=unittest.TextTestRunner(stream=stream,verbosity=2).run(unittest.defaultTestLoader.discover(str(HERE),pattern='test_measurements.py'))
     (args.out/'measurement-tests.txt').write_text(stream.getvalue())
-    if not tests.wasSuccessful() or tests.skipped or tests.testsRun!=6:raise RuntimeError('required measurement mapping cases failed')
+    if not tests.wasSuccessful() or tests.skipped or tests.testsRun!=10:raise RuntimeError('required measurement mapping cases failed')
     command=[str(args.node.resolve()),'--import',str(args.tsx.resolve()),str(HERE/'compose.mts'),str(args.owner.resolve()),str(args.driver.resolve()),str(args.normal.resolve()),str(args.fixture.resolve()),str(args.out.resolve()),source]
     result=subprocess.run(command,cwd=root,env=os.environ.copy(),capture_output=True,text=True,timeout=180)
     (args.out/'execution.stdout.txt').write_text(result.stdout);(args.out/'execution.stderr.txt').write_text(result.stderr)

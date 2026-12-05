@@ -83,3 +83,29 @@ Configured per-process virtual address space, observed `/proc` VmHWM and wait4 p
 Evidence records deduplicate by source/executable/driver/execution/sequence identity and reject changed payloads at the same observation identity. Reordered records reconcile deterministically, retaining observed maxima rather than adding duplicate lifetime counters. A reused execution tuple with another source binding rejects. This projection relies on the trusted host's retained report; its content hash is not remote attestation or evidence of container-wide isolation.
 
 The existing required Linux/PostgreSQL launcher runs six mapping methods and maps the five actual native executions. It replays all real records twice in reverse order and requires identical records/attempt summaries. Outputs include `measurement-records.json` and `measurement-tests.txt`, hashed by the existing receipt. Session01 owns any durable observation ingestion/idempotency policy; Session02 owns stable contract/canonical promotion. No new owner migration or mutable acceptance state is created.
+
+## Stable observation sequence across ring eviction (#84)
+
+The supervisor keeps its last 64 observations in a ring. Until now, `measurements.py` derived `observationSequence` from a record's position in a ring snapshot. Once older records were evicted, position 0 held a different record, so a different record received the same `observationId`. The #417 route then refused it as a conflicting duplicate, or misattributed it if the content happened to agree.
+
+The fix:
+- **Producer:** `Shared::record` stamps each record, under the ring lock, with a monotonic `observationSequence` at production time. `Supervisor::observation_window()` reports capacity, `nextSequence`, `evicted` and `firstRetainedSequence`, so a consumer can tell a gap from a missing record.
+- **Normalizer:** `measurements.normalize` uses that producer sequence. It merges every snapshot taken for one execution (`earlierObservationSnapshots`, for example the driver's `prepared` snapshot) by sequence, and refuses a sequence whose content differs between snapshots. A raw record without a producer sequence is refused.
+- **Initialization:** a process whose `worker_ready` record was evicted and never captured still fails closed with `missing_process_initialization`.
+- **Contract unchanged:** the normalized record shape and the locator (`execution`, `sourceRevision`, `nativeBinarySha256`, `driverSha256`, `observationSequence`) do not change, so the TypeScript `observationId` and the golden fixture output stay byte-identical. Only the golden script's raw input now carries producer sequences.
+- **Uniqueness:** sequences are unique per `Supervisor` instance. The driver starts one instance per execution tuple. A second instance for the same tuple would restart at 0; the route then refuses the colliding records instead of renumbering them.
+
+`platform/scripts/test-native-observations.sh` runs four steps:
+1. the ring unit test;
+2. an actual native supervisor (`tests/linux_observation_sequence.rs`) that runs 72 genuine operations, SIGKILLs the resident worker, observes its replacement and shuts down;
+3. the Python normalizer tests;
+4. the real snapshots through the #417 PostgreSQL ingestion route.
+
+The route checks eviction, duplicate and reverse-order delivery, and the shutdown record delivered late, after process termination, recovery and a new reservation. All of it is attributed to the original attempt, worker and fence. A stored reaped exit for the killed worker still leaves `recover` refusing with `worker_stop_unconfirmed`: measurements are evidence only and never stop authority.
+
+### Late evidence against lease expiry and recovery
+The second case in `native-observation-ingestion.integration.ts` uses its own organization, so capacity counts only its jobs. It reserves a job, lets the 0.5 s lease expire without recovery, then delivers the real post-shutdown ring snapshot normalized for that attempt: reversed, then a third of it replayed. It checks:
+- **Only the observation table changes.** Every other table (64 at the time of writing, including the durable job, attempt-binding and privacy-ledger tables) is compared row for row before and after recording. None changes.
+- **Capacity, completion and recovery are unaffected.** After recording, a second job's reservation is still refused (`capacity_reserved`), and completion is refused (`stale_worker_lease`). Recovery is refused (`worker_stop_unconfirmed`) even though the reaped worker exits and the `supervisor_shutdown` record are stored. Only the trusted stop callback lets recovery proceed, and only then is capacity released.
+- **Ordering, duplicates and gaps.** Stored records are ordered by producer sequence whatever the delivery order, and replays come back as duplicates. Gaps in the stored sequence stay visible and are checked against the snapshots: every missing sequence was evicted between snapshots and never delivered.
+- **Unavailable stays unavailable.** Measurements that were not available stay `null` in stored records and are never coerced to 0. The summary's per-attempt CPU, cost and GPU stay `null`.

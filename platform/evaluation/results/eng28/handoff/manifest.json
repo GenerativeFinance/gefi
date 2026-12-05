@@ -1,0 +1,187 @@
+{
+ "admissionNotes": [
+  "split.json carries the `context` part proposed by Session 02 on #87. The merged ci/gfm-research-admission.mts (parseResearchSplit) does not accept `context` yet and would reject this file as research_split_invalid until that proposal is implemented; #432 implements it and admitted this handoff (rows sha256 equal to files.snapshot-records.jsonl).",
+  "Holdout entity membership is declared here and frozen by the split digest; snapshot records carry no entity field.",
+  "The scenario condition (horizon stress flags) is a declared conditional input equal to the realised macro stress path in scoring. It is not a reported record and is not claimed available at the origin."
+ ],
+ "checks": [
+  {
+   "checkId": "record-ids",
+   "count": 22969,
+   "detail": "every record id matches the schema Id pattern and is unique",
+   "status": "passed"
+  },
+  {
+   "checkId": "snapshot-boundaries",
+   "count": 22969,
+   "detail": "eventTime <= availableAt <= asOf for every record (packages/schemas snapshot rule)",
+   "status": "passed"
+  },
+  {
+   "checkId": "partition",
+   "count": 22969,
+   "detail": "train, validation, test, context and excluded partition the snapshot records",
+   "status": "passed"
+  },
+  {
+   "checkId": "final-units-match-retained",
+   "count": 976,
+   "detail": "scored holdout units equal the units of results/eng28/final-attempt-1.json",
+   "status": "passed"
+  },
+  {
+   "checkId": "development-units-match-retained",
+   "count": 419,
+   "detail": "scored development units equal the units of results/eng28/development-attempt-4.json",
+   "status": "passed"
+  },
+  {
+   "checkId": "final-exclusions-verbatim",
+   "count": 144,
+   "detail": "excluded holdout units and reasons equal final-attempt-1 excludedUnits",
+   "status": "passed"
+  },
+  {
+   "checkId": "development-exclusions-verbatim",
+   "count": 61,
+   "detail": "excluded development units and reasons equal development-attempt-4.json",
+   "status": "passed"
+  },
+  {
+   "checkId": "history-available-by-origin",
+   "count": 101252,
+   "detail": "every history and opening-cash record supplied to a unit has availableAt <= that unit's origin and every history event precedes it",
+   "status": "passed"
+  },
+  {
+   "checkId": "targets-after-origin",
+   "count": 8370,
+   "detail": "every target record's event falls after its unit's origin",
+   "status": "passed"
+  },
+  {
+   "checkId": "validation-available-by-cutoff",
+   "count": 5450,
+   "detail": "development records used for selection were available by the holdout cutoff",
+   "status": "passed"
+  },
+  {
+   "checkId": "test-after-cutoff",
+   "count": 3426,
+   "detail": "every test record's event falls after the holdout cutoff",
+   "status": "passed"
+  },
+  {
+   "checkId": "targets-stay-in-test",
+   "count": 3426,
+   "detail": "a record that is a target of any scored holdout unit is in test, even when a later origin reads it as history",
+   "status": "passed"
+  },
+  {
+   "checkId": "entity-map-covers-used-records",
+   "count": 20382,
+   "detail": "the declared entity map covers exactly the used records, each under its own entity",
+   "status": "passed"
+  },
+  {
+   "checkId": "no-entity-on-both-sides",
+   "count": 227,
+   "detail": "no entity has development (validation) records and holdout (test or context) records",
+   "status": "passed"
+  }
+ ],
+ "commands": [
+  "PYTHONPATH=evaluation:services/quant-engine python3 evaluation/eng28_handoff.py",
+  "cd evaluation && python3 -m unittest tests.test_eng28_handoff"
+ ],
+ "conventions": {
+  "context": "holdout history and opening cash read only as conditioning; never fitted across entities or used for selection",
+  "monthlyFlows": "id <entity>-<yyyy-mm>; eventTime is the last second of month m; availableAt is the first instant of month m + 1 (protocol periodBoundaries); vintageId reported-through-<yyyy-mm>",
+  "openingCash": "id <entity>-opening-<yyyy-mm>; observed at the first instant of the origin month",
+  "train": "empty: the generator has no parameters fitted across entities; it refits per unit on that unit's own history, which is context",
+  "unreported": "a month the entity did not report has no record; units list such history months under history.unreportedMonths, and label_missing exclusions name them",
+  "validation": "development records (e000-e079) read by the retained development attempts, which selected the generator line before registration"
+ },
+ "datasetId": "eng28-synthetic-cashflow",
+ "dgp": {
+  "digest": "3be93cd474c77a51544751b0991181fc73a96349db4e002e1dcdb21498eeeda8",
+  "seed": 87,
+  "version": "synthetic-cashflow-dgp-1.0.0"
+ },
+ "experimentId": "ENG-28",
+ "files": {
+  "snapshot-records.jsonl": "0906214c676d8eba02427b40e7a3b0ad54c2e0188ab362ba0ab2e12fd45486c2",
+  "split.json": "05b6fd55236e83e70043ece263e7420bda92dbda2276e39cf1a6a6674f8f3524",
+  "units.json": "38855b7703fd5b8893d8f378a08d4cdae7b5a4da84aeb96b6feaa2a35774fa2f"
+ },
+ "issue": 87,
+ "protocol": {
+  "path": "evaluation/protocols/eng28-cashflow-generator-v1.json",
+  "sha256": "59626a646c770b6c2af82f7936a6fdb5cfa218e5865a5b091bd2afd5645e502a"
+ },
+ "snapshot": {
+  "asOf": "2027-01-01T00:00:00Z",
+  "contentDigest": "84723cf45f90065a8320aedf0fd649ce8e25bd7bbf72bc1e40ecbcd8c1441b9d",
+  "interval": {
+   "end": "2027-01-01T00:00:00Z",
+   "start": "2019-01-01T00:00:00Z"
+  },
+  "monthlyFlowRecords": 21396,
+  "openingCashRecords": 1573,
+  "quality": [
+   {
+    "checkId": "synthetic-population",
+    "limitation": "Records are generated by synthetic-cashflow-dgp-1.0.0 with seed 87; results describe this synthetic population only.",
+    "status": "passed"
+   }
+  ],
+  "records": 22969,
+  "snapshotDigest": "5d0cce134b535db2f5392c1735f6d07def67627fa9f4f142d5b206fc6f0016a5",
+  "suggestedPolicy": {
+   "permittedOutputs": [
+    "aggregate_metrics"
+   ],
+   "permittedUses": [
+    "training",
+    "evaluation"
+   ]
+  }
+ },
+ "snapshotId": "eng28-synthetic-cashflow-seed87-v1",
+ "sources": {
+  "development-attempt-4.json": "cb35d64496c1ddcd37e35d76e6cfa3855778835f1d66110ae5239e130d912eb5",
+  "final-attempt-1.json": "9f85bf59fa737aad72df135d896ecb47cf862dbd336d2e9caf10e40d06d05c1b"
+ },
+ "split": {
+  "context": 11506,
+  "cutoff": "2025-01-01T00:00:00Z",
+  "excluded": 2587,
+  "excludedByReason": {
+   "development_entity_record_not_read_by_a_scored_development_unit": 2225,
+   "holdout_entity_without_scored_units:ineligible_history": 234,
+   "holdout_record_not_read_by_a_scored_unit": 128
+  },
+  "test": 3426,
+  "train": 0,
+  "validation": 5450
+ },
+ "units": {
+  "development": {
+   "excluded": 61,
+   "excludedByReason": {
+    "ineligible_history": 36,
+    "label_missing": 25
+   },
+   "scored": 419
+  },
+  "final": {
+   "excluded": 144,
+   "excludedByReason": {
+    "ineligible_history": 89,
+    "label_missing": 55
+   },
+   "scored": 976
+  }
+ },
+ "version": "eng28-snapshot-1.0.0"
+}

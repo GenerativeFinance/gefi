@@ -109,7 +109,7 @@ export const GUIDES = [
     version: "MDL-0007 v1.3 / local fixture graph",
     steps: [
       "Open the baseline demo and inspect six assumptions with their source, owner, USD units and monthly rate fractions.",
-      "Enter 0.03 for revenue growth. Blank or invalid fields block calculation and keep the old snapshot marked stale.",
+      "Enter 3 for revenue growth: it is read as 3% per month and calculated as 0.03. Blank or invalid fields block calculation and keep the old snapshot marked stale.",
       "Calculate a local snapshot. Compare all 24 periods; inspect closing cash, full months before shortfall and reconciliation.",
       "Follow the same run through the deterministic explanation, review draft and JSON report. Nothing is saved to a server; refresh clears local runs.",
     ],
