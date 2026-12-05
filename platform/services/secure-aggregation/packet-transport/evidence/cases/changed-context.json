@@ -1,0 +1,661 @@
+{
+ "case": "changed-context",
+ "changedClient": {
+  "exit": 3,
+  "outcome": {
+   "code": "unsupported-aggregation-model",
+   "explanation": "See specs/rejection-codes-v1.json and the runbook."
+  }
+ },
+ "clients": {
+  "client-2": {
+   "exit": 0,
+   "outcome": {
+    "accepted": true,
+    "code": null,
+    "serial": "0202020202020202020202020202020202020202020202020202020202020202"
+   }
+  },
+  "client-3": {
+   "exit": 0,
+   "outcome": {
+    "accepted": true,
+    "code": null,
+    "serial": "0303030303030303030303030303030303030303030303030303030303030303"
+   }
+  }
+ },
+ "confinement": {
+  "coordinatorOrAuthorityFilesHoldFrames": false,
+  "edgesCarryingFrames": [
+   "client-2->recipient-1",
+   "client-2->recipient-2",
+   "client-2->recipient-3",
+   "client-3->recipient-1",
+   "client-3->recipient-2",
+   "client-3->recipient-3"
+  ],
+  "violations": []
+ },
+ "edges": [
+  {
+   "connections": 1,
+   "edge": "client-2->coordinator",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": false,
+   "observedBy": "inbound",
+   "outcome": "spliced",
+   "receivedBytes": 122,
+   "seconds": 0.4495,
+   "sentBytes": 5738,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-2->coordinator",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": false,
+   "observedBy": "outbound",
+   "outcome": "spliced",
+   "receivedBytes": 146,
+   "seconds": 0.4707,
+   "sentBytes": 5738,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-2->recipient-1",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "inbound",
+   "outcome": "spliced",
+   "receivedBytes": 575,
+   "seconds": 0.1231,
+   "sentBytes": 3934,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-2->recipient-1",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "outbound",
+   "outcome": "spliced",
+   "receivedBytes": 599,
+   "seconds": 0.1446,
+   "sentBytes": 3934,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-2->recipient-2",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "inbound",
+   "outcome": "spliced",
+   "receivedBytes": 568,
+   "seconds": 0.1036,
+   "sentBytes": 3934,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-2->recipient-2",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "outbound",
+   "outcome": "spliced",
+   "receivedBytes": 592,
+   "seconds": 0.1249,
+   "sentBytes": 3934,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-2->recipient-3",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "inbound",
+   "outcome": "spliced",
+   "receivedBytes": 578,
+   "seconds": 0.1042,
+   "sentBytes": 3934,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-2->recipient-3",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "outbound",
+   "outcome": "spliced",
+   "receivedBytes": 602,
+   "seconds": 0.1255,
+   "sentBytes": 3934,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-3->coordinator",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": false,
+   "observedBy": "inbound",
+   "outcome": "spliced",
+   "receivedBytes": 122,
+   "seconds": 0.4495,
+   "sentBytes": 5772,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-3->coordinator",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": false,
+   "observedBy": "outbound",
+   "outcome": "spliced",
+   "receivedBytes": 146,
+   "seconds": 0.4709,
+   "sentBytes": 5772,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-3->recipient-1",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "inbound",
+   "outcome": "spliced",
+   "receivedBytes": 572,
+   "seconds": 0.1049,
+   "sentBytes": 3974,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-3->recipient-1",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "outbound",
+   "outcome": "spliced",
+   "receivedBytes": 596,
+   "seconds": 0.1262,
+   "sentBytes": 3974,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-3->recipient-2",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "inbound",
+   "outcome": "spliced",
+   "receivedBytes": 569,
+   "seconds": 0.1074,
+   "sentBytes": 3974,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-3->recipient-2",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "outbound",
+   "outcome": "spliced",
+   "receivedBytes": 593,
+   "seconds": 0.1286,
+   "sentBytes": 3974,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-3->recipient-3",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "inbound",
+   "outcome": "spliced",
+   "receivedBytes": 573,
+   "seconds": 0.1036,
+   "sentBytes": 3974,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-3->recipient-3",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": true,
+   "observedBy": "outbound",
+   "outcome": "spliced",
+   "receivedBytes": 597,
+   "seconds": 0.1254,
+   "sentBytes": 3974,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "operator->authority",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": false,
+   "observedBy": "outbound",
+   "outcome": "spliced",
+   "receivedBytes": 983,
+   "seconds": 0.1164,
+   "sentBytes": 1825,
+   "tls": [
+    "TLSv1.3"
+   ]
+  }
+ ],
+ "error": null,
+ "frameDeliveriesFromChangedClient": 0,
+ "keyIsolation": {
+  "modes": {
+   "authority": "0o700",
+   "client-1": "0o700",
+   "client-2": "0o700",
+   "client-3": "0o700",
+   "coordinator": "0o700",
+   "recipient-1": "0o700",
+   "recipient-2": "0o700",
+   "recipient-3": "0o700"
+  },
+  "onlyOwnKey": true,
+  "owners": {
+   "authority": "gefi-pk-authority",
+   "client-1": "gefi-pk-client-1",
+   "client-2": "gefi-pk-client-2",
+   "client-3": "gefi-pk-client-3",
+   "coordinator": "gefi-pk-coordinator",
+   "recipient-1": "gefi-pk-recipient-1",
+   "recipient-2": "gefi-pk-recipient-2",
+   "recipient-3": "gefi-pk-recipient-3"
+  },
+  "roleKeysHeld": {
+   "authority": [
+    "authority.key"
+   ],
+   "client-1": [
+    "client-1.key"
+   ],
+   "client-2": [
+    "client-2.key"
+   ],
+   "client-3": [
+    "client-3.key"
+   ],
+   "coordinator": [
+    "coordinator.key"
+   ],
+   "recipient-1": [
+    "recipient-1.key"
+   ],
+   "recipient-2": [
+    "recipient-2.key"
+   ],
+   "recipient-3": [
+    "recipient-3.key"
+   ]
+  }
+ },
+ "passed": true,
+ "processes": [
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-authority",
+   "seconds": 10.958,
+   "systemSeconds": 0.019,
+   "userSeconds": 0.093
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-coordinator",
+   "seconds": 10.895,
+   "systemSeconds": 0.034,
+   "userSeconds": 0.079
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-client-1",
+   "seconds": 10.848,
+   "systemSeconds": 0.018,
+   "userSeconds": 0.048
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-client-2",
+   "seconds": 10.786,
+   "systemSeconds": 0.006,
+   "userSeconds": 0.088
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-client-3",
+   "seconds": 10.723,
+   "systemSeconds": 0.005,
+   "userSeconds": 0.073
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-recipient-1",
+   "seconds": 10.681,
+   "systemSeconds": 0.024,
+   "userSeconds": 0.051
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-recipient-2",
+   "seconds": 10.615,
+   "systemSeconds": 0.011,
+   "userSeconds": 0.046
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-recipient-3",
+   "seconds": 10.577,
+   "systemSeconds": 0.015,
+   "userSeconds": 0.052
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-operator",
+   "seconds": 10.539,
+   "systemSeconds": 0.011,
+   "userSeconds": 0.052
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "authority",
+   "seconds": 10.498,
+   "systemSeconds": 0.024,
+   "userSeconds": 1.227
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "recipient-1",
+   "seconds": 10.467,
+   "systemSeconds": 0.034,
+   "userSeconds": 1.509
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "recipient-2",
+   "seconds": 8.926,
+   "systemSeconds": 0.028,
+   "userSeconds": 1.326
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "recipient-3",
+   "seconds": 7.588,
+   "systemSeconds": 0.012,
+   "userSeconds": 1.318
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "coordinator",
+   "seconds": 6.3,
+   "systemSeconds": 0.032,
+   "userSeconds": 0.0
+  },
+  {
+   "exit": 3,
+   "maxRssKiB": 25640,
+   "name": "client-1#changed",
+   "seconds": 1.213,
+   "systemSeconds": 0.004,
+   "userSeconds": 1.197
+  },
+  {
+   "exit": 0,
+   "maxRssKiB": 25640,
+   "name": "client-2",
+   "seconds": 2.162,
+   "systemSeconds": 0.016,
+   "userSeconds": 1.68
+  },
+  {
+   "exit": 0,
+   "maxRssKiB": 25640,
+   "name": "client-3",
+   "seconds": 2.406,
+   "systemSeconds": 0.012,
+   "userSeconds": 1.919
+  }
+ ],
+ "status": {
+  "disclosure_class": "none",
+  "phase": "open",
+  "release": null
+ },
+ "steps": [
+  {
+   "at": 1.103,
+   "step": "roles-starting"
+  },
+  {
+   "at": 1.104,
+   "step": "start bridge-authority"
+  },
+  {
+   "at": 1.187,
+   "step": "start bridge-coordinator"
+  },
+  {
+   "at": 1.255,
+   "step": "start bridge-client-1"
+  },
+  {
+   "at": 1.338,
+   "step": "start bridge-client-2"
+  },
+  {
+   "at": 1.421,
+   "step": "start bridge-client-3"
+  },
+  {
+   "at": 1.483,
+   "step": "start bridge-recipient-1"
+  },
+  {
+   "at": 1.569,
+   "step": "start bridge-recipient-2"
+  },
+  {
+   "at": 1.627,
+   "step": "start bridge-recipient-3"
+  },
+  {
+   "at": 1.747,
+   "step": "bridges-ready"
+  },
+  {
+   "at": 1.748,
+   "step": "start authority"
+  },
+  {
+   "at": 1.799,
+   "step": "start recipient-1"
+  },
+  {
+   "at": 3.36,
+   "step": "start recipient-2"
+  },
+  {
+   "at": 4.718,
+   "step": "start recipient-3"
+  },
+  {
+   "at": 6.027,
+   "step": "start coordinator"
+  },
+  {
+   "at": 6.127,
+   "step": "roles-listening"
+  },
+  {
+   "at": 6.131,
+   "step": "start client-1#changed"
+  },
+  {
+   "at": 7.344,
+   "step": "exit client-1#changed 3"
+  },
+  {
+   "at": 7.346,
+   "step": "start client-2"
+  },
+  {
+   "at": 9.507,
+   "step": "exit client-2 0"
+  },
+  {
+   "at": 9.507,
+   "step": "start client-3"
+  },
+  {
+   "at": 11.913,
+   "step": "exit client-3 0"
+  }
+ ],
+ "timings": {
+  "setupSeconds": 0.703
+ },
+ "upstreamMetrics": {
+  "authority:authority-10711": {
+   "counters": {
+    "event:admit": 2,
+    "event:check-hello": 2,
+    "event:listening": 1,
+    "event:operator": 1
+   },
+   "peak_rss_kb": 11508,
+   "phase_seconds": {},
+   "pid": 10711,
+   "role": "authority",
+   "socket_bytes_received": 15688,
+   "socket_bytes_sent": 1257
+  },
+  "client-2:client-2-10722": {
+   "counters": {
+    "event:phase-prove": 1,
+    "event:submit": 1
+   },
+   "peak_rss_kb": 22372,
+   "phase_seconds": {
+    "prove": 0.464417115
+   },
+   "pid": 10722,
+   "role": "client-2",
+   "socket_bytes_received": 1843,
+   "socket_bytes_sent": 17540
+  },
+  "client-3:client-3-10744": {
+   "counters": {
+    "event:phase-prove": 1,
+    "event:submit": 1
+   },
+   "peak_rss_kb": 22228,
+   "phase_seconds": {
+    "prove": 0.548208182
+   },
+   "pid": 10744,
+   "role": "client-3",
+   "socket_bytes_received": 1836,
+   "socket_bytes_sent": 17694
+  },
+  "coordinator:coordinator-10715": {
+   "counters": {
+    "event:listening": 1,
+    "event:submit": 2
+   },
+   "peak_rss_kb": 5980,
+   "phase_seconds": {},
+   "pid": 10715,
+   "role": "coordinator",
+   "socket_bytes_received": 11784,
+   "socket_bytes_sent": 14107
+  },
+  "recipient-1:recipient-1-10712": {
+   "counters": {
+    "event:listening": 1,
+    "event:packet": 2
+   },
+   "peak_rss_kb": 11000,
+   "phase_seconds": {},
+   "pid": 10712,
+   "role": "recipient-1",
+   "socket_bytes_received": 7908,
+   "socket_bytes_sent": 1147
+  },
+  "recipient-2:recipient-2-10713": {
+   "counters": {
+    "event:listening": 1,
+    "event:packet": 2
+   },
+   "peak_rss_kb": 11012,
+   "phase_seconds": {},
+   "pid": 10713,
+   "role": "recipient-2",
+   "socket_bytes_received": 7908,
+   "socket_bytes_sent": 1137
+  },
+  "recipient-3:recipient-3-10714": {
+   "counters": {
+    "event:listening": 1,
+    "event:packet": 2
+   },
+   "peak_rss_kb": 11260,
+   "phase_seconds": {},
+   "pid": 10714,
+   "role": "recipient-3",
+   "socket_bytes_received": 7908,
+   "socket_bytes_sent": 1151
+  }
+ },
+ "wallSeconds": 12.329
+}

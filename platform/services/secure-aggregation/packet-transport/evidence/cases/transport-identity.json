@@ -1,0 +1,386 @@
+{
+ "borrowedIdentityClient": {
+  "exit": 3,
+  "outcome": {
+   "accepted": false,
+   "code": "role-unavailable",
+   "serial": "0101010101010101010101010101010101010101010101010101010101010101"
+  }
+ },
+ "bridgeRefusals": [
+  [
+   "client-2->coordinator",
+   "hello-identity-mismatch",
+   "client"
+  ]
+ ],
+ "case": "transport-identity",
+ "confinement": {
+  "coordinatorOrAuthorityFilesHoldFrames": false,
+  "edgesCarryingFrames": [],
+  "violations": []
+ },
+ "edges": [
+  {
+   "connections": 1,
+   "edge": "client-2->coordinator",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": false,
+   "observedBy": "inbound",
+   "outcome": "hello-identity-mismatch",
+   "receivedBytes": 0,
+   "seconds": 0.0,
+   "sentBytes": 0,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "client-2->coordinator",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": false,
+   "observedBy": "outbound",
+   "outcome": "spliced",
+   "receivedBytes": 0,
+   "seconds": 0.0223,
+   "sentBytes": 2205,
+   "tls": [
+    "TLSv1.3"
+   ]
+  },
+  {
+   "connections": 1,
+   "edge": "operator->authority",
+   "frameMarkerReceived": false,
+   "frameMarkerSent": false,
+   "observedBy": "outbound",
+   "outcome": "spliced",
+   "receivedBytes": 981,
+   "seconds": 0.1155,
+   "sentBytes": 1853,
+   "tls": [
+    "TLSv1.3"
+   ]
+  }
+ ],
+ "error": null,
+ "frameDeliveries": 0,
+ "keyIsolation": {
+  "modes": {
+   "authority": "0o700",
+   "client-1": "0o700",
+   "client-2": "0o700",
+   "client-3": "0o700",
+   "coordinator": "0o700",
+   "recipient-1": "0o700",
+   "recipient-2": "0o700",
+   "recipient-3": "0o700"
+  },
+  "onlyOwnKey": true,
+  "owners": {
+   "authority": "gefi-pk-authority",
+   "client-1": "gefi-pk-client-1",
+   "client-2": "gefi-pk-client-2",
+   "client-3": "gefi-pk-client-3",
+   "coordinator": "gefi-pk-coordinator",
+   "recipient-1": "gefi-pk-recipient-1",
+   "recipient-2": "gefi-pk-recipient-2",
+   "recipient-3": "gefi-pk-recipient-3"
+  },
+  "roleKeysHeld": {
+   "authority": [
+    "authority.key"
+   ],
+   "client-1": [
+    "client-1.key"
+   ],
+   "client-2": [
+    "client-2.key"
+   ],
+   "client-3": [
+    "client-3.key"
+   ],
+   "coordinator": [
+    "coordinator.key"
+   ],
+   "recipient-1": [
+    "recipient-1.key"
+   ],
+   "recipient-2": [
+    "recipient-2.key"
+   ],
+   "recipient-3": [
+    "recipient-3.key"
+   ]
+  }
+ },
+ "passed": true,
+ "processes": [
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-authority",
+   "seconds": 7.211,
+   "systemSeconds": 0.016,
+   "userSeconds": 0.07
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-coordinator",
+   "seconds": 7.142,
+   "systemSeconds": 0.011,
+   "userSeconds": 0.063
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-client-1",
+   "seconds": 7.093,
+   "systemSeconds": 0.018,
+   "userSeconds": 0.032
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-client-2",
+   "seconds": 7.051,
+   "systemSeconds": 0.021,
+   "userSeconds": 0.038
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-client-3",
+   "seconds": 7.01,
+   "systemSeconds": 0.008,
+   "userSeconds": 0.038
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-recipient-1",
+   "seconds": 6.968,
+   "systemSeconds": 0.016,
+   "userSeconds": 0.032
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-recipient-2",
+   "seconds": 6.931,
+   "systemSeconds": 0.0,
+   "userSeconds": 0.049
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-recipient-3",
+   "seconds": 6.894,
+   "systemSeconds": 0.011,
+   "userSeconds": 0.037
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "bridge-operator",
+   "seconds": 6.858,
+   "systemSeconds": 0.01,
+   "userSeconds": 0.043
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "authority",
+   "seconds": 6.837,
+   "systemSeconds": 0.02,
+   "userSeconds": 1.541
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "recipient-1",
+   "seconds": 6.807,
+   "systemSeconds": 0.028,
+   "userSeconds": 1.202
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "recipient-2",
+   "seconds": 5.568,
+   "systemSeconds": 0.016,
+   "userSeconds": 1.75
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "recipient-3",
+   "seconds": 3.778,
+   "systemSeconds": 0.004,
+   "userSeconds": 1.303
+  },
+  {
+   "exit": -9,
+   "maxRssKiB": 25640,
+   "name": "coordinator",
+   "seconds": 2.49,
+   "systemSeconds": 0.0,
+   "userSeconds": 0.014
+  },
+  {
+   "exit": 3,
+   "maxRssKiB": 25640,
+   "name": "client-2#borrowed-identity",
+   "seconds": 1.977,
+   "systemSeconds": 0.032,
+   "userSeconds": 1.884
+  }
+ ],
+ "status": {
+  "disclosure_class": "none",
+  "phase": "open",
+  "release": null
+ },
+ "steps": [
+  {
+   "at": 1.407,
+   "step": "roles-starting"
+  },
+  {
+   "at": 1.408,
+   "step": "start bridge-authority"
+  },
+  {
+   "at": 1.497,
+   "step": "start bridge-coordinator"
+  },
+  {
+   "at": 1.566,
+   "step": "start bridge-client-1"
+  },
+  {
+   "at": 1.629,
+   "step": "start bridge-client-2"
+  },
+  {
+   "at": 1.691,
+   "step": "start bridge-client-3"
+  },
+  {
+   "at": 1.753,
+   "step": "start bridge-recipient-1"
+  },
+  {
+   "at": 1.81,
+   "step": "start bridge-recipient-2"
+  },
+  {
+   "at": 1.867,
+   "step": "start bridge-recipient-3"
+  },
+  {
+   "at": 1.965,
+   "step": "bridges-ready"
+  },
+  {
+   "at": 1.965,
+   "step": "start authority"
+  },
+  {
+   "at": 2.016,
+   "step": "start recipient-1"
+  },
+  {
+   "at": 3.277,
+   "step": "start recipient-2"
+  },
+  {
+   "at": 5.087,
+   "step": "start recipient-3"
+  },
+  {
+   "at": 6.395,
+   "step": "start coordinator"
+  },
+  {
+   "at": 6.495,
+   "step": "roles-listening"
+  },
+  {
+   "at": 6.498,
+   "step": "start client-2#borrowed-identity"
+  },
+  {
+   "at": 8.475,
+   "step": "exit client-2#borrowed-identity 3"
+  }
+ ],
+ "timings": {
+  "setupSeconds": 0.94
+ },
+ "upstreamMetrics": {
+  "authority:authority-10923": {
+   "counters": {
+    "event:listening": 1,
+    "event:operator": 1
+   },
+   "peak_rss_kb": 11808,
+   "phase_seconds": {},
+   "pid": 10923,
+   "role": "authority",
+   "socket_bytes_received": 2774,
+   "socket_bytes_sent": 1011
+  },
+  "client-2:client-2-10934": {
+   "counters": {
+    "event:phase-prove": 1,
+    "event:submit": 1,
+    "role-unavailable": 1
+   },
+   "peak_rss_kb": 22084,
+   "phase_seconds": {
+    "prove": 0.461353794
+   },
+   "pid": 10934,
+   "role": "client-2",
+   "socket_bytes_received": 0,
+   "socket_bytes_sent": 2205
+  },
+  "recipient-1:recipient-1-10924": {
+   "counters": {
+    "event:listening": 1
+   },
+   "peak_rss_kb": 10600,
+   "phase_seconds": {},
+   "pid": 10924,
+   "role": "recipient-1",
+   "socket_bytes_received": 0,
+   "socket_bytes_sent": 0
+  },
+  "recipient-2:recipient-2-10926": {
+   "counters": {
+    "event:listening": 1
+   },
+   "peak_rss_kb": 10708,
+   "phase_seconds": {},
+   "pid": 10926,
+   "role": "recipient-2",
+   "socket_bytes_received": 0,
+   "socket_bytes_sent": 0
+  },
+  "recipient-3:recipient-3-10927": {
+   "counters": {
+    "event:listening": 1
+   },
+   "peak_rss_kb": 10656,
+   "phase_seconds": {},
+   "pid": 10927,
+   "role": "recipient-3",
+   "socket_bytes_received": 0,
+   "socket_bytes_sent": 0
+  }
+ },
+ "wallSeconds": 8.888
+}
