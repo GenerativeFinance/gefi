@@ -175,3 +175,48 @@ describe("unauthorized access", () => {
     expect(() => w.evidence.export(admission, "result-2", () => true)).toThrow("not_found");
   });
 });
+
+describe("tenant-scoped identifiers", () => {
+  // The durable tables key attempts, receipts, plans and results by organization. The reference repositories must
+  // agree: a second tenant may reuse every identifier, and nothing it does reveals or reserves the first tenant's.
+  it("admits the same manifest, attempt, receipt, plan, result and replay identifiers in two tenants independently", async () => {
+    const { ReplayRepository } = await import("./replay");
+    const runs = new ManifestRepository(); const evidence = new EvidenceRepository(runs); const replay = new ReplayRepository(runs, () => true);
+    const tenantB = { ...admission, tenantId: "tenant-b" };
+    const admitted: Record<string, unknown> = {};
+    for (const [context, tenantId] of [[admission, admission.tenantId], [tenantB, "tenant-b"]] as const) {
+      const scope = { ...manifestBody.scope, tenantId };
+      const manifest = await runs.admit(context, await buildManifest({ ...manifestBody, scope }));
+      runs.attempt(context, { id: "attempt-1", runId: "run-1", manifestId: manifest.manifestId, parentAttemptId: null, createdAt });
+      const bytes = new TextEncoder().encode(`output-${tenantId}`);
+      await runs.recordOutput(context, { id: "receipt-1", scope, runId: "run-1", attemptId: "attempt-1", manifestId: manifest.manifestId,
+        modelVersionId: manifestBody.modelVersionId, artifact: { ...artifact, sha256: await bytesDigest(bytes), bytes: bytes.length }, createdAt }, bytes);
+      const plan = { schemaVersion: DOMAIN_VERSION, id: "GF-M01", version: "v1", scope, manifestId: manifest.manifestId,
+        criteria: [{ id: "criterion-1", metricId: "latency", unit: "ms", operator: "lte" as const, threshold: 10, description: "Synthetic fixture only" }],
+        requiredArtifactRoles: ["metrics"], requiredSuite: true };
+      const criteriaDigest = await evidence.registerPlan(context, plan);
+      const result = await evidence.ingest(context, { schemaVersion: DOMAIN_VERSION, id: "result-1", experimentId: "GF-M01", experimentVersion: "v1", scope,
+        wire: { schemaVersion: CONTRACT_VERSION, runId: "run-1", status: "passed", sourceRevision: manifestBody.sourceRevision },
+        attemptId: "attempt-1", parentAttemptId: null, manifestId: manifest.manifestId, environmentDigest: manifestBody.environmentDigest, dataVersions: [],
+        configurationDigest: await digest("configuration", manifestBody.parameters), criteriaDigest,
+        metrics: [{ id: "latency", value: 5, unit: "ms", denominator: 1, interval: null }], artifacts: [{ role: "metrics", receiptId: "receipt-1" }],
+        suite: { collected: 1, passed: 1, failed: 0, skipped: 0 }, processExitCode: 0, startedAt: createdAt, completedAt: createdAt,
+        states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" }, limitations: ["Synthetic tenant-isolation fixture."] });
+      await replay.bind(context, "receipt-1", bytes, new Uint8Array(), { providerId: "synthetic", providerVersion: "v1", featureSnapshotDigest: null });
+      const rerun = await replay.rerun(context, { mode: "exact_replay", receiptId: "receipt-1", runnerId: "absent", newAttemptId: "replay-1", derivedRunId: "derived-1", now: createdAt },
+        bytes, new Uint8Array());
+      admitted[tenantId] = { result: result.scope.tenantId, rerun: rerun.reason };
+    }
+    expect(admitted).toEqual({ "tenant-a": { result: "tenant-a", rerun: "backend_or_original_binding_unavailable" },
+      "tenant-b": { result: "tenant-b", rerun: "backend_or_original_binding_unavailable" } });
+    for (const [context, tenantId] of [[admission, "tenant-a"], [tenantB, "tenant-b"]] as const) {
+      expect(evidence.get(context, "result-1").scope.tenantId).toBe(tenantId);
+      expect(runs.receipt(context, "receipt-1").scope.tenantId).toBe(tenantId);
+      expect(evidence.history(context, "GF-M01").map((r) => r.scope.tenantId)).toEqual([tenantId]);
+      expect(replay.history(context, "receipt-1")).toHaveLength(1);
+      const publisher = { ...context, permissions: [...context.permissions, "evidence:publish"] };
+      expect((evidence.export(publisher, "result-1", () => true) as { artifacts: { sha256: string }[] }).artifacts[0].sha256)
+        .toBe(await bytesDigest(new TextEncoder().encode(`output-${tenantId}`)));
+    }
+  });
+});
