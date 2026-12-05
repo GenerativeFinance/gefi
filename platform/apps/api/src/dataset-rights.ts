@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { DatasetPolicyRow, MemoryStore, Repository } from "@gefi/db";
+import { datasetSnapshotRecordsLoaded, loadDatasetSnapshotRecords, type DatasetPolicyRow, type MemoryStore, type Repository } from "@gefi/db";
 import { authorize, canonical, Digest, Id, immutable, type Admission, type Scope } from "@gefi/schemas/domain/common";
 import { DataPolicy, DataUse, Dataset, evaluateUse, SnapshotBody, type Snapshot } from "@gefi/schemas/domain/datasets";
 import type { DatasetBinding } from "@gefi/schemas/domain/manifests";
@@ -40,13 +40,21 @@ function snapshotFor(state: MemoryStore, scope: Scope, id: string): Snapshot {
   const row = state.datasetSnapshots.find(candidate => candidate.id === scopedDomainId(scope.projectId, Id.parse(id)) &&
     candidate.organizationId === scope.tenantId);
   if (!row) throw new Error("not_found");
+  // The digest is verified over the full body; records are loaded only for snapshots an operation verifies.
+  if (!datasetSnapshotRecordsLoaded(row)) throw new Error("dataset_snapshot_records_not_loaded");
   const body = SnapshotBody.parse(row.body);
   if (domainDigest("dataset-snapshot", body) !== row.snapshotDigest) throw new Error("dataset_snapshot_integrity_failed");
   return { snapshotDigest: row.snapshotDigest, body };
 }
 
 /** Use during an existing tenant transaction to avoid nested repository locks. */
-export function currentDatasetUse(state: MemoryStore, scope: Scope, snapshotId: string, use: Use, output: Output, now: Date) {
+/** Load the records of these snapshots in `scope` into the transaction state, so their digests can be verified. */
+export function loadSnapshots(state: MemoryStore, scope: Scope, snapshotIds: readonly string[]) {
+  return loadDatasetSnapshotRecords(state, snapshotIds.map(id => scopedDomainId(scope.projectId, Id.parse(id))));
+}
+
+export async function currentDatasetUse(state: MemoryStore, scope: Scope, snapshotId: string, use: Use, output: Output, now: Date) {
+  await loadSnapshots(state, scope, [snapshotId]);
   const snapshot = snapshotFor(state, scope, snapshotId);
   const dataset = datasetFor(state, scope, snapshot.body.datasetId);
   const current = currentPolicy(state, scope, dataset.id);
@@ -69,13 +77,14 @@ export function currentDatasetUse(state: MemoryStore, scope: Scope, snapshotId: 
   };
 }
 
-export function matchesCurrentDatasetBindings(
+export async function matchesCurrentDatasetBindings(
   state: MemoryStore, scope: Scope, bindings: readonly Binding[], use: Use, output: Output, now: Date,
 ) {
-  return bindings.every(binding => {
-    const decision = currentDatasetUse(state, scope, binding.snapshotId, use, output, now);
-    return decision.status === "permitted" && canonical(decision.binding) === canonical(binding);
-  });
+  for (const binding of bindings) {
+    const decision = await currentDatasetUse(state, scope, binding.snapshotId, use, output, now);
+    if (decision.status !== "permitted" || canonical(decision.binding) !== canonical(binding)) return false;
+  }
+  return true;
 }
 
 export function createDatasetRepository(repository: Repository, principal: VerifiedDomainPrincipal, services: DatasetServices) {
@@ -147,6 +156,7 @@ export function createDatasetRepository(repository: Repository, principal: Verif
         const id = scopedDomainId(scope.projectId, body.id);
         if (state.datasetSnapshots.some(row => row.id === id)) throw new Error("snapshot_exists");
         if (body.parentSnapshotId) {
+          await loadSnapshots(state, scope, [body.parentSnapshotId]);
           const parent = snapshotFor(state, scope, body.parentSnapshotId);
           if (parent.body.datasetId !== body.datasetId || Date.parse(parent.body.asOf) >= Date.parse(body.asOf)) {
             throw new Error("invalid_correction_lineage");
@@ -162,13 +172,14 @@ export function createDatasetRepository(repository: Repository, principal: Verif
     resolve(scope: Scope, snapshotId: string) {
       return transaction(async (state, access) => {
         authorize(access, scope, "datasets:read");
+        await loadSnapshots(state, scope, [snapshotId]);
         return immutable(snapshotFor(state, scope, snapshotId));
       }, scope.projectId);
     },
     admitUse(scope: Scope, snapshotId: string, use: Use, output: Output) {
       return transaction(async (state, access) => {
         authorize(access, scope, "datasets:read");
-        return immutable(currentDatasetUse(state, scope, snapshotId, use, output, now()));
+        return immutable(await currentDatasetUse(state, scope, snapshotId, use, output, now()));
       }, scope.projectId);
     },
   };

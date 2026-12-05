@@ -46,13 +46,14 @@ POSTGRES_FIXTURES = {
     "test-dataset-rights.sh": {
         "postgres-datasets": "tests/dataset-rights.test.ts",
         "postgres-generated-snapshots": "tests/generated-snapshots.test.ts",
+        "postgres-dataset-read-cost": "tests/dataset-read-cost.test.ts",
     },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
     "postgres-tools", "postgres-acceptance", "postgres-governance",
     "postgres-billing", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
-    "postgres-cash", "postgres-generated-snapshots",
+    "postgres-cash", "postgres-generated-snapshots", "postgres-dataset-read-cost",
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "experiment-coverage", "gfm-research-admission", "gfm-replay")

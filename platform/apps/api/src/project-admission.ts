@@ -61,7 +61,7 @@ async function resolveCashPolicy(state: MemoryStore, actor: Principal, identity:
   const now = new Date();
   const datasets = [];
   for (const snapshot of policy.snapshotIds) {
-    const decision = currentDatasetUse(state, scope, snapshot, "derived_artifact", "derived_artifact", now);
+    const decision = await currentDatasetUse(state, scope, snapshot, "derived_artifact", "derived_artifact", now);
     if (decision.status !== "permitted") return;
     datasets.push(decision.binding);
   }

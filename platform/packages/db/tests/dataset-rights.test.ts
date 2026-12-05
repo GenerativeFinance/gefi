@@ -90,7 +90,7 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
     if (decision.status !== "permitted") throw new Error("expected fixture rights");
     const binding = decision.binding;
     expect(await repository.transaction(tenantId, async state =>
-      matchesCurrentDatasetBindings(state, scope, [binding], "derived_artifact", "derived_artifact", now))).toBe(true);
+      await matchesCurrentDatasetBindings(state, scope, [binding], "derived_artifact", "derived_artifact", now))).toBe(true);
     await expect(sql`update domain_dataset_snapshots set snapshot_digest=${"0".repeat(64)}`).rejects.toMatchObject({ code: "23514" });
     now = new Date("2026-12-02T00:00:00Z");
     await expect(right.admitUse(scope, first.id, "evaluation", "aggregate_metrics")).resolves.toMatchObject({
