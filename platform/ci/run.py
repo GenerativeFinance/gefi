@@ -280,6 +280,13 @@ def python_tests():
         ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
         ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py"),
+        # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml and
+        # pinned privacy-accountant suites stay in their own native/durable tiers because they need those artifacts.
+        ("python-fl-mechanism-tests", ROOT / "services/fl-coordinator", "test_mechanism_path.py"),
+        ("python-contribution-evaluation-tests", ROOT / "services/fl-coordinator/contribution-evaluation/tests", "test_*.py",
+         (ROOT / "services/fl-coordinator/contribution-evaluation",)),
+        ("python-secure-aggregation-transport-tests", ROOT / "services/secure-aggregation/isolated-transport/tests", "test_*.py",
+         (ROOT / "services/secure-aggregation/isolated-transport",)),
         # GF-M61..M68 numerical invariants (relative-value and trading-research
         # producers). Arithmetic checks only; not predictive or investment evidence.
         ("python-relative-value-model-tests", ROOT / "services/quant-engine/tests", "test_m6[1-8]_*.py", (ROOT / "services/quant-engine",)),
