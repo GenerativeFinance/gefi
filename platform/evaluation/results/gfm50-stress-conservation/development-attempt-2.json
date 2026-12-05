@@ -1,0 +1,540 @@
+{
+ "artifacts": {
+  "producerViewsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "referenceSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+ },
+ "attempt": 2,
+ "canaries": [
+  {
+   "detected": false,
+   "exercised": false,
+   "id": "interest-senior-to-junior"
+  },
+  {
+   "detected": false,
+   "exercised": false,
+   "id": "junior-principal-ahead-of-senior"
+  },
+  {
+   "detected": false,
+   "exercised": false,
+   "id": "residual-minus-one"
+  },
+  {
+   "detected": false,
+   "exercised": false,
+   "id": "senior-writedown-before-junior"
+  },
+  {
+   "detected": false,
+   "exercised": false,
+   "id": "residual-with-arrears"
+  },
+  {
+   "detected": false,
+   "exercised": false,
+   "id": "unlock-after-lock"
+  },
+  {
+   "detected": false,
+   "exercised": false,
+   "id": "deposit-on-diverted-date"
+  },
+  {
+   "detected": false,
+   "exercised": false,
+   "id": "reserve-above-target"
+  },
+  {
+   "detected": false,
+   "exercised": false,
+   "id": "pool-identity-broken"
+  },
+  {
+   "detected": false,
+   "exercised": false,
+   "id": "closing-balance-changed"
+  }
+ ],
+ "decision": {
+  "criteria": {
+   "canaries": "failed",
+   "completeness": "failed",
+   "conservation": "passed",
+   "pool-identity": "passed",
+   "priority": "passed",
+   "reference-agreement": "passed",
+   "stress-consistency": "passed",
+   "stress-exercised": "failed"
+  },
+  "status": "incomplete"
+ },
+ "descriptive": {
+  "dates-with-residual-while-fee-arrears": 0,
+  "deals-where-severe-lowers-a-tranche-principal-shortfall": 0,
+  "loss-by-tranche-rank": {},
+  "triggers-by-scenario-and-version": {}
+ },
+ "environment": {
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]"
+ },
+ "experimentId": "GF-M50-SC",
+ "issue": 162,
+ "metrics": {
+  "conservation-violation-count": {
+   "denominator": 0,
+   "unit": "payment dates plus deal lives",
+   "value": 0
+  },
+  "missing-output-count": {
+   "denominator": 72,
+   "unit": "model and stress calls",
+   "value": 72
+  },
+  "peak-rss-bytes": {
+   "unit": "bytes",
+   "value": 19357696
+  },
+  "pool-identity-violation-count": {
+   "denominator": 0,
+   "unit": "payment dates",
+   "value": 0
+  },
+  "priority-violation-count": {
+   "byCheck": {
+    "arrears": 0,
+    "diversion": 0,
+    "interest": 0,
+    "lock": 0,
+    "pro_rata_share": 0,
+    "reimbursement": 0,
+    "reserve": 0,
+    "residual": 0,
+    "sequential": 0,
+    "writedown": 0
+   },
+   "denominator": 0,
+   "unit": "payment dates x checks",
+   "value": 0
+  },
+  "reference-mismatch-count": {
+   "denominator": 0,
+   "unit": "compared values",
+   "value": 0
+  },
+  "severe-deals-with-failed-test": {
+   "denominator": 24,
+   "unit": "deals",
+   "value": 0
+  },
+  "stress-consistency-mismatch-count": {
+   "denominator": 48,
+   "unit": "deals x scenarios",
+   "value": 0
+  },
+  "undetected-canary-count": {
+   "denominator": 10,
+   "unit": "canaries",
+   "value": 10
+  },
+  "wall-seconds": {
+   "unit": "seconds",
+   "value": 0.004086516999905143
+  }
+ },
+ "missing": [
+  {
+   "id": "d000",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d000",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d000",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d001",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d001",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d001",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d002",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d002",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d002",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d003",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d003",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d003",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d004",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d004",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d004",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d005",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d005",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d005",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d006",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d006",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d006",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d007",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d007",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d007",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d008",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d008",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d008",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d009",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d009",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d009",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d010",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d010",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d010",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d011",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d011",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d011",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d012",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d012",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d012",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d013",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d013",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d013",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d014",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d014",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d014",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d015",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d015",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d015",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d016",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d016",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d016",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d017",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d017",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d017",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d018",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d018",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d018",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d019",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d019",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d019",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d020",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d020",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d020",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d021",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d021",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d021",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d022",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d022",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d022",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  },
+  {
+   "id": "d023",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "stress_securitization"
+  },
+  {
+   "id": "d023",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "base"
+  },
+  {
+   "id": "d023",
+   "reason": "INVALID_AMOUNT: trusteeFeeMinorPerPeriod",
+   "scenario": "severe"
+  }
+ ],
+ "population": {
+  "byWaterfallVersion": {
+   "pro_rata_until_trigger_v1": 12,
+   "sequential_pay_oc_ic_turbo_v1": 12
+  },
+  "cases": 0,
+  "deals": 24,
+  "dealsDigest": "635e831d52cb2da5c7e0bf9a984edec6caf183fbccfd0a9967aa1ab8253c06ba",
+  "paymentDates": 0,
+  "scenarios": [
+   "base",
+   "severe"
+  ]
+ },
+ "producer": {
+  "module": "gefi_quant.securitization",
+  "version": "securitization-1.1.0"
+ },
+ "proofStatus": {
+  "code": "UNSUPPORTED_CAPABILITY",
+  "note": "numerical evidence on the declared deal process only",
+  "status": "blocked"
+ },
+ "protocolCommit": null,
+ "protocolDigest": "eee421a41cef4fc2b704f89fe5ec08b79c100f9329ac83b945138d78940b29a2",
+ "protocolId": "gfm50-stress-conservation",
+ "protocolVersion": "v1",
+ "referenceMismatchExamples": [],
+ "sourceRevision": "8499ea4f861e44d4f4afeeb527452a8ecc1a37d3",
+ "stage": "development",
+ "stressMismatches": [],
+ "treeDirty": true
+}
