@@ -40,3 +40,16 @@ json.dump({"seconds": {"regenerate": generated - started, "admit": finished - ge
            "artifactBytes": sum(files.values()), "files": dict(sorted(files.items()))}, open(f"{out}/cost.json", "w"), indent=1)
 PY
 cat "$out/cost.json"
+# The identities and refusals, in the log as well as the artifact.
+python3 - "$out" <<'PY'
+import json, pathlib, sys
+out = pathlib.Path(sys.argv[1])
+report = json.loads((out / "eng28-admission.json").read_text())
+binding = json.loads((out / "generated-snapshot-binding.json").read_text())
+print(json.dumps({"status": report["status"], "resultId": report["resultId"], "manifestId": report["manifestId"],
+                  "snapshot": report["snapshot"], "counts": report["split"]["counts"], "metrics": [[m["id"], m["value"], m.get("interval")] for m in report["metrics"]],
+                  "retained": [[a["id"], a["registeredStatus"]] for a in report["retainedAttempts"]],
+                  "bindingDigest": binding["bindingDigest"], "platformSnapshotDigest": binding["platform"]["snapshotDigest"],
+                  "policyDigest": binding["platform"]["policyDigest"],
+                  "refusals": {p.stem: json.loads(p.read_text())["reason"] for p in sorted((out / "refusals").glob("*.json"))}}, indent=1))
+PY
