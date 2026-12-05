@@ -26,7 +26,9 @@ from .grounding import (
 )
 from .reference_common import blocked, fields, metadata
 
-VERSION = "disclosure-facts-1.0.0"
+# 1.1.0 (#192): supersession is transitive through drafts, so approved v1 <- draft v2 <- approved v3
+# resolves to head v3 with restatement base v1; supersession cycles are rejected wherever they occur.
+VERSION = "disclosure-facts-1.1.0"
 LIMITATIONS = [
     "Figures are approved financial versions supplied by the caller; drafts are never cited.",
     "Restatements are differences between approved versions, not an accounting conclusion.",
@@ -66,12 +68,33 @@ def _versions(rows, minor_digits):
         s = v["supersedes"]
         if s is not None and (s not in out or out[s]["period"] != v["period"] or s == v["versionId"]):
             raise NumericalError("SUPERSESSION_CHAIN", v["versionId"])
+    _acyclic(out)
     return out
+
+
+def _acyclic(versions):
+    # Each version supersedes at most one other, so walking every chain once finds any cycle.
+    settled = set()
+    for start in versions:
+        path, cursor = [], start
+        while cursor is not None and cursor not in settled:
+            if cursor in path:
+                raise NumericalError("SUPERSESSION_CYCLE", cursor)
+            path.append(cursor)
+            cursor = versions[cursor]["supersedes"]
+        settled.update(path)
 
 
 def _head(versions, wanted):
     approved = [v for v in versions.values() if v["period"] == wanted and v["status"] == "approved"]
-    superseded = {v["supersedes"] for v in approved if v["supersedes"] is not None}
+    # Superseded: every version reachable from an approved version, including through drafts.
+    # A draft supersedes nothing until it is approved.
+    superseded = set()
+    for v in approved:
+        cursor = v["supersedes"]
+        while cursor is not None and cursor not in superseded:
+            superseded.add(cursor)
+            cursor = versions[cursor]["supersedes"]
     heads = [v for v in approved if v["versionId"] not in superseded]
     if len(heads) != 1:
         raise NumericalError("APPROVED_HEAD_REQUIRED", f"{wanted['start']}/{wanted['end']}")

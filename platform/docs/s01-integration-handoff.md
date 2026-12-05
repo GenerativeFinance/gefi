@@ -174,3 +174,48 @@ exposure, capacity or the privacy ledger reads these tables.
   remain Session 04 and operator work.
 - The supervisor's 64-entry observation ring means `observationSequence` is
   a snapshot index. Records evicted before delivery are absent, not zero.
+
+## Connected cash acceptance: scenarios (#88)
+
+`packages/db/tests/cash-runs.test.ts` runs the real Hono API against migrated
+PostgreSQL 17 and the pinned Python producer (`TEST_CASH_PYTHON`), then repeats
+its restored cases against a `pg_dump` restore with a new API instance
+(`scripts/test-cash-runs.sh`). The scenario case covers:
+
+- **Approved scenarios.** One model has Base, Downside and Upside scenarios,
+  each with its own `domain_cash_policies` row. A fourth scenario has no
+  policy: it is not discoverable and is refused with `403`.
+- **Runs.** Each scenario runs with its own input. Each run, manifest and
+  policy identity binds its `scenarioId`. The artifact bytes match the receipt
+  digest, and closing cash is ordered downside < base < upside.
+- **Idempotency.** The same key and body replays across API instances. The
+  same key with another scenario returns `409`.
+- **Denial.** Another project and another tenant are both denied.
+- **Status.** Blocked (`proofRequired`) and failed (`AMOUNT_RANGE`) attempts
+  stay blocked or failed, with no receipt.
+- **Review and export.** A two-reviewer approval exports exactly the upside
+  bytes.
+- **Revocation.** Revoking the downside policy hides that context and refuses
+  its reads, artifact and new runs. Base and upside are unchanged.
+- **After restore.** Every outcome above is the same, including the
+  revocation.
+
+**Fixture identity is not browser login.** The suite injects an
+`ApiSecurity.verifyIdentity` that maps fixed bearer strings
+(`gho_cashfixture`, `gho_reviewerone`, `gho_reviewertwo`, `gho_readonly`,
+`gho_foreign`) to fixed GitHub-style subjects. The database rows provision
+these identities: users, memberships, project grants and the provider
+enrollment. The API sees only the verified subject. No OAuth flow, cookie,
+session or browser runs, and these tokens are not accepted anywhere else.
+
+A Session 04 connected browser run must authenticate through the deployed
+identity verifier (#210) as real users. The operator then provisions the same
+authority rows for those subjects: project grants, provider enrollment and
+one cash policy per approved scenario. The web client consumes these routes
+unchanged:
+
+- `GET /v1/financial/cash-projects/:projectId/contexts` lists one context per
+  approved scenario;
+- `POST /v1/financial/cash-runs` with an `Idempotency-Key`;
+- `GET /v1/financial/cash-runs/:runId` and `…/artifact`;
+- the review and export routes in [cash-api.md](financial/cash-api.md).
