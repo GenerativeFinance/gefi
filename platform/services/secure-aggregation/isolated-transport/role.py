@@ -3,12 +3,14 @@ import argparse
 import base64
 from datetime import datetime
 import hashlib
+import ipaddress
 import json
 import os
 from pathlib import Path
 import resource
 import re
 import secrets
+import select
 import signal
 import socket
 import ssl
@@ -78,8 +80,28 @@ def observations(start):
     r=resource.getrusage(resource.RUSAGE_SELF)
     return {"pid":os.getpid(),"wall_seconds":time.perf_counter()-start,"user_cpu_seconds":r.ru_utime,"system_cpu_seconds":r.ru_stime,"maximum_resident_set_bytes":r.ru_maxrss if sys.platform=="darwin" else 1024*r.ru_maxrss}
 
-DISPATCH_KEYS={"apiUrl","tokenFile","ledgerReleaseId","grants","minLeaseMs","timeoutSeconds"}
-TEST_FAULTS={"after-open","after-send","send-raises"}
+DISPATCH_KEYS={"apiUrl","apiCa","tokenFile","ledgerReleaseId","grants","minLeaseMs","timeoutSeconds"}
+HOSTNAME=re.compile(r"(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*")
+def listen_address(config):
+    """Trusted bind address: an IP literal and port. The default keeps the one-host loopback profile."""
+    listen=config.get("listen",{"host":"127.0.0.1","port":0})
+    if not isinstance(listen,dict) or set(listen)!={"host","port"} or type(listen["port"]) is not int or not 0<=listen["port"]<=65535:
+        raise ValueError("invalid_listen_address")
+    try:host=str(ipaddress.ip_address(listen["host"]))
+    except (TypeError,ValueError):raise ValueError("invalid_listen_address") from None
+    return host,listen["port"]
+def peer_endpoint(config):
+    """Where a client connects and which certificate name it verifies. Defaults keep the loopback profile."""
+    host=config.get("host","127.0.0.1");name=config.get("serverName","localhost")
+    if not isinstance(host,str) or not (HOSTNAME.fullmatch(host) or _is_ip(host)) or not isinstance(name,str) or not (HOSTNAME.fullmatch(name) or _is_ip(name)):
+        raise ValueError("invalid_peer_endpoint")
+    port=config.get("port")
+    if type(port) is not int or not 1<=port<=65535:raise ValueError("invalid_peer_endpoint")
+    return host,port,name
+def _is_ip(value):
+    try:ipaddress.ip_address(value);return True
+    except ValueError:return False
+TEST_FAULTS={"after-open","after-send","send-raises","late-send"}
 HEX64=re.compile(r"[0-9a-f]{64}")
 UUID=re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 def canonical(value):
@@ -115,6 +137,11 @@ class Dispatch:
         if type(self.min_lease) is not int or not 100<=self.min_lease<=30000 or type(self.timeout) not in (int,float) or not 0<self.timeout<=30:
             raise ValueError("invalid_dispatch_bounds")
         self.base=f"{url.scheme}://{url.netloc}";self.token=token;self.grants=dict(grants);self.release_id=d["ledgerReleaseId"]
+        # HTTPS to the grant service verifies its certificate chain and hostname; apiCa pins a private CA bundle
+        # instead of the system trust store.
+        if "apiCa" in d and (url.scheme!="https" or not isinstance(d["apiCa"],str)):raise ValueError("api_ca_requires_https")
+        self.api_tls=ssl.create_default_context(cafile=d["apiCa"]) if "apiCa" in d else ssl.create_default_context()
+        self.api_tls.minimum_version=ssl.TLSVersion.TLSv1_2
         self.expected=expected
         fault=config.get("testFault")
         if fault is not None and (fault not in TEST_FAULTS or os.environ.get("GEFI_TRANSPORT_TEST_FAULTS")!="1"):
@@ -131,7 +158,8 @@ class Dispatch:
     def call(self,grant,body):
         request=urllib.request.Request(f"{self.base}/internal/v1/transport-grants/{grant}",data=json.dumps(body).encode(),method="POST",
                                        headers={"authorization":"Bearer "+self.token,"content-type":"application/json"})
-        opener=urllib.request.build_opener(urllib.request.HTTPHandler,urllib.request.HTTPSHandler,_NoRedirect)
+        # No ambient proxy: the bearer token goes only to the configured grant service.
+        opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),urllib.request.HTTPHandler,urllib.request.HTTPSHandler(context=self.api_tls),_NoRedirect)
         try:
             with opener.open(request,timeout=self.timeout) as response:
                 status=response.status;raw=response.read(65536)
@@ -175,6 +203,9 @@ class Dispatch:
                 return {"recorded":None,"status":status,"error":result.get("error")}
             except DispatchRefused:continue
         return {"recorded":None,"status":None,"error":"dispatch_unavailable"}
+    def delay(self,stage,seconds=2.5):
+        """Test-only: stall between the recipient-departure check and sendall (recipient deadline passes meanwhile)."""
+        if self.fault==stage:time.sleep(seconds)
     def hold(self,stage,marker):
         """Explicit test-only interruption point; the harness SIGKILLs the process while it is held here."""
         if self.fault==stage:
@@ -192,6 +223,7 @@ class Coordinator:
         if type(config.get("allowRelease")) is not bool:
             raise ValueError("explicit_boolean_release_authorization_required")
         validate_config(config)
+        self.address=listen_address(config)
         self.config=config;self.epoch=secrets.token_hex(16);self.artifacts={};self.ready=set();self.release=None
         self.dispatch=None;self.held=None
         if "dispatch" in config:
@@ -244,13 +276,15 @@ class Coordinator:
         return {"status":"failed","code":"role_operation_denied"}
     def serve(self,ready_path,report_path):
         start=time.perf_counter();context=tls(self.config,True)
-        listener=socket.socket();listener.bind(("127.0.0.1",0));listener.listen(8);listener.settimeout(.2)
-        Path(ready_path).write_text(json.dumps({"port":listener.getsockname()[1],"epoch":self.epoch,"pid":os.getpid()}))
+        host,port=self.address
+        listener=socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET)
+        listener.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);listener.bind((host,port));listener.listen(8);listener.settimeout(.2)
+        Path(ready_path).write_text(json.dumps({"host":host,"port":listener.getsockname()[1],"epoch":self.epoch,"pid":os.getpid()}))
         signal.signal(signal.SIGTERM,lambda *_:setattr(self,"stop",True))
         def telemetry():
             Path(report_path).write_text(json.dumps({**observations(start),"application_bytes_sent":self.tx,"application_bytes_received":self.rx,"events":self.events,"participants_staged":len(self.artifacts),"recipients_ready":len(self.ready),"public_delivery_observed":self.release is not None,"durable_acceptance":"unavailable"},indent=2))
         while not self.stop:
-            try:connection,_=listener.accept()
+            try:connection,address=listener.accept()
             except socket.timeout:continue
             try:
                 connection.settimeout(2)
@@ -259,7 +293,7 @@ class Coordinator:
                     peer=sha(stream.getpeercert(binary_form=True))
                     self.held=None
                     response=self.handle(peer,message);held,self.held=self.held,None
-                    event={"peerCertificateSha256":peer,"tls":stream.version(),"code":response["code"],"status":response["status"]}
+                    event={"peerCertificateSha256":peer,"peerAddress":address[0],"tls":stream.version(),"code":response["code"],"status":response["status"]}
                     if "dispatchError" in response:event["dispatchError"]=response["dispatchError"]
                     if held is None:
                         data=encoded(response);stream.sendall(data);self.tx+=len(data)
@@ -270,6 +304,11 @@ class Coordinator:
                             data=encoded(response)
                             self.events.append({**event,"stage":"attempt_opened"});telemetry()
                             self.dispatch.hold("after-open",ready_path+".fault")
+                            if departed(stream):
+                                # The recipient closed or wrote after its request (deadline expired): never send.
+                                event["dispatchOutcome"]=self.dispatch.outcome(held,"not_sent","recipient_departed_before_send")
+                                self.events.append(event);telemetry();continue
+                            self.dispatch.delay("late-send")
                             sending=True
                             if self.dispatch.fault=="send-raises":raise OSError("injected_sendall_failure")  # test-only
                             stream.sendall(data);self.tx+=len(data)
@@ -294,13 +333,39 @@ class Coordinator:
         listener.close()
         telemetry()
 
+def departed(stream):
+    """True when the peer has closed or sent anything after its single request; the protocol expects silence."""
+    if stream.pending():return True
+    return bool(select.select([stream.fileno()],[],[],0)[0])
+
 def client(config,message,output):
-    start=time.perf_counter();context=tls(config)
-    with socket.create_connection(("127.0.0.1",config["port"]),timeout=2) as raw:
-        with context.wrap_socket(raw,server_hostname="localhost") as stream:
+    """One request. With deadlineMs the recipient keeps its own record: request sent, bytes received (receipt) and,
+    when expectedArtifactDigest is given, its local processing check. None of this reaches the coordinator."""
+    start=time.perf_counter();context=tls(config);host,port,name=peer_endpoint(config)
+    deadline=config.get("deadlineMs")
+    if deadline is not None and (type(deadline) is not int or not 100<=deadline<=60000):raise ValueError("invalid_recipient_deadline")
+    timeout=2 if deadline is None else deadline/1000
+    report={"endpoint":{"host":host,"port":port,"serverName":name}}
+    with socket.create_connection((host,port),timeout=timeout) as raw:
+        report["localAddress"],report["peerAddress"]=raw.getsockname()[0],raw.getpeername()[0]
+        with context.wrap_socket(raw,server_hostname=name) as stream:
             if sha(stream.getpeercert(binary_form=True))!=config["serverFingerprint"]:raise ValueError("coordinator_not_enrolled")
-            data=encoded(message);stream.sendall(data);response,size=receive(stream)
-            report={**observations(start),"response":response,"tls":stream.version(),"application_bytes_sent":len(data),"application_bytes_received":size}
+            data=encoded(message)
+            if deadline is not None:stream.settimeout(max(.001,deadline/1000-(time.perf_counter()-start)))
+            stream.sendall(data);report["requestSentMs"]=1000*(time.perf_counter()-start)
+            try:response,size=receive(stream)
+            except (socket.timeout,TimeoutError):
+                if deadline is None:raise
+                report.update({**observations(start),"response":None,"receipt":"none_before_deadline","deadlineMs":deadline,
+                               "tls":stream.version(),"application_bytes_sent":len(data),"application_bytes_received":0})
+                Path(output).write_text(json.dumps(report,indent=2));return
+            report.update({**observations(start),"response":response,"tls":stream.version(),"application_bytes_sent":len(data),"application_bytes_received":size})
+            if deadline is not None:
+                report["receipt"]="bytes_received";report["receivedMs"]=1000*(time.perf_counter()-start)
+                expected=config.get("expectedArtifactDigest")
+                if expected is not None and isinstance(response.get("artifact"),str):
+                    artifact=base64.b64decode(response["artifact"],validate=True)
+                    report["processing"]={"artifactSha256":sha(artifact),"bytes":len(artifact),"digestMatches":sha(artifact)==expected}
     Path(output).write_text(json.dumps(report,indent=2))
 
 if __name__=="__main__":
