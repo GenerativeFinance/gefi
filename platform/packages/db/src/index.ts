@@ -122,6 +122,7 @@ export type MemoryStore = {
   cashReviewDecisions: CashReviewDecisionRow[];
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
+  cashReplays: CashReplayRow[];
   domainProjects: DomainProjectRow[];
   projectGrants: ProjectGrantRow[];
   datasetProviderGrants: DatasetProviderGrantRow[];
@@ -194,6 +195,7 @@ export function createMemoryStore(): MemoryStore {
   cashReviewDecisions: [],
   modelActivations: [],
   modelActivationRevocations: [],
+  cashReplays: [],
   domainProjects: [],
   projectGrants: [],
   datasetProviderGrants: [],
@@ -324,6 +326,12 @@ export type DatasetPolicyRow = DatasetScopeRow & {
 };
 export type DatasetSnapshotRow = DatasetScopeRow & {
   datasetId: string; policyDigest: string; parentSnapshotId: string | null; snapshotDigest: string; body: unknown;
+};
+
+export type CashReplayRow = {
+  id: string; organizationId: string; projectId: string; originalRunId: string; attemptId: string;
+  outputReceiptId: string | null; idempotencyKey: string; binding: unknown; result: unknown;
+  createdBy: string; createdAt: Date; completedAt: Date | null;
 };
 
 export type CashRunRow = {
