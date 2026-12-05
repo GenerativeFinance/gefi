@@ -25,7 +25,7 @@ export default function PortfolioPage() {
 <div className="split">
 <section className="card wide" aria-labelledby="h-hold">
 <div className="ch"><h3 id="h-hold">Holdings</h3><span className="xs mu2">Model licences and strategies are listed separately — they are not asset classes</span></div>
-<div className="tw" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>Instrument</th><th className="r">Qty</th><th className="r">Price</th><th className="r">Value</th><th className="r">Weight</th><th className="r">Target</th><th className="r">Unrealised</th></tr></thead><tbody>
+<div className="tw" role="region" tabIndex={0} aria-labelledby="h-hold" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>Instrument</th><th className="r">Qty</th><th className="r">Price</th><th className="r">Value</th><th className="r">Weight</th><th className="r">Target</th><th className="r">Unrealised</th></tr></thead><tbody>
 <tr><td><b>VTI</b> <span className="mu2 xs">US total market ETF</span></td><td className="r num">90</td><td className="r num">292.80</td><td className="r num">26,352.00</td><td className="r num">24.4%</td><td className="r num">25%</td><td className="r num ok-t">+2,043.00</td></tr>
 <tr><td><b>MSFT</b></td><td className="r num">40</td><td className="r num">430.10</td><td className="r num">17,204.00</td><td className="r num">15.9%</td><td className="r num">15%</td><td className="r num ok-t">+1,104.00</td></tr>
 <tr><td><b>AAPL</b></td><td className="r num">70</td><td className="r num">231.40</td><td className="r num">16,198.00</td><td className="r num">15.0%</td><td className="r num">15%</td><td className="r num ok-t">+1,358.00</td></tr>
@@ -56,7 +56,7 @@ export default function PortfolioPage() {
 <div className="ch"><h3 id="h-rb">Rebalance proposal · RB-0012</h3><ol className="steps" style={{listStyle: "none", margin: "0", padding: "0"}} aria-label="Rebalance steps"><li className="stp done"><b>1</b>Proposal</li><li className="stp done"><b>2</b>Constraints</li><li className="stp on" aria-current="step"><b>3</b>Order preview</li><li className="stp"><b>4</b>Submit (simulated)</li><li className="stp"><b>5</b>Outcome</li></ol></div>
 <div className="split">
 <div className="wide">
-<div className="tw"><table className="tbl sm"><thead><tr><th>Order</th><th>Side</th><th className="r">Qty</th><th>Type</th><th className="r">Ref price</th><th className="r">Est. amount</th><th className="r">Weight after</th></tr></thead><tbody>
+<div className="tw" role="region" tabIndex={0} aria-label="Rebalance RB-0012 orders"><table className="tbl sm"><thead><tr><th>Order</th><th>Side</th><th className="r">Qty</th><th>Type</th><th className="r">Ref price</th><th className="r">Est. amount</th><th className="r">Weight after</th></tr></thead><tbody>
 <tr><td className="mono">ORD-P-0045</td><td><span className="chip inf">Buy</span></td><td className="r num">136</td><td>Limit 73.20 · day</td><td className="r num">73.10</td><td className="r num">−9,941.60</td><td className="r num">BND 20.0%</td></tr>
 <tr><td className="mono">ORD-P-0046</td><td><span className="chip or">Sell</span></td><td className="r num">20</td><td>Market · day</td><td className="r num">141.20</td><td className="r num">+2,824.00</td><td className="r num">NVDA 9.8%</td></tr>
 <tr><td colSpan={5}><b>Net cash</b></td><td className="r num b">−7,117.60</td><td className="r num">Cash 5.2%</td></tr>

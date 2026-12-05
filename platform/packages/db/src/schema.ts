@@ -53,13 +53,18 @@ export const models = pgTable("models", {
   organizationId: uuid("organization_id")
     .notNull()
     .references(() => organizations.id),
+  /** Project that owns the financial model; null only for legacy organization-level models. */
+  projectId: text("project_id"),
   name: text("name").notNull(),
   version: integer("version").notNull().default(1),
   status: text("status").notNull().default("draft"),
   contentHash: text("content_hash"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, table => [
+  foreignKey({ name: "model_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
 
 export const scenarios = pgTable("scenarios", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -318,8 +323,12 @@ export const billingSubscriptions=pgTable("billing_subscriptions",{
  id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),operationId:uuid("operation_id").notNull().unique().references(()=>billingOperations.id),providerId:text("provider_id").notNull().unique(),state:text("state").notNull(),sequence:integer("sequence").notNull(),paid:boolean("paid").notNull(),held:boolean("held").notNull(),validUntil:timestamp("valid_until",{withTimezone:true}).notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull(),updatedAt:timestamp("updated_at",{withTimezone:true}).defaultNow().notNull()
 });
 export const billingEvents=pgTable("billing_events",{
- id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),operationId:uuid("operation_id").notNull().references(()=>billingOperations.id),providerEventId:text("provider_event_id").notNull().unique(),bodyHash:text("body_hash").notNull(),state:text("state").notNull(),reason:text("reason").notNull(),receipt:jsonb("receipt"),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull(),updatedAt:timestamp("updated_at",{withTimezone:true}).defaultNow().notNull()
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),operationId:uuid("operation_id").notNull().references(()=>billingOperations.id),providerEventId:text("provider_event_id").notNull().unique(),bodyHash:text("body_hash").notNull(),state:text("state").notNull(),reason:text("reason").notNull(),receipt:jsonb("receipt"),attempts:integer("attempts").default(0).notNull(),nextAttemptAt:timestamp("next_attempt_at",{withTimezone:true}),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull(),updatedAt:timestamp("updated_at",{withTimezone:true}).defaultNow().notNull()
 });
+/** One row per independent provider read. Append-only; `revision` is the per-operation observation fence. */
+export const billingObservations=pgTable("billing_observations",{
+ id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),operationId:uuid("operation_id").notNull().references(()=>billingOperations.id),eventId:uuid("event_id").notNull().references(()=>billingEvents.id),revision:integer("revision").notNull(),accountId:text("account_id").notNull(),mode:text("mode").notNull(),sessionId:text("session_id").notNull(),subscriptionId:text("subscription_id").notNull(),objects:jsonb("objects").notNull(),observation:jsonb("observation").notNull(),observationHash:text("observation_hash").notNull(),evidence:jsonb("evidence").notNull(),comparedTo:uuid("compared_to"),comparison:text("comparison").notNull(),decision:text("decision").notNull(),reason:text("reason").notNull(),effective:boolean("effective").notNull(),entitlement:jsonb("entitlement").notNull(),observedAt:timestamp("observed_at",{withTimezone:true}).notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+},t=>({fence:uniqueIndex("billing_observation_fence").on(t.operationId,t.revision),once:uniqueIndex("billing_observation_once").on(t.eventId,t.observationHash)}));
 export const billingLedger=pgTable("billing_ledger",{
  id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),operationId:uuid("operation_id").notNull().references(()=>billingOperations.id),subscriptionId:uuid("subscription_id").notNull().references(()=>billingSubscriptions.id),kind:text("kind").notNull(),providerReference:text("provider_reference").notNull(),invoiceReference:text("invoice_reference"),amount:integer("amount").notNull(),currency:text("currency").notNull(),units:integer("units").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
 },t=>({receipt:uniqueIndex("billing_money_receipt").on(t.kind,t.providerReference)}));
