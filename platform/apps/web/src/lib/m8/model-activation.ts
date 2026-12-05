@@ -1,12 +1,18 @@
 import { z } from "zod";
+import type { Metric as RecordedMetric } from "@gefi/schemas/domain/evidence";
 
 // Read projection of one project's model activations (#416; GF-M38 runway for #113). The owner API re-evaluates every
 // activation on each read; the browser only displays what it returns. Callers without evidence:read receive the
 // redacted view (status and digest only), so every evidence field is optional here.
 const sha = z.string().regex(/^[0-9a-f]{64}$/);
-const metric = z.object({
-  id: z.string(), unit: z.string(), value: z.union([z.number(), z.string()]),
-  interval: z.unknown().optional(), denominator: z.number().nullable().optional(),
+// Typed read projection: importing the evidence repository at runtime would pull server classes
+// into the browser adapter and plain Node's strip-only test loader. Keep the owner's metric shape.
+const metric: z.ZodType<RecordedMetric> = z.object({
+  id: z.string(), unit: z.string().min(1), value: z.number().finite().nullable(),
+  denominator: z.number().positive().finite().nullable(), interval: z.tuple([z.number().finite(), z.number().finite()]).nullable(),
+}).superRefine((m, ctx) => {
+  if (m.interval && (m.value === null || m.interval[0] > m.interval[1] || m.value < m.interval[0] || m.value > m.interval[1]))
+    ctx.addIssue({ code: "custom", message: "Invalid recorded metric interval" });
 });
 export const activationRecord = z.object({
   definitionId: z.string(), experimentId: z.string(), experimentVersion: z.string(), capability: z.string(),
@@ -53,5 +59,6 @@ export function summarizeActivation(view: ActivationView): ActivationSummary {
 /** One display line per metric, with its unit and population. */
 export function metricLine(m: z.infer<typeof metric>) {
   const of = m.denominator === null || m.denominator === undefined ? "" : ` (n=${m.denominator})`;
-  return `${m.id}: ${m.value} ${m.unit}${of}`;
+  const interval = m.interval ? ` · interval [${m.interval[0]}, ${m.interval[1]}] ${m.unit}` : "";
+  return `${m.id}: ${m.value === null ? "not reported" : m.value} ${m.unit}${of}${interval}`;
 }

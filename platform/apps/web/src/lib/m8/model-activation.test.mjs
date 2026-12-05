@@ -47,4 +47,34 @@ test("recorded GF-M38 owner responses parse, including revoked and superseded ac
 test("metrics keep unit and population", () => {
   assert.equal(metricLine({ id: "reference-check-agreement", unit: "checks", value: 24, denominator: 24 }), "reference-check-agreement: 24 checks (n=24)");
   assert.equal(metricLine({ id: "forecast-horizon-days", unit: "calendar days", value: 90, denominator: null }), "forecast-horizon-days: 90 calendar days");
+  assert.equal(metricLine({ id: "observed", unit: "USD", value: null, denominator: null, interval: null }), "observed: not reported USD");
+  assert.equal(metricLine({ id: "estimate", unit: "USD", value: 2, denominator: 10, interval: [1, 3] }), "estimate: 2 USD (n=10) · interval [1, 3] USD");
+});
+
+test("activation evidence cannot attach to another version, definition or capability", () => {
+  const body = example("gfm38-superseded");
+  for (const [key, value] of [["id", "another-version"], ["definitionId", "another-definition"]]) {
+    const changed = structuredClone(body);
+    changed.version[key] = value;
+    assert.equal(versionResponse.safeParse(changed).success, false);
+  }
+  const changed = structuredClone(body);
+  changed.activations[0].capability = "generative";
+  assert.equal(versionResponse.safeParse(changed).success, false);
+  assert.equal(versionResponse.safeParse(body).success, true);
+});
+
+test("recorded null and zero metrics remain distinct; invalid intervals are withheld", () => {
+  const body = example("gfm38-superseded");
+  const first = body.activations[0].record.outcome.metrics[0];
+  first.value = null; first.interval = null;
+  const before = structuredClone(body);
+  assert.equal(versionResponse.parse(body).activations[0].record.outcome.metrics[0].value, null);
+  assert.deepEqual(body, before);
+  first.value = 0;
+  assert.equal(versionResponse.parse(body).activations[0].record.outcome.metrics[0].value, 0);
+  first.interval = [2, 1];
+  assert.equal(versionResponse.safeParse(body).success, false);
+  first.interval = null; first.denominator = 0;
+  assert.equal(versionResponse.safeParse(body).success, false);
 });

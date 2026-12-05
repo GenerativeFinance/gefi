@@ -95,7 +95,7 @@ export function AuthorizedCashReview() {
     // A refused read means the user is no longer authorized to see the values shown earlier.
     if (clear || next.kind === "access_revoked" || next.kind === "sign_in") {
       selection.current++; opening.current = ""; setLoadingRun(""); setBusy(false);
-      setRun(null); setReview(null); setActivations(null); setVersions([]); setContexts([]); setRuns([]); setExactCash(null); setActivations(null); setVersionId("");
+      setRun(null); setReview(null); setActivations(null); setVersions([]); setContexts([]); setRuns([]); setExactCash(null); setVersionId("");
     }
     setRecovery(next);
   }, [projectId]);
@@ -112,6 +112,7 @@ export function AuthorizedCashReview() {
     const epoch = ++selection.current;
     setLoadingRun(""); setBusy(false);
     opening.current = ""; setProjectId(id); setVersionId(""); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null); setRuns([]);
+    setVersions([]); setContexts([]);
     if (!id) return;
     const [registry, found, listed] = await Promise.all([
       cashCall(`/v1/projects/${encodeURIComponent(id)}/model-registry`, registryResponse),
@@ -135,6 +136,7 @@ export function AuthorizedCashReview() {
     const detail = await cashCall(`/v1/projects/${encodeURIComponent(projectId)}/model-registry/${encodeURIComponent(id)}`, versionResponse);
     if (selection.current !== epoch) return;
     if (!detail.ok) return fail(detail.status, detail.error);
+    if (detail.data.version.id !== id) return fail(502, "unexpected_response_shape", true);
     setExactCash(detail.data.exactCash);
     setActivations(detail.data.activations);
   }
@@ -256,6 +258,7 @@ export function AuthorizedCashReview() {
     const detail = await cashCall(`/v1/projects/${encodeURIComponent(projectId)}/model-registry/${encodeURIComponent(context.registryVersionId)}`, versionResponse);
     if (selection.current !== epoch) return;
     if (!detail.ok) return fail(detail.status, detail.error, true);
+    if (detail.data.version.id !== context.registryVersionId) return fail(502, "unexpected_response_shape", true);
     setContexts(found.data.contexts); setVersions(registry.data.versions); setRuns(listed.data.runs);
     setVersionId(context.registryVersionId); setExactCash(detail.data.exactCash); setActivations(detail.data.activations);
     await openRun(runId, found.data.contexts, listed.data.runs);

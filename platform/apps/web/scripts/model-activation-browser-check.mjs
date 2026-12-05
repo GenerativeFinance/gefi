@@ -87,6 +87,7 @@ const evidence = { bundle: { path: bundlePath, sha256: sha(bytes), origin: proce
 const errors = [];
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1100 } });
+  context.setDefaultTimeout(15_000);
   const page = await context.newPage();
   page.on("pageerror", (error) => errors.push(String(error)));
   let actor = "owner";
@@ -166,6 +167,7 @@ try {
 } finally {
   await browser.close();
   await sql.end();
+  await repository.close();
   await api.close();
 }
 assert.deepEqual(errors, []);
