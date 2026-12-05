@@ -114,7 +114,8 @@ def sample(vectors, policy, *, allow_contrib=False):
                           'backendFeature': 'contrib_explicit_review_required',
                           'accountingProjection': 'requires_owner_approval_zcdp_dominates_gaussian_rdp',
                           'scope': 'trusted_curator_component_only',
-                          'productionRelease': 'blocked_scope_and_sampler_approval_required'}}
+                          'productionRelease': 'blocked_sampler_unavailable',
+                          'productionBlockReason': 'component_review_and_protected_scope_approval_required'}}
 
 
 def main():
