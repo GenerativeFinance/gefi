@@ -1,0 +1,149 @@
+{
+  "testSourceRevision": "46d9d7a3049533487d3fba9a747c7dc947dd3426",
+  "mainBase": "7fdbb951",
+  "nativeBuildSourceRevision": "76d858b93ece8b6f25f264e7eb997aeec093a9d6",
+  "rustSourceUnchangedAcrossMainMerge": true,
+  "nativeBinarySha256": "023c360a4752970df870ff18231ee323326892ffeb15f81ecc15843c814773b6",
+  "nativeBinaryBytes": 9888336,
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "relation": "fzknum-1.0.0",
+  "nativeToolchain": "rustc 1.91.1 (ed61e7d7e 2025-11-07), cargo build --offline --locked --release",
+  "runtime": {
+    "node": "v24.22.3",
+    "pnpm": "10.33.3",
+    "postgresql": "18.6 aarch64-apple-darwin25.6.0 (embedded-postgres 18.6.3)",
+    "platform": "macOS-26.5.2-arm64-arm-64bit"
+  },
+  "suites": [
+    {
+      "suite": "native-live",
+      "collected": 23,
+      "passed": 23,
+      "failed": 0,
+      "notSelected": 0
+    },
+    {
+      "suite": "broker-state",
+      "collected": 14,
+      "passed": 13,
+      "failed": 0,
+      "notSelected": 1
+    },
+    {
+      "suite": "broker-restore",
+      "collected": 14,
+      "passed": 1,
+      "failed": 0,
+      "notSelected": 13
+    }
+  ],
+  "distinctBrokerCasesExecuted": 14,
+  "nativeRequiredFlag": true,
+  "profile": "research_loopback",
+  "receiptScope": "numeric_statement_only",
+  "applicationBinding": "not_proven",
+  "proofSha256": "81ddabd18e414a83f3db402cb496cb6c11faf32292336077e7fa28b1f3fdac0c",
+  "statementBytesSha256": "647a2a3441028aa995bffe96454217c4f8aeba41a6218537eb7ce8c6f8ef414c",
+  "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+  "key": {
+    "keyContextId": "fzknum_context_22cbe032ec9ba7295b6efc4ee83bf80c",
+    "verifyingKeyDigest": "c50ef442f3690a57564ef0b5209e11593486cffa9663331f417d667374d3bc79",
+    "provingParametersDigest": "f1c3d4c302ed9a08cd560ab31e67cfe013b3931559deaf23b6e56ebb339c5aa6"
+  },
+  "logicalRequestJsonBytes": 1781,
+  "logicalReceiptJsonBytes": 960,
+  "transportMeasurementScope": "logical JSON lengths recomputed from retained public request/receipt; headers, TCP and broker traffic not measured",
+  "networkBytes": null,
+  "serializedVerifyingKeyBytes": null,
+  "serializedProvingParametersBytes": null,
+  "perJobCpuSeconds": null,
+  "costMicros": null,
+  "adapterMeasurement": {
+    "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+    "gefiRevision": "46d9d7a3049533487d3fba9a747c7dc947dd3426",
+    "dirty": false,
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.14 (main, Nov 19 2025, 23:12:58) [Clang 21.1.4 ]",
+    "relation": "fzknum-1.0.0",
+    "output": "9",
+    "keyId": "e24c3d3447cc28e14444ab1eb457d01ac80df12219c9e6a4e57a1e7d655cfbc3",
+    "parametersId": "b42a89daf74727f07e57b447ceafb3d8259e80243469934714a20d293205c4ae",
+    "keyPersistence": "not exported by upstream binding",
+    "statementHash": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+    "proofSha256": "3d95c1758df4dd8e223b56739b5a797b23fca9d7952912a18a3a979cfbe6eab1",
+    "statementBytesSha256": "647a2a3441028aa995bffe96454217c4f8aeba41a6218537eb7ce8c6f8ef414c",
+    "proofBytes": 128,
+    "statementBytes": 92,
+    "verifyingKeyBytes": null,
+    "provingParametersBytes": null,
+    "keySizeReason": "upstream session exposes digests but no key serialization; size not measured",
+    "setupAndProveSeconds": 0.1637015410233289,
+    "nativeWitnessSeconds": 1.67e-07,
+    "nativeProvingSeconds": 0.040362833,
+    "verifySeconds": 0.001693208992946893,
+    "peakResidentBytes": 39043072,
+    "repetitions": 1,
+    "networkBytes": null,
+    "networkReason": "local native FFI; no network pilot",
+    "outcomes": {
+      "genuine_positive": true,
+      "flipped_proof": true,
+      "forged_zero_proof": true,
+      "malformed_points": true,
+      "truncated_proof": true,
+      "oversized_proof": true,
+      "wrong_output": true,
+      "wrong_key_policy": true,
+      "wrong_parameters_policy": true,
+      "wrong_statement_with_recomputed_hash": true
+    },
+    "reverificationOfSameProof": true,
+    "replayAcceptance": "not implemented; Session 01 owns durable acceptance",
+    "limits": {
+      "cpuSecondsHard": 300,
+      "parentWallSeconds": 300,
+      "proofBytes": 128,
+      "statementBytes": 92
+    }
+  },
+  "linuxEnforcement": {
+    "status": "separate_previously_passed_profile",
+    "sourceRevision": "e032c159b59b50efd548c8b50ff1f1eb448b6769",
+    "run": "https://github.com/GenerativeFinance/gefi/actions/runs/47507397396",
+    "candidateRun": "pending hosted Linux gate on this PR",
+    "scope": "RLIMIT_AS is per-process virtual address space, not RSS; CPU is cumulative resident-worker lifetime, not per-job cost"
+  },
+  "sourceSha256": {
+    "platform/services/zk-verifier/Cargo.toml": "f8eb674eb4179f0a2e3dbe3b347c5c107beb9499bf85ec44223135cbd348eeb3",
+    "platform/services/zk-verifier/Cargo.lock": "a82fee7fef9814a4f2420b3c8e1cae5f0543bfc95832670887d7b994287545a3",
+    "platform/services/zk-verifier/src/genuine/tests.rs": "cface51cd7f3f81749662ad78ad043e57774714659a51d5b411150bebb641162",
+    "platform/services/zk-verifier/src/genuine.rs": "617bf10f238daf7e347c0952f7a16bd01d5aea51a92779461539ab8bd2d475ad",
+    "platform/services/zk-verifier/src/job_worker.rs": "460e505b87b68c66715bc67925a7550235a92b27d6a81529a2dcee43dbd3e413",
+    "platform/services/zk-verifier/src/lib.rs": "c3dad511e836dbaa1eb11fb6b5f98a071f5d83919b6529b61459f15c6c4b3fd0",
+    "platform/services/zk-verifier/src/main.rs": "361f4f4c8d48d555d7cfe87036c949d21e01e8217d76e67e171b596bde37a5cd",
+    "platform/services/zk-verifier/src/native_process/linux.rs": "5d910e4f27f0e024f4c4102f38f71df85ded681a08a58a3f0028ed9c079dccf4",
+    "platform/services/zk-verifier/src/native_process.rs": "a89ca4137f9362540253c2753a0e7136cb3e11d59800efa53133c360de2e6877"
+  },
+  "retainedFailures": [
+    {
+      "kind": "fresh adapter environment initially lacked jsonschema",
+      "gate": "zk-prover/fzkml/evidence/current-main-refresh/initial-missing-validator-gate.json"
+    },
+    {
+      "kind": "required gate with native module genuinely unavailable",
+      "gate": "zk-prover/fzkml/evidence/current-main-refresh/missing-native-gate.json"
+    },
+    {
+      "kind": "supplementary cargo test --offline could not resolve cached Git dependency after the build",
+      "result": "not counted as a passing Rust unit suite"
+    }
+  ],
+  "limitations": [
+    "All numeric inputs are public synthetic.",
+    "Local session keys are not a production ceremony and are not exportable; restart requires fresh authorized admissions.",
+    "Numeric proof binds only the numeric statement. Application context is independently authorized and rechecked by the broker/service.",
+    "No private application-round acceptance, financial evaluation or DP follows.",
+    "macOS loopback evidence does not establish Linux enforcement on this candidate; hosted gate remains separately required."
+  ]
+}
