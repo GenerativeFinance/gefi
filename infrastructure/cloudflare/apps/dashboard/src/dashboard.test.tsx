@@ -202,7 +202,8 @@ describe("FederationStatus", () => {
     const { container } = await renderWithProviders(<FederationStatus />);
     expect(screen.getByText("Security capability status")).toBeTruthy();
     const states = Object.fromEntries([...container.querySelectorAll("[data-capability]")].map(el => [el.getAttribute("data-capability"), el.querySelector("dt")?.textContent]));
-    expect(states).toEqual({ protocol: "Private aggregationSimulated only", differentialPrivacy: "Differential privacyUnavailable",
+    expect(states).toEqual({ protocol: "Private aggregationSimulated only", numericalVerification: "Numerical verificationNot run",
+      differentialPrivacy: "Differential privacyUnavailable",
       hardwareAttestation: "Hardware attestationUnavailable", financialEvaluation: "Financial evaluationNot evaluated" });
     expect(screen.queryByText("TEE Attestation")).toBeNull();
     expect(screen.getAllByText("sgx claimed · unverified").length).toBeGreaterThan(0);
