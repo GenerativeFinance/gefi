@@ -26,14 +26,16 @@ describe.skipIf(!url||!!restore)('durable financial tool lifecycle',()=>{
   await admin`insert into organizations(id,name,slug) values(${org},'Tools A','tools-a'),(${foreignOrg},'Tools B','tools-b')`;
   await admin`insert into users(id,email,display_name,identity_subject) values(${writer},'writer@example.test','Writer','github|1'),(${reviewer},'reviewer@example.test','Reviewer','github|2'),(${outsider},'outsider@example.test','Other','github|3')`;
   await admin`insert into memberships(organization_id,user_id,role) values(${org},${writer},'analyst'),(${org},${reviewer},'owner'),(${foreignOrg},${outsider},'owner')`;
+  await admin`insert into domain_projects(organization_id,id) values(${org},'tools-project'),(${foreignOrg},'tools-project')`;
+  await admin`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values(${org},'tools-project',${writer},ARRAY['models:read','models:write']),(${org},'tools-project',${reviewer},ARRAY['models:read','models:write']),(${foreignOrg},'tools-project',${outsider},ARRAY['models:read','models:write'])`;
  });
  afterAll(async()=>{await repo?.close();await admin?.end();});
  it('persists one unapplied proposal for concurrent identical calls and conflicts on changed input',async()=>{
-  const args={name:'Budget model'};
+  const args={name:'Budget model',projectId:'tools-project'};
   const [a,b]=await Promise.all([propose('create_model',args,'create-1'),propose('create_model',args,'create-1')]);
   expect([a.status,b.status].sort()).toEqual([200,201]);const first=await a.json(),second=await b.json();expect(first.id).toBe(second.id);changeId=first.id;expect(first.state).toBe('proposed');
   expect((await admin`select id from models`).length).toBe(0);
-  expect((await propose('create_model',{name:'Changed'},'create-1')).status).toBe(409);
+  expect((await propose('create_model',{name:'Changed',projectId:'tools-project'},'create-1')).status).toBe(409);
  });
  it('requires an independent authorized reviewer before applying',async()=>{
   expect((await request(`/ai/changes/${changeId}/apply`,{})).status).toBe(409);
@@ -93,7 +95,7 @@ describe.skipIf(!url||!!restore)('durable financial tool lifecycle',()=>{
   const bad=await request('/ai/tools/calculate_valuation',{modelId,scenarioId,multiple:3});expect(bad.status).toBe(400);
  });
  it('records rejected calls and resource limits separately from rolled-back mutations',async()=>{
-  const rejected=await request('/ai/tools/create_model',{name:'x'.repeat(256*1024)});
+  const rejected=await request('/ai/tools/create_model',{name:'x'.repeat(256*1024),projectId:'tools-project'});
   expect(rejected.status).toBe(413);expect(rejected.headers.get('X-GeFi-Audit-ID')).toBeTruthy();
   const [event]=await admin`select payload from audit_events where id=${rejected.headers.get('X-GeFi-Audit-ID')!}`;
   expect(event.payload.httpStatus).toBe(413);expect(event.payload.requestBodyLimitBytes).toBe(262144);

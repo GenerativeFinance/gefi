@@ -86,3 +86,24 @@ export async function cashOptionsFromEnvironment(env: NodeJS.ProcessEnv): Promis
   return { producer: await pinnedCashProducer(env.GEFI_CASH_PYTHON),
     resolveGrants: resolveProjectGrants, resolvePolicy: resolveCashPolicy };
 }
+
+export type FinancialPermission = "models:read" | "models:write";
+
+/**
+ * Shared project check for financial models and everything derived from them (tool changes, version
+ * snapshots, exports). Organization membership and role are necessary but never sufficient for a
+ * project-owned model: the caller needs a current, unrevoked, unexpired grant on that project with the
+ * named permission, read inside the same transaction as the work. `projectId === null` is a legacy
+ * organization-level model and keeps role-only access.
+ */
+export function financialProjectAllowed(state: MemoryStore, actor: Principal, projectId: string | null | undefined, permission: FinancialPermission) {
+  if (projectId === null || projectId === undefined) return true;
+  const { projectIds, permissions } = resolveProjectGrants(state, actor, projectId);
+  return projectIds.includes(projectId) && permissions.includes(permission);
+}
+
+/** Owning project of a model, a proposed change (including a model it would create) or an artifact. */
+export function financialProjectOf(state: MemoryStore, subject: { modelId: string | null; args?: Record<string, unknown> }) {
+  if (subject.modelId) return state.models.find(model => model.id === subject.modelId)?.projectId ?? null;
+  return typeof subject.args?.projectId === "string" ? subject.args.projectId : null;
+}
