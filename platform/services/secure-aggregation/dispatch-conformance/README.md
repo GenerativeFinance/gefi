@@ -1,15 +1,49 @@
 # Actual TLS dispatch reply conformance — #79 / #76
 
-This child slice consumes Session05 PR430's actual mTLS coordinator and Session01 PR419's existing reply shape. It exercises malformed, mismatched and unavailable replies using a controlled loopback HTTP responder. The responder has **no PostgreSQL database, ledger, real worker authority or release policy**. It deliberately emits replies the owner database normally prevents. Session05's separate real PostgreSQL/crash/retry evidence remains necessary and retains its own source/environment.
+This child slice consumes Session 05 PR #430's actual mTLS coordinator and
+Session 01 PR #419's existing reply shape. A controlled loopback HTTP responder
+supplies malformed, mismatched and unavailable replies. It has no PostgreSQL
+database, ledger, real worker authority or release policy. The owner database
+normally prevents these invalid replies. PR #430's real PostgreSQL crash/retry
+evidence remains necessary and retains its own source and environment.
 
-The new boundary checks require the reply's grantId to be the requested grant, attemptNumber to be an integer1..5, releaseState to be possible/disclosed, and leaseUntil to have an explicit timezone. The existing checks of201status, binding/artifact/recipient/epoch/replay and remaining lease continue to apply. Unusable replies cause no artifact send. The service still attempts not_sent reconciliation when an attempt was returned; the real owner may refuse a malformed attempt number, which must remain unresolved rather than being treated as acknowledged.
+The coordinator now requires the requested `grantId`, an integer `attemptNumber`
+in 1..5, `releaseState` of `possible` or `disclosed`, and a `leaseUntil` with an
+explicit timezone. Existing status, binding, artifact, recipient, epoch, replay
+and remaining-lease checks continue to apply. An unusable reply prevents the
+artifact send. The service attempts `not_sent` reconciliation when an attempt
+was returned; the real owner may refuse a malformed attempt number. Such a
+refusal must remain unresolved rather than being treated as acknowledged.
 
-Run after committing source, with CPython3.11.14 and the recorded OpenSSL runtime/tool:
+Run after committing source, using the recorded CPython and OpenSSL versions:
 
 ```sh
 python platform/services/secure-aggregation/dispatch-conformance/run.py --out /tmp/public-grant-reply-evidence
 ```
 
-The26real-process TLS cases include valid delivery; changed binding, recipient, artifact, epoch or grant; replay; invalid attempts; uncharged state; missing/expired/naive leases; unexpected200;401/403/404/409/422/503; malformed/oversized JSON; disconnect; and unavailable outcome acknowledgement after a valid local send. Each refusal requires a recipient-observed dispatch_refused response, no received artifact, no local delivery state, and no attempted handed_off outcome. The positive control verifies exact128public zero bytes; the failed outcome acknowledgement control keeps recipient processing unconfirmed. Requests and actual process/resource/TLS observations are retained, excluding the temporary credential/key files.
+The 26 cases run the coordinator and clients as separate processes over actual
+TLS. They cover valid delivery; changed binding, recipient, artifact, epoch or
+grant; replay; invalid attempts; an uncharged release; missing, expired or naive
+leases; unexpected HTTP 200; HTTP 401/403/404/409/422/503; malformed or oversized
+JSON; disconnect; and unavailable outcome acknowledgement after a valid send.
+Each expected refusal requires a recipient-observed `dispatch_refused`, no
+received artifact, no local delivery state and no attempted `handed_off`
+outcome. The positive control checks exactly 128 public zero bytes. The failed
+outcome-acknowledgement control keeps recipient processing unconfirmed.
 
-Initial source75af4725 failed6cases: wrong grant, attempt0/-1/6, reserved release and naive future lease. Those replies delivered the public fixture under the prior service checks. The original report is retained separately; the correction is qualified by rerunning all26cases. Passing this gate does not establish owner accounting completeness, exactly-once disclosure, financial validity, independent-host isolation or private aggregation. No production sampler is activated; blocked_sampler_unavailable remains. Session01 owns durable outcomes and Session02 owns canonical promotion of this executable gate.
+Initial source `75af4725` failed six cases: wrong grant, attempts 0/-1/6,
+reserved release and a naive future lease. All six delivered the public fixture.
+The original failed report is retained unchanged under `evidence/initial-failure`.
+Its `rejectionStage` field described the expected stage even for failed cases;
+use `expectedOutcomeSatisfied`, `actualArtifactDelivery` and recipient
+observations to assess those retained failures. New runs label an unmet
+rejection explicitly. The corrected run is under `evidence/qualified`, with
+transport regressions under `evidence/configuration-regression`. Reports record
+exact source revisions, source hashes, runtimes and actual process/TLS/resource
+observations. Temporary credentials and private keys are excluded.
+
+Passing this gate does not establish durable accounting, exactly-once disclosure,
+financial validity, independent-host isolation or private aggregation. No native
+proof or production privacy sampler runs here; `blocked_sampler_unavailable`
+remains. Session 01 owns durable outcomes. Session 02 owns canonical promotion
+of this executable gate.

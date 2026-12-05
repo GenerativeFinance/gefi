@@ -140,7 +140,7 @@ def main():
                         events = run['telemetry']['events']
                         passed = passed and any(e.get('dispatchOutcome',{}).get('recorded') is None and e.get('recipientProcessing')=='unconfirmed' for e in events)
                     cases.append({'name':mode,'expectedOutcomeSatisfied':passed,'actualArtifactDelivery':delivered,
-                                  'rejectionStage':None if positive else 'coordinator_dispatch_reply_before_artifact_send',
+                                  'rejectionStage':None if positive else ('coordinator_dispatch_reply_before_artifact_send' if passed else 'expected_rejection_not_observed'),
                                   'recipient':observation,'ownerFixtureCommands':list(fixture.requests),'processRun':run})
                 finally:
                     if active and active.process.poll() is None: active.finish(kill=True)
