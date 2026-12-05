@@ -181,4 +181,105 @@ describe.skipIf(!url || !snapshotsPath)("real native supervisor observations thr
     results.lateShutdown = { observationSequence: shutdown[0].observationSequence, reaped: shutdown[0].reaped, deliveredAfterRecovery: true };
     results.summary = attempt1.summary;
   }, 60_000);
+
+  it("late real evidence after lease expiry and worker stop changes no capacity, completion, recovery or ledger state", async () => {
+    // A separate organization, so capacity counts only this test's jobs.
+    const lateOrg = "44444444-4444-4444-8444-444444444444", lateUser = "55555555-5555-4555-8555-555555555555", lateSubject = "github|1073";
+    const lateScope = { tenantId: lateOrg, projectId: "portfolio" };
+    await admin`insert into organizations (id, name, slug) values (${lateOrg}, 'Late', 'late')`;
+    await admin`insert into users (id, email, display_name, identity_subject) values (${lateUser}, 'late@example.test', 'Late', ${lateSubject})`;
+    await admin`insert into memberships (organization_id, user_id, role) values (${lateOrg}, ${lateUser}, 'owner')`;
+    let clock = Date.parse("2026-12-05T12:00:00Z");
+    let stopped = false;
+    const services: JobServices = {
+      resolveGrants: grants(["jobs:write", "jobs:work", "jobs:recover", "jobs:read"]),
+      capacity: { cpuSlots: 1, memoryBytes: 1048576, gpuCount: 0 },
+      approveRun: () => true, executionStopped: () => stopped, exposureReceiptIds: () => [], now: () => clock,
+    };
+    const principal = { subject: lateSubject, organizationId: lateOrg };
+    const run = createRunManifestRepository(repo, principal, { ...runServices, resolveGrants: () => ({ projectIds: [lateScope.projectId], permissions: ["runs:read", "runs:write"] }) });
+    const jobs = createDurableJobs(repo, principal, services);
+    const recorder = createJobObservations(repo, principal, grants(["jobs:recover", "jobs:read"]));
+    const manifest = await buildManifest({ ...baseBody, scope: lateScope });
+    await run.admit(manifest);
+    const attempt = await run.attempt({ id: "late-attempt-1", runId: "late-run", manifestId: manifest.manifestId, parentAttemptId: null, createdAt: "2026-12-05T12:00:00Z" });
+    const spec = (id: string) => ({ schemaVersion: "gefi.domain.v1", id, idempotencyKey: `${id}-key`, scope: lateScope, runId: attempt.runId,
+      manifestId: manifest.manifestId, ceilings: baseBody.ceilings, inputBytes: 2, maxInputBytes: 16, cpuSlots: 1, maxAttempts: 2, leaseSeconds: 0.5 });
+    await jobs.admit(spec("late-job"));
+    await jobs.admit(spec("waiting-job"));
+    const held = await jobs.reserve(lateScope, "late-job", attempt.id);
+    const execution: Execution = { tenant_id: lateOrg, project_id: lateScope.projectId, job_id: "late-job", attempt_id: attempt.id, worker_subject: lateSubject, fence: held.fence };
+
+    // Every table except the observation table, row for row: what recording late evidence must not touch.
+    const tables = (await admin`select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by table_name`)
+      .map(row => row.table_name as string).filter(name => name !== "domain_job_observations");
+    const snapshot = async () => Object.fromEntries(await Promise.all(tables.map(async name =>
+      [name, (await admin.unsafe(`select to_jsonb(t) as row from "${name}" t`)).map(r => JSON.stringify(r.row)).sort()] as const)));
+
+    clock += 2000; // the lease (0.5 s) has expired; the job has not been recovered
+    const before = await snapshot();
+    const { afterFirstProof, afterEviction, afterShutdown } = raw.snapshots;
+    // The real final snapshot, taken after the supervisor terminated the workers, normalized for this attempt.
+    const late = normalize(execution, afterShutdown, [afterFirstProof, afterEviction]);
+    const reversed = await recorder.record(lateScope, "late-job", { observations: [...late].reverse() });
+    expect(reversed.accepted).toHaveLength(late.length);
+    const replay = await recorder.record(lateScope, "late-job", { observations: late.filter((_, i) => i % 3 === 0) });
+    expect(replay).toMatchObject({ accepted: [] });
+    expect(replay.duplicates).toHaveLength(Math.ceil(late.length / 3));
+    const after = await snapshot();
+    const changed = tables.filter(name => JSON.stringify(before[name]) !== JSON.stringify(after[name]));
+    expect(changed).toEqual([]);
+
+    // Capacity stays held, completion is not authorized, recovery still needs the trusted stop callback.
+    await expect(jobs.reserve(lateScope, "waiting-job", (await run.attempt({ id: "waiting-attempt", runId: "late-run", manifestId: manifest.manifestId, parentAttemptId: null, createdAt: "2026-12-05T12:00:01Z" })).id))
+      .rejects.toThrow("capacity_reserved");
+    await expect(jobs.advance(lateScope, "late-job", held.fence, "completed")).rejects.toThrow();
+    const shutdownRecord = late.find(r => r.event === "supervisor_shutdown")!;
+    const reapedExits = late.filter(r => r.reaped === true);
+    expect(shutdownRecord).toBeDefined();
+    expect(reapedExits.length).toBeGreaterThan(0);
+    await expect(jobs.recover(lateScope, "late-job")).rejects.toThrow("worker_stop_unconfirmed");
+    const job = await jobs.get(lateScope, "late-job");
+    expect(job).toMatchObject({ fence: held.fence });
+
+    // Ordering, duplicates and visible gaps: stored by producer sequence regardless of delivery order.
+    const view = await recorder.list(lateScope, "late-job");
+    const stored = view.attempts[0].observations;
+    const sequences = stored.map(r => r.observationSequence);
+    expect(sequences).toEqual([...sequences].sort((a, b) => a - b));
+    expect(new Set(sequences).size).toBe(sequences.length);
+    const gaps: [number, number][] = [];
+    for (let i = 1; i < sequences.length; i++) if (sequences[i] !== sequences[i - 1] + 1) gaps.push([sequences[i - 1] + 1, sequences[i] - 1]);
+    const delivered = new Set((([] as { observationSequence: number }[]).concat(afterFirstProof as never[], afterEviction as never[], afterShutdown as never[])).map(r => r.observationSequence));
+    for (const [from, to] of gaps) for (let n = from; n <= to; n++) expect(delivered.has(n)).toBe(false);
+    expect(sequences[0]).toBe(0);
+    expect(sequences.at(-1)! + 1).toBe(Number(raw.window.nextSequence));
+
+    // Unavailable values stay unavailable (null), never zero, in stored records and in the summary.
+    const fields = ["observedProcessPeakRssBytes", "wait4ResidentLifetimePeakRssBytes", "residentLifetimeUserCpuSeconds", "residentLifetimeSystemCpuSeconds", "nativeOperationWallSeconds"] as const;
+    const unavailable = Object.fromEntries(fields.map(f => [f, stored.filter(r => (r as Record<string, unknown>)[f] === null).length]));
+    for (const record of late) for (const f of fields) {
+      const storedRecord = stored.find(r => r.observationId === record.observationId) as Record<string, unknown>;
+      expect(storedRecord[f]).toEqual((record as Record<string, unknown>)[f]);
+    }
+    expect(Object.values(unavailable).some(n => n > 0)).toBe(true);
+    expect(view.attempts[0].summary).toMatchObject({ perAttemptCpuSeconds: null, costMicros: null, gpuUsage: null });
+    expect(view.authority).toBe("evidence_only_no_acceptance_or_executionStopped_authority");
+
+    // Only the trusted stop callback releases the reservation.
+    stopped = true;
+    await jobs.recover(lateScope, "late-job");
+    const released = await jobs.reserve(lateScope, "waiting-job", "waiting-attempt");
+    expect(released.fence).toBeGreaterThan(0);
+
+    results.lateEvidence = {
+      execution: { attemptId: attempt.id, fence: held.fence, workerSubject: lateSubject }, leaseExpiredBeforeDelivery: true,
+      delivered: { reversedAccepted: reversed.accepted.length, replayDuplicates: replay.duplicates.length },
+      tablesCompared: tables.length, tablesChangedByRecording: changed,
+      afterRecording: { waitingJobReserve: "capacity_reserved", completion: "refused", recoveryWithoutStopCallback: "worker_stop_unconfirmed",
+        supervisorShutdownStored: shutdownRecord.observationSequence, reapedExitsStored: reapedExits.length },
+      ordering: { first: sequences[0], last: sequences.at(-1), stored: sequences.length, gaps, gapsNeverDelivered: true },
+      unavailableCounts: unavailable, recoveredAfterStopCallback: true, capacityReleasedOnlyAfterRecovery: true,
+    };
+  }, 60_000);
 });
