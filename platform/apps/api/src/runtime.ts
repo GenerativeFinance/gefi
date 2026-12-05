@@ -1,5 +1,6 @@
 import type { AdmissionBundleOptions } from "./admission-bundle-adoption.js";
 import type { CashRunOptions } from "./cash-runs.js";
+import type { ValuationProducers } from "./valuation-producer.js";
 import { registerJobWorkerRoutes, type JobWorkerOptions } from "./job-worker-routes.js";
 import { registerTransportDispatchRoutes, type TransportDispatchRouteOptions } from "./transport-dispatch-routes.js";
 import { createMemoryStore, memoryRepository, postgresRepository } from "@gefi/db";
@@ -24,6 +25,7 @@ export function createRuntime(
   cash?: CashRunOptions,
   transport?: TransportDispatchRouteOptions,
   bundles?: AdmissionBundleOptions,
+  valuations?: ValuationProducers,
 ) {
   const config = readRuntimeConfig(env);
   requireSupportedRuntime(config);
@@ -49,10 +51,11 @@ export function createRuntime(
     : memoryRepository(createMemoryStore());
   const readiness = createReadiness(config, repository.kind, security?.mode === "authenticated" ? security.checkAvailability : undefined);
   if (cash && repository.kind !== "postgres") throw new Error("Exact cash requires authenticated PostgreSQL");
+  if (valuations && repository.kind !== "postgres") throw new Error("Catalogue valuations require authenticated PostgreSQL");
   const governanceAdapter = governance && "currentPolicy" in governance
     ? createDurableGovernanceAdapter(governance)
     : governance;
-  const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash, bundles);
+  const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, valuations);
   if (jobs) {
     if (!tenantId) throw new Error("Job workers require authenticated PostgreSQL");
     if (numericVerifier && jobs.credentials.some(worker => worker.token === numericVerifier.serviceToken ||

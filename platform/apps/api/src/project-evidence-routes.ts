@@ -7,6 +7,7 @@ import { createExperimentEvidenceRepository } from "./experiment-evidence.js";
 import { currentCashManifestPolicy, discoverProjectIds, resolveProjectGrants } from "./project-admission.js";
 import { createRunManifestRepository, type RunManifestServices } from "./run-manifests.js";
 import { z } from "zod";
+import { valuationExecution } from "./valuation-runs.js";
 
 export function projectEvidenceServices(repository: Repository): RunManifestServices {
   return {
@@ -14,6 +15,12 @@ export function projectEvidenceServices(repository: Repository): RunManifestServ
     checkBindings: () => false,
     async approveArtifactRead(state, actor, manifest) {
       const { body } = manifest;
+      if (body.parameters.execution === valuationExecution) {
+        const grants = resolveProjectGrants(state, actor, body.scope.projectId);
+        return grants.projectIds.includes(body.scope.projectId) && grants.permissions.includes("models:read") &&
+          state.models.some(model => model.id === body.parameters.modelId && model.organizationId === body.scope.tenantId &&
+            model.projectId === body.scope.projectId);
+      }
       return await currentCashManifestPolicy(state, actor, manifest) &&
         matchesCurrentDatasetBindings(state, body.scope, body.datasets, "derived_artifact", "derived_artifact", new Date());
     },
