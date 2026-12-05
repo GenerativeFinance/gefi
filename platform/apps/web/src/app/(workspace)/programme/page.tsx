@@ -25,7 +25,7 @@ export default function ProgrammePage() {
 
 <section className="card" aria-labelledby="h-axes">
 <div className="ch"><h3 id="h-axes">Four independent status axes</h3><span className="mu sm">Shown in the strip under the top bar on every screen</span></div>
-<div className="tw"><table className="tbl"><thead><tr><th>Axis</th><th>Allowed values</th><th>Rule</th></tr></thead><tbody>
+<div className="tw" role="region" tabIndex={0} aria-labelledby="h-axes"><table className="tbl"><thead><tr><th>Axis</th><th>Allowed values</th><th>Rule</th></tr></thead><tbody>
 <tr><td><span className="row"><Icon name="db" size={14} /><b>Data provenance</b></span></td><td><span className="row"><span className="chip">Demo fixture</span><span className="chip inf">Connected</span><span className="chip wa">Stale</span><span className="chip bad">Unavailable</span></span></td><td className="mu">“Connected” only when a real adapter returned the data.</td></tr>
 <tr><td><span className="row"><Icon name="cpu" size={14} /><b>Computation</b></span></td><td><span className="row"><span className="chip sim">Simulated</span><span className="chip inf">Backend job</span><span className="chip inf">Local runtime</span></span></td><td className="mu">A simulated success reads “Simulated pass”, never “Verified”.</td></tr>
 <tr><td><span className="row"><Icon name="shield" size={14} /><b>Verification</b></span></td><td><span className="row"><span className="chip">Not requested</span><span className="chip">Unsupported</span><span className="chip">Not integrated</span><span className="chip wa">Pending</span><span className="chip bad">Failed</span><span className="chip ok">Verified · named statement</span></span></td><td className="mu">Verified requires a real result proving a named statement for named artifacts.</td></tr>
@@ -72,7 +72,7 @@ export default function ProgrammePage() {
 <div className="split">
 <section className="card wide" aria-labelledby="h-truth">
 <div className="ch"><h3 id="h-truth">Capability truth (Nov 30, 2026 audit · snapshot 84f437f)</h3></div>
-<div className="tw"><table className="tbl"><thead><tr><th>Capability</th><th>Status</th><th>What the UI does</th></tr></thead><tbody>
+<div className="tw" role="region" tabIndex={0} aria-labelledby="h-truth"><table className="tbl"><thead><tr><th>Capability</th><th>Status</th><th>What the UI does</th></tr></thead><tbody>
 <tr><td>Authentication / sessions</td><td><span className="chip">Planned</span></td><td className="mu">Role selector is a demo view only. Auth screens drawn as planned states.</td></tr>
 <tr><td>Durable persistence</td><td><span className="chip">Planned</span></td><td className="mu">Everything is session-only; “Save” says so.</td></tr>
 <tr><td>Integrated ZK proofs</td><td><span className="chip">Not integrated</span></td><td className="mu">Verification lane shows Not integrated / Simulated pass.</td></tr>
