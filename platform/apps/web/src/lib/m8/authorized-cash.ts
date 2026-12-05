@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { activationView } from "./model-activation.ts";
 // Same-origin control proxy (see @/lib/utils API_BASE); kept local so node --test can load this module.
 const API_BASE = "/api/control";
 
@@ -13,6 +14,8 @@ export const registryResponse = z.object({
 });
 export const versionResponse = z.object({
   evidenceStatus: z.string(),
+  // Every activation of this version in this project, re-evaluated by the owner on this read.
+  activations: z.array(activationView).default([]),
   exactCash: z.discriminatedUnion("status", [
     z.object({ status: z.literal("available"), profile: z.string() }),
     z.object({ status: z.literal("blocked"), reason: z.string() }),
