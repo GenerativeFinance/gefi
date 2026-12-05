@@ -24,7 +24,7 @@ async function noOverflow(page, label) {
   assert.ok(scroll <= inner, `${label}: page scrolls sideways (${scroll} > ${inner})`);
 }
 try {
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 1024, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     page.on("pageerror", (error) => errors.push(String(error)));
 
