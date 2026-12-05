@@ -34,6 +34,7 @@ import {
 } from "@/lib/m8/authorized-cash";
 import { API_BASE } from "@/lib/utils";
 import { StatePanel } from "./state-panel";
+import { AuthorizedCashEditor } from "./authorized-cash-editor";
 
 type Context = z.infer<typeof contextsResponse>["contexts"][number];
 type Version = z.infer<typeof registryResponse>["versions"][number];
@@ -79,16 +80,21 @@ export function AuthorizedCashReview() {
   const [recovery, setRecovery] = useState<Recovery | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loadingRun, setLoadingRun] = useState("");
   const recoveryRegion = useRef<HTMLElement>(null);
   /** The run the analyst most recently asked to open; a slower response for any other run is discarded. */
   const opening = useRef("");
+  const selection = useRef(0);
 
   useEffect(() => { if (recovery) recoveryRegion.current?.focus(); }, [recovery]);
 
   const fail = useCallback((status: number, error: string, clear = false) => {
     const next = recoveryFor(status, error, projectId || undefined);
     // A refused read means the user is no longer authorized to see the values shown earlier.
-    if (clear || next.kind === "access_revoked" || next.kind === "sign_in") { setRun(null); setReview(null); }
+    if (clear || next.kind === "access_revoked" || next.kind === "sign_in") {
+      selection.current++; opening.current = ""; setLoadingRun(""); setBusy(false);
+      setRun(null); setReview(null); setVersions([]); setContexts([]); setRuns([]); setExactCash(null); setVersionId("");
+    }
     setRecovery(next);
   }, [projectId]);
 
@@ -101,6 +107,8 @@ export function AuthorizedCashReview() {
   useEffect(() => { void loadProjects(); }, [loadProjects]);
 
   async function chooseProject(id: string) {
+    const epoch = ++selection.current;
+    setLoadingRun(""); setBusy(false);
     opening.current = ""; setProjectId(id); setVersionId(""); setExactCash(null); setRun(null); setReview(null); setRecovery(null); setRuns([]);
     if (!id) return;
     const [registry, found, listed] = await Promise.all([
@@ -108,6 +116,7 @@ export function AuthorizedCashReview() {
       cashCall(`/v1/financial/cash-projects/${encodeURIComponent(id)}/contexts`, contextsResponse),
       cashCall(`/v1/financial/cash-runs?projectId=${encodeURIComponent(id)}`, runsResponse),
     ]);
+    if (selection.current !== epoch) return;
     if (!registry.ok) return fail(registry.status, registry.error);
     if (!found.ok) return fail(found.status, found.error);
     if (!listed.ok) return fail(listed.status, listed.error);
@@ -117,9 +126,12 @@ export function AuthorizedCashReview() {
   }
 
   async function chooseVersion(id: string) {
+    const epoch = ++selection.current;
+    setLoadingRun(""); setBusy(false);
     opening.current = ""; setVersionId(id); setExactCash(null); setRun(null); setReview(null); setRecovery(null);
     if (!id) return;
     const detail = await cashCall(`/v1/projects/${encodeURIComponent(projectId)}/model-registry/${encodeURIComponent(id)}`, versionResponse);
+    if (selection.current !== epoch) return;
     if (!detail.ok) return fail(detail.status, detail.error);
     setExactCash(detail.data.exactCash);
   }
@@ -128,84 +140,122 @@ export function AuthorizedCashReview() {
   const versionRuns = runs.filter((candidate) =>
     versionContexts.some((context) => context.modelId === candidate.modelId && context.scenarioId === candidate.scenarioId));
 
-  async function readReview(runId: string, reviewId: string) {
+  async function readReview(runId: string, reviewId: string, epoch = selection.current) {
     const current = await cashCall(`/v1/financial/cash-runs/${runId}/reviews/${reviewId}`, reviewResponse);
-    if (opening.current !== runId) return;
+    if (opening.current !== runId || selection.current !== epoch) return;
     if (!current.ok) return fail(current.status, current.error);
+    if (current.data.runId !== runId || current.data.reviewId !== reviewId || current.data.projectId !== projectId)
+      return fail(502, "unexpected_response_shape", true);
     setReview(current.data);
   }
 
-  async function openRun(runId: string) {
+  async function openRun(runId: string, availableContexts = contexts, availableRuns = runs) {
+    const epoch = ++selection.current;
     opening.current = runId;
+    setLoadingRun(runId); setBusy(false);
     setRecovery(null); setReview(null); setRun(null); setMessage("");
-    const superseded = () => opening.current !== runId;
-    const record = await cashCall(`/v1/financial/cash-runs/${runId}`, runResponse);
-    if (superseded()) return;
-    if (!record.ok) return fail(record.status, record.error);
-    const receipt = record.data.receipt;
-    let listed = runs.find((candidate) => candidate.runId === runId);
-    if (!listed) {
-      // A recalculation named by a revision may be newer than the list read when the project was chosen.
-      const fresh = await cashCall(`/v1/financial/cash-runs?projectId=${encodeURIComponent(projectId)}`, runsResponse);
-      if (superseded()) return;
-      if (!fresh.ok) return fail(fresh.status, fresh.error);
-      setRuns(fresh.data.runs);
-      listed = fresh.data.runs.find((candidate) => candidate.runId === runId);
-    }
-    const context = listed && contexts.find((item) => item.modelId === listed.modelId && item.scenarioId === listed.scenarioId);
-    if (!listed || !context)
-      return setRecovery({ kind: "not_found", title: "This run is not in an authorized cash context",
-        detail: "The run is not listed for this project's current cash contexts.", action: "Reload the project" });
-    if (!receipt || record.data.wire.status !== "passed")
-      return setRecovery({ kind: "not_found", title: "No exact result was recorded for this run",
-        detail: `The run's status is ${record.data.wire.status}; there are no result bytes to review.`, action: "Choose another run" });
-    let bytes: ArrayBuffer;
+    const superseded = () => opening.current !== runId || selection.current !== epoch;
     try {
-      const response = await fetch(`${API_BASE}/v1/financial/cash-runs/${runId}/artifact`, { cache: "no-store" });
+      const record = await cashCall(`/v1/financial/cash-runs/${runId}`, runResponse);
       if (superseded()) return;
-      if (!response.ok) {
-        const body = await response.json().catch(() => null);
+      if (!record.ok) return fail(record.status, record.error);
+      if (record.data.runId !== runId || (record.data.manifest.body && record.data.manifest.body.scope.projectId !== projectId))
+        return fail(502, "unexpected_response_shape", true);
+      const receipt = record.data.receipt;
+      let listed = availableRuns.find((candidate) => candidate.runId === runId);
+      if (!listed) {
+        // A recalculation named by a revision may be newer than the list read when the project was chosen.
+        const fresh = await cashCall(`/v1/financial/cash-runs?projectId=${encodeURIComponent(projectId)}`, runsResponse);
         if (superseded()) return;
-        return fail(response.status, body?.error ?? "unknown");
+        if (!fresh.ok) return fail(fresh.status, fresh.error);
+        setRuns(fresh.data.runs);
+        listed = fresh.data.runs.find((candidate) => candidate.runId === runId);
       }
-      bytes = await response.arrayBuffer();
+      const context = listed && availableContexts.find((item) => item.modelId === listed.modelId && item.scenarioId === listed.scenarioId);
+      if (!listed || !context)
+        return setRecovery({ kind: "not_found", title: "This run is not in an authorized cash context",
+          detail: "The run is not listed for this project's current cash contexts.", action: "Reload the project" });
+      if (!receipt || record.data.wire.status !== "passed")
+        return setRecovery({ kind: "not_found", title: "No exact result was recorded for this run",
+          detail: `The run's status is ${record.data.wire.status}; there are no result bytes to review.`, action: "Choose another run" });
+      let bytes: ArrayBuffer;
+      try {
+        const response = await fetch(`${API_BASE}/v1/financial/cash-runs/${runId}/artifact`, { cache: "no-store" });
+        if (superseded()) return;
+        if (!response.ok) {
+          const body = await response.json().catch(() => null);
+          if (superseded()) return;
+          return fail(response.status, body?.error ?? "unknown");
+        }
+        bytes = await response.arrayBuffer();
+        if (superseded()) return;
+      } catch {
+        if (!superseded()) fail(0, "control_api_unavailable");
+        return;
+      }
+      const computed = await sha256Hex(bytes);
+      if (superseded()) return;
+      const parsed = artifactResponse.safeParse(JSON.parse(new TextDecoder().decode(bytes)));
+      if (computed !== receipt.artifact.sha256 || !parsed.success)
+        return setRecovery({ kind: "integrity", title: "Result bytes do not match the receipt",
+          detail: "The displayed result was withheld because its SHA-256 differs from the run receipt.", action: "Reload the run" });
+      const document = JSON.parse(new TextDecoder().decode(bytes));
+      if (document.runId !== runId || document.manifestId !== record.data.manifest.manifestId || document.scope?.projectId !== projectId)
+        return fail(502, "unexpected_response_shape", true);
+      // The explanation is resolved against these verified bytes; a statement with any unmatched citation is withheld.
+      let explained: Explained;
+      const explanation = await cashCall(`/v1/financial/cash-runs/${runId}/explanations/first-shortfall`, explanationResponse);
+      if (superseded()) return;
+      if (!explanation.ok) {
+        if (explanation.status === 401 || explanation.status === 403) return fail(explanation.status, explanation.error);
+        explained = { state: "unavailable", reason: explanation.error === "cash_explanation_inconsistent"
+          ? "The owner found that the producer's recorded threshold crossing disagrees with the reported series, so no explanation is given."
+          : explanation.status === 404 ? "The owner reports no explanation for this run (no exact result was recorded)."
+          : `The owner did not return an explanation (${explanation.error}).` };
+      } else {
+        const checks = checkCitations(explanation.data.explanation.citations, document);
+        const bound = explanation.data.runId === runId && explanation.data.source.artifact.sha256 === receipt.artifact.sha256 &&
+          explanation.data.manifestId === record.data.manifest.manifestId;
+        explained = { state: bound && checks.every((check) => check.ok) ? "verified" : "mismatch", data: explanation.data, checks };
+      }
+      setRun({ runId, context, manifestId: record.data.manifest.manifestId, receiptSha: receipt.artifact.sha256,
+        modelVersion: record.data.revision?.used.modelVersion ?? record.data.input?.modelVersion ?? context.modelVersion,
+        periods: parsed.data.result.periods, artifactVerified: true, revision: record.data.revision ?? null, explained,
+        record: record.data, text: new TextDecoder().decode(bytes), document });
+      const reviews = await cashCall(`/v1/financial/cash-runs/${runId}/reviews`, reviewsResponse);
+      if (superseded()) return;
+      if (!reviews.ok) return fail(reviews.status, reviews.error);
+      const latest = [...reviews.data.reviews].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+      if (latest) await readReview(runId, latest.reviewId, epoch);
       if (superseded()) return;
     } catch {
-      return fail(0, "control_api_unavailable");
+      if (!superseded()) fail(502, "unexpected_response_shape", true);
+    } finally {
+      if (!superseded()) setLoadingRun("");
     }
-    const computed = await sha256Hex(bytes);
-    if (superseded()) return;
-    const parsed = artifactResponse.safeParse(JSON.parse(new TextDecoder().decode(bytes)));
-    if (computed !== receipt.artifact.sha256 || !parsed.success)
-      return setRecovery({ kind: "integrity", title: "Result bytes do not match the receipt",
-        detail: "The displayed result was withheld because its SHA-256 differs from the run receipt.", action: "Reload the run" });
-    const document = JSON.parse(new TextDecoder().decode(bytes));
-    // The explanation is resolved against these verified bytes; a statement with any unmatched citation is withheld.
-    let explained: Explained;
-    const explanation = await cashCall(`/v1/financial/cash-runs/${runId}/explanations/first-shortfall`, explanationResponse);
-    if (superseded()) return;
-    if (!explanation.ok) {
-      if (explanation.status === 401 || explanation.status === 403) return fail(explanation.status, explanation.error);
-      explained = { state: "unavailable", reason: explanation.error === "cash_explanation_inconsistent"
-        ? "The owner found that the producer's recorded threshold crossing disagrees with the reported series, so no explanation is given."
-        : explanation.status === 404 ? "The owner reports no explanation for this run (no exact result was recorded)."
-        : `The owner did not return an explanation (${explanation.error}).` };
-    } else {
-      const checks = checkCitations(explanation.data.explanation.citations, document);
-      const bound = explanation.data.runId === runId && explanation.data.source.artifact.sha256 === receipt.artifact.sha256 &&
-        explanation.data.manifestId === record.data.manifest.manifestId;
-      explained = { state: bound && checks.every((check) => check.ok) ? "verified" : "mismatch", data: explanation.data, checks };
-    }
-    setRun({ runId, context, manifestId: record.data.manifest.manifestId, receiptSha: receipt.artifact.sha256,
-      modelVersion: record.data.revision?.used.modelVersion ?? record.data.input?.modelVersion ?? context.modelVersion,
-      periods: parsed.data.result.periods, artifactVerified: true, revision: record.data.revision ?? null, explained,
-      record: record.data, text: new TextDecoder().decode(bytes), document });
-    const reviews = await cashCall(`/v1/financial/cash-runs/${runId}/reviews`, reviewsResponse);
-    if (superseded()) return;
-    if (!reviews.ok) return fail(reviews.status, reviews.error);
-    const latest = [...reviews.data.reviews].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-    if (latest) await readReview(runId, latest.reviewId);
-    if (superseded()) return;
+  }
+
+  async function openCalculatedRun(runId: string) {
+    const epoch = ++selection.current;
+    opening.current = runId; setLoadingRun(runId); setRun(null); setReview(null);
+    const [found, registry, listed] = await Promise.all([
+      cashCall(`/v1/financial/cash-projects/${encodeURIComponent(projectId)}/contexts`, contextsResponse),
+      cashCall(`/v1/projects/${encodeURIComponent(projectId)}/model-registry`, registryResponse),
+      cashCall(`/v1/financial/cash-runs?projectId=${encodeURIComponent(projectId)}`, runsResponse),
+    ]);
+    if (selection.current !== epoch) return;
+    if (!found.ok) return fail(found.status, found.error, true);
+    if (!registry.ok) return fail(registry.status, registry.error, true);
+    if (!listed.ok) return fail(listed.status, listed.error, true);
+    const row = listed.data.runs.find(r => r.runId === runId);
+    const context = row && found.data.contexts.find(c => c.modelId === row.modelId && c.scenarioId === row.scenarioId);
+    if (!context) return fail(404, "cash_context_unavailable", true);
+    const detail = await cashCall(`/v1/projects/${encodeURIComponent(projectId)}/model-registry/${encodeURIComponent(context.registryVersionId)}`, versionResponse);
+    if (selection.current !== epoch) return;
+    if (!detail.ok) return fail(detail.status, detail.error, true);
+    setContexts(found.data.contexts); setVersions(registry.data.versions); setRuns(listed.data.runs);
+    setVersionId(context.registryVersionId); setExactCash(detail.data.exactCash);
+    await openRun(runId, found.data.contexts, listed.data.runs);
   }
 
   async function requestReview(event: FormEvent<HTMLFormElement>) {
@@ -214,13 +264,17 @@ export function AuthorizedCashReview() {
     const form = new FormData(event.currentTarget);
     const reviewerIds = String(form.get("reviewers") ?? "").split(/[\s,]+/).filter(Boolean);
     const reason = String(form.get("reason") ?? "").trim();
+    const epoch = selection.current;
     setBusy(true); setRecovery(null);
     const created = await cashCall(`/v1/financial/cash-runs/${run.runId}/reviews`, reviewResponse, {
       method: "POST", headers: { "content-type": "application/json", "idempotency-key": key() },
       body: JSON.stringify({ reviewerIds, reason }),
     });
+    if (selection.current !== epoch || opening.current !== run.runId) return;
     setBusy(false);
     if (!created.ok) return fail(created.status, created.error);
+    if (created.data.runId !== run.runId || created.data.projectId !== projectId)
+      return fail(502, "unexpected_response_shape", true);
     setReview(created.data);
     setMessage(`Review ${created.data.reviewId} requested for run ${run.runId}.`);
   }
@@ -229,31 +283,42 @@ export function AuthorizedCashReview() {
     event.preventDefault();
     if (!run || !review) return;
     const form = new FormData(event.currentTarget);
+    const epoch = selection.current;
     setBusy(true); setRecovery(null);
     const decided = await cashCall(`/v1/financial/cash-runs/${run.runId}/reviews/${review.reviewId}/decisions`, reviewResponse, {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ decision: form.get("decision"), reason: String(form.get("decisionReason") ?? "").trim() }),
     });
+    if (selection.current !== epoch || opening.current !== run.runId) return;
     setBusy(false);
     if (!decided.ok) return fail(decided.status, decided.error);
+    if (decided.data.runId !== run.runId || decided.data.reviewId !== review.reviewId || decided.data.projectId !== projectId)
+      return fail(502, "unexpected_response_shape", true);
     setReview(decided.data);
     setMessage(`Decision recorded. Current status: ${decided.data.effectiveStatus}.`);
   }
 
   async function download() {
     if (!run || !review) return;
+    const epoch = selection.current;
+    const superseded = () => selection.current !== epoch || opening.current !== run.runId;
     setBusy(true); setRecovery(null); setMessage("");
     try {
       const response = await fetch(`${API_BASE}/v1/financial/cash-runs/${run.runId}/reviews/${review.reviewId}/export`, { cache: "no-store" });
+      if (superseded()) return;
       if (!response.ok) {
         const body = await response.json().catch(() => null);
         return fail(response.status, body?.error ?? "unknown");
       }
       const bytes = await response.arrayBuffer();
       const computed = await sha256Hex(bytes);
+      if (superseded()) return;
       // The approved digest comes from a fresh review read, not from a value cached in the page.
       const current = await cashCall(`/v1/financial/cash-runs/${run.runId}/reviews/${review.reviewId}`, reviewResponse);
+      if (superseded()) return;
       if (!current.ok) return fail(current.status, current.error);
+      if (current.data.runId !== run.runId || current.data.reviewId !== review.reviewId || current.data.projectId !== projectId)
+        return fail(502, "unexpected_response_shape", true);
       setReview(current.data);
       const mismatch = exportMismatch(computed, {
         header: response.headers.get("x-content-sha256"), review: current.data.export?.sha256, receipt: run.receiptSha,
@@ -272,9 +337,9 @@ export function AuthorizedCashReview() {
         : " The owner did not report which input revision produced them.";
       setMessage(`Downloaded the approved bytes of run ${run.runId}. SHA-256 ${computed} matches the response header, the approved review and the run receipt.${produced}`);
     } catch {
-      fail(0, "control_api_unavailable");
+      if (!superseded()) fail(0, "control_api_unavailable");
     } finally {
-      setBusy(false);
+      if (!superseded()) setBusy(false);
     }
   }
 
@@ -369,6 +434,7 @@ export function AuthorizedCashReview() {
           </ul>
         )}
       </section>
+      {loadingRun && <p className="sm" role="status">Reading run {loadingRun} and its current review…</p>}
       {run && closing && (
         <section className="card col" aria-label="Opened cash result" style={{ minWidth: 0 }}>
           <h2 className="b">2 · Result of run <code>{run.runId}</code></h2>
@@ -402,6 +468,15 @@ export function AuthorizedCashReview() {
       {run && (
         <RevisionPanel run={run} onOpen={(id) => void openRun(id)} />
       )}
+      {run && !loadingRun && <AuthorizedCashEditor key={run.runId}
+        projectId={projectId} modelId={run.context.modelId} scenarioId={run.context.scenarioId} runId={run.runId}
+        revision={run.revision} input={run.document.input}
+        currency={run.context.currency} minorDigits={run.context.minorDigits}
+        onApplied={async version => {
+          const epoch = selection.current + 1;
+          await openRun(run.runId);
+          if (selection.current === epoch && opening.current === run.runId) setMessage(`Input change applied at version ${version}. This historical result still describes version ${run.modelVersion}.`);
+        }} onCalculated={openCalculatedRun} />}
       {run && (
         <ShortfallPanel run={run} />
       )}
@@ -409,7 +484,7 @@ export function AuthorizedCashReview() {
       {run && (
         <section className="card col" aria-label="Review of this result">
           <h2 className="b">6 · Review and approved export</h2>
-          {!review ? (
+          {loadingRun ? <p className="sm" role="status">Reading the current review before enabling review actions…</p> : !review ? (
             <form className="col" onSubmit={(event) => void requestReview(event)}>
               <p className="sm">No review exists for this run. Request one from independent project reviewers.</p>
               <label className="col sm">

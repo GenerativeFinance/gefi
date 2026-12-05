@@ -18,13 +18,14 @@ test("same-origin proxy uses runtime address, retains validation errors, and fai
   const server = createServer((request, response) => {
     assert.equal(request.url, "/v1/models?limit=2");
     assert.equal(request.headers.authorization, "Bearer test");
+    assert.equal(request.headers["x-gefi-tool-source"], "Board plan v2");
     assert.notEqual(request.headers.host, "browser.example");
     response.writeHead(400, { "content-type": "application/json" });
     response.end('{"error":"validation_failed"}');
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const env = { GEFI_MODE: "demo", API_INTERNAL_URL: `http://127.0.0.1:${server.address().port}` };
-  const request = () => new Request("https://browser.example/api/control/v1/models?limit=2", { headers: { authorization: "Bearer test", host: "browser.example" } });
+  const request = () => new Request("https://browser.example/api/control/v1/models?limit=2", { headers: { authorization: "Bearer test", host: "browser.example", "X-GeFi-Tool-Source": "Board plan v2" } });
   try {
     const response = await forwardControlRequest(request(), ["v1", "models"], env);
     assert.equal(response.status, 400);

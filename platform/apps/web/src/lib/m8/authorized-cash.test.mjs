@@ -107,6 +107,49 @@ test("not-reached explanations and current revisions parse; recorded values are 
 });
 
 import { checkSupportingEvidence, evidenceRecord, privacyAnswers, receiptRecord, runResponse } from "./authorized-cash.ts";
+import { cashAmountMinor, cashSnapshotResponse, currentCashInput } from "./authorized-cash.ts";
+
+test("currency entry converts decimal text exactly within the recorded-assumption contract", () => {
+  assert.equal(cashAmountMinor("3000.00", 2), 300000);
+  assert.equal(cashAmountMinor("0.01", 2), 1);
+  assert.equal(cashAmountMinor("0", 2), 0);
+  assert.equal(cashAmountMinor(" 2.5 ", 2), 250);
+  assert.equal(cashAmountMinor("90071992547409.91", 2), Number.MAX_SAFE_INTEGER);
+  for (const text of ["", "abc", "-1", "NaN", "1e3", "1,000", "1.001", "90071992547409.92"])
+    assert.throws(() => cashAmountMinor(text, 2));
+});
+
+test("recalculation uses current scenario bindings and preserves the verified historical input", () => {
+  const modelId = "33333333-3333-4333-8333-333333333333", scenarioId = "44444444-4444-4444-8444-444444444444";
+  const input = { currency: "USD", minorDigits: 2, startDate: "2026-01-01", horizonMonths: 6,
+    openingCashMinor: "1000000", thresholdMinor: "400000", monthlyReceiptsMinor: "100000", monthlyPaymentsMinor: "250000",
+    growthPpm: 0, collectionDelayDays: 0, events: [] };
+  const assumption = { scenarioId, key: "monthly_payments", value: 300000, unit: "currency", source: "Board plan v2" };
+  const snapshot = cashSnapshotResponse.parse({ model: { id: modelId, version: 2 }, assumptions: [assumption,
+    { ...assumption, scenarioId: modelId, value: 900000 }] });
+  const before = structuredClone({ input, snapshot });
+  assert.equal(currentCashInput(input, snapshot, scenarioId).monthlyPaymentsMinor, "300000");
+  assert.deepEqual({ input, snapshot }, before);
+  for (const value of ["300000", 1.5, Number.MAX_SAFE_INTEGER + 1, -1])
+    assert.throws(() => currentCashInput(input, { ...snapshot, assumptions: [{ ...assumption, value }] }, scenarioId));
+  assert.throws(() => currentCashInput(input, { ...snapshot, assumptions: [assumption, assumption] }, scenarioId), /Ambiguous/);
+  assert.throws(() => currentCashInput(input, { ...snapshot, assumptions: [{ ...assumption, unit: "ratio" }] }, scenarioId), /usable/);
+});
+
+test("zero and signed periodic bindings remain distinct and respect the current cash ranges", () => {
+  const modelId = "33333333-3333-4333-8333-333333333333", scenarioId = "44444444-4444-4444-8444-444444444444";
+  const input = { currency: "USD", minorDigits: 2, startDate: "2026-01-01", horizonMonths: 24,
+    openingCashMinor: "1000000", thresholdMinor: "0", monthlyReceiptsMinor: "100000", monthlyPaymentsMinor: "250000",
+    growthPpm: 0, collectionDelayDays: 0, events: [] };
+  const row = (key, value, unit) => ({ scenarioId, key, value, unit, source: null });
+  const snapshot = { model: { id: modelId, version: 2 }, assumptions: [row("monthly_payments", 0, "currency"), row("receipts_growth_ppm", -1000000, "ppm"), row("collection_delay_days", 3660, "days")] };
+  const result = currentCashInput(input, snapshot, scenarioId);
+  assert.equal(result.monthlyPaymentsMinor, "0");
+  assert.equal(result.growthPpm, -1000000);
+  assert.equal(result.collectionDelayDays, 3660);
+  for (const assumption of [row("receipts_growth_ppm", -1000001, "ppm"), row("collection_delay_days", 3661, "days")])
+    assert.throws(() => currentCashInput(input, { ...snapshot, assumptions: [assumption] }, scenarioId));
+});
 const H = (c) => c.repeat(64);
 const privacyRun = (overrides = {}) => runResponse.parse({
   runId: "ce38f814-2c1c-490c-9c80-69b87e230643",
