@@ -13,7 +13,7 @@ export default async function ReviewPage({searchParams}: {searchParams: Promise<
 <div className="ph"><div><h1>Financial review packet</h1><p>Inspect the exact selected MDL-0007 v1.3 run and prepare an unsubmitted decision draft. No reviewer identity or approval is recorded.</p></div></div>
 <p><Link className="btn" href="/reports/cash-receipt">Inspect a local cash receipt</Link></p>
 <p><Link className="btn" href="/reviews/record">Read a submitted review</Link></p>
-<FinancialJourney view="reviews" runId={value("run")} modelId={value("model")} source={value("source")} />
+<FinancialJourney view="reviews" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <div className="ph">
 <div><div className="row"><span className="chip or">Predictive</span><span className="tag">REV-0058</span><span className="chip wa">In review · round 2</span></div>

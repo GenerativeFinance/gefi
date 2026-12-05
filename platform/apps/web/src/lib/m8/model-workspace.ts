@@ -300,7 +300,33 @@ export function sourceBoundExplanation(run: RunSnapshot) {
     citations: [`${run.id}/D-05/24`, `${run.id}/A-03`, `${run.id}/O-02`],
   };
 }
-export function reportBundle(run: RunSnapshot) {
+export function signedUsd(value: number) {
+  const rounded = Math.round(value);
+  if (rounded === 0) return "0";
+  return `${rounded > 0 ? "+" : "-"}${Math.abs(rounded).toLocaleString("en-US")}`;
+}
+
+/** Signed closing-cash difference: base minus comparison. Swapping the runs reverses the sign. */
+export function comparisonSummary(base: RunSnapshot, comparison: RunSnapshot) {
+  const baseClosing = summarizeRun(base).closing;
+  const comparisonClosing = summarizeRun(comparison).closing;
+  return {
+    baseRunId: base.id,
+    comparisonRunId: comparison.id,
+    baseClosing,
+    comparisonClosing,
+    closingDifference: baseClosing - comparisonClosing,
+    convention: "base closing cash minus comparison closing cash, Dec 2028, USD",
+  };
+}
+
+export function journeyQuery(runId: string, compareId?: string) {
+  const query = new URLSearchParams({ model: "MDL-0007", source: "demo", run: runId });
+  if (compareId) query.set("compare", compareId);
+  return query.toString();
+}
+
+export function reportBundle(run: RunSnapshot, comparison?: RunSnapshot) {
   return {
     format: "gefi.local-demo-report.v1",
     classification: "local demo; no approval or verification",
@@ -318,5 +344,6 @@ export function reportBundle(run: RunSnapshot) {
     periods: run.periods,
     summary: summarizeRun(run),
     explanation: sourceBoundExplanation(run),
+    comparison: comparison ? comparisonSummary(run, comparison) : null,
   };
 }

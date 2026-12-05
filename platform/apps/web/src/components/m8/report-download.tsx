@@ -1,12 +1,20 @@
 "use client";
 import { useRef, useState } from "react";
-import { reportBundle, type RunSnapshot } from "@/lib/m8/model-workspace";
+import {
+  comparisonSummary,
+  reportBundle,
+  signedUsd,
+  type RunSnapshot,
+} from "@/lib/m8/model-workspace";
+import { usd } from "@/lib/m8/fixtures";
 
 export function ReportDownload({
   run,
+  compare,
   decision,
 }: {
   run: RunSnapshot;
+  compare?: RunSnapshot;
   decision?: { choice: string; reason: string };
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -18,7 +26,7 @@ export function ReportDownload({
     let url: string | undefined;
     try {
       const report = {
-        ...reportBundle(run),
+        ...reportBundle(run, compare),
         unsubmittedDecisionDraft: decision ?? null,
       };
       const blob = new Blob([JSON.stringify(report, null, 2)], {
@@ -65,6 +73,11 @@ export function ReportDownload({
         </p>
         <p>
           {run.assumptionVersion} · {run.periods.length} monthly periods · USD
+        </p>
+        <p data-testid="export-comparison">
+          {compare
+            ? `Comparison: ${run.id} minus ${compare.id} closing cash = USD ${signedUsd(comparisonSummary(run, compare).closingDifference)} (base USD ${usd(comparisonSummary(run, compare).baseClosing)}).`
+            : "No comparison run is included."}
         </p>
         <p>
           {decision

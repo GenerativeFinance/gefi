@@ -22,6 +22,9 @@ const WorkspaceContext = createContext<{
   setDraft: (draft: Record<string, string>) => void;
   decisions: Record<string, Decision>;
   setDecision: (runId: string, decision: Decision) => void;
+  /** Typed but not yet kept review text, per run. Survives in-app navigation, not refresh. */
+  reviewDrafts: Record<string, Decision>;
+  setReviewDraft: (runId: string, draft: Decision) => void;
 } | null>(null);
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [moduleDrafts, setModuleDrafts] = useState<LocalDraft[]>([]);
@@ -31,12 +34,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     Object.fromEntries(ASM_0007_V4.map((a) => [a.id, String(a.value)])),
   );
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  const [reviewDrafts, setReviewDrafts] = useState<Record<string, Decision>>({});
   useEffect(() => {
     const changed =
       moduleDrafts.length > 0 ||
       datasets.length > 0 ||
       runs.some((run) => run.origin === "local_session") ||
       Object.keys(decisions).length > 0 ||
+      Object.values(reviewDrafts).some((item) => item.reason.trim() !== "") ||
       ASM_0007_V4.some((a) => draft[a.id] !== String(a.value));
     if (!changed) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -44,7 +49,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [runs, draft, decisions, datasets, moduleDrafts]);
+  }, [runs, draft, decisions, reviewDrafts, datasets, moduleDrafts]);
   return (
     <WorkspaceContext.Provider
       value={{
@@ -86,6 +91,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         decisions,
         setDecision: (id, decision) =>
           setDecisions((current) => ({ ...current, [id]: decision })),
+        reviewDrafts,
+        setReviewDraft: (id, item) =>
+          setReviewDrafts((current) => ({ ...current, [id]: item })),
       }}
     >
       {children}

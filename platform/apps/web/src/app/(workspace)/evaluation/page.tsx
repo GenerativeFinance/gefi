@@ -17,7 +17,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
 
 <p><Link className="btn" href="/evaluation/runway-reference">Inspect recorded GF-M38 numerical cases</Link></p>
 <p><Link className="btn" href="/scenarios/observed">Compare recorded cash scenarios</Link></p>
-<FinancialJourney view="evaluation" runId={value("run")} modelId={value("model")} source={value("source")} />
+<FinancialJourney view="evaluation" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary>
 <nav className="seg" aria-label="Evaluation reference examples"><a href="#fin">Financial validation</a><a href="#pred">Predictive</a><a href="#bt">Strategy backtest</a><a href="#gen">Generative</a></nav>
 <p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
