@@ -15,7 +15,7 @@ export function projectEvidenceServices(repository: Repository): RunManifestServ
     async approveArtifactRead(state, actor, manifest) {
       const { body } = manifest;
       return await currentCashManifestPolicy(state, actor, manifest) &&
-        matchesCurrentDatasetBindings(state, body.scope, body.datasets, "derived_artifact", "derived_artifact", new Date());
+        await matchesCurrentDatasetBindings(state, body.scope, body.datasets, "derived_artifact", "derived_artifact", new Date());
     },
     readPermittedArtifact: (scope, reference, limitBytes) => repository.transaction(scope.tenantId, async state => {
       const artifact = state.artifacts.find(item => item.id === reference.id && item.organizationId === scope.tenantId);
@@ -68,7 +68,7 @@ export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Rep
       if (resource === "evidence" && view === "publication") {
         return c.json(await evidence.publication(scope, id, async (state, actor, manifest) =>
           await currentCashManifestPolicy(state, actor, manifest) &&
-          matchesCurrentDatasetBindings(state, scope, manifest.body.datasets, "marketplace_redistribution", "aggregate_metrics", new Date())));
+          await matchesCurrentDatasetBindings(state, scope, manifest.body.datasets, "marketplace_redistribution", "aggregate_metrics", new Date())));
       }
       return c.json({ error: "not_found" }, 404);
     } catch (error) {

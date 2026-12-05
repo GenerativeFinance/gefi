@@ -8,6 +8,23 @@ export interface Repository {
   close(): Promise<void>;
 }
 
+const snapshotRecordLoaders = new WeakMap<MemoryStore, (ids: string[]) => Promise<void>>();
+
+/**
+ * Snapshot record metadata (`body.records`) is not part of a transaction's default state: an organization's snapshots
+ * can hold tens of thousands of records, and most operations never read them. A caller that verifies or returns a
+ * snapshot body loads the records of exactly those snapshots (state row ids, `<projectId>:<snapshotId>`) first, inside
+ * the same database transaction. With the memory adapter the records are always present and this does nothing.
+ */
+export async function loadDatasetSnapshotRecords(state: MemoryStore, ids: readonly string[]) {
+  await snapshotRecordLoaders.get(state)?.([...new Set(ids)]);
+}
+
+/** Whether a state row carries its snapshot records (`loadDatasetSnapshotRecords`). */
+export function datasetSnapshotRecordsLoaded(row: { body: unknown }) {
+  return typeof row.body === "object" && row.body !== null && "records" in row.body;
+}
+
 /** Explicit demo/test adapter, with the same rollback and serialization semantics. */
 export function memoryRepository(state: MemoryStore): Repository {
   let tail: Promise<unknown> = Promise.resolve();
@@ -58,7 +75,15 @@ const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions",
 const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts"]);
 const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
 
-export function postgresRepository(connectionString: string): Repository {
+/** Per-transaction read cost, reported only when an observer is configured (diagnostics and tests). */
+export type TransactionStats = {
+  rows: number; bytes: number; tables: Record<string, { rows: number; bytes: number }>;
+  /** Queries plus the before-image copy; the caller's work; the diff and writes; all of it, lock included. */
+  loadMs: number; workMs: number; persistMs: number; totalMs: number;
+};
+export type PostgresRepositoryOptions = { observe?: (stats: TransactionStats) => void };
+
+export function postgresRepository(connectionString: string, options: PostgresRepositoryOptions = {}): Repository {
   const client = postgres(connectionString, { max: 10, transform: { column: postgres.camel.column } });
   return {
     kind: "postgres",
@@ -67,6 +92,8 @@ export function postgresRepository(connectionString: string): Repository {
       const result = await client.begin("isolation level read committed", async (sql) => {
         // All writers for one tenant serialize, including different API processes.
         // READ COMMITTED snapshots are acquired AFTER the lock is held.
+        const started = performance.now();
+        const read: TransactionStats["tables"] = {};
         await sql`select pg_advisory_xact_lock(hashtextextended(${tenantId}::uuid::text, 59))`;
         await sql`select set_config('gefi.organization_id', ${tenantId}, true)`;
         const state = createMemoryStore();
@@ -77,13 +104,43 @@ export function postgresRepository(connectionString: string): Repository {
           else if (key === "privacyBudgets") rows = await sql`select t.* from privacy_budgets t join models m on m.id=t.model_id where m.organization_id=${tenantId} order by t.updated_at, t.id`;
           else if (key === "assumptions") rows = await sql`select t.* from assumptions t join models m on m.id=t.model_id where m.organization_id=${tenantId} order by t.effective_from, t.id`;
           else if (modelChildren.has(key)) rows = await sql`select t.* from ${sql(table)} t join models m on m.id = t.model_id where m.organization_id = ${tenantId} order by t.created_at, t.id`;
+          else if (key === "datasetSnapshots") {
+            rows = await sql`select id, organization_id, project_id, dataset_id, policy_digest, parent_snapshot_id, snapshot_digest,
+              created_at, body - 'records' as body from domain_dataset_snapshots where organization_id = ${tenantId} order by created_at, id`;
+          }
           else if (roundChildren.has(key)) rows = await sql`select t.* from ${sql(table)} t join training_rounds r on r.id = t.round_id join models m on m.id = r.model_id where m.organization_id = ${tenantId} order by t.created_at, t.id`;
           else rows = await sql`select * from ${sql(table)} where organization_id = ${tenantId} order by created_at, id`;
           (state[key] as unknown[]) = [...rows];
+          if (options.observe) read[table] = { rows: rows.length, bytes: Buffer.byteLength(JSON.stringify(rows)) };
         }
         if (state.organizations.length !== 1) throw new Error("tenant_not_provisioned");
         const before = structuredClone(state);
-        const value = await work(state);
+        const loaded = performance.now();
+        snapshotRecordLoaders.set(state, async ids => {
+          const missing = ids.filter(id => state.datasetSnapshots.some(row => row.id === id && !datasetSnapshotRecordsLoaded(row)));
+          if (!missing.length) return;
+          const found = await sql`select id, body->'records' as records from domain_dataset_snapshots
+            where organization_id = ${tenantId} and id in ${sql(missing)}`;
+          for (const { id, records } of found) {
+            // The same records go into the before-image, so loading them is never mistaken for a change.
+            for (const rows of [state.datasetSnapshots, before.datasetSnapshots]) {
+              const index = rows.findIndex(row => row.id === id);
+              if (index >= 0 && !datasetSnapshotRecordsLoaded(rows[index])) rows[index] = { ...rows[index], body: { ...rows[index].body as object, records } };
+            }
+          }
+          if (options.observe) {
+            const table = read.domain_dataset_snapshots_records ??= { rows: 0, bytes: 0 };
+            table.rows += found.length;
+            table.bytes += Buffer.byteLength(JSON.stringify(found));
+          }
+        });
+        let value: T;
+        try {
+          value = await work(state);
+        } finally {
+          snapshotRecordLoaders.delete(state);
+        }
+        const worked = performance.now();
         for (const [key, table] of Object.entries(tables) as [Key, string][]) {
           if (projectAuthority.has(key) && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
             throw new Error("project_authority_requires_operator_repository");
@@ -92,6 +149,9 @@ export function postgresRepository(connectionString: string): Repository {
             throw new Error(key === "billingProducts" ? "billing_catalog_requires_dedicated_repository" : "identity_administration_requires_dedicated_repository");
           }
           const old = new Map((before[key] as Row[]).map(row => [row.id, JSON.stringify(row)]));
+          if (key === "datasetSnapshots" && (state[key] as Row[]).some(row => old.has(row.id) && old.get(row.id) !== JSON.stringify(row))) {
+            throw new Error("dataset_snapshot_immutable");
+          }
           const retained = new Set((state[key] as Row[]).map(row => row.id));
           if ([...old.keys()].some(id => !retained.has(id))) throw new Error("repository_deletion_not_supported");
           for (const row of state[key] as Row[]) {
@@ -115,6 +175,11 @@ export function postgresRepository(connectionString: string): Repository {
               await sql`insert into ${sql(table)} ${sql(row)}`;
             }
           }
+        }
+        if (options.observe) {
+          const done = performance.now();
+          const totals = Object.values(read).reduce((sum, table) => ({ rows: sum.rows + table.rows, bytes: sum.bytes + table.bytes }), { rows: 0, bytes: 0 });
+          options.observe({ ...totals, tables: read, loadMs: loaded - started, workMs: worked - loaded, persistMs: done - worked, totalMs: done - started });
         }
         return value;
       });

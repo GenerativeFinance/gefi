@@ -61,10 +61,10 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     }
   }
 
-  function requireDatasetRights(state: MemoryStore, scope: Scope, policy: z.infer<typeof Policy>) {
+  async function requireDatasetRights(state: MemoryStore, scope: Scope, policy: z.infer<typeof Policy>) {
     let current = false;
     try {
-      current = matchesCurrentDatasetBindings(state, scope, policy.datasets, "derived_artifact", "derived_artifact", new Date());
+      current = await matchesCurrentDatasetBindings(state, scope, policy.datasets, "derived_artifact", "derived_artifact", new Date());
     } catch (error) {
       if (!(error instanceof Error) || error.message !== "not_found") throw error;
     }
@@ -78,7 +78,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     const rawPolicy = await options.resolvePolicy(state, actor, ids);
     if (!rawPolicy) throw new AccessError(403, "cash_use_not_authorized");
     const policy = Policy.parse(rawPolicy);
-    requireDatasetRights(state, { tenantId: tenant, projectId: ids.projectId }, policy);
+    await requireDatasetRights(state, { tenantId: tenant, projectId: ids.projectId }, policy);
     const currentVersion = state.modelVersions.find(row => row.modelId === model.id && row.version === ids.modelVersion);
     const snapshot = currentVersion && state.artifacts.find(row =>
       row.modelId === model.id && row.modelVersion === ids.modelVersion && row.kind === "version_snapshot" &&
@@ -114,7 +114,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     const policy = await options.resolvePolicy(state, actor, Identity.parse(input));
     if (!policy) throw new AccessError(403, "cash_use_not_authorized");
     const current = Policy.parse(policy);
-    requireDatasetRights(state, scope, current);
+    await requireDatasetRights(state, scope, current);
     if (await digest("cash-policy-v1", current) !== parameters.policyIdentity || canonical(current.datasets) !== canonical(manifest.body.datasets)) {
       throw new AccessError(403, "cash_use_not_authorized");
     }

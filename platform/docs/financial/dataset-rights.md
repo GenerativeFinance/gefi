@@ -133,10 +133,33 @@ For research admission (#432), a split over a generated population cites the pla
 `rowsSha256` must equal `binding.handoff.recordsSha256`, and its `snapshotDigest` must equal
 `binding.platform.snapshotDigest` for the project, with `rights.status` `permitted`.
 
+### Read cost of stored records
+
 The whole body, record metadata included, is stored in one
-`domain_dataset_snapshots` row. The repository loads it in every transaction of
-the organization. With the ENG-28 population (22,969 records, a 3.06 MB body),
-a transaction rose from about 17 ms to 56 ms on the PostgreSQL 17 fixture.
+`domain_dataset_snapshots` row (ENG-28: 22,969 records, 3.06 MB of JSON). The
+repository used to load every snapshot body in every transaction of the
+organization, so any unrelated operation paid for the records. Measured with
+`tests/dataset-read-cost.test.ts` on the actual ENG-28 handoff (PostgreSQL 17,
+median of 5, bytes as returned by the load queries):
+
+| Operation | Before | After |
+|---|---|---|
+| `GET /v1/projects`, no snapshot stored | 22.7 ms, 1,390 B | 23.4 ms, 1,390 B |
+| `GET /v1/projects`, ENG-28 stored | 90.7 ms, 3,066,125 B | 17.2 ms, 4,944 B |
+| `admitUse` (needs the records) | 186 ms | 190 ms, records loaded |
+| `resolve` (needs the records) | 229 ms | 207 ms, records loaded |
+| `GET /v1/projects` after restore | — | 23.1 ms, 4,944 B |
+
+Snapshot rows now load without `body.records`. Inside the same transaction,
+`loadDatasetSnapshotRecords(state, ids)` reads the records of only the named
+snapshots. Operations that evaluate rights load the records first: `resolve`,
+`admitUse`, `currentDatasetUse` and `matchesCurrentDatasetBindings`, which are
+now async. A snapshot read without its records throws
+`dataset_snapshot_records_not_loaded` rather than computing a digest from a
+partial body. Loaded records are patched into the before-image as well, so the
+row diff is unchanged. A stored snapshot row is immutable, and a write that
+changes one throws `dataset_snapshot_immutable`. The stored digest, record
+count and restore are checked in both phases of the test.
 
 `scripts/test-dataset-rights.sh` runs `tests/generated-snapshots.test.ts` live
 and after `pg_dump`/restore. By default it uses a small handoff built in the
