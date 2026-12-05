@@ -8,17 +8,89 @@
   "producer": "macro-nowcast-1.0.0",
   "seed": 1142026,
   "firstSyntheticYear": 2030,
-  "geographies": ["SYN-A", "SYN-B"],
-  "targets": {"gdp_growth": {"transform":"qoq","annualisationFactor":1,"compounding":"none","unit":"percent"},"inflation":{"transform":"yoy","annualisationFactor":1,"compounding":"none","unit":"percent"},"unemployment":{"transform":"level","annualisationFactor":null,"compounding":"none","unit":"percent_of_labour_force"}},
+  "geographies": [
+    "SYN-A",
+    "SYN-B"
+  ],
+  "targets": {
+    "gdp_growth": {
+      "transform": "qoq",
+      "annualisationFactor": 1,
+      "compounding": "none",
+      "unit": "percent"
+    },
+    "inflation": {
+      "transform": "yoy",
+      "annualisationFactor": 1,
+      "compounding": "none",
+      "unit": "percent"
+    },
+    "unemployment": {
+      "transform": "level",
+      "annualisationFactor": null,
+      "compounding": "none",
+      "unit": "percent_of_labour_force"
+    }
+  },
   "trainingWindowQuarters": 8,
-  "developmentQuarterIndices": [8, 9, 10, 11],
-  "finalQuarterIndices": [12, 13, 14, 15, 16, 17, 18, 19],
-  "horizons": {"m1": 1, "m2": 2},
+  "developmentQuarterIndices": [
+    8,
+    9,
+    10,
+    11
+  ],
+  "finalQuarterIndices": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "horizons": {
+    "m1": 1,
+    "m2": 2
+  },
   "informationCutoff": "2032-01-01T00:00:00Z",
   "releaseSchedule": "Indicator for month m is published on day 10 of m+1. Forecast on day 15 of the second and third month in each target quarter. Target first release is day 20 of the month after the quarter, revised value is published 3 months later. Score first release only. Past revisions enter a forecast only after timestamped release.",
   "syntheticProcess": "Two independent pseudo-series generated from the declared seed. One monthly level indicator per target, based on a bounded deterministic quarterly linear cycle plus independent integer jitter. Target first vintage is affine in the quarter-average indicator plus bounded independent noise. For final quarters q>=16 an opposite signed geography shift stress is applied to the first target. The later vintage receives separately bounded revision jitter; no claim about any real country or target dynamics.",
   "baseline": "last_release, with the exact same per-origin available information and target units",
   "metrics": "Separate by target, report MAE and RMSE against baseline, empirical 80% interval coverage and average absolute model revision by geography and horizon, with all eligibility and leakage counts retained.",
-  "criteria": {"required": "No future observation or prematurely released target; all 96 final predictions at expected origins; future-vintage canary leaves estimate, interval and coefficients unchanged.","maxRelativeMaePerTarget":"1", "minimumIntervalCoveragePerTarget":"0.70", "rule":"A required integrity failure or any measured criterion miss fails the final attempt. Missing eligible metrics are inconclusive."},
-  "limits": "Only a synthetic study. Real GDP/inflation/labour first vintages and licensed timestamped indicators, suitable maturity, scope approval and reviewer evidence remain prerequisites for empirical product acceptance."
+  "criteria": {
+    "required": "No future observation or prematurely released target; all 96 final predictions at expected origins; future-vintage canary leaves estimate, interval and coefficients unchanged.",
+    "maxRelativeMaePerTarget": "1",
+    "minimumIntervalCoveragePerTarget": "0.70",
+    "rule": "A required integrity failure or any measured criterion miss fails the final attempt. Missing eligible metrics are inconclusive."
+  },
+  "limits": "Only a synthetic study. Real GDP/inflation/labour first vintages and licensed timestamped indicators, suitable maturity, scope approval and reviewer evidence remain prerequisites for empirical product acceptance.",
+  "syntheticParameters": {
+    "seriesSeedStride": 100,
+    "geographySeedStride": 1000,
+    "indicatorBase": 20,
+    "quarterCycleMultiplier": 7,
+    "cycleLength": 19,
+    "geographyCycleShift": 3,
+    "seriesCycleShift": 5,
+    "monthlyJitterInclusive": 4,
+    "targetInterceptHundredths": [
+      120,
+      180,
+      520
+    ],
+    "targetSlopeHundredths": [
+      7,
+      5,
+      3
+    ],
+    "firstReleaseJitterHundredthsInclusive": 16,
+    "revisionJitterHundredthsInclusive": 80,
+    "stressFromQuarterIndex": 16,
+    "stressHundredthsByGeography": [
+      75,
+      -75
+    ],
+    "quarterMeanRounding": "arithmetic mean; slope times sum(monthly)/3 truncated toward zero into integer hundredths"
+  }
 }
