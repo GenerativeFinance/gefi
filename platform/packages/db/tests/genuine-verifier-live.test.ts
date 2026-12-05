@@ -490,4 +490,102 @@ describe.skipIf(process.env.TEST_NATIVE_VERIFIER_REQUIRED !== '1')('native verif
             status: 'passed', verified: true,
         });
     });
+    // #80 one-at-a-time negatives through the actual native HTTP route. Each case names the boundary that rejects it:
+    // native admission (the broker-authorized expected context, request id and key), native artifact/statement checks,
+    // request validation, or the TypeScript service recheck before any native work. None publishes an accepted state.
+    type Wire = GenuineVerifyRequestV2;
+    const claimedContext: Record<string, (wire: Wire) => void> = {
+        tenantId: wire => { wire.expected.application.tenantId = 'other-tenant'; },
+        modelId: wire => { wire.expected.application.modelId = 'other-model'; },
+        modelVersionId: wire => { wire.expected.application.modelVersionId = 'b'.repeat(64); },
+        roundId: wire => { wire.expected.application.roundId = 'other-round'; },
+        parent: wire => { wire.expected.application.parent = { kind: 'continuation', attemptId: 'forged-parent', artifactDigest: 'c'.repeat(64) }; },
+        rosterDigest: wire => { wire.expected.application.rosterDigest = 'd'.repeat(64); },
+        policyDigest: wire => { wire.expected.application.policyDigest = 'e'.repeat(64); },
+        admissionContextId: wire => { wire.expected.admissionContextId = randomUUID(); },
+    };
+    it.each(Object.entries(claimedContext))(
+        'native admission rejects a claimed %s that differs from the broker-authorized context',
+        async (_field, change) => {
+            const { wire } = await issue();
+            const forged = structuredClone(wire);
+            change(forged);
+            // An admission id the broker does not hold, or any field it did not authorize, is a context mismatch.
+            await expectNativeError(await request(verifyPath, serviceToken, forged), 422, 'context_mismatch');
+            // The untouched request still verifies, so the rejection is the claimed field alone.
+            expect((await request(verifyPath, serviceToken, wire)).status).toBe(200);
+        },
+    );
+
+    it('rejects a replayed request id and a substituted artifact even when its digest is rewritten', async () => {
+        const first = await issue();
+        const second = await issue();
+        // The other admission's request id under this admission's context.
+        await expectNativeError(await request(verifyPath, serviceToken, { ...first.wire, requestId: second.wire.requestId }), 422, 'context_mismatch');
+        // Proof bytes from another genuine admission: the expected artifact digest no longer matches.
+        const substituted = { ...first.wire, proof: second.wire.proof };
+        const sameBytes = second.wire.proof.bytes === first.wire.proof.bytes;
+        if (!sameBytes) await expectNativeError(await request(verifyPath, serviceToken, substituted), 422, 'artifact_mismatch');
+        // Rewriting the claimed artifact digest to match is a change to the broker-authorized context.
+        const rewritten = structuredClone(substituted);
+        rewritten.expected.proofArtifact.sha256 = sha256(Buffer.from(second.wire.proof.bytes, 'base64'));
+        await expectNativeError(await request(verifyPath, serviceToken, rewritten), 422, 'context_mismatch');
+    });
+
+    it('rejects a rogue verifying key and forged key identity metadata', async () => {
+        const { wire } = await issue();
+        const rogue = structuredClone(wire);
+        rogue.expected.key = { ...rogue.expected.key, verifyingKeyDigest: 'f'.repeat(64) };
+        await expectNativeError(await request(verifyPath, serviceToken, rogue), 422, 'context_mismatch');
+        const forgedId = structuredClone(wire);
+        forgedId.expected.key = { ...forgedId.expected.key, keyContextId: 'forged-key-context' };
+        await expectNativeError(await request(verifyPath, serviceToken, forgedId), 422, 'context_mismatch');
+        // A caller cannot present a verified flag or extra claims: the strict request schema refuses them.
+        await expectNativeError(await request(verifyPath, serviceToken, { ...wire, verified: true }), 422, 'validation_failed');
+    });
+
+    it('rejects malformed, truncated, oversized and unsupported-relation requests before native verification', async () => {
+        const { wire } = await issue();
+        const proof = wire.proof.bytes;
+        const cases: Array<[string, unknown, number, string]> = [
+            ['truncated proof', { ...wire, proof: { ...wire.proof, bytes: proof.slice(0, 168) + '====' } }, 422, 'validation_failed'],
+            ['non-base64 proof', { ...wire, proof: { ...wire.proof, bytes: '*' + proof.slice(1) } }, 422, 'validation_failed'],
+            ['missing statement', { ...wire, statement: undefined }, 422, 'validation_failed'],
+            ['unsupported relation', { ...wire, relation: 'fzknum-2.0.0' }, 503, 'unsupported_relation'],
+        ];
+        for (const [name, body, status, code] of cases) {
+            const http = await request(verifyPath, serviceToken, body);
+            const envelope = GenuineVerifierErrorV2.parse(await http.json());
+            expect([http.status, envelope.code], name).toEqual([status, code]);
+            expect(envelope.verified).toBe(false);
+        }
+        const notJson = await fetch(options.origin + verifyPath, {
+            method: 'POST', headers: { ...authorization(serviceToken), 'Content-Type': 'application/json' }, body: '{"schemaVersion":',
+        });
+        expect(notJson.status).toBe(422);
+        expect(GenuineVerifierErrorV2.parse(await notJson.json())).toMatchObject({ verified: false, code: 'validation_failed' });
+        const oversized = await fetch(options.origin + verifyPath, {
+            method: 'POST', headers: { ...authorization(serviceToken), 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...wire, padding: 'x'.repeat(32 * 1024) }),
+        });
+        // The 16 KiB body limit refuses the request before parsing; nothing is verified.
+        expect([413, 422]).toContain(oversized.status);
+        expect(await oversized.text()).not.toContain('"verified":true');
+    });
+
+    it('rejects a changed roster at the service recheck without starting native verification', async () => {
+        const { admission } = await issue();
+        const [member] = await db`select participant_id from round_roster where round_id = ${roundId} limit 1`;
+        await db`update participants set status = 'suspended' where id = ${member.participant_id}`;
+        try {
+            const calls = providerCalls;
+            const result = await service.verify(admission.admissionContextId, principal);
+            expect(result).toMatchObject({ status: 'failed', verified: false, code: 'context_mismatch' });
+            expect(providerCalls).toBe(calls);
+            const rows = await db`select status from numeric_verifications where admission_id = ${admission.admissionContextId}`;
+            expect([...rows].every(row => row.status !== 'passed')).toBe(true);
+        } finally {
+            await db`update participants set status = 'active' where id = ${member.participant_id}`;
+        }
+    });
 });

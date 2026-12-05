@@ -57,6 +57,7 @@ import {
 import {
   paperTradeHandler,
   replayRunHandler,
+  getRunEvidenceHandler,
   runModelHandler,
 } from "./handlers/marketplace/runs.js";
 import {
@@ -146,6 +147,7 @@ const router = new Router()
   .post("/v1/admin/reference-models/seed", seedReferenceModelsHandler)
   // Marketplace — gateway
   .post("/v1/models/:id/run", runModelHandler)
+  .get("/v1/runs/:runId", getRunEvidenceHandler)
   .post("/v1/runs/:runId/replay", replayRunHandler)
   .post("/v1/models/:id/paper-trade", paperTradeHandler)
   // Billing

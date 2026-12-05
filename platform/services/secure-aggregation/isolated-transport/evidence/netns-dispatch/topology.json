@@ -1,0 +1,53 @@
+{
+  "kind": "linux-network-namespaces",
+  "bridge": "gefi-br0",
+  "subnet": "10.77.0.0/24",
+  "grantService": {
+    "address": "10.77.0.1",
+    "hostname": "grants.gefi.test"
+  },
+  "roles": {
+    "coordinator": {
+      "namespace": "gefi-coord",
+      "address": "10.77.0.10",
+      "hostname": "coordinator.gefi.test",
+      "interface": "gefi-n0"
+    },
+    "participant-1": {
+      "namespace": "gefi-p1",
+      "address": "10.77.0.11",
+      "hostname": "participant-1.gefi.test",
+      "interface": "gefi-n1"
+    },
+    "participant-2": {
+      "namespace": "gefi-p2",
+      "address": "10.77.0.12",
+      "hostname": "participant-2.gefi.test",
+      "interface": "gefi-n2"
+    },
+    "participant-3": {
+      "namespace": "gefi-p3",
+      "address": "10.77.0.13",
+      "hostname": "participant-3.gefi.test",
+      "interface": "gefi-n3"
+    },
+    "recipient-1": {
+      "namespace": "gefi-r1",
+      "address": "10.77.0.21",
+      "hostname": "recipient-1.gefi.test",
+      "interface": "gefi-n4"
+    },
+    "recipient-2": {
+      "namespace": "gefi-r2",
+      "address": "10.77.0.22",
+      "hostname": "recipient-2.gefi.test",
+      "interface": "gefi-n5"
+    },
+    "recipient-3": {
+      "namespace": "gefi-r3",
+      "address": "10.77.0.23",
+      "hostname": "recipient-3.gefi.test",
+      "interface": "gefi-n6"
+    }
+  }
+}

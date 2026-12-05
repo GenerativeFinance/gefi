@@ -1,0 +1,81 @@
+{
+  "sourceRevision": "90e4ea4ca6376f1aac498c5f449143651a9a1133",
+  "buildCommand": [
+    "cargo",
+    "+1.91.1",
+    "build",
+    "--release",
+    "--locked",
+    "--manifest-path",
+    "<candidate-checkout>/platform/services/zk-verifier/Cargo.toml",
+    "--bin",
+    "gefi-zk-verifier",
+    "--message-format=json"
+  ],
+  "rustc": "rustc 1.91.1 (ed61e7d7e 2025-11-07)\nbinary: rustc\ncommit-hash: ed61e7d7e242494fb7057f2657300d9e77bb4fcb\ncommit-date: 2025-11-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.91.1\nLLVM version: 21.1.2",
+  "target": "x86_64-unknown-linux-gnu",
+  "cargoLockSha256": "a82fee7fef9814a4f2420b3c8e1cae5f0543bfc95832670887d7b994287545a3",
+  "normalBinarySha256": "1525f7c0f59d4e4ecfcc9baa02446b4ff0a92543b153d74024221c3e25ee7fb9",
+  "normalBinaryBytes": 12268080,
+  "artifactSha256": "03dc887220c787164826b62f422075fb2a41e4d291bf6ccd81886024447ebe73",
+  "artifactBytes": 27965440,
+  "componentCount": 224,
+  "packagedFiles": 415,
+  "compilerArtifactPackageCount": 203,
+  "recoveredNotices": [
+    "uuid-simd@0.8.0",
+    "vsimd@0.8.0"
+  ],
+  "recoveredNoticeManifestSha256": "5e80fc90c7c48274ed5e3fa555787de6f0f8b412488dd990758c4ee6f0c30d48",
+  "sharedScannerSource": "4e29ade5200b4ac1ec609635ce3b775d53eca13f",
+  "upstreamSource": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "integrity": "passed",
+  "releaseEligibility": "blocked",
+  "blockingFindings": [
+    {
+      "component": "normal-service",
+      "reason": "software_license_metadata_unavailable"
+    },
+    {
+      "component": "normal-service",
+      "reason": "required_notice_unavailable"
+    },
+    {
+      "component": "crate-972212eba81c38e3",
+      "reason": "software_license_metadata_unavailable"
+    },
+    {
+      "component": "crate-972212eba81c38e3",
+      "reason": "required_notice_unavailable"
+    },
+    {
+      "component": "crate-13bad33143fcb623",
+      "reason": "software_license_metadata_unavailable"
+    },
+    {
+      "component": "crate-13bad33143fcb623",
+      "reason": "required_notice_unavailable"
+    },
+    {
+      "component": "rust-toolchain-notices",
+      "reason": "exact_toolchain_notice_selection_requires_review"
+    }
+  ],
+  "rights": "No exact-candidate trusted software rights decisions supplied. Dataset/model permissions are separate; none are packaged.",
+  "roles": [
+    "root verifier",
+    "resident native worker dispatched by the SAME normal executable"
+  ],
+  "excluded": [
+    "resource-conformance binary",
+    "private keys",
+    "witnesses",
+    "datasets",
+    "model weights",
+    "container/OS base image"
+  ],
+  "limitations": [
+    "Inspection bundle only; not approved for redistribution. No software license is assigned to GeFi source by this tool.",
+    "Host dynamic libraries are not bundled; this is not wheel, OCI or universal license compatibility evidence."
+  ]
+}

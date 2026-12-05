@@ -52,6 +52,7 @@ describe("required reference security fails closed", () => {
   it("reports independent capability states without a secure boolean", () => {
     expect(REFERENCE_ASSURANCE).toEqual({
       protocol: "simulated",
+      numericalVerification: "not_run",
       differentialPrivacy: "unavailable",
       hardwareAttestation: "unavailable",
       financialEvaluation: "not_evaluated",
