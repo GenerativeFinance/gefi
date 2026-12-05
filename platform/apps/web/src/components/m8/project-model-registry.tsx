@@ -1,0 +1,274 @@
+"use client";
+
+// #82: the authorized model workspace entry. The project and version come from the URL, so reloading or sharing the
+// link reopens the same resources after the session is checked again. A project switch aborts the previous reads and
+// ignores any answer that arrives late. Nothing here creates an organization, a model or a run.
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { workspaceAccess, type WorkspaceAccess } from "@/lib/m8/workspace-access";
+import {
+  FAILURE_MESSAGES,
+  isId,
+  readProjectModelVersion,
+  readProjectRegistry,
+  type Failure,
+  type ProjectModelVersion,
+  type ProjectRegistry,
+} from "@/lib/m8/project-model-registry";
+
+type Load<T> = { kind: "idle" | "loading" } | { kind: "ok"; data: T } | { kind: Failure };
+type AccessLoad = { kind: "loading" } | { kind: "ok"; data: WorkspaceAccess } | { kind: "signed_out" | "denied" | "unavailable" };
+
+const panel = "space-y-3 rounded-lg border border-slate-700 p-4 sm:p-6";
+const button = "rounded-md border border-slate-500 px-3 py-2 text-sm hover:border-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300";
+
+function Problem({ kind, retry, children }: { kind: Failure; retry?: () => void; children?: React.ReactNode }) {
+  return (
+    <div role="alert" className="space-y-2 rounded-md border border-amber-400/60 p-3" data-testid={`problem-${kind}`}>
+      <p className="break-words">{FAILURE_MESSAGES[kind]}</p>
+      {children}
+      {retry && (kind === "unavailable" || kind === "malformed") && (
+        <button type="button" className={button} onClick={retry}>Try again</button>
+      )}
+    </div>
+  );
+}
+
+export function ProjectModelRegistry() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const projectId = params.get("project");
+  const versionId = params.get("version");
+
+  const [access, setAccess] = useState<AccessLoad>({ kind: "loading" });
+  const [registry, setRegistry] = useState<Load<ProjectRegistry>>({ kind: "idle" });
+  const [version, setVersion] = useState<Load<ProjectModelVersion>>({ kind: "idle" });
+  const [attempt, setAttempt] = useState(0);
+  const sequence = useRef(0);
+
+  const navigate = useCallback(
+    (next: { project?: string | null; version?: string | null }, mode: "push" | "replace" = "push") => {
+      const query = new URLSearchParams();
+      const project = next.project === undefined ? projectId : next.project;
+      const selected = next.version === undefined ? versionId : next.version;
+      if (project) query.set("project", project);
+      if (project && selected) query.set("version", selected);
+      const href = query.size ? `${pathname}?${query}` : pathname;
+      if (mode === "push") router.push(href, { scroll: false });
+      else router.replace(href, { scroll: false });
+    },
+    [pathname, projectId, router, versionId],
+  );
+
+  // One effect owns every read for the current URL. A newer URL or a retry aborts it, and the sequence number keeps
+  // an answer that was already in flight from replacing the newer state.
+  useEffect(() => {
+    const current = ++sequence.current;
+    const controller = new AbortController();
+    const live = () => current === sequence.current && !controller.signal.aborted;
+    setAccess({ kind: "loading" });
+    setRegistry({ kind: projectId ? "loading" : "idle" });
+    setVersion({ kind: projectId && versionId ? "loading" : "idle" });
+
+    (async () => {
+      let session: WorkspaceAccess;
+      try {
+        const response = await fetch("/api/workspace/access", { cache: "no-store", signal: controller.signal });
+        if (!live()) return;
+        if (!response.ok) {
+          setAccess({ kind: response.status === 401 ? "signed_out" : response.status === 403 ? "denied" : "unavailable" });
+          setRegistry({ kind: "idle" });
+          setVersion({ kind: "idle" });
+          return;
+        }
+        const parsed = workspaceAccess.safeParse(await response.json().catch(() => null));
+        if (!live()) return;
+        if (!parsed.success) {
+          setAccess({ kind: "unavailable" });
+          setRegistry({ kind: "idle" });
+          setVersion({ kind: "idle" });
+          return;
+        }
+        session = parsed.data;
+        setAccess({ kind: "ok", data: session });
+      } catch {
+        if (live()) setAccess({ kind: "unavailable" });
+        return;
+      }
+      if (!projectId) return;
+      // A project outside the session's current grants is refused here, without asking the registry about it.
+      if (!isId(projectId)) return void (setRegistry({ kind: "invalid_identity" }), setVersion({ kind: "idle" }));
+      if (!session.projectIds.includes(projectId)) return void (setRegistry({ kind: "denied" }), setVersion({ kind: "idle" }));
+
+      const [list, detail] = await Promise.all([
+        readProjectRegistry(projectId, controller.signal),
+        versionId
+          ? isId(versionId)
+            ? readProjectModelVersion(projectId, versionId, controller.signal)
+            : Promise.resolve({ kind: "invalid_identity" as const, status: null })
+          : Promise.resolve(null),
+      ]).catch(() => [null, null] as const);
+      if (!live() || !list) return;
+      setRegistry(list.kind === "ok" ? list : { kind: list.kind });
+      if (detail) setVersion(detail.kind === "ok" ? detail : { kind: detail.kind });
+      // An expired session on either read means none of this project's data may stay on screen.
+      if (list.kind === "signed_out" || detail?.kind === "signed_out") {
+        setAccess({ kind: "signed_out" });
+        setRegistry({ kind: "idle" });
+        setVersion({ kind: "idle" });
+      }
+    })();
+    return () => controller.abort();
+  }, [projectId, versionId, attempt]);
+
+  // Leaving the tab clears project data; returning checks the session and grants again before showing anything.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        sequence.current += 1;
+        setAccess({ kind: "loading" });
+        setRegistry({ kind: "idle" });
+        setVersion({ kind: "idle" });
+      } else setAttempt((n) => n + 1);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  const retry = () => setAttempt((n) => n + 1);
+  const session = access.kind === "ok" ? access.data : null;
+  const list = registry.kind === "ok" ? registry.data : null;
+  const detail = version.kind === "ok" ? version.data : null;
+  const definitionOf = (id: string) => list?.definitions.find((d) => d.id === id);
+
+  return (
+    <div className="space-y-4">
+      <section className={panel} aria-labelledby="registry-project-heading">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="registry-project-heading" className="text-xl font-semibold">Project</h2>
+          <button type="button" className={button} onClick={retry}>Check access again</button>
+        </div>
+        <p role="status" className="break-words" data-testid="registry-access-status">
+          {access.kind === "loading"
+            ? "Checking workspace access…"
+            : access.kind === "ok"
+              ? access.data.projectIds.length
+                ? `${access.data.projectIds.length} authorized project${access.data.projectIds.length === 1 ? "" : "s"} in this session.`
+                : "This session has no authorized projects."
+              : access.kind === "signed_out"
+                ? FAILURE_MESSAGES.signed_out
+                : access.kind === "denied"
+                  ? "This session does not have workspace access."
+                  : "The workspace access service is unavailable. Try checking again."}
+        </p>
+        <label htmlFor="registry-project" className="block text-sm font-semibold">Authorized project</label>
+        <select
+          id="registry-project"
+          className="w-full min-w-0 rounded-md border border-slate-500 bg-slate-950 px-3 py-2 text-slate-100 sm:max-w-md"
+          aria-disabled={!session?.projectIds.length}
+          value={session && projectId && session.projectIds.includes(projectId) ? projectId : ""}
+          onChange={(event) => {
+            const next = event.currentTarget.value;
+            if (!session || (next && !session.projectIds.includes(next))) return;
+            navigate({ project: next || null, version: null });
+          }}
+        >
+          <option value="">Select a project</option>
+          {session?.projectIds.map((id) => <option key={id} value={id}>{id}</option>)}
+        </select>
+      </section>
+
+      {projectId && registry.kind !== "idle" && (
+        <section className={panel} aria-labelledby="registry-versions-heading" aria-busy={registry.kind === "loading"}>
+          <h2 id="registry-versions-heading" className="text-xl font-semibold break-all">Model versions · {projectId}</h2>
+          {registry.kind === "loading" && <p>Loading this project&apos;s model registry…</p>}
+          {registry.kind !== "loading" && registry.kind !== "ok" && (
+            <Problem kind={registry.kind} retry={retry}>
+              {registry.kind === "denied" && session && !session.projectIds.includes(projectId) && (
+                <p className="text-sm">This project is not among this session&apos;s current grants.</p>
+              )}
+            </Problem>
+          )}
+          {list && (list.versions.length === 0 ? (
+            <p data-testid="registry-empty">No model versions are stored in this project. Nothing has been created for you.</p>
+          ) : (
+            <ul className="space-y-2" aria-label="Stored model versions">
+              {list.versions.map((item) => {
+                const definition = definitionOf(item.definitionId);
+                const selected = item.id === versionId;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      className={`${button} w-full text-left break-words ${selected ? "border-cyan-300" : ""}`}
+                      aria-current={selected ? "true" : undefined}
+                      onClick={() => navigate({ version: item.id })}
+                    >
+                      {definition ? `${definition.experimentId} ${definition.name}` : item.definitionId} · version {item.version}{" "}
+                      <span className="font-mono text-xs">({item.id})</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ))}
+        </section>
+      )}
+
+      {projectId && versionId && version.kind !== "idle" && registry.kind !== "denied" && registry.kind !== "invalid_identity" && (
+        <section className={panel} aria-labelledby="registry-version-heading" aria-busy={version.kind === "loading"} data-testid="registry-version">
+          <h2 id="registry-version-heading" className="text-xl font-semibold break-all">Version {versionId}</h2>
+          {version.kind === "loading" && <p>Loading the exact version…</p>}
+          {version.kind !== "loading" && version.kind !== "ok" && (
+            <Problem kind={version.kind} retry={retry}>
+              {version.kind === "not_found" && (
+                <button type="button" className={button} onClick={() => navigate({ version: null })}>Back to this project&apos;s versions</button>
+              )}
+            </Problem>
+          )}
+          {detail && (
+            <>
+              <p className="text-sm">
+                {definitionOf(detail.version.definitionId)?.experimentId ?? detail.version.definitionId} ·{" "}
+                {definitionOf(detail.version.definitionId)?.name ?? "definition not in catalogue"} · version {detail.version.version}
+              </p>
+              <dl className="grid gap-2 text-sm sm:grid-cols-[max-content_1fr] sm:gap-x-4">
+                <dt className="font-semibold">Capabilities declared</dt><dd>{detail.version.capabilities.join(", ")}</dd>
+                <dt className="font-semibold">Engine</dt><dd className="break-all font-mono text-xs">{detail.version.engine.id} · sha256:{detail.version.engine.sha256}</dd>
+                <dt className="font-semibold">Configuration</dt><dd className="break-all font-mono text-xs">{detail.version.configuration.id} · sha256:{detail.version.configuration.sha256}</dd>
+                <dt className="font-semibold">Environment</dt><dd className="break-all font-mono text-xs">{detail.version.environment.id} · sha256:{detail.version.environment.sha256}</dd>
+                <dt className="font-semibold">Implementation evidence</dt>
+                <dd data-testid="registry-evidence">
+                  {detail.evidenceStatus === "bound" && detail.source
+                    ? <>Bound to source revision <span className="break-all font-mono text-xs">{detail.source.sourceRevision}</span></>
+                    : "Not bound: no accepted implementation evidence for this version in this project."}
+                </dd>
+                <dt className="font-semibold">Exact cash calculation</dt>
+                <dd data-testid="registry-exact-cash">
+                  {detail.exactCash.status === "available" ? `Available (${detail.exactCash.profile})` : `Blocked: ${detail.exactCash.reason.replaceAll("_", " ")}`}
+                </dd>
+              </dl>
+              <h3 className="font-semibold">Capability activations</h3>
+              {detail.activations.length === 0 ? (
+                <p className="text-sm" data-testid="registry-activations-none">No capability has been activated for this version in this project.</p>
+              ) : (
+                <ul className="space-y-1 text-sm" data-testid="registry-activations">
+                  {detail.activations.map((item) => (
+                    <li key={item.activationId} className="break-words">
+                      <span className="font-semibold">{item.capability}</span>: {item.status}
+                      {item.reason ? ` (${item.reason.replaceAll("_", " ")})` : ""} · recorded {item.createdAt}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-xs text-slate-400">Read-only. Running or activating a model is not offered here, so no organization, version or result is created by this page.</p>
+            </>
+          )}
+        </section>
+      )}
+      <p className="text-sm"><Link className="text-cyan-300 underline" href="/models">Browse the public model catalogue (demo)</Link></p>
+    </div>
+  );
+}
