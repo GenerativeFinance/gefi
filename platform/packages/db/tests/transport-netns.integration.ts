@@ -118,7 +118,7 @@ function deliveryTable(report:Report,state:Awaited<ReturnType<typeof ledgerState
   const seen=observed.find(o=>(o.response?.dispatchAttempt as {attemptNumber?:number}|undefined)?.attemptNumber===attempt);
   return {attemptNumber:attempt,senderOutcome:outcome,senderDetail:detail,
    localSendCompleted:outcome==='handed_off'?true:outcome==='not_sent'?false:'unknown',
-   recipientReceivedBytes:seen?seen.receipt==='bytes_received':false,
+   recipientReceivedBytes:seen?seen.receipt==='artifact_bytes_received':false,
    recipientProcessed:seen?.processing?.digestMatches??false,
    // What the durable record can say about processing: nothing. The protocol has no recipient confirmation.
    processingAsKnownToSender:'unknown'};
@@ -161,7 +161,7 @@ describe.skipIf(!url||!python||!topologyPath)('actual mTLS coordinator and recip
   // Verifying grants.gefi.test against the coordinator's certificate fails in the handshake: no request is sent.
   expect(wrongName.response).toBeNull();expect(wrongName.clientError).toMatch(/certificate verify failed|Hostname mismatch|IP address mismatch/);
   expect(delivered.response).toMatchObject({status:'passed',dispatchAttempt:{grantId:g1.grantId,attemptNumber:1}});
-  expect(delivered).toMatchObject({localAddress:roles['recipient-1'].address,peerAddress:roles.coordinator.address,receipt:'bytes_received',
+  expect(delivered).toMatchObject({localAddress:roles['recipient-1'].address,peerAddress:roles.coordinator.address,receipt:'artifact_bytes_received',
    processing:{artifactSha256:artifactDigest,bytes:128,digestMatches:true},endpoint:{host:roles.coordinator.hostname,serverName:roles.coordinator.hostname}});
   expect(dispatchEvents(report)[0]).toMatchObject({peerAddress:roles['recipient-1'].address,dispatchOutcome:{recorded:'handed_off'}});
   // The grant service presented a certificate the role CA does not sign: unavailable, so nothing is sent.
@@ -186,11 +186,11 @@ describe.skipIf(!url||!python||!topologyPath)('actual mTLS coordinator and recip
   expect(dispatchEvents(report)[0]).toMatchObject({dispatchAttempt:{attemptNumber:1},dispatchOutcome:{recorded:'not_sent'}});
   const state=await ledgerState(scope,release.id,[grant.grantId]);
   if(maxAttempts===1){
-   expect(again.response).toMatchObject({status:'failed',dispatchError:'grant_attempts_exhausted'});
+   expect(again).toMatchObject({receipt:'reply_without_artifact',response:{status:'failed',dispatchError:'grant_attempts_exhausted'}});
    expect(state.attempts).toEqual([[1,'not_sent','recipient_departed_before_send','github|502']]);
    expect(report.deliveryCount).toBe(0);
   }else{
-   expect(again).toMatchObject({receipt:'bytes_received',processing:{digestMatches:true},response:{dispatchAttempt:{attemptNumber:2}}});
+   expect(again).toMatchObject({receipt:'artifact_bytes_received',processing:{digestMatches:true},response:{dispatchAttempt:{attemptNumber:2}}});
    expect(state.attempts).toEqual([[1,'not_sent','recipient_departed_before_send','github|502'],[2,'handed_off','sendall_returned','github|502']]);
    expect(report.deliveryCount).toBe(1);
   }
@@ -215,7 +215,7 @@ describe.skipIf(!url||!python||!topologyPath)('actual mTLS coordinator and recip
    expect(again.response).toMatchObject({status:'failed',dispatchError:'grant_attempts_exhausted'});
    expect(state.attempts).toHaveLength(1);
   }else{
-   expect(again).toMatchObject({receipt:'bytes_received',response:{dispatchAttempt:{attemptNumber:2}}});
+   expect(again).toMatchObject({receipt:'artifact_bytes_received',response:{dispatchAttempt:{attemptNumber:2}}});
    expect(state.attempts[1]).toEqual([2,'handed_off','sendall_returned','github|502']);
   }
   expect(report.deliveryCount).toBe(maxAttempts===1?0:1);
@@ -232,9 +232,9 @@ describe.skipIf(!url||!python||!topologyPath)('actual mTLS coordinator and recip
    const [killed,inLease,afterLease]=releases(report);
    // after-open: the coordinator is killed before sendall; the recipient sees its connection end (or its deadline) with no bytes.
    if(stage==='after-open'){expect(killed.response).toBeNull();expect(['none_connection_closed','none_before_deadline']).toContain(killed.receipt);}
-   else expect(killed).toMatchObject({receipt:'bytes_received',processing:{digestMatches:true},response:{dispatchAttempt:{attemptNumber:1}}});
+   else expect(killed).toMatchObject({receipt:'artifact_bytes_received',processing:{digestMatches:true},response:{dispatchAttempt:{attemptNumber:1}}});
    expect(inLease.response).toMatchObject({status:'failed',dispatchError:'attempt_in_flight'});
-   if(maxAttempts===2)expect(afterLease).toMatchObject({receipt:'bytes_received',response:{dispatchAttempt:{attemptNumber:2}}});
+   if(maxAttempts===2)expect(afterLease).toMatchObject({receipt:'artifact_bytes_received',response:{dispatchAttempt:{attemptNumber:2}}});
    else expect(afterLease.response).toMatchObject({status:'failed',dispatchError:'grant_attempts_exhausted'});
    const state=await ledgerState(scope,release.id,[grant.grantId]);
    expect(state.attempts).toEqual([[1,'lease_expired_unknown','lease_expired_without_outcome','system:lease_expiry'],...(maxAttempts===2?[[2,'handed_off','sendall_returned','github|502']]:[])]);

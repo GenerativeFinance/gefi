@@ -364,7 +364,9 @@ def client(config,message,output):
                 Path(output).write_text(json.dumps(report,indent=2));return
             report.update({**observations(start),"response":response,"tls":stream.version(),"application_bytes_sent":len(data),"application_bytes_received":size})
             if deadline is not None:
-                report["receipt"]="bytes_received";report["receivedMs"]=1000*(time.perf_counter()-start)
+                # Receipt of the artifact bytes themselves, as opposed to a reply that carries none (a refusal).
+                report["receipt"]="artifact_bytes_received" if isinstance(response.get("artifact"),str) else "reply_without_artifact"
+                report["receivedMs"]=1000*(time.perf_counter()-start)
                 expected=config.get("expectedArtifactDigest")
                 if expected is not None and isinstance(response.get("artifact"),str):
                     artifact=base64.b64decode(response["artifact"],validate=True)
