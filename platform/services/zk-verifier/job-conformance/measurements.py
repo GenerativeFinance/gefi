@@ -18,6 +18,31 @@ def number(value):
     return value
 
 
+def producer_sequence(observed):
+    value = observed.get('observationSequence')
+    if type(value) is not int or value < 0:
+        raise ValueError('missing_producer_observation_sequence')
+    return value
+
+
+def merged_observations(execution):
+    """Union of every ring snapshot taken for one execution, keyed by the producer's sequence.
+
+    The supervisor stamps each record with a monotonic sequence when it is produced, so the same record has
+    the same sequence in every snapshot even after older records are evicted from its 64-entry ring. A
+    sequence that maps to different content in two snapshots is refused, never renumbered.
+    """
+    snapshots = [*execution.get('earlierObservationSnapshots', []), execution['outcome']['observations']]
+    merged = {}
+    for snapshot in snapshots:
+        for observed in snapshot:
+            sequence = producer_sequence(observed)
+            if sequence in merged and canonical(merged[sequence]) != canonical(observed):
+                raise ValueError('conflicting_producer_sequence')
+            merged[sequence] = observed
+    return [merged[k] for k in sorted(merged)]
+
+
 def normalize(report):
     records = []
     for execution in report['executions']:
@@ -37,7 +62,8 @@ def normalize(report):
         if execution['driverSha256'] != report['driverSha256']:
             raise ValueError('driver_identity_mismatch')
         contexts = {}
-        for sequence, observed in enumerate(execution['outcome']['observations']):
+        for observed in merged_observations(execution):
+            sequence = producer_sequence(observed)
             pid = observed['pid']
             if type(pid) is not int or pid <= 0:
                 raise ValueError('invalid_observed_pid')

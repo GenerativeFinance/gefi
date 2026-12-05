@@ -1,0 +1,47 @@
+rustc 1.91.1 (ed61e7d7e 2025-11-07)
+cargo 1.91.1 (ea2d97820 2025-10-10)
+Python 3.13.18
+v22.23.5
+   Compiling gefi-zk-verifier v0.1.0 (/home/user/gefi/platform/services/zk-verifier)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.02s
+     Running unittests src/lib.rs (services/zk-verifier/target/debug/deps/gefi_zk_verifier-c8f62e5a8e382576)
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+   Compiling gefi-zk-verifier v0.1.0 (/home/user/gefi/platform/services/zk-verifier)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.35s
+     Running tests/linux_observation_sequence.rs (services/zk-verifier/target/debug/deps/linux_observation_sequence-62d66368f8aa3424)
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.21s
+
+test_changed_duplicate_rejects (test_measurements.MeasurementTests.test_changed_duplicate_rejects) ... ok
+test_duplicate_and_reordered_delivery_do_not_inflate_or_erase_measurements (test_measurements.MeasurementTests.test_duplicate_and_reordered_delivery_do_not_inflate_or_erase_measurements) ... ok
+test_missing_initialization_and_invalid_values_reject (test_measurements.MeasurementTests.test_missing_initialization_and_invalid_values_reject) ... ok
+test_retries_and_reused_pid_keep_separate_attempt_records (test_measurements.MeasurementTests.test_retries_and_reused_pid_keep_separate_attempt_records) ... ok
+test_setup_and_operation_scopes_remain_distinct (test_measurements.MeasurementTests.test_setup_and_operation_scopes_remain_distinct) ... ok
+test_source_binary_and_execution_drift_reject (test_measurements.MeasurementTests.test_source_binary_and_execution_drift_reject) ... ok
+test_duplicate_reverse_and_late_delivery_reconcile_to_the_same_attempt (test_measurements.ProducerSequenceTests.test_duplicate_reverse_and_late_delivery_reconcile_to_the_same_attempt) ... ok
+test_evicted_initialization_without_an_earlier_snapshot_fails_closed (test_measurements.ProducerSequenceTests.test_evicted_initialization_without_an_earlier_snapshot_fails_closed) ... ok
+test_eviction_keeps_identity_and_index_ids_would_collide (test_measurements.ProducerSequenceTests.test_eviction_keeps_identity_and_index_ids_would_collide) ... ok
+test_missing_or_conflicting_producer_sequence_rejects (test_measurements.ProducerSequenceTests.test_missing_or_conflicting_producer_sequence_rejects) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.009s
+
+OK
+
+ RUN  v4.1.12 /home/user/gefi/platform/packages/db
+
+ ✓ tests/native-observation-ingestion.integration.ts > real native supervisor observations through durable ingestion > attributes evicted, duplicated, reversed and late real records to the original attempt, worker and fence 461ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  00:14:39
+   Duration  1.67s (transform 238ms, setup 0ms, import 598ms, tests 965ms, environment 0ms)
+
+JSON report written to /home/user/gefi/platform/services/zk-verifier/job-conformance/evidence/observation-sequence/postgres-native-observations.json
+PASS: real native observation sequences through durable ingestion (evidence in /home/user/gefi/platform/services/zk-verifier/job-conformance/evidence/observation-sequence)

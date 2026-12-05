@@ -7,6 +7,8 @@ identity = {'tenant_id':'11111111-1111-4111-8111-111111111111','project_id':'por
 observed = [{'event':'worker_ready','pid':4242,'key':{'keyContextId':'key-context-1'},'limits':{'addressSpaceBytes':536870912}},
             {'jobId':7,'pid':4242,'key':{'keyContextId':'key-context-1'},'processObservation':{'VmHWM':1048576},'wallSeconds':0.125},
             {'event':'supervisor_shutdown','pid':4242,'exit':{'userCpuSeconds':0.75,'systemCpuSeconds':0.25,'maximumResidentSetBytes':2097152,'reaped':True,'cleanupComplete':True}}]
+for sequence, record in enumerate(observed):
+    record['observationSequence'] = sequence  # stamped by the supervisor ring when produced (#84)
 src, nb, dr = 'a'*40, 'b'*64, 'c'*64
 report = {'sourceRevision':src,'normalBinarySha256':nb,'genuineWorkFixtureBinarySha256':'e'*64,'driverSha256':dr,
   'executions':[{'execution':identity,'sourceRevision':src,'nativeBinarySha256':nb,'driverSha256':dr,'outcome':{'execution':identity,'observations':observed}}]}
