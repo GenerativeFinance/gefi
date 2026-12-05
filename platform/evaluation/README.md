@@ -16,6 +16,23 @@ or durable protocol registry is claimed. Session 01 supplies durable atomic
 versions/holdout-use records; Session 03 supplies financial units and model-specific
 cost/return semantics and independent known-answer tests.
 
+## Portable floating-point fixture replay
+
+From a clean checkout in `platform/`, run
+`python evaluation/portable_reference_replay.py --output /tmp/portable-reference-replay.json`
+to check the two profiles with reported cross-platform library differences.
+The command reruns every pinned independent criterion and records all fresh
+observations, archive and input digests, runtime, source, and signed float
+differences. Exact archive equality is recorded as its own verdict.
+
+Policy v1 bounds three named float fields. The continuous direct alpha uses
+four ULPs of its archived `log1p` value. The two normal-CDF probabilities use
+four ULPs at 1.0 as an absolute budget for the unit-scale intermediate in
+`0.5 * (1 + erf(...))`. Every other field, including the statistical selection
+and trade outcomes, must match exactly. The archived inputs, criteria and
+observations stay immutable. The financial tier and historical replay command
+retain their existing exact-replay requirements.
+
 ## Rolling-origin backtesting (`backtest.py`, Session 09)
 
 `backtest.py` extends the harness without changing it:
@@ -59,19 +76,18 @@ Follow-ups built only from the retained attempts (no generator run, no re-scorin
   - a manifest of 14 checks, including that every history record was available by its unit's origin.
 - Tests for all three: `tests/test_eng28_handoff.py`.
 
-## Portable floating-point fixture replay
+## GF-M06 credit calibration study (#119, Session 09)
 
-From a clean checkout in `platform/`, run
-`python evaluation/portable_reference_replay.py --output /tmp/portable-reference-replay.json`
-to check the two profiles with reported cross-platform library differences.
-The command reruns every pinned independent criterion and records all fresh
-observations, archive and input digests, runtime, source, and signed float
-differences. Exact archive equality is recorded as its own verdict.
+`credit_calibration_experiment.py` runs the registered protocol `protocols/gfm06-credit-calibration-v1.json` on the
+explicit synthetic loan process `synthetic_loan_dgp.py`. It fits `gefi_quant.credit_oracle.fit_scorecard` on training
+lenders and dates only, scores with `score_borrower`, and compares against the training default rate.
 
-Policy v1 bounds three named float fields. The continuous direct alpha uses
-four ULPs of its archived `log1p` value. The two normal-CDF probabilities use
-four ULPs at 1.0 as an absolute budget for the unit-scale intermediate in
-`0.5 * (1 + erf(...))`. Every other field, including the statistical selection
-and trade outcomes, must match exactly. The archived inputs, criteria and
-observations stay immutable. The financial tier and historical replay command
-retain their existing exact-replay requirements.
+It answers how often loans scored at 10% actually default within 12 months, for:
+- a later origination period;
+- held-out lenders.
+
+It reports PR-AUC, Brier score, calibration tables and a loan-level worked example. Immature and censored loans are
+counted out of every denominator.
+
+Attempts are retained under `results/gfm06-credit-calibration/`. Results and limitations are in
+`GFM06-CREDIT-CALIBRATION.md`. The PR-CI tests are `tests/test_credit_calibration_experiment.py`.
