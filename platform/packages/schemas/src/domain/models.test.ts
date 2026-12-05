@@ -1,6 +1,7 @@
 import sourceLibrary from "../../../../../tasks/prompt-library.json";
 import { describe, expect, it } from "vitest";
 import catalogue from "./catalogue.v1.json";
+import webProjection from "../../../../apps/web/src/lib/m8/catalogue-definitions.json";
 import { ModelDefinition, ModelVersion, capabilityResponse, validateRegistry } from "./models";
 import { canonical, digest } from "./common";
 
@@ -15,6 +16,11 @@ describe("92-model definition registry", () => {
     it(`does not infer ${capability} from marketing specifications`, () => {
       for (const row of validateRegistry(catalogue)) expect(capabilityResponse(row, undefined, capability).status).toBe("blocked");
     });
+  it("serves the web catalogue view from the same model and experiment identities (#81)", () => {
+    const rows = validateRegistry(catalogue);
+    expect(webProjection.map((m: { id: string; experimentId: string; slug: string; name: string; category: string }) =>
+      [m.id, m.experimentId, m.slug, m.name, m.category])).toEqual(rows.map((m) => [m.id, m.experimentId, m.slug, m.name, m.family]));
+  });
   it("rejects missing/duplicate/reordered identities", () => {
     expect(() => validateRegistry(catalogue.slice(1))).toThrow();
     expect(() => validateRegistry([...catalogue.slice(0, 91), catalogue[0]])).toThrow();
