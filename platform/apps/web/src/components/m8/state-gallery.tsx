@@ -52,7 +52,7 @@ export function StateGallery() {
           {STATES[state]}
         </StatePanel>
       </div>
-      <div className="tw">
+      <div className="tw" role="region" tabIndex={0} aria-label="Metric states">
         <table className="tbl">
           <caption>
             Distinct metric states; no NaN, bare units or fabricated zero

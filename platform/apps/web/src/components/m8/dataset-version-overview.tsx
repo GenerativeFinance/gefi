@@ -213,7 +213,7 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
         {accessible && compare && compare.key !== v.key && (() => {
           const d = compareVersions(v, compare);
           return (
-            <div className="tw">
+            <div className="tw" role="region" tabIndex={0} aria-label="Dataset version comparison">
               <table className="tbl">
                 <caption className="xs mu">{versionLabel(v.key)} compared with {versionLabel(compare.key)}</caption>
                 <tbody>
@@ -241,7 +241,7 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
         {resultsFor(v.dataset.id).length === 0 ? (
           <p className="sm mu">No completed result in this catalogue used {v.dataset.id}.</p>
         ) : (
-          <div className="tw">
+          <div className="tw" role="region" tabIndex={0} aria-labelledby="h-results">
             <table className={`tbl ${styles.stack}`}>
               <caption className="xs mu">Each row shows the exact binding the result recorded.</caption>
               <thead>

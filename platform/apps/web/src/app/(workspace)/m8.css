@@ -198,3 +198,8 @@
 /* Run selectors list local run IDs (UUIDs); keep them inside narrow viewports. */
 .app select.btn{max-width:100%;min-width:0;text-overflow:ellipsis}
 .app label.col:has(> select.btn){min-width:0;max-width:100%}
+/* #96 reflow: a long button or link-button label wraps inside its container instead of widening the page at 320 CSS px or 400% zoom. Short labels keep the 38/32 px control height. */
+.app .btn{max-width:100%;min-height:38px;height:auto;padding-block:4px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.app .btn.s{min-height:32px}
+/* #96 reflow: object tabs wrap onto a second line on narrow screens, so no tab label is clipped out of keyboard and touch reach. */
+@media (max-width:720px){.app .otabs{flex-wrap:wrap;overflow-x:visible}.app .otabs a,.app .otabs span{padding:8px 10px}}
