@@ -21,6 +21,7 @@ import {
   type Recovery,
 } from "@/lib/m8/authorized-cash";
 import { API_BASE } from "@/lib/utils";
+import { ModelActivationPanel } from "./model-activation-panel";
 import { StatePanel } from "./state-panel";
 
 type Context = z.infer<typeof contextsResponse>["contexts"][number];
@@ -48,6 +49,7 @@ export function AuthorizedCashReview() {
   const [versions, setVersions] = useState<Version[]>([]);
   const [versionId, setVersionId] = useState("");
   const [exactCash, setExactCash] = useState<z.infer<typeof versionResponse>["exactCash"] | null>(null);
+  const [activations, setActivations] = useState<z.infer<typeof versionResponse>["activations"] | null>(null);
   const [contexts, setContexts] = useState<Context[]>([]);
   const [runs, setRuns] = useState<z.infer<typeof runsResponse>["runs"]>([]);
   const [run, setRun] = useState<OpenRun | null>(null);
@@ -62,7 +64,7 @@ export function AuthorizedCashReview() {
   const fail = useCallback((status: number, error: string, clear = false) => {
     const next = recoveryFor(status, error, projectId || undefined);
     // A refused read means the user is no longer authorized to see the values shown earlier.
-    if (clear || next.kind === "access_revoked" || next.kind === "sign_in") { setRun(null); setReview(null); }
+    if (clear || next.kind === "access_revoked" || next.kind === "sign_in") { setRun(null); setReview(null); setActivations(null); }
     setRecovery(next);
   }, [projectId]);
 
@@ -75,7 +77,7 @@ export function AuthorizedCashReview() {
   useEffect(() => { void loadProjects(); }, [loadProjects]);
 
   async function chooseProject(id: string) {
-    setProjectId(id); setVersionId(""); setExactCash(null); setRun(null); setReview(null); setRecovery(null); setRuns([]);
+    setProjectId(id); setVersionId(""); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null); setRuns([]);
     if (!id) return;
     const [registry, found, listed] = await Promise.all([
       cashCall(`/v1/projects/${encodeURIComponent(id)}/model-registry`, registryResponse),
@@ -91,11 +93,12 @@ export function AuthorizedCashReview() {
   }
 
   async function chooseVersion(id: string) {
-    setVersionId(id); setExactCash(null); setRun(null); setReview(null); setRecovery(null);
+    setVersionId(id); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null);
     if (!id) return;
     const detail = await cashCall(`/v1/projects/${encodeURIComponent(projectId)}/model-registry/${encodeURIComponent(id)}`, versionResponse);
     if (!detail.ok) return fail(detail.status, detail.error);
     setExactCash(detail.data.exactCash);
+    setActivations(detail.data.activations);
   }
 
   const versionContexts = contexts.filter((context) => context.registryVersionId === versionId);
@@ -225,7 +228,7 @@ export function AuthorizedCashReview() {
         if (versionId) await chooseVersion(versionId);
         return;
       }
-      setProjectId(""); setVersionId(""); setExactCash(null); setRecovery(null);
+      setProjectId(""); setVersionId(""); setExactCash(null); setActivations(null); setRecovery(null);
       return setMessage(projectId ? `Project ${projectId} is no longer among your authorized projects.` : "");
     }
     if (recovery.kind === "stale_review") { setReview(null); setRecovery(null); return; }
@@ -277,6 +280,7 @@ export function AuthorizedCashReview() {
             </select>
           </label>
         )}
+        {activations && <ModelActivationPanel activations={activations} />}
         {exactCash?.status === "blocked" && (
           <StatePanel title="Exact cash is unavailable for this version" tone="warning">
             The owner reported {exactCash.reason}. No run can be opened for this version.

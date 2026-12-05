@@ -26,6 +26,7 @@ const { createRunManifestRepository } = await load("apps/api/src/run-manifests.t
 const { createExperimentEvidenceRepository } = await load("apps/api/src/experiment-evidence.ts");
 const { createRegistryModelVersions } = await load("apps/api/src/registry-model-versions.ts");
 const { postgresRepository } = await load("packages/db/src/repository.ts");
+const { admissionBundleOptionsFromEnvironment } = await load("apps/api/src/admission-bundle-runtime.ts");
 const { canonical, digest } = await load("packages/schemas/src/domain/common.ts");
 const { buildManifest } = await load("packages/schemas/src/domain/manifests.ts");
 const { CashFlowArtifactV1 } = await load("packages/schemas/src/financial-cash-v1.ts");
@@ -167,7 +168,9 @@ export async function startAuthorizedCashApi({ databaseUrl, python }) {
   await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
     values (${org},${project},${model},${scenario},1,'USD',2,ARRAY['snapshot-1'])`;
 
-  const runtime = createRuntime(env, security, undefined, undefined, undefined, undefined, undefined, options);
+  // GF-M admission bundles adopt against this checkout's verifier and producer modules (#427).
+  const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: platform });
+  const runtime = createRuntime(env, security, undefined, undefined, undefined, undefined, undefined, options, undefined, bundles);
   const app = runtime.app;
   const server = createServer(async (request, response) => {
     try {
