@@ -37,7 +37,7 @@ try {
       assert.equal(await draftAction.count(), 0);
       assert.equal(
         await region
-          .getByRole("link", { name: "Inspect this exact model capability" })
+          .getByRole("link", { name: /^(Try sample in Model Builder|Read registry record)$/ })
           .count(),
         0,
       );
@@ -92,6 +92,24 @@ try {
       .getByRole("status")
       .filter({ hasText: "no duplicate was added" })
       .waitFor();
+    // #106: price and entitlement are separate facts; an expired entitlement is its own state.
+    const facts = (name) => region.getByRole("region", { name: `Licence facts for ${name}` });
+    assert.match(await facts("Atlas cash-flow & runway v1.3").innerText(), /Unavailable[\s\S]*None/);
+    await region.getByLabel("Model class").selectOption("predictive");
+    await region.getByRole("button", { name: /SME 12-month default classifier/ }).click();
+    const credit = await facts("SME 12-month default classifier v0.5").innerText();
+    assert.match(credit, /Unavailable/);
+    assert.match(credit, /Expired[\s\S]*ENT-DEMO-0012/);
+    // Leaving for the detail destination and returning restores filters and selection from the URL.
+    await region.getByRole("link", { name: "Read registry record" }).click();
+    await page.waitForURL(/\/models\?source=demo&q=MDL-0012/);
+    await page.getByText("Applied search: MDL-0012").waitFor();
+    await page.goBack();
+    region = page.getByRole("region", { name: "Connected module demo" });
+    await region.getByRole("heading", { name: "SME 12-month default classifier v0.5" }).waitFor();
+    assert.equal(await region.getByLabel("Model class").inputValue(), "predictive");
+    assert.equal(await region.getByRole("button", { name: /SME 12-month default classifier/ }).getAttribute("aria-pressed"), "true");
+    await page.screenshot({ path: `${output}/marketplace-${width}.png`, fullPage: true });
     await page.goto(base + "/portfolio");
     region = page.getByRole("region", { name: "Connected module demo" });
     await region
