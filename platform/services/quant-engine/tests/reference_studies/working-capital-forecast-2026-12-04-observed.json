@@ -1,0 +1,1246 @@
+{
+  "profile": "working-capital-forecast-2026-12-04",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "e9f253fde07994ec4a64f8cb15657ac5495295d7",
+  "sourceTreeSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "experimentStatus": "not_run",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "inputSha256": "6a2c0bd7d8b2714745e8ea6ebf092a2520e88f3a3aca0ad8d037705f7b007152",
+  "moduleSha256": "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/gefi/platform/services/quant-engine/tests",
+    "-p",
+    "test_working_capital.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 7,
+  "logSha256": "b98141e9210b43e622d73f5f96c2f5e894e36900d1b2899a81a6d2440a0fd265",
+  "cases": [
+    {
+      "id": "reference-q1-three-month-chain",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "opening": {
+          "receivablesMinor": "2000",
+          "inventoryMinor": "1500",
+          "payablesMinor": "1000"
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "creditSalesMinor": "3100",
+            "collectionsMinor": "2900",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1600",
+            "costOfSalesMinor": "1550",
+            "inventoryWritedownsMinor": "50",
+            "creditPurchasesMinor": "1200",
+            "supplierPaymentsMinor": "1100"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "creditSalesMinor": "2800",
+            "collectionsMinor": "3000",
+            "receivableWriteoffsMinor": "100",
+            "inventoryPurchasesMinor": "1400",
+            "costOfSalesMinor": "1400",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1400",
+            "supplierPaymentsMinor": "1500"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "creditSalesMinor": "3000",
+            "collectionsMinor": "2800",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1700",
+            "costOfSalesMinor": "1600",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1500",
+            "supplierPaymentsMinor": "1200"
+          }
+        ]
+      },
+      "reference": "Jan (31d): AR 2000+3100-2900=2200, inv 1500+1600-1550-50=1500, AP 1000+1200-1100=1100; DPO (1000+1100)*31/2400=217/8; DSO 4200*31/6200=21, DIO 3000*31/3100=30, CCC 51-217/8=191/8. Feb (28d) opens at Jan closing: AR 2200+2800-3000-100=1900, inv 1500, AP 1100+1400-1500=1000; DSO 4100*28/5600=41/2; WC 2600->2400, change -200; cash 3000-1500-0=1500 = income 1300 + 200. Mar (31d): AR 1900+3000-2800=2100, inv 1500+1700-1600=1600, AP 1000+1500-1200=1300; cash 2800-1200-200=1400 = income 1400, change 0 -> residual 0. Horizon closing = March closing.",
+      "checks": [
+        {
+          "path": "periods.0.closing.receivablesMinor",
+          "expected": "2200"
+        },
+        {
+          "path": "periods.0.ratios.dpo.numerator",
+          "expected": "217"
+        },
+        {
+          "path": "periods.0.ratios.dpo.denominator",
+          "expected": "8"
+        },
+        {
+          "path": "periods.0.ratios.cashConversionCycle.numerator",
+          "expected": "191"
+        },
+        {
+          "path": "periods.0.ratios.cashConversionCycle.denominator",
+          "expected": "8"
+        },
+        {
+          "path": "periods.1.ratios.dso.numerator",
+          "expected": "41"
+        },
+        {
+          "path": "periods.1.ratios.dso.denominator",
+          "expected": "2"
+        },
+        {
+          "path": "periods.1.changeWorkingCapitalMinor",
+          "expected": "-200"
+        },
+        {
+          "path": "periods.1.cashGeneratedMinor",
+          "expected": "1500"
+        },
+        {
+          "path": "periods.2.reconciliationResidualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "closing.receivablesMinor",
+          "expected": "2100"
+        },
+        {
+          "path": "closing.payablesMinor",
+          "expected": "1300"
+        }
+      ],
+      "observed": {
+        "model": "GF-M49",
+        "modelVersion": "working-capital-1.0.0",
+        "experimentStatus": "not_run",
+        "method": "explicit_driver_accounting_baseline",
+        "periods": [
+          {
+            "model": "GF-M49",
+            "modelVersion": "working-capital-1.0.0",
+            "method": "deterministic_operating_cycle_baseline",
+            "experimentStatus": "not_run",
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "periodDays": 31,
+            "closing": {
+              "receivablesMinor": "2200",
+              "inventoryMinor": "1500",
+              "payablesMinor": "1100"
+            },
+            "ratios": {
+              "dso": {
+                "status": "finite",
+                "numerator": "21",
+                "denominator": "1",
+                "unit": "days"
+              },
+              "dio": {
+                "status": "finite",
+                "numerator": "30",
+                "denominator": "1",
+                "unit": "days"
+              },
+              "dpo": {
+                "status": "finite",
+                "numerator": "217",
+                "denominator": "8",
+                "unit": "days"
+              },
+              "cashConversionCycle": {
+                "status": "finite",
+                "numerator": "191",
+                "denominator": "8",
+                "unit": "days"
+              }
+            },
+            "denominators": {
+              "dso": "creditSalesMinor",
+              "dio": "costOfSalesMinor",
+              "dpo": "creditPurchasesMinor"
+            },
+            "openingWorkingCapitalMinor": "2500",
+            "closingWorkingCapitalMinor": "2600",
+            "changeWorkingCapitalMinor": "100",
+            "workingCapitalCashEffectMinor": "-100",
+            "cashGeneratedMinor": "1400",
+            "operatingIncomeBeforeOtherExpensesMinor": "1500",
+            "fundingGapLevelMinor": "2600",
+            "incrementalFundingNeedMinor": "100",
+            "reconciliationResidualMinor": "0",
+            "cashEvent": {
+              "date": "2026-01-31",
+              "amountMinor": "1400",
+              "currency": "USD"
+            }
+          },
+          {
+            "model": "GF-M49",
+            "modelVersion": "working-capital-1.0.0",
+            "method": "deterministic_operating_cycle_baseline",
+            "experimentStatus": "not_run",
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "periodDays": 28,
+            "closing": {
+              "receivablesMinor": "1900",
+              "inventoryMinor": "1500",
+              "payablesMinor": "1000"
+            },
+            "ratios": {
+              "dso": {
+                "status": "finite",
+                "numerator": "41",
+                "denominator": "2",
+                "unit": "days"
+              },
+              "dio": {
+                "status": "finite",
+                "numerator": "30",
+                "denominator": "1",
+                "unit": "days"
+              },
+              "dpo": {
+                "status": "finite",
+                "numerator": "21",
+                "denominator": "1",
+                "unit": "days"
+              },
+              "cashConversionCycle": {
+                "status": "finite",
+                "numerator": "59",
+                "denominator": "2",
+                "unit": "days"
+              }
+            },
+            "denominators": {
+              "dso": "creditSalesMinor",
+              "dio": "costOfSalesMinor",
+              "dpo": "creditPurchasesMinor"
+            },
+            "openingWorkingCapitalMinor": "2600",
+            "closingWorkingCapitalMinor": "2400",
+            "changeWorkingCapitalMinor": "-200",
+            "workingCapitalCashEffectMinor": "200",
+            "cashGeneratedMinor": "1500",
+            "operatingIncomeBeforeOtherExpensesMinor": "1300",
+            "fundingGapLevelMinor": "2400",
+            "incrementalFundingNeedMinor": "0",
+            "reconciliationResidualMinor": "0",
+            "cashEvent": {
+              "date": "2026-02-28",
+              "amountMinor": "1500",
+              "currency": "USD"
+            }
+          },
+          {
+            "model": "GF-M49",
+            "modelVersion": "working-capital-1.0.0",
+            "method": "deterministic_operating_cycle_baseline",
+            "experimentStatus": "not_run",
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "periodDays": 31,
+            "closing": {
+              "receivablesMinor": "2100",
+              "inventoryMinor": "1600",
+              "payablesMinor": "1300"
+            },
+            "ratios": {
+              "dso": {
+                "status": "finite",
+                "numerator": "62",
+                "denominator": "3",
+                "unit": "days"
+              },
+              "dio": {
+                "status": "finite",
+                "numerator": "961",
+                "denominator": "32",
+                "unit": "days"
+              },
+              "dpo": {
+                "status": "finite",
+                "numerator": "713",
+                "denominator": "30",
+                "unit": "days"
+              },
+              "cashConversionCycle": {
+                "status": "finite",
+                "numerator": "4309",
+                "denominator": "160",
+                "unit": "days"
+              }
+            },
+            "denominators": {
+              "dso": "creditSalesMinor",
+              "dio": "costOfSalesMinor",
+              "dpo": "creditPurchasesMinor"
+            },
+            "openingWorkingCapitalMinor": "2400",
+            "closingWorkingCapitalMinor": "2400",
+            "changeWorkingCapitalMinor": "0",
+            "workingCapitalCashEffectMinor": "0",
+            "cashGeneratedMinor": "1400",
+            "operatingIncomeBeforeOtherExpensesMinor": "1400",
+            "fundingGapLevelMinor": "2400",
+            "incrementalFundingNeedMinor": "0",
+            "reconciliationResidualMinor": "0",
+            "cashEvent": {
+              "date": "2026-03-31",
+              "amountMinor": "1400",
+              "currency": "USD"
+            }
+          }
+        ],
+        "closing": {
+          "receivablesMinor": "2100",
+          "inventoryMinor": "1600",
+          "payablesMinor": "1300"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "january-collections-shortfall-carries-forward",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "opening": {
+          "receivablesMinor": "2000",
+          "inventoryMinor": "1500",
+          "payablesMinor": "1000"
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "creditSalesMinor": "3100",
+            "collectionsMinor": "2400",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1600",
+            "costOfSalesMinor": "1550",
+            "inventoryWritedownsMinor": "50",
+            "creditPurchasesMinor": "1200",
+            "supplierPaymentsMinor": "1100"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "creditSalesMinor": "2800",
+            "collectionsMinor": "3000",
+            "receivableWriteoffsMinor": "100",
+            "inventoryPurchasesMinor": "1400",
+            "costOfSalesMinor": "1400",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1400",
+            "supplierPaymentsMinor": "1500"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "creditSalesMinor": "3000",
+            "collectionsMinor": "2800",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1700",
+            "costOfSalesMinor": "1600",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1500",
+            "supplierPaymentsMinor": "1200"
+          }
+        ]
+      },
+      "reference": "Jan collections 2400: AR 2700, carried: Feb AR 2700+2800-3000-100=2400, DSO (2700+2400)*28/5600=51/2; Mar AR 2400+3000-2800=2600.",
+      "checks": [
+        {
+          "path": "closing.receivablesMinor",
+          "expected": "2600"
+        },
+        {
+          "path": "periods.1.ratios.dso.numerator",
+          "expected": "51"
+        },
+        {
+          "path": "periods.1.ratios.dso.denominator",
+          "expected": "2"
+        }
+      ],
+      "observed": {
+        "model": "GF-M49",
+        "modelVersion": "working-capital-1.0.0",
+        "experimentStatus": "not_run",
+        "method": "explicit_driver_accounting_baseline",
+        "periods": [
+          {
+            "model": "GF-M49",
+            "modelVersion": "working-capital-1.0.0",
+            "method": "deterministic_operating_cycle_baseline",
+            "experimentStatus": "not_run",
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "periodDays": 31,
+            "closing": {
+              "receivablesMinor": "2700",
+              "inventoryMinor": "1500",
+              "payablesMinor": "1100"
+            },
+            "ratios": {
+              "dso": {
+                "status": "finite",
+                "numerator": "47",
+                "denominator": "2",
+                "unit": "days"
+              },
+              "dio": {
+                "status": "finite",
+                "numerator": "30",
+                "denominator": "1",
+                "unit": "days"
+              },
+              "dpo": {
+                "status": "finite",
+                "numerator": "217",
+                "denominator": "8",
+                "unit": "days"
+              },
+              "cashConversionCycle": {
+                "status": "finite",
+                "numerator": "211",
+                "denominator": "8",
+                "unit": "days"
+              }
+            },
+            "denominators": {
+              "dso": "creditSalesMinor",
+              "dio": "costOfSalesMinor",
+              "dpo": "creditPurchasesMinor"
+            },
+            "openingWorkingCapitalMinor": "2500",
+            "closingWorkingCapitalMinor": "3100",
+            "changeWorkingCapitalMinor": "600",
+            "workingCapitalCashEffectMinor": "-600",
+            "cashGeneratedMinor": "900",
+            "operatingIncomeBeforeOtherExpensesMinor": "1500",
+            "fundingGapLevelMinor": "3100",
+            "incrementalFundingNeedMinor": "600",
+            "reconciliationResidualMinor": "0",
+            "cashEvent": {
+              "date": "2026-01-31",
+              "amountMinor": "900",
+              "currency": "USD"
+            }
+          },
+          {
+            "model": "GF-M49",
+            "modelVersion": "working-capital-1.0.0",
+            "method": "deterministic_operating_cycle_baseline",
+            "experimentStatus": "not_run",
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "periodDays": 28,
+            "closing": {
+              "receivablesMinor": "2400",
+              "inventoryMinor": "1500",
+              "payablesMinor": "1000"
+            },
+            "ratios": {
+              "dso": {
+                "status": "finite",
+                "numerator": "51",
+                "denominator": "2",
+                "unit": "days"
+              },
+              "dio": {
+                "status": "finite",
+                "numerator": "30",
+                "denominator": "1",
+                "unit": "days"
+              },
+              "dpo": {
+                "status": "finite",
+                "numerator": "21",
+                "denominator": "1",
+                "unit": "days"
+              },
+              "cashConversionCycle": {
+                "status": "finite",
+                "numerator": "69",
+                "denominator": "2",
+                "unit": "days"
+              }
+            },
+            "denominators": {
+              "dso": "creditSalesMinor",
+              "dio": "costOfSalesMinor",
+              "dpo": "creditPurchasesMinor"
+            },
+            "openingWorkingCapitalMinor": "3100",
+            "closingWorkingCapitalMinor": "2900",
+            "changeWorkingCapitalMinor": "-200",
+            "workingCapitalCashEffectMinor": "200",
+            "cashGeneratedMinor": "1500",
+            "operatingIncomeBeforeOtherExpensesMinor": "1300",
+            "fundingGapLevelMinor": "2900",
+            "incrementalFundingNeedMinor": "0",
+            "reconciliationResidualMinor": "0",
+            "cashEvent": {
+              "date": "2026-02-28",
+              "amountMinor": "1500",
+              "currency": "USD"
+            }
+          },
+          {
+            "model": "GF-M49",
+            "modelVersion": "working-capital-1.0.0",
+            "method": "deterministic_operating_cycle_baseline",
+            "experimentStatus": "not_run",
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "periodDays": 31,
+            "closing": {
+              "receivablesMinor": "2600",
+              "inventoryMinor": "1600",
+              "payablesMinor": "1300"
+            },
+            "ratios": {
+              "dso": {
+                "status": "finite",
+                "numerator": "155",
+                "denominator": "6",
+                "unit": "days"
+              },
+              "dio": {
+                "status": "finite",
+                "numerator": "961",
+                "denominator": "32",
+                "unit": "days"
+              },
+              "dpo": {
+                "status": "finite",
+                "numerator": "713",
+                "denominator": "30",
+                "unit": "days"
+              },
+              "cashConversionCycle": {
+                "status": "finite",
+                "numerator": "15407",
+                "denominator": "480",
+                "unit": "days"
+              }
+            },
+            "denominators": {
+              "dso": "creditSalesMinor",
+              "dio": "costOfSalesMinor",
+              "dpo": "creditPurchasesMinor"
+            },
+            "openingWorkingCapitalMinor": "2900",
+            "closingWorkingCapitalMinor": "2900",
+            "changeWorkingCapitalMinor": "0",
+            "workingCapitalCashEffectMinor": "0",
+            "cashGeneratedMinor": "1400",
+            "operatingIncomeBeforeOtherExpensesMinor": "1400",
+            "fundingGapLevelMinor": "2900",
+            "incrementalFundingNeedMinor": "0",
+            "reconciliationResidualMinor": "0",
+            "cashEvent": {
+              "date": "2026-03-31",
+              "amountMinor": "1400",
+              "currency": "USD"
+            }
+          }
+        ],
+        "closing": {
+          "receivablesMinor": "2600",
+          "inventoryMinor": "1600",
+          "payablesMinor": "1300"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "february-zero-cost-of-sales",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "opening": {
+          "receivablesMinor": "2000",
+          "inventoryMinor": "1500",
+          "payablesMinor": "1000"
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "creditSalesMinor": "3100",
+            "collectionsMinor": "2900",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1600",
+            "costOfSalesMinor": "1550",
+            "inventoryWritedownsMinor": "50",
+            "creditPurchasesMinor": "1200",
+            "supplierPaymentsMinor": "1100"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "creditSalesMinor": "2800",
+            "collectionsMinor": "3000",
+            "receivableWriteoffsMinor": "100",
+            "inventoryPurchasesMinor": "1400",
+            "costOfSalesMinor": "0",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1400",
+            "supplierPaymentsMinor": "1500"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "creditSalesMinor": "3000",
+            "collectionsMinor": "2800",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1700",
+            "costOfSalesMinor": "1600",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1500",
+            "supplierPaymentsMinor": "1200"
+          }
+        ]
+      },
+      "reference": "Feb COGS 0: DIO denominator 0 -> undefined, so the cycle is undefined; Feb inventory 1500+1400=2900, Mar 2900+1700-1600=3000.",
+      "checks": [
+        {
+          "path": "periods.1.ratios.dio.status",
+          "expected": "undefined"
+        },
+        {
+          "path": "periods.1.ratios.cashConversionCycle.status",
+          "expected": "undefined"
+        },
+        {
+          "path": "closing.inventoryMinor",
+          "expected": "3000"
+        }
+      ],
+      "observed": {
+        "model": "GF-M49",
+        "modelVersion": "working-capital-1.0.0",
+        "experimentStatus": "not_run",
+        "method": "explicit_driver_accounting_baseline",
+        "periods": [
+          {
+            "model": "GF-M49",
+            "modelVersion": "working-capital-1.0.0",
+            "method": "deterministic_operating_cycle_baseline",
+            "experimentStatus": "not_run",
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "periodDays": 31,
+            "closing": {
+              "receivablesMinor": "2200",
+              "inventoryMinor": "1500",
+              "payablesMinor": "1100"
+            },
+            "ratios": {
+              "dso": {
+                "status": "finite",
+                "numerator": "21",
+                "denominator": "1",
+                "unit": "days"
+              },
+              "dio": {
+                "status": "finite",
+                "numerator": "30",
+                "denominator": "1",
+                "unit": "days"
+              },
+              "dpo": {
+                "status": "finite",
+                "numerator": "217",
+                "denominator": "8",
+                "unit": "days"
+              },
+              "cashConversionCycle": {
+                "status": "finite",
+                "numerator": "191",
+                "denominator": "8",
+                "unit": "days"
+              }
+            },
+            "denominators": {
+              "dso": "creditSalesMinor",
+              "dio": "costOfSalesMinor",
+              "dpo": "creditPurchasesMinor"
+            },
+            "openingWorkingCapitalMinor": "2500",
+            "closingWorkingCapitalMinor": "2600",
+            "changeWorkingCapitalMinor": "100",
+            "workingCapitalCashEffectMinor": "-100",
+            "cashGeneratedMinor": "1400",
+            "operatingIncomeBeforeOtherExpensesMinor": "1500",
+            "fundingGapLevelMinor": "2600",
+            "incrementalFundingNeedMinor": "100",
+            "reconciliationResidualMinor": "0",
+            "cashEvent": {
+              "date": "2026-01-31",
+              "amountMinor": "1400",
+              "currency": "USD"
+            }
+          },
+          {
+            "model": "GF-M49",
+            "modelVersion": "working-capital-1.0.0",
+            "method": "deterministic_operating_cycle_baseline",
+            "experimentStatus": "not_run",
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "periodDays": 28,
+            "closing": {
+              "receivablesMinor": "1900",
+              "inventoryMinor": "2900",
+              "payablesMinor": "1000"
+            },
+            "ratios": {
+              "dso": {
+                "status": "finite",
+                "numerator": "41",
+                "denominator": "2",
+                "unit": "days"
+              },
+              "dio": {
+                "status": "undefined",
+                "reason": "zero_denominator",
+                "numerator": null,
+                "denominator": null,
+                "unit": "days"
+              },
+              "dpo": {
+                "status": "finite",
+                "numerator": "21",
+                "denominator": "1",
+                "unit": "days"
+              },
+              "cashConversionCycle": {
+                "status": "undefined",
+                "reason": "component_undefined",
+                "numerator": null,
+                "denominator": null,
+                "unit": "days"
+              }
+            },
+            "denominators": {
+              "dso": "creditSalesMinor",
+              "dio": "costOfSalesMinor",
+              "dpo": "creditPurchasesMinor"
+            },
+            "openingWorkingCapitalMinor": "2600",
+            "closingWorkingCapitalMinor": "3800",
+            "changeWorkingCapitalMinor": "1200",
+            "workingCapitalCashEffectMinor": "-1200",
+            "cashGeneratedMinor": "1500",
+            "operatingIncomeBeforeOtherExpensesMinor": "2700",
+            "fundingGapLevelMinor": "3800",
+            "incrementalFundingNeedMinor": "1200",
+            "reconciliationResidualMinor": "0",
+            "cashEvent": {
+              "date": "2026-02-28",
+              "amountMinor": "1500",
+              "currency": "USD"
+            }
+          },
+          {
+            "model": "GF-M49",
+            "modelVersion": "working-capital-1.0.0",
+            "method": "deterministic_operating_cycle_baseline",
+            "experimentStatus": "not_run",
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "periodDays": 31,
+            "closing": {
+              "receivablesMinor": "2100",
+              "inventoryMinor": "3000",
+              "payablesMinor": "1300"
+            },
+            "ratios": {
+              "dso": {
+                "status": "finite",
+                "numerator": "62",
+                "denominator": "3",
+                "unit": "days"
+              },
+              "dio": {
+                "status": "finite",
+                "numerator": "1829",
+                "denominator": "32",
+                "unit": "days"
+              },
+              "dpo": {
+                "status": "finite",
+                "numerator": "713",
+                "denominator": "30",
+                "unit": "days"
+              },
+              "cashConversionCycle": {
+                "status": "finite",
+                "numerator": "8649",
+                "denominator": "160",
+                "unit": "days"
+              }
+            },
+            "denominators": {
+              "dso": "creditSalesMinor",
+              "dio": "costOfSalesMinor",
+              "dpo": "creditPurchasesMinor"
+            },
+            "openingWorkingCapitalMinor": "3800",
+            "closingWorkingCapitalMinor": "3800",
+            "changeWorkingCapitalMinor": "0",
+            "workingCapitalCashEffectMinor": "0",
+            "cashGeneratedMinor": "1400",
+            "operatingIncomeBeforeOtherExpensesMinor": "1400",
+            "fundingGapLevelMinor": "3800",
+            "incrementalFundingNeedMinor": "0",
+            "reconciliationResidualMinor": "0",
+            "cashEvent": {
+              "date": "2026-03-31",
+              "amountMinor": "1400",
+              "currency": "USD"
+            }
+          }
+        ],
+        "closing": {
+          "receivablesMinor": "2100",
+          "inventoryMinor": "3000",
+          "payablesMinor": "1300"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "january-all-purchases-on-credit",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "opening": {
+          "receivablesMinor": "2000",
+          "inventoryMinor": "1500",
+          "payablesMinor": "1000"
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "creditSalesMinor": "3100",
+            "collectionsMinor": "2900",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1600",
+            "costOfSalesMinor": "1550",
+            "inventoryWritedownsMinor": "50",
+            "creditPurchasesMinor": "1600",
+            "supplierPaymentsMinor": "1100"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "creditSalesMinor": "2800",
+            "collectionsMinor": "3000",
+            "receivableWriteoffsMinor": "100",
+            "inventoryPurchasesMinor": "1400",
+            "costOfSalesMinor": "1400",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1400",
+            "supplierPaymentsMinor": "1500"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "creditSalesMinor": "3000",
+            "collectionsMinor": "2800",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1700",
+            "costOfSalesMinor": "1600",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1500",
+            "supplierPaymentsMinor": "1200"
+          }
+        ]
+      },
+      "reference": "Jan credit purchases 1600 (no cash purchases): Jan cash 2900-1100=1800; AP 1000+1600-1100=1500, Feb 1500+1400-1500=1400, Mar 1400+1500-1200=1700.",
+      "checks": [
+        {
+          "path": "periods.0.cashGeneratedMinor",
+          "expected": "1800"
+        },
+        {
+          "path": "closing.payablesMinor",
+          "expected": "1700"
+        }
+      ],
+      "observed": {
+        "model": "GF-M49",
+        "modelVersion": "working-capital-1.0.0",
+        "experimentStatus": "not_run",
+        "method": "explicit_driver_accounting_baseline",
+        "periods": [
+          {
+            "model": "GF-M49",
+            "modelVersion": "working-capital-1.0.0",
+            "method": "deterministic_operating_cycle_baseline",
+            "experimentStatus": "not_run",
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "periodDays": 31,
+            "closing": {
+              "receivablesMinor": "2200",
+              "inventoryMinor": "1500",
+              "payablesMinor": "1500"
+            },
+            "ratios": {
+              "dso": {
+                "status": "finite",
+                "numerator": "21",
+                "denominator": "1",
+                "unit": "days"
+              },
+              "dio": {
+                "status": "finite",
+                "numerator": "30",
+                "denominator": "1",
+                "unit": "days"
+              },
+              "dpo": {
+                "status": "finite",
+                "numerator": "775",
+                "denominator": "32",
+                "unit": "days"
+              },
+              "cashConversionCycle": {
+                "status": "finite",
+                "numerator": "857",
+                "denominator": "32",
+                "unit": "days"
+              }
+            },
+            "denominators": {
+              "dso": "creditSalesMinor",
+              "dio": "costOfSalesMinor",
+              "dpo": "creditPurchasesMinor"
+            },
+            "openingWorkingCapitalMinor": "2500",
+            "closingWorkingCapitalMinor": "2200",
+            "changeWorkingCapitalMinor": "-300",
+            "workingCapitalCashEffectMinor": "300",
+            "cashGeneratedMinor": "1800",
+            "operatingIncomeBeforeOtherExpensesMinor": "1500",
+            "fundingGapLevelMinor": "2200",
+            "incrementalFundingNeedMinor": "0",
+            "reconciliationResidualMinor": "0",
+            "cashEvent": {
+              "date": "2026-01-31",
+              "amountMinor": "1800",
+              "currency": "USD"
+            }
+          },
+          {
+            "model": "GF-M49",
+            "modelVersion": "working-capital-1.0.0",
+            "method": "deterministic_operating_cycle_baseline",
+            "experimentStatus": "not_run",
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "periodDays": 28,
+            "closing": {
+              "receivablesMinor": "1900",
+              "inventoryMinor": "1500",
+              "payablesMinor": "1400"
+            },
+            "ratios": {
+              "dso": {
+                "status": "finite",
+                "numerator": "41",
+                "denominator": "2",
+                "unit": "days"
+              },
+              "dio": {
+                "status": "finite",
+                "numerator": "30",
+                "denominator": "1",
+                "unit": "days"
+              },
+              "dpo": {
+                "status": "finite",
+                "numerator": "29",
+                "denominator": "1",
+                "unit": "days"
+              },
+              "cashConversionCycle": {
+                "status": "finite",
+                "numerator": "43",
+                "denominator": "2",
+                "unit": "days"
+              }
+            },
+            "denominators": {
+              "dso": "creditSalesMinor",
+              "dio": "costOfSalesMinor",
+              "dpo": "creditPurchasesMinor"
+            },
+            "openingWorkingCapitalMinor": "2200",
+            "closingWorkingCapitalMinor": "2000",
+            "changeWorkingCapitalMinor": "-200",
+            "workingCapitalCashEffectMinor": "200",
+            "cashGeneratedMinor": "1500",
+            "operatingIncomeBeforeOtherExpensesMinor": "1300",
+            "fundingGapLevelMinor": "2000",
+            "incrementalFundingNeedMinor": "0",
+            "reconciliationResidualMinor": "0",
+            "cashEvent": {
+              "date": "2026-02-28",
+              "amountMinor": "1500",
+              "currency": "USD"
+            }
+          },
+          {
+            "model": "GF-M49",
+            "modelVersion": "working-capital-1.0.0",
+            "method": "deterministic_operating_cycle_baseline",
+            "experimentStatus": "not_run",
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "periodDays": 31,
+            "closing": {
+              "receivablesMinor": "2100",
+              "inventoryMinor": "1600",
+              "payablesMinor": "1700"
+            },
+            "ratios": {
+              "dso": {
+                "status": "finite",
+                "numerator": "62",
+                "denominator": "3",
+                "unit": "days"
+              },
+              "dio": {
+                "status": "finite",
+                "numerator": "961",
+                "denominator": "32",
+                "unit": "days"
+              },
+              "dpo": {
+                "status": "finite",
+                "numerator": "961",
+                "denominator": "30",
+                "unit": "days"
+              },
+              "cashConversionCycle": {
+                "status": "finite",
+                "numerator": "8959",
+                "denominator": "480",
+                "unit": "days"
+              }
+            },
+            "denominators": {
+              "dso": "creditSalesMinor",
+              "dio": "costOfSalesMinor",
+              "dpo": "creditPurchasesMinor"
+            },
+            "openingWorkingCapitalMinor": "2000",
+            "closingWorkingCapitalMinor": "2000",
+            "changeWorkingCapitalMinor": "0",
+            "workingCapitalCashEffectMinor": "0",
+            "cashGeneratedMinor": "1400",
+            "operatingIncomeBeforeOtherExpensesMinor": "1400",
+            "fundingGapLevelMinor": "2000",
+            "incrementalFundingNeedMinor": "0",
+            "reconciliationResidualMinor": "0",
+            "cashEvent": {
+              "date": "2026-03-31",
+              "amountMinor": "1400",
+              "currency": "USD"
+            }
+          }
+        ],
+        "closing": {
+          "receivablesMinor": "2100",
+          "inventoryMinor": "1600",
+          "payablesMinor": "1700"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "noncontiguous-february",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "opening": {
+          "receivablesMinor": "2000",
+          "inventoryMinor": "1500",
+          "payablesMinor": "1000"
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "creditSalesMinor": "3100",
+            "collectionsMinor": "2900",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1600",
+            "costOfSalesMinor": "1550",
+            "inventoryWritedownsMinor": "50",
+            "creditPurchasesMinor": "1200",
+            "supplierPaymentsMinor": "1100"
+          },
+          {
+            "startDate": "2026-02-02",
+            "endExclusive": "2026-03-01",
+            "creditSalesMinor": "2800",
+            "collectionsMinor": "3000",
+            "receivableWriteoffsMinor": "100",
+            "inventoryPurchasesMinor": "1400",
+            "costOfSalesMinor": "1400",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1400",
+            "supplierPaymentsMinor": "1500"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "creditSalesMinor": "3000",
+            "collectionsMinor": "2800",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1700",
+            "costOfSalesMinor": "1600",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1500",
+            "supplierPaymentsMinor": "1200"
+          }
+        ]
+      },
+      "reference": "February must start at January's exclusive end 2026-02-01.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "NONCONTIGUOUS_PERIODS"
+        },
+        {
+          "path": "field",
+          "expected": "startDate"
+        }
+      ],
+      "observed": {
+        "errorCode": "NONCONTIGUOUS_PERIODS",
+        "field": "startDate"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "february-overcollection",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "opening": {
+          "receivablesMinor": "2000",
+          "inventoryMinor": "1500",
+          "payablesMinor": "1000"
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "creditSalesMinor": "3100",
+            "collectionsMinor": "2900",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1600",
+            "costOfSalesMinor": "1550",
+            "inventoryWritedownsMinor": "50",
+            "creditPurchasesMinor": "1200",
+            "supplierPaymentsMinor": "1100"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "creditSalesMinor": "2800",
+            "collectionsMinor": "5300",
+            "receivableWriteoffsMinor": "100",
+            "inventoryPurchasesMinor": "1400",
+            "costOfSalesMinor": "1400",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1400",
+            "supplierPaymentsMinor": "1500"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "creditSalesMinor": "3000",
+            "collectionsMinor": "2800",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1700",
+            "costOfSalesMinor": "1600",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1500",
+            "supplierPaymentsMinor": "1200"
+          }
+        ]
+      },
+      "reference": "Feb AR 2200+2800-5300-100=-400 < 0 is impossible.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "NEGATIVE_CLOSING_BALANCE"
+        },
+        {
+          "path": "field",
+          "expected": "closing"
+        }
+      ],
+      "observed": {
+        "errorCode": "NEGATIVE_CLOSING_BALANCE",
+        "field": "closing"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

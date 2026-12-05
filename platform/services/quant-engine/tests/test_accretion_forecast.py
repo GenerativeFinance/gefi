@@ -122,3 +122,6 @@ class AccretionForecastTests(unittest.TestCase):
 
     def test_versioned_reference_study_replays(self):
         self.assertEqual(len(replay('accretion-forecast-2026-12-04')), 7)
+
+    def test_versioned_sensitivity_reference_study_replays(self):
+        self.assertEqual(len(replay('accretion-sensitivity-2026-12-04')), 6)

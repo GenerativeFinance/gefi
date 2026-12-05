@@ -1,0 +1,134 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M27",
+  "issue": 140,
+  "modelDefinitionId": "model-recapitalization-model",
+  "engine": "gefi_quant.recapitalization",
+  "population": {
+    "study": "recapitalization-2026-12-04",
+    "inputSha256": "00292a04c1e5a97130e1abae69a54e90b5f6424f6c31aa637280ebfa337feb26",
+    "caseIds": [
+      "reference-full-refinance",
+      "distribution-capped",
+      "reserve-and-sweep",
+      "insufficient-refinancing",
+      "nonpositive-ebitda",
+      "duplicate-payoff"
+    ],
+    "perturbationGrid": {
+      "referenceRatePpm": [
+        100000,
+        150000,
+        200000
+      ],
+      "appliesTo": "reference-full-refinance with referenceRatePpm of every proposedDebt facility ratePath entry replaced (floating-rate shock 0, +5 and +10 percentage points), 3 executions"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of recapitalization-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 23,
+      "description": "Every hand-derived check of the frozen recapitalization reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "funding-balance-residual-max",
+      "metricId": "funding-balance-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "with S = openingCashMinor + equityInjectionMinor + sum of proposedDebt facility openingPrincipalMinor and M = sum over oldFacilities of (principalMinor + accruedInterestMinor + prepaymentFeeMinor) + transactionFeesMinor from the input, max over executions without errorCode of |sourcesMinor - S|, |payoffMinor - (M - transactionFeesMinor)|, |fundingGapMinor - max(0, M - S)| and |S + fundingGapMinor - M - distributionMinor - retainedCashMinor| (closingResidualMinor is never read); covers the 5 non-error reference cases and every grid point"
+    },
+    {
+      "id": "distribution-excess-count",
+      "metricId": "distribution-excess-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "executions without errorCode where distributionMinor < 0, distributionMinor > requestedDistributionMinor, distributionMinor > max(0, S - M - proposedDebt reserveCashMinor), distributionMinor > 0 while fundingGapMinor > 0, or distributionMinor + unfulfilledDistributionMinor != requestedDistributionMinor (S and M as in funding-balance-residual-max); covers the 5 non-error reference cases and every grid point"
+    },
+    {
+      "id": "repayment-violation-count",
+      "metricId": "repayment-violation-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "one per execution returning output without errorCode whose input oldFacilities ids are not distinct (duplicate payoff), one per execution with fundingGapMinor > 0 whose debtSchedule is not null, and one per debtSchedule facility period with mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor > principalBeforePaymentMinor or closingPrincipalMinor < 0; covers duplicate-payoff (must be rejected), insufficient-refinancing and every execution with a schedule"
+    },
+    {
+      "id": "debt-schedule-residual-max",
+      "metricId": "debt-schedule-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over executions whose debtSchedule is not null of |first period openingCashMinor - retainedCashMinor|, |sum of first-period facility openingPrincipalMinor - sum of input facility openingPrincipalMinor|, per period |openingCashMinor + operatingCashFlowMinor + sum of facility drawMinor - sum over facilities of (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - closingCashMinor|, |openingCashMinor of period k - closingCashMinor of period k-1|, and per facility period |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor| (cashResidualMinor and principalResidualMinor are never read); covers reference-full-refinance, distribution-capped, reserve-and-sweep, nonpositive-ebitda and every grid point"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "after-financing-cost",
+      "unit": "USD minor units",
+      "method": "sum over facilities of accruedInterestMinor + accruedFeesMinor in debtSchedule period 0 of reference-full-refinance"
+    },
+    {
+      "metricId": "rate-shock-cost-sensitivity",
+      "unit": "USD minor units",
+      "method": "sum of period-0 facility accruedInterestMinor at referenceRatePpm 200000 minus at 100000 on the reference-full-refinance grid"
+    },
+    {
+      "metricId": "minimum-cash-interest-coverage",
+      "unit": "ratio",
+      "method": "smallest operatingCashFlowMinor / sum over facilities of (accruedInterestMinor + accruedFeesMinor) over every period with a positive denominator of every execution whose debtSchedule is not null, exact rationals"
+    },
+    {
+      "metricId": "covenant-headroom-reference",
+      "unit": "ratio",
+      "method": "suppliedCovenantHeadroom of reference-full-refinance"
+    },
+    {
+      "metricId": "rate-shock-cash-headroom",
+      "unit": "USD minor units",
+      "method": "closingCashMinor of the last debtSchedule period minus proposedDebt reserveCashMinor at referenceRatePpm 200000 on the reference-full-refinance grid"
+    },
+    {
+      "metricId": "refinancing-concentration",
+      "unit": "ratio",
+      "method": "largest remainingMaturityConcentrationMinor bucket divided by the sum of all buckets in the last debtSchedule period of reference-full-refinance"
+    }
+  ]
+}

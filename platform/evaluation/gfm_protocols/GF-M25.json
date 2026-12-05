@@ -1,0 +1,130 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M25",
+  "issue": 138,
+  "modelDefinitionId": "model-spin-off-model",
+  "engine": "gefi_quant.spin_off",
+  "population": {
+    "study": "spin-off-2026-12-04",
+    "inputSha256": "9feec00b016096e2d4ef22ffbf5c4e4b61ecf53d24e1aaa9d547e39f58d88a00",
+    "caseIds": [
+      "reference-separation",
+      "usage-largest-remainder",
+      "shortened-transition",
+      "spin-funding-deficit",
+      "pool-overallocation",
+      "missing-reported-cost"
+    ],
+    "perturbationGrid": {
+      "transitionEndExclusive": [
+        "2026-04-01",
+        "2026-07-01",
+        "2026-10-01",
+        "2027-01-01"
+      ],
+      "headcountPool": {
+        "basis": "headcount",
+        "parentDriver": "3",
+        "spinDriver": "1"
+      },
+      "appliesTo": "reference-separation only: (a) transitionEndExclusive replaced by each listed date (separation-delay grid, 4 executions); (b) pool it replaced by basis headcount with parentDriver 3 and spinDriver 1, every other field unchanged (1 execution)"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of spin-off-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 24,
+      "description": "Every hand-derived check of the frozen spin-off reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "historical-allocation-residual-max",
+      "metricId": "historical-allocation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over executions that return historicalAllocations (no errorCode) of |parentAllocatedMinor + spinAllocatedMinor - input pool costMinor| per pool and |input reportedCostMinor - parentDirectCostMinor - spinDirectCostMinor - sum over pools of (parentAllocatedMinor + spinAllocatedMinor)|, integers; covers reference-separation, usage-largest-remainder, shortened-transition, spin-funding-deficit and every grid point"
+    },
+    {
+      "id": "unreconciled-input-acceptance-count",
+      "metricId": "unreconciled-input-acceptance-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "executions returning output without errorCode although the input, checked outside the engine, has reportedRevenueMinor != parentRevenueMinor + spinRevenueMinor, or reportedCostMinor != parentDirectCostMinor + spinDirectCostMinor + sum of pool costMinor (missing or double-counted cost), or a period whose poolOutcomes omit or repeat a pool id, or a pool outcome with parentCostMinor + spinCostMinor + eliminatedMinor != unseparatedCostMinor (allocation beyond the shared pool) or parentStrandedSubsetMinor > parentCostMinor; the violating executions are pool-overallocation and missing-reported-cost, every other execution is checked too"
+    },
+    {
+      "id": "two-entity-reconciliation-residual-max",
+      "metricId": "two-entity-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every period of every execution returning periods of |parentOperatingCashMinor + spinOperatingCashMinor - U - A|, where U = parentRevenueMinor + spinRevenueMinor - parentDirectCostMinor - spinDirectCostMinor - sum of pool unseparatedCostMinor and A = sum of pool eliminatedMinor - spinNewCostMinor - parentOneTimeCostMinor - spinOneTimeCostMinor are recomputed from the period input (combinedResidualMinor is never read); covers the 4 non-error reference cases and every grid point"
+    },
+    {
+      "id": "cash-rollforward-residual-max",
+      "metricId": "cash-rollforward-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every period k of every execution returning periods of |parentClosingCashMinor_k - (input parentOpeningCashMinor + sum of parentOperatingCashMinor_1..k)|, the same for spin, |parentFundingGapMinor_k - max(0, -parentClosingCashMinor_k)| and |spinFundingGapMinor_k - max(0, -spinClosingCashMinor_k)|, integers; covers the 4 non-error reference cases (spin-funding-deficit has a gap) and every grid point"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "stranded-cost-exposure",
+      "unit": "USD minor units",
+      "method": "sum of parentStrandedCostMinor over the periods of reference-separation"
+    },
+    {
+      "metricId": "cash-deficit-max",
+      "unit": "USD minor units",
+      "method": "largest parentFundingGapMinor or spinFundingGapMinor over every period of every execution returning periods"
+    },
+    {
+      "metricId": "separation-delay-sensitivity",
+      "unit": "USD minor units",
+      "method": "spinClosingCashMinor of the last period at transitionEndExclusive 2027-01-01 minus at 2026-04-01 on the reference-separation grid"
+    },
+    {
+      "metricId": "allocation-basis-spread",
+      "unit": "USD minor units",
+      "method": "max minus min spinAllocatedMinor of pool it across the revenue basis (reference-separation), the usage basis (usage-largest-remainder) and the headcount grid point"
+    }
+  ]
+}

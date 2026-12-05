@@ -1,0 +1,128 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M30",
+  "issue": 143,
+  "modelDefinitionId": "model-ipo-model",
+  "engine": "gefi_quant.ipo",
+  "population": {
+    "study": "ipo-2026-12-04",
+    "inputSha256": "f5e6e7c96b221a86acc218f2f3b3addc843fbddb8592f251de169f7f8fca2692",
+    "caseIds": [
+      "reference-conversion-shoe-range",
+      "half-even-underwriting-fee",
+      "issuer-fixed-fee-gap",
+      "two-for-one-split",
+      "fractional-conversion",
+      "secondary-oversale",
+      "descending-price-points"
+    ],
+    "perturbationGrid": {
+      "offeringMixes": [
+        {
+          "name": "primary-only",
+          "primaryShares": "35",
+          "secondaryShares": "0",
+          "extraPrimaryShares": "0",
+          "extraSecondaryShares": "0"
+        },
+        {
+          "name": "secondary-only",
+          "primaryShares": "0",
+          "secondaryShares": "35",
+          "extraPrimaryShares": "0",
+          "extraSecondaryShares": "0"
+        }
+      ],
+      "appliesTo": "reference-conversion-shoe-range with primaryShares, secondaryShares, extraPrimaryShares and extraSecondaryShares replaced by each listed mix (35 offered shares, as in the reference), 2 executions"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of ipo-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 22,
+      "description": "Every hand-derived check of the frozen ipo reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "share-conservation-residual-max",
+      "metricId": "share-conservation-residual-max",
+      "unit": "shares",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over executions without errorCode of |preOfferingCommonShares - sum of units x commonNumerator / commonDenominator x splitNumerator / splitDenominator| (from the input), |sum of convertedSecurities postSplitCommonShares - preOfferingCommonShares|, |postOfferingCommonShares - pre - (primaryShares + extraPrimaryShares)|, |publicOfferedShares - (primary + extraPrimary + secondary + extraSecondary)|, |postOfferingCommonShares - retainedExistingShares - publicOfferedShares|, |lockup.retainedShares - retainedExistingShares|, |publicOwnership x post - publicOffered| and |primaryDilutionFraction x post - (primary + extraPrimary)|, exact rationals (shareResidual is never read); covers the 4 non-error reference cases (including two-for-one-split) and both grid points"
+    },
+    {
+      "id": "proceeds-reconciliation-residual-max",
+      "metricId": "proceeds-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every priceSensitivity row of executions without errorCode, with P = primary + extraPrimary and S = secondary + extraSecondary from the input, of |primaryGrossMinor - P x price|, |secondaryGrossMinor - S x price|, |issuerUnderwritingMinor - half-even(primaryGross x underwritingFeePpm / 1000000)|, the same for the seller, |primaryGross + secondaryGross - issuerNet - sellerNet - issuerUnderwriting - sellerUnderwriting - issuerFixedFeesMinor - sellerFixedFeesMinor|, |sellerFeeGapMinor - max(0, -sellerNetProceedsMinor)| and |issuerFundingGapMinor - max(0, -issuerClosingCashMinor)|, integers (proceedsResidualMinor is never read); same executions"
+    },
+    {
+      "id": "issuer-cash-isolation-residual-max",
+      "metricId": "issuer-cash-isolation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every priceSensitivity row of executions without errorCode of |issuerClosingCashMinor - (issuerOpeningCashMinor + P x price - half-even(P x price x underwritingFeePpm / 1000000) - issuerFixedFeesMinor)| and |issuerNetProceedsMinor - (P x price - half-even(...) - issuerFixedFeesMinor)|, computed from primary inputs only so any shareholder-sale cash in issuer funding shows as a residual; same executions, including the secondary-only grid point"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "primary-dilution-reference",
+      "unit": "ratio",
+      "method": "primaryDilutionFraction of reference-conversion-shoe-range"
+    },
+    {
+      "metricId": "net-cash-price-sensitivity",
+      "unit": "USD minor units",
+      "method": "issuerNetProceedsMinor at the price-range top (last price point) minus at the bottom (first price point) for reference-conversion-shoe-range"
+    },
+    {
+      "metricId": "net-cash-mix-sensitivity",
+      "unit": "USD minor units",
+      "method": "issuerClosingCashMinor at the first price point for the primary-only grid point minus for the secondary-only grid point"
+    },
+    {
+      "metricId": "unresolved-structure-count",
+      "unit": "items",
+      "method": "reference cases rejected with an errorCode plus priceSensitivity rows with computationStatus blocked_fee_funding over the reference cases"
+    }
+  ]
+}

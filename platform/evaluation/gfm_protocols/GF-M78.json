@@ -1,0 +1,151 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic fact-projection models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M78",
+  "issue": 190,
+  "modelDefinitionId": "model-board-lp-report-generator",
+  "engine": "gefi_quant.lp_report_facts",
+  "population": {
+    "study": "lp-report-facts-2026-12-04",
+    "inputSha256": "b43b4dd6eb8e5e56fb1ebdecea93bbd043ba9ea2310b387a02293d6c5332b755",
+    "caseIds": [
+      "reference-fund-scope",
+      "investor-scope",
+      "mark-correction",
+      "allocation-mismatch",
+      "unknown-investor-scope",
+      "proof-required-blocked"
+    ],
+    "perturbationGrid": {
+      "investorScope": {
+        "case": "investor-scope",
+        "investorScope": [
+          "lp-b"
+        ]
+      },
+      "reportingPeriodEnd": {
+        "case": "reference-fund-scope",
+        "reportingPeriod": {
+          "start": "2026-01-01",
+          "end": "2026-09-30"
+        }
+      },
+      "staleNetMark": {
+        "case": "reference-fund-scope",
+        "performance.stalePolicy": "allow_with_warning",
+        "performance.net.markDate": "2026-11-30"
+      },
+      "regeneration": "mark-correction (snapshot marks-v2) is the regeneration of reference-fund-scope (snapshot marks-v1) over the same performance and investor inputs",
+      "appliesTo": "three executions derived from named cases: investor-scope with investorScope lp-b (second recipient); reference-fund-scope with reportingPeriod 2026-01-01/2026-09-30 against performance as of 2026-12-31 (mixed reporting periods, must be rejected); reference-fund-scope with stalePolicy allow_with_warning and the net mark dated 2026-11-30 (stale mark)"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of lp-report-facts-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 23,
+      "description": "Every hand-derived check of the frozen lp-report-facts reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "fact-value-mismatch-count",
+      "metricId": "fact-value-mismatch-count",
+      "unit": "facts",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), series facts whose value differs from the value recomputed from the inputs, or that are absent: paid_in, distributed and residual_value of fund-gross and fund-net equal the sums of contributionMinor and distributionMinor over performance.<basis>.flows and residualValueMinor, and of <investor>-net the investor row, as exact major-unit decimal strings (minor / 10^minorDigits); dpi, rvpi and tvpi equal distributed/paid, residual/paid and (distributed+residual)/paid rendered half-even at ratioPlaces (null with zero_paid_in when paid is 0); mark-correction equals net residualValueMinor - supersededNetResidualValueMinor; mark-age equals asOfDate - markDate in days. IRR facts are excluded (bracketed numerical root, not exactly recomputable)"
+    },
+    {
+      "id": "reconciliation-residual-max",
+      "metricId": "reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every computed execution (reference cases and grid points) of |allocationResidualsMinor[k] - (sum over investors of k - net fund k)| for k in paidIn, distributed, residualValue, with net fund totals recomputed from performance.net flows and residualValueMinor, and |reconciliation-residual fact value * 10^minorDigits - sum over k of |recomputed residual k||; exact integers"
+    },
+    {
+      "id": "label-and-severity-violation-count",
+      "metricId": "label-and-severity-violation-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points): series and IRR facts that do not carry exactly one of gross/net matching their series (fund-gross gross; fund-net and investor series net); facts qualified performance_metric that do not carry exactly one of realised/unrealised; tvpi and irr facts that lack realised_plus_unrealised or carry realised or unrealised; plus required critical facts that are missing or not critical: a non-zero recomputed allocation residual (reconciliation-residual with reconciliation_failed), a supplied superseded mark (mark-correction with corrected_mark), and a recomputed stale series (mark-age with stale_mark)"
+    },
+    {
+      "id": "citation-scope-violation-count",
+      "metricId": "citation-scope-violation-count",
+      "unit": "facts",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points): fact ids that do not end with -<markSnapshot.id>; fact ids of the reference-fund-scope output (marks-v1) that also occur in the mark-correction output (marks-v2), i.e. stale citations that would still resolve after regeneration; and, in investor-scoped executions, facts whose id contains another supplied investor id as a hyphen-delimited token or series facts (paid_in, distributed, residual_value, dpi, rvpi, tvpi) whose id is not <metric>-<scope>-net-<snapshot>"
+    },
+    {
+      "id": "unsupported-emission-count",
+      "metricId": "unsupported-emission-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions that return computationStatus computed although they must not: requestedAssurance proof_required (must be blocked with code UNSUPPORTED_CAPABILITY), investorScope that is neither fund nor a supplied investor id, or performance.asOfDate different from reportingPeriod.end; over every execution (reference cases and grid points)"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "reconciliation-error-max",
+      "unit": "USD minor units",
+      "method": "largest sum of |allocationResidualsMinor| over every computed execution (reference cases and grid points)"
+    },
+    {
+      "metricId": "mark-correction-reference",
+      "unit": "USD minor units",
+      "method": "markCorrectionMinor of mark-correction"
+    },
+    {
+      "metricId": "critical-fact-count",
+      "unit": "facts",
+      "method": "facts with severity critical over every computed execution (reference cases and grid points)"
+    },
+    {
+      "metricId": "rejected-execution-count",
+      "unit": "executions",
+      "method": "executions returning an errorCode or computationStatus blocked over the whole population"
+    },
+    {
+      "metricId": "net-irr-reference",
+      "unit": "annual rate",
+      "method": "value of the irr-fund-net-marks-v1 fact of reference-fund-scope parsed as an exact decimal"
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M29",
+  "issue": 142,
+  "modelDefinitionId": "model-growth-equity-model",
+  "engine": "gefi_quant.growth_equity",
+  "population": {
+    "study": "growth-equity-2026-12-04",
+    "inputSha256": "7433a86833a0f8bd4efe10bb3b8507395646b576179b46bbd33104f4e7b9c6fa",
+    "caseIds": [
+      "reference-primary-and-secondary",
+      "exit-above-conversion-point",
+      "preference-protects-low-exit",
+      "investor-fees-dilute-return",
+      "issuer-fees-exceed-cash",
+      "secondary-exceeds-common",
+      "exit-not-after-entry"
+    ],
+    "perturbationGrid": {
+      "financingMixes": [
+        {
+          "name": "all-primary",
+          "primaryUnits": "20",
+          "secondaryUnits": "0"
+        },
+        {
+          "name": "all-secondary",
+          "primaryUnits": "0",
+          "secondaryUnits": "20",
+          "primaryPreference": {
+            "kind": "none",
+            "preferenceMultiplePpm": 0,
+            "participationCapMultiplePpm": null,
+            "conversionRight": "not_applicable"
+          }
+        },
+        {
+          "name": "mixed",
+          "primaryUnits": "10",
+          "secondaryUnits": "10"
+        }
+      ],
+      "exitEquityProceedsMinor": [
+        "600",
+        "1200",
+        "2400"
+      ],
+      "exitDate": [
+        "2027-01-01",
+        "2028-01-01",
+        "2029-01-01"
+      ],
+      "appliesTo": "(a) reference-primary-and-secondary with the full product of the 3 financing mixes and the 3 exit equity proceeds, 9 executions; all-secondary also replaces primaryPreference by the listed none preference, the other mixes keep the reference preference; (b) exit-above-conversion-point with exitDate replaced by each listed date, 3 executions"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of growth-equity-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 25,
+      "description": "Every hand-derived check of the frozen growth-equity reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "funding-reconciliation-residual-max",
+      "metricId": "funding-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over executions without errorCode of |issuerGrossPrimaryMinor - primaryUnits x price|, |secondarySellerProceedsMinor - secondaryUnits x price|, |issuerClosingCashMinor - (issuerOpeningCashMinor + primaryUnits x price - issuerFeesMinor)| (secondary cash excluded) and |issuerFundingGapMinor - max(0, issuerFeesMinor - issuerOpeningCashMinor - primaryUnits x price)|, integers from the input (fundingResidualMinor is never read); covers the 5 non-error reference cases and every grid point"
+    },
+    {
+      "id": "share-reconciliation-residual-max",
+      "metricId": "share-reconciliation-residual-max",
+      "unit": "units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over executions without errorCode of |postRoundUnits - preRoundCommonUnits - primaryUnits|, |investorAsConvertedOwnership x (pre + primary) - (primaryUnits + secondaryUnits)| and |remainingCommonDilutionFraction x (pre + primary) - primaryUnits|, exact rationals; same executions"
+    },
+    {
+      "id": "exit-allocation-residual-max",
+      "metricId": "exit-allocation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over executions whose exitWaterfall is not null of |sum of exitWaterfall class payoutMinor - input exitEquityProceedsMinor| and |investorExitProceedsMinor - payoutMinor of investorPrimary and investorSecondary classes| (conservationResidualMinor is never read); covers the 4 computed reference cases and every grid point"
+    },
+    {
+      "id": "moic-consistency-residual-max",
+      "metricId": "moic-consistency-residual-max",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over executions with non-null investorMoic of |investorMoic - investorExitProceedsMinor / (primaryUnits x price + secondaryUnits x price + investorFeesMinor)|, exact rationals, denominator from the input; same executions as exit-allocation-residual-max"
+    },
+    {
+      "id": "ambiguous-terms-acceptance-count",
+      "metricId": "ambiguous-terms-acceptance-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "executions returning output without errorCode whose input has secondaryUnits >= preRoundCommonUnits, exitDate <= entryDate, primaryUnits + secondaryUnits = 0, primaryUnits = 0 with a primaryPreference other than the none preference, or an unsupported capitalizationBasis; violating inputs are secondary-exceeds-common and exit-not-after-entry, every execution is checked"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "dilution-all-primary",
+      "unit": "ratio",
+      "method": "remainingCommonDilutionFraction of the all-primary mix at exit 1200"
+    },
+    {
+      "metricId": "liquidity-contribution-mixed",
+      "unit": "USD minor units",
+      "method": "issuerClosingCashMinor minus input issuerOpeningCashMinor for reference-primary-and-secondary"
+    },
+    {
+      "metricId": "downside-recovery-mixed",
+      "unit": "ratio",
+      "method": "investorMoic of the mixed mix at exit 600"
+    },
+    {
+      "metricId": "investor-moic-range",
+      "unit": "ratio",
+      "method": "max minus min investorMoic over every execution with non-null investorMoic"
+    },
+    {
+      "metricId": "exit-value-moic-sensitivity",
+      "unit": "ratio",
+      "method": "investorMoic of the mixed mix at exit 2400 minus at exit 600"
+    },
+    {
+      "metricId": "exit-timing-irr-sensitivity",
+      "unit": "annual rate",
+      "method": "investorIrr.annualRate at exitDate 2027-01-01 minus at 2029-01-01 for exit-above-conversion-point"
+    }
+  ]
+}

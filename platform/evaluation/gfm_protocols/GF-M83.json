@@ -1,0 +1,151 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M83",
+  "issue": 195,
+  "modelDefinitionId": "model-deposit-behavior-model",
+  "engine": "gefi_quant.deposit_behavior",
+  "population": {
+    "study": "deposit-behavior-2026-12-04",
+    "inputSha256": "ccf4aaf7fd7c861c592cce8b8705929212fad6edc9f4d053a2c4f3c09454398a",
+    "caseIds": [
+      "reference-beta-km-balances",
+      "future-data-no-leakage",
+      "migration-recorded-as-closure",
+      "earlier-information-cutoff",
+      "surge-flag-removed",
+      "reference-date-after-cutoff",
+      "proof-required-blocked"
+    ],
+    "perturbationGrid": {
+      "futureAppend": {
+        "date": "2099-12-31",
+        "rateObservation": {
+          "depositRatePpm": 500000,
+          "policyRatePpm": -100000
+        },
+        "snapshot": {
+          "balanceMinor": "999999",
+          "surgeMinor": "999999"
+        },
+        "openAccountExit": {
+          "date": "2099-12-31",
+          "kind": "customer_closure"
+        },
+        "lateAccount": {
+          "id": "future-open-account",
+          "openDate": "2099-12-31",
+          "exit": null,
+          "snapshots": []
+        }
+      },
+      "appliesTo": "each of the 5 computed reference cases (reference-beta-km-balances, future-data-no-leakage, migration-recorded-as-closure, earlier-information-cutoff, surge-flag-removed) run once more with data dated after its information cutoff appended: one rate observation per segment on the date, one snapshot on every account, the exit set on every account whose exit is null, and the late account added in the first segment; 5 executions"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of deposit-behavior-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 23,
+      "description": "Every hand-derived check of the frozen deposit-behavior reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "cutoff-exclusion-mismatch-count",
+      "metricId": "cutoff-exclusion-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "computed executions (reference cases and grid points) whose excludedAfterCutoff differs from counts recomputed from the input: rate observations dated after informationCutoff; accounts opened after it; among accounts opened on or before it, exits dated after it and snapshots dated after it"
+    },
+    {
+      "id": "cohort-denominator-violation-count",
+      "metricId": "cohort-denominator-violation-count",
+      "unit": "segments",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "segments of computed executions where any count or definedness differs from the input recomputation: cohort = accounts of the segment opened on or before the cutoff, surge-flagged accounts included; inCohort and balances.denominatorAccounts = cohort size; customerClosures, internalMigrations and openAtCutoff = cohort accounts by exit kind with exit on or before the cutoff (else open); reference and cutoff balance totals (all and excluding surge) as integers; atRisk and estimated/beyond_follow_up status at each retention horizon; pricing-beta status (estimated iff at least 3 consecutive changes and non-zero policy-change variance); cumulativeBeta and growth null exactly when their denominator is 0"
+    },
+    {
+      "id": "estimate-recomputation-residual-max",
+      "metricId": "estimate-recomputation-residual-max",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over segments of computed executions of |reported - recomputed| for pricing beta (OLS with intercept of deposit-rate change on policy-rate change over consecutive observations on or before the cutoff), cumulativeBeta (sum of deposit changes / sum of policy changes), Kaplan-Meier survival at every horizon with customer closures as events and migrations censored and with any exit as event (retentionMigrationAsExit), and balance growth cutoff/reference - 1 for all balances and excluding surge, where an account's balance at a date is 0 once exited and otherwise its last snapshot on or before that date; exact rationals, compared only where both values are defined (definedness is counted by cohort-denominator-violation-count); the float betaStandardError is not included"
+    },
+    {
+      "id": "future-leakage-violation-count",
+      "metricId": "future-leakage-violation-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "futureAppend executions whose segments output (canonical JSON) differs from that of their source case: data dated after the information cutoff, including future account statuses, must leave every estimate unchanged"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "pricing-beta-retail",
+      "unit": "ratio",
+      "method": "retail pricing beta for reference-beta-km-balances"
+    },
+    {
+      "metricId": "cumulative-beta-cutoff-shift",
+      "unit": "ratio",
+      "method": "retail cumulativeBeta for reference-beta-km-balances (cutoff 2026-12-31) minus for earlier-information-cutoff (cutoff 2026-09-30)"
+    },
+    {
+      "metricId": "retention-180-retail",
+      "unit": "ratio",
+      "method": "retail Kaplan-Meier survival at 180 days with migrations censored, reference-beta-km-balances"
+    },
+    {
+      "metricId": "migration-exit-sensitivity",
+      "unit": "ratio",
+      "method": "retail survival at 180 days with migrations censored minus with migration as exit, reference-beta-km-balances"
+    },
+    {
+      "metricId": "surge-exclusion-sensitivity",
+      "unit": "ratio",
+      "method": "retail balance growth with all balances minus excluding surge balances, reference-beta-km-balances"
+    },
+    {
+      "metricId": "surge-definition-sensitivity",
+      "unit": "ratio",
+      "method": "retail balance growth excluding surge for surge-flag-removed minus for reference-beta-km-balances"
+    }
+  ]
+}

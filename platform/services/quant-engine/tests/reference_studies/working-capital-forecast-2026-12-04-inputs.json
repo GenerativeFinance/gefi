@@ -1,0 +1,421 @@
+{
+  "profile": "working-capital-forecast-2026-12-04",
+  "module": "working_capital",
+  "entry": "forecast_working_capital",
+  "cases": [
+    {
+      "id": "reference-q1-three-month-chain",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "opening": {
+          "receivablesMinor": "2000",
+          "inventoryMinor": "1500",
+          "payablesMinor": "1000"
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "creditSalesMinor": "3100",
+            "collectionsMinor": "2900",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1600",
+            "costOfSalesMinor": "1550",
+            "inventoryWritedownsMinor": "50",
+            "creditPurchasesMinor": "1200",
+            "supplierPaymentsMinor": "1100"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "creditSalesMinor": "2800",
+            "collectionsMinor": "3000",
+            "receivableWriteoffsMinor": "100",
+            "inventoryPurchasesMinor": "1400",
+            "costOfSalesMinor": "1400",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1400",
+            "supplierPaymentsMinor": "1500"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "creditSalesMinor": "3000",
+            "collectionsMinor": "2800",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1700",
+            "costOfSalesMinor": "1600",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1500",
+            "supplierPaymentsMinor": "1200"
+          }
+        ]
+      },
+      "reference": "Jan (31d): AR 2000+3100-2900=2200, inv 1500+1600-1550-50=1500, AP 1000+1200-1100=1100; DPO (1000+1100)*31/2400=217/8; DSO 4200*31/6200=21, DIO 3000*31/3100=30, CCC 51-217/8=191/8. Feb (28d) opens at Jan closing: AR 2200+2800-3000-100=1900, inv 1500, AP 1100+1400-1500=1000; DSO 4100*28/5600=41/2; WC 2600->2400, change -200; cash 3000-1500-0=1500 = income 1300 + 200. Mar (31d): AR 1900+3000-2800=2100, inv 1500+1700-1600=1600, AP 1000+1500-1200=1300; cash 2800-1200-200=1400 = income 1400, change 0 -> residual 0. Horizon closing = March closing.",
+      "checks": [
+        {
+          "path": "periods.0.closing.receivablesMinor",
+          "expected": "2200"
+        },
+        {
+          "path": "periods.0.ratios.dpo.numerator",
+          "expected": "217"
+        },
+        {
+          "path": "periods.0.ratios.dpo.denominator",
+          "expected": "8"
+        },
+        {
+          "path": "periods.0.ratios.cashConversionCycle.numerator",
+          "expected": "191"
+        },
+        {
+          "path": "periods.0.ratios.cashConversionCycle.denominator",
+          "expected": "8"
+        },
+        {
+          "path": "periods.1.ratios.dso.numerator",
+          "expected": "41"
+        },
+        {
+          "path": "periods.1.ratios.dso.denominator",
+          "expected": "2"
+        },
+        {
+          "path": "periods.1.changeWorkingCapitalMinor",
+          "expected": "-200"
+        },
+        {
+          "path": "periods.1.cashGeneratedMinor",
+          "expected": "1500"
+        },
+        {
+          "path": "periods.2.reconciliationResidualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "closing.receivablesMinor",
+          "expected": "2100"
+        },
+        {
+          "path": "closing.payablesMinor",
+          "expected": "1300"
+        }
+      ]
+    },
+    {
+      "id": "january-collections-shortfall-carries-forward",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "opening": {
+          "receivablesMinor": "2000",
+          "inventoryMinor": "1500",
+          "payablesMinor": "1000"
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "creditSalesMinor": "3100",
+            "collectionsMinor": "2400",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1600",
+            "costOfSalesMinor": "1550",
+            "inventoryWritedownsMinor": "50",
+            "creditPurchasesMinor": "1200",
+            "supplierPaymentsMinor": "1100"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "creditSalesMinor": "2800",
+            "collectionsMinor": "3000",
+            "receivableWriteoffsMinor": "100",
+            "inventoryPurchasesMinor": "1400",
+            "costOfSalesMinor": "1400",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1400",
+            "supplierPaymentsMinor": "1500"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "creditSalesMinor": "3000",
+            "collectionsMinor": "2800",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1700",
+            "costOfSalesMinor": "1600",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1500",
+            "supplierPaymentsMinor": "1200"
+          }
+        ]
+      },
+      "reference": "Jan collections 2400: AR 2700, carried: Feb AR 2700+2800-3000-100=2400, DSO (2700+2400)*28/5600=51/2; Mar AR 2400+3000-2800=2600.",
+      "checks": [
+        {
+          "path": "closing.receivablesMinor",
+          "expected": "2600"
+        },
+        {
+          "path": "periods.1.ratios.dso.numerator",
+          "expected": "51"
+        },
+        {
+          "path": "periods.1.ratios.dso.denominator",
+          "expected": "2"
+        }
+      ]
+    },
+    {
+      "id": "february-zero-cost-of-sales",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "opening": {
+          "receivablesMinor": "2000",
+          "inventoryMinor": "1500",
+          "payablesMinor": "1000"
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "creditSalesMinor": "3100",
+            "collectionsMinor": "2900",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1600",
+            "costOfSalesMinor": "1550",
+            "inventoryWritedownsMinor": "50",
+            "creditPurchasesMinor": "1200",
+            "supplierPaymentsMinor": "1100"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "creditSalesMinor": "2800",
+            "collectionsMinor": "3000",
+            "receivableWriteoffsMinor": "100",
+            "inventoryPurchasesMinor": "1400",
+            "costOfSalesMinor": "0",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1400",
+            "supplierPaymentsMinor": "1500"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "creditSalesMinor": "3000",
+            "collectionsMinor": "2800",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1700",
+            "costOfSalesMinor": "1600",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1500",
+            "supplierPaymentsMinor": "1200"
+          }
+        ]
+      },
+      "reference": "Feb COGS 0: DIO denominator 0 -> undefined, so the cycle is undefined; Feb inventory 1500+1400=2900, Mar 2900+1700-1600=3000.",
+      "checks": [
+        {
+          "path": "periods.1.ratios.dio.status",
+          "expected": "undefined"
+        },
+        {
+          "path": "periods.1.ratios.cashConversionCycle.status",
+          "expected": "undefined"
+        },
+        {
+          "path": "closing.inventoryMinor",
+          "expected": "3000"
+        }
+      ]
+    },
+    {
+      "id": "january-all-purchases-on-credit",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "opening": {
+          "receivablesMinor": "2000",
+          "inventoryMinor": "1500",
+          "payablesMinor": "1000"
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "creditSalesMinor": "3100",
+            "collectionsMinor": "2900",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1600",
+            "costOfSalesMinor": "1550",
+            "inventoryWritedownsMinor": "50",
+            "creditPurchasesMinor": "1600",
+            "supplierPaymentsMinor": "1100"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "creditSalesMinor": "2800",
+            "collectionsMinor": "3000",
+            "receivableWriteoffsMinor": "100",
+            "inventoryPurchasesMinor": "1400",
+            "costOfSalesMinor": "1400",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1400",
+            "supplierPaymentsMinor": "1500"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "creditSalesMinor": "3000",
+            "collectionsMinor": "2800",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1700",
+            "costOfSalesMinor": "1600",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1500",
+            "supplierPaymentsMinor": "1200"
+          }
+        ]
+      },
+      "reference": "Jan credit purchases 1600 (no cash purchases): Jan cash 2900-1100=1800; AP 1000+1600-1100=1500, Feb 1500+1400-1500=1400, Mar 1400+1500-1200=1700.",
+      "checks": [
+        {
+          "path": "periods.0.cashGeneratedMinor",
+          "expected": "1800"
+        },
+        {
+          "path": "closing.payablesMinor",
+          "expected": "1700"
+        }
+      ]
+    },
+    {
+      "id": "noncontiguous-february",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "opening": {
+          "receivablesMinor": "2000",
+          "inventoryMinor": "1500",
+          "payablesMinor": "1000"
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "creditSalesMinor": "3100",
+            "collectionsMinor": "2900",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1600",
+            "costOfSalesMinor": "1550",
+            "inventoryWritedownsMinor": "50",
+            "creditPurchasesMinor": "1200",
+            "supplierPaymentsMinor": "1100"
+          },
+          {
+            "startDate": "2026-02-02",
+            "endExclusive": "2026-03-01",
+            "creditSalesMinor": "2800",
+            "collectionsMinor": "3000",
+            "receivableWriteoffsMinor": "100",
+            "inventoryPurchasesMinor": "1400",
+            "costOfSalesMinor": "1400",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1400",
+            "supplierPaymentsMinor": "1500"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "creditSalesMinor": "3000",
+            "collectionsMinor": "2800",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1700",
+            "costOfSalesMinor": "1600",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1500",
+            "supplierPaymentsMinor": "1200"
+          }
+        ]
+      },
+      "reference": "February must start at January's exclusive end 2026-02-01.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "NONCONTIGUOUS_PERIODS"
+        },
+        {
+          "path": "field",
+          "expected": "startDate"
+        }
+      ]
+    },
+    {
+      "id": "february-overcollection",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "opening": {
+          "receivablesMinor": "2000",
+          "inventoryMinor": "1500",
+          "payablesMinor": "1000"
+        },
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "creditSalesMinor": "3100",
+            "collectionsMinor": "2900",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1600",
+            "costOfSalesMinor": "1550",
+            "inventoryWritedownsMinor": "50",
+            "creditPurchasesMinor": "1200",
+            "supplierPaymentsMinor": "1100"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "creditSalesMinor": "2800",
+            "collectionsMinor": "5300",
+            "receivableWriteoffsMinor": "100",
+            "inventoryPurchasesMinor": "1400",
+            "costOfSalesMinor": "1400",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1400",
+            "supplierPaymentsMinor": "1500"
+          },
+          {
+            "startDate": "2026-03-01",
+            "endExclusive": "2026-04-01",
+            "creditSalesMinor": "3000",
+            "collectionsMinor": "2800",
+            "receivableWriteoffsMinor": "0",
+            "inventoryPurchasesMinor": "1700",
+            "costOfSalesMinor": "1600",
+            "inventoryWritedownsMinor": "0",
+            "creditPurchasesMinor": "1500",
+            "supplierPaymentsMinor": "1200"
+          }
+        ]
+      },
+      "reference": "Feb AR 2200+2800-5300-100=-400 < 0 is impossible.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "NEGATIVE_CLOSING_BALANCE"
+        },
+        {
+          "path": "field",
+          "expected": "closing"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic rule-based models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M18",
+  "issue": 131,
+  "modelDefinitionId": "model-esg-materiality-scorer",
+  "engine": "gefi_quant.esg_materiality",
+  "population": {
+    "study": "esg-materiality-2026-12-04",
+    "inputSha256": "0d4a33e6529fa030cc115d0858775ab0c8e76928f748b328bf9fa980a9da9206",
+    "caseIds": [
+      "reference-double-materiality",
+      "both-axes-rule",
+      "supplied-unit-factor",
+      "conflicting-endpoints-ambiguous",
+      "reviewer-agreement-kappa",
+      "weights-not-one-rejected",
+      "cross-axis-citation-rejected",
+      "proof-required-blocked"
+    ],
+    "perturbationGrid": {
+      "financialWeight": {
+        "case": "reference-double-materiality",
+        "framework.weights.financial": [
+          "0.25",
+          "0.75"
+        ],
+        "framework.weights.impact": "1 - financial weight, as a decimal string"
+      },
+      "combination": {
+        "case": "reference-double-materiality",
+        "framework.combination": [
+          "financial_only",
+          "impact_only"
+        ]
+      },
+      "industry": {
+        "case": "reference-double-materiality",
+        "boundary.industry": "mining"
+      },
+      "unsupportedCitation": {
+        "case": "reference-double-materiality",
+        "appendedAssessment": [
+          {
+            "topic": "labour",
+            "axis": "impact",
+            "reviewer": "ana",
+            "score": 1,
+            "evidenceIds": [
+              "e9"
+            ]
+          },
+          {
+            "topic": "water",
+            "axis": "impact",
+            "reviewer": "ana",
+            "score": 1,
+            "evidenceIds": [
+              "e6"
+            ]
+          }
+        ]
+      },
+      "appliesTo": "seven executions derived from reference-double-materiality: financial weight 0.25 and 0.75 (impact weight the complement, sensitivityDelta unchanged); combination financial_only and impact_only; boundary industry mining; and, separately, one appended assessment citing out-of-boundary evidence e9 or unit-inconsistent evidence e6 (both must be rejected)"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of esg-materiality-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 25,
+      "description": "Every hand-derived check of the frozen esg-materiality reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "version-and-scope-violation-count",
+      "metricId": "version-and-scope-violation-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points): taxonomy id/version and framework id/version/combination/scaleMax/materialityThreshold differing from the inputs; applicableTopics differing from the supplied topics whose industries contain * or boundary.industry; excludedEvidence differing from the recomputed (evidenceId, reason) set (topic_not_applicable_to_industry, then outside_reporting_boundary, then unit_inconsistent); and any excluded evidence id appearing in a topic axis evidenceIds or flag"
+    },
+    {
+      "id": "unit-consistency-violation-count",
+      "metricId": "unit-consistency-violation-count",
+      "unit": "measurements",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), in-scope measurements misclassified: a measurement whose unit is neither the taxonomy canonical unit of its metric nor converted by a supplied (from, to) factor must appear in unitErrors and be excluded as unit_inconsistent, and every other in-scope measurement must not; plus conflicting_measurements flag values differing from value * supplied factor (exact rationals) of the cited evidence"
+    },
+    {
+      "id": "missing-evidence-violation-count",
+      "metricId": "missing-evidence-violation-count",
+      "unit": "topic axes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), per applicable topic: an axis with no recomputed in-scope evidence whose status is not insufficient_evidence or whose material is not null; and a topic whose material or determination differs from the framework combination recomputed with three-valued logic (either_axis: true if any true, false if both false, else unknown; both_axes: false if any false, true if both true, else unknown; financial_only/impact_only: that axis), so that no topic becomes not_material by omission"
+    },
+    {
+      "id": "aggregation-recomputation-mismatch-count",
+      "metricId": "aggregation-recomputation-mismatch-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), exact-rational recomputations that disagree with the output: per assessed axis the median of reviewer scores and material = median >= materialityThreshold; per reviewer pair with shared items the exact agreement share and Cohen kappa over categories 0..scaleMax (null when expected agreement is 1); sourceCoverage per axis = applicable topics with evidence on that axis / applicable topics; composite scores w*financial + (1-w)*impact over topics assessed on both axes, ranks by descending score then topic id, and rank changes at w -/+ sensitivityDelta within [0,1]"
+    },
+    {
+      "id": "unsupported-emission-count",
+      "metricId": "unsupported-emission-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions over every execution (reference cases and grid points) that return computationStatus computed although requestedAssurance is proof_required (must be blocked with code UNSUPPORTED_CAPABILITY), framework weights do not sum to one, or an assessment cites evidence that is not in scope or belongs to another topic or axis"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "inter-reviewer-kappa-reference",
+      "unit": "ratio",
+      "method": "Cohen kappa of the ana/ben pair for reference-double-materiality"
+    },
+    {
+      "metricId": "source-coverage-impact-reference",
+      "unit": "ratio",
+      "method": "sourceCoverage impact for reference-double-materiality"
+    },
+    {
+      "metricId": "source-coverage-financial-reference",
+      "unit": "ratio",
+      "method": "sourceCoverage financial for reference-double-materiality"
+    },
+    {
+      "metricId": "composite-rank-shift-max",
+      "unit": "ranks",
+      "method": "largest maxAbsoluteRankShift over the sensitivity variants of reference-double-materiality and the financial-weight grid points"
+    },
+    {
+      "metricId": "composite-weight-sensitivity-governance",
+      "unit": "score points",
+      "method": "governance composite score at financial weight 0.75 minus at 0.25"
+    },
+    {
+      "metricId": "insufficient-evidence-axis-count",
+      "unit": "topic axes",
+      "method": "topic axes with status insufficient_evidence over computed reference cases"
+    }
+  ]
+}

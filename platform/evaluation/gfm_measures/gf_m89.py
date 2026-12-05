@@ -300,12 +300,15 @@ def measure(protocol, spec, run, observed):
             stability = ratio if stability is None else max(stability, ratio)
     flagged = sum(input_flagged(markets[n][0]) for n in markets if ivs[n].get('excludedCount') == 0)
 
-    maybe = lambda id, value, unit, denominator=None: unavailable(id, unit) if value is None else metric(id, value, unit, denominator)
+    def maybe(id, value, unit, denominator=None, reason='the candidate fit returned no knots for this market'):
+        return unavailable(id, unit, reason) if value is None else metric(id, value, unit, denominator)
     return [
         metric('curve-reference-check-agreement', matched, 'checks', total),
-        maybe('known-volatility-recovery-error-max', None if low_vega or not recovery_points else recovery, VOL, recovery_points),
+        maybe('known-volatility-recovery-error-max', None if low_vega or not recovery_points else recovery, VOL, recovery_points,
+              'a grid quote had no recovered implied volatility or vega below 1, or an exact market returned no quotes, so the a-priori bound does not apply'),
         maybe('known-total-variance-error-max', None if tv_missing else tv_error,
-              'annualized decimal volatility squared times ACT/365F years', tv_points),
+              'annualized decimal volatility squared times ACT/365F years', tv_points,
+              'the exact-d1 or exact-d095 fit did not return a knot for every tenor'),
         metric('price-bound-violation-count', violations, 'prices', prices),
         metric('strike-arbitrage-violation-count', strike_bad, 'comparisons', strike_cmp),
         metric('calendar-arbitrage-violation-count', cal_bad, 'comparisons', cal_cmp),
@@ -315,7 +318,7 @@ def measure(protocol, spec, run, observed):
         maybe('weighted-fit-error', fit_error, PRICE),
         maybe('heldout-error', held_error, PRICE),
         maybe('sparse-tenor-heldout-error', sparse_error, PRICE),
-        maybe('parameter-stability', stability, 'ratio'),
+        maybe('parameter-stability', stability, 'ratio', None, 'the base fit or every bumped fit returned no knots'),
         metric('input-arbitrage-flag-count', flagged, 'markets'),
         metric('noisy-market-accepted', int(bool(fits['noisy-within-spreads'].get('accepted'))), 'markets'),
         metric('calibration-runtime', runtime, 'seconds'),

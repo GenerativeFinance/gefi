@@ -1,0 +1,142 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-04",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M31",
+  "issue": 144,
+  "modelDefinitionId": "model-startup-financial-model",
+  "engine": "gefi_quant.startup",
+  "population": {
+    "study": "startup-2026-12-04",
+    "inputSha256": "75453c834d37f59fd3fa396c0b91a64dfdc16f3d7f39e03bcd984b0ffb36ccae",
+    "caseIds": [
+      "reference-cohorts-hire-equity",
+      "no-hire",
+      "higher-churn",
+      "raised-threshold",
+      "stale-source-blocked",
+      "debt-policy-unsupported"
+    ],
+    "perturbationGrid": {
+      "zeroRevenue": {
+        "openingCustomers": 0,
+        "leadsEveryPeriod": 0
+      },
+      "hireStartDates": [
+        "2026-01-01",
+        "2026-01-31",
+        "2026-02-01",
+        "2026-02-28"
+      ],
+      "appliesTo": "zeroRevenue: reference-cohorts-hire-equity and no-hire with openingCustomers 0 and every period's leads 0 (2 executions); hireStartDates: reference-cohorts-hire-equity with hires[0].startDate replaced by each date (4 executions); every other input unchanged"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of startup-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 19,
+      "description": "Every hand-derived check of the frozen startup reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "cash-roll-forward-residual-max",
+      "metricId": "cash-roll-forward-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every computed execution (output without errorCode; reference cases and grid points) and period i of |C(i-1) + receiptsMinor(i) + F(i) - costOfRevenueMinor(i) - operatingExpenseMinor(i) - hiringCostMinor(i) - closingCashMinor(i)|, where C(-1) is the input openingCashMinor, C(i) is periods[i].closingCashMinor and F(i) is the sum of input funding amountMinor dated in [periods[i].startDate, periods[i].endExclusive); together with |openingMinor + inflowsMinor - outflowsMinor - closingMinor| of every projection.points entry, |openingMinor(k) - closingMinor(k-1)| between consecutive points, |points[0].closingMinor - input openingCashMinor| and |last point closingMinor - last period closingCashMinor|; integers, never reading the engine's residual fields"
+    },
+    {
+      "id": "statement-linkage-residual-max",
+      "metricId": "statement-linkage-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions and periods i of |recognizedRevenueMinor - costOfRevenueMinor - operatingExpenseMinor - hiringCostMinor - netIncomeMinor|; |AR(i-1) + recognizedRevenueMinor - receiptsMinor - closingReceivablesMinor| and |openingReceivablesMinor - AR(i-1)|, with AR(i) = periods[i].closingReceivablesMinor and AR(-1) = sum of input openingInvoices unpaidMinor; |E(i-1) + netIncomeMinor + F(i) - closingEquityMinor| with E(-1) = input openingCashMinor + AR(-1) and F(i) as in cash-roll-forward-residual-max; and |closingCashMinor + closingReceivablesMinor - closingEquityMinor|; integers, never reading the engine's residual fields"
+    },
+    {
+      "id": "cohort-retention-violation-count",
+      "metricId": "cohort-retention-violation-count",
+      "unit": "periods",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "computed-execution periods i where newCustomers != half-even(leads x conversionPpm / 1e6); or the cohort list is not the previous period's cohorts (the opening cohort equal to input openingCustomers in period 0) followed by one new cohort labelled str(i) holding newCustomers; or, for i > 0, a carried cohort's customers != half-even(previous customers x (1e6 - churnPpm) / 1e6) (no churn in period 0); or activeCustomers != sum of cohort customers; or recognizedRevenueMinor != activeCustomers x monthlyPriceMinor; or costOfRevenueMinor != half-even(recognizedRevenueMinor x (1e6 - grossMarginPpm) / 1e6); covers every computed case and grid point, including the zero-revenue points"
+    },
+    {
+      "id": "hiring-proration-residual-max",
+      "metricId": "hiring-proration-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions and periods i of |hiringCostMinor(i) - sum over input hires of half-even(monthlyCostMinor x activeDays / monthDays)|, activeDays = max(0, min(endExclusive(i), hire endExclusive or the horizon end) - max(startDate(i), hire startDate)) in calendar days and monthDays = calendar days of month i (leap years included); covers reference-cohorts-hire-equity, higher-churn, raised-threshold and the hire-start grid (cases without hires expect 0)"
+    },
+    {
+      "id": "funding-gap-violation-count",
+      "metricId": "funding-gap-violation-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "computed executions where additionalFundingToThresholdMinor != max(0, input thresholdMinor - min closingMinor over projection.points), or projection.thresholdCrossing (status, date, pointIndex) differs from the first projection.points entry with closingMinor < thresholdMinor (strict; status not_reached with null date and pointIndex when none), or projection.zeroCashCrossing differs from the first entry with closingMinor <= 0"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "static-runway-reference",
+      "unit": "months",
+      "method": "projection.staticRunway numerator / denominator (opening cash over first-month operating net burn) for reference-cohorts-hire-equity"
+    },
+    {
+      "metricId": "static-runway-zero-revenue",
+      "unit": "months",
+      "method": "projection.staticRunway numerator / denominator for the zeroRevenue grid point of reference-cohorts-hire-equity"
+    },
+    {
+      "metricId": "funding-gap-max",
+      "unit": "USD minor units",
+      "method": "largest additionalFundingToThresholdMinor over computed reference cases and grid points"
+    },
+    {
+      "metricId": "threshold-crossing-count",
+      "unit": "executions",
+      "method": "computed reference cases and grid points whose projection.thresholdCrossing.status is observed"
+    },
+    {
+      "metricId": "hire-start-sensitivity",
+      "unit": "USD minor units",
+      "method": "final-period closingCashMinor with hire start 2026-02-01 minus with hire start 2026-01-01 for reference-cohorts-hire-equity"
+    }
+  ]
+}
