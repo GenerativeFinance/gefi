@@ -11,7 +11,7 @@ import re
 from .reference_common import fields, identity, metadata, blocked, integer, NumericalError
 from .cash import amount, day, format_money
 
-VERSION = 'tm-explainer-1.1.0'
+VERSION = 'tm-explainer-1.2.0'
 MAX_TRANSACTIONS = 5000
 MAX_RULES = 100
 MAX_SENTENCES = 200
@@ -73,7 +73,9 @@ DATE_TOKEN = r'(?<![\w-])\d{4}-\d{2}-\d{2}(?![\w-])'
 NUMBER_TOKEN = r'(?<![\w.:-])(-?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\w:-])'
 FINDINGS = ('missing_citation', 'invalid_citation', 'unsupported_number', 'unit_mismatch', 'sign_mismatch',
             'absent_evidence_assertion', 'legal_conclusion', 'submission_claim', 'disposition_assertion',
-            'embedded_instruction', 'sensitive_data_exposure')
+            'embedded_instruction', 'sensitive_data_exposure', 'transaction_mismatch')
+# Finding kinds that route a sentence to a human without rejecting it; 1.x declares none (no abstention).
+REVIEW_FINDINGS = ()
 UNITS = {'money': 'minor currency units as integer strings; display text uses the alert currency major unit',
          'direction': 'signed amountMinor: + inbound to the monitored account, - outbound; facts hold magnitudes',
          'dates': 'ISO calendar dates, no time zone',
@@ -100,9 +102,16 @@ RULES = {'admission': 'transaction admitted iff recordedDate <= informationCutof
                           'instruction-like text is flagged',
          'reversalQuestion': 'admitted inbound/outbound pair with equal magnitude and the same counterparty -> '
                              'question, not a conclusion',
+         'transactionIdentity': 'a transaction id named in the text must be covered by the citations: a cited tx fact, '
+                                'a cited rule listing it, a cited agg fact of its direction, or (withheld ids) '
+                                'case:admission; a money amount or date matched only by cited tx facts that the '
+                                'text does not name, while it names another transaction -> transaction_mismatch (1.2.0)',
          'sentenceAccepted': 'a sentence is accepted iff it has zero findings'}
 LIMITATIONS = ('Pattern-based checker: paraphrased legal conclusions or evidence claims outside the declared '
                'pattern lists are not detected; checker recall is only measured on caller-labelled fixtures.',
+               'Transaction identity (1.2.0) is checked for ids written exactly as supplied; a transaction described '
+               'without its id (e.g. "the second transfer"), or a counterparty named against the wrong transaction, '
+               'is not attributed.',
                'Single currency per alert; no FX conversion.',
                'Typology is a caller-declared rule mapping, not a classifier output.')
 NOT_CLAIMED = ('no language generation, no AML reasoning, no criminal-intent or legal finding, no regulatory '
@@ -352,6 +361,25 @@ def _identifiers(case, facts):
     return sorted(ids, key=lambda i: (-len(i), i))
 
 
+def _transaction_identity(case, text, citations, facts):
+    """Transaction ids named in the text, and the ids the sentence's citations cover (1.2.0)."""
+    named = [tid for tid in sorted(case['txs'], key=lambda i: (-len(i), i))
+             if re.search(r'(?<![A-Za-z0-9_.:-])' + re.escape(tid) + r'(?![A-Za-z0-9_:-])', text)]
+    covered = set()
+    for c in citations:
+        if c not in facts:
+            continue
+        if c.startswith('tx:'):
+            covered.add(c[3:])
+        elif c.startswith('rule:'):
+            covered |= {i for i in case['rules'][c[5:]]['ids'] if case['txs'][i]['admitted']}
+        elif c.startswith('agg:'):
+            covered |= {t['id'] for t in case['txs'].values() if t['admitted'] and t['direction'] == c[4:]}
+        elif c == 'case:admission':
+            covered |= {t['id'] for t in case['txs'].values() if not t['admitted']}
+    return named, covered
+
+
 def _num(whole, frac):
     return F(whole.replace(',', '') + ('.' + frac if frac else ''))
 
@@ -398,8 +426,17 @@ def _check_sentence(case, facts, idents, text, citations):
     for kind in sorted(EVIDENCE_PATTERNS):
         if kind not in case['evidence'] and not absence and re.search(EVIDENCE_PATTERNS[kind], text, re.IGNORECASE):
             add('absent_evidence_assertion', kind)
+    named, covered = _transaction_identity(case, text, citations, facts)
+    for tid in named:
+        if tid not in covered:
+            add('transaction_mismatch', tid)
     dates = set().union(*[f.dates for f in known]) if known else set()
     money = [m for f in known for m in f.money]
+
+    def misattributed(holders):
+        # Every cited fact holding the value is a transaction the text does not name, and it names another one.
+        return bool(named) and bool(holders) and all(f.kind == 'transaction' and f.values['transactionId'] not in named
+                                                     for f in holders)
     ints = set().union(*[f.ints for f in known]) if known else set()
     inbound = bool(re.search(INBOUND_WORDS, text, re.IGNORECASE))
     outbound = bool(re.search(OUTBOUND_WORDS, text, re.IGNORECASE))
@@ -410,6 +447,8 @@ def _check_sentence(case, facts, idents, text, citations):
     for m in re.finditer(DATE_TOKEN, body):
         if m.group(0) not in dates:
             add('unsupported_number', m.group(0))
+        elif misattributed([f for f in known if m.group(0) in f.dates]):
+            add('transaction_mismatch', m.group(0))
     body = re.sub(DATE_TOKEN, ' ', body)
     for m in re.finditer(MONEY_TOKEN, body):
         cur, neg, value = m.group(1), m.group(2), _num(m.group(3), m.group(4))
@@ -419,6 +458,8 @@ def _check_sentence(case, facts, idents, text, citations):
                      or (x[3] == 'outbound' and (outbound or not inbound)) for x in exact)
             if neg or not ok:
                 add('sign_mismatch', m.group(0))
+            if misattributed([f for f in known if any(x[0] == cur and x[1] == value for x in f.money)]):
+                add('transaction_mismatch', m.group(0))
         elif any(x[1] == value for x in money):
             add('unit_mismatch', m.group(0))
         elif any(x[0] == cur and value == x[2] and x[2] != x[1] for x in money):
