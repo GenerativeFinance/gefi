@@ -59,3 +59,52 @@ private identity verifier and migrated PostgreSQL are configured. There is no
 implicit project membership, provider enrollment or scenario policy. The
 operator provisions the initially approved model version and its evidence
 through the existing version repository.
+
+## Generated (synthetic) snapshots
+
+`admitGeneratedSnapshot` (`apps/api/src/generated-snapshots.ts`) admits a
+generated population through the same durable repository, with no schema
+change. Its input is a producer handoff: the `manifest.json` and
+`snapshot-records.jsonl` written by `evaluation/eng28_handoff.py`, for example.
+Nothing is stored until the handoff checks out against its own bytes:
+
+- the records file matches the manifest's SHA-256;
+- the content digest (every record field except `eventTime`, `availableAt`
+  and `vintageId`, as canonical JSON) and the handoff snapshot digest are
+  recomputed from the records;
+- the record count matches, and every producer check has `passed`;
+- a `synthetic-population` quality entry is present;
+- the suggested rights are only `training` and/or `evaluation`, with
+  `aggregate_metrics` output.
+
+Each failure is `generated_snapshot_rejected:<reason>`.
+
+The generator is the provider. Its ID is the generator version with dots
+replaced (`synthetic-cashflow-dgp-1.0.0` → `synthetic-cashflow-dgp-1_0_0`), and
+the operator enrolls it for the project in `domain_dataset_provider_grants`
+like any provider. A project without that enrollment gets
+`dataset_provider_permission_required`. The admitted policy permits only
+training and evaluation, as aggregate metrics. Uses `derived_artifact` (which
+cash policies require), `synthetic_release`, `marketplace_redistribution` and
+`raw_records` output are blocked, so a synthetic population cannot feed a cash
+calculation or be released.
+
+Generation provenance is a second quality entry, `generation-provenance`, in
+the snapshot body. It records the generator version and digest, seed, handoff
+version and digest, records-file SHA-256 and protocol SHA-256. The platform
+snapshot digest therefore binds it. That digest is project-scoped, because
+scope, provider and policy digest are in the body, so it differs from the
+handoff's own `snapshotDigest`. A research split that binds the platform
+snapshot must use the digest the admission returns. Event and availability
+times follow the generator's simulated calendar. For ENG-28, `asOf` is
+2027-01-01, which is after the admission date.
+
+The whole body, record metadata included, is stored in one
+`domain_dataset_snapshots` row. The repository loads it in every transaction of
+the organization. With the ENG-28 population (22,969 records, a 3.06 MB body),
+a transaction rose from about 17 ms to 56 ms on the PostgreSQL 17 fixture.
+
+`scripts/test-dataset-rights.sh` runs `tests/generated-snapshots.test.ts` live
+and after `pg_dump`/restore. By default it uses a small handoff built in the
+test with the same digest rules. With `TEST_GENERATED_HANDOFF_DIR` set to the
+ENG-28 handoff directory, the same test admits the actual records.
