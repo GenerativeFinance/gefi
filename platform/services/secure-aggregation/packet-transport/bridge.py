@@ -68,9 +68,20 @@ def first_hello(sock):
     if length > FIRST_FRAME_LIMIT:
         raise ValueError('first-frame-too-large')
     body = read_exactly(sock, length)
-    message = json.loads(body)
+    try:
+        message = json.loads(body)
+    except (ValueError, RecursionError):
+        # A bounded byte frame can still exceed the JSON parser's nesting depth.
+        # Return through accept()'s ordinary close/observation path, without a
+        # thread exception or an echo of participant-controlled content.
+        raise ValueError('invalid-hello-json') from None
     if not isinstance(message, dict) or message.get('type') != 'hello' or not isinstance(message.get('hello'), dict):
         raise ValueError('first-frame-not-hello')
+    key = message['hello'].get('key')
+    if not isinstance(key, list) or len(key) != 32 or any(type(v) is not int or not 0 <= v <= 255 for v in key):
+        # bytes() accepts bools and raises TypeError for nested/non-integer
+        # values. Validate the upstream byte-array encoding before conversion.
+        raise ValueError('invalid-hello-key')
     return header + body, message['hello']
 
 

@@ -132,6 +132,17 @@ class FirstHello(unittest.TestCase):
             with self.assertRaises(ConnectionError):
                 bridge.first_hello(b)
 
+    def test_malformed_key_rejects_before_identity_conversion(self):
+        for bad in [None, '00' * 32, [0] * 31, [0] * 33,
+                    *[[value] + [0] * 31 for value in (True, False, -1, 256, 1.0, None, [], {}, '1')]]:
+            with self.subTest(key=bad), self.assertRaisesRegex(ValueError, 'invalid-hello-key'):
+                self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
+
+    def test_deeply_nested_json_rejects_without_recursion_escape(self):
+        body = b'{"type":"hello","hello":' + b'[' * 2000 + b'0' + b']' * 2000 + b'}'
+        with self.assertRaisesRegex(ValueError, 'invalid-hello-json'):
+            self.read(len(body).to_bytes(4, 'big') + body)
+
 
 class FrameMarker(unittest.TestCase):
     def pumped(self, chunks):
