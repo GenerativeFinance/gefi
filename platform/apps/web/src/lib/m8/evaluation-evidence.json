@@ -1534,5 +1534,389 @@
     "sha256": "cb35d64496c1ddcd37e35d76e6cfa3855778835f1d66110ae5239e130d912eb5"
    }
   }
- }
+ },
+ "supplemental": [
+  {
+   "experimentId": "GF-M49-FA",
+   "issue": 161,
+   "question": "How accurately does the GF-M49 producer's scheduling function forecast weekly collections from receivables and weekly payments on supplier bills that are open at a forecast origin, and the resulting 13-week cash gap, compared with a contractual due-date baseline?",
+   "protocolId": "gfm49-forecast-accuracy",
+   "protocolVersion": "v1",
+   "protocolCommit": "2601fd42abedbe407a3a2ee449600a95a7c0634d",
+   "protocolDigest": "9aa864914e61f93a32c23861dda2417fdbd36e9e2590ac8f5cddb825689e84aa",
+   "registeredAt": "2026-12-05T10:30:34Z",
+   "producer": {
+    "module": "gefi_quant.working_capital",
+    "version": "working-capital-1.0.0"
+   },
+   "stage": "final",
+   "attempt": 1,
+   "treeDirty": false,
+   "status": "failed",
+   "scope": "Results describe this synthetic invoice population and this producer configuration only. No real-world forecasting, benefit or working-capital claim.",
+   "statusRule": "incomplete if any criterion metric is missing or any eligible unit lacks an output; else failed if any criterion fails; else inconclusive if any interval criterion is inconclusive; else passed. A proof status never changes the outcome.",
+   "criteria": [
+    {
+     "id": "collection-accuracy",
+     "metricId": "collection-weekly-mae-difference",
+     "operator": "interval_below_zero",
+     "threshold": 0,
+     "unit": "USD minor units per week",
+     "value": -776304.4643482704,
+     "denominator": 27404,
+     "interval": {
+      "level": 0.95,
+      "lower": -913560.9981078524,
+      "upper": -647547.2400855507
+     },
+     "status": "passed"
+    },
+    {
+     "id": "payment-accuracy",
+     "metricId": "payment-weekly-mae-difference",
+     "operator": "interval_below_zero",
+     "threshold": 0,
+     "unit": "USD minor units per week",
+     "value": -267254.56017369725,
+     "denominator": 27404,
+     "interval": {
+      "level": 0.95,
+      "lower": -329958.9830588235,
+      "upper": -207106.99778246327
+     },
+     "status": "passed"
+    },
+    {
+     "id": "cash-gap-accuracy",
+     "metricId": "cash-gap-abs-error-difference",
+     "operator": "interval_below_zero",
+     "threshold": 0,
+     "unit": "USD minor units",
+     "value": 247058.00853889942,
+     "denominator": 2108,
+     "interval": {
+      "level": 0.95,
+      "lower": 124274.35893788525,
+      "upper": 378084.2259887006
+     },
+     "status": "failed"
+    },
+    {
+     "id": "ageing-reconciliation",
+     "metricId": "ageing-reconciliation-violation-count",
+     "operator": "eq",
+     "threshold": 0,
+     "unit": "producer calls",
+     "value": 0,
+     "denominator": 4216,
+     "interval": null,
+     "status": "passed"
+    },
+    {
+     "id": "bucket-conservation",
+     "metricId": "bucket-conservation-violation-count",
+     "operator": "eq",
+     "threshold": 0,
+     "unit": "producer calls",
+     "value": 0,
+     "denominator": 4216,
+     "interval": null,
+     "status": "passed"
+    },
+    {
+     "id": "information-cutoff",
+     "metricId": "information-cutoff-violation-count",
+     "operator": "eq",
+     "threshold": 0,
+     "unit": "items plus canary",
+     "value": 0,
+     "denominator": 324439,
+     "interval": null,
+     "status": "passed"
+    },
+    {
+     "id": "reexecution",
+     "metricId": "reexecution-mismatch-count",
+     "operator": "eq",
+     "threshold": 0,
+     "unit": "producer calls",
+     "value": 0,
+     "denominator": 4216,
+     "interval": null,
+     "status": "passed"
+    },
+    {
+     "id": "completeness",
+     "metricId": "model-output-missing-count",
+     "operator": "eq",
+     "threshold": 0,
+     "unit": "eligible units",
+     "value": 0,
+     "denominator": 2108,
+     "interval": null,
+     "status": "passed"
+    },
+    {
+     "id": "wall-time",
+     "metricId": "wall-seconds",
+     "operator": "le",
+     "threshold": 1800,
+     "unit": "seconds",
+     "value": 11.448425016999977,
+     "denominator": null,
+     "interval": null,
+     "status": "passed"
+    },
+    {
+     "id": "memory",
+     "metricId": "peak-rss-bytes",
+     "operator": "le",
+     "threshold": 4000000000,
+     "unit": "bytes",
+     "value": 379404288,
+     "denominator": null,
+     "interval": null,
+     "status": "passed"
+    }
+   ],
+   "unavailable": [
+    {
+     "metric": "interval coverage",
+     "reason": "working-capital-1.0.0 supplies point dates only; no forecast interval or distribution exists to cover."
+    },
+    {
+     "metric": "total collections and payments including items issued after the origin",
+     "reason": "the producer has no sales or purchase forecast; only items open at the origin are scheduled."
+    },
+    {
+     "metric": "inventory, DIO and cash-conversion-cycle forecast error",
+     "reason": "the producer's forward function does not forecast inventory; this population has no inventory events. Period roll-forward and ratio identities are covered by the unchanged GF-M49 v1 study."
+    }
+   ],
+   "attempts": [
+    {
+     "stage": "development",
+     "attempt": 1,
+     "status": "failed",
+     "failed": [
+      "cash-gap-accuracy (failed)"
+     ]
+    },
+    {
+     "stage": "final",
+     "attempt": 1,
+     "status": "failed",
+     "failed": [
+      "cash-gap-accuracy (failed)"
+     ]
+    }
+   ],
+   "source": {
+    "evaluation/protocols/gfm49-forecast-accuracy-v1.json": {
+     "path": "platform/evaluation/protocols/gfm49-forecast-accuracy-v1.json",
+     "sha256": "f649ba823180d0efaa271f41f752d38d92f8db438490b1d7f7171631f39e32b1"
+    },
+    "evaluation/results/gfm49-forecast-accuracy/development-attempt-1.json": {
+     "path": "platform/evaluation/results/gfm49-forecast-accuracy/development-attempt-1.json",
+     "sha256": "fc072009d871a050cd722fc87e5357bed6a6308211dff93e2f6fb676a71b36b0"
+    },
+    "evaluation/results/gfm49-forecast-accuracy/final-attempt-1.json": {
+     "path": "platform/evaluation/results/gfm49-forecast-accuracy/final-attempt-1.json",
+     "sha256": "e55d3fa776fadd2732f1f607239a35027c488baaf3e223c0e3a57ce89c15e33a"
+    }
+   }
+  },
+  {
+   "experimentId": "GF-M50-SC",
+   "issue": 162,
+   "question": "Under a documented severe joint stress, does GF-M50 securitization-1.1.0 conserve cash on every payment date and pay strictly in its documented priority, and does every allocated amount equal an independent exact reference?",
+   "protocolId": "gfm50-stress-conservation",
+   "protocolVersion": "v1",
+   "protocolCommit": "a5db00f59db319be3a1f71974f7764c3f81f5c63",
+   "protocolDigest": "8f692b3da06c2ca5cebe960229c75d3aeadbdb6248fa557cf17e48a3ddf126c8",
+   "registeredAt": "2026-12-05T10:40:14Z",
+   "producer": {
+    "module": "gefi_quant.securitization",
+    "version": "securitization-1.1.0"
+   },
+   "stage": "final",
+   "attempt": 1,
+   "treeDirty": false,
+   "status": "passed",
+   "scope": "The study makes no claim about credit risk, pricing or any real deal; results describe the declared deal process and scenario only.",
+   "statusRule": "incomplete if completeness fails; otherwise failed if any other criterion fails; otherwise passed. The study makes no claim about credit risk, pricing or any real deal; results describe the declared deal process and scenario only.",
+   "criteria": [
+    {
+     "id": "completeness",
+     "metricId": "missing-output-count",
+     "operator": "eq",
+     "threshold": 0,
+     "unit": "model and stress calls",
+     "value": 0,
+     "denominator": 720,
+     "interval": null,
+     "status": "passed"
+    },
+    {
+     "id": "conservation",
+     "metricId": "conservation-violation-count",
+     "operator": "eq",
+     "threshold": 0,
+     "unit": "payment dates plus deal lives",
+     "value": 0,
+     "denominator": 31658,
+     "interval": null,
+     "status": "passed"
+    },
+    {
+     "id": "pool-identity",
+     "metricId": "pool-identity-violation-count",
+     "operator": "eq",
+     "threshold": 0,
+     "unit": "payment dates",
+     "value": 0,
+     "denominator": 31178,
+     "interval": null,
+     "status": "passed"
+    },
+    {
+     "id": "priority",
+     "metricId": "priority-violation-count",
+     "operator": "eq",
+     "threshold": 0,
+     "unit": "payment dates x checks",
+     "value": 0,
+     "denominator": 311780,
+     "interval": null,
+     "status": "passed"
+    },
+    {
+     "id": "reference-agreement",
+     "metricId": "reference-mismatch-count",
+     "operator": "eq",
+     "threshold": 0,
+     "unit": "compared values",
+     "value": 0,
+     "denominator": 1763236,
+     "interval": null,
+     "status": "passed"
+    },
+    {
+     "id": "stress-consistency",
+     "metricId": "stress-consistency-mismatch-count",
+     "operator": "eq",
+     "threshold": 0,
+     "unit": "deals x scenarios",
+     "value": 0,
+     "denominator": 480,
+     "interval": null,
+     "status": "passed"
+    },
+    {
+     "id": "canaries",
+     "metricId": "undetected-canary-count",
+     "operator": "eq",
+     "threshold": 0,
+     "unit": "canaries",
+     "value": 0,
+     "denominator": 10,
+     "interval": null,
+     "status": "passed"
+    },
+    {
+     "id": "stress-exercised",
+     "metricId": "severe-share-with-failed-test",
+     "operator": "ge",
+     "threshold": 0.1,
+     "unit": "share of deals",
+     "value": 0.9458333333333333,
+     "denominator": 240,
+     "interval": null,
+     "status": "passed"
+    }
+   ],
+   "unavailable": [],
+   "attempts": [
+    {
+     "stage": "development",
+     "attempt": 1,
+     "status": "incomplete",
+     "failed": [
+      "canaries (failed)",
+      "completeness (failed)",
+      "stress-exercised (failed)"
+     ]
+    },
+    {
+     "stage": "development",
+     "attempt": 2,
+     "status": "incomplete",
+     "failed": [
+      "canaries (failed)",
+      "completeness (failed)",
+      "stress-exercised (failed)"
+     ]
+    },
+    {
+     "stage": "development",
+     "attempt": 3,
+     "status": "failed",
+     "failed": [
+      "conservation (failed)",
+      "stress-exercised (failed)"
+     ]
+    },
+    {
+     "stage": "development",
+     "attempt": 4,
+     "status": "failed",
+     "failed": [
+      "stress-exercised (failed)"
+     ]
+    },
+    {
+     "stage": "development",
+     "attempt": 5,
+     "status": "passed",
+     "failed": []
+    },
+    {
+     "stage": "final",
+     "attempt": 1,
+     "status": "passed",
+     "failed": []
+    }
+   ],
+   "source": {
+    "evaluation/protocols/gfm50-stress-conservation-v1.json": {
+     "path": "platform/evaluation/protocols/gfm50-stress-conservation-v1.json",
+     "sha256": "869c0f97b490a35c752a0930db425328c672216a1be3ca8fc10fe6bff51a6230"
+    },
+    "evaluation/results/gfm50-stress-conservation/development-attempt-1.json": {
+     "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-1.json",
+     "sha256": "216eb91be8ceb11b1ee9978805b3e5ca7ecf973d8ae92d5fd38e0c44113c57e2"
+    },
+    "evaluation/results/gfm50-stress-conservation/development-attempt-2.json": {
+     "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-2.json",
+     "sha256": "36b785594fa62316ae692a72feb347364495c6546366fd40af3f13e9e6b93c72"
+    },
+    "evaluation/results/gfm50-stress-conservation/development-attempt-3.json": {
+     "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-3.json",
+     "sha256": "31e7783550bdff0d359c16f5a91d68c1d89035ee375148f95daa9b5d5741ee19"
+    },
+    "evaluation/results/gfm50-stress-conservation/development-attempt-4.json": {
+     "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-4.json",
+     "sha256": "135c0384e8daa44267aebe1dd9db49e0013cc2e1fc98ae4e01bc90bab951bb97"
+    },
+    "evaluation/results/gfm50-stress-conservation/development-attempt-5.json": {
+     "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-5.json",
+     "sha256": "552d9f1b0337dc6636c9457073bf8ea7bf67acef9916ba86467b54918fd45cd7"
+    },
+    "evaluation/results/gfm50-stress-conservation/final-attempt-1.json": {
+     "path": "platform/evaluation/results/gfm50-stress-conservation/final-attempt-1.json",
+     "sha256": "6910c26d84f28818923c69815ce4ecffaa463b0b6f37dec4bb604ab1378915f4"
+    }
+   }
+  }
+ ]
 }
