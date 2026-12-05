@@ -13,7 +13,7 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync,execSync,spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {createServer,type Server} from 'node:https';
-import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import postgres from 'postgres';
@@ -145,8 +145,11 @@ describe.skipIf(!url||!python||!topologyPath)('actual mTLS coordinator and recip
   await serveHttps();
  },60_000);
  afterAll(async()=>{
-  if(evidenceOut)writeFileSync(join(evidenceOut,'netns-cases.json'),JSON.stringify({artifactDigest,leaseMs:LEASE_MS,recipientDeadlineMs:DEADLINE_MS,
-   openDelayMs:OPEN_DELAY_MS,oneCost,grantService:{url:apiUrl,hostname:prepared?.grantService.hostname,address:prepared?.grantService.address},cases:results},null,2)+'\n');
+  if(evidenceOut){
+   mkdirSync(evidenceOut,{recursive:true});
+   writeFileSync(join(evidenceOut,'netns-cases.json'),JSON.stringify({artifactDigest,leaseMs:LEASE_MS,recipientDeadlineMs:DEADLINE_MS,
+    openDelayMs:OPEN_DELAY_MS,oneCost,grantService:{url:apiUrl,hostname:prepared?.grantService.hostname,address:prepared?.grantService.address},cases:results},null,2)+'\n');
+  }
   await closeApi();await repo?.close();await db?.end();
   if(root&&!process.env.TEST_TRANSPORT_KEEP_ROOT)rmSync(join(root,'..'),{recursive:true,force:true});
  });
