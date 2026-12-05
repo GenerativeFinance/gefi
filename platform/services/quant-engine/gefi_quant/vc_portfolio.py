@@ -222,7 +222,9 @@ def vc_portfolio(config):
         )
         if not previous <= marked <= asof or (not shares and value) or shares > denom:
             raise NumericalError("MARK_UNITS_OR_DATE", identity)
-        stale = (asof - marked).days > age_limit
+        # A position with no units left (fully exited or written off) carries a zero mark that cannot
+        # go stale; only held units need a current mark.
+        stale = bool(shares) and (asof - marked).days > age_limit
         if stale and config["stalePolicy"] == "block":
             raise NumericalError("STALE_MARK", identity)
         nav = checked(nav + value)

@@ -118,3 +118,33 @@ SHA256 for CPython3.11 on macOS arm64 and Linux x86_64. Install with
 `conformance/wheel-provenance.json` records the actual downloaded wheel hashes.
 The local clean-install gate executes macOS arm64 wheels; downloading Linux
 wheels does not establish Linux runtime conformance. Session02 owns CI wiring.
+
+## Session 01 conformance cases → executed durable tests
+
+Three conformance cases come from the #64 assignment. Each one maps to an existing test in `packages/db/tests/privacy-ledger.test.ts` (Session 01's ledger) and to a vector in the pure corpus. Session 04 adds no second ledger and no new encoding.
+
+| Required behaviour | Durable test (PostgreSQL) | Pure corpus vector |
+| --- | --- | --- |
+| An identical retry does not spend twice | `returns original identical reservation and does not spend again on disclosure redelivery`; `serializes two-model concurrent quota admission across independent repositories` | `identical_delivery_retry` (`duplicate_deliveries: 1`, one cost) |
+| A changed release cannot reuse the same identity | `rejects changed artifact identity and missing/unapproved accountant backends without new reservations`; `enforces immutable scope/delta/mechanism/history …` | `same_identity_changed_{artifact_digest,model_id,policy}` → rejected. A genuinely new release with identical bytes is a new exposure: `new_release_identity_same_artifact` |
+| A failure after disclosure does not erase exposure | `retains possible exposure after an aborted job, acknowledgement loss and repository restart`; `retains one charge … after an actual process-crash` / `… failed-response`; three transport kill cases | `possible_exposure_survives_failed_response` |
+
+Capability reporting keeps three layers separate:
+- **Numerical accountant:** `dp-accounting/0.6.0:RdpAccountant`, assurance `conditional_accounting_only`.
+- **Randomized mechanism:** not executed. `productionRelease: blocked_sampler_unavailable`.
+- **Durable release enforcement:** Session 01's reservation, `markPossible`, `markDisclosed` and transport grants.
+
+A pass at one layer never implies another.
+
+### Linux x86_64 refresh — 2026-12-05
+
+`evidence/linux-refresh-2026-12-05/` records a run on main `a9c6f8c45c902b4b55c557787f0d60fa256e4a9e`. Runtime: Linux x86_64, CPython 3.11.18, and dp-accounting 0.6.0 installed with `--require-hashes --only-binary=:all:` from `requirements.lock`. PostgreSQL was 16.15 on loopback, not the script's Docker PostgreSQL 17, because this host has no Docker.
+
+| Run | Result |
+| --- | --- |
+| Durable suite | 16/16 |
+| After a PostgreSQL server restart, `pg_dump -Fc` and `pg_restore`, the restored-scope suite | 1/1 |
+| Accountant unit tests | 18/18 |
+| Private-stdin conformance runner with the owner adapter (SHA256 `7155a082…18e1`, unchanged on main) | 16/16 outcomes, including the backend-unavailable control |
+
+This run establishes Linux runtime conformance for the conditional accountant and ledger only. No sampler ran and no private data was released.

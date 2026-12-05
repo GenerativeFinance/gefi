@@ -2,7 +2,8 @@
  * Model gateway handlers.
  *
  *   POST /v1/models/:id/run            — invoke the current version, SSE stream
- *   POST /v1/runs/:runId/replay        — deterministic replay of a stored run
+ *   GET  /v1/runs/:runId               — retrieve saved evidence (executes nothing) + attempts
+ *   POST /v1/runs/:runId/replay        — exact replay (default) or approximate rerun; every attempt retained
  *   POST /v1/models/:id/paper-trade    — record a paper trade tied to the latest run
  */
 
@@ -11,7 +12,13 @@ import {
   resolveProviderChain,
   runModel,
   replayRun,
+  retrieveRun,
+  listReplayAttempts,
+  deterministicReplayRunner,
+  liveReplayRunner,
   responseToSseStream,
+  type ReplayMode,
+  type ReplayRunner,
   type InferenceProvider,
   type InferenceRequest,
 } from "@gefi/model-gateway";
@@ -342,22 +349,99 @@ export const runModelHandler: Handler = async (rc) => {
   });
 };
 
-export const replayRunHandler: Handler = async (rc) => {
+/** Tenant-scoped access to a stored run: owner tenant, or admin. Returns the run's model slug for runner selection. */
+type RunAccess =
+  | { ok: false; response: Response }
+  | { ok: true; claims: NonNullable<ReturnType<typeof requireAuth>["claims"]>; runId: string; slug: string | null };
+
+async function authorizeRun(rc: Parameters<Handler>[0], runId: string | undefined): Promise<RunAccess> {
   const auth = requireAuth(rc, ["read", "model"]);
-  if (auth.response) return auth.response;
-  const c = auth.claims;
-  const runId = rc.params["runId"];
-  if (!runId) return Response.json({ ok: false, error: "runId_required" }, { status: 400 });
-  // Tenant ownership guard via D1 read.
-  const row = await rc.env.DB.prepare("SELECT tenant_id FROM model_runs WHERE id = ?")
+  if (auth.response) return { ok: false, response: auth.response };
+  if (!runId) return { ok: false, response: Response.json({ ok: false, error: "runId_required" }, { status: 400 }) };
+  const row = await rc.env.DB.prepare(
+    "SELECT r.tenant_id, m.slug FROM model_runs r LEFT JOIN models m ON m.id = r.model_id WHERE r.id = ?",
+  )
     .bind(runId)
-    .first<{ tenant_id: string }>();
-  if (!row) return Response.json({ ok: false, error: "not_found" }, { status: 404 });
-  if (row.tenant_id !== c.tenant_id && !c.roles.includes("admin")) {
-    return Response.json({ ok: false, error: "forbidden" }, { status: 403 });
+    .first<{ tenant_id: string; slug: string | null }>();
+  if (!row) return { ok: false, response: Response.json({ ok: false, error: "not_found" }, { status: 404 }) };
+  if (row.tenant_id !== auth.claims.tenant_id && !auth.claims.roles.includes("admin")) {
+    return { ok: false, response: Response.json({ ok: false, error: "forbidden" }, { status: 403 }) };
   }
-  const result = await replayRun({ db: rc.env.DB }, runId);
-  return Response.json({ ok: true, ...result });
+  return { ok: true, claims: auth.claims, runId, slug: row.slug };
+}
+
+/** GET /v1/runs/:runId — the stored evidence as recorded, with digest checks and every retained attempt. */
+export const getRunEvidenceHandler: Handler = async (rc) => {
+  const access = await authorizeRun(rc, rc.params["runId"]);
+  if (!access.ok) return access.response;
+  const evidence = await retrieveRun({ db: rc.env.DB }, access.runId);
+  const attempts = await listReplayAttempts({ db: rc.env.DB }, access.runId);
+  return Response.json({ ok: true, ...evidence, attempts });
+};
+
+/**
+ * POST /v1/runs/:runId/replay  body: { mode?: "exact_replay" | "approximate_rerun" }
+ *
+ * Runners are offered under their real identities; the gateway uses one only
+ * when it matches the run's recorded provider and model string. An exact
+ * replay of a live-provider run is therefore blocked, never served by the
+ * deterministic echo. Approximate reruns call a live provider, so they pass
+ * the same request/inference quotas as a normal run first.
+ */
+export const replayRunHandler: Handler = async (rc) => {
+  const access = await authorizeRun(rc, rc.params["runId"]);
+  if (!access.ok) return access.response;
+  let mode: ReplayMode = "exact_replay";
+  const text = await rc.request.text();
+  if (text.trim()) {
+    let body: { mode?: unknown };
+    try {
+      body = JSON.parse(text) as { mode?: unknown };
+    } catch {
+      return Response.json({ ok: false, error: "invalid_json" }, { status: 400 });
+    }
+    if (body.mode !== undefined) {
+      if (body.mode !== "exact_replay" && body.mode !== "approximate_rerun") {
+        return Response.json({ ok: false, error: "invalid_mode", allowed: ["exact_replay", "approximate_rerun"] }, { status: 400 });
+      }
+      mode = body.mode;
+    }
+  }
+  const c = access.claims;
+  const runners: ReplayRunner[] = [deterministicReplayRunner()];
+  if (access.slug && isReferenceSlug(access.slug)) {
+    const slug = access.slug;
+    runners.push({
+      provider: "reference",
+      modelString: `reference:${slug}`,
+      deterministic: true,
+      generate: async (req) => {
+        const out = await executeReferenceModel(slug, {
+          prompt: req.prompt, system: req.system, context: req.context, maxTokens: req.maxTokens, temperature: req.temperature,
+        });
+        return { text: out.text, tokensIn: out.tokensIn, tokensOut: out.tokensOut, latencyMs: out.latencyMs, provider: out.provider, modelString: out.modelString };
+      },
+    });
+  }
+  if (mode === "approximate_rerun") {
+    for (const provider of resolveProviderChain({ region: c.jurisdiction, ai: rc.env.AI, secrets: rc.env })) {
+      if (provider.id !== "deterministic") runners.push(liveReplayRunner(provider));
+    }
+  }
+  const billingDeps = { db: rc.env.DB, kv: rc.env.CACHE };
+  const receipt = await replayRun({ db: rc.env.DB }, access.runId, {
+    mode,
+    runners,
+    requestedBy: c.sub,
+    preflight: async () => {
+      const req = await consume(billingDeps, c.tenant_id, "requests_per_day", 1);
+      if (!req.allowed) return "quota_exceeded:requests_per_day";
+      const inf = await consume(billingDeps, c.tenant_id, "inferences_per_month", 1);
+      return inf.allowed ? null : "quota_exceeded:inferences_per_month";
+    },
+  });
+  // A blocked or failed attempt is still a recorded outcome, not a transport error.
+  return Response.json({ ok: receipt.status !== "failed" && receipt.status !== "blocked", ...receipt });
 };
 
 interface PaperTradeBody {

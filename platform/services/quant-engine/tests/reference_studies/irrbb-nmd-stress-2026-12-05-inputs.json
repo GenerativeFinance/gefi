@@ -1,0 +1,5591 @@
+{
+  "profile": "irrbb-nmd-stress-2026-12-05",
+  "module": "irrbb",
+  "entry": "irrbb",
+  "cases": [
+    {
+      "id": "nonparallel-runoff",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10225",
+              "niiMinor": "-225",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10225",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-225",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10225",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-225",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "shockedCurvePpm": [
+                0,
+                20000,
+                40000
+              ],
+              "eveMinor": "-9564",
+              "niiMinor": "-225",
+              "deltaEveMinor": "661",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-218620056925",
+                "denominator": "22857588"
+              },
+              "nii": {
+                "numerator": "-225",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-218620056925",
+                    "denominator": "22857588"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-225",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "shockedCurvePpm": [
+                20000,
+                0,
+                0
+              ],
+              "eveMinor": "-10397",
+              "niiMinor": "-450",
+              "deltaEveMinor": "-172",
+              "deltaNiiMinor": "-225",
+              "eve": {
+                "numerator": "-176750",
+                "denominator": "17"
+              },
+              "nii": {
+                "numerator": "-450",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-176750",
+                    "denominator": "17"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-450",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "deltaEveBehaviouralMinor": "661",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "deltaEveBehaviouralMinor": "-172",
+              "deltaEveContractualMinor": "198",
+              "deltaNiiBehaviouralMinor": "-225",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-2500"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-5000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "5000",
+              "gapMinor": "-5000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "nonparallel-constant",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "constant_balance_sheet",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10225",
+              "niiMinor": "-300",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10225",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-300",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10225",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-300",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "shockedCurvePpm": [
+                0,
+                20000,
+                40000
+              ],
+              "eveMinor": "-9564",
+              "niiMinor": "-300",
+              "deltaEveMinor": "661",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-218620056925",
+                "denominator": "22857588"
+              },
+              "nii": {
+                "numerator": "-300",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-218620056925",
+                    "denominator": "22857588"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-300",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "shockedCurvePpm": [
+                20000,
+                0,
+                0
+              ],
+              "eveMinor": "-10397",
+              "niiMinor": "-600",
+              "deltaEveMinor": "-172",
+              "deltaNiiMinor": "-300",
+              "eve": {
+                "numerator": "-176750",
+                "denominator": "17"
+              },
+              "nii": {
+                "numerator": "-600",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-176750",
+                    "denominator": "17"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-600",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "deltaEveBehaviouralMinor": "661",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "deltaEveBehaviouralMinor": "-172",
+              "deltaEveContractualMinor": "198",
+              "deltaNiiBehaviouralMinor": "-300",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-2500"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-5000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "5000",
+              "gapMinor": "-5000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "constant_balance_sheet"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "beta-0",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10225",
+              "niiMinor": "-225",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10225",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-225",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10225",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-225",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "shockedCurvePpm": [
+                0,
+                20000,
+                40000
+              ],
+              "eveMinor": "-9564",
+              "niiMinor": "-225",
+              "deltaEveMinor": "661",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-218620056925",
+                "denominator": "22857588"
+              },
+              "nii": {
+                "numerator": "-225",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-218620056925",
+                    "denominator": "22857588"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-225",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "shockedCurvePpm": [
+                20000,
+                0,
+                0
+              ],
+              "eveMinor": "-10174",
+              "niiMinor": "-225",
+              "deltaEveMinor": "51",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-518875",
+                "denominator": "51"
+              },
+              "nii": {
+                "numerator": "-225",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-518875",
+                    "denominator": "51"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-225",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "deltaEveBehaviouralMinor": "661",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "deltaEveBehaviouralMinor": "51",
+              "deltaEveContractualMinor": "198",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-2500"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-5000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "5000",
+              "gapMinor": "-5000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "beta-1",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "1",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10225",
+              "niiMinor": "-225",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10225",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-225",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10225",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-225",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "shockedCurvePpm": [
+                0,
+                20000,
+                40000
+              ],
+              "eveMinor": "-9564",
+              "niiMinor": "-225",
+              "deltaEveMinor": "661",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-218620056925",
+                "denominator": "22857588"
+              },
+              "nii": {
+                "numerator": "-225",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-218620056925",
+                    "denominator": "22857588"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-225",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "shockedCurvePpm": [
+                20000,
+                0,
+                0
+              ],
+              "eveMinor": "-10620",
+              "niiMinor": "-675",
+              "deltaEveMinor": "-395",
+              "deltaNiiMinor": "-450",
+              "eve": {
+                "numerator": "-541625",
+                "denominator": "51"
+              },
+              "nii": {
+                "numerator": "-675",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-541625",
+                    "denominator": "51"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-675",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "deltaEveBehaviouralMinor": "661",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "deltaEveBehaviouralMinor": "-395",
+              "deltaEveContractualMinor": "198",
+              "deltaNiiBehaviouralMinor": "-450",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-2500"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-5000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "5000",
+              "gapMinor": "-5000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "discount-and-deposit-floors",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          10000,
+          10000,
+          10000
+        ],
+        "floorPpm": 0,
+        "shocks": [
+          {
+            "id": "down",
+            "kind": "parallel",
+            "bps": -200
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 5000,
+              "passThroughBeta": "1",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                10000,
+                10000,
+                10000
+              ],
+              "eveMinor": "-9889",
+              "niiMinor": "-112",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10189130000",
+                "denominator": "1030301"
+              },
+              "nii": {
+                "numerator": "-225",
+                "denominator": "2"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10189130000",
+                    "denominator": "1030301"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-225",
+                    "denominator": "2"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "down",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10000",
+              "niiMinor": "0",
+              "deltaEveMinor": "-111",
+              "deltaNiiMinor": "112",
+              "eve": {
+                "numerator": "-10000",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10000",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "down",
+              "deltaEveBehaviouralMinor": "-111",
+              "deltaEveContractualMinor": "-100",
+              "deltaNiiBehaviouralMinor": "112",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-2500"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-5000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "5000",
+              "gapMinor": "-5000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "raw-shock-before-discount-floor",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          10000,
+          10000,
+          10000
+        ],
+        "floorPpm": 0,
+        "shocks": [
+          {
+            "id": "down",
+            "kind": "parallel",
+            "bps": -200
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 5000,
+              "passThroughBeta": "0.1",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                10000,
+                10000,
+                10000
+              ],
+              "eveMinor": "-9889",
+              "niiMinor": "-112",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10189130000",
+                "denominator": "1030301"
+              },
+              "nii": {
+                "numerator": "-225",
+                "denominator": "2"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10189130000",
+                    "denominator": "1030301"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-225",
+                    "denominator": "2"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "down",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10068",
+              "niiMinor": "-68",
+              "deltaEveMinor": "-178",
+              "deltaNiiMinor": "45",
+              "eve": {
+                "numerator": "-20135",
+                "denominator": "2"
+              },
+              "nii": {
+                "numerator": "-135",
+                "denominator": "2"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-20135",
+                    "denominator": "2"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-135",
+                    "denominator": "2"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "down",
+              "deltaEveBehaviouralMinor": "-178",
+              "deltaEveContractualMinor": "-100",
+              "deltaNiiBehaviouralMinor": "45",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-2500"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-5000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "5000",
+              "gapMinor": "-5000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "base-not-floored-named-scenario-floored",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          10000,
+          10000,
+          10000
+        ],
+        "floorPpm": 20000,
+        "shocks": [
+          {
+            "id": "zero",
+            "kind": "parallel",
+            "bps": 0
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                10000,
+                10000,
+                10000
+              ],
+              "eveMinor": "-10000",
+              "niiMinor": "-225",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10000",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-225",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10000",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-225",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "zero",
+              "shockedCurvePpm": [
+                20000,
+                20000,
+                20000
+              ],
+              "eveMinor": "-9783",
+              "niiMinor": "-225",
+              "deltaEveMinor": "217",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-1297692500",
+                "denominator": "132651"
+              },
+              "nii": {
+                "numerator": "-225",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-1297692500",
+                    "denominator": "132651"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-225",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "zero",
+              "deltaEveBehaviouralMinor": "217",
+              "deltaEveContractualMinor": "98",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-2500"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-5000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "5000",
+              "gapMinor": "-5000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "terminal-remainder",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.1",
+                "0.1",
+                "0.1"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10270",
+              "niiMinor": "-270",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10270",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-270",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10270",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-270",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "shockedCurvePpm": [
+                0,
+                20000,
+                40000
+              ],
+              "eveMinor": "-9331",
+              "niiMinor": "-270",
+              "deltaEveMinor": "939",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-53319692950",
+                "denominator": "5714397"
+              },
+              "nii": {
+                "numerator": "-270",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-53319692950",
+                    "denominator": "5714397"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-270",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "shockedCurvePpm": [
+                20000,
+                0,
+                0
+              ],
+              "eveMinor": "-10516",
+              "niiMinor": "-540",
+              "deltaEveMinor": "-246",
+              "deltaNiiMinor": "-270",
+              "eve": {
+                "numerator": "-178780",
+                "denominator": "17"
+              },
+              "nii": {
+                "numerator": "-540",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-178780",
+                    "denominator": "17"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-540",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "deltaEveBehaviouralMinor": "939",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "deltaEveBehaviouralMinor": "-246",
+              "deltaEveContractualMinor": "198",
+              "deltaNiiBehaviouralMinor": "-270",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "1000",
+              "gapMinor": "-1000",
+              "cumulativeGapMinor": "-1000"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "1000",
+              "gapMinor": "-1000",
+              "cumulativeGapMinor": "-2000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "8000",
+              "gapMinor": "-8000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "bullet-profile",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0",
+                "0",
+                "0"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10300",
+              "niiMinor": "-300",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10300",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-300",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10300",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-300",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "shockedCurvePpm": [
+                0,
+                20000,
+                40000
+              ],
+              "eveMinor": "-9175",
+              "niiMinor": "-300",
+              "deltaEveMinor": "1125",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-104858957525",
+                "denominator": "11428794"
+              },
+              "nii": {
+                "numerator": "-300",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-104858957525",
+                    "denominator": "11428794"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-300",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "shockedCurvePpm": [
+                20000,
+                0,
+                0
+              ],
+              "eveMinor": "-10596",
+              "niiMinor": "-600",
+              "deltaEveMinor": "-296",
+              "deltaNiiMinor": "-300",
+              "eve": {
+                "numerator": "-540400",
+                "denominator": "51"
+              },
+              "nii": {
+                "numerator": "-600",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-540400",
+                    "denominator": "51"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-600",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "deltaEveBehaviouralMinor": "1125",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "deltaEveBehaviouralMinor": "-296",
+              "deltaEveContractualMinor": "198",
+              "deltaNiiBehaviouralMinor": "-300",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "0",
+              "gapMinor": "0",
+              "cumulativeGapMinor": "0"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "0",
+              "gapMinor": "0",
+              "cumulativeGapMinor": "0"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "10000",
+              "gapMinor": "-10000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "immediate-runoff",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "1",
+                "0",
+                "0"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10100",
+              "niiMinor": "-100",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10100",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10100",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-100",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "shockedCurvePpm": [
+                0,
+                20000,
+                40000
+              ],
+              "eveMinor": "-10100",
+              "niiMinor": "-100",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10100",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10100",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-100",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "shockedCurvePpm": [
+                20000,
+                0,
+                0
+              ],
+              "eveMinor": "-10000",
+              "niiMinor": "-200",
+              "deltaEveMinor": "100",
+              "deltaNiiMinor": "-100",
+              "eve": {
+                "numerator": "-10000",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-200",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10000",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-200",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "deltaEveBehaviouralMinor": "100",
+              "deltaEveContractualMinor": "198",
+              "deltaNiiBehaviouralMinor": "-100",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "10000",
+              "gapMinor": "-10000",
+              "cumulativeGapMinor": "-10000"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "0",
+              "gapMinor": "0",
+              "cumulativeGapMinor": "-10000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "0",
+              "gapMinor": "0",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "horizon-beyond-maturity-run_off",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 1,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10100",
+              "niiMinor": "-100",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10100",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10100",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-100",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "shockedCurvePpm": [
+                0,
+                20000,
+                40000
+              ],
+              "eveMinor": "-10100",
+              "niiMinor": "-100",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10100",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10100",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-100",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "shockedCurvePpm": [
+                20000,
+                0,
+                0
+              ],
+              "eveMinor": "-10000",
+              "niiMinor": "-200",
+              "deltaEveMinor": "100",
+              "deltaNiiMinor": "-100",
+              "eve": {
+                "numerator": "-10000",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-200",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10000",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-200",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "deltaEveBehaviouralMinor": "100",
+              "deltaEveContractualMinor": "198",
+              "deltaNiiBehaviouralMinor": "-100",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "10000",
+              "gapMinor": "-10000",
+              "cumulativeGapMinor": "-10000"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "0",
+              "gapMinor": "0",
+              "cumulativeGapMinor": "-10000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "0",
+              "gapMinor": "0",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "horizon-beyond-maturity-constant_balance_sheet",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "constant_balance_sheet",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 1,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10100",
+              "niiMinor": "-300",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10100",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-300",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10100",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-300",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "shockedCurvePpm": [
+                0,
+                20000,
+                40000
+              ],
+              "eveMinor": "-10100",
+              "niiMinor": "-300",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-10100",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-300",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10100",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-300",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "shockedCurvePpm": [
+                20000,
+                0,
+                0
+              ],
+              "eveMinor": "-10000",
+              "niiMinor": "-600",
+              "deltaEveMinor": "100",
+              "deltaNiiMinor": "-300",
+              "eve": {
+                "numerator": "-10000",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-600",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10000",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-600",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "deltaEveBehaviouralMinor": "100",
+              "deltaEveContractualMinor": "198",
+              "deltaNiiBehaviouralMinor": "-300",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "10000",
+              "gapMinor": "-10000",
+              "cumulativeGapMinor": "-10000"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "0",
+              "gapMinor": "0",
+              "cumulativeGapMinor": "-10000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "0",
+              "gapMinor": "0",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "constant_balance_sheet"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "periodic-2-run_off",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 2,
+        "niiHorizonPeriods": 2,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "twist",
+            "kind": "tenor",
+            "bps": [
+              100,
+              0,
+              -100
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10112",
+              "niiMinor": "-88",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-20225",
+                "denominator": "2"
+              },
+              "nii": {
+                "numerator": "-175",
+                "denominator": "2"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-20225",
+                    "denominator": "2"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-175",
+                    "denominator": "2"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "twist",
+              "shockedCurvePpm": [
+                10000,
+                0,
+                -10000
+              ],
+              "eveMinor": "-10232",
+              "niiMinor": "-131",
+              "deltaEveMinor": "-120",
+              "deltaNiiMinor": "-44",
+              "eve": {
+                "numerator": "-64831638019775",
+                "denominator": "6336001596"
+              },
+              "nii": {
+                "numerator": "-525",
+                "denominator": "4"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-64831638019775",
+                    "denominator": "6336001596"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-525",
+                    "denominator": "4"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "twist",
+              "deltaEveBehaviouralMinor": "-120",
+              "deltaEveContractualMinor": "50",
+              "deltaNiiBehaviouralMinor": "-44",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-2500"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-5000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "5000",
+              "gapMinor": "-5000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "periodic-2-constant_balance_sheet",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 2,
+        "niiHorizonPeriods": 2,
+        "balanceSheetTreatment": "constant_balance_sheet",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "twist",
+            "kind": "tenor",
+            "bps": [
+              100,
+              0,
+              -100
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10112",
+              "niiMinor": "-100",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-20225",
+                "denominator": "2"
+              },
+              "nii": {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-20225",
+                    "denominator": "2"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-100",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "twist",
+              "shockedCurvePpm": [
+                10000,
+                0,
+                -10000
+              ],
+              "eveMinor": "-10232",
+              "niiMinor": "-150",
+              "deltaEveMinor": "-120",
+              "deltaNiiMinor": "-50",
+              "eve": {
+                "numerator": "-64831638019775",
+                "denominator": "6336001596"
+              },
+              "nii": {
+                "numerator": "-150",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-64831638019775",
+                    "denominator": "6336001596"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-150",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "twist",
+              "deltaEveBehaviouralMinor": "-120",
+              "deltaEveContractualMinor": "50",
+              "deltaNiiBehaviouralMinor": "-50",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-2500"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-5000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "5000",
+              "gapMinor": "-5000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "constant_balance_sheet"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "periodic-4-run_off",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 4,
+        "niiHorizonPeriods": 2,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "twist",
+            "kind": "tenor",
+            "bps": [
+              100,
+              0,
+              -100
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10056",
+              "niiMinor": "-44",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-40225",
+                "denominator": "4"
+              },
+              "nii": {
+                "numerator": "-175",
+                "denominator": "4"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-40225",
+                    "denominator": "4"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-175",
+                    "denominator": "4"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "twist",
+              "shockedCurvePpm": [
+                10000,
+                0,
+                -10000
+              ],
+              "eveMinor": "-10116",
+              "niiMinor": "-66",
+              "deltaEveMinor": "-60",
+              "deltaNiiMinor": "-22",
+              "eve": {
+                "numerator": "-2061372952039775",
+                "denominator": "203776006392"
+              },
+              "nii": {
+                "numerator": "-525",
+                "denominator": "8"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-2061372952039775",
+                    "denominator": "203776006392"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-525",
+                    "denominator": "8"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "twist",
+              "deltaEveBehaviouralMinor": "-60",
+              "deltaEveContractualMinor": "25",
+              "deltaNiiBehaviouralMinor": "-22",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-2500"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-5000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "5000",
+              "gapMinor": "-5000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "periodic-4-constant_balance_sheet",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 4,
+        "niiHorizonPeriods": 2,
+        "balanceSheetTreatment": "constant_balance_sheet",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "twist",
+            "kind": "tenor",
+            "bps": [
+              100,
+              0,
+              -100
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10056",
+              "niiMinor": "-50",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-40225",
+                "denominator": "4"
+              },
+              "nii": {
+                "numerator": "-50",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-40225",
+                    "denominator": "4"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-50",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "twist",
+              "shockedCurvePpm": [
+                10000,
+                0,
+                -10000
+              ],
+              "eveMinor": "-10116",
+              "niiMinor": "-75",
+              "deltaEveMinor": "-60",
+              "deltaNiiMinor": "-25",
+              "eve": {
+                "numerator": "-2061372952039775",
+                "denominator": "203776006392"
+              },
+              "nii": {
+                "numerator": "-75",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-2061372952039775",
+                    "denominator": "203776006392"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-75",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "twist",
+              "deltaEveBehaviouralMinor": "-60",
+              "deltaEveContractualMinor": "25",
+              "deltaNiiBehaviouralMinor": "-25",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-2500"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-5000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "5000",
+              "gapMinor": "-5000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "constant_balance_sheet"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "periodic-12-run_off",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 12,
+        "niiHorizonPeriods": 2,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "twist",
+            "kind": "tenor",
+            "bps": [
+              100,
+              0,
+              -100
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10019",
+              "niiMinor": "-15",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-40075",
+                "denominator": "4"
+              },
+              "nii": {
+                "numerator": "-175",
+                "denominator": "12"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-40075",
+                    "denominator": "4"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-175",
+                    "denominator": "12"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "twist",
+              "shockedCurvePpm": [
+                10000,
+                0,
+                -10000
+              ],
+              "eveMinor": "-10039",
+              "niiMinor": "-22",
+              "deltaEveMinor": "-20",
+              "deltaNiiMinor": "-7",
+              "eve": {
+                "numerator": "-166250275656039925",
+                "denominator": "16561152019192"
+              },
+              "nii": {
+                "numerator": "-175",
+                "denominator": "8"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-166250275656039925",
+                    "denominator": "16561152019192"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-175",
+                    "denominator": "8"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "twist",
+              "deltaEveBehaviouralMinor": "-20",
+              "deltaEveContractualMinor": "8",
+              "deltaNiiBehaviouralMinor": "-7",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-2500"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-5000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "5000",
+              "gapMinor": "-5000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "periodic-12-constant_balance_sheet",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 12,
+        "niiHorizonPeriods": 2,
+        "balanceSheetTreatment": "constant_balance_sheet",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "twist",
+            "kind": "tenor",
+            "bps": [
+              100,
+              0,
+              -100
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-10019",
+              "niiMinor": "-17",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-40075",
+                "denominator": "4"
+              },
+              "nii": {
+                "numerator": "-50",
+                "denominator": "3"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-40075",
+                    "denominator": "4"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-50",
+                    "denominator": "3"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "twist",
+              "shockedCurvePpm": [
+                10000,
+                0,
+                -10000
+              ],
+              "eveMinor": "-10039",
+              "niiMinor": "-25",
+              "deltaEveMinor": "-20",
+              "deltaNiiMinor": "-8",
+              "eve": {
+                "numerator": "-166250275656039925",
+                "denominator": "16561152019192"
+              },
+              "nii": {
+                "numerator": "-25",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-166250275656039925",
+                    "denominator": "16561152019192"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-25",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "twist",
+              "deltaEveBehaviouralMinor": "-20",
+              "deltaEveContractualMinor": "8",
+              "deltaNiiBehaviouralMinor": "-8",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-2500"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "-2500",
+              "cumulativeGapMinor": "-5000"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "5000",
+              "gapMinor": "-5000",
+              "cumulativeGapMinor": "-10000"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "constant_balance_sheet"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "half-even-100",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 1,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "100",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 5000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.5",
+                "0",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-101",
+              "niiMinor": "0",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-101",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-1",
+                "denominator": "2"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-101",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "shockedCurvePpm": [
+                0,
+                20000,
+                40000
+              ],
+              "eveMinor": "-95",
+              "niiMinor": "0",
+              "deltaEveMinor": "6",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-17447171177",
+                "denominator": "182860704"
+              },
+              "nii": {
+                "numerator": "-1",
+                "denominator": "2"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-17447171177",
+                    "denominator": "182860704"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "shockedCurvePpm": [
+                20000,
+                0,
+                0
+              ],
+              "eveMinor": "-102",
+              "niiMinor": "-2",
+              "deltaEveMinor": "-1",
+              "deltaNiiMinor": "-1",
+              "eve": {
+                "numerator": "-10403",
+                "denominator": "102"
+              },
+              "nii": {
+                "numerator": "-3",
+                "denominator": "2"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10403",
+                    "denominator": "102"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-3",
+                    "denominator": "2"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "deltaEveBehaviouralMinor": "6",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "deltaEveBehaviouralMinor": "-1",
+              "deltaEveContractualMinor": "2",
+              "deltaNiiBehaviouralMinor": "-1",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "50",
+              "gapMinor": "-50",
+              "cumulativeGapMinor": "-50"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "0",
+              "gapMinor": "0",
+              "cumulativeGapMinor": "-50"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "50",
+              "gapMinor": "-50",
+              "cumulativeGapMinor": "-100"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "half-even-300",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 1,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "300",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 5000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.5",
+                "0",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "-303",
+              "niiMinor": "-2",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-303",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "-3",
+                "denominator": "2"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-303",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-3",
+                    "denominator": "2"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "shockedCurvePpm": [
+                0,
+                20000,
+                40000
+              ],
+              "eveMinor": "-286",
+              "niiMinor": "-2",
+              "deltaEveMinor": "17",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "-17447171177",
+                "denominator": "60953568"
+              },
+              "nii": {
+                "numerator": "-3",
+                "denominator": "2"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-17447171177",
+                    "denominator": "60953568"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-3",
+                    "denominator": "2"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "shockedCurvePpm": [
+                20000,
+                0,
+                0
+              ],
+              "eveMinor": "-306",
+              "niiMinor": "-4",
+              "deltaEveMinor": "-3",
+              "deltaNiiMinor": "-3",
+              "eve": {
+                "numerator": "-10403",
+                "denominator": "34"
+              },
+              "nii": {
+                "numerator": "-9",
+                "denominator": "2"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10403",
+                    "denominator": "34"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-9",
+                    "denominator": "2"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "deltaEveBehaviouralMinor": "17",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "deltaEveBehaviouralMinor": "-3",
+              "deltaEveContractualMinor": "6",
+              "deltaNiiBehaviouralMinor": "-3",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "150",
+              "gapMinor": "-150",
+              "cumulativeGapMinor": "-150"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "0",
+              "gapMinor": "0",
+              "cumulativeGapMinor": "-150"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "0",
+              "liabilitiesMinor": "150",
+              "gapMinor": "-150",
+              "cumulativeGapMinor": "-300"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "offsetting-book",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          },
+          {
+            "id": "offset",
+            "side": "asset",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "p[t<T]=N*q[t]; p[T]=N*(1-sum(q[:T-1])); B[t]=N*(1-sum(q[:t-1])); r=max(0,ratePpm+100*rawShockBps[0]*beta)/(1000000*m); DF[t]=(1+scenarioZeroPpm[t]/(1000000*m))**(-t); PV=sum((p[t]+B[t]*r)*DF[t]); NII_runoff=r*sum(B[t] for t<=min(T,H)); NII_constant=N*r*H; contractual: p[1]=N, r=ratePpm/(1000000*m); book=sum(asset values)-sum(liability values); post=exact half-even round; delta=post(exact_scenario-exact_base).",
+      "checks": [
+        {
+          "path": "results",
+          "expected": [
+            {
+              "shockId": "base",
+              "shockedCurvePpm": [
+                0,
+                0,
+                0
+              ],
+              "eveMinor": "0",
+              "niiMinor": "0",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-10225",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-225",
+                    "denominator": "1"
+                  }
+                },
+                {
+                  "id": "offset",
+                  "presentValue": {
+                    "numerator": "10225",
+                    "denominator": "1"
+                  },
+                  "horizonInterest": {
+                    "numerator": "225",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "shockedCurvePpm": [
+                0,
+                20000,
+                40000
+              ],
+              "eveMinor": "0",
+              "niiMinor": "0",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-218620056925",
+                    "denominator": "22857588"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-225",
+                    "denominator": "1"
+                  }
+                },
+                {
+                  "id": "offset",
+                  "presentValue": {
+                    "numerator": "218620056925",
+                    "denominator": "22857588"
+                  },
+                  "horizonInterest": {
+                    "numerator": "225",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "shockedCurvePpm": [
+                20000,
+                0,
+                0
+              ],
+              "eveMinor": "0",
+              "niiMinor": "0",
+              "deltaEveMinor": "0",
+              "deltaNiiMinor": "0",
+              "eve": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "nii": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "instruments": [
+                {
+                  "id": "deposit",
+                  "presentValue": {
+                    "numerator": "-176750",
+                    "denominator": "17"
+                  },
+                  "horizonInterest": {
+                    "numerator": "-450",
+                    "denominator": "1"
+                  }
+                },
+                {
+                  "id": "offset",
+                  "presentValue": {
+                    "numerator": "176750",
+                    "denominator": "17"
+                  },
+                  "horizonInterest": {
+                    "numerator": "450",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "principalReconciliationResidualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "behaviouralSensitivity",
+          "expected": [
+            {
+              "shockId": "base",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "long",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            },
+            {
+              "shockId": "short",
+              "deltaEveBehaviouralMinor": "0",
+              "deltaEveContractualMinor": "0",
+              "deltaNiiBehaviouralMinor": "0",
+              "deltaNiiContractualMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "repricingGap",
+          "expected": [
+            {
+              "upToPeriod": 1,
+              "assetsMinor": "2500",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "0",
+              "cumulativeGapMinor": "0"
+            },
+            {
+              "upToPeriod": 2,
+              "assetsMinor": "2500",
+              "liabilitiesMinor": "2500",
+              "gapMinor": "0",
+              "cumulativeGapMinor": "0"
+            },
+            {
+              "upToPeriod": null,
+              "assetsMinor": "5000",
+              "liabilitiesMinor": "5000",
+              "gapMinor": "0",
+              "cumulativeGapMinor": "0"
+            }
+          ]
+        },
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "balanceSheetTreatment",
+          "expected": {
+            "eve": "run_off",
+            "nii": "run_off"
+          }
+        },
+        {
+          "path": "behaviouralAssumptions",
+          "expected": "supplied_not_estimated"
+        },
+        {
+          "path": "supervisoryOutlierTest",
+          "expected": "not_evaluated"
+        }
+      ]
+    },
+    {
+      "id": "zero-notional",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "0",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "Declared input-domain rejection, no valuation",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "NOTIONAL"
+        },
+        {
+          "path": "field",
+          "expected": "deposit"
+        }
+      ]
+    },
+    {
+      "id": "negative-notional",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "-1",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "Declared input-domain rejection, no valuation",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "NOTIONAL"
+        },
+        {
+          "path": "field",
+          "expected": "deposit"
+        }
+      ]
+    },
+    {
+      "id": "negative-beta",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "-0.01",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "Declared input-domain rejection, no valuation",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "NMD_TERMS"
+        },
+        {
+          "path": "field",
+          "expected": "deposit"
+        }
+      ]
+    },
+    {
+      "id": "beta-over-one",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "1.01",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "Declared input-domain rejection, no valuation",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "NMD_TERMS"
+        },
+        {
+          "path": "field",
+          "expected": "deposit"
+        }
+      ]
+    },
+    {
+      "id": "negative-runoff",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "-0.1",
+                "0.5",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "Declared input-domain rejection, no valuation",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "RUN_OFF_PROFILE"
+        },
+        {
+          "path": "field",
+          "expected": "deposit"
+        }
+      ]
+    },
+    {
+      "id": "excess-runoff",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.6",
+                "0.5",
+                "0"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "Declared input-domain rejection, no valuation",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "RUN_OFF_PROFILE"
+        },
+        {
+          "path": "field",
+          "expected": "deposit"
+        }
+      ]
+    },
+    {
+      "id": "short-runoff",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.5",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "Declared input-domain rejection, no valuation",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "NMD_TERMS"
+        },
+        {
+          "path": "field",
+          "expected": "deposit"
+        }
+      ]
+    },
+    {
+      "id": "negative-rate",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": -1,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "Declared input-domain rejection, no valuation",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INVALID_INTEGER"
+        },
+        {
+          "path": "field",
+          "expected": "deposit.ratePpm"
+        }
+      ]
+    },
+    {
+      "id": "missing-rate",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "Declared input-domain rejection, no valuation",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INPUT_FIELDS"
+        },
+        {
+          "path": "field",
+          "expected": "nmd"
+        }
+      ]
+    },
+    {
+      "id": "invalid-shock-unit",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "fraction",
+            "kind": "parallel",
+            "bps": 0.02
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "Declared input-domain rejection, no valuation",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INVALID_INTEGER"
+        },
+        {
+          "path": "field",
+          "expected": "fraction.bps"
+        }
+      ]
+    },
+    {
+      "id": "unspecified-replacement-policy",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "dynamic",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "Declared input-domain rejection, no valuation",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "BALANCE_SHEET_TREATMENT"
+        },
+        {
+          "path": "field",
+          "expected": "balanceSheetTreatment"
+        }
+      ]
+    },
+    {
+      "id": "proof-unavailable",
+      "input": {
+        "requestedAssurance": "proof_required",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 1,
+        "niiHorizonPeriods": 3,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          0,
+          0,
+          0
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "long",
+            "kind": "tenor",
+            "bps": [
+              0,
+              200,
+              400
+            ]
+          },
+          {
+            "id": "short",
+            "kind": "tenor",
+            "bps": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2
+        ],
+        "instruments": [
+          {
+            "id": "deposit",
+            "side": "liability",
+            "kind": "nmd",
+            "notionalMinor": "10000",
+            "maturityPeriods": 3,
+            "amortisation": null,
+            "couponPpm": null,
+            "spreadPpm": null,
+            "replacementSpreadPpm": null,
+            "nmd": {
+              "ratePpm": 10000,
+              "passThroughBeta": "0.5",
+              "runOffProfile": [
+                "0.25",
+                "0.25",
+                "0.5"
+              ]
+            }
+          }
+        ]
+      },
+      "reference": "Complete-workload proof unsupported",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ]
+    }
+  ]
+}
