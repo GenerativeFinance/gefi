@@ -19,7 +19,7 @@ export default function CollaborationPage() {
 <div className="split">
 <section className="card wide" aria-labelledby="h-mem">
 <div className="ch"><h3 id="h-mem">Members & effective permissions</h3><span className="xs mu2">Team members collaborate; federation participants are listed under FED-03, not here</span></div>
-<div className="tw" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>Member</th><th>Role</th><th>Can</th><th>Scope</th><th>Status</th></tr></thead><tbody>
+<div className="tw" role="region" tabIndex={0} aria-labelledby="h-mem" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>Member</th><th>Role</th><th>Can</th><th>Scope</th><th>Status</th></tr></thead><tbody>
 <tr><td><span className="row"><span className="av">AR</span><b>Ana Ribeiro</b></span></td><td>Owner · builder</td><td className="mu">Edit models & assumptions, run, request review, invite</td><td>PRJ-014</td><td><span className="chip ok">Active</span></td></tr>
 <tr><td><span className="row"><span className="av">PN</span><b>Priya Nair</b></span></td><td>Analyst</td><td className="mu">Edit assumptions, run, comment</td><td>PRJ-014</td><td><span className="chip ok">Active</span></td></tr>
 <tr><td><span className="row"><span className="av">TW</span><b>Tomás Weber</b></span></td><td>Reviewer</td><td className="mu">Read frozen packets, record review decisions</td><td>MDL-0007 releases</td><td><span className="chip ok">Active</span></td></tr>
