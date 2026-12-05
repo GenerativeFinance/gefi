@@ -29,6 +29,8 @@ const { postgresRepository } = await load("packages/db/src/repository.ts");
 const { canonical, digest } = await load("packages/schemas/src/domain/common.ts");
 const { buildManifest } = await load("packages/schemas/src/domain/manifests.ts");
 const { CashFlowArtifactV1 } = await load("packages/schemas/src/financial-cash-v1.ts");
+// The owner's own helper for admitting a cash component at a further model version (used by its #429 suite).
+const { admitCashComponentVersion } = await load("packages/db/tests/cash-version-fixture.ts");
 
 export const ids = {
   org: "11111111-1111-4111-8111-111111111111",
@@ -41,6 +43,16 @@ export const ids = {
   readOnly: "a3a3a3a3-a3a3-4a3a-8a3a-a3a3a3a3a3a3",
   project: "portfolio",
   versionId: "33333333-3333-4333-8333-333333333333-v1",
+  /** A second approved scenario of the primary model (same scenario IDs as the owner's #423 suite). */
+  downside: "4d4d4d4d-4d4d-4d4d-8d4d-4d4d4d4d4d4d",
+  /** A second model whose recorded assumption is edited after an approved review (same IDs as the owner's #429 suite). */
+  burnModel: "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1",
+  burnScenario: "b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2",
+  burnSnapshot: "b3b3b3b3-b3b3-4b3b-8b3b-b3b3b3b3b3b3",
+  burnAssumption: "b4b4b4b4-b4b4-4b4b-8b4b-b4b4b4b4b4b4",
+  modelAdmin: "b5b5b5b5-b5b5-4b5b-8b5b-b5b5b5b5b5b5",
+  burnV1: "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1-v1",
+  burnV2: "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1-v2",
 };
 /** Fixture bearer token → identity subject. */
 export const tokens = {
@@ -48,6 +60,7 @@ export const tokens = {
   reviewerOne: ["Bearer gho_reviewerone", "github|2001"],
   reviewerTwo: ["Bearer gho_reviewertwo", "github|2002"],
   readOnly: ["Bearer gho_readonly", "github|2003"],
+  modelAdmin: ["Bearer gho_modeladmin", "github|2005"],
 };
 const subjects = Object.fromEntries(Object.values(tokens));
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -57,6 +70,11 @@ export const cashInput = {
     openingCashMinor: "25000000", thresholdMinor: "0",
     monthlyReceiptsMinor: "4000000", monthlyPaymentsMinor: "11250075", growthPpm: 0, collectionDelayDays: 0, events: [] },
 };
+/** Burn plan: opening 10,000.00 USD, threshold 4,000.00 USD, net burn 1,500.00 USD a month, so cash first crosses in month 5. */
+export const burnInput = { currency: "USD", minorDigits: 2, startDate: "2026-01-01", horizonMonths: 6, openingCashMinor: "1000000",
+  thresholdMinor: "400000", monthlyReceiptsMinor: "100000", monthlyPaymentsMinor: "250000", growthPpm: 0, collectionDelayDays: 0, events: [] };
+export const burnRequest = (modelVersion, input = burnInput) =>
+  ({ modelId: ids.burnModel, modelVersion, scenarioId: ids.burnScenario, projectId: ids.project, proofRequired: false, input });
 
 export async function startAuthorizedCashApi({ databaseUrl, python }) {
   assert.ok(databaseUrl && python, "database URL and absolute Python path are required");
@@ -86,9 +104,11 @@ export async function startAuthorizedCashApi({ databaseUrl, python }) {
     (${owner},'owner@example.test','Cash owner',${tokens.owner[1]}),
     (${ids.reviewerOne},'reviewer-one@example.test','Reviewer one',${tokens.reviewerOne[1]}),
     (${ids.reviewerTwo},'reviewer-two@example.test','Reviewer two',${tokens.reviewerTwo[1]}),
-    (${ids.readOnly},'read-only@example.test','Read only',${tokens.readOnly[1]})`;
+    (${ids.readOnly},'read-only@example.test','Read only',${tokens.readOnly[1]}),
+    (${ids.modelAdmin},'model-admin@example.test','Model admin',${tokens.modelAdmin[1]})`;
   await sql`insert into memberships(organization_id,user_id,role) values (${org},${owner},'owner'),
-    (${org},${ids.reviewerOne},'reviewer'), (${org},${ids.reviewerTwo},'analyst'), (${org},${ids.readOnly},'viewer')`;
+    (${org},${ids.reviewerOne},'reviewer'), (${org},${ids.reviewerTwo},'analyst'), (${org},${ids.readOnly},'viewer'),
+    (${org},${ids.modelAdmin},'admin')`;
   await sql`insert into domain_projects(organization_id,id) values (${org},${project})`;
   await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values
     (${org},${project},${owner},ARRAY['runs:read','runs:write','models:read','models:write','evidence:read','evidence:write','evidence:publish','datasets:read','datasets:write']),
@@ -166,6 +186,33 @@ export async function startAuthorizedCashApi({ databaseUrl, python }) {
     acceptedEvidenceIds: [observed.id] });
   await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
     values (${org},${project},${model},${scenario},1,'USD',2,ARRAY['snapshot-1'])`;
+  // A Downside scenario of the same model, with its own approved policy.
+  await sql`insert into scenarios(id,model_id,name) values (${ids.downside},${model},'Downside')`;
+  await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
+    values (${org},${project},${model},${ids.downside},1,'USD',2,ARRAY['snapshot-1'])`;
+  // Burn plan v1 with one recorded assumption, its own registry version and approved policy.
+  const assumptionV1 = { id: ids.burnAssumption, modelId: ids.burnModel, scenarioId: ids.burnScenario, key: "monthly_payments", value: 250000,
+    unit: "currency", source: "Board plan v1", confidence: null, effectiveFrom: createdAt };
+  const burnSnapshot = canonical({ schemaVersion: "gefi.financial-export.v1",
+    model: { id: ids.burnModel, organizationId: org, name: "Burn plan", version: 1, status: "draft" },
+    scenarios: [{ id: ids.burnScenario, modelId: ids.burnModel, name: "Plan", description: null, createdAt: createdAt.toISOString() }],
+    assumptions: [{ ...assumptionV1, effectiveFrom: createdAt.toISOString() }], calculations: [] });
+  await repository.transaction(org, async (state) => {
+    state.models.push({ id: ids.burnModel, organizationId: org, name: "Burn plan", version: 1, status: "draft", contentHash: hash(burnSnapshot),
+      createdAt, updatedAt: createdAt });
+    state.scenarios.push({ id: ids.burnScenario, modelId: ids.burnModel, name: "Plan", description: null, createdAt });
+    state.assumptions.push(assumptionV1);
+    state.artifacts.push({ id: ids.burnSnapshot, organizationId: org, modelId: ids.burnModel, modelVersion: 1, kind: "version_snapshot",
+      content: burnSnapshot, sha256: hash(burnSnapshot), mediaType: "application/json", createdBy: owner, createdAt });
+    state.modelVersions.push({ id: randomUUID(), modelId: ids.burnModel, version: 1, contentHash: hash(burnSnapshot),
+      artifactUri: `/v1/artifacts/${ids.burnSnapshot}`, createdAt });
+  });
+  const admitBurn = async (modelVersion) => {
+    await admitCashComponentVersion(repository, principal, producer, { projectId: project, modelId: ids.burnModel, modelVersion, sample: burnInput });
+    await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
+      values (${org},${project},${ids.burnModel},${ids.burnScenario},${modelVersion},'USD',2,ARRAY['snapshot-1'])`;
+  };
+  await admitBurn(1);
 
   const runtime = createRuntime(env, security, undefined, undefined, undefined, undefined, undefined, options);
   const app = runtime.app;
@@ -189,11 +236,28 @@ export async function startAuthorizedCashApi({ databaseUrl, python }) {
     sql`update domain_project_grants set revoked_at = now() where organization_id = ${org} and project_id = ${project} and user_id = ${userId}`;
   const restoreGrant = async (userId) =>
     sql`update domain_project_grants set revoked_at = null where organization_id = ${org} and project_id = ${project} and user_id = ${userId}`;
+  const as = (who, extra = {}) => ({ authorization: tokens[who][0], "content-type": "application/json", ...extra });
+  /** The ordinary propose → independent review → apply routes; the model moves to version 2. */
+  const editBurnPlan = async () => {
+    const proposed = await app.request("/v1/ai/tools/add_assumption", { method: "POST",
+      headers: as("owner", { "Idempotency-Key": "burn-edit", "X-GeFi-Tool-Source": "Board plan v2" }),
+      body: JSON.stringify({ modelId: ids.burnModel, scenarioId: ids.burnScenario, key: "monthly_payments", value: 300000, unit: "currency" }) });
+    assert.equal(proposed.status, 201, await proposed.clone().text());
+    const change = await proposed.json();
+    const reviewed = await app.request(`/v1/ai/changes/${change.id}/review`, { method: "POST", headers: as("modelAdmin"),
+      body: JSON.stringify({ decision: "approve", reason: "Board approved higher payroll" }) });
+    assert.equal(reviewed.status, 200, await reviewed.clone().text());
+    const applied = await app.request(`/v1/ai/changes/${change.id}/apply`, { method: "POST", headers: as("owner"), body: "{}" });
+    assert.equal(applied.status, 200, await applied.clone().text());
+    return applied.json();
+  };
+  /** Operator step after the edit: admit the cash component and approve a policy at version 2. */
+  const admitBurnV2 = () => admitBurn(2);
   const close = async () => {
     server.close();
     await Promise.allSettled([sql.end(), repository.close(), runtime.repository.close(), runtime.readiness.close()]);
   };
-  return { url, app, revokeGrant, restoreGrant, close };
+  return { url, app, revokeGrant, restoreGrant, editBurnPlan, admitBurnV2, close };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

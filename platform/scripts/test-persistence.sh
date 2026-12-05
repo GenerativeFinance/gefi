@@ -26,21 +26,37 @@ pnpm --filter @gefi/db exec tsc --noEmit -p tsconfig.integration.json
 docker exec "$container" createdb -U gefi gefi_auth_test
 TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_auth_test" \
   run_suite postgres-authorization tests/authorization.test.ts
+# Every registered route is classified; each tenant-protected route is checked against two tenants.
+docker exec "$container" createdb -U gefi gefi_route_auth_test
+TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_route_auth_test" \
+  run_suite postgres-route-authorization tests/route-authorization.test.ts
 docker exec "$container" createdb -U gefi gefi_contribution_test
 TEST_CONTRIBUTION_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_contribution_test" \
   run_suite postgres-contribution tests/contributions.test.ts
 docker exec "$container" createdb -U gefi gefi_tools_test
 TEST_TOOL_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tools_test" \
   run_suite postgres-tools tests/tools.test.ts -t 'durable financial tool lifecycle'
+# #66 project boundary, reviewed lifecycle through two API processes, export digests and adversarial input.
+docker exec "$container" createdb -U gefi gefi_tool_projects_test
+TEST_TOOL_PROJECT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tool_projects_test" \
+  run_suite postgres-tool-projects tests/tool-projects.test.ts
 docker exec "$container" createdb -U gefi gefi_acceptance_test
 TEST_ACCEPTANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_acceptance_test" \
   run_suite postgres-acceptance tests/acceptance.test.ts -t 'durable round acceptance and exposure'
 docker exec "$container" createdb -U gefi gefi_governance_test
 TEST_GOVERNANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_governance_test" \
   run_suite postgres-governance tests/governance.test.ts -t 'durable scoped governance'
+# #188-#192 grounded drafts: authorized sources, blocked provider attempts, independent review and export.
+docker exec "$container" createdb -U gefi gefi_grounded_test
+TEST_GROUNDED_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_grounded_test" \
+  run_suite postgres-grounding tests/generative-grounding.test.ts -t 'durable authorized grounding and draft review'
 docker exec "$container" createdb -U gefi gefi_billing_test
 TEST_BILLING_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_test" \
   run_suite postgres-billing tests/billing.test.ts -t 'durable billing and entitlement reconciliation'
+docker exec "$container" createdb -U gefi gefi_billing_scenario_test
+TEST_BILLING_SCENARIO_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_scenario_test" \
+BILLING_SCENARIO_STATE="$artifacts/billing-scenarios.json" \
+  run_suite postgres-billing-scenarios tests/billing-scenarios.test.ts -t '^customer-visible billing outcomes'
 docker exec "$container" createdb -U gefi gefi_identity_test
 TEST_IDENTITY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_identity_test" \
   run_suite postgres-identity tests/identity-composition.test.ts
@@ -72,6 +88,13 @@ docker exec -i "$container" pg_restore -U gefi -d gefi_tools_restored_test --exi
 TEST_TOOL_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tools_test" \
 RESTORE_TOOL_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tools_restored_test" \
   run_suite postgres-tools-restore tests/tools.test.ts -t 'restored tool lifecycle'
+# Critical financial-tool read repeated through the API process against a restored copy.
+docker exec "$container" pg_dump -U gefi -d gefi_tool_projects_test -Fc > "$artifacts/tool-projects.dump"
+docker exec "$container" createdb -U gefi gefi_tool_projects_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_tool_projects_restored_test --exit-on-error < "$artifacts/tool-projects.dump"
+TEST_TOOL_PROJECT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tool_projects_test" \
+RESTORE_TOOL_PROJECT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tool_projects_restored_test" \
+  run_suite postgres-tool-projects-restore tests/tool-projects.test.ts
 docker exec "$container" pg_dump -U gefi -d gefi_acceptance_test -Fc > "$artifacts/acceptance.dump"
 docker exec "$container" createdb -U gefi gefi_acceptance_restored_test
 docker exec -i "$container" pg_restore -U gefi -d gefi_acceptance_restored_test --exit-on-error < "$artifacts/acceptance.dump"
@@ -84,12 +107,25 @@ docker exec -i "$container" pg_restore -U gefi -d gefi_governance_restored_test 
 TEST_GOVERNANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_governance_test" \
 RESTORE_GOVERNANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_governance_restored_test" \
   run_suite postgres-governance-restore tests/governance.test.ts -t 'restored governance history'
+docker exec "$container" pg_dump -U gefi -d gefi_grounded_test -Fc > "$artifacts/grounding.dump"
+docker exec "$container" createdb -U gefi gefi_grounded_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_grounded_restored_test --exit-on-error < "$artifacts/grounding.dump"
+TEST_GROUNDED_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_grounded_test" \
+RESTORE_GROUNDED_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_grounded_restored_test" \
+  run_suite postgres-grounding-restore tests/generative-grounding.test.ts -t 'restored grounded drafts'
 docker exec "$container" pg_dump -U gefi -d gefi_billing_test -Fc > "$artifacts/billing.dump"
 docker exec "$container" createdb -U gefi gefi_billing_restored_test
 docker exec -i "$container" pg_restore -U gefi -d gefi_billing_restored_test --exit-on-error < "$artifacts/billing.dump"
 TEST_BILLING_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_test" \
 RESTORE_BILLING_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_restored_test" \
   run_suite postgres-billing-restore tests/billing.test.ts -t 'restored billing ledger'
+docker exec "$container" pg_dump -U gefi -d gefi_billing_scenario_test -Fc > "$artifacts/billing-scenarios.dump"
+docker exec "$container" createdb -U gefi gefi_billing_scenario_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_billing_scenario_restored_test --exit-on-error < "$artifacts/billing-scenarios.dump"
+TEST_BILLING_SCENARIO_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_scenario_test" \
+RESTORE_BILLING_SCENARIO_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_scenario_restored_test" \
+BILLING_SCENARIO_STATE="$artifacts/billing-scenarios.json" \
+  run_suite postgres-billing-scenarios-restore tests/billing-scenarios.test.ts -t 'restored customer-visible billing outcomes'
 docker exec "$container" pg_dump -U gefi -d gefi_genuine_test -Fc > "$artifacts/genuine.dump"
 docker exec "$container" createdb -U gefi gefi_genuine_restored_test
 docker exec -i "$container" pg_restore -U gefi -d gefi_genuine_restored_test --exit-on-error < "$artifacts/genuine.dump"

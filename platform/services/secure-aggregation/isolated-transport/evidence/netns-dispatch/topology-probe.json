@@ -1,0 +1,63 @@
+{
+  "kind": "linux-network-namespaces",
+  "hostname": "vm",
+  "observedAt": 1796467437.711249,
+  "networkNamespaces": {
+    "coordinator": "net:[4026532312]",
+    "participant-1": "net:[4026532361]",
+    "participant-2": "net:[4026532410]",
+    "participant-3": "net:[4026532459]",
+    "recipient-1": "net:[4026532508]",
+    "recipient-2": "net:[4026532557]",
+    "recipient-3": "net:[4026532610]"
+  },
+  "interfaces": {
+    "coordinator": [
+      "gefi-n0",
+      "lo"
+    ],
+    "participant-1": [
+      "gefi-n1",
+      "lo"
+    ],
+    "participant-2": [
+      "gefi-n2",
+      "lo"
+    ],
+    "participant-3": [
+      "gefi-n3",
+      "lo"
+    ],
+    "recipient-1": [
+      "gefi-n4",
+      "lo"
+    ],
+    "recipient-2": [
+      "gefi-n5",
+      "lo"
+    ],
+    "recipient-3": [
+      "gefi-n6",
+      "lo"
+    ]
+  },
+  "reachability": {
+    "coordinatorLoopbackFromRecipient": 111,
+    "coordinatorAddressFromRecipient": 0,
+    "coordinatorHostnameResolves": "10.77.0.10",
+    "grantServiceHostnameResolves": "10.77.0.1"
+  },
+  "separate": [
+    "network stack (interfaces, loopback, routes, sockets)",
+    "hosts file"
+  ],
+  "shared": {
+    "kernel": true,
+    "clock": true,
+    "filesystem": true,
+    "user": true,
+    "pidNamespace": true,
+    "mountNamespaceDiffersOnlyForHostsFile": true
+  },
+  "notIndependentHosts": true
+}

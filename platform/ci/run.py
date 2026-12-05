@@ -22,12 +22,16 @@ POSTGRES_FIXTURES = {
     "test-persistence.sh": {
         "postgres-persistence": "src/repository.test.ts",
         "postgres-authorization": "tests/authorization.test.ts",
+        "postgres-route-authorization": "tests/route-authorization.test.ts",
         "postgres-identity": "tests/identity-composition.test.ts",
         "postgres-contribution": "tests/contributions.test.ts",
         "postgres-tools": "tests/tools.test.ts",
+        "postgres-tool-projects": "tests/tool-projects.test.ts",
         "postgres-acceptance": "tests/acceptance.test.ts",
         "postgres-governance": "tests/governance.test.ts",
+        "postgres-grounding": "tests/generative-grounding.test.ts",
         "postgres-billing": "tests/billing.test.ts",
+        "postgres-billing-scenarios": "tests/billing-scenarios.test.ts",
         "postgres-verifier": "tests/genuine-verifier.test.ts",
         "postgres-restore": "src/restore.test.ts",
     },
@@ -50,12 +54,13 @@ POSTGRES_FIXTURES = {
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
-    "postgres-tools", "postgres-acceptance", "postgres-governance",
-    "postgres-billing", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
+    "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
+    "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
     "postgres-cash", "postgres-generated-snapshots",
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
-                           "experiment-coverage", "gfm-research-admission", "gfm-research-study", "gfm-replay")
+                           "experiment-coverage", "gfm-research-admission", "gfm-research-study",
+                           "gfm-replay", "gfm-admission-bundle")
 FINANCIAL_LANGUAGES = ("typescript", "python")
 
 

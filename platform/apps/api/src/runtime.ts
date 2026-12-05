@@ -1,3 +1,4 @@
+import type { AdmissionBundleOptions } from "./admission-bundle-adoption.js";
 import type { CashRunOptions } from "./cash-runs.js";
 import { registerJobWorkerRoutes, type JobWorkerOptions } from "./job-worker-routes.js";
 import { registerTransportDispatchRoutes, type TransportDispatchRouteOptions } from "./transport-dispatch-routes.js";
@@ -11,6 +12,7 @@ import { createGenuineVerifier, registerVerifierAdmissionBroker, type NumericVer
 import { createApp } from "./index.js";
 import { createReadiness } from "./readiness.js";
 import { readRuntimeConfig, requireSupportedRuntime } from "./runtime-config.js";
+import { groundedOptionsFromEnvironment } from "./generative/runtime.js";
 
 export function createRuntime(
   env: NodeJS.ProcessEnv = process.env,
@@ -22,6 +24,7 @@ export function createRuntime(
   jobs?: JobWorkerOptions,
   cash?: CashRunOptions,
   transport?: TransportDispatchRouteOptions,
+  bundles?: AdmissionBundleOptions,
 ) {
   const config = readRuntimeConfig(env);
   requireSupportedRuntime(config);
@@ -50,7 +53,8 @@ export function createRuntime(
   const governanceAdapter = governance && "currentPolicy" in governance
     ? createDurableGovernanceAdapter(governance)
     : governance;
-  const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash);
+  const grounded = groundedOptionsFromEnvironment(env, repository);
+  const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded);
   if (jobs) {
     if (!tenantId) throw new Error("Job workers require authenticated PostgreSQL");
     if (numericVerifier && jobs.credentials.some(worker => worker.token === numericVerifier.serviceToken ||

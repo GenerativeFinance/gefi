@@ -15,7 +15,8 @@ can change authority. Public tool names are a closed enum; external action/payme
 names are not supported.
 
 All tool requests have operation-specific runtime schemas. Missing/non-finite
-numeric inputs, numeric coercions, duplicate assumptions, unknown authority/action
+numeric inputs, non-numeric values for the engine's numeric inputs (`cash_on_hand`,
+`monthly_burn`, `monthly_revenue`) in an assumption proposal, numeric coercions, duplicate assumptions, unknown authority/action
 fields and excessive lists are rejected. A successful result cannot contain
 NaN/Infinity. Read-only evaluations use the existing deterministic engine and label
 their basis as request arguments at the current model version; they are not an
@@ -25,6 +26,39 @@ The pure `@gefi/ai-tools` evaluator returns create/add results as explicitly
 unapplied proposals. It cannot claim an export without a store. The canonical
 repository-backed route supplies the actual lifecycle and artifact store described
 below; library evaluation by itself is not application.
+
+## Project boundary (S16)
+
+Organization membership and role are necessary but never sufficient for a financial
+model that belongs to a project. `models.project_id` (migration
+`0022_financial_model_projects`) records the owning project, is constrained to an
+existing project of the same organization and cannot be moved once set.
+`create_model` requires `projectId` in authenticated mode.
+
+Every financial route asks one shared question, `financialProjectAllowed` in
+`apps/api/src/project-admission.ts`, inside the same tenant transaction as the work.
+It resolves the caller's current, unrevoked, unexpired grant on the owning project of
+the model, of the change (including the model a `create_model` proposal would create)
+or of the artifact:
+
+| Route | Needs on the owning project |
+| --- | --- |
+| `POST /v1/ai/tools/create_model`, `add_assumption` (propose) | `models:write` |
+| `POST /v1/ai/tools/export_model` and read-only evaluations with a `modelId` | `models:read` |
+| `GET /v1/ai/changes/:id` | `models:read` |
+| `POST /v1/ai/changes/:id/review` / `apply` / `cancel` | `models:write` (plus the existing role checks) |
+| `GET /v1/artifacts/:id` (version snapshots and exports) | `models:read` |
+| `GET /v1/models`, `POST /v1/models/:id/scenarios`, `GET /v1/calculations/:id`, `GET /v1/models/:id/privacy-budget` | read / write as named |
+
+A denial returns the same 404 as a missing resource. `apply` also requires the
+recorded reviewer to still hold `models:write` on the project, so revoking a
+reviewer's grant between approval and application returns `409
+reviewer_authority_changed`. An artifact belongs to its project, not its creator:
+revoking the creator's grant withdraws their access to their own exports, while a
+current project member still retrieves identical bytes. Models with a null project
+are legacy organization-level models and keep role-only access. Cash policies are
+created by the operator repository and are not yet constrained to the model's own
+project.
 
 ## Durable propose → review → apply/cancel
 
