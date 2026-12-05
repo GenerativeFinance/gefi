@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DOMAIN_VERSION, Digest, Id, Scope, Timestamp, authorize, digest, immutable, type Admission } from "./common";
+import { DOMAIN_VERSION, Digest, Id, Scope, Timestamp, authorize, digest, immutable, tenantKey, type Admission } from "./common";
 import { ResourceCeilings } from "./manifests";
 
 export const JobSpec = z.object({ schemaVersion: z.literal(DOMAIN_VERSION), id: Id, idempotencyKey: Id, scope: Scope, runId: Id, manifestId: Digest,
@@ -41,16 +41,16 @@ export class JobCoordinator {
     const specDigest = await digest("job-spec", spec);
     const previous = [...this.jobs.values()].find((j) => j.spec.scope.tenantId === spec.scope.tenantId && j.spec.scope.projectId === spec.scope.projectId && j.spec.idempotencyKey === spec.idempotencyKey);
     if (previous) { if (previous.specDigest !== specDigest) throw new Error("idempotency_conflict"); return immutable(previous); }
-    if (this.jobs.has(spec.id)) throw new Error("job_exists");
+    if (this.jobs.has(tenantKey(spec.scope.tenantId, spec.id))) throw new Error("job_exists");
     const job: JobState = { spec, specDigest, stage: "queued", attempt: 0, fence: 0, leaseUntil: null, startedAt: null, outputReceiptId: null, measurements: emptyMeasurements(), exposureReceiptIds: [], events: [{ stage: "queued", at: now, reason: null, attempt: 0 }] };
     return this.commit(job);
   }
   get(context: Admission, id: string): JobState {
-    const job = this.jobs.get(id); if (!job) throw new Error("not_found");
+    const job = this.jobs.get(tenantKey(context.tenantId, id)); if (!job) throw new Error("not_found");
     authorize(context, job.spec.scope, "jobs:write"); return immutable(job);
   }
-  private owned(context: Admission, id: string): JobState { this.get(context, id); return structuredClone(this.jobs.get(id)!); }
-  private commit(job: JobState): JobState { this.jobs.set(job.spec.id, immutable(job)); return immutable(job); }
+  private owned(context: Admission, id: string): JobState { this.get(context, id); return structuredClone(this.jobs.get(tenantKey(context.tenantId, id))!); }
+  private commit(job: JobState): JobState { this.jobs.set(tenantKey(job.spec.scope.tenantId, job.spec.id), immutable(job)); return immutable(job); }
   private event(job: JobState, stage: JobStage, now: string, reason: string | null = null): void {
     Timestamp.parse(now);
     if (Date.parse(now) < Date.parse(job.events.at(-1)!.at)) throw new Error("time_moved_backwards");
@@ -78,9 +78,9 @@ export class JobCoordinator {
     if (!transitions[job.stage]?.includes(stage)) throw new Error("invalid_job_transition");
     if (stage === "completed") {
       const receipt = Id.parse(receiptId);
-      const previous = this.jobs.get(id);
+      const previous = this.jobs.get(tenantKey(context.tenantId, id));
       if (this.outputCommitted(immutable(job), receipt) !== true) throw new Error("output_not_committed");
-      if (this.jobs.get(id) !== previous) throw new Error("job_changed_during_completion");
+      if (this.jobs.get(tenantKey(context.tenantId, id)) !== previous) throw new Error("job_changed_during_completion");
       job.outputReceiptId = receipt;
       job.leaseUntil = null;
     }
