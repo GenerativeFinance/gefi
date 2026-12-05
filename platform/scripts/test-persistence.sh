@@ -26,6 +26,10 @@ pnpm --filter @gefi/db exec tsc --noEmit -p tsconfig.integration.json
 docker exec "$container" createdb -U gefi gefi_auth_test
 TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_auth_test" \
   run_suite postgres-authorization tests/authorization.test.ts
+# Every registered route is classified; each tenant-protected route is checked against two tenants.
+docker exec "$container" createdb -U gefi gefi_route_auth_test
+TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_route_auth_test" \
+  run_suite postgres-route-authorization tests/route-authorization.test.ts
 docker exec "$container" createdb -U gefi gefi_contribution_test
 TEST_CONTRIBUTION_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_contribution_test" \
   run_suite postgres-contribution tests/contributions.test.ts
