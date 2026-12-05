@@ -1,0 +1,51 @@
+{
+  "sourceRevision": "e89f6c27977b1f8542754bb1ac9a0cb1d8c58533",
+  "command": "platform/scripts/test-transport-coordinator.sh (TEST_TRANSPORT_COORDINATOR_DATABASE_URL=local disposable *_test database)",
+  "counts": {
+    "pythonTransportMethods": {
+      "run": 15,
+      "skipped": 0,
+      "failed": 0
+    },
+    "realProcessCoordinatorCases": {
+      "collected": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "runtime": {
+    "transportPython": "CPython 3.11.18",
+    "python_ssl": "OpenSSL 3.0.13 30 Jan 2024",
+    "certificateTool": "OpenSSL 3.0.13",
+    "accountant": "CPython 3.11.18, dp-accounting 0.6.0 (requirements.lock)",
+    "postgres": "16.15 (Ubuntu) local disposable cluster",
+    "node": "v22.23.5",
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+  },
+  "topology": "All roles and the grant route as separate processes on one Linux container host; loopback TLS 1.3 between roles, loopback HTTP to the grant route.",
+  "publicArtifact": {
+    "path": "evidence/canonical-recovery/public-proof.bin",
+    "sha256": "07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf",
+    "bytes": 128,
+    "relation": "transported_bytes_only_unverified_relation"
+  },
+  "leaseMs": 3000,
+  "singleReleaseEpsilon": 2.2141091678455336,
+  "notClaimed": [
+    "independent-host isolation",
+    "recipient processing confirmation (handed_off is local sendall only)",
+    "private Packet/key transport (protected pilot still exits 2)",
+    "proof verification by the transport",
+    "exactly-once delivery when maxAttempts>1"
+  ],
+  "artifacts": {
+    "coordinator-cases.json": "f9c05f24c7a367bbc17f7533429e2813546c9c5941a0fe2dadacd155010dd6bb",
+    "execution.txt": "ee4e59675458c58b811b6e326cb775c2068ec836a183d81ed8448b33a4910f60",
+    "postgres-transport-coordinator.json": "40523fa17e54e1f3ec4a7ae1d0bfc5d6516ecde469cd191a856f01f551dad9d6"
+  },
+  "sourceSha256": {
+    "role.py": "0883185208744a582f6ad424aa89620d8ec43d217d245373f2ad644a67e4c5b0",
+    "dispatch_harness.py": "0d14a37b02388eaa2e254d615cb4d84ce71e25d387443ce57b541b4c66835923"
+  }
+}
