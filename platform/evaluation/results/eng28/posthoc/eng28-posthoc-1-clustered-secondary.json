@@ -1,0 +1,112 @@
+{
+ "code": {
+  "backtest.py": "be9646203a41b3cd4af82a5abd70a52f8ea53dd1",
+  "eng28_posthoc.py": "31247f44e203242d0af02988623f9ba0e21aad64",
+  "minClusters": 20
+ },
+ "comparison": {
+  "posthoc_entity_cluster": {
+   "bootstrap": {
+    "clusters": 153,
+    "level": 0.95,
+    "lower": -0.3031126115706769,
+    "replications": 2000,
+    "seed": 8705,
+    "upper": -0.23846291441634912
+   },
+   "clusterRobustT": {
+    "clusters": 153,
+    "degreesOfFreedom": 152,
+    "kind": "cluster_robust_t",
+    "meanDifference": -0.2710128906644383,
+    "pValue": 6.085418830984747e-34,
+    "reference": "student_t",
+    "smallSampleFactor": "G/(G-1)",
+    "statistic": -15.821513865035685
+   },
+   "dieboldMariano": null,
+   "pooled": {
+    "baselineLoss": 0.5513066221080417,
+    "modelLoss": 0.2802937314436034
+   },
+   "resampling": "cluster",
+   "status": "passed",
+   "statusReason": "bootstrap interval of loss difference below zero",
+   "uncertaintyMethod": "whole-entity cluster bootstrap (ratio mean, percentile); cluster-robust t, CR0 with G/(G-1), Student t with G-1 df"
+  },
+  "stored_moving_block": {
+   "bootstrap": {
+    "blockLength": 7,
+    "level": 0.95,
+    "lower": -0.30785007182470714,
+    "replications": 2000,
+    "seed": 8705,
+    "upper": -0.23447420080661216
+   },
+   "dieboldMariano": {
+    "kernel": "bartlett",
+    "lags": 2,
+    "meanDifference": -0.2710128906644383,
+    "pValue": 1.585829190887084e-67,
+    "statistic": -17.362528500234085
+   },
+   "pooled": {
+    "baselineLoss": 0.5513066221080417,
+    "modelLoss": 0.2802937314436034
+   },
+   "status": "passed",
+   "statusReason": "bootstrap interval of loss difference below zero",
+   "uncertaintyMethod": "circular moving-block bootstrap, block 7, rows ordered by origin; Diebold-Mariano, Bartlett lags 2"
+  }
+ },
+ "conclusionChanged": false,
+ "estimand": "Pooled mean over scored units of |actual - model median| - |actual - baseline median|, 6-month cumulative net operating cash flow scaled by the unit's mean of its last 12 reported monthly receipts (months of receipts); negative favours the generator.",
+ "experimentId": "ENG-28",
+ "issue": 87,
+ "kind": "post_hoc_reanalysis",
+ "limitations": [
+  "Post-hoc: chosen after the registered result was known; it is reported beside, never instead of, the stored secondary comparison and does not change any registered criterion or the attempt status.",
+  "The registered primary already resampled whole entities; only the descriptive secondary comparison is affected.",
+  "The cluster bootstrap and robust t assume independent entities, which holds by construction in this synthetic process; they remain somewhat liberal near the 20-cluster minimum (153 clusters here).",
+  "Synthetic population only (synthetic-cashflow-dgp-1.0.0, seed 87); no real-world forecasting claim."
+ ],
+ "population": {
+  "entities": 153,
+  "origins": [
+   "2025-01",
+   "2025-04",
+   "2025-07",
+   "2025-10",
+   "2026-01",
+   "2026-04",
+   "2026-07"
+  ],
+  "seeds": {
+   "bootstrap": 8705
+  },
+  "units": 976
+ },
+ "posthocId": "eng28-posthoc-1",
+ "registered": false,
+ "source": {
+  "attempt": 1,
+  "generatorVersion": "cashflow-generator-1.3.0",
+  "protocolDigest": "523d8b74ea805ce06882c7fbf4a879687769cf9754c3f57f7c3d0c2f728f5f14",
+  "protocolId": "eng28-cashflow-generator",
+  "protocolVersion": "v1",
+  "result": "results/eng28/final-attempt-1.json",
+  "sha256": "9f85bf59fa737aad72df135d896ecb47cf862dbd336d2e9caf10e40d06d05c1b",
+  "sourceRevision": "5d0a743ea2c853b4d50d6523bdd8b4f07b135035",
+  "stage": "final"
+ },
+ "storedReproduced": {
+  "keys": [
+   "bootstrap",
+   "dieboldMariano",
+   "pooled",
+   "status",
+   "statusReason"
+  ],
+  "mismatches": []
+ }
+}
