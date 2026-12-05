@@ -6,12 +6,12 @@ import Link from "next/link";
 
 // Design source: M8 canvas · D06-Data
 export default async function DataPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
- const params=await searchParams;const selected=typeof params.dataset === "string" ? params.dataset : undefined;
+ const params=await searchParams;const selected=typeof params.dataset === "string" ? params.dataset : undefined;const compare=typeof params.compare === "string" ? params.compare : undefined;
   return (
     <Shell project="SME Credit Pilot" active="data" crumbs={["Northwind Analytics", "Data", "Datasets"]} role="Data custodian">
-<div className="ph"><div><h1>Dataset metadata</h1><p>Inspect exact version metadata and capability boundaries. This workspace is a labelled local demo.</p></div></div>
+<div className="ph"><div><h1>Dataset inputs</h1><p>Choose the exact dataset version for a new analysis: its task, permitted output, when permission was evaluated, and what you can do next. Synthetic catalogue; labelled local demo.</p></div></div>
 <p><Link className="btn" href="/data/rights">Check dataset rights</Link></p>
-<DataWorkbench key={selected??"default"} view="data" selected={selected}/>
+<DataWorkbench key={(selected??"default")+"|"+(compare??"")} view="data" selected={selected} compare={compare}/>
 <details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
 <div><h2>Data</h2><p>Registered datasets, immutable versions, connections and the agreements that say where computation may run.</p></div>
 <div className="acts"><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Connections 2</span><a className="btn p" href="#reg"><Icon name="plus" size={14} />Register dataset</a></div>

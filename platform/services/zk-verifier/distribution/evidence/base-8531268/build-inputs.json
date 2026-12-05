@@ -1,0 +1,27 @@
+{
+  "sourceRevision": "8531268908cc46847325b1b16fb2446307780aa9",
+  "buildCommand": [
+    "cargo",
+    "+1.91.1",
+    "build",
+    "--release",
+    "--locked",
+    "--manifest-path",
+    "/tmp/claude-0/s/168136186287/scratchpad/s13/main/platform/services/zk-verifier/Cargo.toml",
+    "--bin",
+    "gefi-zk-verifier",
+    "--message-format=json"
+  ],
+  "rustc": "rustc 1.91.1 (ed61e7d7e 2025-11-07)\nbinary: rustc\ncommit-hash: ed61e7d7e242494fb7057f2657300d9e77bb4fcb\ncommit-date: 2025-11-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.91.1\nLLVM version: 21.1.2",
+  "target": "x86_64-unknown-linux-gnu",
+  "cargoLockSha256": "a82fee7fef9814a4f2420b3c8e1cae5f0543bfc95832670887d7b994287545a3",
+  "normalBinarySha256": "1525f7c0f59d4e4ecfcc9baa02446b4ff0a92543b153d74024221c3e25ee7fb9",
+  "normalBinaryBytes": 12268080,
+  "artifactSha256": "3a5b127463871108c233f6834baf2ac16e423e0b9a5497ed0a3f5ec41a9ce55e",
+  "artifactBytes": 27955200,
+  "sharedScannerSource": "4e29ade5200b4ac1ec609635ce3b775d53eca13f",
+  "upstreamSource": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "recoveredNoticeManifestSha256": null,
+  "recoveredNotices": null,
+  "inspectionTarSha256": "3a5b127463871108c233f6834baf2ac16e423e0b9a5497ed0a3f5ec41a9ce55e"
+}

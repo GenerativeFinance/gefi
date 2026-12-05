@@ -1,0 +1,91 @@
+{
+ "id": "gfm50-stress-conservation",
+ "version": "v1",
+ "experimentId": "GF-M50-SC",
+ "issue": 162,
+ "registration": "registered",
+ "registeredBy": "Session 03 (s03)",
+ "registeredAt": "2026-12-05T10:40:14Z",
+ "declaredBeforeExecution": "Deal process, stress scenario, independent reference, checks, canaries, criteria and status rule are written before any run. Development attempts use a separate seed and exercise the pipeline only; all attempts are retained. The final stage runs only from a clean committed tree with registration 'registered' and appends an attempt.",
+ "question": "Under a documented severe joint stress, does GF-M50 securitization-1.1.0 conserve cash on every payment date and pay strictly in its documented priority, and does every allocated amount equal an independent exact reference?",
+ "producer": {
+  "module": "gefi_quant.securitization",
+  "version": "securitization-1.1.0",
+  "functions": ["model_securitization", "stress_securitization"],
+  "unchanged": true
+ },
+ "reference": {
+  "module": "evaluation/securitization_reference.py",
+  "independence": "Written from SECURITIZATION-HANDOFF.md and this protocol; imports nothing from gefi_quant; exact Fraction arithmetic with its own half-even rounding and largest-remainder apportionment."
+ },
+ "scenarios": [
+  {"id": "base", "description": "Pool parameters as drawn; no shock.", "shock": null},
+  {"id": "severe", "description": "Declared severe joint stress: monthly default rate x4, prepayment rate x0.5, recovery rate 25%. A caller-declared shock, not an estimated or historical scenario.",
+   "shock": {"defaultMultiplierPpm": 4000000, "prepaymentMultiplierPpm": 500000, "recoveryRatePpm": 250000}}
+ ],
+ "dealProcess": {
+  "version": "gfm50-stress-deals-1.0.0",
+  "currency": "USD",
+  "minorDigits": 2,
+  "closingDate": "2026-01-01",
+  "requestedAssurance": "none",
+  "waterfallVersions": ["sequential_pay_oc_ic_turbo_v1", "pro_rata_until_trigger_v1"],
+  "versionAssignment": "alternate by deal index (even: sequential, odd: pro-rata)",
+  "poolOpeningMinor": [10000000, 10000000000],
+  "poolOpeningDraw": "log-uniform, rounded",
+  "periodCount": [12, 120],
+  "periodDays": {"choice": [30, 91]},
+  "poolCouponPpmAnnual": [40000, 120000],
+  "scheduledAmortisationPpm": [5000, 30000],
+  "prepaymentPpm": [2000, 20000],
+  "defaultPpm": [500, 10000],
+  "recoveryRatePpm": [200000, 700000],
+  "recoveryLagPeriods": [1, 6],
+  "trancheCount": [2, 4],
+  "notesToPool": [800000, 980000],
+  "trancheSplit": "senior share U(0.55, 0.85) of notes; remainder split by uniform weights among junior tranches; priorities 1..n; largest-remainder rounding",
+  "trancheCouponPpmAnnual": "senior U(20000, 60000); each junior +U(5000, 40000) over the tranche above",
+  "servicingFeePpmAnnual": [2000, 10000],
+  "trusteeFeeMinorPerPeriod": [0, 50000],
+  "reserveTargetToPoolPpm": [0, 20000],
+  "reserveOpeningToTargetPpm": [0, 1000000],
+  "triggers": "interest_coverage on the senior tranche (threshold U(1.0, 1.5)); overcollateralization on tranche 2 (threshold U(1.00, 1.15)); cumulative_net_loss on the most junior tranche (threshold U(0.02, 0.15)); each included with probability 0.8. Thresholds in ppm, integer.",
+  "draw": "random.Random(seed); integer draws randint, real draws uniform then rounded to integer ppm/minor units; draws consumed in the order listed"
+ },
+ "partitions": {
+  "development": {"seed": 16200, "deals": 24},
+  "final": {"seed": 162, "deals": 240}
+ },
+ "checks": {
+  "conservation": "Per date, recomputed by the evaluator from reported fields only: pool interest + scheduled + prepayment + recovery + reserve draw + reserve release == fees paid + reserve deposit + residual + sum over tranches of (interest + principal + arrears paid + write-down reimbursed). Also over the life: sum of pool cash + opening reserve == sum of outflows (reserve ends at 0).",
+  "poolIdentity": "Per date: opening - scheduled - prepayment - default == ending; next opening == this ending.",
+  "priority": [
+   "interest: a tranche receives interest only if every senior tranche (not diverted) received its full interest due",
+   "diversion: every tranche junior to the diversion tranche receives zero current interest on that date",
+   "sequential principal: a tranche receives principal only if every senior tranche's balance after principal is zero",
+   "pro-rata principal: each tranche's principal is within one minor unit of its balance share of the principal paid",
+   "pro-rata lock: once a date is sequential in a pro-rata deal, every later date is sequential; the first sequential date has a failed test",
+   "arrears: a tranche receives arrears only if every senior tranche has zero arrears after the date",
+   "reimbursement: a tranche is reimbursed only if every senior tranche has no unreimbursed write-down after the date",
+   "write-down: a tranche is written down only if every junior tranche's closing balance is zero",
+   "residual: residual is paid only if every tranche has zero arrears and zero unreimbursed write-down after the date",
+   "reserve: closing reserve within [0, target]; no deposit on a diverted date"
+  ],
+  "reference": "Every per-date amount (pool cash, fees due/paid/arrears, trigger states, numerators and denominators, diversion cause and amount, reserve draw/deposit/release/closing, per-tranche interest due/paid, principal, arrears paid, reimbursement, write-down, closing balance, arrears, principal mode, residual) and every tranche total equals the independent reference exactly (tolerance 0 minor units).",
+  "stressConsistency": "For each deal, stress_securitization's per-scenario tranche write-downs and shortfalls and first diversion equal model_securitization on the same deal with the same shock applied (and the reference).",
+  "canaries": "For each of 10 declared single-field mutations of one producer output (move interest from senior to junior, pay junior principal ahead of senior, drop one minor unit from residual, write down senior before junior, pay residual with arrears outstanding, unlock pro-rata after a lock, deposit to reserve on a diverted date, reserve above target, pool identity broken, change one tranche closing balance), the matching check must flag the mutated output."
+ },
+ "criteria": [
+  {"id": "completeness", "metricId": "missing-output-count", "operator": "eq", "threshold": 0, "denominator": "deals x scenarios"},
+  {"id": "conservation", "metricId": "conservation-violation-count", "operator": "eq", "threshold": 0, "denominator": "payment dates"},
+  {"id": "pool-identity", "metricId": "pool-identity-violation-count", "operator": "eq", "threshold": 0, "denominator": "payment dates"},
+  {"id": "priority", "metricId": "priority-violation-count", "operator": "eq", "threshold": 0, "denominator": "payment dates x checks"},
+  {"id": "reference-agreement", "metricId": "reference-mismatch-count", "operator": "eq", "threshold": 0, "denominator": "compared values"},
+  {"id": "stress-consistency", "metricId": "stress-consistency-mismatch-count", "operator": "eq", "threshold": 0, "denominator": "deals x scenarios"},
+  {"id": "canaries", "metricId": "undetected-canary-count", "operator": "eq", "threshold": 0, "denominator": "canaries"},
+  {"id": "stress-exercised", "metricId": "severe-share-with-failed-test", "operator": "ge", "threshold": 0.1, "denominator": "deals in the stage", "purpose": "the severe scenario must actually trip triggers in at least 10% of final deals, so priority under diversion and lock is exercised"}
+ ],
+ "statusRule": "incomplete if completeness fails; otherwise failed if any other criterion fails; otherwise passed. The study makes no claim about credit risk, pricing or any real deal; results describe the declared deal process and scenario only.",
+ "descriptive": ["share of deals with a failed test and first-diversion date, by scenario and waterfall version", "write-down and interest shortfall by tranche rank, base vs severe", "count of deals where severe stress lowers a tranche's write-down (turbo effects), reported, not a criterion", "residual paid while fee arrears are outstanding (documented design: fees are paid from interest funds only)"],
+ "notCompared": ["weightedAverageLifeYears, cashMultiple and creditEnhancement ratios (derived; their integer inputs are compared)", "realisedYield (no investorPricing in this study)"]
+}

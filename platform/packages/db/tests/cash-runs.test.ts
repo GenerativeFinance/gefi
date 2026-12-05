@@ -1,4 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
@@ -20,14 +22,13 @@ import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js
 import { postgresRepository } from "../src/repository.js";
 import { CashFlowArtifactV1 } from "../../schemas/src/financial-cash-v1.js";
 import { admitRunwayVersion, runwayEngine } from "./runway-activation-fixture.js";
+import { admitJourneyVersion, journey, scenarioInput, scenarioInputs, seedJourneyModel } from "./cash-journey-fixture.js";
 import { adoptAdmissionBundle } from "../../../apps/api/src/admission-bundle-adoption.js";
 import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
 import { evaluateActivation } from "../../../apps/api/src/model-activations.js";
 import { scopedDomainId } from "../../../apps/api/src/domain-access.js";
 import { ModelDefinition, ModelVersion, validateRegistry } from "../../schemas/src/domain/models.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 
 const url = process.env.TEST_CASH_DATABASE_URL;
 const restored = process.env.TEST_CASH_RESTORED === "1";
@@ -52,13 +53,6 @@ const input = {
     monthlyReceiptsMinor: "100", monthlyPaymentsMinor: "103", growthPpm: 0, collectionDelayDays: 0, events: [] },
 };
 const headers = { authorization: "Bearer gho_cashfixture", "content-type": "application/json" };
-const scenarioInput = { currency: "USD", minorDigits: 2, startDate: "2026-01-01", horizonMonths: 6, openingCashMinor: "1000000",
-  thresholdMinor: "250000", monthlyReceiptsMinor: "120000", monthlyPaymentsMinor: "150000", growthPpm: 0, collectionDelayDays: 0, events: [] };
-const scenarioInputs: Record<string, typeof scenarioInput> = {
-  base: scenarioInput,
-  downside: { ...scenarioInput, monthlyReceiptsMinor: "90000", growthPpm: -50000, collectionDelayDays: 30 },
-  upside: { ...scenarioInput, growthPpm: 80000 },
-};
 // Result reviewers, a read-only project member and a member of another organization.
 const reviewerOne = "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1";
 const reviewerTwo = "a2a2a2a2-a2a2-4a2a-8a2a-a2a2a2a2a2a2";
@@ -67,7 +61,7 @@ const foreignUser = "a4a4a4a4-a4a4-4a4a-8a4a-a4a4a4a4a4a4";
 const foreignOrg = "a5a5a5a5-a5a5-4a5a-8a5a-a5a5a5a5a5a5";
 const tokens: Record<string, string> = {
   "Bearer gho_cashfixture": subject, "Bearer gho_reviewerone": "github|2001", "Bearer gho_reviewertwo": "github|2002",
-  "Bearer gho_readonly": "github|2003", "Bearer gho_foreign": "github|2004",
+  "Bearer gho_readonly": "github|2003", "Bearer gho_foreign": "github|2004", "Bearer gho_modeladmin": "github|2005", "Bearer gho_boardviewer": "github|2006",
 };
 const as = (token: string) => ({ ...headers, authorization: `Bearer gho_${token}` });
 const security: ApiSecurity = {
@@ -101,6 +95,14 @@ const gfm38Capability = (projectId: string) => `${gfm38Url(projectId)}?definitio
 const gfm38Ask = { capability: "deterministic", permittedUse: ["Deterministic startup runway projection for this project's planning"],
   limitations: ["GF-M38 is reference agreement on the public runway-2026-12-04 study, not a forecast-accuracy claim"],
   reason: "Financial tier GF-M38 v1 passed for producer runway-1.0.0" };
+
+// Users for the financial journey (#88, #429): a model admin who reviews the assumption edit and a board viewer.
+const adminUser = "b5b5b5b5-b5b5-4b5b-8b5b-b5b5b5b5b5b5";
+const boardViewer = "b8b8b8b8-b8b8-4b8b-8b8b-b8b8b8b8b8b8";
+/** RFC 6901 pointer resolution over parsed artifact bytes, independent of the API's explanation code. */
+const resolvePointer = (document: unknown, pointer: string) => pointer.split("/").slice(1)
+  .map(token => token.replace(/~1/g, "/").replace(/~0/g, "~"))
+  .reduce<unknown>((node, token) => (node as Record<string, unknown>)[token], document);
 
 describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
   const sql = postgres(url!);
@@ -747,6 +749,176 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(Buffer.byteLength(bytes)).toBe(run.artifact.bytes);
     expect(CashFlowArtifactV1.parse(JSON.parse(bytes)).input.openingCashMinor).toBe("9007199254740993");
   });
+  /** The grounded first-shortfall explanation of one run, checked only against that run's artifact bytes. */
+  async function checkExplanation(runId: string, target = app) {
+    const response = await target.request(`${base}/${runId}/explanations/first-shortfall`, { headers });
+    expect(response.status).toBe(200);
+    const explained = await response.json();
+    const artifactResponse = await target.request(explained.source.artifact.uri, { headers });
+    const bytes = await artifactResponse.text();
+    expect(artifactResponse.headers.get("x-content-sha256")).toBe(explained.source.artifact.sha256);
+    expect(hash(bytes)).toBe(explained.source.artifact.sha256);
+    const artifact = JSON.parse(bytes);
+    expect(artifact).toMatchObject({ runId, manifestId: explained.manifestId });
+    // Every cited value is exactly what the bytes hold at its pointer.
+    for (const citation of explained.explanation.citations) {
+      const found = resolvePointer(artifact, citation.pointer) as Record<string, unknown> | string;
+      const expected = typeof citation.value === "object" && citation.value !== null
+        ? Object.fromEntries(Object.keys(citation.value).map(key => [key, (found as Record<string, unknown>)[key]])) : found;
+      expect(citation.value).toEqual(expected);
+    }
+    return { explained, artifact };
+  }
+
+  it.runIf(!restored)("keeps an approved run and its export through an assumption edit, then traces the new scenario's first shortfall", async () => {
+    // The journey model: Base, Downside and Upside of "Burn plan" v1 (#423 inputs), each with an approved cash policy.
+    await sql`insert into users(id,email,display_name,identity_subject) values (${adminUser},'model-admin@example.test','Model admin','github|2005'),
+      (${boardViewer},'board@example.test','Board viewer','github|2006')`;
+    await sql`insert into memberships(organization_id,user_id,role) values (${org},${adminUser},'admin'), (${org},${boardViewer},'viewer')`;
+    await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values
+      (${org},${project},${boardViewer},ARRAY['runs:read','evidence:read','models:read'])`;
+    const principal = { organizationId: org, subject };
+    const target = { ...principal, projectId: project, createdBy: user };
+    const snapshotV1 = await seedJourneyModel(first, sql, producer, target);
+    const downside = journey.scenarios.downside.id;
+    const request = (name: keyof typeof journey.scenarios, modelVersion: number, cash = scenarioInputs[name]) =>
+      ({ modelId: journey.model, modelVersion, scenarioId: journey.scenarios[name].id, projectId: project, proofRequired: false, input: cash });
+
+    // 1. An approved Downside run at revision 1, and a Base run at the same revision.
+    const original = await (await execute("journey-downside-v1", request("downside", 1))).json();
+    expect(original).toMatchObject({ wire: { status: "passed" }, revision: { status: "current", used: { modelVersion: 1, snapshotDigest: snapshotV1,
+      snapshotArtifactId: journey.snapshot }, changedAssumptions: [], recalculation: null } });
+    const baseRun = await (await execute("journey-base-v1", request("base", 1))).json();
+    const originalBytes = await (await app.request(original.artifact.uri, { headers })).text();
+    const reviewUrl = `${base}/${original.runId}/reviews`;
+    const review = await (await app.request(reviewUrl, { method: "POST", headers: { ...headers, "Idempotency-Key": "journey-review" },
+      body: JSON.stringify({ reviewerIds: [reviewerOne, reviewerTwo], reason: "Downside burn plan for the board" }) })).json();
+    for (const token of ["reviewerone", "reviewertwo"]) {
+      expect((await app.request(`${reviewUrl}/${review.reviewId}/decisions`, { method: "POST", headers: as(token),
+        body: JSON.stringify({ decision: "approve", reason: "Matches the plan" }) })).status).toBe(200);
+    }
+    const exportUrl = `${reviewUrl}/${review.reviewId}/export`;
+    const approvedExport = await app.request(exportUrl, { headers: as("boardviewer") });
+    expect(approvedExport.status).toBe(200);
+    expect(approvedExport.headers.get("x-content-sha256")).toBe(original.receipt.artifact.sha256);
+    expect(await approvedExport.text()).toBe(originalBytes);
+    // Over six months the approved Downside stays above the threshold; the explanation cites its lowest point.
+    const before = (await checkExplanation(original.runId)).explained;
+    expect(before).toMatchObject({ runId: original.runId, scenarioId: downside, modelVersion: 1,
+      source: { receiptId: original.receipt.id, artifact: { sha256: original.receipt.artifact.sha256 } },
+      explanation: { kind: "first_threshold_shortfall", status: "not_reached", period: null }, revision: { status: "current" } });
+    expect(before.explanation.statement).toContain("stays at or above the 2500.00 USD threshold");
+
+    // 2. An applied assumption edit on Downside, through the ordinary propose, independent review and apply routes.
+    const proposed = await app.request("/v1/ai/tools/add_assumption", { method: "POST",
+      headers: { ...headers, "Idempotency-Key": "journey-edit", "X-GeFi-Tool-Source": journey.edit.source },
+      body: JSON.stringify({ modelId: journey.model, scenarioId: downside, key: journey.edit.key, value: journey.edit.after, unit: "currency" }) });
+    expect(proposed.status).toBe(201);
+    const change = await proposed.json();
+    expect((await app.request(`/v1/ai/changes/${change.id}/review`, { method: "POST", headers: as("modeladmin"),
+      body: JSON.stringify({ decision: "approve", reason: "Board approved higher payroll" }) })).status).toBe(200);
+    const applied = await app.request(`/v1/ai/changes/${change.id}/apply`, { method: "POST", headers, body: "{}" });
+    expect(applied.status).toBe(200);
+    expect(await applied.json()).toMatchObject({ modelId: journey.model, version: 2, applied: true });
+
+    // 3. Reopen the old result: its bytes, receipt and approved export are unchanged, and it names the revision and value it used.
+    const stale = await (await app.request(`${base}/${original.runId}`, { headers })).json();
+    expect(stale.manifest).toEqual(original.manifest);
+    expect(stale.receipt).toEqual(original.receipt);
+    const [current] = await sql`select content_hash from models where id=${journey.model}`;
+    expect(stale.revision).toEqual({ status: "stale",
+      used: { modelVersion: 1, snapshotDigest: snapshotV1, snapshotArtifactId: journey.snapshot, inputDigest: original.manifest.body.parameters.inputDigest },
+      current: { modelVersion: 2, snapshotDigest: current.content_hash, snapshotArtifactId: expect.any(String) },
+      changedAssumptions: [{ key: journey.edit.key, before: { value: journey.edit.before, unit: "currency", source: "Board plan v1" },
+        after: { value: journey.edit.after, unit: "currency", source: journey.edit.source } }],
+      recalculation: { required: true, modelVersion: 2, snapshotDigest: current.content_hash, runId: null } });
+    // The value used is the one the approved bytes were computed from.
+    expect(JSON.parse(originalBytes).input.monthlyPaymentsMinor).toBe(String(stale.revision.changedAssumptions[0].before.value));
+    // Base used the same revision; none of its assumptions changed.
+    expect((await (await app.request(`${base}/${baseRun.runId}`, { headers })).json()).revision)
+      .toMatchObject({ status: "stale", used: { modelVersion: 1 }, changedAssumptions: [], recalculation: { required: true } });
+    expect(await (await app.request(original.artifact.uri, { headers })).text()).toBe(originalBytes);
+    const afterEdit = await app.request(exportUrl, { headers: as("boardviewer") });
+    expect(afterEdit.headers.get("x-content-sha256")).toBe(original.receipt.artifact.sha256);
+    expect(hash(await afterEdit.text())).toBe(original.receipt.artifact.sha256);
+    expect(await (await app.request(`${reviewUrl}/${review.reviewId}`, { headers })).json()).toMatchObject({ effectiveStatus: "approved" });
+    const staleExplanation = (await checkExplanation(original.runId)).explained;
+    expect(staleExplanation.explanation).toEqual(before.explanation);
+    expect(staleExplanation.revision).toEqual(stale.revision);
+    expect(staleExplanation.limitations).toContain("The model's assumptions changed after this run; see revision.");
+    // The superseded revision cannot be calculated again, and the current one needs its own approved policy and version.
+    expect((await execute("journey-v1-again", request("downside", 1, { ...scenarioInputs.downside, thresholdMinor: "1" }))).status).toBe(409);
+    expect((await execute("journey-v2-unapproved", request("downside", 2))).status).toBe(403);
+
+    // 4. Calculate the new scenario at revision 2 and trace its first shortfall.
+    await admitJourneyVersion(first, sql, producer, target, 2, ["downside"]);
+    const edited = { ...scenarioInputs.downside, monthlyPaymentsMinor: String(journey.edit.after) };
+    const recalculated = await (await execute("journey-downside-v2", request("downside", 2, edited))).json();
+    expect(recalculated).toMatchObject({ wire: { status: "passed" }, revision: { status: "current", used: { modelVersion: 2,
+      snapshotDigest: current.content_hash } } });
+    expect((await (await app.request(`${base}/${original.runId}`, { headers })).json()).revision)
+      .toMatchObject({ status: "stale", used: { modelVersion: 1 }, recalculation: { required: false, modelVersion: 2, runId: recalculated.runId } });
+    const { explained, artifact } = await checkExplanation(recalculated.runId);
+    expect(explained).toMatchObject({ runId: recalculated.runId, scenarioId: downside, modelVersion: 2,
+      source: { receiptId: recalculated.receipt.id, artifact: { sha256: recalculated.receipt.artifact.sha256 } },
+      explanation: { kind: "first_threshold_shortfall", status: "observed" }, revision: { status: "current" } });
+    // The cited point is the first closing balance below the cited threshold, inside the cited period, from the cited inputs.
+    const cited = (claim: string) => explained.explanation.citations.find((c: { claim: string }) => c.claim === claim);
+    const at = cited("first_shortfall_point");
+    const index = Number(at.pointer.split("/").at(-1));
+    const series = artifact.result.points as { date: string; closingMinor: string }[];
+    expect(BigInt(series[index].closingMinor)).toBeLessThan(250000n);
+    expect(series.slice(0, index).every(point => BigInt(point.closingMinor) >= 250000n)).toBe(true);
+    expect(artifact.result.thresholdCrossing).toEqual({ status: "observed", date: series[index].date, pointIndex: index });
+    expect(artifact.input).toEqual(edited);
+    const period = artifact.result.periods[explained.explanation.period.index];
+    expect(period.startDate <= series[index].date && series[index].date < period.endExclusive).toBe(true);
+    expect(explained.explanation.statement).toContain(`below the 2500.00 USD threshold on ${series[index].date}`);
+    expect(explained.explanation.statement).toContain(`period ${explained.explanation.period.number} (${period.startDate} to ${period.endExclusive}`);
+
+    // 5. Revoked access: once the board viewer's project grant is removed, neither the approved export nor the run is retrievable.
+    await sql`delete from domain_project_grants where project_id=${project} and user_id=${boardViewer}`;
+    for (const path of [exportUrl, original.artifact.uri, `${base}/${original.runId}`, `${base}/${original.runId}/explanations/first-shortfall`]) {
+      const denied = await app.request(path, { headers: as("boardviewer") });
+      expect(denied.status).toBe(403);
+      expect(await denied.text()).not.toContain(original.receipt.artifact.sha256);
+    }
+    expect((await app.request(`${base}/${original.runId}/explanations/first-shortfall`, { headers: as("foreign") })).status).toBe(403);
+
+    const examples = process.env.TEST_CASH_EXAMPLES_DIR;
+    if (examples) {
+      mkdirSync(examples, { recursive: true });
+      const write = (name: string, value: unknown) => writeFileSync(join(examples, name), JSON.stringify(value, null, 2) + "\n");
+      write("cash-journey-approved-run.json", original);
+      write("cash-journey-review-approved.json", await (await app.request(`${reviewUrl}/${review.reviewId}`, { headers })).json());
+      write("cash-journey-explanation-before-edit.json", before);
+      write("cash-journey-stale-run.json", await (await app.request(`${base}/${original.runId}`, { headers })).json());
+      write("cash-journey-recalculated-run.json", recalculated);
+      write("cash-journey-explanation-after-edit.json", explained);
+      write("cash-journey-export-revoked.json", { status: 403, body: await (await app.request(exportUrl, { headers: as("boardviewer") })).json() });
+    }
+  }, 60_000);
+
+  it.runIf(restored)("reopens the stale approved run, its unchanged export and the traced shortfall after restore", async () => {
+    const [original] = await sql`select id from domain_cash_runs where idempotency_key='journey-downside-v1'`;
+    const [recalculated] = await sql`select id from domain_cash_runs where idempotency_key='journey-downside-v2'`;
+    const stale = await (await another.request(`${base}/${original.id}`, { headers })).json();
+    expect(stale.revision).toMatchObject({ status: "stale", used: { modelVersion: 1 }, current: { modelVersion: 2 },
+      changedAssumptions: [{ key: journey.edit.key, before: { value: journey.edit.before }, after: { value: journey.edit.after } }],
+      recalculation: { required: false, modelVersion: 2, runId: recalculated.id } });
+    expect((await checkExplanation(original.id, another)).explained.explanation).toMatchObject({ status: "not_reached" });
+    expect((await checkExplanation(recalculated.id, another)).explained).toMatchObject({ revision: { status: "current" },
+      explanation: { status: "observed" } });
+    const [review] = await sql`select id, artifact_sha256 from domain_cash_reviews where idempotency_key='journey-review'`;
+    expect(review.artifact_sha256).toBe(stale.receipt.artifact.sha256);
+    const exportUrl = `${base}/${original.id}/reviews/${review.id}/export`;
+    const exported = await another.request(exportUrl, { headers });
+    expect(exported.status).toBe(200);
+    expect(exported.headers.get("x-content-sha256")).toBe(review.artifact_sha256);
+    expect(hash(await exported.text())).toBe(review.artifact_sha256);
+    // The revoked grant stays revoked.
+    expect((await another.request(exportUrl, { headers: as("boardviewer") })).status).toBe(403);
+  });
 
   it.runIf(!restored)("adopts the financial tier's hosted GF-M38 bundle through the API and activates runway-1.0.0 in one authorized project", async () => {
     const { bytes, origin } = gfm38Bundle();
@@ -1027,6 +1199,11 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(exported.status).toBe(200);
     expect(hash(await exported.text())).toBe(review.artifact_sha256);
     const contexts = await (await app.request(`/v1/financial/cash-projects/${project}/contexts`, { headers })).json();
-    expect(contexts.contexts.map((row: { scenarioName: string }) => row.scenarioName).sort()).toEqual(["Base", "Upside"]);
+    type Context = { modelId: string; modelVersion: number; scenarioName: string };
+    expect(contexts.contexts.filter((row: Context) => row.modelId === model).map((row: Context) => row.scenarioName).sort())
+      .toEqual(["Base", "Upside"]);
+    // The journey model is discoverable only at its current version, where only Downside has an approved policy.
+    expect(contexts.contexts.filter((row: Context) => row.modelId === journey.model)
+      .map((row: Context) => [row.scenarioName, row.modelVersion])).toEqual([["Downside", 2]]);
   });
 });
