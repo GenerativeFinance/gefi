@@ -59,7 +59,7 @@ try {
  const possible=await Promise.all(Array.from({length:8},()=>ledger().markPossible(principal,release.id)));
  assert.equal(possible.filter(x=>x.newlyMarked).length,1);cases.push('eight_possible_disclosure_racers_charge_once');
  await ledger().markDisclosed(principal,release.id);
- await assert.rejects(ledger().cancelBeforeDispatch(principal,release.id),/release_already_possibly_disclosed/);
+ await assert.rejects(ledger().cancelBeforeDispatch(principal,release.id),/possible_exposure_cannot_be_refunded/);
  const charged=await ledger().accountCurrent(principal,scope);
  assert.equal(charged.actual.exposure_count,1);assert(charged.actual.epsilon>0);assert.equal(charged.productionRelease,'blocked_sampler_unavailable');cases.push('failure_after_disclosure_does_not_refund');
  reopened=postgresRepository(url.toString());
@@ -68,6 +68,6 @@ try {
  const events=await db`select kind from privacy_release_events where release_id=${release.id} order by created_at,id`;
  const rows=await db`select state,artifact_digest from privacy_releases where id=${release.id}`;
  mkdirSync(output,{recursive:false});writeFileSync(join(output,'public-release.json'),first.content);
- writeFileSync(join(output,'report.json'),JSON.stringify({sourceRevision,ownerRevision,status:'passed',cases,skipped:0,accountant:charged.actual,releaseState:rows[0].state,artifactSha256:first.digest,events:events.map((x:any)=>x.kind),parallelReservations:8,parallelPossibleTransitions:8,mechanism:first.result.mechanism,scope:'public synthetic trusted-curator component plus actual PostgreSQL conditional ledger; fixture-approved accounting projection only',productionRelease:charged.productionRelease,limitations:['No enrolled protected data or production sampler approval.','No legacy-round counter replacement or application acceptance.','contrib opt-in remains explicit; a library privacy map is not deployment approval.']},null,2)+'\n');
+ writeFileSync(join(output,'report.json'),JSON.stringify({sourceRevision,ownerRevision,status:'passed',cases,skipped:0,accountant:charged.actual,releaseId:release.id,scopeId:scope,modelId:model,roundId:round,operationKey:input.operationKey,releaseState:rows[0].state,artifactSha256:first.digest,events:events.map((x:any)=>x.kind),parallelReservations:8,parallelPossibleTransitions:8,mechanism:first.result.mechanism,scope:'public synthetic trusted-curator component plus actual PostgreSQL conditional ledger; fixture-approved accounting projection only',productionRelease:charged.productionRelease,limitations:['No enrolled protected data or production sampler approval.','No legacy-round counter replacement or application acceptance.','contrib opt-in remains explicit; a library privacy map is not deployment approval.']},null,2)+'\n');
  console.log(JSON.stringify({sourceRevision,ownerRevision,status:'passed',cases:cases.length,skipped:0,epsilon:charged.actual.epsilon}));
 } finally {await reopened?.close();await repo.close();await db.end();}
