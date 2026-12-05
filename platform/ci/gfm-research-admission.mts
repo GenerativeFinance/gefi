@@ -16,7 +16,21 @@ import type { RunManifest } from "../packages/schemas/src/domain/manifests.ts";
  * cutoff and no test record's event precedes it; declared entities do not cross the holdout; and every earlier
  * evaluation of the same test set is declared. What it cannot check: that entity membership or the records themselves
  * are true. Those stay provider declarations and are returned as limitations.
+ *
+ * Rolling forecast origins (#87). A held-out forecast reads its entity's own history before its origin, and with
+ * rolling origins a month that was a target of one origin is legitimate history for a later one. Such records stay in
+ * `test`; holdout history that is never a target is `context`. Each origin is declared explicitly with its own
+ * information cutoff (`originAt`), the exact history record ids it reads and its target record ids. Every history read
+ * must have been available by that origin (`availableAt` carries the reporting lag) and every target must fall after it.
+ * Context and test entities never contribute train or validation records, so held-out entities never enter fitting or
+ * selection.
  */
+export type ResearchOrigin = {
+  unitId: string; entity: string; stage: "development" | "final";
+  /** The information cutoff of this forecast: nothing available after it may be read. */
+  originAt: string;
+  history: string[]; targets: string[];
+};
 export type ResearchSplit = {
   datasetId: string; snapshotId: string; snapshotDigest: string;
   holdout: {
@@ -27,6 +41,10 @@ export type ResearchSplit = {
     entities?: Record<string, string[]>;
   };
   train: string[]; validation: string[]; test: string[];
+  /** Holdout history read only as conditioning by final origins; never fitted, selected on or scored. */
+  context?: string[];
+  /** Required with `context`: every forecast origin, development and final, with its own cutoff, history and targets. */
+  origins?: ResearchOrigin[];
   excluded: { recordId: string; reason: string }[];
   /** Earlier protocol versions of this experiment whose test records overlap this test set, in any snapshot of the dataset. */
   priorTestEvaluations: string[];
@@ -35,6 +53,13 @@ export type ResearchSplit = {
 const isId = (value: unknown) => Id.safeParse(value).success;
 const ids = (value: unknown) => Array.isArray(value) && value.every(isId);
 const keys = (value: object, allowed: string[]) => Object.keys(value).every(key => allowed.includes(key));
+const isOrigin = (value: unknown) => {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const o = value as Record<string, unknown>;
+  return keys(o, ["unitId", "entity", "stage", "originAt", "history", "targets"]) && isId(o.unitId) && isId(o.entity)
+    && (o.stage === "development" || o.stage === "final") && Timestamp.safeParse(o.originAt).success
+    && ids(o.history) && ids(o.targets) && (o.targets as unknown[]).length > 0;
+};
 /** Strict shape check: unknown fields are rejected, as in the domain schemas. */
 export function parseResearchSplit(value: unknown): ResearchSplit | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
@@ -42,7 +67,9 @@ export function parseResearchSplit(value: unknown): ResearchSplit | null {
   const h = s.holdout as Record<string, unknown> | undefined;
   const entities = h?.entities as Record<string, unknown> | undefined;
   const excluded = s.excluded;
-  const valid = keys(s, ["datasetId", "snapshotId", "snapshotDigest", "holdout", "train", "validation", "test", "excluded", "priorTestEvaluations"])
+  const valid = keys(s, ["datasetId", "snapshotId", "snapshotDigest", "holdout", "train", "validation", "test", "context", "origins", "excluded",
+    "priorTestEvaluations"])
+    && (s.context === undefined || ids(s.context)) && (s.origins === undefined || (Array.isArray(s.origins) && s.origins.every(isOrigin)))
     && isId(s.datasetId) && isId(s.snapshotId) && typeof s.snapshotDigest === "string" && Digest.safeParse(s.snapshotDigest).success
     && typeof h === "object" && h !== null && keys(h, ["kind", "cutoff", "entities"]) && (h.kind === "time" || h.kind === "entity_and_time")
     && Timestamp.safeParse(h.cutoff).success
@@ -109,7 +136,9 @@ export async function admitResearchSplit(context: Admission, input: {
 
   // The split is a partition of the snapshot's records: each record in exactly one part.
   const records = new Map(snapshot.body.records.map(record => [record.id, record]));
-  const assigned = [...split.train, ...split.validation, ...split.test, ...split.excluded.map(e => e.recordId)];
+  const contextIds = split.context ?? [];
+  if (contextIds.length && (split.holdout.kind !== "entity_and_time" || !split.origins)) throw fail("research_split_invalid", "context");
+  const assigned = [...split.train, ...split.validation, ...split.test, ...contextIds, ...split.excluded.map(e => e.recordId)];
   if (new Set(assigned).size !== assigned.length || assigned.length !== records.size || assigned.some(id => !records.has(id))) {
     throw fail("research_split_not_partition");
   }
@@ -128,7 +157,7 @@ export async function admitResearchSplit(context: Admission, input: {
   if (split.holdout.kind === "entity_and_time") {
     const entities = split.holdout.entities;
     if (!entities) throw fail("research_split_invalid", "entities");
-    const used = new Set([...split.train, ...split.validation, ...split.test]);
+    const used = new Set([...split.train, ...split.validation, ...split.test, ...contextIds]);
     const owner = new Map<string, string>();
     for (const [entity, ids] of Object.entries(entities)) {
       for (const id of ids) {
@@ -137,11 +166,13 @@ export async function admitResearchSplit(context: Admission, input: {
       }
     }
     if (owner.size !== used.size) throw fail("research_split_invalid", "entity_cover");
+    // A held-out entity (any test or context record) never contributes a record to fitting or selection.
     const fitting = new Set([...split.train, ...split.validation].map(id => owner.get(id)));
-    const leaked = [...new Set(split.test.map(id => owner.get(id)!))].filter(entity => fitting.has(entity)).sort();
+    const leaked = [...new Set([...split.test, ...contextIds].map(id => owner.get(id)!))].filter(entity => fitting.has(entity)).sort();
     if (leaked.length) throw fail("research_entity_leak", leaked.join(","));
     limitations.push("Entity membership is declared by the protocol; snapshot metadata does not prove it.");
-  } else if (split.holdout.entities) {
+    if (split.origins) checkOrigins(split, records, owner, fail);
+  } else if (split.holdout.entities || split.origins) {
     throw fail("research_split_invalid", "entities");
   }
 
@@ -161,7 +192,67 @@ export async function admitResearchSplit(context: Admission, input: {
     dataVersions: [split.snapshotId],
     splitDigest: await digest("gfm-research-split", split),
     testSetDigest,
-    counts: { train: split.train.length, validation: split.validation.length, test: split.test.length, excluded: split.excluded.length },
+    counts: { train: split.train.length, validation: split.validation.length, test: split.test.length,
+      ...(split.context ? { context: contextIds.length } : {}), excluded: split.excluded.length,
+      ...(split.origins ? { origins: originCounts(split.origins) } : {}) },
+    ...(split.origins ? { originsDigest: await digest("gfm-research-origins", split.origins) } : {}),
     limitations,
   });
+}
+
+type Fail = (code: string, detail?: string) => Error;
+type SnapshotRecord = { id: string; eventTime: string; availableAt: string };
+
+/**
+ * Per-origin information cutoffs. Each history read was available by its own origin (reporting lag included) and its
+ * event is not after it (a point observation at the origin, such as opening cash, is known at it); each target falls after it. Final origins start at or after the holdout cutoff, read only test
+ * and context records of their own entity, and score only test records. Development origins read and score only train
+ * and validation records. Every test record is a target of some final origin, and every context record is read as
+ * history by one and is never a target.
+ */
+function checkOrigins(split: ResearchSplit, records: Map<string, SnapshotRecord>, owner: Map<string, string>, fail: Fail) {
+  const origins = split.origins!;
+  if (new Set(origins.map(o => o.unitId)).size !== origins.length) throw fail("research_origin_invalid", "duplicate_unit");
+  const part = new Map<string, string>();
+  for (const [name, members] of [["train", split.train], ["validation", split.validation], ["test", split.test], ["context", split.context ?? []]] as const) {
+    for (const id of members) part.set(id, name);
+  }
+  const cutoff = Date.parse(split.holdout.cutoff);
+  const scored = new Set<string>();
+  const read = new Set<string>();
+  for (const origin of origins) {
+    const at = Date.parse(origin.originAt);
+    const unit = origin.unitId;
+    for (const id of [...origin.history, ...origin.targets]) {
+      if (!records.has(id) || owner.get(id) !== origin.entity) throw fail("research_origin_invalid", `${unit}:${id}`);
+    }
+    if (new Set(origin.history).size !== origin.history.length || new Set(origin.targets).size !== origin.targets.length
+        || origin.history.some(id => origin.targets.includes(id))) throw fail("research_origin_invalid", unit);
+    for (const id of origin.history) {
+      const record = records.get(id)!;
+      if (Date.parse(record.availableAt) > at || Date.parse(record.eventTime) > at) throw fail("research_history_unavailable", `${unit}:${id}`);
+    }
+    for (const id of origin.targets) {
+      if (Date.parse(records.get(id)!.eventTime) <= at) throw fail("research_target_before_origin", `${unit}:${id}`);
+    }
+    const final = origin.stage === "final";
+    const readable = final ? ["test", "context"] : ["train", "validation"];
+    const scorable = final ? ["test"] : ["train", "validation"];
+    if ((final ? at < cutoff : at > cutoff) || origin.history.some(id => !readable.includes(part.get(id)!))
+        || origin.targets.some(id => !scorable.includes(part.get(id)!))) throw fail("research_origin_partition", unit);
+    if (final) {
+      origin.targets.forEach(id => scored.add(id));
+      origin.history.forEach(id => read.add(id));
+    }
+  }
+  const unscored = split.test.filter(id => !scored.has(id));
+  if (unscored.length) throw fail("research_test_unscored", unscored[0]);
+  const unread = (split.context ?? []).filter(id => !read.has(id) || scored.has(id));
+  if (unread.length) throw fail("research_context_unread", unread[0]);
+}
+
+function originCounts(origins: ResearchOrigin[]) {
+  const final = origins.filter(o => o.stage === "final");
+  return { development: origins.length - final.length, final: final.length,
+    historyReads: origins.reduce((sum, o) => sum + o.history.length, 0) };
 }

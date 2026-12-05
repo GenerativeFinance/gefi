@@ -129,6 +129,9 @@ impl Supervisor {
     pub fn observations(&self) -> Vec<Value> {
         Vec::new()
     }
+    pub fn observation_window(&self) -> Value {
+        serde_json::json!({"supported":false})
+    }
     pub fn shutdown(&self) {}
     pub async fn execute(
         &self,
