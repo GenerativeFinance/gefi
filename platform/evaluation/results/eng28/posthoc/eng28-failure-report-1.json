@@ -1,0 +1,739 @@
+{
+ "adverseCash": {
+  "baselineProbabilityAtCrossings": {
+   "max": 0.954,
+   "min": 0.152,
+   "unitsBelow0.5": 2
+  },
+  "brier": {
+   "baseline": 0.0022017090163934426,
+   "denominator": 976,
+   "model": 0.00013934426229508196,
+   "staticRunwayRule": 0.011351909184726523,
+   "staticRunwayRuleDenominator": 969
+  },
+  "crossingUnits": [
+   {
+    "baselineProbability": 0.702,
+    "id": "e102@2025-07",
+    "modelProbability": 0.928,
+    "regime": "stress"
+   },
+   {
+    "baselineProbability": 0.954,
+    "id": "e102@2025-10",
+    "modelProbability": 0.986,
+    "regime": "stress"
+   },
+   {
+    "baselineProbability": 0.152,
+    "id": "e106@2025-07",
+    "modelProbability": 0.836,
+    "regime": "stress"
+   },
+   {
+    "baselineProbability": 0.54,
+    "id": "e106@2025-10",
+    "modelProbability": 0.782,
+    "regime": "stress"
+   },
+   {
+    "baselineProbability": 0.622,
+    "id": "e134@2025-01",
+    "modelProbability": 0.956,
+    "regime": "normal"
+   },
+   {
+    "baselineProbability": 0.46,
+    "id": "e178@2025-04",
+    "modelProbability": 0.934,
+    "regime": "stress"
+   },
+   {
+    "baselineProbability": 0.93,
+    "id": "e178@2025-07",
+    "modelProbability": 1.0,
+    "regime": "stress"
+   },
+   {
+    "baselineProbability": 0.652,
+    "id": "e199@2025-07",
+    "modelProbability": 0.88,
+    "regime": "stress"
+   },
+   {
+    "baselineProbability": 0.876,
+    "id": "e199@2025-10",
+    "modelProbability": 0.936,
+    "regime": "stress"
+   },
+   {
+    "baselineProbability": 0.896,
+    "id": "e226@2025-10",
+    "modelProbability": 0.944,
+    "regime": "stress"
+   },
+   {
+    "baselineProbability": 0.916,
+    "id": "e226@2026-01",
+    "modelProbability": 0.996,
+    "regime": "normal"
+   }
+  ],
+  "definition": "observed crossing: closing operating cash <= 0 in some horizon month before new financing",
+  "detectionAt0.5": {
+   "detected": 11,
+   "of": 11,
+   "wilson95AssumingIndependentUnits": [
+    0.7411670330319684,
+    1.0
+   ]
+  },
+  "evidenceStatus": "too_few_entities",
+  "lowerTailExceedance05": {
+   "entities": 153,
+   "estimate": 0.05225409836065574,
+   "interval": [
+    0.03625377643504532,
+    0.0695742471443406
+   ],
+   "intervalStatus": "entity_cluster_bootstrap_95",
+   "units": 976
+  },
+  "modelProbabilityAtCrossings": {
+   "max": 1.0,
+   "min": 0.782
+  },
+  "modelProbabilityWithoutCrossing": {
+   "max": 0.152,
+   "unitsAtOrAbove0.1": 1,
+   "unitsAtOrAbove0.5": 0
+  },
+  "observedCrossings": {
+   "entities": 6,
+   "entityIds": [
+    "e102",
+    "e106",
+    "e134",
+    "e178",
+    "e199",
+    "e226"
+   ],
+   "of": 976,
+   "regimes": {
+    "normal": 2,
+    "stress": 9
+   },
+   "unitRateWilson95AssumingIndependentUnits": [
+    0.006304753370560837,
+    0.02006834871454187
+   ],
+   "units": 11
+  }
+ },
+ "developmentHistory": [
+  {
+   "attempt": 1,
+   "coverage90": 0.7253012048192771,
+   "failedCriteria": [
+    "completeness",
+    "coverage-50",
+    "coverage-90",
+    "lower-tail-05",
+    "stress-sensitivity"
+   ],
+   "generatorVersion": "cashflow-generator-1.0.0",
+   "scaledCrpsDifference": -0.1625314283620486,
+   "status": "incomplete"
+  },
+  {
+   "attempt": 2,
+   "coverage90": 0.8138424821002387,
+   "failedCriteria": [
+    "coverage-50",
+    "coverage-90"
+   ],
+   "generatorVersion": "cashflow-generator-1.1.0",
+   "scaledCrpsDifference": -0.17818927448058366,
+   "status": "failed"
+  },
+  {
+   "attempt": 3,
+   "coverage90": 0.747016706443914,
+   "failedCriteria": [
+    "coverage-50",
+    "coverage-90",
+    "lower-tail-05"
+   ],
+   "generatorVersion": "cashflow-generator-1.2.0",
+   "scaledCrpsDifference": -0.17435452613399477,
+   "status": "failed"
+  },
+  {
+   "attempt": 4,
+   "coverage90": 0.8615751789976134,
+   "failedCriteria": [],
+   "generatorVersion": "cashflow-generator-1.3.0",
+   "scaledCrpsDifference": -0.1819678642652441,
+   "status": "passed"
+  }
+ ],
+ "experimentId": "ENG-28",
+ "intervalWidth": {
+  "baselineMissRate90": {
+   "entities": 153,
+   "estimate": 0.05225409836065574,
+   "interval": [
+    0.03699897225077081,
+    0.07033639143730887
+   ],
+   "intervalStatus": "entity_cluster_bootstrap_95",
+   "units": 976
+  },
+  "byGroup": {
+   "historyLength": {
+    "36-59 months": {
+     "entities": 4,
+     "estimate": 0.3333333333333333,
+     "interval": null,
+     "intervalStatus": "too_few_entities",
+     "units": 6
+    },
+    "60 months or more": {
+     "entities": 143,
+     "estimate": 0.12882787750791974,
+     "interval": [
+      0.10355648535564854,
+      0.15732758620689655
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 947
+    },
+    "under 36 months": {
+     "entities": 10,
+     "estimate": 0.21739130434782608,
+     "interval": null,
+     "intervalStatus": "too_few_entities",
+     "units": 23
+    }
+   },
+   "origin": {
+    "2025-01": {
+     "entities": 135,
+     "estimate": 0.14814814814814814,
+     "interval": [
+      0.0962962962962963,
+      0.2074074074074074
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 135
+    },
+    "2025-04": {
+     "entities": 135,
+     "estimate": 0.11851851851851852,
+     "interval": [
+      0.06666666666666667,
+      0.17777777777777778
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 135
+    },
+    "2025-07": {
+     "entities": 137,
+     "estimate": 0.08029197080291971,
+     "interval": [
+      0.0364963503649635,
+      0.13138686131386862
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 137
+    },
+    "2025-10": {
+     "entities": 142,
+     "estimate": 0.14084507042253522,
+     "interval": [
+      0.08450704225352113,
+      0.19718309859154928
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 142
+    },
+    "2026-01": {
+     "entities": 143,
+     "estimate": 0.16083916083916083,
+     "interval": [
+      0.1048951048951049,
+      0.22377622377622378
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 143
+    },
+    "2026-04": {
+     "entities": 140,
+     "estimate": 0.14285714285714285,
+     "interval": [
+      0.09285714285714286,
+      0.2
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 140
+    },
+    "2026-07": {
+     "entities": 144,
+     "estimate": 0.13194444444444445,
+     "interval": [
+      0.08333333333333333,
+      0.1875
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 144
+    }
+   },
+   "regime": {
+    "normal": {
+     "entities": 153,
+     "estimate": 0.14590747330960854,
+     "interval": [
+      0.1132404181184669,
+      0.18070175438596492
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 562
+    },
+    "stress": {
+     "entities": 147,
+     "estimate": 0.11352657004830918,
+     "interval": [
+      0.08037825059101655,
+      0.15035799522673032
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 414
+    }
+   }
+  },
+  "definition": "the realised 6-month cumulative net operating cash flow fell outside the model's 5-95% path quantiles (nominal miss rate 0.10)",
+  "missAbove95": {
+   "entities": 153,
+   "estimate": 0.07991803278688525,
+   "interval": [
+    0.05811623246492986,
+    0.1041879468845761
+   ],
+   "intervalStatus": "entity_cluster_bootstrap_95",
+   "units": 976
+  },
+  "missBelow05": {
+   "entities": 153,
+   "estimate": 0.05225409836065574,
+   "interval": [
+    0.03625377643504532,
+    0.0695742471443406
+   ],
+   "intervalStatus": "entity_cluster_bootstrap_95",
+   "units": 976
+  },
+  "missRate50": {
+   "entities": 153,
+   "estimate": 0.5461065573770492,
+   "interval": [
+    0.5074775672981057,
+    0.5885416666666666
+   ],
+   "intervalStatus": "entity_cluster_bootstrap_95",
+   "units": 976
+  },
+  "missRate90": {
+   "entities": 153,
+   "estimate": 0.13217213114754098,
+   "interval": [
+    0.10670731707317073,
+    0.15942028985507245
+   ],
+   "intervalStatus": "entity_cluster_bootstrap_95",
+   "units": 976
+  }
+ },
+ "issue": 87,
+ "kind": "post_hoc_descriptive_report",
+ "limitations": [
+  "Post hoc and descriptive: subgroups were chosen after the registered result was known, so differences between them are hypotheses, not findings; no multiplicity correction is applied.",
+  "Entity-cluster intervals assume independent entities (true by construction here) and are omitted below 20 entities.",
+  "Zero-cash crossings: 11 units from 6 entities. Detection and calibration of adverse cash outcomes are not established by this population; the Wilson intervals treat units as independent and are optimistic.",
+  "Synthetic population only; the generator was designed knowing the process family."
+ ],
+ "registered": false,
+ "reportId": "eng28-failure-report-1",
+ "scope": "Synthetic population only (synthetic-cashflow-dgp-1.0.0, seed 87; 976 scored holdout units, 153 entities). Counts below are exact; intervals are entity-cluster bootstraps. Nothing here is a claim about real companies or a registered criterion.",
+ "sources": {
+  "development-attempt-1.json": "0f07581870a8a3b05df90ee207c2282c25212d5cd3cc9c976d9d50205ad6dbce",
+  "development-attempt-2.json": "d44a782a65ff035527d716533899018c29610baa0abdae27d7bae07e0765cc5a",
+  "development-attempt-3.json": "5db2c5e55addd166459fd7918ecfa5401de16478a844d607335e40eff4e0f377",
+  "development-attempt-4.json": "cb35d64496c1ddcd37e35d76e6cfa3855778835f1d66110ae5239e130d912eb5",
+  "final-attempt-1.json": "9f85bf59fa737aad72df135d896ecb47cf862dbd336d2e9caf10e40d06d05c1b",
+  "handoff/units.json": "38855b7703fd5b8893d8f378a08d4cdae7b5a4da84aeb96b6feaa2a35774fa2f"
+ },
+ "uncertaintyMethod": {
+  "kind": "entity_cluster_percentile_bootstrap",
+  "level": 0.95,
+  "minimumEntities": 20,
+  "replications": 2000,
+  "seed": 8791
+ },
+ "underperformance": {
+  "byGroup": {
+   "historyLength": {
+    "36-59 months": {
+     "entities": 4,
+     "estimate": 0.0,
+     "interval": null,
+     "intervalStatus": "too_few_entities",
+     "units": 6
+    },
+    "60 months or more": {
+     "entities": 143,
+     "estimate": 0.1573389651531151,
+     "interval": [
+      0.12916666666666668,
+      0.1864406779661017
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 947
+    },
+    "under 36 months": {
+     "entities": 10,
+     "estimate": 0.30434782608695654,
+     "interval": null,
+     "intervalStatus": "too_few_entities",
+     "units": 23
+    }
+   },
+   "origin": {
+    "2025-01": {
+     "entities": 135,
+     "estimate": 0.17777777777777778,
+     "interval": [
+      0.11851851851851852,
+      0.24444444444444444
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 135
+    },
+    "2025-04": {
+     "entities": 135,
+     "estimate": 0.17037037037037037,
+     "interval": [
+      0.1111111111111111,
+      0.23703703703703705
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 135
+    },
+    "2025-07": {
+     "entities": 137,
+     "estimate": 0.12408759124087591,
+     "interval": [
+      0.072992700729927,
+      0.17518248175182483
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 137
+    },
+    "2025-10": {
+     "entities": 142,
+     "estimate": 0.18309859154929578,
+     "interval": [
+      0.11971830985915492,
+      0.24647887323943662
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 142
+    },
+    "2026-01": {
+     "entities": 143,
+     "estimate": 0.23776223776223776,
+     "interval": [
+      0.17482517482517482,
+      0.3146853146853147
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 143
+    },
+    "2026-04": {
+     "entities": 140,
+     "estimate": 0.11428571428571428,
+     "interval": [
+      0.06428571428571428,
+      0.16428571428571428
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 140
+    },
+    "2026-07": {
+     "entities": 144,
+     "estimate": 0.1111111111111111,
+     "interval": [
+      0.0625,
+      0.16666666666666666
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 144
+    }
+   },
+   "regime": {
+    "normal": {
+     "entities": 153,
+     "estimate": 0.1601423487544484,
+     "interval": [
+      0.1286231884057971,
+      0.19529837251356238
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 562
+    },
+    "stress": {
+     "entities": 147,
+     "estimate": 0.15942028985507245,
+     "interval": [
+      0.11851851851851852,
+      0.20437956204379562
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 414
+    }
+   }
+  },
+  "definition": "unit-level scaled CRPS difference (model - baseline) > 0: the generator scored worse than the seasonal-naive bootstrap baseline on that unit",
+  "entitiesWithPositiveMeanDifference": {
+   "count": 11,
+   "entities": [
+    "e084",
+    "e093",
+    "e133",
+    "e134",
+    "e139",
+    "e169",
+    "e185",
+    "e189",
+    "e194",
+    "e212",
+    "e222"
+   ],
+   "of": 153
+  },
+  "meanDifferenceByGroup": {
+   "historyLength": {
+    "36-59 months": {
+     "entities": 4,
+     "estimate": -0.3342670873839737,
+     "interval": null,
+     "intervalStatus": "too_few_entities",
+     "units": 6
+    },
+    "60 months or more": {
+     "entities": 143,
+     "estimate": -0.19675812313587912,
+     "interval": [
+      -0.22103601977666423,
+      -0.17351760143665987
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 947
+    },
+    "under 36 months": {
+     "entities": 10,
+     "estimate": -0.10492736496551315,
+     "interval": null,
+     "intervalStatus": "too_few_entities",
+     "units": 23
+    }
+   },
+   "origin": {
+    "2025-01": {
+     "entities": 135,
+     "estimate": -0.07478426725232772,
+     "interval": [
+      -0.10150315883568492,
+      -0.04591027508338508
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 135
+    },
+    "2025-04": {
+     "entities": 135,
+     "estimate": -0.17361732342252492,
+     "interval": [
+      -0.2221452271112253,
+      -0.12529916024673576
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 135
+    },
+    "2025-07": {
+     "entities": 137,
+     "estimate": -0.322016548049019,
+     "interval": [
+      -0.3762741490124635,
+      -0.26774930094573046
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 137
+    },
+    "2025-10": {
+     "entities": 142,
+     "estimate": -0.14746770692299815,
+     "interval": [
+      -0.18892731804291735,
+      -0.10571879565252851
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 142
+    },
+    "2026-01": {
+     "entities": 143,
+     "estimate": -0.11408446758000308,
+     "interval": [
+      -0.15555548665745705,
+      -0.07445883723133048
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 143
+    },
+    "2026-04": {
+     "entities": 140,
+     "estimate": -0.17716148585778282,
+     "interval": [
+      -0.20764964687881718,
+      -0.14409000530723212
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 140
+    },
+    "2026-07": {
+     "entities": 144,
+     "estimate": -0.3544534127588311,
+     "interval": [
+      -0.4041119480973172,
+      -0.30121653740222026
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 144
+    }
+   },
+   "regime": {
+    "normal": {
+     "entities": 153,
+     "estimate": -0.18194636014299992,
+     "interval": [
+      -0.20435931678036115,
+      -0.1598019157774282
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 562
+    },
+    "stress": {
+     "entities": 147,
+     "estimate": -0.21375608726527104,
+     "interval": [
+      -0.2487600240563707,
+      -0.17875834757226136
+     ],
+     "intervalStatus": "entity_cluster_bootstrap_95",
+     "units": 414
+    }
+   }
+  },
+  "overall": {
+   "entities": 153,
+   "estimate": 0.1598360655737705,
+   "interval": [
+    0.13203684749232344,
+    0.18960244648318042
+   ],
+   "intervalStatus": "entity_cluster_bootstrap_95",
+   "units": 976
+  },
+  "worstUnits": [
+   {
+    "baselineCrps": 0.49356659392431573,
+    "crpsDifference": 0.9285527097010127,
+    "historyMonths": 78,
+    "id": "e093@2025-07",
+    "modelCrps": 1.4221193036253283,
+    "regime": "stress"
+   },
+   {
+    "baselineCrps": 0.35869029025771487,
+    "crpsDifference": 0.7501131011898847,
+    "historyMonths": 75,
+    "id": "e089@2025-04",
+    "modelCrps": 1.1088033914475997,
+    "regime": "stress"
+   },
+   {
+    "baselineCrps": 2.706550120154732,
+    "crpsDifference": 0.7404652456085512,
+    "historyMonths": 72,
+    "id": "e092@2025-01",
+    "modelCrps": 3.447015365763283,
+    "regime": "normal"
+   },
+   {
+    "baselineCrps": 0.5033678585670112,
+    "crpsDifference": 0.5976868496477907,
+    "historyMonths": 74,
+    "id": "e212@2025-04",
+    "modelCrps": 1.101054708214802,
+    "regime": "stress"
+   },
+   {
+    "baselineCrps": 1.1810815289205585,
+    "crpsDifference": 0.5894305593383031,
+    "historyMonths": 72,
+    "id": "e148@2025-01",
+    "modelCrps": 1.7705120882588616,
+    "regime": "normal"
+   },
+   {
+    "baselineCrps": 0.4811549430685639,
+    "crpsDifference": 0.5509185302524354,
+    "historyMonths": 78,
+    "id": "e169@2025-07",
+    "modelCrps": 1.0320734733209993,
+    "regime": "stress"
+   },
+   {
+    "baselineCrps": 0.21588583927060603,
+    "crpsDifference": 0.5279097395006098,
+    "historyMonths": 84,
+    "id": "e133@2026-04",
+    "modelCrps": 0.7437955787712158,
+    "regime": "normal"
+   },
+   {
+    "baselineCrps": 0.37648249281947416,
+    "crpsDifference": 0.45597723346175917,
+    "historyMonths": 81,
+    "id": "e206@2025-10",
+    "modelCrps": 0.8324597262812333,
+    "regime": "stress"
+   },
+   {
+    "baselineCrps": 0.30691203424771984,
+    "crpsDifference": 0.42962540639601876,
+    "historyMonths": 75,
+    "id": "e148@2025-04",
+    "modelCrps": 0.7365374406437386,
+    "regime": "stress"
+   },
+   {
+    "baselineCrps": 0.2264184894619177,
+    "crpsDifference": 0.41821349833806254,
+    "historyMonths": 73,
+    "id": "e139@2025-04",
+    "modelCrps": 0.6446319877999802,
+    "regime": "stress"
+   }
+  ]
+ }
+}
