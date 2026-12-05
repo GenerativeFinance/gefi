@@ -14,7 +14,9 @@ here activates either model: availability comes only from a project activation
 | Producer | `gefi_quant.liquidation.liquidation` (`services/quant-engine/gefi_quant/liquidation.py`) | `gefi_quant.real_options.real_options` (`services/quant-engine/gefi_quant/real_options.py`) |
 | Engine sha256 (bytes) at this revision | `146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1` (5844) | `35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209` (6778) |
 | Declaration | [`declarations/liquidation-1.0.0.json`](../../services/quant-engine/declarations/liquidation-1.0.0.json) | [`declarations/real-options-1.0.0.json`](../../services/quant-engine/declarations/real-options-1.0.0.json) |
+| Configuration SHA-256 (bytes) | `6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a` (10,638) | `cb0f94725e825d121e98f2fc2b4c511d7989d3fd9efad01fb3d8b3d93808f988` (10,161) |
 | Worked example | [`gfm19-worked-example.json`](examples/gfm19-worked-example.json) | [`gfm20-worked-example.json`](examples/gfm20-worked-example.json) |
+| Worked example SHA-256 | `ad4e6061715d479cabcb1433f35abfd1cfca01e84ab4039ae25935a54c74b901` | `2dc53863270ca7f7086676fd7d638ffc236c3a38cbb1d24ac2208679f1571df9` |
 
 Each declaration states the version's:
 - input and output JSON Schemas (draft 2020-12);
@@ -82,5 +84,5 @@ digests.
 | Distinct GF-M checks exist as collected tests or registered experiments; CI fails on empty suites | Supported: registered experiments in the financial tier (#408), plus the counted PR group `python-valuation-model-tests`. |
 | Every attempt emits the shared result envelope; a retry retains previous outcomes | Supported in the financial tier's admission (`ExperimentResult`, receipt, report digest). |
 | Numerical invariants in PR CI; broader work in a declared tier | Supported: invariants in `python-valuation-model-tests`; experiments in the financial tier with declared bounds. |
-| Authorized runs preserve model, configuration, dataset and environment identities and artifacts | **Waits for integration.** Adoption and activation are in #427 (with #425), still open. Main has no authorized project execution route for these producers. Exact cash is the only one. |
+| Authorized runs preserve model, configuration, dataset and environment identities and artifacts | **Waits for integration.** #427 and #425 merged the shared admission-bundle route and verified GF-M38 activation. These valuation producers still need a project-scoped execution route that binds the named registry version, declaration digest, worked input, attempt and receipt. |
 | Shared UI exposes genuine availability and failure states; documentation links evidence | **Waits for integration.** This page provides the documentation links. The UI depends on the activation and run routes above. |
