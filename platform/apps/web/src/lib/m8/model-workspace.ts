@@ -203,6 +203,41 @@ export function initialRuns(): RunSnapshot[] {
       "ASM-0007 v4 + upside A-03 override", "demo_fixture"),
   ];
 }
+/** Rates are entered in percentage points and stored as canonical fractions (3 → 0.03). */
+export function isPercent(unit: Assumption["unit"]) {
+  return unit.startsWith("%");
+}
+/**
+ * Parses a percentage-point entry ("3", "2.5", "-1", "0", optional trailing "%") into its exact
+ * fraction by shifting the decimal point two places in the text, never by dividing a float
+ * (14.3 / 100 would give 0.14300000000000002). Returns NaN for blank or malformed text.
+ */
+export function parsePercent(text: string) {
+  const match = /^(-)?(\d+)(?:\.(\d+))?\s*%?$/.exec(text.trim());
+  if (!match) return NaN;
+  const [, sign = "", whole, fraction = ""] = match;
+  // At least three integer digits so the point can always move two places left.
+  const digits = whole.padStart(3, "0") + fraction;
+  const shifted = digits.slice(0, digits.length - fraction.length - 2);
+  const decimals = digits.slice(digits.length - fraction.length - 2);
+  return Number(`${sign}${shifted}.${decimals}`);
+}
+/** Exact percentage-point text for a canonical fraction (0.0625 → "6.25"). */
+export function percentText(fraction: number) {
+  return String(Number((fraction * 100).toPrecision(12)));
+}
+export function formatAssumptionValue(a: Pick<Assumption, "value" | "unit">) {
+  if (a.unit === "%/month") return `${percentText(a.value)}% per month`;
+  if (a.unit === "% of revenue") return `${percentText(a.value)}% of revenue`;
+  return `${a.unit.replace("/month", "")} ${a.value.toLocaleString("en-US")}${a.unit.endsWith("/month") ? " per month" : ""}`;
+}
+/** The text a form field shows for an assumption: percentage points for rates. */
+export function draftText(a: Pick<Assumption, "value" | "unit">) {
+  return isPercent(a.unit) ? percentText(a.value) : String(a.value);
+}
+export function baselineDraft() {
+  return Object.fromEntries(ASM_0007_V4.map((a) => [a.id, draftText(a)]));
+}
 export function parseInputs(
   raw: Record<string, string>,
 ):
@@ -211,20 +246,27 @@ export function parseInputs(
   if (Object.keys(raw).some((id) => !ASM_0007_V4.some((a) => a.id === id)))
     errors._form = "This fixed graph does not support additional assumptions.";
   const assumptions = ASM_0007_V4.map((a) => {
-    const text = raw[a.id]?.trim();
-    const value = text ? Number(text) : NaN;
-    if (!Number.isFinite(value))
-      errors[a.id] = "Enter a finite number; this input cannot be blank.";
+    const text = raw[a.id]?.trim() ?? "";
+    const parsed = !text ? NaN : isPercent(a.unit) ? parsePercent(text) : /^-?\d+(\.\d+)?$/.test(text) ? Number(text) : NaN;
+    const value = parsed === 0 ? 0 : parsed; // "-0" is zero
+    if (!text)
+      errors[a.id] = isPercent(a.unit)
+        ? "Enter a percentage; this input cannot be blank."
+        : "Enter a USD amount; this input cannot be blank.";
+    else if (!Number.isFinite(value))
+      errors[a.id] = isPercent(a.unit)
+        ? "Enter a percentage as a number, such as 3 or 2.5 (meaning 3% or 2.5%)."
+        : "Enter a plain number of USD, such as 400000.";
     else if (
       (a.id === "A-01" || a.id === "A-02" || a.id === "A-05") &&
       (value < 0 || value > 1e12)
     )
       errors[a.id] = "Use a USD amount between 0 and 1,000,000,000,000.";
     else if (a.id === "A-04" && (value < 0 || value > 1))
-      errors[a.id] = "Use a fraction from 0 to 1 (0.72 = 72%).";
+      errors[a.id] = "Use a percentage from 0 to 100 (72 = 72% of revenue).";
     else if ((a.id === "A-03" || a.id === "A-06") && (value <= -1 || value > 1))
       errors[a.id] =
-        "Use monthly growth greater than -1 and at most 1 (0.06 = 6%).";
+        "Use monthly growth above -100% and at most 100% (6 = 6% per month).";
     return {
       ...a,
       value,
@@ -314,7 +356,12 @@ export function reportBundle(run: RunSnapshot) {
     engine: "M8 bounded local fixture calculator",
     verification: "not_integrated",
     review: "not_recorded",
-    assumptions: run.assumptions,
+    // Canonical values stay fractions; display and valueBasis make the percent reading explicit.
+    assumptions: run.assumptions.map((a) => ({
+      ...a,
+      display: formatAssumptionValue(a),
+      valueBasis: isPercent(a.unit) ? "fraction (0.03 = 3%)" : "USD amount",
+    })),
     periods: run.periods,
     summary: summarizeRun(run),
     explanation: sourceBoundExplanation(run),

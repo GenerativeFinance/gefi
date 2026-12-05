@@ -41,6 +41,9 @@ try {
     const region = page.getByRole("region", {
       name: "Connected financial demo",
     });
+    // The baseline 0.06 is shown in percentage points.
+    assert.equal(await region.getByLabel(/Revenue growth · A-03/).inputValue(), "6");
+    assert.equal(await region.getByLabel(/Gross margin · A-04/).inputValue(), "72");
     await region.getByLabel(/Revenue growth · A-03/).fill("");
     await region
       .getByRole("button", { name: "Calculate local snapshot" })
@@ -55,13 +58,37 @@ try {
       await page.evaluate(() => document.activeElement?.id),
       "draft-A-03",
     );
-    await region.getByLabel(/Revenue growth · A-03/).fill("0.03");
-    await region
-      .getByRole("button", { name: "Calculate local snapshot" })
-      .click();
+    // Percentage entry: typed percentage points, shown as a percent, calculated as a fraction.
+    const growthField = region.getByLabel(/Revenue growth · A-03/);
+    for (const [text, reading] of [
+      ["0", "Read as 0% per month · calculated as 0"],
+      ["2.5", "Read as 2.5% per month · calculated as 0.025"],
+      ["0.5", "Read as 0.5% per month · calculated as 0.005"],
+    ]) {
+      await growthField.fill(text);
+      assert.equal(await region.getByTestId("reading-A-03").textContent(), reading);
+    }
+    await growthField.fill("abc");
+    assert.equal(await region.getByTestId("reading-A-03").count(), 0);
+    await region.getByRole("button", { name: "Calculate local snapshot" }).click();
+    await region.getByText("Enter a percentage as a number, such as 3 or 2.5").waitFor();
+    await growthField.fill("3");
+    assert.equal(
+      await region.getByTestId("reading-A-03").textContent(),
+      "Read as 3% per month · calculated as 0.03",
+    );
+    await growthField.press("Enter");
     await page.waitForURL(/run=LOCAL-RUN-/);
     const runId = new URL(page.url()).searchParams.get("run");
     const closing = await page.getByTestId("selected-closing").textContent();
+    // 3% per month gives the same closing cash as calculating with the canonical 0.03.
+    assert.equal(closing.trim(), "-927,715");
+    await page
+      .getByRole("region", { name: "Connected financial demo" })
+      .getByTestId("differs-A-03")
+      .filter({ hasText: `A-03 Revenue growth: 3% per month (${runId}) vs` })
+      .waitFor();
+    await page.getByText(`For ${runId}, A-03 is 3% per month.`).waitFor();
     await region.getByRole("link", { name: "Scenarios", exact: true }).click();
     await page.waitForURL(/scenarios.*LOCAL-RUN-/);
     assert.equal(
@@ -80,6 +107,10 @@ try {
       .getByRole("region", { name: "Connected financial demo" })
       .getByRole("link", { name: "Review packet", exact: true })
       .click();
+    await page
+      .getByRole("row", { name: /A-03 · Revenue growth/ })
+      .getByRole("cell", { name: "3% per month", exact: true })
+      .waitFor();
     await page
       .getByRole("button", { name: "Keep decision draft in this session" })
       .click();
@@ -107,6 +138,11 @@ try {
     await download.saveAs(`${output}/report-${width}.json`);
     const report = JSON.parse(readFileSync(`${output}/report-${width}.json`));
     assert.equal(report.runId, runId);
+    const exportedGrowth = report.assumptions.find((a) => a.id === "A-03");
+    assert.equal(exportedGrowth.value, 0.03);
+    assert.equal(exportedGrowth.display, "3% per month");
+    assert.equal(exportedGrowth.valueBasis, "fraction (0.03 = 3%)");
+    assert.equal(Math.round(report.summary.closing), -927715);
     assert.equal(report.periods.length, 24);
     assert.equal(report.review, "not_recorded");
     assert.equal(report.explanation.closing, report.summary.closing);
@@ -127,7 +163,7 @@ try {
       .getByRole("heading", { name: "Run unavailable in this demo session" })
       .waitFor();
     await page.getByRole("link",{name:"Open baseline fixture explicitly"}).click();
-    await page.getByLabel(/Revenue growth · A-03/).fill("0.07");
+    await page.getByLabel(/Revenue growth · A-03/).fill("7");
     await page.getByRole("button",{name:"Calculate local snapshot"}).click();
     await page.waitForURL(/run=LOCAL-RUN-/);
     assert.notEqual(new URL(page.url()).searchParams.get("run"),runId);
