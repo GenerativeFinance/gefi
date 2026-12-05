@@ -1,0 +1,54 @@
+{
+ "analysis": "post-hoc reanalysis of a retained attempt; not a registered criterion, not a new holdout read",
+ "entities": 153,
+ "entityCluster": {
+  "clusterRobustT": {
+   "clusters": 153,
+   "degreesOfFreedom": 152,
+   "kind": "cluster_robust_t",
+   "meanDifference": -0.2710128906644383,
+   "pValue": 6.085418830984747e-34,
+   "reference": "student_t",
+   "smallSampleFactor": "G/(G-1)",
+   "statistic": -15.821513865035685
+  },
+  "clusters": 153,
+  "interval": [
+   -0.3031126115706769,
+   -0.23846291441634912
+  ],
+  "limitations": [
+   "cluster bootstrap and cluster-robust t assume independent clusters; the percentile cluster interval is liberal with few clusters, and fewer than 20 are never decisive",
+   "synthetic fixtures; no model experiment advanced"
+  ],
+  "status": "passed",
+  "statusReason": "bootstrap interval of loss difference below zero"
+ },
+ "issue": [
+  86,
+  87
+ ],
+ "meanDifference": -0.2710128906644383,
+ "movingBlock": {
+  "blockLength": 7,
+  "dieboldMariano": {
+   "kernel": "bartlett",
+   "lags": 2,
+   "meanDifference": -0.2710128906644383,
+   "pValue": 1.585829190887084e-67,
+   "statistic": -17.362528500234085
+  },
+  "interval": [
+   -0.30785007182470714,
+   -0.23447420080661216
+  ],
+  "status": "passed"
+ },
+ "protocolDigest": "523d8b74ea805ce06882c7fbf4a879687769cf9754c3f57f7c3d0c2f728f5f14",
+ "replications": 2000,
+ "rows": 976,
+ "seed": 8705,
+ "source": "final-attempt-1.json",
+ "sourceSha256": "9f85bf59fa737aad72df135d896ecb47cf862dbd336d2e9caf10e40d06d05c1b",
+ "unit": "months of receipts"
+}
